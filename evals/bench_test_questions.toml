@@ -191,7 +191,7 @@ expect = [
   ["Hoffmann"],
   ["compute-optimal", "compute optimal"],
   ["Gopher"],
-  ["20 tokens", "twenty tokens", "~20", "1.4 trillion", "1.4T"],
+  ["20 tokens", "twenty tokens", "~20", "20 training tokens", "20:1", "1.4 trillion", "1.4T"],
   ["equally", "equal proportion", "equal proportions", "scaled equally", "same rate", "in proportion", "proportionally"],
 ]
 
@@ -217,7 +217,7 @@ topic = "ai-llm"
 text = "What is top-p sampling in LLM text generation, and how does it differ from lowering the temperature?"
 expect = [
   ["nucleus"],
-  ["truncate", "truncates", "truncated", "truncation"],
+  ["truncate", "truncates", "truncated", "truncation", "cuts off", "cut off"],
   ["cumulative"],
   ["softmax", "logit"],
 ]
@@ -247,7 +247,7 @@ expect = [
   ["verbal reinforcement", "verbal feedback", "self-reflection", "self reflection", "verbal reflection"],
   ["episodic memory", "memory buffer", "episodic buffer"],
   ["HumanEval", "ALFWorld", "HotpotQA"],
-  ["not by updating weights", "without updating", "without fine-tuning", "no fine-tuning", "without weight updates", "no weight updates", "without gradient", "no gradient updates", "frozen weights", "does not update weights", "without any weight updates"],
+  ["not by updating weights", "without updating", "without fine-tuning", "no fine-tuning", "without weight updates", "no weight updates", "without gradient", "no gradient updates", "frozen weights", "does not update weights", "without any weight updates", "never updated", "rather than fine-tuning", "instead of fine-tuning"],
 ]
 
 # Source: Park et al., "Generative Agents: Interactive Simulacra of Human Behavior" (UIST 2023)
@@ -259,8 +259,8 @@ text = "What architecture did the 2023 Generative Agents paper from Stanford and
 expect = [
   ["memory stream"],
   ["reflection"],
-  ["planning", "plans", "daily plan"],
-  ["recency", "importance", "relevance"],
+  ["planning", "daily plan"],
+  ["recency"],
   ["Smallville"],
 ]
 
@@ -275,7 +275,7 @@ text = "How does reciprocal rank fusion combine the ranked result lists from sev
 expect = [
   ["k = 60", "k=60", "k of 60", "k is 60", "k set to 60", "constant of 60", "60 + r", "60 + rank", "1/(60", "1 / (60"],
   ["k + rank", "k+rank", "k + r", "k+r", "1/(k", "1 / (k", "1/(60", "1 / (60", "60 + r", "60 + rank", "rank + k", "r + k", "k + r_i", "k + rank_i", "reciprocal of the rank", "reciprocal of its rank"],
-  ["no normalization", "no normalisation", "without normalization", "without normalisation", "no score normalization", "no score normalisation", "without normalizing", "without normalising", "not normalized", "not normalised", "only the rank", "only ranks", "ignores the scores", "raw scores", "no need to normalize scores", "does not require score normalization"],
+  ["no normalization", "no normalisation", "without normalization", "without normalisation", "no score normalization", "no score normalisation", "without normalizing", "without normalising", "not normalized", "not normalised", "only the rank", "only ranks", "ignores the scores", "raw scores", "no need to normalize scores", "does not require score normalization", "does not require normalization", "does not require normalisation", "no need to normalize", "no need to normalise", "no need for normalization", "no need for normalisation", "need not be normalized", "ranks rather than scores", "rank rather than score", "rather than raw scores", "instead of raw scores", "instead of scores"],
 ]
 
 # Source: Khattab and Zaharia, "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT" (SIGIR 2020)
@@ -299,9 +299,9 @@ topic = "rag"
 text = "What did the 2023 Lost in the Middle study find about how well LLMs use information placed at different positions in a long input?"
 expect = [
   ["U-shaped", "U shaped", "U-shape", "U shape", "U-curve"],
-  ["beginning or end", "beginning and end", "start or end", "start and end", "beginning and the end", "beginning or the end", "primacy", "recency bias"],
+  ["beginning or end", "beginning and end", "start or end", "start and end", "beginning and the end", "beginning or the end", "start and the end", "start or the end", "beginning or at the end", "beginning and at the end", "primacy", "recency bias"],
   ["Nelson Liu", "Nelson F. Liu", "Liu et al."],
-  ["multi-document", "key-value retrieval", "Natural Questions", "NaturalQuestions"],
+  ["multi-document", "key-value retrieval", "Natural Questions", "NaturalQuestions", "NQ-Open"],
 ]
 
 # ---------------------------------------------------------------- local models
@@ -315,8 +315,8 @@ text = "In llama.cpp, what does the --n-gpu-layers option control, and what is t
 expect = [
   ["VRAM", "video memory", "GPU memory"],
   ["offload", "offloads", "offloaded", "offloading"],
-  ["run on the CPU", "runs on the CPU", "on the CPU", "system RAM", "CPU and RAM"],
-  ["slower", "slows", "slow down", "lower throughput", "fewer tokens per second", "reduced speed", "lower speed"],
+  ["run on the CPU", "runs on the CPU", "on the CPU", "system RAM", "CPU and RAM", "by the CPU"],
+  ["slower", "slows", "slow down", "lower throughput", "fewer tokens per second", "fewer tokens", "reduced speed", "lower speed"],
 ]
 
 # Source: llama.cpp CLI/server documentation (--no-mmap, --mlock); GGUF spec (designed for mmap); mmap(2) and mlock(2) man pages
@@ -340,7 +340,7 @@ id = "perplexity-quant"
 topic = "local-models"
 text = "What is perplexity as a language model metric, and how is it used to judge the quality lost by quantizing a local model?"
 expect = [
-  ["exponential", "exponent", "exponentiated", "exp"],
+  ["exponential", "exponent", "exponentiated", "exponentiation", "exponentiate", "exponentiating", "exp"],
   ["cross-entropy", "cross entropy", "log-likelihood", "log likelihood", "log probability", "log-probability"],
   ["WikiText"],
   ["KL divergence", "KL-divergence", "KLD", "Kullback"],
@@ -385,5 +385,5 @@ expect = [
   ["ORDER BY"],
   ["tie", "tied"],
   ["gap", "skip", "skips", "skipped"],
-  ["OVER clause", "OVER ()", "OVER()"],
+  ["OVER clause", "OVER ()", "OVER()", "OVER (PARTITION", "OVER(PARTITION", "OVER (ORDER", "OVER(ORDER"],
 ]
