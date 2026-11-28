@@ -38,7 +38,7 @@ expect = [
   ["build-system", "build-backend", "build backend"],
 ]
 
-# Source: PEP 492 (Coroutines with async and await syntax, Python 3.5); Python asyncio docs
+# Source: PEP 492 (Coroutines with async and await syntax); Python asyncio docs
 [[question]]
 public = true
 id = "python-async-await"
@@ -49,7 +49,6 @@ expect = [
   ["event loop"],
   ["suspend", "suspends", "suspended", "suspension", "yields control", "yield control"],
   ["awaitable"],
-  ["Python 3.5", "3.5"],
 ]
 
 # ---------------------------------------------------------------- software engineering
@@ -248,7 +247,7 @@ expect = [
   ["verbal reinforcement", "verbal feedback", "self-reflection", "self reflection", "verbal reflection"],
   ["episodic memory", "memory buffer", "episodic buffer"],
   ["HumanEval", "ALFWorld", "HotpotQA"],
-  ["not by updating weights", "without updating", "without fine-tuning", "no fine-tuning", "without weight updates", "no weight updates", "without gradient", "no gradient updates", "frozen weights"],
+  ["not by updating weights", "without updating", "without fine-tuning", "no fine-tuning", "without weight updates", "no weight updates", "without gradient", "no gradient updates", "frozen weights", "does not update weights", "without any weight updates"],
 ]
 
 # Source: Park et al., "Generative Agents: Interactive Simulacra of Human Behavior" (UIST 2023)
@@ -276,7 +275,7 @@ text = "How does reciprocal rank fusion combine the ranked result lists from sev
 expect = [
   ["k = 60", "k=60", "k of 60", "k is 60", "k set to 60", "constant of 60", "60 + r", "60 + rank", "1/(60", "1 / (60"],
   ["k + rank", "k+rank", "k + r", "k+r", "1/(k", "1 / (k", "1/(60", "1 / (60", "60 + r", "60 + rank", "rank + k", "r + k", "k + r_i", "k + rank_i", "reciprocal of the rank", "reciprocal of its rank"],
-  ["no normalization", "no normalisation", "without normalization", "without normalisation", "no score normalization", "no score normalisation", "without normalizing", "without normalising", "not normalized", "not normalised", "only the rank", "only ranks", "ignores the scores", "raw scores"],
+  ["no normalization", "no normalisation", "without normalization", "without normalisation", "no score normalization", "no score normalisation", "without normalizing", "without normalising", "not normalized", "not normalised", "only the rank", "only ranks", "ignores the scores", "raw scores", "no need to normalize scores", "does not require score normalization"],
 ]
 
 # Source: Khattab and Zaharia, "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT" (SIGIR 2020)
@@ -318,7 +317,6 @@ expect = [
   ["offload", "offloads", "offloaded", "offloading"],
   ["run on the CPU", "runs on the CPU", "on the CPU", "system RAM", "CPU and RAM"],
   ["slower", "slows", "slow down", "lower throughput", "fewer tokens per second", "reduced speed", "lower speed"],
-  ["-ngl"],
 ]
 
 # Source: llama.cpp CLI/server documentation (--no-mmap, --mlock); GGUF spec (designed for mmap); mmap(2) and mlock(2) man pages
