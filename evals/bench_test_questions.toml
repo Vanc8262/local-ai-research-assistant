@@ -1,0 +1,393 @@
+# Frozen TEST split for research bench v1 (spec section 6.7). 27 questions, so two can be dropped in review.
+# Drafted 2026-11-28 by a fresh session that had seen no eval results, run folders, claim labels or
+# checker behaviour. Awaiting Van's review and approval. Nothing in the code, the checker, the decider
+# or the codex may be tuned on these: they exist only to score candidate models on frozen code.
+#
+# All are public (they may run hybrid and use the Tavily fallback). None is marked codex, because the
+# codex holds no primary sources for them. `expect` follows research_questions.toml: whole words,
+# case-insensitive, optional plural "s", in the report body only; any one spelling in a group counts.
+# Each group is a fact a correct answer states, not a word any answer would use.
+# The "# Source:" line above each question names the canonical source for its expected facts.
+
+# ---------------------------------------------------------------- python
+
+# Source: PEP 634 (Structural Pattern Matching: Specification), PEP 636 (tutorial)
+[[question]]
+public = true
+id = "python-match-statement"
+topic = "python"
+text = "What does the match statement added in Python 3.10 do, and what kinds of patterns can its case clauses use?"
+expect = [
+  ["structural pattern matching"],
+  ["PEP 634", "PEP-634", "PEP 636", "PEP-636"],
+  ["guard"],
+  ["wildcard"],
+  ["class pattern", "mapping pattern", "sequence pattern", "capture pattern"],
+]
+
+# Source: PEP 518 (build-system table), PEP 517 (build backend interface), PEP 621 (project metadata)
+[[question]]
+public = true
+id = "python-pyproject"
+topic = "python"
+text = "What is the pyproject.toml file in Python packaging, and which PEPs define what goes in it?"
+expect = [
+  ["PEP 518", "PEP-518"],
+  ["PEP 621", "PEP-621"],
+  ["PEP 517", "PEP-517"],
+  ["build-system", "build-backend", "build backend"],
+]
+
+# Source: PEP 492 (Coroutines with async and await syntax); Python asyncio docs
+[[question]]
+public = true
+id = "python-async-await"
+topic = "python"
+text = "How do Python's async def and await keywords work, and what actually runs the code they define?"
+expect = [
+  ["PEP 492", "PEP-492"],
+  ["coroutine"],
+  ["event loop"],
+  ["asyncio"],
+]
+
+# ---------------------------------------------------------------- software engineering
+
+# Source: Semantic Versioning 2.0.0 specification (semver.org)
+[[question]]
+public = true
+id = "semver-rules"
+topic = "software-eng"
+text = "Under Semantic Versioning 2.0.0, what does each part of a version number like 2.4.1 mean, and when should each part be incremented?"
+expect = [
+  ["MAJOR"],
+  ["MINOR"],
+  ["PATCH"],
+  ["backward compatible", "backwards compatible", "backward-compatible", "backwards-compatible"],
+  ["incompatible API", "breaking change", "incompatible change", "backward incompatible", "backwards incompatible", "backward-incompatible", "backwards-incompatible"],
+]
+
+# Source: Robert C. Martin, "Design Principles and Design Patterns" (2000); SOLID acronym by Michael Feathers
+[[question]]
+public = true
+id = "solid-principles"
+topic = "software-eng"
+text = "What does each letter of the SOLID principles of object-oriented design stand for?"
+expect = [
+  ["single responsibility", "single-responsibility"],
+  ["open/closed", "open-closed", "open closed"],
+  ["Liskov"],
+  ["interface segregation"],
+  ["dependency inversion"],
+]
+
+# Source: git-bisect documentation (git-scm.com/docs/git-bisect)
+[[question]]
+public = true
+id = "git-bisect"
+topic = "software-eng"
+text = "How does git bisect help find the commit that introduced a bug, and how can the search be automated?"
+expect = [
+  ["binary search"],
+  ["bisect good", "bisect bad", "good commit", "bad commit"],
+  ["bisect run"],
+  ["bisect start", "bisect reset"],
+]
+
+# ---------------------------------------------------------------- cloud architecture and engineering
+
+# Source: The Twelve-Factor App (12factor.net), factors III Config, IV Backing services, VI Processes
+[[question]]
+public = true
+id = "twelve-factor-app"
+topic = "cloud"
+text = "What does the Twelve-Factor App methodology say an app should do with its configuration, its backing services and its processes?"
+expect = [
+  ["environment variable", "env var", "env variable"],
+  ["attached resource"],
+  ["stateless"],
+  ["share-nothing", "share nothing"],
+]
+
+# Source: Michael Nygard, "Release It!" (2007); Martin Fowler, "CircuitBreaker" (2014); Azure Architecture Center
+[[question]]
+public = true
+id = "circuit-breaker"
+topic = "cloud"
+text = "What is the circuit breaker pattern in distributed systems, and what states does a breaker move through?"
+expect = [
+  ["half-open", "half open"],
+  ["closed"],
+  ["threshold"],
+  ["timeout", "time-out", "cooldown", "cool-down"],
+  ["Nygard", "Release It", "Fowler"],
+]
+
+# Source: Garcia-Molina and Salem, "Sagas" (SIGMOD 1987); Azure Architecture Center "Saga distributed transactions"
+[[question]]
+public = true
+id = "saga-pattern"
+topic = "cloud"
+text = "What is the saga pattern for keeping data consistent across microservices, and what are the two ways to coordinate one?"
+expect = [
+  ["compensating transaction", "compensating action", "compensation"],
+  ["choreography"],
+  ["orchestration", "orchestrator"],
+  ["local transaction"],
+  ["Garcia-Molina", "1987"],
+]
+
+# ---------------------------------------------------------------- machine learning
+
+# Source: Ioffe and Szegedy, "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift" (2015)
+[[question]]
+public = true
+id = "batch-norm"
+topic = "ml"
+text = "What does batch normalization do to a neural network's activations during training, and what changes at inference time?"
+expect = [
+  ["Ioffe"],
+  ["mini-batch", "minibatch", "mini batch"],
+  ["gamma", "γ", "scale and shift", "learnable scale", "learned scale"],
+  ["running average", "running mean", "moving average", "running statistics", "population statistics", "running estimate"],
+  ["internal covariate shift"],
+]
+
+# Source: Kingma and Ba, "Adam: A Method for Stochastic Optimization" (2014, ICLR 2015)
+[[question]]
+public = true
+id = "adam-optimizer"
+topic = "ml"
+text = "How does the Adam optimizer update neural network weights, and what are its default hyperparameters?"
+expect = [
+  ["Kingma"],
+  ["first moment", "first-moment", "momentum"],
+  ["second moment", "second-moment", "uncentered variance", "squared gradient"],
+  ["bias correction", "bias-correction", "bias-corrected", "bias corrected"],
+  ["0.999"],
+]
+
+# Source: Friedman, "Greedy Function Approximation: A Gradient Boosting Machine" (Annals of Statistics, 2001)
+[[question]]
+public = true
+id = "gradient-boosting"
+topic = "ml"
+text = "How does gradient boosting build an ensemble of decision trees?"
+expect = [
+  ["Friedman"],
+  ["residual", "pseudo-residual", "negative gradient"],
+  ["learning rate", "shrinkage"],
+  ["weak learner", "base learner"],
+  ["sequential", "sequentially", "stage-wise", "stagewise", "additive"],
+]
+
+# ---------------------------------------------------------------- AI and LLMs
+
+# Source: Hoffmann et al., "Training Compute-Optimal Large Language Models" (DeepMind, 2022)
+[[question]]
+public = true
+id = "chinchilla-scaling"
+topic = "ai-llm"
+text = "What did DeepMind's 2022 Chinchilla paper conclude about how to divide a fixed training compute budget between model size and training data?"
+expect = [
+  ["Hoffmann"],
+  ["compute-optimal", "compute optimal"],
+  ["Gopher"],
+  ["20 tokens", "tokens per parameter", "1.4 trillion", "1.4T"],
+  ["equal", "equally", "same rate", "in proportion", "proportionally"],
+]
+
+# Source: Sennrich, Haddow and Birch, "Neural Machine Translation of Rare Words with Subword Units" (ACL 2016); Radford et al., GPT-2 (2019)
+[[question]]
+public = true
+id = "bpe-tokenizer"
+topic = "ai-llm"
+text = "How does byte-pair encoding build a tokenizer's vocabulary for large language models?"
+expect = [
+  ["Sennrich"],
+  ["merge", "merged", "merging"],
+  ["most frequent", "frequency", "most common"],
+  ["subword", "sub-word"],
+  ["byte-level", "byte level", "GPT-2"],
+]
+
+# Source: Holtzman et al., "The Curious Case of Neural Text Degeneration" (ICLR 2020)
+[[question]]
+public = true
+id = "nucleus-sampling"
+topic = "ai-llm"
+text = "What is top-p sampling in LLM text generation, and how does it differ from lowering the temperature?"
+expect = [
+  ["nucleus"],
+  ["Holtzman"],
+  ["cumulative"],
+  ["softmax", "logit"],
+]
+
+# ---------------------------------------------------------------- LLM agents
+
+# Source: Model Context Protocol specification (modelcontextprotocol.io); Anthropic announcement, November 2024
+[[question]]
+public = true
+id = "mcp-protocol"
+topic = "agents"
+text = "What is the Model Context Protocol, and what can an MCP server expose to an AI application?"
+expect = [
+  ["Anthropic"],
+  ["JSON-RPC"],
+  ["resource"],
+  ["stdio", "standard input"],
+]
+
+# Source: Shinn et al., "Reflexion: Language Agents with Verbal Reinforcement Learning" (NeurIPS 2023)
+[[question]]
+public = true
+id = "reflexion-agents"
+topic = "agents"
+text = "How does the Reflexion framework help an LLM agent improve across repeated attempts at a task?"
+expect = [
+  ["Shinn"],
+  ["verbal reinforcement", "verbal feedback", "self-reflection", "self reflection", "verbal reflection"],
+  ["episodic memory", "memory buffer", "episodic buffer"],
+  ["HumanEval", "ALFWorld", "HotpotQA"],
+  ["fine-tuning", "fine-tune", "weight update", "weights", "gradient"],
+]
+
+# Source: Park et al., "Generative Agents: Interactive Simulacra of Human Behavior" (UIST 2023)
+[[question]]
+public = true
+id = "generative-agents"
+topic = "agents"
+text = "What architecture did the 2023 Generative Agents paper from Stanford and Google give its simulated characters, and where were they tested?"
+expect = [
+  ["memory stream"],
+  ["reflection"],
+  ["planning", "plan"],
+  ["recency", "importance", "relevance"],
+  ["Smallville"],
+]
+
+# ---------------------------------------------------------------- RAG
+
+# Source: Cormack, Clarke and Buettcher, "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods" (SIGIR 2009)
+[[question]]
+public = true
+id = "rrf-fusion"
+topic = "rag"
+text = "How does reciprocal rank fusion combine the ranked result lists from several retrievers?"
+expect = [
+  ["Cormack"],
+  ["60"],
+  ["k + rank", "k+rank", "k + r", "k+r", "1/(k"],
+  ["normalization", "normalisation", "normalize", "normalise", "normalized", "normalised", "normalizing", "normalising"],
+]
+
+# Source: Khattab and Zaharia, "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT" (SIGIR 2020)
+[[question]]
+public = true
+id = "colbert"
+topic = "rag"
+text = "How does the ColBERT retrieval model score a query against a document, and how does that differ from single-vector dense retrieval?"
+expect = [
+  ["late interaction"],
+  ["MaxSim", "maximum similarity"],
+  ["Khattab"],
+  ["token embedding", "token-level", "per-token", "each token", "multi-vector", "multi vector", "multiple vectors"],
+  ["precompute", "precomputed", "pre-computed", "offline"],
+]
+
+# Source: Liu et al., "Lost in the Middle: How Language Models Use Long Contexts" (2023, TACL 2024)
+[[question]]
+public = true
+id = "lost-in-the-middle"
+topic = "rag"
+text = "What did the 2023 Lost in the Middle study find about how well LLMs use information placed at different positions in a long input?"
+expect = [
+  ["U-shaped", "U-shape", "U shape", "U-curve"],
+  ["beginning", "start"],
+  ["Liu"],
+  ["multi-document", "key-value retrieval", "Natural Questions", "NaturalQuestions"],
+]
+
+# ---------------------------------------------------------------- local models
+
+# Source: llama.cpp README and server/CLI documentation (-ngl, --n-gpu-layers)
+[[question]]
+public = true
+id = "llamacpp-gpu-offload"
+topic = "local-models"
+text = "In llama.cpp, what does the --n-gpu-layers option control, and what is the trade-off of setting it lower than the model's total layer count?"
+expect = [
+  ["VRAM", "video memory", "GPU memory"],
+  ["offload", "offloads", "offloaded", "offloading"],
+  ["CPU", "system RAM"],
+  ["slower", "speed", "throughput", "tokens per second", "tokens/s"],
+]
+
+# Source: arithmetic (parameters x bytes per weight); Hugging Face "Model memory" docs. 7e9 x 2 bytes = 14 GB = 13.0 GiB
+[[question]]
+public = true
+id = "weights-memory-7b"
+topic = "local-models"
+text = "Roughly how much memory do the weights of a 7-billion-parameter language model take at 16-bit, 8-bit and 4-bit precision, and what else uses memory when it runs?"
+expect = [
+  ["14 GB", "14GB", "14 gigabytes", "13 GiB"],
+  ["7 GB", "7GB", "7 gigabytes", "6.5 GiB"],
+  ["3.5 GB", "3.5GB", "3.5 gigabytes", "3.3 GiB", "4 GB", "4GB"],
+  ["2 bytes", "two bytes", "bytes per parameter", "bytes per weight"],
+  ["KV cache", "KV-cache", "key-value cache", "activations"],
+]
+
+# Source: Jelinek et al. (1977) definition of perplexity; llama.cpp tools/perplexity README (WikiText-2, KL divergence)
+[[question]]
+public = true
+id = "perplexity-quant"
+topic = "local-models"
+text = "What is perplexity as a language model metric, and how is it used to judge the quality lost by quantizing a local model?"
+expect = [
+  ["exponential", "exponent", "exponentiated", "exp"],
+  ["cross-entropy", "cross entropy", "log-likelihood", "log likelihood", "log probability", "log-probability"],
+  ["WikiText"],
+  ["KL divergence", "KL-divergence", "KLD", "Kullback"],
+]
+
+# ---------------------------------------------------------------- data science and analytics
+
+# Source: Simpson (1951); Bickel, Hammel and O'Connell, "Sex Bias in Graduate Admissions: Data from Berkeley" (Science, 1975); Charig et al. (BMJ, 1986)
+[[question]]
+public = true
+id = "simpsons-paradox"
+topic = "data"
+text = "What is Simpson's paradox, and what is a well-known real-world example of it?"
+expect = [
+  ["confounding", "confounder", "lurking variable"],
+  ["reverse", "reverses", "reversed", "reversal", "reversing"],
+  ["Berkeley", "kidney stone"],
+  ["aggregate", "aggregated", "combined", "pooled"],
+]
+
+# Source: Kimball and Ross, "The Data Warehouse Toolkit" (dimensional modeling)
+[[question]]
+public = true
+id = "star-schema"
+topic = "data"
+text = "What is a star schema in a data warehouse, and why is it laid out that way?"
+expect = [
+  ["fact table"],
+  ["dimension table", "dimension"],
+  ["Kimball"],
+  ["denormalized", "denormalised", "denormalization", "denormalisation", "fewer joins"],
+]
+
+# Source: ISO SQL:2003 window functions; PostgreSQL documentation, "Window Functions" tutorial and function reference
+[[question]]
+public = true
+id = "sql-window-functions"
+topic = "data"
+text = "What do SQL window functions do, and how do ROW_NUMBER, RANK and DENSE_RANK differ?"
+expect = [
+  ["PARTITION BY"],
+  ["ORDER BY"],
+  ["tie", "tied"],
+  ["gap", "skip", "skips", "skipped"],
+]
