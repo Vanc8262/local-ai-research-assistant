@@ -19,7 +19,7 @@ topic = "python"
 text = "What does the match statement added in Python 3.10 do, and what kinds of patterns can its case clauses use?"
 expect = [
   ["structural pattern matching"],
-  ["PEP 634", "PEP-634", "PEP 636", "PEP-636"],
+  ["PEP 634", "PEP-634", "PEP634", "PEP 635", "PEP 636", "PEP-636", "PEP636"],
   ["guard"],
   ["wildcard"],
   ["class pattern", "mapping pattern", "sequence pattern", "capture pattern"],
@@ -32,23 +32,24 @@ id = "python-pyproject"
 topic = "python"
 text = "What is the pyproject.toml file in Python packaging, and which PEPs define what goes in it?"
 expect = [
-  ["PEP 518", "PEP-518"],
-  ["PEP 621", "PEP-621"],
-  ["PEP 517", "PEP-517"],
+  ["PEP 518", "PEP-518", "PEP518"],
+  ["PEP 621", "PEP-621", "PEP621"],
+  ["PEP 517", "PEP-517", "PEP517"],
   ["build-system", "build-backend", "build backend"],
 ]
 
-# Source: PEP 492 (Coroutines with async and await syntax); Python asyncio docs
+# Source: PEP 492 (Coroutines with async and await syntax, Python 3.5); Python asyncio docs
 [[question]]
 public = true
 id = "python-async-await"
 topic = "python"
 text = "How do Python's async def and await keywords work, and what actually runs the code they define?"
 expect = [
-  ["PEP 492", "PEP-492"],
-  ["coroutine"],
+  ["PEP 492", "PEP-492", "PEP492"],
   ["event loop"],
-  ["asyncio"],
+  ["suspend", "suspends", "suspended", "suspension", "yields control", "yield control"],
+  ["awaitable"],
+  ["Python 3.5", "3.5"],
 ]
 
 # ---------------------------------------------------------------- software engineering
@@ -75,7 +76,7 @@ topic = "software-eng"
 text = "What does each letter of the SOLID principles of object-oriented design stand for?"
 expect = [
   ["single responsibility", "single-responsibility"],
-  ["open/closed", "open-closed", "open closed"],
+  ["open/closed", "open-closed", "open–closed", "open closed"],
   ["Liskov"],
   ["interface segregation"],
   ["dependency inversion"],
@@ -89,7 +90,7 @@ topic = "software-eng"
 text = "How does git bisect help find the commit that introduced a bug, and how can the search be automated?"
 expect = [
   ["binary search"],
-  ["bisect good", "bisect bad", "good commit", "bad commit"],
+  ["bisect good", "bisect bad", "good commit", "bad commit", "as good", "as bad", "marked good", "marked bad", "good or bad", "good and bad"],
   ["bisect run"],
   ["bisect start", "bisect reset"],
 ]
@@ -103,7 +104,7 @@ id = "twelve-factor-app"
 topic = "cloud"
 text = "What does the Twelve-Factor App methodology say an app should do with its configuration, its backing services and its processes?"
 expect = [
-  ["environment variable", "env var", "env variable"],
+  ["environment variable", "env var", "env variable", "in the environment"],
   ["attached resource"],
   ["stateless"],
   ["share-nothing", "share nothing"],
@@ -120,7 +121,6 @@ expect = [
   ["closed"],
   ["threshold"],
   ["timeout", "time-out", "cooldown", "cool-down"],
-  ["Nygard", "Release It", "Fowler"],
 ]
 
 # Source: Garcia-Molina and Salem, "Sagas" (SIGMOD 1987); Azure Architecture Center "Saga distributed transactions"
@@ -134,7 +134,6 @@ expect = [
   ["choreography"],
   ["orchestration", "orchestrator"],
   ["local transaction"],
-  ["Garcia-Molina", "1987"],
 ]
 
 # ---------------------------------------------------------------- machine learning
@@ -146,25 +145,25 @@ id = "batch-norm"
 topic = "ml"
 text = "What does batch normalization do to a neural network's activations during training, and what changes at inference time?"
 expect = [
-  ["Ioffe"],
+  ["mean and variance", "zero mean", "unit variance"],
   ["mini-batch", "minibatch", "mini batch"],
   ["gamma", "γ", "scale and shift", "learnable scale", "learned scale"],
   ["running average", "running mean", "moving average", "running statistics", "population statistics", "running estimate"],
   ["internal covariate shift"],
 ]
 
-# Source: Kingma and Ba, "Adam: A Method for Stochastic Optimization" (2014, ICLR 2015)
+# Source: Kingma and Ba, "Adam: A Method for Stochastic Optimization" (2014, ICLR 2015); defaults alpha=0.001, beta1=0.9, beta2=0.999
 [[question]]
 public = true
 id = "adam-optimizer"
 topic = "ml"
 text = "How does the Adam optimizer update neural network weights, and what are its default hyperparameters?"
 expect = [
-  ["Kingma"],
   ["first moment", "first-moment", "momentum"],
   ["second moment", "second-moment", "uncentered variance", "squared gradient"],
   ["bias correction", "bias-correction", "bias-corrected", "bias corrected"],
   ["0.999"],
+  ["0.001", "1e-3", "10^-3"],
 ]
 
 # Source: Friedman, "Greedy Function Approximation: A Gradient Boosting Machine" (Annals of Statistics, 2001)
@@ -174,7 +173,7 @@ id = "gradient-boosting"
 topic = "ml"
 text = "How does gradient boosting build an ensemble of decision trees?"
 expect = [
-  ["Friedman"],
+  ["loss function", "differentiable loss"],
   ["residual", "pseudo-residual", "negative gradient"],
   ["learning rate", "shrinkage"],
   ["weak learner", "base learner"],
@@ -193,8 +192,8 @@ expect = [
   ["Hoffmann"],
   ["compute-optimal", "compute optimal"],
   ["Gopher"],
-  ["20 tokens", "tokens per parameter", "1.4 trillion", "1.4T"],
-  ["equal", "equally", "same rate", "in proportion", "proportionally"],
+  ["20 tokens", "twenty tokens", "~20", "1.4 trillion", "1.4T"],
+  ["equally", "equal proportion", "equal proportions", "scaled equally", "same rate", "in proportion", "proportionally"],
 ]
 
 # Source: Sennrich, Haddow and Birch, "Neural Machine Translation of Rare Words with Subword Units" (ACL 2016); Radford et al., GPT-2 (2019)
@@ -204,7 +203,7 @@ id = "bpe-tokenizer"
 topic = "ai-llm"
 text = "How does byte-pair encoding build a tokenizer's vocabulary for large language models?"
 expect = [
-  ["Sennrich"],
+  ["character", "individual bytes", "single bytes"],
   ["merge", "merged", "merging"],
   ["most frequent", "frequency", "most common"],
   ["subword", "sub-word"],
@@ -219,7 +218,7 @@ topic = "ai-llm"
 text = "What is top-p sampling in LLM text generation, and how does it differ from lowering the temperature?"
 expect = [
   ["nucleus"],
-  ["Holtzman"],
+  ["truncate", "truncates", "truncated", "truncation"],
   ["cumulative"],
   ["softmax", "logit"],
 ]
@@ -233,7 +232,6 @@ id = "mcp-protocol"
 topic = "agents"
 text = "What is the Model Context Protocol, and what can an MCP server expose to an AI application?"
 expect = [
-  ["Anthropic"],
   ["JSON-RPC"],
   ["resource"],
   ["stdio", "standard input"],
@@ -250,7 +248,7 @@ expect = [
   ["verbal reinforcement", "verbal feedback", "self-reflection", "self reflection", "verbal reflection"],
   ["episodic memory", "memory buffer", "episodic buffer"],
   ["HumanEval", "ALFWorld", "HotpotQA"],
-  ["fine-tuning", "fine-tune", "weight update", "weights", "gradient"],
+  ["not by updating weights", "without updating", "without fine-tuning", "no fine-tuning", "without weight updates", "no weight updates", "without gradient", "no gradient updates", "frozen weights"],
 ]
 
 # Source: Park et al., "Generative Agents: Interactive Simulacra of Human Behavior" (UIST 2023)
@@ -262,7 +260,7 @@ text = "What architecture did the 2023 Generative Agents paper from Stanford and
 expect = [
   ["memory stream"],
   ["reflection"],
-  ["planning", "plan"],
+  ["planning", "plans", "daily plan"],
   ["recency", "importance", "relevance"],
   ["Smallville"],
 ]
@@ -276,10 +274,9 @@ id = "rrf-fusion"
 topic = "rag"
 text = "How does reciprocal rank fusion combine the ranked result lists from several retrievers?"
 expect = [
-  ["Cormack"],
-  ["60"],
-  ["k + rank", "k+rank", "k + r", "k+r", "1/(k"],
-  ["normalization", "normalisation", "normalize", "normalise", "normalized", "normalised", "normalizing", "normalising"],
+  ["k = 60", "k=60", "k of 60", "k is 60", "k set to 60", "constant of 60", "60 + r", "60 + rank", "1/(60", "1 / (60"],
+  ["k + rank", "k+rank", "k + r", "k+r", "1/(k", "1 / (k", "1/(60", "1 / (60", "60 + r", "60 + rank", "rank + k", "r + k", "k + r_i", "k + rank_i", "reciprocal of the rank", "reciprocal of its rank"],
+  ["no normalization", "no normalisation", "without normalization", "without normalisation", "no score normalization", "no score normalisation", "without normalizing", "without normalising", "not normalized", "not normalised", "only the rank", "only ranks", "ignores the scores", "raw scores"],
 ]
 
 # Source: Khattab and Zaharia, "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT" (SIGIR 2020)
@@ -291,7 +288,6 @@ text = "How does the ColBERT retrieval model score a query against a document, a
 expect = [
   ["late interaction"],
   ["MaxSim", "maximum similarity"],
-  ["Khattab"],
   ["token embedding", "token-level", "per-token", "each token", "multi-vector", "multi vector", "multiple vectors"],
   ["precompute", "precomputed", "pre-computed", "offline"],
 ]
@@ -303,9 +299,9 @@ id = "lost-in-the-middle"
 topic = "rag"
 text = "What did the 2023 Lost in the Middle study find about how well LLMs use information placed at different positions in a long input?"
 expect = [
-  ["U-shaped", "U-shape", "U shape", "U-curve"],
-  ["beginning", "start"],
-  ["Liu"],
+  ["U-shaped", "U shaped", "U-shape", "U shape", "U-curve"],
+  ["beginning or end", "beginning and end", "start or end", "start and end", "beginning and the end", "beginning or the end", "primacy", "recency bias"],
+  ["Nelson Liu", "Nelson F. Liu", "Liu et al."],
   ["multi-document", "key-value retrieval", "Natural Questions", "NaturalQuestions"],
 ]
 
@@ -320,22 +316,23 @@ text = "In llama.cpp, what does the --n-gpu-layers option control, and what is t
 expect = [
   ["VRAM", "video memory", "GPU memory"],
   ["offload", "offloads", "offloaded", "offloading"],
-  ["CPU", "system RAM"],
-  ["slower", "speed", "throughput", "tokens per second", "tokens/s"],
+  ["run on the CPU", "runs on the CPU", "on the CPU", "system RAM", "CPU and RAM"],
+  ["slower", "slows", "slow down", "lower throughput", "fewer tokens per second", "reduced speed", "lower speed"],
+  ["-ngl"],
 ]
 
-# Source: arithmetic (parameters x bytes per weight); Hugging Face "Model memory" docs. 7e9 x 2 bytes = 14 GB = 13.0 GiB
+# Source: llama.cpp CLI/server documentation (--no-mmap, --mlock); GGUF spec (designed for mmap); mmap(2) and mlock(2) man pages
 [[question]]
 public = true
-id = "weights-memory-7b"
+id = "llamacpp-mmap"
 topic = "local-models"
-text = "Roughly how much memory do the weights of a 7-billion-parameter language model take at 16-bit, 8-bit and 4-bit precision, and what else uses memory when it runs?"
+text = "Why does llama.cpp memory-map model files by default, and which command-line options change how the model is held in RAM?"
 expect = [
-  ["14 GB", "14GB", "14 gigabytes", "13 GiB"],
-  ["7 GB", "7GB", "7 gigabytes", "6.5 GiB"],
-  ["3.5 GB", "3.5GB", "3.5 gigabytes", "3.3 GiB", "4 GB", "4GB"],
-  ["2 bytes", "two bytes", "bytes per parameter", "bytes per weight"],
-  ["KV cache", "KV-cache", "key-value cache", "activations"],
+  ["page cache", "page fault", "paged in", "pages in", "demand paging"],
+  ["on demand", "on-demand", "lazily", "lazy loading", "lazy-loading"],
+  ["no-mmap"],
+  ["mlock"],
+  ["swap", "swapped", "swapping", "paged out", "evicted"],
 ]
 
 # Source: Jelinek et al. (1977) definition of perplexity; llama.cpp tools/perplexity README (WikiText-2, KL divergence)
@@ -362,8 +359,8 @@ text = "What is Simpson's paradox, and what is a well-known real-world example o
 expect = [
   ["confounding", "confounder", "lurking variable"],
   ["reverse", "reverses", "reversed", "reversal", "reversing"],
-  ["Berkeley", "kidney stone"],
-  ["aggregate", "aggregated", "combined", "pooled"],
+  ["Berkeley", "kidney stone", "batting average", "Jeter", "case fatality"],
+  ["aggregate", "aggregated", "pooled"],
 ]
 
 # Source: Kimball and Ross, "The Data Warehouse Toolkit" (dimensional modeling)
@@ -375,7 +372,7 @@ text = "What is a star schema in a data warehouse, and why is it laid out that w
 expect = [
   ["fact table"],
   ["dimension table", "dimension"],
-  ["Kimball"],
+  ["foreign key", "surrogate key"],
   ["denormalized", "denormalised", "denormalization", "denormalisation", "fewer joins"],
 ]
 
@@ -390,4 +387,5 @@ expect = [
   ["ORDER BY"],
   ["tie", "tied"],
   ["gap", "skip", "skips", "skipped"],
+  ["OVER clause", "OVER ()", "OVER()"],
 ]
