@@ -1,0 +1,202 @@
+# Research bench v1 TEST split, written 2026-11-28 by a fresh session with no access to eval
+# results, run outputs, the checker, the decider or the referee. Approved by Van 2026-11-29 (not
+# frozen yet: freezing is Task 9).
+#
+# All are public (they may run hybrid). None is marked codex. `expect` follows the dev files:
+# whole words, case-insensitive, optional plural "s", in the report body only; any one spelling in
+# a group counts. Each group is a fact a correct answer states, not a word any answer would use.
+# 27 drafted. In review (Van, 2026-11-29): dropped llamacpp-partial-offload (too close to the dev GGUF
+# question) and chinchilla-compute (paper trivia); sharpened the groups that any on-topic report would
+# match (semver, batch norm, imbalanced accuracy, Simpson's paradox); kept both Ollama engine answers.
+# 25 questions; local-models and ai-llm have 2 each, every other topic 3.
+
+# --- python ---
+
+[[question]]
+public = true
+id = "python-mro"
+topic = "python"
+text = "How does Python decide which parent class to search first when a class inherits from several base classes?"
+expect = [["C3", "C3 linearization", "C3 linearisation"], ["MRO", "__mro__", "method resolution order"], ["super", "super()"], ["diamond", "left-to-right", "left to right", "monotonic", "monotonicity", "local precedence"]]
+
+[[question]]
+public = true
+id = "asyncio-single-thread"
+topic = "python"
+text = "How does Python's asyncio library run many concurrent tasks on a single thread?"
+expect = [["event loop"], ["coroutine", "async def"], ["await"], ["cooperative", "cooperative multitasking", "cooperatively", "yield control", "yields control", "yielding control", "non-blocking"]]
+
+[[question]]
+public = true
+id = "cpython-memory-freeing"
+topic = "python"
+text = "How does CPython free the memory of objects that are no longer used, including groups of objects that point to each other?"
+expect = [["reference counting", "reference count", "refcount", "refcounting", "reference counts"], ["garbage collector", "cyclic garbage collector", "cycle detector", "gc module", "cycle collector"], ["generation", "generational"]]
+
+# --- software-eng ---
+
+[[question]]
+public = true
+id = "semver-numbers"
+topic = "software-eng"
+text = "In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?"
+expect = [["public API", "public interface"], ["backward compatible", "backwards compatible", "backward-compatible", "backwards-compatible", "breaking change", "incompatible"], ["reset to 0", "reset to zero", "resets to 0", "resets to zero", "set to 0", "set to zero"], ["0.y.z", "initial development", "major version zero", "1.0.0"]]
+
+[[question]]
+public = true
+id = "solid-l-principle"
+topic = "software-eng"
+text = "What does the 'L' in the SOLID object-oriented design principles require, and who first stated it?"
+expect = [["Liskov", "Barbara Liskov"], ["substitution", "substitutable", "substitute", "substituted"], ["subtype", "derived class", "subclass"], ["precondition", "postcondition", "invariant"]]
+
+[[question]]
+public = true
+id = "mutation-testing"
+topic = "software-eng"
+text = "How does mutation testing judge the quality of a test suite?"
+expect = [["mutant"], ["killed", "kill", "kills"], ["survived", "survive", "survives", "surviving"], ["mutation score"]]
+
+# --- cloud ---
+
+[[question]]
+public = true
+id = "circuit-breaker"
+topic = "cloud"
+text = "How does the circuit breaker pattern stop one failing service from bringing down the services that call it?"
+expect = [["half-open", "half open"], ["fail fast", "fails fast", "failing fast", "fail-fast"], ["threshold", "failure threshold"], ["timeout", "cooldown", "cool-down", "reset timeout", "sleep window"]]
+
+[[question]]
+public = true
+id = "s3-read-after-write"
+topic = "cloud"
+text = "What guarantee does Amazon S3 give today about reading an object right after it is written or overwritten, and how did that change?"
+expect = [["strong read-after-write", "read-after-write", "strong consistency", "strongly consistent"], ["2020"], ["eventual consistency", "eventually consistent"]]
+
+[[question]]
+public = true
+id = "twelve-factor-config"
+topic = "cloud"
+text = "What does the Twelve-Factor App methodology say about where configuration lives and how backing services are treated, and who wrote it?"
+expect = [["environment variables", "environment variable", "env vars", "env var"], ["attached resources", "attached resource"], ["Heroku", "Adam Wiggins"], ["database", "SMTP", "MySQL", "Postgres", "Memcached", "S3"]]
+
+# --- ml ---
+
+[[question]]
+public = true
+id = "batch-norm-train-vs-infer"
+topic = "ml"
+text = "What does batch normalization do to a neural network layer's inputs, and how does it behave differently at training time and at inference time?"
+expect = [["mini-batch statistics", "batch statistics", "mini-batch mean", "batch mean", "per-batch"], ["running average", "moving average", "running mean", "running statistics", "population statistics", "exponential moving average"], ["gamma", "beta", "scale and shift", "learnable parameters", "learned parameters", "learnable scale"], ["Ioffe", "Szegedy", "internal covariate shift"]]
+
+[[question]]
+public = true
+id = "boosting-vs-forest"
+topic = "ml"
+text = "How does gradient boosting build an ensemble of decision trees, and how does that differ from a random forest?"
+expect = [["residual", "pseudo-residual", "pseudo-residuals"], ["sequential", "sequentially"], ["bagging", "bootstrap aggregating", "bootstrap"], ["learning rate", "shrinkage"]]
+
+[[question]]
+public = true
+id = "imbalanced-accuracy"
+topic = "ml"
+text = "Why can accuracy be misleading when one class is far rarer than the other, and what metrics and remedies are used instead?"
+expect = [["majority class", "accuracy paradox", "always predict", "always predicts", "always predicting"], ["precision-recall curve", "PR curve", "PR-AUC", "PR AUC", "AUPRC", "average precision", "Matthews correlation coefficient", "MCC", "balanced accuracy"], ["F1", "F1 score", "F1-score", "F-score", "F-measure"], ["SMOTE", "oversampling", "over-sampling", "undersampling", "under-sampling", "resampling", "class weight", "class weights", "class_weight"]]
+
+# --- ai-llm ---
+
+[[question]]
+public = true
+id = "bpe-tokenizer"
+topic = "ai-llm"
+text = "How does byte-pair encoding build the vocabulary of a tokenizer for language models?"
+expect = [["merge", "merges", "merged", "merging"], ["frequent", "frequency", "most frequent"], ["subword", "sub-word"], ["individual characters", "single characters", "alphabet", "initial vocabulary", "base vocabulary", "unique characters"]]
+
+[[question]]
+public = true
+id = "temperature-top-p"
+topic = "ai-llm"
+text = "How do temperature and top-p (nucleus) sampling change which tokens an LLM picks when it generates text?"
+expect = [["softmax"], ["logit", "logits"], ["cumulative", "cumulative probability"], ["greedy", "argmax", "deterministic"]]
+
+[[question]]
+public = true
+id = "mcp-protocol"
+topic = "agents"
+text = "What is Anthropic's Model Context Protocol, and how do its clients and servers talk to each other?"
+expect = [["JSON-RPC", "JSON-RPC 2.0", "JSONRPC"], ["stdio", "standard input", "Streamable HTTP", "SSE", "server-sent events"], ["Language Server Protocol", "LSP"], ["2024"], ["capability negotiation", "handshake", "initialize"]]
+
+[[question]]
+public = true
+id = "reflexion-agents"
+topic = "agents"
+text = "How does the Reflexion framework let an LLM agent do better on later attempts without updating the model's weights?"
+expect = [["verbal", "verbal reinforcement", "verbal feedback"], ["episodic memory", "memory buffer", "long-term memory", "persistent memory"], ["self-reflection", "self reflection", "reflection"], ["evaluator", "actor"], ["HumanEval", "ALFWorld", "HotpotQA"]]
+
+[[question]]
+public = true
+id = "swe-bench"
+topic = "agents"
+text = "What does the SWE-bench benchmark ask coding agents to do, and where do its tasks come from?"
+expect = [["GitHub"], ["pull request", "pull requests", "PR", "PRs"], ["2,294", "2294", "12 repositories", "12 popular", "twelve repositories"], ["fail-to-pass", "FAIL_TO_PASS", "fail to pass", "unit test", "unit tests"]]
+
+# --- rag ---
+
+[[question]]
+public = true
+id = "rrf-fusion"
+topic = "rag"
+text = "How does RRF merge the ranked result lists from keyword search and vector search in hybrid retrieval?"
+expect = [["60", "k=60", "k = 60"], ["Cormack", "Clarke", "Buettcher", "Büttcher", "Waterloo"], ["normalization", "normalize", "normalisation", "normalise", "different scales", "incomparable"]]
+
+[[question]]
+public = true
+id = "ragas-metrics"
+topic = "rag"
+text = "Which core metrics does the Ragas framework use to evaluate a RAG pipeline, and what does each one check?"
+expect = [["faithfulness"], ["answer relevancy", "answer relevance", "response relevancy"], ["context precision"], ["context recall"]]
+
+[[question]]
+public = true
+id = "lost-in-the-middle"
+topic = "rag"
+text = "What did the 'Lost in the Middle' study find about where in a long input LLMs make the best use of relevant information?"
+expect = [["beginning", "primacy", "start of the input", "start of the context", "start of the prompt"], ["recency", "end of the input", "end of the context", "end of the prompt", "end of the document"], ["U-shaped", "U-shape", "U shape", "U-curve"], ["Liu", "Stanford", "Samaya", "TACL"]]
+
+# --- local-models ---
+
+[[question]]
+public = true
+id = "ollama-packaging"
+topic = "local-models"
+text = "How does Ollama package and serve models on a local machine: what file defines a model, what weight format does it use, and what engine and port does it run on?"
+expect = [["Modelfile"], ["GGUF"], ["llama.cpp", "ggml", "Ollama engine", "new engine"], ["11434"]]
+
+[[question]]
+public = true
+id = "apple-mlx"
+topic = "local-models"
+text = "What is Apple's MLX framework, and what feature of Apple silicon Macs makes it well suited to running LLMs locally?"
+expect = [["unified memory"], ["lazy", "lazily", "lazy evaluation", "lazy computation"], ["NumPy"], ["Metal"]]
+
+# --- data ---
+
+[[question]]
+public = true
+id = "simpsons-paradox"
+topic = "data"
+text = "What is Simpson's paradox, and what classic real-world dataset is used to illustrate it?"
+expect = [["Berkeley", "kidney stone", "kidney stones"], ["confounding", "confounder", "confounders", "lurking variable", "confounding variable"], ["1973", "Bickel", "Charig", "1986"], ["Edward Simpson", "E. H. Simpson", "1951", "Yule", "Udny Yule"]]
+
+[[question]]
+public = true
+id = "sql-window-functions"
+topic = "data"
+text = "How do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?"
+expect = [["PARTITION BY"], ["ROW_NUMBER", "RANK", "DENSE_RANK", "LAG", "LEAD"], ["running total", "running totals", "cumulative sum", "moving average", "rolling", "ranking", "top-n", "previous row", "preceding row", "year-over-year"]]
+
+[[question]]
+public = true
+id = "parquet-columnar"
+topic = "data"
+text = "Why do analytics queries usually run faster on Apache Parquet files than on CSV files?"
+expect = [["columnar", "column-oriented", "column oriented", "column store"], ["row group", "row groups", "row-group", "rowgroup"], ["predicate pushdown", "pushdown", "push down", "column pruning", "min and max", "min-max", "zone map"], ["compression", "compressed", "compresses", "dictionary encoding", "run-length encoding", "RLE"]]
