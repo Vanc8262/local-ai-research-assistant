@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from assistant.verify import CITATION_RE
+from assistant.referee import PROMPT_VERSION
 from assistant.calibration import (PAIR_FIELDS, agreement, judge_pairs, meets, recall, sample_pairs, spot_check)
 
 PAGE = "Alpha is very fast indeed. Beta is slow. Gamma is blue."
@@ -101,7 +102,7 @@ def test_spot_check_blanks_labels(tmp_path):
         w.writerows(rows)
     out = spot_check(src, tmp_path / "s.csv", n=25)
     assert len(out) == 25 and len({r["pair_id"] for r in out}) == 25
-    assert all(r["label"] == "" and r["labeller"] == "" for r in read(tmp_path / "s.csv"))
+    assert all(r["label"] == r["labeller"] == r["note"] == "" for r in read(tmp_path / "s.csv"))
     assert [r["pair_id"] for r in out] == [r["pair_id"] for r in spot_check(src, tmp_path / "s2.csv", n=25)]
 
 
@@ -285,7 +286,7 @@ def test_calibrate_sample_and_spot_default_to_the_repo_results(calibrate, monkey
 
 def test_calibrate_run_refuses_another_prompt(calibrate, capsys):
     spec = calibrate.tmp / "bench.toml"
-    spec.write_text(BENCH.read_text(encoding="utf-8").replace("prompt_version = 1", "prompt_version = 2"),
+    spec.write_text(BENCH.read_text(encoding="utf-8").replace(f"prompt_version = {PROMPT_VERSION}", f"prompt_version = {PROMPT_VERSION + 1}"),
                     encoding="utf-8")
     assert calibrate("run", str(calibrate.labelled), bench=spec) == 1
     assert "prompt version" in capsys.readouterr().out and calibrate.state["judged"] == 0

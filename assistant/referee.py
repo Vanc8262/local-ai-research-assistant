@@ -33,35 +33,49 @@ from .text import best_passages
 from .verify import quote_in_source, split_claims, squash
 
 LABELS = ("supported", "not_supported", "unclear")
-PROMPT_VERSION = 1
+PROMPT_VERSION = 4   # 2: thinking off (v1 ran out of its 4000 tokens thinking on a third of the calibration pairs);
+                     # 3: the labelling rule agreed with Van on 2026-11-29 spelled out (v2 passed most unbacked details)
+                     # 4: citation leftovers are not details (v3 failed verbatim sentences over "[1509.05393]" or ", , .")
 PASSAGE_COUNT = 6
 SEED = 20261115
 MAX_TOKENS = 4000
 TEMPERATURE = 0
+THINKING = False
 
 PROMPT = """You are the referee of a research report. Judge one sentence of the report against
-the passages of the one source it cites.
+the passages of the one source it cites. Judge only what these passages say, not what you know.
 
 Sentence: {statement}
 
 Passages from source [{index}] ({title}):
 {passages}
 
-Think it through, then end your reply with one JSON object and nothing after it:
+Rules:
+- "supported": the passages back the sentence's main point, and every specific detail in the sentence is in the
+  passages: each number or range, version, named feature, tool, product or person, and each quoted phrase.
+- "not_supported": the passages contradict the sentence, say nothing about its main point, or lack one of its
+  specific details (a figure, version, name or quote that is not in the passages, or that the passages give for
+  something else). A sentence about what other sources say is not_supported.
+- Vague wording or emphasis, or a sentence that tells only part of what the passages say, is not a reason for
+  not_supported.
+- Citation leftovers are not details: ignore bracketed references such as [2410.06300] and stray commas
+  or spaces before the full stop.
+- "unclear": you cannot tell.
+
+First list each specific detail in the sentence and whether the passages contain it. Then end your reply with one
+JSON object and nothing after it:
 {{"verdict": "supported" | "not_supported" | "unclear", "quote": "<the exact sentence from the passages that supports it, or empty>", "reason": "<one short sentence>"}}
-"supported" means the passages state the sentence, including any version numbers and figures in it.
-"not_supported" means the passages contradict it or say nothing about it. "unclear" means you cannot tell.
 Copy the quote exactly; do not paraphrase.
 """
 RETRY = "\n\nEnd your reply with the JSON object only; nothing may come after it."
 
 
 def prompt_hash(prompt: str = PROMPT, retry: str = RETRY, passages: int = PASSAGE_COUNT, seed: int = SEED,
-                max_tokens: int = MAX_TOKENS, temperature: float = TEMPERATURE) -> str:
+                max_tokens: int = MAX_TOKENS, temperature: float = TEMPERATURE, thinking: bool = THINKING) -> str:
     """sha256 of everything that decides what the referee is asked: a change to any of it is a new
     referee prompt, which the bench spec pins as [referee] prompt_hash."""
     text = json.dumps({"prompt": prompt, "retry": retry, "passages": passages, "seed": seed,
-                       "max_tokens": max_tokens, "temperature": temperature}, sort_keys=True)
+                       "max_tokens": max_tokens, "temperature": temperature, "thinking": thinking}, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -178,7 +192,7 @@ def judge(statement: str, index: str, source: dict | None, text: str, gateway, t
     for attempt in (prompt, prompt + RETRY):
         answer = gateway.ask(tier, [{"role": "user", "content": attempt}], purpose="referee",
                              private=True, max_tokens=MAX_TOKENS, temperature=TEMPERATURE,
-                             extra_body={"seed": SEED, "chat_template_kwargs": {"enable_thinking": True}})
+                             extra_body={"seed": SEED, "chat_template_kwargs": {"enable_thinking": THINKING}})
         if answer.error:
             if transient(answer.error):
                 passing = answer.error

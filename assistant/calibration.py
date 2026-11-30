@@ -122,11 +122,11 @@ def sample_pairs(eval_dirs: list[Path], out: Path, dev_ids: set[str], n: int = 1
 
 
 def spot_check(labelled: Path, out: Path, n: int = 25, seed: int = 20261116) -> list[dict]:
-    """A random n of the labelled pairs with label and labeller blanked, for Van to label blind."""
+    """A random n of the labelled pairs with label, labeller and note blanked, for Van to label blind."""
     rows = [r for r in _read(labelled) if r.get("label")]
     picked = random.Random(seed).sample(rows, min(n, len(rows)))
     for row in picked:
-        row["label"], row["labeller"] = "", ""
+        row["label"], row["labeller"], row["note"] = "", "", ""
     _write(out, picked)
     return picked
 

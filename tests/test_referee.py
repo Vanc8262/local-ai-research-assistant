@@ -68,7 +68,7 @@ def test_supported_with_matching_quote(tmp_path):
     kw = gw.kwargs[0]
     assert kw["temperature"] == 0 and kw["max_tokens"] == 4000 and kw["purpose"] == "referee"
     assert kw["private"] is True
-    assert kw["extra_body"] == {"seed": 20261115, "chat_template_kwargs": {"enable_thinking": True}}
+    assert kw["extra_body"] == {"seed": 20261115, "chat_template_kwargs": {"enable_thinking": False}}
 
 
 def test_quote_not_in_source_becomes_unclear():
@@ -187,7 +187,7 @@ def test_referee_json_written(tmp_path):
     run = make_run(tmp_path, "# Q\n\nBM25 uses term frequency [1].\n\nIt applies saturation to scores [1].\n")
     score_run(run, q(), FakeGateway([verdict("unclear"), verdict("unclear")]), "referee")
     data = json.loads((run / "referee.json").read_text(encoding="utf-8"))
-    assert data["summary"]["prompt_version"] == 1 and data["caveat"] == REFEREE_CAVEAT
+    assert data["summary"]["prompt_version"] == PROMPT_VERSION and data["caveat"] == REFEREE_CAVEAT
     assert data["summary"]["prompt_hash"] == PROMPT_HASH
     assert len(data["judgements"]) == 2 and data["statements"][0]["verdict"] == "unclear"
 
@@ -416,7 +416,7 @@ def test_check_prompt(tmp_path):
 
 def test_score_eval_refuses_another_prompt_before_judging(tmp_path):
     eval_dir, spec, settings, env = eval_folder(tmp_path)
-    spec.referee.prompt_version = 2
+    spec.referee.prompt_version = PROMPT_VERSION + 1
     gw, reloads = FakeGateway([]), []
     with pytest.raises(BenchSpecError, match="prompt version"):
         score_eval(eval_dir, spec, settings, gw, env=env, served=served(env), reloader=lambda *a: reloads.append(a))

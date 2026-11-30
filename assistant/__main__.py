@@ -725,6 +725,9 @@ def cmd_calibrate(settings, args) -> int:
     result = calibration.recall(rows)
     passed = calibration.meets(result, spec)
     report = results / f"calibration_v{spec.version}_{tier}.md"
+    # per-pair verdicts, named by the GGUF, so a relabel can be rescored without judging again
+    calibration._write(results / f"calibration_v{spec.version}_{Path(env_gguf).stem or tier}_verdicts.csv", rows,
+                       calibration.PAIR_FIELDS + ("referee_verdict", "referee_failed", "referee_error"))
     _calibration_report(report, tier, spec, result, passed, sha)
     for label in ("supported", "not_supported"):
         hits, total, interval = result[label]
