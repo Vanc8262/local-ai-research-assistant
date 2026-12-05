@@ -10,7 +10,7 @@ from assistant import scorecard
 from assistant.bench_spec import REFEREE_CAVEAT, PassLine, load_bench
 from assistant.ledger import LEDGER_FIELDS, read_ledger, record_attempt
 from assistant.manifest import sha256_file
-from assistant.referee import PROMPT_HASH
+from assistant.referee import PROMPT_HASH, PROMPT_VERSION, setup_hash
 from assistant.scorecard import (Card, Pairwise, ScorecardRefused, build_cards, paired_bootstrap, per_question, rank,
                                  referee_family, scorecard_markdown, write_scorecard)
 
@@ -21,7 +21,7 @@ PASS = PassLine(min_facts_right=0.75, max_errors_through=0.05)
 SUMMARY_FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repair_s", "min_free_ram_mb",
                   "run_id")
 REFEREE_FIELDS = ("question", "run", "mode", "run_id", "statements", "not_supported", "referee_failed", "facts_right",
-                  "errors_through", "complete", "referee_sha256", "prompt_version", "prompt_hash")
+                  "errors_through", "complete", "referee_sha256", "prompt_version", "prompt_hash", "setup_hash")
 CALIBRATION = """# Referee calibration: referee
 
 **PASS**
@@ -58,8 +58,8 @@ def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev"
                          "statements": statements, "not_supported": round(errors * statements),
                          "referee_failed": r.get("referee_failed", 0),
                          "facts_right": r.get("facts", 0.8), "errors_through": errors,
-                         "complete": r.get("complete", True), "referee_sha256": "", "prompt_version": 1,
-                         "prompt_hash": PROMPT_HASH})
+                         "complete": r.get("complete", True), "referee_sha256": "", "prompt_version": PROMPT_VERSION,
+                         "prompt_hash": PROMPT_HASH, "setup_hash": r.get("setup_hash", setup_hash(None))})
     with (out / "summary.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=SUMMARY_FIELDS)
         writer.writeheader()
@@ -328,7 +328,7 @@ def test_scorecard_refuses_ok_runs_the_referee_has_not_scored(tmp_path):
 
 def test_scorecard_refuses_another_referee_prompt_version(tmp_path):
     out = make_eval(tmp_path, "eval-a", questions(2))
-    text = (out / "referee.csv").read_text(encoding="utf-8").replace(f",1,{PROMPT_HASH}\n", f",2,{PROMPT_HASH}\n")
+    text = (out / "referee.csv").read_text(encoding="utf-8").replace(f",{PROMPT_VERSION},{PROMPT_HASH}", f",{PROMPT_VERSION + 1},{PROMPT_HASH}")
     (out / "referee.csv").write_text(text, encoding="utf-8")
     with pytest.raises(ScorecardRefused, match="prompt"):
         build_cards([out], SPEC, env={})
@@ -713,3 +713,9 @@ def test_equal_copeland_scores_are_ordered_by_their_head_to_head(monkeypatch):
 def test_ranking_paragraph_names_the_head_to_head_tie_break():
     text = scorecard_markdown([card("A", [0.9] * 10)], SPEC, None)
     assert "head-to-head" in text
+
+
+def test_scorecard_refuses_another_referee_setup(tmp_path):
+    out = make_eval(tmp_path, "eval-a", questions(2, setup_hash="f" * 64))
+    with pytest.raises(ScorecardRefused, match="referee setup"):
+        build_cards([out], SPEC, env={})

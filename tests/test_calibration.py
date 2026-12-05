@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from assistant.verify import CITATION_RE
+from assistant.referee import PROMPT_VERSION
 from assistant.calibration import (PAIR_FIELDS, agreement, judge_pairs, meets, recall, sample_pairs, spot_check)
 
 PAGE = "Alpha is very fast indeed. Beta is slow. Gamma is blue."
@@ -239,7 +240,8 @@ def calibrate(tmp_path, monkeypatch):
         return state["served"]
     monkeypatch.setattr(cli, "served_model_path", served)
 
-    def fake_judge(labelled, runs_dir, gateway, tier):
+    def fake_judge(labelled, runs_dir, gateway, tier, pin=None):
+        state["pin"] = pin
         state["judged"] += 1
         return [{"label": "supported", "referee_verdict": "supported", "referee_error": ""},
                 {"label": "not_supported", "referee_verdict": "not_supported", "referee_error": ""}]
@@ -285,7 +287,7 @@ def test_calibrate_sample_and_spot_default_to_the_repo_results(calibrate, monkey
 
 def test_calibrate_run_refuses_another_prompt(calibrate, capsys):
     spec = calibrate.tmp / "bench.toml"
-    spec.write_text(BENCH.read_text(encoding="utf-8").replace("prompt_version = 1", "prompt_version = 2"),
+    spec.write_text(BENCH.read_text(encoding="utf-8").replace("prompt_version = 2", "prompt_version = 3"),
                     encoding="utf-8")
     assert calibrate("run", str(calibrate.labelled), bench=spec) == 1
     assert "prompt version" in capsys.readouterr().out and calibrate.state["judged"] == 0
@@ -317,3 +319,200 @@ def test_judge_pairs_marks_a_final_failure(tmp_path):
             return SimpleNamespace(content="no verdict here", error="")
     (row,) = judge_pairs(src, tmp_path, GW(), "referee")
     assert row["referee_verdict"] == "unclear" and row["referee_failed"] is True and row["referee_error"]
+
+
+# ---- dev/holdout split, holdout looks, saved verdicts (referee rework) ----
+
+from assistant.calibration import (check_look, load_setups, read_looks, recall_at, record_look,  # noqa: E402
+                                   split_pairs, write_verdicts)
+
+SETUPS = """
+[setups.minicheck]
+tier = "referee"
+gguf_env = "REFEREE_GGUF"
+kind = "checker"
+checker_format = "minicheck"
+threshold = 0.62
+referee_sha256 = "aa"
+
+[setups.guardian]
+tier = "referee"
+gguf_env = "REFEREE_GGUF"
+kind = "checker"
+checker_format = "granite-guardian"
+threshold = 0.5
+referee_sha256 = "bb"
+"""
+
+
+def write_labels(path, rows):
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=PAIR_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
+def mixed(n=40, prefix="p"):
+    labels, strata = ("supported", "not_supported"), ("supported", "doubtful", "removed")
+    return [{"pair_id": f"{prefix}{i:03d}", "label": labels[i % 2], "stratum": strata[i % 3], "statement": f"s{i}"}
+            for i in range(n)]
+
+
+def test_split_is_deterministic_disjoint_and_stratified(tmp_path):
+    src = write_labels(tmp_path / "cal.csv", mixed(41))
+    one = split_pairs(src, tmp_path / "d1.csv", tmp_path / "h1.csv")
+    two = split_pairs(src, tmp_path / "d2.csv", tmp_path / "h2.csv")
+    assert one["dev"]["sha256"] == two["dev"]["sha256"] and one["holdout"]["sha256"] == two["holdout"]["sha256"]
+    dev, hold = read(tmp_path / "d1.csv"), read(tmp_path / "h1.csv")
+    assert not {r["pair_id"] for r in dev} & {r["pair_id"] for r in hold} and len(dev) + len(hold) == 41
+    for label in ("supported", "not_supported"):
+        for stratum in ("supported", "doubtful", "removed"):
+            cell = [r for r in mixed(41) if r["label"] == label and r["stratum"] == stratum]
+            in_dev = [r for r in dev if r["label"] == label and r["stratum"] == stratum]
+            assert len(in_dev) == len(cell) // 2 and cell   # every cell on both sides
+    assert one["dev"]["pairs"] == len(dev) and one["holdout"]["not_supported"] == sum(
+        r["label"] == "not_supported" for r in hold)
+
+
+def test_split_sends_every_extra_pair_to_the_holdout_and_refuses_clashing_ids(tmp_path):
+    src = write_labels(tmp_path / "cal.csv", mixed(20))
+    extra = write_labels(tmp_path / "extra.csv", mixed(6, prefix="x"))
+    record = split_pairs(src, tmp_path / "d.csv", tmp_path / "h.csv", extra=extra)
+    hold = {r["pair_id"] for r in read(tmp_path / "h.csv")}
+    assert {f"x{i:03d}" for i in range(6)} <= hold
+    assert record["holdout"]["pairs"] == 20 - record["dev"]["pairs"] + 6
+    assert not any(r["pair_id"].startswith("x") for r in read(tmp_path / "d.csv"))
+    clash = write_labels(tmp_path / "clash.csv", mixed(2))
+    with pytest.raises(ValueError, match="both files"):
+        split_pairs(src, tmp_path / "d.csv", tmp_path / "h.csv", extra=clash)
+
+
+def test_holdout_looks_are_limited(tmp_path):
+    log = tmp_path / "looks.csv"
+    check_look([], 1)
+    with pytest.raises(ValueError, match="next holdout look is 1"):
+        check_look([], 2)
+    record_look(log, {"look": 1, "setup_hash": "A"})
+    record_look(log, {"look": 1, "setup_hash": "B"})
+    looks = read_looks(log)
+    with pytest.raises(ValueError, match="next holdout look is 2"):
+        check_look(looks, 1)   # no new setup can be added to a look already taken
+    check_look(looks, 2)
+    record_look(log, {"look": 2, "setup_hash": "C"})
+    for bad in (1, 2, 3):
+        with pytest.raises(ValueError, match="all 2 holdout looks"):
+            check_look(read_looks(log), bad)
+
+
+def test_load_setups(tmp_path):
+    path = tmp_path / "frozen_setups.toml"
+    path.write_text(SETUPS, encoding="utf-8")
+    setups = load_setups(path)
+    assert [s["name"] for s in setups] == ["minicheck", "guardian"]
+    assert setups[1]["pin"].checker_format == "granite-guardian" and setups[0]["pin"].threshold == 0.62
+    path.write_text(SETUPS.replace('referee_sha256 = "aa"', 'referee_sha256 = ""'), encoding="utf-8")
+    with pytest.raises(ValueError, match="sha256"):
+        load_setups(path)
+    path.write_text("[setups.x]\ntier = 'referee'\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="lacks"):
+        load_setups(path)
+
+
+def test_recall_at_another_threshold_from_saved_probabilities(tmp_path):
+    rows = [{"label": "supported", "referee_verdict": "supported", "referee_p": 0.7, "referee_missing": ""},
+            {"label": "supported", "referee_verdict": "not_supported", "referee_p": 0.9, "referee_missing": "3.5"},
+            {"label": "not_supported", "referee_verdict": "supported", "referee_p": 0.6, "referee_missing": ""},
+            {"label": "not_supported", "referee_verdict": "unclear", "referee_p": "", "referee_missing": ""}]
+    at_low, at_high = recall_at(rows, 0.5), recall_at(rows, 0.65)
+    assert at_low["supported"][:2] == (1, 2) and at_low["not_supported"][:2] == (0, 2)
+    assert at_high["supported"][:2] == (1, 2) and at_high["not_supported"][:2] == (1, 2)
+    write_verdicts(tmp_path / "v.csv", rows)
+    saved = read(tmp_path / "v.csv")
+    assert recall_at(saved, 0.65)["not_supported"][:2] == (1, 2)   # works from the CSV's strings too
+
+
+def fake_git(dirty=""):
+    """_git as a clean repo where every file is tracked, at commit abc123 (dirty: porcelain output)."""
+    def git(*a):
+        if a[:1] == ("rev-parse",):
+            return "abc123"
+        if a[:1] == ("status",):
+            return dirty
+        if a[:1] == ("ls-files",):
+            return a[-1]
+        return ""
+    return git
+
+
+def holdout_ready(calibrate, monkeypatch, n=12):
+    import assistant.__main__ as cli_mod
+    monkeypatch.setattr(cli_mod, "_git", fake_git())
+    src = write_labels(calibrate.repo / "results" / "cal.csv", mixed(n))
+    assert calibrate("split", str(src)) == 0
+    rework = calibrate.repo / "results" / "referee_rework"
+    sha = cli_mod.sha256_file(__import__("pathlib").Path(__import__("os").environ["REFEREE_GGUF"]))
+    (rework / "frozen_setups.toml").write_text(
+        SETUPS.replace('"aa"', f'"{sha}"').replace('"bb"', f'"{sha}"'), encoding="utf-8")
+    return rework, calibrate.repo / "results" / "cal_holdout.csv"
+
+
+def test_cli_split_once_then_holdout_looks(calibrate, monkeypatch):
+    rework, holdout = holdout_ready(calibrate, monkeypatch)
+    assert calibrate("split", str(holdout.with_name("cal.csv"))) == 1                     # the split is made once
+    record = json.loads((rework / "split.json").read_text(encoding="utf-8"))
+    assert record["holdout"]["file"] == str(holdout)
+    assert calibrate("run", str(holdout), "--split", "holdout") == 1                    # no --look
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "2") == 1     # look 1 first
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1", "--threshold", "0.3") == 1
+    assert calibrate.state["judged"] == 0
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 0
+    assert calibrate.state["judged"] == 2                                                # both setups, one look
+    assert calibrate.state["pin"].checker_format == "granite-guardian" and calibrate.state["pin"].threshold == 0.5
+    assert calibrate.state["pin"].prompt_version == PROMPT_VERSION                     # the spec's table
+    assert (rework / "calibration_v1_referee_holdout_look1_minicheck.md").is_file()
+    verdicts = read(rework / "calibration_v1_referee_holdout_look1_guardian_verdicts.csv")
+    assert verdicts[0]["split"] == "holdout" and verdicts[0]["setup"] == "guardian"
+    looks = read(rework / "holdout_looks.csv")
+    assert [r["setup"] for r in looks] == ["minicheck", "guardian"] and looks[0]["commit"] == "abc123"
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1     # look 1 is taken
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "2") == 0
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "3") == 1
+    assert calibrate.state["judged"] == 4
+
+
+def test_cli_holdout_refusals_before_judging(calibrate, monkeypatch, capsys):
+    import assistant.__main__ as cli_mod
+    rework, holdout = holdout_ready(calibrate, monkeypatch)
+    monkeypatch.setattr(cli_mod, "_git", fake_git(dirty=" M assistant/referee.py"))
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1
+    assert "clean git tree" in capsys.readouterr().out
+    monkeypatch.setattr(cli_mod, "_git", lambda *a: "" if a[:1] == ("ls-files",) else fake_git()(*a))
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1
+    assert "committed" in capsys.readouterr().out
+    monkeypatch.setattr(cli_mod, "_git", fake_git())
+    text = (rework / "frozen_setups.toml").read_text(encoding="utf-8")
+    (rework / "frozen_setups.toml").write_text(text.replace('threshold = 0.62', 'threshold = 0.62\n'
+                                               ).replace(text.split('referee_sha256 = "')[1][:64], "c" * 64, 1),
+                                               encoding="utf-8")
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1
+    assert "not the file" in capsys.readouterr().out
+    holdout.write_text(holdout.read_text(encoding="utf-8") + "p999,x\n", encoding="utf-8")
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1
+    assert "not the holdout" in capsys.readouterr().out
+    assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
+
+
+def test_cli_dev_run_writes_verdicts_and_keeps_holdout_pairs_out(calibrate, monkeypatch):
+    rework, holdout = holdout_ready(calibrate, monkeypatch)
+    dev = holdout.with_name("cal_dev.csv")
+    assert calibrate("run", str(dev), "--split", "dev", "--look", "1") == 1
+    assert calibrate("run", str(dev), "--split", "dev", "--kind", "checker", "--checker-format", "granite-guardian") == 0
+    assert (rework / "calibration_v1_referee_dev_granite-guardian_verdicts.csv").is_file()
+    assert "granite-guardian" in (rework / "calibration_v1_referee_dev_granite-guardian.md").read_text(encoding="utf-8")
+    assert not (rework / "holdout_looks.csv").exists()
+    assert calibrate("run", str(dev), "--split", "dev", "--kind", "checker") == 1        # checker needs a format
+    judged = calibrate.state["judged"]
+    assert calibrate("run", str(holdout), "--split", "dev") == 1                         # holdout pairs, no look
+    assert calibrate("run", str(holdout.with_name("cal.csv"))) == 1                     # the full set holds them too
+    assert calibrate.state["judged"] == judged

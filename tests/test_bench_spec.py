@@ -201,3 +201,33 @@ def test_question_file_problems(tmp_path):
     assert "gone" in question_file_problems({"question_files": {"evals/b.toml": "0" * 64}}, tmp_path)[0]
     assert question_file_problems({"question_files": {str(good): sha256_file(good)}}, tmp_path / "x") == []
     assert "question_files" in question_file_problems({}, tmp_path)[0]
+
+
+def _referee_variant(tmp_path, kind, fmt, threshold):
+    text = SPEC.read_text(encoding="utf-8")
+    text = re.sub(r'^kind = .*$', f'kind = "{kind}"', text, flags=re.M)
+    text = re.sub(r'^checker_format = .*$', f'checker_format = "{fmt}"', text, flags=re.M)
+    text = re.sub(r'^threshold = .*$', f'threshold = {threshold}', text, flags=re.M)
+    path = tmp_path / "bench.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_the_shipped_spec_uses_a_chat_referee():
+    spec = load_bench(SPEC)
+    assert (spec.referee.kind, spec.referee.checker_format, spec.referee.threshold) == ("chat", "", 0.5)
+
+
+@pytest.mark.parametrize("kind,fmt,threshold", [("checker", "minicheck", 0.5), ("checker", "granite-guardian", 0.37)])
+def test_checker_referees_load(tmp_path, kind, fmt, threshold):
+    ref = load_bench(_referee_variant(tmp_path, kind, fmt, threshold)).referee
+    assert (ref.kind, ref.checker_format, ref.threshold) == (kind, fmt, threshold)
+
+
+@pytest.mark.parametrize("kind,fmt,threshold,match", [
+    ("judge", "", 0.5, "kind"), ("checker", "", 0.5, "checker_format"), ("checker", "hhem", 0.5, "checker_format"),
+    ("chat", "minicheck", 0.5, "only for"), ("checker", "minicheck", 1.0, "threshold"),
+    ("checker", "minicheck", 0, "threshold"), ("checker", "minicheck", '"0.5"', "threshold")])
+def test_bad_referee_kinds_are_refused(tmp_path, kind, fmt, threshold, match):
+    with pytest.raises(BenchSpecError, match=match):
+        load_bench(_referee_variant(tmp_path, kind, fmt, threshold))

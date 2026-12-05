@@ -1,0 +1,141 @@
+"""The referee's detail check: specific checkable details in a sentence must appear in the passages.
+
+The agreed labelling rule ("middle", 2026-11-29) fails a sentence whose main point the source backs
+when it adds a specific checkable fact the source lacks: a number or range, a version, a named
+identifier, or a quoted phrase. Small models flip between waving such details through and failing
+sentences over wording, so this part of the rule is code. A grounding checker judges the main
+point; any detail listed by `missing` makes the verdict not_supported.
+
+Not checked here, so left to the checker: named features or tools written as plain words ("Flash
+Attention"), numbers written as words in the sentence ("two GPUs"), and whether a number in the
+passages is about the same thing (a sentence's "24 GB" passes on a passage's "page 24"). Strict on
+purpose: a version or a decimal must match as written, so "1.10" fails on "1.10.7" and "85" fails on
+"85.2", and an identifier must not run on in the passage ("Qwen3" fails on "Qwen3.5"). A number with
+a unit glued on ("8GB", "128k", "3.5x") is checked as its number, and k / M / B also match the
+written-out value ("128k" passes on "128,000"). Bump DETAIL_CHECK_VERSION on any change: it is part
+of the referee prompt hash.
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+
+DETAIL_CHECK_VERSION = 2
+
+_CITATIONS = re.compile(r"\[\s*\d+(?:\s*[,–-]\s*\d+)*\s*\]")     # [3], [1, 2], [4-6]
+_LEFTOVER_COMMAS = re.compile(r"(?:\s*,){2,}")                   # " , , , " left where citations were cut
+_DASHES = re.compile(r"[‐-―−]")
+_THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
+_QUOTED = re.compile(r"[\"“”]([^\"“”]{3,120})[\"“”]")
+# a token with a letter and a digit or underscore: Q4_K_M, bf16, GPT-4o, Qwen3.5, llama.cpp's -ngl stays out
+_IDENTIFIER = re.compile(r"(?<![\w.])(?=[\w.\-]*[A-Za-z])(?=[\w.\-]*[\d_])[A-Za-z0-9][\w\-]*(?:\.[\w\-]+)*")
+_NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)*")
+# a number with a unit or multiplier glued on: 8GB, 128k, 7B, 3.5x, 200ms (checked as its number)
+_UNIT = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(k|K|M|B|bn|GB|MB|TB|GiB|MiB|KB|kB|x|ms|s|h|GHz|MHz|W|nm)(?![\w])")
+_MULTIPLIERS = {"k": 1_000, "K": 1_000, "M": 1_000_000, "B": 1_000_000_000, "bn": 1_000_000_000}
+_WORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
+          "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12",
+          "twenty": "20", "hundred": "100", "thousand": "1000"}
+_WORD_RE = re.compile(r"\b(" + "|".join(_WORDS) + r")\b", re.I)
+
+
+def _normal(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text)
+    text = _DASHES.sub("-", text)
+    return _THOUSANDS.sub("", text)
+
+
+def clean_sentence(sentence: str) -> str:
+    """The sentence without citation markers and the comma runs they leave behind."""
+    return " ".join(_clean(sentence).split())
+
+
+def _clean(sentence: str) -> str:
+    sentence = _CITATIONS.sub(" ", _normal(sentence))
+    return _LEFTOVER_COMMAS.sub(" ", sentence)
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
+def details(sentence: str) -> list[str]:
+    """The sentence's checkable details, in order, without repeats: quoted phrases, identifiers
+    (letters with digits or underscores), then the numbers and versions outside those."""
+    text = _clean(sentence)
+    found: list[str] = []
+
+    def add(item: str) -> None:
+        item = item.strip().rstrip(".-")
+        if item and item not in found:
+            found.append(item)
+
+    for match in _QUOTED.finditer(text):
+        add(match.group(1))
+    rest = _QUOTED.sub(" ", text)
+    for match in _UNIT.finditer(rest):
+        add(match.group(0))
+    rest = _UNIT.sub(" ", rest)
+    for match in _IDENTIFIER.finditer(rest):
+        add(match.group(0))
+    rest = _IDENTIFIER.sub(" ", rest)
+    for match in _NUMBER.finditer(rest):
+        add(match.group(0))
+    return found
+
+
+def _has_number(number: str, passages: str) -> bool:
+    """`number` as a whole number in the passages; "3.50" also matches "3.5" and the other way round."""
+    forms = {number}
+    if "." in number and number.count(".") == 1:
+        trimmed = number.rstrip("0").rstrip(".")
+        forms |= {trimmed, trimmed + "0"} if "." in trimmed else {trimmed}
+    return any(re.search(r"(?<![\d.])" + re.escape(form) + r"(?:0*)(?![\d]|\.\d)", passages) is not None
+               if "." in form else
+               re.search(r"(?<![\d.])" + re.escape(form) + r"(?![\d]|\.\d)", passages) is not None
+               for form in forms)
+
+
+def _has_unit_number(item: str, passages: str) -> bool:
+    match = _UNIT.fullmatch(item)
+    value, unit = match.group(1), match.group(2)
+    if _has_number(value, passages):
+        return True
+    factor = _MULTIPLIERS.get(unit)
+    if factor:
+        whole = float(value) * factor
+        if whole.is_integer() and _has_number(str(int(whole)), passages):
+            return True
+    return False
+
+
+def _words(text: str) -> str:
+    return " " + " ".join(re.findall(r"[a-z0-9]+", text.lower())) + " "
+
+
+def missing(sentence: str, passages: list[str] | str) -> list[str]:
+    """The details of `sentence` that the passages don't contain. Numbers match as whole numbers
+    (also when the passage spells out zero to twelve, twenty, hundred or thousand); identifiers
+    match ignoring case; quoted phrases match ignoring spacing and punctuation."""
+    text = _normal(passages if isinstance(passages, str) else "\n".join(passages))
+    with_digits = _WORD_RE.sub(lambda m: _WORDS[m.group(1).lower()], text)
+    lowered, words = text.lower(), _words(text)
+    absent = []
+    for item in details(sentence):
+        if _NUMBER.fullmatch(item):
+            ok = _has_number(item, text) or _has_number(item, with_digits)
+        elif _UNIT.fullmatch(item):
+            ok = _has_unit_number(item, text) or _has_unit_number(item, with_digits)
+        elif _IDENTIFIER.fullmatch(item):
+            # as written (case aside), or with its punctuation dropped ("GPT4o" for "GPT-4o"), but never
+            # running on into a longer name: "Qwen3" is not "Qwen3.5", "GPT-4o" is not "GPT-4o-mini"
+            end = r"(?![\w]|[.\-]\w)"
+            ok = re.search(r"(?<![\w.\-])" + re.escape(item.lower()) + end, lowered) is not None
+            if not ok and len(_squash(item)) >= 4:
+                loose = r"[^a-z0-9]?".join(re.escape(c) for c in _squash(item))
+                ok = re.search(r"(?<![a-z0-9.\-])" + loose + end, lowered) is not None
+        else:
+            ok = _words(item) in words
+        if not ok:
+            absent.append(item)
+    return absent

@@ -41,6 +41,9 @@ class RefereePin:
     min_not_supported_recall: float
     prompt_hash: str = ""              # referee.PROMPT_HASH; may stay empty while frozen = false
     max_referee_failed: float = 0.02   # share of a card's statements the referee could not judge
+    kind: str = "chat"                 # "chat": a chat model gives a verdict and a quote; "checker": a grounding
+    checker_format: str = ""           # checker's P(supported) >= threshold, plus the detail check
+    threshold: float = 0.5             # (formats: referee.CHECKER_FORMATS)
 
 
 @dataclass
@@ -96,6 +99,22 @@ def _build(cls, table: Mapping, where: str):
     return cls(**values)
 
 
+REFEREE_KINDS = ("chat", "checker")
+CHECKER_FORMATS = ("minicheck", "granite-guardian")
+
+
+def check_referee_kind(pin: RefereePin) -> None:
+    """BenchSpecError unless kind, checker_format and threshold fit together."""
+    if pin.kind not in REFEREE_KINDS:
+        raise BenchSpecError(f"bench spec: [referee] kind must be one of {REFEREE_KINDS}, not {pin.kind!r}")
+    if pin.kind == "checker" and pin.checker_format not in CHECKER_FORMATS:
+        raise BenchSpecError(f"bench spec: [referee] kind = \"checker\" needs checker_format, one of {CHECKER_FORMATS}")
+    if pin.kind == "chat" and pin.checker_format:
+        raise BenchSpecError("bench spec: [referee] checker_format is only for kind = \"checker\"")
+    if isinstance(pin.threshold, bool) or not isinstance(pin.threshold, (int, float)) or not 0 < pin.threshold < 1:
+        raise BenchSpecError(f"bench spec: [referee] threshold must be a number between 0 and 1, not {pin.threshold!r}")
+
+
 def normal_hash(value) -> str:
     """A hex digest as compared everywhere: no surrounding spaces, lower case."""
     return str(value or "").strip().lower()
@@ -123,6 +142,7 @@ def load_bench(path: str | Path) -> BenchSpec:
         pass_line=_build(PassLine, _section(data, "pass_line"), "[pass_line]"),
         **top,
     )
+    check_referee_kind(spec.referee)
     spec.referee.sha256 = normal_hash(spec.referee.sha256)
     spec.referee.prompt_hash = normal_hash(spec.referee.prompt_hash)
     if spec.frozen and not spec.referee.sha256:
