@@ -36,6 +36,15 @@ models:
   "referee":
     cmd: |
       ${server} -m "${env.REFEREE_GGUF}" -c 32768 ${lean}
+  # Qwen4-35B-A3B fit probe (research/ideas/qwen4-35b-a3b-plan.md in the project files). It runs on its
+  # own llama.cpp build (LLAMA_SERVER_QWEN4, needs PR #33626) so the other models keep theirs.
+  # --lazy-mode on with -ot per_layer_token_embd=CPU leaves the ~11 GB n-gram table in the mapped file
+  # and reads rows from disk on demand; that is the only way it fits 16 GB of RAM. QWEN4_ARGS holds the
+  # per-configuration flags the probe tunes: --n-cpu-moe N, or -cmoe --moe-cache-mib M, plus MTP
+  # (--spec-type draft-mtp --spec-draft-n-max 2) or --reasoning off.
+  "qwen4-35b-a3b":
+    cmd: |
+      "${env.LLAMA_SERVER_QWEN4}" --host 127.0.0.1 --port ${PORT} -m "${env.QWEN4_GGUF}" -c 32768 ${lean} --lazy-mode on -ot per_layer_token_embd=CPU ${env.QWEN4_ARGS}
   "text-embedding-nomic-embed-text-v1.5":
     cmd: |
       ${server} -m "${env.NOMIC_GGUF}" --embedding --pooling mean -c 2048 -b 2048 -ub 2048 -ngl 99 -np 1 -lm mmap -cram 0
@@ -51,6 +60,11 @@ groups:
     swap: true
     exclusive: true
     members: ["qwen3.5-9b"]
+  # Qwen4 loads alone: at 2-bit it fills the GPU by itself.
+  "qwen4":
+    swap: true
+    exclusive: true
+    members: ["qwen4-35b-a3b"]
   # The referee loads alone: it unloads the research group while it judges.
   "referee":
     swap: true

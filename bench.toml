@@ -72,3 +72,13 @@ label = "Gemma 4 E4B Heretic"
 vision = true         # needs the model's mmproj file loaded alongside it
 temperature = 1.0     # Google's default for Gemma 4
 extra_body = { top_p = 0.95, top_k = 64 }
+
+# Qwen4-35B-A3B fit probe (2-bit, n-gram table read from disk). Thinking-mode sampling from Unsloth's
+# guide, plus min_p 0.01 and presence penalty 1.5, which Unsloth sets for its smallest quants because
+# they can loop. Run with --context 32768; served by llama-swap's "qwen4-35b-a3b" entry.
+[[models]]
+id = "qwen4-35b-a3b"
+label = "Qwen4 35B-A3B UD-IQ2_XXS"
+vision = false        # served with --no-mmproj in the probe
+temperature = 1.0
+extra_body = { top_p = 0.95, top_k = 20, min_p = 0.01, presence_penalty = 1.5 }

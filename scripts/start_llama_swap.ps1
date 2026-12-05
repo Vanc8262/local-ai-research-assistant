@@ -45,6 +45,34 @@ if (-not $env:REFEREE_GGUF) {
     Write-Host "Referee: $env:REFEREE_GGUF"
 }
 
+# Qwen4-35B-A3B (optional, fit probe): its own llama.cpp build in tools\llama.cpp-qwen4 (install with
+# install_llama_cpp.ps1 -Dest "$env:USERPROFILE\tools\llama.cpp-qwen4") and its GGUF under D:\models.
+# Like the referee, missing files get placeholder paths so the other models still load; only a request
+# for qwen4-35b-a3b then fails. QWEN4_ARGS carries the configuration under test (default: all experts
+# on the CPU, the safest start).
+if (-not $env:LLAMA_SERVER_QWEN4) {
+    $qwen4Current = Join-Path (Split-Path $LlamaCpp -Parent) "llama.cpp-qwen4\current.txt"
+    if (Test-Path $qwen4Current) {
+        $env:LLAMA_SERVER_QWEN4 = Join-Path (Get-Content $qwen4Current -Raw).Trim() "llama-server.exe"
+    } else {
+        $env:LLAMA_SERVER_QWEN4 = Join-Path $Models "no-qwen4-build\llama-server.exe"
+    }
+}
+if (-not $env:QWEN4_GGUF) {
+    $qwen4Hit = Get-ChildItem -Path $Models -Recurse -File -Filter "*Qwen4-35B-A3B*.gguf" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notlike "mmproj*" -and ($_.Name -notmatch "-of-\d+" -or $_.Name -match "-00001-of-") } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($qwen4Hit) {
+        $env:QWEN4_GGUF = $qwen4Hit.FullName
+    } else {
+        $env:QWEN4_GGUF = Join-Path $Models "no-qwen4.gguf"
+    }
+}
+if (-not $env:QWEN4_ARGS) {
+    $env:QWEN4_ARGS = "-cmoe"
+}
+Write-Host "Qwen4: $env:QWEN4_GGUF ($env:QWEN4_ARGS) via $env:LLAMA_SERVER_QWEN4"
+
 $swap = (Get-Command llama-swap -ErrorAction SilentlyContinue).Source
 if (-not $swap) {
     $swap = Get-ChildItem -Path (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages") -Recurse -File `
