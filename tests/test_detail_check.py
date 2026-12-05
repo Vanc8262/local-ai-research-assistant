@@ -57,3 +57,30 @@ def test_unicode_dashes_split_ranges():
 
 def test_passages_may_be_one_string():
     assert missing("Q8_0 scores 6.15.", " ".join(PASSAGES)) == []
+
+
+UNIT_PASSAGES = ["The card has 8 GB of memory and a 128,000-token window. It runs 3.5 times faster.",
+                 "Each step takes 200 ms. Qwen3.5 and GPT-4o-mini were tested; the H100 was used. Price 3.50."]
+
+
+def test_numbers_with_units_glued_on_are_checked_as_numbers():
+    assert details("It needs 8GB and 128k tokens.") == ["8GB", "128k"]
+    assert missing("It needs 8GB, a 128k window, is 3.5x faster at 200ms.", UNIT_PASSAGES) == []
+    assert missing("It needs 16GB.", UNIT_PASSAGES) == ["16GB"]
+
+
+def test_trailing_zeros_do_not_matter():
+    assert missing("The price is 3.5.", UNIT_PASSAGES) == []
+    assert missing("It is 3.50 times faster.", ["It runs 3.5 times faster."]) == []
+    assert missing("It is 3.55 times faster.", ["It runs 3.5 times faster."]) == ["3.55"]
+
+
+def test_identifiers_do_not_run_on_into_longer_names():
+    assert missing("Qwen3 was tested.", UNIT_PASSAGES) == ["Qwen3"]
+    assert missing("GPT-4o was tested.", UNIT_PASSAGES) == ["GPT-4o"]
+    assert missing("Qwen3.5 and GPT-4o-mini were tested on the H100.", UNIT_PASSAGES) == []
+
+
+def test_quoted_phrases_match_whole_words():
+    assert missing('It is "very fast".', ["Use everyfastener here."]) == ["very fast"]
+    assert missing('It is "very fast".', ["It is Very, fast!"]) == []

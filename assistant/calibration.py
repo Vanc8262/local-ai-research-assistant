@@ -192,7 +192,8 @@ def agreement(claude: Path, van: Path) -> tuple[int, int]:
 SPLIT_SEED = 20261205
 MAX_HOLDOUT_LOOKS = 2
 VERDICT_FIELDS = PAIR_FIELDS + ("referee_verdict", "referee_p", "referee_missing", "referee_failed",
-                                "referee_error", "referee_reason")
+                                "referee_error", "referee_reason", "split", "setup", "setup_hash", "referee_sha256")
+SETUP_KEYS = ("tier", "gguf_env", "kind", "checker_format", "threshold", "referee_sha256")
 LOOK_FIELDS = ("look", "setup", "setup_hash", "referee_sha256", "holdout_sha256", "commit", "started_utc")
 
 
@@ -244,16 +245,38 @@ def read_looks(path: Path) -> list[dict]:
         return list(csv.DictReader(handle))
 
 
-def check_look(looks: list[dict], look: int, setup_id: str) -> None:
-    """ValueError unless a holdout look is allowed: look 1 or 2 only, look 2 only after look 1, and
-    a setup scored at most once per look."""
-    if look not in range(1, MAX_HOLDOUT_LOOKS + 1):
-        raise ValueError(f"holdout look must be 1 to {MAX_HOLDOUT_LOOKS}, not {look}: the plan allows "
-                         f"{MAX_HOLDOUT_LOOKS} looks")
-    if look > 1 and not any(r.get("look") == str(look - 1) for r in looks):
-        raise ValueError(f"holdout look {look} needs look {look - 1} first")
-    if any(r.get("look") == str(look) and r.get("setup_hash") == setup_id for r in looks):
-        raise ValueError(f"this setup was already scored in holdout look {look}")
+def check_look(looks: list[dict], look: int) -> None:
+    """ValueError unless `look` is the next holdout look and within MAX_HOLDOUT_LOOKS. One look scores
+    every frozen setup at once, so a look number is never reused."""
+    done = max((int(r["look"]) for r in looks if str(r.get("look", "")).isdigit()), default=0)
+    if done >= MAX_HOLDOUT_LOOKS:
+        raise ValueError(f"all {MAX_HOLDOUT_LOOKS} holdout looks are used; the plan allows no more")
+    if look != done + 1:
+        raise ValueError(f"the next holdout look is {done + 1}, not {look}")
+
+
+def load_setups(path: Path) -> list[dict]:
+    """The frozen setups of results/referee_rework/frozen_setups.toml, each a [setups.<name>] table with
+    tier, gguf_env, kind, checker_format, threshold and referee_sha256, as {"name", "tier", "pin",
+    "referee_sha256"}. The pin is the spec's referee table with these values put in by the caller."""
+    import tomllib
+    from .bench_spec import RefereePin
+    with Path(path).open("rb") as handle:
+        tables = tomllib.load(handle).get("setups") or {}
+    if not tables:
+        raise ValueError(f"{path} names no [setups.<name>] table")
+    out = []
+    for name, table in tables.items():
+        absent = [k for k in SETUP_KEYS if k not in table]
+        if absent:
+            raise ValueError(f"{path}: setup {name} lacks {', '.join(absent)}")
+        if not str(table["referee_sha256"]).strip():
+            raise ValueError(f"{path}: setup {name} needs the referee file's sha256")
+        pin = RefereePin(tier=table["tier"], gguf_env=table["gguf_env"], sha256="", prompt_version=0,
+                         min_supported_recall=0, min_not_supported_recall=0, kind=table["kind"],
+                         checker_format=table["checker_format"], threshold=table["threshold"])
+        out.append({"name": name, "tier": table["tier"], "pin": pin, "referee_sha256": table["referee_sha256"]})
+    return out
 
 
 def record_look(path: Path, row: dict) -> None:

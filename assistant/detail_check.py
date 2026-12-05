@@ -6,16 +6,21 @@ identifier, or a quoted phrase. Small models flip between waving such details th
 sentences over wording, so this part of the rule is code. A grounding checker judges the main
 point; any detail listed by `missing` makes the verdict not_supported.
 
-Not checked here: named features or tools written as plain words ("Flash Attention"). That part of
-the rule stays with the checker. Bump DETAIL_CHECK_VERSION on any change: it is part of the
-referee prompt hash.
+Not checked here, so left to the checker: named features or tools written as plain words ("Flash
+Attention"), numbers written as words in the sentence ("two GPUs"), and whether a number in the
+passages is about the same thing (a sentence's "24 GB" passes on a passage's "page 24"). Strict on
+purpose: a version or a decimal must match as written, so "1.10" fails on "1.10.7" and "85" fails on
+"85.2", and an identifier must not run on in the passage ("Qwen3" fails on "Qwen3.5"). A number with
+a unit glued on ("8GB", "128k", "3.5x") is checked as its number, and k / M / B also match the
+written-out value ("128k" passes on "128,000"). Bump DETAIL_CHECK_VERSION on any change: it is part
+of the referee prompt hash.
 """
 from __future__ import annotations
 
 import re
 import unicodedata
 
-DETAIL_CHECK_VERSION = 1
+DETAIL_CHECK_VERSION = 2
 
 _CITATIONS = re.compile(r"\[\s*\d+(?:\s*[,–-]\s*\d+)*\s*\]")     # [3], [1, 2], [4-6]
 _LEFTOVER_COMMAS = re.compile(r"(?:\s*,){2,}")                   # " , , , " left where citations were cut
@@ -25,6 +30,9 @@ _QUOTED = re.compile(r"[\"“”]([^\"“”]{3,120})[\"“”]")
 # a token with a letter and a digit or underscore: Q4_K_M, bf16, GPT-4o, Qwen3.5, llama.cpp's -ngl stays out
 _IDENTIFIER = re.compile(r"(?<![\w.])(?=[\w.\-]*[A-Za-z])(?=[\w.\-]*[\d_])[A-Za-z0-9][\w\-]*(?:\.[\w\-]+)*")
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)*")
+# a number with a unit or multiplier glued on: 8GB, 128k, 7B, 3.5x, 200ms (checked as its number)
+_UNIT = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(k|K|M|B|bn|GB|MB|TB|GiB|MiB|KB|kB|x|ms|s|h|GHz|MHz|W|nm)(?![\w])")
+_MULTIPLIERS = {"k": 1_000, "K": 1_000, "M": 1_000_000, "B": 1_000_000_000, "bn": 1_000_000_000}
 _WORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
           "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12",
           "twenty": "20", "hundred": "100", "thousand": "1000"}
@@ -65,6 +73,9 @@ def details(sentence: str) -> list[str]:
     for match in _QUOTED.finditer(text):
         add(match.group(1))
     rest = _QUOTED.sub(" ", text)
+    for match in _UNIT.finditer(rest):
+        add(match.group(0))
+    rest = _UNIT.sub(" ", rest)
     for match in _IDENTIFIER.finditer(rest):
         add(match.group(0))
     rest = _IDENTIFIER.sub(" ", rest)
@@ -74,7 +85,32 @@ def details(sentence: str) -> list[str]:
 
 
 def _has_number(number: str, passages: str) -> bool:
-    return re.search(r"(?<![\d.])" + re.escape(number) + r"(?![\d]|\.\d)", passages) is not None
+    """`number` as a whole number in the passages; "3.50" also matches "3.5" and the other way round."""
+    forms = {number}
+    if "." in number and number.count(".") == 1:
+        trimmed = number.rstrip("0").rstrip(".")
+        forms |= {trimmed, trimmed + "0"} if "." in trimmed else {trimmed}
+    return any(re.search(r"(?<![\d.])" + re.escape(form) + r"(?:0*)(?![\d]|\.\d)", passages) is not None
+               if "." in form else
+               re.search(r"(?<![\d.])" + re.escape(form) + r"(?![\d]|\.\d)", passages) is not None
+               for form in forms)
+
+
+def _has_unit_number(item: str, passages: str) -> bool:
+    match = _UNIT.fullmatch(item)
+    value, unit = match.group(1), match.group(2)
+    if _has_number(value, passages):
+        return True
+    factor = _MULTIPLIERS.get(unit)
+    if factor:
+        whole = float(value) * factor
+        if whole.is_integer() and _has_number(str(int(whole)), passages):
+            return True
+    return False
+
+
+def _words(text: str) -> str:
+    return " " + " ".join(re.findall(r"[a-z0-9]+", text.lower())) + " "
 
 
 def missing(sentence: str, passages: list[str] | str) -> list[str]:
@@ -83,16 +119,23 @@ def missing(sentence: str, passages: list[str] | str) -> list[str]:
     match ignoring case; quoted phrases match ignoring spacing and punctuation."""
     text = _normal(passages if isinstance(passages, str) else "\n".join(passages))
     with_digits = _WORD_RE.sub(lambda m: _WORDS[m.group(1).lower()], text)
-    lowered, squashed = text.lower(), _squash(text)
+    lowered, words = text.lower(), _words(text)
     absent = []
     for item in details(sentence):
         if _NUMBER.fullmatch(item):
             ok = _has_number(item, text) or _has_number(item, with_digits)
+        elif _UNIT.fullmatch(item):
+            ok = _has_unit_number(item, text) or _has_unit_number(item, with_digits)
         elif _IDENTIFIER.fullmatch(item):
-            ok = re.search(r"(?<![\w])" + re.escape(item.lower()) + r"(?![\w])", lowered) is not None \
-                or (_squash(item) != "" and _squash(item) in squashed and len(_squash(item)) >= 4)
+            # as written (case aside), or with its punctuation dropped ("GPT4o" for "GPT-4o"), but never
+            # running on into a longer name: "Qwen3" is not "Qwen3.5", "GPT-4o" is not "GPT-4o-mini"
+            end = r"(?![\w]|[.\-]\w)"
+            ok = re.search(r"(?<![\w.\-])" + re.escape(item.lower()) + end, lowered) is not None
+            if not ok and len(_squash(item)) >= 4:
+                loose = r"[^a-z0-9]?".join(re.escape(c) for c in _squash(item))
+                ok = re.search(r"(?<![a-z0-9.\-])" + loose + end, lowered) is not None
         else:
-            ok = _squash(item) in squashed
+            ok = _words(item) in words
         if not ok:
             absent.append(item)
     return absent

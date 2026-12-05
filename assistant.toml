@@ -77,6 +77,24 @@ temperature = 0.0
 max_tokens = 4000
 extra_body = { seed = 20261115 }
 
+# Referee calibration candidates (referee rework plan, 2026-12-05): grounding checkers judged with
+# `referee calibrate run --tier referee-minicheck --gguf-env MINICHECK_GGUF --kind checker ...`.
+[tiers.referee-minicheck]
+kind = "local"
+label = "Bespoke-MiniCheck-7B (referee candidate)"
+base_url = "http://127.0.0.1:1234/v1"
+model = "referee-minicheck"
+temperature = 0.0
+max_tokens = 2
+
+[tiers.referee-guardian]
+kind = "local"
+label = "Granite Guardian 3.3 8B (referee candidate)"
+base_url = "http://127.0.0.1:1234/v1"
+model = "referee-guardian"
+temperature = 0.0
+max_tokens = 5
+
 # Free cloud tier: Gemini through Google's OpenAI-compatible endpoint.
 # On the free tier Google may use prompts to improve its products, so private
 # code never goes here (enforced by the gateway; see assistant/gateway.py).

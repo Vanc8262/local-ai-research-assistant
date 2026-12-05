@@ -19,6 +19,12 @@ Two kinds of referee ([referee] kind in the bench spec):
   probability of "supported" comes from the first answer token's logprobs and must reach
   [referee] threshold, and the detail check (assistant.detail_check) must find every number,
   version, identifier and quoted phrase of the sentence in the passages. No quote is asked for.
+  It relies on llama-server's default pre-sampling top_logprobs. The Granite Guardian request
+  (role "context", guardian_config through chat_template_kwargs, needs --jinja) and MiniCheck's bare
+  "Document/Claim" prompt are still to be checked against the real GGUFs on the PC (plan Task 8).
+
+A chat referee samples at temperature 0.6 with a fixed seed: repeatable only on the same llama.cpp
+build and server settings, and calibration measures one sample per pair.
 """
 from __future__ import annotations
 
@@ -59,7 +65,7 @@ CHECKER_REQUESTS = {
                   "max_tokens": 2, "yes_means": "supported", "template_kwargs": {}},
     "granite-guardian": {"messages": [{"role": "context", "content": "{document}"},
                                       {"role": "assistant", "content": "{claim}"}],
-                         "max_tokens": 8, "yes_means": "not_supported",   # "yes": the risk was found
+                         "max_tokens": 5, "yes_means": "not_supported",   # "yes": the risk was found
                          "template_kwargs": {"guardian_config": {"criteria_id": "groundedness"}, "think": False}},
 }
 assert set(CHECKER_REQUESTS) == set(CHECKER_FORMATS)

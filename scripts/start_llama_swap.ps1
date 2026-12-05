@@ -45,6 +45,14 @@ if (-not $env:REFEREE_GGUF) {
     Write-Host "Referee: $env:REFEREE_GGUF"
 }
 
+# Referee calibration candidates (MINICHECK_GGUF, GUARDIAN_GGUF), optional in the same way.
+if (-not $env:MINICHECK_GGUF) {
+    $env:MINICHECK_GGUF = Join-Path $Models "no-minicheck-set.gguf"
+} elseif (-not (Test-Path $env:MINICHECK_GGUF)) { throw "MINICHECK_GGUF does not exist: $env:MINICHECK_GGUF" }
+if (-not $env:GUARDIAN_GGUF) {
+    $env:GUARDIAN_GGUF = Join-Path $Models "no-guardian-set.gguf"
+} elseif (-not (Test-Path $env:GUARDIAN_GGUF)) { throw "GUARDIAN_GGUF does not exist: $env:GUARDIAN_GGUF" }
+
 $swap = (Get-Command llama-swap -ErrorAction SilentlyContinue).Source
 if (-not $swap) {
     $swap = Get-ChildItem -Path (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages") -Recurse -File `
