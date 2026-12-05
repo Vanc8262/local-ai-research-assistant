@@ -14,6 +14,7 @@ calibration set cannot leak the questions a candidate is scored on.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import random
 from pathlib import Path
@@ -131,7 +132,7 @@ def spot_check(labelled: Path, out: Path, n: int = 25, seed: int = 20261116) -> 
     return picked
 
 
-def judge_pairs(labelled: Path, runs_dir: Path, gateway, tier: str) -> list[dict]:
+def judge_pairs(labelled: Path, runs_dir: Path, gateway, tier: str, pin=None) -> list[dict]:
     """Add referee_verdict (and referee_error, referee_failed) to every pair labelled supported or not_supported,
     reading only the stored sources of its run folder. Blank and unclear labels never reach recall,
     so they are not judged. A label outside LABELS raises ValueError naming the pair_ids."""
@@ -146,8 +147,11 @@ def judge_pairs(labelled: Path, runs_dir: Path, gateway, tier: str) -> list[dict
             cache[run_dir] = _sources(run_dir)
         source = cache[run_dir].get(row["index"])
         text = stored_source_text(run_dir, row["index"], source) if source is not None else ""
-        judgement = judge(row["statement"], row["index"], source, text, gateway, tier)
+        judgement = judge(row["statement"], row["index"], source, text, gateway, tier, pin)
         row["referee_verdict"], row["referee_failed"] = judgement.verdict, judgement.referee_failed
+        row["referee_p"] = "" if judgement.p_supported is None else judgement.p_supported
+        row["referee_missing"] = "; ".join(judgement.missing or [])
+        row["referee_reason"] = judgement.reason
         # any failed judgement, transient or final, with what went wrong; recall counts it a miss
         row["referee_error"] = judgement.referee_error or (judgement.reason if judgement.referee_failed else "")
     return rows
@@ -181,3 +185,103 @@ def agreement(claude: Path, van: Path) -> tuple[int, int]:
     theirs = {r["pair_id"]: r["label"] for r in _read(van) if r.get("label") in LABELS}
     common = [k for k in theirs if k in mine]
     return sum(mine[k] == theirs[k] for k in common), len(common)
+
+
+# ---- dev/holdout split, holdout looks and saved verdicts (referee rework plan, 2026-12-05) ----
+
+SPLIT_SEED = 20261205
+MAX_HOLDOUT_LOOKS = 2
+VERDICT_FIELDS = PAIR_FIELDS + ("referee_verdict", "referee_p", "referee_missing", "referee_failed",
+                                "referee_error", "referee_reason")
+LOOK_FIELDS = ("look", "setup", "setup_hash", "referee_sha256", "holdout_sha256", "commit", "started_utc")
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def split_pairs(labelled: Path, dev_out: Path, holdout_out: Path, extra: Path | None = None,
+                seed: int = SPLIT_SEED) -> dict:
+    """Split labelled pairs into dev and holdout, stratified by (label, stratum): each cell is
+    shuffled with the seed and its first half (rounded down) goes to dev, the rest to holdout.
+    Pairs from `extra` (labelled later, for the holdout) all go to the holdout; a pair_id in both
+    files is refused. Returns what split.json records: seed, counts per label, and both files' sha256."""
+    rows = _read(labelled)
+    added = _read(extra) if extra else []
+    clash = sorted({r["pair_id"] for r in rows} & {r["pair_id"] for r in added})
+    if clash:
+        raise ValueError(f"pair ids in both files: {', '.join(clash)}")
+    cells: dict[tuple[str, str], list[dict]] = {}
+    for row in rows:
+        cells.setdefault((row.get("label", ""), row.get("stratum", "")), []).append(row)
+    rng = random.Random(seed)
+    dev, holdout = [], []
+    for key in sorted(cells):
+        members = sorted(cells[key], key=lambda r: r["pair_id"])
+        rng.shuffle(members)
+        half = len(members) // 2
+        dev += members[:half]
+        holdout += members[half:]
+    holdout += added
+    dev.sort(key=lambda r: r["pair_id"])
+    holdout.sort(key=lambda r: r["pair_id"])
+    _write(dev_out, dev)
+    _write(holdout_out, holdout)
+
+    def counts(part):
+        return {label: sum(r.get("label") == label for r in part) for label in LABELS}
+    return {"seed": seed, "labelled": str(labelled), "extra": str(extra) if extra else "",
+            "dev": {"file": str(dev_out), "sha256": _sha256(dev_out), "pairs": len(dev), **counts(dev)},
+            "holdout": {"file": str(holdout_out), "sha256": _sha256(holdout_out), "pairs": len(holdout),
+                        **counts(holdout)}}
+
+
+def read_looks(path: Path) -> list[dict]:
+    path = Path(path)
+    if not path.is_file():
+        return []
+    with path.open(encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def check_look(looks: list[dict], look: int, setup_id: str) -> None:
+    """ValueError unless a holdout look is allowed: look 1 or 2 only, look 2 only after look 1, and
+    a setup scored at most once per look."""
+    if look not in range(1, MAX_HOLDOUT_LOOKS + 1):
+        raise ValueError(f"holdout look must be 1 to {MAX_HOLDOUT_LOOKS}, not {look}: the plan allows "
+                         f"{MAX_HOLDOUT_LOOKS} looks")
+    if look > 1 and not any(r.get("look") == str(look - 1) for r in looks):
+        raise ValueError(f"holdout look {look} needs look {look - 1} first")
+    if any(r.get("look") == str(look) and r.get("setup_hash") == setup_id for r in looks):
+        raise ValueError(f"this setup was already scored in holdout look {look}")
+
+
+def record_look(path: Path, row: dict) -> None:
+    path = Path(path)
+    new = not path.is_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=LOOK_FIELDS, extrasaction="ignore")
+        if new:
+            writer.writeheader()
+        writer.writerow(row)
+
+
+def write_verdicts(path: Path, rows: list[dict]) -> None:
+    """Every judged pair with its verdict, P(supported) and missing details, so a new threshold can
+    be tried on dev without judging again."""
+    _write(path, rows, fields=VERDICT_FIELDS)
+
+
+def recall_at(rows: list[dict], threshold: float) -> dict:
+    """recall() as it would be at another checker threshold, from saved referee_p and referee_missing
+    (dev tuning only). A pair with no probability keeps its verdict."""
+    again = []
+    for row in rows:
+        p = row.get("referee_p")
+        if p in ("", None):
+            again.append(row)
+            continue
+        ok = float(p) >= threshold and not row.get("referee_missing")
+        again.append({**row, "referee_verdict": "supported" if ok else "not_supported"})
+    return recall(again)

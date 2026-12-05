@@ -42,9 +42,11 @@ Without --public a prompt counts as private and is refused by cloud tiers.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -63,12 +65,12 @@ from .research import SEARCH_TOOLS, run_research
 from .runlog import RunLog, new_run_id, read_run
 from .search import SearchError, search
 from .repair import RepairError, repair_run
-from .bench_spec import (REFEREE_CAVEAT, BenchSpecError, candidate_key, check_referee_pin, check_served_model,
-                         load_bench, served_model_path)
+from .bench_spec import (REFEREE_CAVEAT, BenchSpecError, candidate_key, check_referee_kind, check_referee_pin,
+                         check_served_model, load_bench, served_model_path)
 from .ledger import (DEFAULT_LEDGER, AttemptFinal, RetestLimit, check_attempt, finish_attempt, finish_attempts,
                      read_ledger, record_attempt)
 from .manifest import REPO_ROOT, _git, sha256_file
-from .referee import PROMPT_HASH, PROMPT_VERSION, check_prompt, score_eval
+from .referee import PROMPT_HASH, PROMPT_VERSION, check_prompt, describe, score_eval, setup_hash
 from .verify import CAVEAT, failures, verify_run
 from . import vault
 
@@ -654,7 +656,27 @@ def cmd_scorecard(settings, args) -> int:
     return 0
 
 
-def _calibration_report(path: Path, tier: str, spec, result: dict, passed: bool, sha: str = "") -> None:
+def _check_holdout_look(labelled: Path, look, pin, tier: str, sha: str, rework: Path) -> None:
+    """ValueError unless a holdout look may start: a clean git tree (the look log aside), the holdout
+    CSV unchanged since split.json, and the look allowed by calibration.check_look."""
+    if look is None:
+        raise ValueError("--split holdout needs --look 1 or --look 2")
+    looks_log = (rework / "holdout_looks.csv").resolve()
+    dirty = [p for p in _dirty_paths(_git("status", "--porcelain", "--untracked-files=no"))
+             if (Path(REPO_ROOT) / p).resolve() != looks_log]
+    if dirty:
+        raise ValueError("a holdout look needs a clean git tree (commit the frozen setup first); changed: "
+                         + ", ".join(dirty[:5]))
+    split_file = rework / "split.json"
+    if not split_file.is_file():
+        raise ValueError(f"no {split_file}: run `referee calibrate split` and commit it first")
+    recorded = json.loads(split_file.read_text(encoding="utf-8"))["holdout"]["sha256"]
+    if calibration._sha256(labelled) != recorded:
+        raise ValueError(f"{labelled} is not the holdout recorded in split.json")
+    calibration.check_look(calibration.read_looks(rework / "holdout_looks.csv"), look, setup_hash(pin))
+
+
+def _calibration_report(path: Path, tier: str, spec, result: dict, passed: bool, sha: str = "", pin=None) -> None:
     """results/calibration_v<version>_<tier>.md: both recalls with intervals, the verdict, and what pins them."""
     lines = [f"# Referee calibration: {tier}", "", f"**{'PASS' if passed else 'FAIL'}**", ""]
     for label, minimum in (("supported", spec.referee.min_supported_recall),
@@ -666,7 +688,8 @@ def _calibration_report(path: Path, tier: str, spec, result: dict, passed: bool,
                      f"({'pass' if total and hits / total >= minimum else 'fail'})")
     lines += [f"- labelled unclear (excluded): {result['unclear_labels']}",
               f"- judgements that failed (gateway or reply errors, counted as misses): {result.get('referee_errors', 0)}",
-              f"- prompt version: {PROMPT_VERSION}", f"- prompt hash: {PROMPT_HASH}"]
+              f"- prompt version: {PROMPT_VERSION}", f"- prompt hash: {PROMPT_HASH}",
+              f"- referee setup: {describe(pin)} (setup hash {setup_hash(pin)})"]
     if sha:
         lines.append(f"- referee GGUF sha256: {sha}")
     lines += ["", REFEREE_CAVEAT]
@@ -680,11 +703,27 @@ def cmd_calibrate(settings, args) -> int:
     report calibration_v<version>_<tier>.md that the scorecard reads. `run` first checks the prompt,
     the referee pin and that llama-swap serves the pinned file."""
     action, rest = (args.words[1] if len(args.words) > 1 else ""), args.words[2:]
-    if action not in ("sample", "spot", "agree", "run") or not rest:
-        print("Usage: referee calibrate sample <eval dirs> | spot <csv> | agree <claude csv> <van csv> | run <csv>")
+    if action not in ("sample", "spot", "agree", "split", "run") or not rest:
+        print("Usage: referee calibrate sample <eval dirs> | spot <csv> | agree <claude csv> <van csv> | "
+              "split <csv> [--extra <csv>] | run <csv> [--split dev|holdout --look N]")
         return 2
     results = Path(REPO_ROOT) / "results"
+    rework = results / "referee_rework"
     try:
+        if action == "split":
+            labelled = Path(rest[0])
+            dev_out = labelled.with_name(labelled.stem + "_dev.csv")
+            holdout_out = labelled.with_name(labelled.stem + "_holdout.csv")
+            record = calibration.split_pairs(labelled, dev_out, holdout_out,
+                                             extra=Path(args.extra) if args.extra else None)
+            rework.mkdir(parents=True, exist_ok=True)
+            (rework / "split.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            for part in ("dev", "holdout"):
+                info = record[part]
+                print(f"{part}: {info['pairs']} pairs ({info['supported']} supported, {info['not_supported']} "
+                      f"not_supported) -> {info['file']}")
+            print(f"Saved: {rework / 'split.json'}. Commit it before any holdout look.")
+            return 0
         if action == "agree":
             if len(rest) != 2:
                 print("Name two CSVs: Claude's labels, then Van's")
@@ -708,15 +747,30 @@ def cmd_calibrate(settings, args) -> int:
             print(f"Wrote {len(rows)} pairs with labels blanked to {out}, for Van to label.")
             return 0 if rows else 1
         tier = args.tier or spec.referee.tier
+        pin = replace(spec.referee, kind=args.kind or spec.referee.kind,
+                      checker_format=(args.checker_format if args.checker_format is not None
+                                      else "" if args.kind == "chat" else spec.referee.checker_format),
+                      threshold=spec.referee.threshold if args.threshold is None else args.threshold)
+        check_referee_kind(pin)
         check_prompt(spec)
         check_referee_pin(spec, os.environ)
         env_gguf = os.environ.get(spec.referee.gguf_env, "")
         sha = sha256_file(Path(env_gguf)) if env_gguf else ""   # before any judging, so a bad path costs nothing
+        labelled = Path(rest[0])
+        if args.split == "holdout":
+            _check_holdout_look(labelled, args.look, pin, tier, sha, rework)
+        elif args.look is not None:
+            raise ValueError("--look is only for --split holdout")
         check_served_model(settings.tier(tier), env_gguf, "referee GGUF", strict=True, fetch=served_model_path)
+        if args.split == "holdout":   # recorded before judging, so a stopped look still counts
+            calibration.record_look(rework / "holdout_looks.csv", {
+                "look": args.look, "setup": f"{tier}: {describe(pin)}", "setup_hash": setup_hash(pin),
+                "referee_sha256": sha, "holdout_sha256": calibration._sha256(labelled), "commit": _git("rev-parse", "HEAD"),
+                "started_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
         log = RunLog(settings.runs_dir, task=f"referee calibrate {tier}")
         gateway = Gateway(settings, log)
         try:
-            rows = calibration.judge_pairs(Path(rest[0]), settings.runs_dir, gateway, tier)
+            rows = calibration.judge_pairs(labelled, settings.runs_dir, gateway, tier, pin)
         finally:
             gateway.close()
     except (BenchSpecError, TierNotReady, PrivacyError, KeyError, ValueError, OSError, httpx.HTTPError) as exc:
@@ -724,8 +778,13 @@ def cmd_calibrate(settings, args) -> int:
         return 1
     result = calibration.recall(rows)
     passed = calibration.meets(result, spec)
-    report = results / f"calibration_v{spec.version}_{tier}.md"
-    _calibration_report(report, tier, spec, result, passed, sha)
+    if args.split:
+        name = f"calibration_v{spec.version}_{tier}_{args.split}" + (f"_look{args.look}" if args.look else "")
+        report = rework / f"{name}.md"
+        calibration.write_verdicts(rework / f"{name}_verdicts.csv", rows)
+    else:
+        report = results / f"calibration_v{spec.version}_{tier}.md"
+    _calibration_report(report, tier, spec, result, passed, sha, pin)
     for label in ("supported", "not_supported"):
         hits, total, interval = result[label]
         print(f"{label} recall: {hits} of {total}" + (f" (95% interval {interval[0]:.2f} to {interval[1]:.2f})" if interval else ""))
@@ -936,6 +995,13 @@ def main(argv: list[str] | None = None) -> int:
     ref.add_argument("--bench", default="evals/bench_v1.toml")
     ref.add_argument("--out", help="calibrate sample|spot: the CSV to write")
     ref.add_argument("--tier", help="calibrate run: the tier to judge with (default: the spec's referee tier)")
+    ref.add_argument("--extra", help="calibrate split: pairs labelled later, which all go to the holdout")
+    ref.add_argument("--split", choices=("dev", "holdout"),
+                     help="calibrate run: which half of the labels this CSV is; holdout needs --look")
+    ref.add_argument("--look", type=int, help="calibrate run --split holdout: the look number (1 or 2)")
+    ref.add_argument("--kind", choices=("chat", "checker"), help="calibrate run: referee kind (default: the spec's)")
+    ref.add_argument("--checker-format", help="calibrate run: minicheck or granite-guardian (default: the spec's)")
+    ref.add_argument("--threshold", type=float, help="calibrate run: checker threshold (default: the spec's)")
     snap = evaluate.add_mutually_exclusive_group()
     snap.add_argument("--record-search", metavar="DIR", help="save the page searches of local and offline modes")
     snap.add_argument("--replay-search", metavar="DIR", help="answer the page searches from a recording, offline")

@@ -10,7 +10,7 @@ from assistant import scorecard
 from assistant.bench_spec import REFEREE_CAVEAT, PassLine, load_bench
 from assistant.ledger import LEDGER_FIELDS, read_ledger, record_attempt
 from assistant.manifest import sha256_file
-from assistant.referee import PROMPT_HASH
+from assistant.referee import PROMPT_HASH, PROMPT_VERSION
 from assistant.scorecard import (Card, Pairwise, ScorecardRefused, build_cards, paired_bootstrap, per_question, rank,
                                  referee_family, scorecard_markdown, write_scorecard)
 
@@ -58,7 +58,7 @@ def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev"
                          "statements": statements, "not_supported": round(errors * statements),
                          "referee_failed": r.get("referee_failed", 0),
                          "facts_right": r.get("facts", 0.8), "errors_through": errors,
-                         "complete": r.get("complete", True), "referee_sha256": "", "prompt_version": 1,
+                         "complete": r.get("complete", True), "referee_sha256": "", "prompt_version": PROMPT_VERSION,
                          "prompt_hash": PROMPT_HASH})
     with (out / "summary.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=SUMMARY_FIELDS)
@@ -328,7 +328,7 @@ def test_scorecard_refuses_ok_runs_the_referee_has_not_scored(tmp_path):
 
 def test_scorecard_refuses_another_referee_prompt_version(tmp_path):
     out = make_eval(tmp_path, "eval-a", questions(2))
-    text = (out / "referee.csv").read_text(encoding="utf-8").replace(f",1,{PROMPT_HASH}\n", f",2,{PROMPT_HASH}\n")
+    text = (out / "referee.csv").read_text(encoding="utf-8").replace(f",{PROMPT_VERSION},{PROMPT_HASH}", f",{PROMPT_VERSION + 1},{PROMPT_HASH}")
     (out / "referee.csv").write_text(text, encoding="utf-8")
     with pytest.raises(ScorecardRefused, match="prompt"):
         build_cards([out], SPEC, env={})

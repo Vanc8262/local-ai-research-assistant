@@ -10,12 +10,22 @@ is judged again on the next `assistant referee`. A deterministic failure (no sto
 cited source, a reply that is not a verdict after the retry, a quote not in the source, another
 gateway error) would fail the same way again, so it is a final "unclear" flagged referee_failed.
 The scorecard shows the referee-failed share and refuses a card above [referee] max_referee_failed.
+
+Two kinds of referee ([referee] kind in the bench spec):
+- "chat": a chat model thinks, then gives a verdict and an exact quote (PROMPT below). Sampling is the
+  makers' thinking preset with a light repeat penalty (CHAT_SAMPLING): greedy decoding with thinking
+  on loops (calibration v1 to v6, 2026-12-05).
+- "checker": a grounding checker (Bespoke-MiniCheck, Granite Guardian) answers yes or no once; the
+  probability of "supported" comes from the first answer token's logprobs and must reach
+  [referee] threshold, and the detail check (assistant.detail_check) must find every number,
+  version, identifier and quoted phrase of the sentence in the passages. No quote is asked for.
 """
 from __future__ import annotations
 
 import csv
 import hashlib
 import json
+import math
 import os
 import re
 from dataclasses import asdict, dataclass
@@ -23,9 +33,10 @@ from pathlib import Path
 
 import httpx
 
-from .bench_spec import (REFEREE_CAVEAT, BenchSpec, BenchSpecError, check_referee_pin, check_served_model,
-                         normal_hash, question_file_problems, served_model_path)
+from .bench_spec import (CHECKER_FORMATS, REFEREE_CAVEAT, BenchSpec, BenchSpecError, RefereePin, check_referee_pin,
+                         check_served_model, normal_hash, question_file_problems, served_model_path)
 from .config import Settings
+from .detail_check import DETAIL_CHECK_VERSION, clean_sentence, missing
 from .evaluate import Question, fact_pattern, load_questions, reload_model
 from .ledger import committed_eval_ids
 from .manifest import REPO_ROOT, sha256_file
@@ -33,11 +44,25 @@ from .text import best_passages
 from .verify import quote_in_source, split_claims, squash
 
 LABELS = ("supported", "not_supported", "unclear")
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 PASSAGE_COUNT = 6
 SEED = 20261115
-MAX_TOKENS = 4000
-TEMPERATURE = 0
+MAX_TOKENS = 12000
+TEMPERATURE = 0.6
+# Qwen's thinking preset (temperature above, top_p, top_k, min_p) plus llama.cpp's repeat penalty
+CHAT_SAMPLING = {"top_p": 0.95, "top_k": 20, "min_p": 0.0, "repeat_penalty": 1.08, "repeat_last_n": 4096}
+CHECKER_TOP_LOGPROBS = 10
+# How each checker is asked. {document} is the passages, {claim} the sentence without citations.
+# The answer is read from the first answer token whose text is yes or no.
+CHECKER_REQUESTS = {
+    "minicheck": {"messages": [{"role": "user", "content": "Document: {document}\nClaim: {claim}"}],
+                  "max_tokens": 2, "yes_means": "supported", "template_kwargs": {}},
+    "granite-guardian": {"messages": [{"role": "context", "content": "{document}"},
+                                      {"role": "assistant", "content": "{claim}"}],
+                         "max_tokens": 8, "yes_means": "not_supported",   # "yes": the risk was found
+                         "template_kwargs": {"guardian_config": {"criteria_id": "groundedness"}, "think": False}},
+}
+assert set(CHECKER_REQUESTS) == set(CHECKER_FORMATS)
 
 PROMPT = """You are the referee of a research report. Judge one sentence of the report against
 the passages of the one source it cites.
@@ -57,15 +82,35 @@ RETRY = "\n\nEnd your reply with the JSON object only; nothing may come after it
 
 
 def prompt_hash(prompt: str = PROMPT, retry: str = RETRY, passages: int = PASSAGE_COUNT, seed: int = SEED,
-                max_tokens: int = MAX_TOKENS, temperature: float = TEMPERATURE) -> str:
-    """sha256 of everything that decides what the referee is asked: a change to any of it is a new
-    referee prompt, which the bench spec pins as [referee] prompt_hash."""
+                max_tokens: int = MAX_TOKENS, temperature: float = TEMPERATURE, sampling: dict | None = None,
+                checkers: dict | None = None, detail_check: int = DETAIL_CHECK_VERSION) -> str:
+    """sha256 of everything in this code that decides what the referee is asked and how a reply is
+    read: a change to any of it is a new referee prompt, which the bench spec pins as [referee]
+    prompt_hash. The spec's own kind, checker_format and threshold are in setup_hash."""
     text = json.dumps({"prompt": prompt, "retry": retry, "passages": passages, "seed": seed,
-                       "max_tokens": max_tokens, "temperature": temperature}, sort_keys=True)
+                       "max_tokens": max_tokens, "temperature": temperature,
+                       "sampling": CHAT_SAMPLING if sampling is None else sampling,
+                       "checkers": CHECKER_REQUESTS if checkers is None else checkers,
+                       "top_logprobs": CHECKER_TOP_LOGPROBS, "detail_check": detail_check}, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 PROMPT_HASH = prompt_hash()
+
+
+def setup_hash(pin: RefereePin | None) -> str:
+    """sha256 of this code's prompt hash plus the spec's referee kind, checker format and threshold:
+    what a saved judgement must match to be reused."""
+    kind, fmt, threshold = (pin.kind, pin.checker_format, pin.threshold) if pin else ("chat", "", 0.5)
+    text = json.dumps({"prompt_hash": PROMPT_HASH, "kind": kind, "format": fmt,
+                       "threshold": float(threshold) if kind == "checker" else None}, sort_keys=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def describe(pin: RefereePin | None) -> str:
+    if pin is None or pin.kind == "chat":
+        return "chat"
+    return f"checker {pin.checker_format} at {pin.threshold:g}"
 
 
 def check_prompt(spec: BenchSpec) -> None:
@@ -98,6 +143,8 @@ class Judgement:
     reason: str = ""
     referee_error: str = ""      # a transient failure: not judged, judged again on a rerun
     referee_failed: bool = False  # a deterministic failure: a final "unclear"
+    p_supported: float | None = None   # checker only: probability of "supported" before the detail check
+    missing: list[str] | None = None   # checker only: details of the sentence the passages lack
 
 
 _TRANSIENT_HTTP = re.compile(r"^HTTP (5\d\d|408|429)\b")
@@ -163,22 +210,88 @@ def last_json_object(reply: str) -> dict:
     return found
 
 
-def judge(statement: str, index: str, source: dict | None, text: str, gateway, tier: str) -> Judgement:
-    if source is None:
-        return Judgement(statement, index, "not_supported", reason="no such source")
-    if not text:
-        return Judgement(statement, index, "unclear", reason="source has no stored text", referee_failed=True)
+def referee_passages(statement: str, source: dict, text: str) -> list[str]:
+    """The passages every referee kind reads: the best PASSAGE_COUNT windows, plus the search snippet."""
     passages = best_passages(statement, text, count=PASSAGE_COUNT)
     snippet = source.get("snippet") or ""
     if snippet and squash(snippet) not in squash(" ".join(passages)):
         passages.append(snippet)
+    return passages
+
+
+def support_probability(logprobs: list[dict], yes_means: str) -> float | None:
+    """P(supported) from the first answer token that reads yes or no, over the yes and no mass in its
+    top logprobs (spacing and case ignored). None when no such token or no yes/no mass is found."""
+    for entry in logprobs:
+        if str(entry.get("token", "")).strip().lower() not in ("yes", "no"):
+            continue
+        mass = {"yes": 0.0, "no": 0.0}
+        for alt in (entry.get("top_logprobs") or [entry]):
+            word = str(alt.get("token", "")).strip().lower()
+            if word in mass and isinstance(alt.get("logprob"), (int, float)):
+                mass[word] += math.exp(alt["logprob"])
+        total = mass["yes"] + mass["no"]
+        if total <= 0:
+            return None
+        p_yes = mass["yes"] / total
+        return round(p_yes if yes_means == "supported" else 1 - p_yes, 6)
+    return None
+
+
+def _fill(value, document: str, claim: str):
+    if isinstance(value, str):
+        return value.replace("{document}", document).replace("{claim}", claim)
+    return value
+
+
+def judge_checker(statement: str, index: str, passages: list[str], gateway, tier: str, pin: RefereePin) -> Judgement:
+    request = CHECKER_REQUESTS[pin.checker_format]
+    claim = clean_sentence(statement)
+    document = "\n\n".join(passages)
+    messages = [{key: _fill(value, document, claim) for key, value in m.items()} for m in request["messages"]]
+    extra = {"seed": SEED, "logprobs": True, "top_logprobs": CHECKER_TOP_LOGPROBS}
+    if request["template_kwargs"]:
+        extra["chat_template_kwargs"] = request["template_kwargs"]
+    answer = gateway.ask(tier, messages, purpose="referee", private=True, max_tokens=request["max_tokens"],
+                         temperature=0, extra_body=extra)
+    if answer.error:
+        if transient(answer.error):
+            return Judgement(statement, index, "unclear", referee_error=answer.error[:300])
+        return Judgement(statement, index, "unclear", reason="gateway error: " + answer.error[:280],
+                         referee_failed=True)
+    p = support_probability(getattr(answer, "logprobs", None) or [], request["yes_means"])
+    if p is None:
+        shown = " ".join((answer.content or "").split())[:200]
+        return Judgement(statement, index, "unclear", reason="no yes/no logprobs in the reply: " + (shown or "empty"),
+                         referee_failed=True)
+    absent = missing(statement, passages)
+    if p < pin.threshold:
+        verdict, reason = "not_supported", f"checker P(supported) {p:.3f} below {pin.threshold:g}"
+    elif absent:
+        verdict, reason = "not_supported", "passages lack " + ", ".join(absent)
+    else:
+        verdict, reason = "supported", f"checker P(supported) {p:.3f}; every detail found"
+    return Judgement(statement, index, verdict, reason=reason, p_supported=p, missing=absent)
+
+
+def judge(statement: str, index: str, source: dict | None, text: str, gateway, tier: str,
+          pin: RefereePin | None = None) -> Judgement:
+    """One (sentence, cited source) judgement by the referee kind the pin names (chat when None)."""
+    if source is None:
+        return Judgement(statement, index, "not_supported", reason="no such source")
+    if not text:
+        return Judgement(statement, index, "unclear", reason="source has no stored text", referee_failed=True)
+    passages = referee_passages(statement, source, text)
+    if pin is not None and pin.kind == "checker":
+        return judge_checker(statement, index, passages, gateway, tier, pin)
     prompt = PROMPT.format(statement=statement, index=index, title=source.get("title", ""),
                            passages="\n---\n".join(passages))
     passing, failure = "", ""
     for attempt in (prompt, prompt + RETRY):
         answer = gateway.ask(tier, [{"role": "user", "content": attempt}], purpose="referee",
                              private=True, max_tokens=MAX_TOKENS, temperature=TEMPERATURE,
-                             extra_body={"seed": SEED, "chat_template_kwargs": {"enable_thinking": True}})
+                             extra_body={"seed": SEED, **CHAT_SAMPLING,
+                                         "chat_template_kwargs": {"enable_thinking": True}})
         if answer.error:
             if transient(answer.error):
                 passing = answer.error
@@ -206,7 +319,7 @@ def statement_verdict(judgements: list[Judgement]) -> str:
     return "supported" if "supported" in verdicts else "not_supported" if "not_supported" in verdicts else "unclear"
 
 
-def score_run(run_dir: Path, question: Question, gateway, tier: str) -> dict:
+def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: RefereePin | None = None) -> dict:
     run_dir = Path(run_dir)
     report = (run_dir / "report.md").read_text(encoding="utf-8")
     sources = {str(s.get("index") or n): s for n, s in
@@ -224,7 +337,7 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str) -> dict:
         for index in st.citations:
             source = sources.get(index)
             text = stored_source_text(run_dir, index, source) if source is not None else ""
-            mine.append(judge(st.text, index, source, text, gateway, tier))
+            mine.append(judge(st.text, index, source, text, gateway, tier, pin))
         judgements += mine
         verdicts.append(statement_verdict(mine))
         # a failed judgement could have been the one "supported": it decides unless another supports
@@ -246,6 +359,8 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str) -> dict:
         "errors_through": round(count("not_supported") / len(found), 3) if found else None,
         "prompt_version": PROMPT_VERSION,
         "prompt_hash": PROMPT_HASH,
+        "setup_hash": setup_hash(pin),
+        "referee_setup": describe(pin),
     }
     summary["complete"] = summary["referee_errors"] == 0   # False: some judgements were not made
     (run_dir / "referee.json").write_text(json.dumps({
@@ -258,7 +373,7 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str) -> dict:
 
 SCORE_KEYS = ("statements", "cited", "uncited", "supported", "not_supported", "unclear",
               "referee_errors", "referee_failed", "facts_right", "errors_through", "prompt_version", "prompt_hash",
-              "referee_sha256", "complete")
+              "referee_sha256", "complete", "setup_hash", "referee_setup")
 
 
 def _bench_questions(spec: BenchSpec) -> dict[str, Question]:
@@ -288,6 +403,7 @@ def _earlier_summary(run_dir: Path, spec: BenchSpec, sha: str) -> dict | None:
         return None
     same = (summary.get("complete") is True and summary.get("prompt_version") == spec.referee.prompt_version
             and summary.get("prompt_hash") == PROMPT_HASH and "referee_failed" in summary
+            and summary.get("setup_hash") == setup_hash(spec.referee)
             and normal_hash(summary.get("referee_sha256")) == sha)
     return summary if same else None
 
@@ -339,7 +455,7 @@ def score_eval(eval_dir: Path, spec: BenchSpec, settings: Settings, gateway, *, 
         run_dir = Path(settings.runs_dir) / row["run_id"]
         summary = _earlier_summary(run_dir, spec, sha)
         if summary is None:
-            summary = score_run(run_dir, questions[row["question"]], gateway, spec.referee.tier)
+            summary = score_run(run_dir, questions[row["question"]], gateway, spec.referee.tier, spec.referee)
             summary["referee_sha256"] = sha
             path = run_dir / "referee.json"
             data = json.loads(path.read_text(encoding="utf-8"))

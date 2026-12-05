@@ -66,9 +66,10 @@ def test_supported_with_matching_quote(tmp_path):
     j = judge("BM25 uses term frequency", "1", {"index": 1, "snippet": "s"}, PAGE, gw, "referee")
     assert j.verdict == "supported"
     kw = gw.kwargs[0]
-    assert kw["temperature"] == 0 and kw["max_tokens"] == 4000 and kw["purpose"] == "referee"
+    assert kw["temperature"] == 0.6 and kw["max_tokens"] == 12000 and kw["purpose"] == "referee"
     assert kw["private"] is True
-    assert kw["extra_body"] == {"seed": 20261115, "chat_template_kwargs": {"enable_thinking": True}}
+    assert kw["extra_body"] == {"seed": 20261115, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "repeat_penalty": 1.08,
+                                "repeat_last_n": 4096, "chat_template_kwargs": {"enable_thinking": True}}
 
 
 def test_quote_not_in_source_becomes_unclear():
@@ -187,7 +188,7 @@ def test_referee_json_written(tmp_path):
     run = make_run(tmp_path, "# Q\n\nBM25 uses term frequency [1].\n\nIt applies saturation to scores [1].\n")
     score_run(run, q(), FakeGateway([verdict("unclear"), verdict("unclear")]), "referee")
     data = json.loads((run / "referee.json").read_text(encoding="utf-8"))
-    assert data["summary"]["prompt_version"] == 1 and data["caveat"] == REFEREE_CAVEAT
+    assert data["summary"]["prompt_version"] == PROMPT_VERSION and data["caveat"] == REFEREE_CAVEAT
     assert data["summary"]["prompt_hash"] == PROMPT_HASH
     assert len(data["judgements"]) == 2 and data["statements"][0]["verdict"] == "unclear"
 
@@ -416,7 +417,7 @@ def test_check_prompt(tmp_path):
 
 def test_score_eval_refuses_another_prompt_before_judging(tmp_path):
     eval_dir, spec, settings, env = eval_folder(tmp_path)
-    spec.referee.prompt_version = 2
+    spec.referee.prompt_version = PROMPT_VERSION + 1
     gw, reloads = FakeGateway([]), []
     with pytest.raises(BenchSpecError, match="prompt version"):
         score_eval(eval_dir, spec, settings, gw, env=env, served=served(env), reloader=lambda *a: reloads.append(a))
@@ -547,3 +548,147 @@ def test_cli_referee_passes_the_committed_ledger(tmp_path, monkeypatch, capsys):
     (eval_dir / "referee.md").write_text("# r\n", encoding="utf-8")
     cli.main(["--config", str(config), "referee", str(eval_dir), "--bench", str(BENCH)])
     assert seen[0]["committed_ledger"] == "ledger at HEAD"
+
+
+# ---- the grounding-checker referee ----
+
+import math  # noqa: E402
+
+from assistant.bench_spec import RefereePin  # noqa: E402
+from assistant.referee import CHECKER_REQUESTS, setup_hash, support_probability  # noqa: E402
+
+PAGE_V = PAGE + " Version 3.5 was released with 24 layers."
+
+
+def pin(fmt="minicheck", threshold=0.5):
+    return RefereePin(tier="referee", gguf_env="REFEREE_GGUF", sha256="", prompt_version=PROMPT_VERSION,
+                      min_supported_recall=0.9, min_not_supported_recall=0.85, kind="checker",
+                      checker_format=fmt, threshold=threshold)
+
+
+def checker_reply(p_yes, first="Yes", prefix=()):
+    """A checker reply whose first yes/no token has P(yes) = p_yes (the rest of the mass on No)."""
+    top = [{"token": " Yes", "logprob": math.log(p_yes)}, {"token": "No", "logprob": math.log(1 - p_yes)},
+           {"token": "Maybe", "logprob": -9.0}]
+    entries = [{"token": t, "logprob": -0.01, "top_logprobs": []} for t in prefix]
+    entries.append({"token": first, "logprob": -0.1, "top_logprobs": top})
+    return SimpleNamespace(content=first, error="", logprobs=entries)
+
+
+def test_support_probability_reads_the_first_yes_no_token():
+    reply = checker_reply(0.8, prefix=("<score>",))
+    assert support_probability(reply.logprobs, "supported") == pytest.approx(0.8)
+    assert support_probability(reply.logprobs, "not_supported") == pytest.approx(0.2)   # Guardian: yes = risk
+    assert support_probability([{"token": "Hmm", "top_logprobs": []}], "supported") is None
+    assert support_probability([], "supported") is None
+    lone = [{"token": "yes", "logprob": -0.5}]   # no top_logprobs: the token's own mass
+    assert support_probability(lone, "supported") == 1.0
+
+
+def test_minicheck_request_shape():
+    gw = FakeGateway([checker_reply(0.9)])
+    j = judge("BM25 uses term frequency [1], , .", "1", {"index": 1, "snippet": "s"}, PAGE, gw, "referee", pin())
+    assert j.verdict == "supported" and j.p_supported == pytest.approx(0.9) and j.missing == [] and not j.quote
+    kw = gw.kwargs[0]
+    assert kw["temperature"] == 0 and kw["private"] is True and kw["max_tokens"] == 2
+    assert kw["extra_body"]["logprobs"] is True and kw["extra_body"]["top_logprobs"] == 10
+    assert "chat_template_kwargs" not in kw["extra_body"]
+
+
+def test_minicheck_message_has_the_document_and_the_clean_claim():
+    seen = []
+
+    class GW:
+        def ask(self, tier, messages, **kw):
+            seen.append(messages)
+            return checker_reply(0.9)
+
+    judge("BM25 uses term frequency [1], , .", "1", {"index": 1, "snippet": ""}, PAGE, GW(), "referee", pin())
+    text = seen[0][0]["content"]
+    assert seen[0][0]["role"] == "user" and text.startswith("Document: BM25 uses term frequency")
+    assert text.endswith("\nClaim: BM25 uses term frequency .") or text.endswith("\nClaim: BM25 uses term frequency.")
+    assert "[1]" not in text.split("Claim:")[1]
+
+
+def test_granite_guardian_inverts_yes_and_sends_its_criteria():
+    seen = []
+
+    class GW:
+        def ask(self, tier, messages, **kw):
+            seen.append((messages, kw))
+            return checker_reply(0.1, prefix=("<score>",))   # yes = ungrounded, at 0.1
+
+    j = judge("BM25 uses term frequency", "1", {"index": 1, "snippet": ""}, PAGE, GW(), "referee",
+              pin("granite-guardian"))
+    assert j.verdict == "supported" and j.p_supported == pytest.approx(0.9)
+    messages, kw = seen[0]
+    assert [m["role"] for m in messages] == ["context", "assistant"]
+    assert messages[1]["content"] == "BM25 uses term frequency" and "BM25 uses term frequency" in messages[0]["content"]
+    assert kw["extra_body"]["chat_template_kwargs"]["guardian_config"] == {"criteria_id": "groundedness"}
+
+
+@pytest.mark.parametrize("p,verdict_", [(0.49, "not_supported"), (0.5, "supported"), (0.51, "supported")])
+def test_threshold_edge(p, verdict_):
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, FakeGateway([checker_reply(p)]), "referee", pin())
+    assert j.verdict == verdict_
+
+
+def test_the_detail_check_overrules_a_yes():
+    gw = FakeGateway([checker_reply(0.99)])
+    j = judge("Version 3.6 has 24 layers", "1", {"index": 1}, PAGE_V, gw, "referee", pin())
+    assert j.verdict == "not_supported" and j.missing == ["3.6"] and "3.6" in j.reason
+    ok = judge("Version 3.5 has 24 layers", "1", {"index": 1}, PAGE_V, FakeGateway([checker_reply(0.99)]),
+               "referee", pin())
+    assert ok.verdict == "supported"
+
+
+def test_checker_without_logprobs_is_a_final_failure():
+    gw = FakeGateway(["Yes"])   # a reply with content but no logprobs
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee", pin())
+    assert j.verdict == "unclear" and j.referee_failed and "logprobs" in j.reason and gw.calls == 1
+
+
+@pytest.mark.parametrize("error,final", [("HTTP 503: loading", False), ("HTTP 400: bad role", True)])
+def test_checker_gateway_errors(error, final):
+    gw = FakeGateway([SimpleNamespace(content="", error=error, logprobs=[])])
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee", pin())
+    assert j.verdict == "unclear" and j.referee_failed is final and bool(j.referee_error) is not final
+
+
+def test_setup_hash_covers_kind_format_and_threshold():
+    chat = setup_hash(None)
+    assert chat == setup_hash(RefereePin(tier="referee", gguf_env="X", sha256="", prompt_version=PROMPT_VERSION,
+                                         min_supported_recall=0.9, min_not_supported_recall=0.85))
+    hashes = {chat, setup_hash(pin()), setup_hash(pin(threshold=0.6)), setup_hash(pin("granite-guardian"))}
+    assert len(hashes) == 4
+
+
+def test_prompt_hash_covers_checkers_sampling_and_detail_check():
+    from assistant import referee
+    changed = {**CHECKER_REQUESTS, "minicheck": {**CHECKER_REQUESTS["minicheck"], "max_tokens": 3}}
+    assert prompt_hash(checkers=changed) != PROMPT_HASH
+    assert prompt_hash(sampling={**referee.CHAT_SAMPLING, "top_k": 40}) != PROMPT_HASH
+    assert prompt_hash(detail_check=referee.DETAIL_CHECK_VERSION + 1) != PROMPT_HASH
+
+
+def test_score_run_records_the_setup(tmp_path):
+    run = make_run(tmp_path, "# Q\n\nBM25 uses term frequency [1].\n")
+    summary = score_run(run, q(), FakeGateway([checker_reply(0.9)]), "referee", pin())
+    assert summary["supported"] == 1 and summary["setup_hash"] == setup_hash(pin())
+    assert summary["referee_setup"] == "checker minicheck at 0.5"
+    data = json.loads((run / "referee.json").read_text(encoding="utf-8"))
+    assert data["judgements"][0]["p_supported"] == pytest.approx(0.9)
+
+
+def test_score_eval_rejudges_when_the_threshold_changes(tmp_path):
+    eval_dir, spec, settings, env = eval_folder(tmp_path)
+    spec.referee.kind, spec.referee.checker_format = "checker", "minicheck"
+    score_eval(eval_dir, spec, settings, FakeGateway([checker_reply(0.9)]), env=env, served=served(env),
+               reloader=lambda *a: None)
+    same = FakeGateway([checker_reply(0.9)])
+    score_eval(eval_dir, spec, settings, same, env=env, served=served(env), reloader=lambda *a: None)
+    assert same.calls == 0
+    spec.referee.threshold = 0.95
+    again = FakeGateway([checker_reply(0.9)])
+    rows = score_eval(eval_dir, spec, settings, again, env=env, served=served(env), reloader=lambda *a: None)
+    assert again.calls == 1 and rows[0]["supported"] == 0
