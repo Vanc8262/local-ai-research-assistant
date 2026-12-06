@@ -1,0 +1,21 @@
+{
+  "seed": 20261205,
+  "labelled": "results\\calibration_v1.csv",
+  "extra": "results\\calibration_v1_extra.csv",
+  "dev": {
+    "file": "results\\calibration_v1_dev.csv",
+    "sha256": "eb851a53a69ad8f2fd3d5c6f2a3819f00f53ccb09f4c0f1fbb111c0ce0e38c10",
+    "pairs": 74,
+    "supported": 51,
+    "not_supported": 23,
+    "unclear": 0
+  },
+  "holdout": {
+    "file": "results\\calibration_v1_holdout.csv",
+    "sha256": "fb64da6c4c1cc3877431749140ceb8a24d649b6b44c4ff5d8f23d5062486a183",
+    "pairs": 136,
+    "supported": 84,
+    "not_supported": 52,
+    "unclear": 0
+  }
+}
