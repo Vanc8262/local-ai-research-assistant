@@ -7,12 +7,15 @@ fetches or searches. Every call is private, so a private prompt can never reach 
 A judgement either stands or is left unjudged. Only a transient failure (a connection error, a
 timeout, HTTP 5xx, a server still loading the model) leaves it unjudged: the run is incomplete and
 is judged again on the next `assistant referee`. A deterministic failure (no stored text for the
-cited source, a reply that is not a verdict after the retry, a quote not in the source, another
+cited source, a reply that is not a verdict after the retry, another
 gateway error) would fail the same way again, so it is a final "unclear" flagged referee_failed.
 The scorecard shows the referee-failed share and refuses a card above [referee] max_referee_failed.
 
 Two kinds of referee ([referee] kind in the bench spec):
-- "chat": a chat model thinks, then gives a verdict and an exact quote (PROMPT below). Sampling is the
+- "chat": a chat model thinks, then gives a verdict and a quote (PROMPT below). A quote counts as found
+  when quote_in_source finds it (spacing and punctuation ignored, or one long run) or when 80% of its
+  words appear in order within one passage (words_in_order). Otherwise the verdict stands and the
+  Judgement is flagged quote_unmatched, to be counted, not failed. Sampling is the
   makers' thinking preset with a light repeat penalty (CHAT_SAMPLING): greedy decoding with thinking
   on loops (calibration v1 to v6, 2026-12-05).
 - "checker": a grounding checker (Bespoke-MiniCheck, Granite Guardian) answers yes or no once; the
@@ -52,7 +55,7 @@ from .text import PASSAGE_CHARS, TABLE_ROWS_VERSION, passage_starts, table_passa
 from .verify import quote_in_source, split_claims, squash
 
 LABELS = ("supported", "not_supported", "unclear")
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 PASSAGE_COUNT = 6
 SEED = 20261115
 MAX_TOKENS = 12000
@@ -101,16 +104,27 @@ assert all(set(r["contexts"]) == set(CHECKER_CONTEXTS) for r in CHECKER_REQUESTS
 PROMPT = """You are the referee of a research report. Judge one sentence of the report against
 the passages of the one source it cites.
 
+The report answers this question: {question}
+
 Sentence: {statement}
 
 Passages from source [{index}] ({title}):
 {passages}
 
+Rule. Judge only against these passages, not against what you know is true.
+- "supported": the passages back the sentence's main point. Vague wording, emphasis and
+  incompleteness do not count against it.
+- But it is "not_supported" if the sentence adds a specific checkable fact the passages do not give:
+  a number or range, a version, a named feature or tool, or a quoted phrase (a quoted phrase must
+  appear in the passages, ignoring case, punctuation and singular or plural). Also "not_supported"
+  if the passages contradict it.
+- "not_supported" also when the sentence's main point is not in these passages, including any
+  remark about what other sources say.
+- "unclear" only when you cannot tell.
+
 Think it through, then end your reply with one JSON object and nothing after it:
-{{"verdict": "supported" | "not_supported" | "unclear", "quote": "<the exact sentence from the passages that supports it, or empty>", "reason": "<one short sentence>"}}
-"supported" means the passages state the sentence, including any version numbers and figures in it.
-"not_supported" means the passages contradict it or say nothing about it. "unclear" means you cannot tell.
-Copy the quote exactly; do not paraphrase.
+{{"verdict": "supported" | "not_supported" | "unclear", "quote": "<the sentence from the passages that best supports it, or empty>", "reason": "<one short sentence>"}}
+Copy the quote from the passages as exactly as you can.
 """
 RETRY = "\n\nEnd your reply with the JSON object only; nothing may come after it."
 
@@ -185,6 +199,7 @@ class Judgement:
     referee_failed: bool = False  # a deterministic failure: a final "unclear"
     p_supported: float | None = None   # checker only: probability of "supported" before the detail check
     missing: list[str] | None = None   # checker only: details of the sentence the passages lack
+    quote_unmatched: bool = False      # chat only: "supported" but the quote is not in the passages
 
 
 _TRANSIENT_HTTP = re.compile(r"^HTTP (5\d\d|408|429)\b")
@@ -263,6 +278,29 @@ def referee_passages(statement: str, source: dict, text: str) -> list[str]:
     return passages
 
 
+def _words(text: str) -> list[str]:
+    return re.sub(r"[^\w\s]|_", " ", text.lower()).split()
+
+
+def words_in_order(quote: str, passages: list[str], min_share: float = 0.8) -> bool:
+    """True when, in at least one passage, the longest common subsequence of the quote's words
+    (lowercased, punctuation stripped) and the passage's words covers min_share of the quote's words.
+    Passages are tried one at a time; an empty quote never matches."""
+    wanted = _words(quote)
+    if not wanted:
+        return False
+    for passage in passages:
+        have = _words(passage)
+        row = [0] * (len(have) + 1)
+        for word in wanted:
+            prev, row = row, [0] * (len(have) + 1)
+            for j, other in enumerate(have, 1):
+                row[j] = prev[j - 1] + 1 if word == other else max(prev[j], row[j - 1])
+        if row[-1] >= min_share * len(wanted):
+            return True
+    return False
+
+
 def support_probability(logprobs: list[dict], yes_means: str) -> float | None:
     """P(supported) from the first answer token that reads yes or no, over the yes and no mass in its
     top logprobs (spacing and case ignored). None when no such token or no yes/no mass is found."""
@@ -337,8 +375,8 @@ def judge(statement: str, index: str, source: dict | None, text: str, gateway, t
     passages = referee_passages(statement, source, text)
     if pin is not None and pin.kind == "checker":
         return judge_checker(statement, index, passages, gateway, tier, pin, question)
-    prompt = PROMPT.format(statement=statement, index=index, title=source.get("title", ""),
-                           passages="\n---\n".join(passages))
+    prompt = PROMPT.format(question=question or "(not given)", statement=statement, index=index,
+                           title=source.get("title", ""), passages="\n---\n".join(passages))
     passing, failure = "", ""
     for attempt in (prompt, prompt + RETRY):
         answer = gateway.ask(tier, [{"role": "user", "content": attempt}], purpose="referee",
@@ -358,10 +396,9 @@ def judge(statement: str, index: str, source: dict | None, text: str, gateway, t
             failure = "reply was not a verdict: " + shown if shown else "empty reply"
             continue
         quote, reason = str(data.get("quote") or ""), str(data.get("reason") or "")
-        if verdict == "supported" and not (quote and quote_in_source(quote, text)):
-            return Judgement(statement, index, "unclear", quote, "quote not in source: " + reason,
-                             referee_failed=True)
-        return Judgement(statement, index, verdict, quote, reason)
+        unmatched = verdict == "supported" and not (quote and (quote_in_source(quote, text)
+                                                               or words_in_order(quote, passages)))
+        return Judgement(statement, index, verdict, quote, reason, quote_unmatched=unmatched)
     if passing:   # one attempt never reached the referee: judge it again later
         return Judgement(statement, index, "unclear", referee_error=passing[:300])
     return Judgement(statement, index, "unclear", reason=failure[:300], referee_failed=True)
@@ -408,6 +445,7 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: Refere
         "unclear": count("unclear"),
         "referee_errors": sum(bool(j.referee_error) for j in judgements),
         "referee_failed": sum(failed),   # statements left "unclear" by a failed judgement
+        "quote_unmatched": sum(j.quote_unmatched for j in judgements),   # "supported" with no matching quote
         "facts_right": facts,
         "errors_through": round(count("not_supported") / len(found), 3) if found else None,
         "prompt_version": PROMPT_VERSION,

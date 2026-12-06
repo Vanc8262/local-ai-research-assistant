@@ -287,7 +287,7 @@ def test_calibrate_sample_and_spot_default_to_the_repo_results(calibrate, monkey
 
 def test_calibrate_run_refuses_another_prompt(calibrate, capsys):
     spec = calibrate.tmp / "bench.toml"
-    spec.write_text(BENCH.read_text(encoding="utf-8").replace("prompt_version = 2", "prompt_version = 3"),
+    spec.write_text(BENCH.read_text(encoding="utf-8").replace("prompt_version = 3", "prompt_version = 4"),
                     encoding="utf-8")
     assert calibrate("run", str(calibrate.labelled), bench=spec) == 1
     assert "prompt version" in capsys.readouterr().out and calibrate.state["judged"] == 0

@@ -203,6 +203,7 @@ def judge_pairs(labelled: Path, runs_dir: Path, gateway, tier: str, pin=None,
         row["referee_p"] = "" if judgement.p_supported is None else judgement.p_supported
         row["referee_missing"] = "; ".join(judgement.missing or [])
         row["referee_reason"] = judgement.reason
+        row["quote_unmatched"] = bool(getattr(judgement, "quote_unmatched", False))
         # any failed judgement, transient or final, with what went wrong; recall counts it a miss
         row["referee_error"] = judgement.referee_error or (judgement.reason if judgement.referee_failed else "")
     return rows
@@ -243,7 +244,7 @@ def agreement(claude: Path, van: Path) -> tuple[int, int]:
 SPLIT_SEED = 20261205
 MAX_HOLDOUT_LOOKS = 2
 VERDICT_FIELDS = PAIR_FIELDS + ("referee_verdict", "referee_p", "referee_missing", "referee_failed",
-                                "referee_error", "referee_reason", "question_source", "split", "setup", "setup_hash", "referee_sha256")
+                                "referee_error", "referee_reason", "quote_unmatched", "question_source", "split", "setup", "setup_hash", "referee_sha256")
 SETUP_KEYS = ("tier", "gguf_env", "kind", "checker_format", "threshold", "referee_sha256")
 LOOK_FIELDS = ("look", "setup", "setup_hash", "referee_sha256", "holdout_sha256", "commit", "started_utc")
 

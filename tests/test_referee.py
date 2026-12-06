@@ -11,8 +11,8 @@ from assistant.bench_spec import REFEREE_CAVEAT, BenchSpecError, load_bench
 from assistant.config import Settings, Tier
 from assistant.evaluate import Question
 from assistant.manifest import sha256_file
-from assistant.referee import (PROMPT_HASH, PROMPT_VERSION, Judgement, check_prompt, judge, prompt_hash, score_eval,
-                               score_run, statement_verdict, statements)
+from assistant.referee import (PROMPT, PROMPT_HASH, PROMPT_VERSION, Judgement, check_prompt, judge, prompt_hash,
+                               score_eval, score_run, statement_verdict, statements, words_in_order)
 
 PAGE = ("BM25 uses term frequency to rank documents. It also applies saturation so that repeated "
         "terms add less and less to the score of a document.")
@@ -20,10 +20,11 @@ PAGE = ("BM25 uses term frequency to rank documents. It also applies saturation 
 
 class FakeGateway:
     def __init__(self, replies):
-        self.replies, self.calls, self.kwargs = list(replies), 0, []
+        self.replies, self.calls, self.kwargs, self.messages = list(replies), 0, [], []
 
     def ask(self, tier, messages, **kwargs):
         self.kwargs.append(kwargs)
+        self.messages.append(messages)
         self.calls += 1
         reply = self.replies.pop(0) if self.replies else ""
         if isinstance(reply, SimpleNamespace):
@@ -72,11 +73,58 @@ def test_supported_with_matching_quote(tmp_path):
                                 "repeat_last_n": 4096, "chat_template_kwargs": {"enable_thinking": True}}
 
 
-def test_quote_not_in_source_becomes_unclear():
+def test_quote_not_in_source_keeps_verdict_and_flags():
     gw = FakeGateway([verdict("supported", "something never written in the page at all")])
     j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
-    assert j.verdict == "unclear" and j.reason.startswith("quote not in source: ") and j.referee_failed
-    assert not j.referee_error
+    assert j.verdict == "supported" and j.quote_unmatched and not j.referee_failed and not j.referee_error
+
+
+def test_quote_matching_is_not_flagged():
+    gw = FakeGateway([verdict("supported", "BM25 uses term frequency to rank documents")])
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert j.verdict == "supported" and not j.quote_unmatched
+
+
+def test_empty_quote_with_supported_is_flagged_not_failed():
+    gw = FakeGateway([verdict("supported", "")])
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert j.verdict == "supported" and j.quote_unmatched and not j.referee_failed
+
+
+def test_loose_quote_passes_by_word_order():
+    gw = FakeGateway([verdict("supported", "BM25 uses TERM frequency, to rank some documents")])
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert not j.quote_unmatched
+
+
+def test_not_supported_quote_is_not_checked():
+    gw = FakeGateway([verdict("not_supported", "invented words only")])
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert j.verdict == "not_supported" and not j.quote_unmatched
+
+
+def test_words_in_order_helper():
+    passages = ["The quick brown fox jumps over the lazy dog."]
+    assert words_in_order("quick brown fox jumps over", passages)
+    assert words_in_order("Quick, brown FOX! jumps over the lazy cat", passages)      # 7 of 8
+    assert not words_in_order("dog lazy the over jumps fox brown quick", passages)    # wrong order
+    assert not words_in_order("quick red cat jumps", passages)
+    assert not words_in_order("", passages) and not words_in_order("!!!", passages)
+    assert not words_in_order("quick brown", [])
+    # one passage at a time: words split across two passages do not add up
+    assert not words_in_order("quick brown fox lazy dog", ["quick brown fox", "lazy dog"])
+
+
+def test_prompt_v3_has_question_and_rules():
+    assert PROMPT_VERSION == 3
+    text = PROMPT.format(question="Q?", statement="S.", index="1", title="T", passages="P")
+    assert "Q?" in text and "not_supported" in text and '"verdict"' in text
+
+
+def test_judge_sends_question_in_chat_prompt():
+    gw = FakeGateway([verdict("supported", "BM25 uses term frequency to rank documents")])
+    judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee", question="What is BM25?")
+    assert "What is BM25?" in gw.messages[0][0]["content"]
 
 
 def test_referee_dangling_citation_is_not_supported(tmp_path):
