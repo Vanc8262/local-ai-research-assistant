@@ -1,6 +1,6 @@
 """The referee's detail check (no model). Sentences are made up in the style of dev reports, not
 taken from the labelled calibration pairs, so no holdout pair shapes the patterns."""
-from assistant.detail_check import DETAIL_CHECK_VERSION, details, missing
+from assistant.detail_check import DETAIL_CHECK_VERSION, clean_sentence, details, missing
 
 PASSAGES = ["Q8_0 6.15 +0.01 (+0.2%) Indistinguishable from FP16. Q4_K_M 6.32 +0.18 (+2.9%) Minimal impact.",
             "Local Deep Research 1.10.7 was released. Training took three weeks on 1,024 GPUs.",
@@ -84,3 +84,19 @@ def test_identifiers_do_not_run_on_into_longer_names():
 def test_quoted_phrases_match_whole_words():
     assert missing('It is "very fast".', ["Use everyfastener here."]) == ["very fast"]
     assert missing('It is "very fast".', ["It is Very, fast!"]) == []
+
+
+def test_markdown_escapes_in_pages_are_dropped():
+    assert missing("Q5_K_M and Q6_K both fit.", [r"Q5\_K\_M is larger than Q6\_K here."]) == []
+    assert missing("Q3_K_S fits.", [r"Q5\_K\_M is larger than Q6\_K here."]) == ["Q3_K_S"]
+
+
+def test_a_name_with_a_size_inside_stays_one_detail():
+    assert details("Mistral-7B-v0.3 and Phi-3-mini-4k ran; 13B did not.") == ["Mistral-7B-v0.3", "Phi-3-mini-4k", "13B"]
+    assert missing("Mistral-7B-v0.3 ran.", ["We ran Mistral-7B-v0.3 twice."]) == []
+    assert missing("Mistral-7B-v0.3 ran.", ["We ran Mistral-7B twice."]) == ["Mistral-7B-v0.3"]
+
+
+def test_bracketed_arxiv_ids_are_citations():
+    assert details("Attention is costly [2205.14135], , [2307.08691v2].") == []
+    assert clean_sentence("It is fast [2205.14135].") == "It is fast ."

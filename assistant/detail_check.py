@@ -12,7 +12,10 @@ passages is about the same thing (a sentence's "24 GB" passes on a passage's "pa
 purpose: a version or a decimal must match as written, so "1.10" fails on "1.10.7" and "85" fails on
 "85.2", and an identifier must not run on in the passage ("Qwen3" fails on "Qwen3.5"). A number with
 a unit glued on ("8GB", "128k", "3.5x") is checked as its number, and k / M / B also match the
-written-out value ("128k" passes on "128,000"). Bump DETAIL_CHECK_VERSION on any change: it is part
+written-out value ("128k" passes on "128,000"). Markdown backslash escapes are dropped first, so
+"Q4\\_K\\_M" in a page reads as "Q4_K_M"; a name that starts with a letter is kept whole, so
+"Llama-3-8B" is one detail, not "Llama-3" and "8B"; a bracketed arXiv id ("[1509.05393]") is a
+citation marker, not a detail. Bump DETAIL_CHECK_VERSION on any change: it is part
 of the referee prompt hash.
 """
 from __future__ import annotations
@@ -20,9 +23,11 @@ from __future__ import annotations
 import re
 import unicodedata
 
-DETAIL_CHECK_VERSION = 2
+DETAIL_CHECK_VERSION = 3
 
-_CITATIONS = re.compile(r"\[\s*\d+(?:\s*[,–-]\s*\d+)*\s*\]")     # [3], [1, 2], [4-6]
+# [3], [1, 2], [4-6], and arXiv ids [1509.05393] or [2401.01234v2]
+_CITATIONS = re.compile(r"\[\s*(?:\d+(?:\s*[,–-]\s*\d+)*|\d{4}\.\d{4,5}(?:v\d+)?)\s*\]")
+_ESCAPES = re.compile(r"\\([!-/:-@\[-`{-~])")                 # markdown: Q4\_K\_M, 1\.5
 _LEFTOVER_COMMAS = re.compile(r"(?:\s*,){2,}")                   # " , , , " left where citations were cut
 _DASHES = re.compile(r"[‐-―−]")
 _THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
@@ -41,6 +46,7 @@ _WORD_RE = re.compile(r"\b(" + "|".join(_WORDS) + r")\b", re.I)
 
 def _normal(text: str) -> str:
     text = unicodedata.normalize("NFKC", text)
+    text = _ESCAPES.sub(r"\1", text)
     text = _DASHES.sub("-", text)
     return _THOUSANDS.sub("", text)
 
@@ -73,6 +79,11 @@ def details(sentence: str) -> list[str]:
     for match in _QUOTED.finditer(text):
         add(match.group(1))
     rest = _QUOTED.sub(" ", text)
+    # names first, so a size inside one ("Llama-3-8B") is not cut out as a unit
+    for match in _IDENTIFIER.finditer(rest):
+        if match.group(0)[0].isalpha():
+            add(match.group(0))
+    rest = _IDENTIFIER.sub(lambda m: " " if m.group(0)[0].isalpha() else m.group(0), rest)
     for match in _UNIT.finditer(rest):
         add(match.group(0))
     rest = _UNIT.sub(" ", rest)
