@@ -696,3 +696,22 @@ def test_score_eval_rejudges_when_the_threshold_changes(tmp_path):
     again = FakeGateway([checker_reply(0.9)])
     rows = score_eval(eval_dir, spec, settings, again, env=env, served=served(env), reloader=lambda *a: None)
     assert again.calls == 1 and rows[0]["supported"] == 0
+
+
+# ---- the source-remark rule ----
+
+REMARK = "It is worth noting that one source states otherwise, but other sources disagree."
+
+
+@pytest.mark.parametrize("pin_kind", ["chat", "checker"])
+def test_a_remark_about_sources_is_not_supported_without_a_model_call(pin_kind):
+    gateway = FakeGateway([])
+    result = judge(REMARK, "1", {"title": "S1"}, PAGE, gateway, "local", None if pin_kind == "chat" else pin())
+    assert (result.verdict, result.reason) == ("not_supported", "remark about sources")
+    assert gateway.calls == 0
+
+
+def test_prompt_hash_covers_the_remark_rule():
+    from assistant import remarks
+    assert prompt_hash(remark_patterns=remarks.PATTERNS + ("extra",)) != PROMPT_HASH
+    assert prompt_hash(remark_version=remarks.REMARK_RULE_VERSION + 1) != PROMPT_HASH

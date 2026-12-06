@@ -46,7 +46,9 @@ from .config import Settings
 from .detail_check import DETAIL_CHECK_VERSION, clean_sentence, missing
 from .evaluate import Question, fact_pattern, load_questions, reload_model
 from .ledger import committed_eval_ids
+from . import remarks
 from .manifest import REPO_ROOT, sha256_file
+from .remarks import is_source_remark
 from .text import best_passages
 from .verify import quote_in_source, split_claims, squash
 
@@ -97,7 +99,8 @@ RETRY = "\n\nEnd your reply with the JSON object only; nothing may come after it
 
 def prompt_hash(prompt: str = PROMPT, retry: str = RETRY, passages: int = PASSAGE_COUNT, seed: int = SEED,
                 max_tokens: int = MAX_TOKENS, temperature: float = TEMPERATURE, sampling: dict | None = None,
-                checkers: dict | None = None, detail_check: int = DETAIL_CHECK_VERSION) -> str:
+                checkers: dict | None = None, detail_check: int = DETAIL_CHECK_VERSION, remark_patterns: tuple = remarks.PATTERNS,
+                remark_version: int = remarks.REMARK_RULE_VERSION) -> str:
     """sha256 of everything in this code that decides what the referee is asked and how a reply is
     read: a change to any of it is a new referee prompt, which the bench spec pins as [referee]
     prompt_hash. The spec's own kind, checker_format and threshold are in setup_hash."""
@@ -105,7 +108,8 @@ def prompt_hash(prompt: str = PROMPT, retry: str = RETRY, passages: int = PASSAG
                        "max_tokens": max_tokens, "temperature": temperature,
                        "sampling": CHAT_SAMPLING if sampling is None else sampling,
                        "checkers": CHECKER_REQUESTS if checkers is None else checkers,
-                       "top_logprobs": CHECKER_TOP_LOGPROBS, "detail_check": detail_check}, sort_keys=True)
+                       "top_logprobs": CHECKER_TOP_LOGPROBS, "detail_check": detail_check,
+                       "remark_patterns": list(remark_patterns), "remark_version": remark_version}, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -291,6 +295,8 @@ def judge_checker(statement: str, index: str, passages: list[str], gateway, tier
 def judge(statement: str, index: str, source: dict | None, text: str, gateway, tier: str,
           pin: RefereePin | None = None) -> Judgement:
     """One (sentence, cited source) judgement by the referee kind the pin names (chat when None)."""
+    if is_source_remark(statement):
+        return Judgement(statement, index, "not_supported", reason="remark about sources")
     if source is None:
         return Judgement(statement, index, "not_supported", reason="no such source")
     if not text:
