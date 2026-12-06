@@ -458,49 +458,13 @@ def holdout_ready(calibrate, monkeypatch, n=12):
     return rework, calibrate.repo / "results" / "cal_holdout.csv"
 
 
-def test_cli_split_once_then_holdout_looks(calibrate, monkeypatch):
+def test_cli_split_once_and_the_v1_holdout_is_never_looked_at(calibrate, monkeypatch):
     rework, holdout = holdout_ready(calibrate, monkeypatch)
     assert calibrate("split", str(holdout.with_name("cal.csv"))) == 1                     # the split is made once
     record = json.loads((rework / "split.json").read_text(encoding="utf-8"))
     assert record["holdout"]["file"] == str(holdout)
-    assert calibrate("run", str(holdout), "--split", "holdout") == 1                    # no --look
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "2") == 1     # look 1 first
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1", "--threshold", "0.3") == 1
-    assert calibrate.state["judged"] == 0
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 0
-    assert calibrate.state["judged"] == 2                                                # both setups, one look
-    assert calibrate.state["pin"].checker_format == "granite-guardian" and calibrate.state["pin"].threshold == 0.5
-    assert calibrate.state["pin"].prompt_version == PROMPT_VERSION                     # the spec's table
-    assert (rework / "calibration_v1_referee_holdout_look1_minicheck.md").is_file()
-    verdicts = read(rework / "calibration_v1_referee_holdout_look1_guardian_verdicts.csv")
-    assert verdicts[0]["split"] == "holdout" and verdicts[0]["setup"] == "guardian"
-    looks = read(rework / "holdout_looks.csv")
-    assert [r["setup"] for r in looks] == ["minicheck", "guardian"] and looks[0]["commit"] == "abc123"
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1     # look 1 is taken
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "2") == 0
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "3") == 1
-    assert calibrate.state["judged"] == 4
-
-
-def test_cli_holdout_refusals_before_judging(calibrate, monkeypatch, capsys):
-    import assistant.__main__ as cli_mod
-    rework, holdout = holdout_ready(calibrate, monkeypatch)
-    monkeypatch.setattr(cli_mod, "_git", fake_git(dirty=" M assistant/referee.py"))
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1
-    assert "clean git tree" in capsys.readouterr().out
-    monkeypatch.setattr(cli_mod, "_git", lambda *a: "" if a[:1] == ("ls-files",) else fake_git()(*a))
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1
-    assert "committed" in capsys.readouterr().out
-    monkeypatch.setattr(cli_mod, "_git", fake_git())
-    text = (rework / "frozen_setups.toml").read_text(encoding="utf-8")
-    (rework / "frozen_setups.toml").write_text(text.replace('threshold = 0.62', 'threshold = 0.62\n'
-                                               ).replace(text.split('referee_sha256 = "')[1][:64], "c" * 64, 1),
-                                               encoding="utf-8")
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1
-    assert "not the file" in capsys.readouterr().out
-    holdout.write_text(holdout.read_text(encoding="utf-8") + "p999,x\n", encoding="utf-8")
-    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1
-    assert "not the holdout" in capsys.readouterr().out
+    for look in ((), ("--look", "1"), ("--look", "2")):                                  # retired: round v2 looks only
+        assert calibrate("run", str(holdout), "--split", "holdout", *look) == 1
     assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
 
 
@@ -782,7 +746,8 @@ def v2_repo(calibrate, monkeypatch, rows=None):
     sha = cli_mod.sha256_file(Path(__import__("os").environ["REFEREE_GGUF"]))
     (rework / "frozen_setups.toml").write_text(
         SETUPS.replace('"aa"', f'"{sha}"').replace('"bb"', f'"{sha}"').replace(
-            'threshold = 0.62', 'threshold = 0.62\nchecker_context = "doc_prefix"') +
+            'threshold = 0.62', 'threshold = 0.62\nchecker_context = "doc_prefix"').replace(
+            'checker_format = "granite-guardian"', 'checker_format = "granite-guardian"\nchecker_context = ""') +
         f'\n[setups.qwen]\ntier = "referee"\ngguf_env = "REFEREE_GGUF"\nkind = "chat"\nchecker_format = ""\n'
         f'threshold = 0.5\nreferee_sha256 = "{sha}"\n', encoding="utf-8")
     return rework, holdout
@@ -828,6 +793,12 @@ def test_cli_v2_holdout_refusals_before_judging(calibrate, monkeypatch, capsys):
     assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 1
     assert "committed" in capsys.readouterr().out
     monkeypatch.setattr(cli_mod, "_git", fake_git())
+    text = (rework / "frozen_setups.toml").read_text(encoding="utf-8")
+    (rework / "frozen_setups.toml").write_text(text.replace(text.split('referee_sha256 = "')[1][:64], "c" * 64, 1),
+                                               encoding="utf-8")
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 1
+    assert "not the file" in capsys.readouterr().out                    # (moved here from the retired v1 look)
+    (rework / "frozen_setups.toml").write_text(text, encoding="utf-8")
     holdout.write_text(holdout.read_text(encoding="utf-8") + "v999,x\n", encoding="utf-8")
     assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 1
     assert "not the holdout recorded in holdout.json" in capsys.readouterr().out
@@ -952,7 +923,7 @@ def test_a_v1_holdout_look_refuses_a_v2_csv(calibrate, monkeypatch, capsys):
     rework, holdout = holdout_ready(calibrate, monkeypatch)
     probe = _v2_csv(calibrate, v2_rows(2))
     assert calibrate("run", str(probe), "--split", "holdout", "--look", "1") == 1
-    assert "v001" in capsys.readouterr().out and calibrate.state["judged"] == 0
+    assert "retired" in capsys.readouterr().out and calibrate.state["judged"] == 0
 
 
 def test_the_sealed_v2_look_still_runs(calibrate, monkeypatch):
@@ -1020,7 +991,8 @@ def test_v2_reports_carry_the_run_metrics(calibrate, monkeypatch, capsys, words,
     # 4 of 5 and 3 of 5 are below the spec minimums: FAIL, exit 1, but the report is written
     assert calibrate("run", *target, "--round", "v2", *words, *(("--kind", "chat") if "dev" in words else ())) == 1
     text = (rework / f"{prefix}.md").read_text(encoding="utf-8")
-    for part in ("Cohen's kappa (labels vs verdicts): 0.455", "balanced accuracy: 0.700", "minutes per 100 pairs: 5.0",
+    for part in ("Cohen's kappa (labels vs verdicts): 0.455", "balanced accuracy: 0.700",
+                 "minutes per 100 judged pairs (remark-rule pairs excluded): 5.0",
                  "referee_failed: 1 of 10 (10.0%)", "quote_unmatched: 1", "remark rule",
                  "2 of 10 (20.0%)", "| supported | 4 | 1 | 0 |", "| not_supported | 1 | 3 | 1 |"):
         assert part in text, part
@@ -1092,3 +1064,59 @@ def test_cli_v2_sample_and_blind_sheet(calibrate, monkeypatch):
     (calibrate.repo / "results" / "referee_rework_v2" / "holdout.json").write_text(
         json.dumps({"holdout": {"file": "results/calibration_v2_holdout.csv"}}), encoding="utf-8")
     assert calibrate("sample", "runs/eval-x", "--distinct", "--append") == 1                # sealed: no more pairs
+
+
+# --- final review fixes ---
+
+def test_the_v1_holdout_is_retired(calibrate, monkeypatch, capsys):
+    rework, holdout = holdout_ready(calibrate, monkeypatch)
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1") == 1
+    assert "the v1 holdout is retired (read for errors); round v2 looks only" in capsys.readouterr().out
+    assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
+
+
+def test_load_setups_in_round_v2_needs_checker_context_written_for_checkers(tmp_path):
+    path = tmp_path / "frozen_setups.toml"
+    chat = '\n[setups.qwen]\ntier = "referee"\ngguf_env = "G"\nkind = "chat"\nchecker_format = ""\n' \
+           'threshold = 0.5\nreferee_sha256 = "cc"\n'
+    path.write_text(SETUPS + chat, encoding="utf-8")
+    assert len(load_setups(path)) == 3                                          # v1 keeps the default
+    with pytest.raises(ValueError, match="minicheck.*checker_context"):
+        load_setups(path, v2=True)
+    path.write_text(SETUPS.replace('threshold = 0.62', 'threshold = 0.62\nchecker_context = "doc_prefix"')
+                    .replace('threshold = 0.5', 'threshold = 0.5\nchecker_context = ""') + chat, encoding="utf-8")
+    setups = load_setups(path, v2=True)                                         # "" written counts; chat needs none
+    assert [s["pin"].checker_context for s in setups] == ["doc_prefix", "", ""]
+
+
+def test_cli_v2_look_refuses_a_checker_setup_without_checker_context(calibrate, monkeypatch, capsys):
+    rework, holdout = v2_repo(calibrate, monkeypatch)
+    assert calibrate("seal", str(holdout), "--round", "v2") == 0
+    setups = rework / "frozen_setups.toml"
+    setups.write_text(setups.read_text(encoding="utf-8").replace('checker_context = ""\n', "", 1), encoding="utf-8")
+    capsys.readouterr()
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 1
+    out = capsys.readouterr().out
+    assert "guardian" in out and "checker_context" in out
+    assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
+
+
+@pytest.mark.parametrize("flags", [("--distinct",), ("--exclude", "a.csv")])
+def test_cli_v2_sample_needs_both_exclude_and_distinct(calibrate, monkeypatch, capsys, flags):
+    (calibrate.repo / "evals").mkdir()
+    for name in ("research_questions", "heldout_questions"):
+        (calibrate.repo / "evals" / f"{name}.toml").write_text(f'[[question]]\nid = "{name}"\ntext = "q"\n',
+                                                               encoding="utf-8")
+    seen = []
+    monkeypatch.setattr(calibration, "sample_distinct", lambda *a, **kw: seen.append(a) or [{}])
+    assert calibrate("sample", "runs/eval-x", "--round", "v2", *flags) == 1
+    assert "needs --exclude <v1 csvs> and --distinct" in capsys.readouterr().out and not seen
+    assert calibrate("sample", "runs/eval-x", "--round", "v2", "--exclude", "a.csv", "--distinct") == 0
+
+
+def test_minutes_per_100_leave_out_remark_rule_pairs():
+    rows = ([{"label": "supported", "referee_verdict": "supported", "referee_seconds": 6.0}] * 4
+            + [{"label": "not_supported", "referee_verdict": "not_supported", "referee_seconds": 0.0,
+                "referee_reason": calibration.REMARK_REASON}] * 4)
+    assert calibration.run_metrics(rows)["minutes_per_100"] == pytest.approx(10.0)          # 6 s a judged pair, not 3
+    assert calibration.run_metrics(rows[4:])["minutes_per_100"] is None

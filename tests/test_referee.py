@@ -115,6 +115,19 @@ def test_words_in_order_helper():
     assert not words_in_order("quick brown fox lazy dog", ["quick brown fox", "lazy dog"])
 
 
+def test_words_in_order_needs_at_least_four_words():
+    passages = ["The quick brown fox jumps over the lazy dog."]
+    assert words_in_order("quick brown fox jumps", passages)
+    assert not words_in_order("quick fox dog", passages)      # 3 words in order: too short to count
+    assert not words_in_order("brown dog", passages)
+
+
+def test_a_short_loose_quote_must_be_in_the_source():
+    gw = FakeGateway([verdict("supported", "BM25 rank documents")])   # words in order, not one run
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert j.verdict == "supported" and j.quote_unmatched
+
+
 def test_prompt_v3_has_question_and_rules():
     assert PROMPT_VERSION == 3
     text = PROMPT.format(question="Q?", statement="S.", index="1", title="T", passages="P")
@@ -379,6 +392,7 @@ def test_score_eval_skips_failed_runs(tmp_path):
         written = list(csv.DictReader(handle))
     assert [r["run_id"] for r in written] == ["r1"]
     assert written[0]["supported"] == "1" and written[0]["referee_sha256"]
+    assert written[0]["quote_unmatched"] == "0"                      # carried into referee.csv
     text = (eval_dir / "referee.md").read_text(encoding="utf-8")
     assert REFEREE_CAVEAT in text and "| q |" in text
 
@@ -856,3 +870,34 @@ def test_score_run_passes_the_question_text(tmp_path):
     run = make_run(tmp_path, "# Q\n\nBM25 uses term frequency [1].\n")
     score_run(run, q(), GW(), "referee", context_pin(context="claim_prefix"))
     assert "\nQuestion: How does BM25 work?\nClaim: BM25 uses term frequency" in seen[0][1]["content"]
+
+
+def test_cli_referee_refuses_v2_holdout_runs_before_the_sealed_look(tmp_path, monkeypatch, capsys):
+    from assistant import __main__ as cli
+    config = tmp_path / "assistant.toml"
+    config.write_text(CLI_CONFIG.format(runs=(tmp_path / "runs").as_posix()), encoding="utf-8")
+    eval_dir = tmp_path / "runs" / "eval-1"
+    eval_dir.mkdir(parents=True)
+    (eval_dir / "summary.csv").write_text("question,run_id,outcome\nq,r1,ok\nq,r2,ok\nq,r3,ok\n", encoding="utf-8")
+    (eval_dir / "referee.md").write_text("# r\n", encoding="utf-8")
+    results = tmp_path / "repo" / "results"
+    results.mkdir(parents=True)
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path / "repo")
+    monkeypatch.setattr(cli, "_git", lambda *a: "")
+    seen = []
+    monkeypatch.setattr(cli, "score_eval", lambda *a, **kw: seen.append(a) or [])
+    argv = ["--config", str(config), "referee", str(eval_dir), "--bench", str(BENCH)]
+    cli.main(argv)
+    assert len(seen) == 1                                                       # no v2 holdout yet
+    (results / "calibration_v2_holdout.csv").write_text(
+        "pair_id,run_id,statement\nv001,r3,x\nv002,r1,y\nv003,r9,z\n", encoding="utf-8")
+    assert cli.main(argv) == 2
+    out = capsys.readouterr().out
+    assert "r1" in out and "r3" in out and "r2" not in out and len(seen) == 1   # refused before judging
+    looks = results / "referee_rework_v2" / "holdout_looks.csv"
+    looks.parent.mkdir()
+    looks.write_text("look,setup\n", encoding="utf-8")                          # no look logged yet
+    assert cli.main(argv) == 2 and len(seen) == 1
+    looks.write_text("look,setup\n1,minicheck\n", encoding="utf-8")            # the sealed look is taken
+    cli.main(argv)
+    assert len(seen) == 2

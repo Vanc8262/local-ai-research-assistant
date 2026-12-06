@@ -45,7 +45,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .bench_spec import REFEREE_CAVEAT, BenchSpec, PassLine, normal_hash, question_file_problems
-from .referee import describe, setup_hash
+from .referee import PROMPT_HASH, describe, setup_hash
 from .fit import _number, fit_failures, report_seconds
 from .ledger import committed_eval_ids
 from .manifest import REPO_ROOT
@@ -564,6 +564,10 @@ def _calibration_lines(spec: BenchSpec, calibration_md: str | None) -> list[str]
     if not calibration_md:
         return lines + ["Not calibrated yet: no calibration report for the referee "
                         f"(results/calibration_v{spec.version}_{spec.referee.tier}.md)."]
+    hashes = [line.split("prompt hash:", 1)[1].strip() for line in calibration_md.splitlines()
+              if line.lstrip("- ").startswith("prompt hash:")]
+    if hashes[:1] != [PROMPT_HASH]:
+        return lines + ["stale calibration report (prompt hash differs)"]
     verdict = [line for line in calibration_md.splitlines() if line.startswith("**")]
     return lines + verdict[:1] + [""] + [line for line in calibration_md.splitlines() if line.startswith("- ")]
 

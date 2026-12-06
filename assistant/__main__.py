@@ -560,6 +560,19 @@ def _one_line(exc: BaseException) -> str:
     return "; ".join(line.strip() for line in str(exc).splitlines() if line.strip()) or type(exc).__name__
 
 
+def _v2_holdout_runs_before_look(eval_dir: Path) -> list[str]:
+    """The eval's run_ids that the v2 holdout CSV (results/calibration_v2_holdout.csv) draws on, while
+    results/referee_rework_v2/holdout_looks.csv logs no look yet; empty once a look is logged or
+    when there is no v2 holdout CSV."""
+    results = Path(REPO_ROOT) / "results"
+    holdout = results / V2_HOLDOUT_FILE
+    if not holdout.is_file() or calibration.read_looks(results / "referee_rework_v2" / "holdout_looks.csv"):
+        return []
+    held = {r.get("run_id") for r in calibration._read(holdout)}
+    runs = [r.get("run_id") or "" for r in calibration._read(eval_dir / "summary.csv")]
+    return sorted({run for run in runs if run and run in held})
+
+
 def cmd_referee(settings, args) -> int:
     """Judge the finished eval's reports with the pinned referee (README: research bench). A test-split
     eval is judged only once its attempt is in the committed ledger at HEAD. Every refusal is one
@@ -570,6 +583,11 @@ def cmd_referee(settings, args) -> int:
     if not (eval_dir / "summary.csv").is_file():
         print(f"Referee refused: {eval_dir} is not a finished eval folder (no summary.csv)")
         return 1
+    held = _v2_holdout_runs_before_look(eval_dir)
+    if held:
+        print("Referee refused: these runs hold v2 holdout sentences, judged only after the sealed look "
+              "(results/referee_rework_v2/holdout_looks.csv): " + ", ".join(held))
+        return 2
     log = RunLog(settings.runs_dir, task=f"referee {eval_dir.name}")
     gateway = Gateway(settings, log)
     try:
@@ -760,7 +778,7 @@ def _check_holdout_look(labelled: Path, look, rework: Path, record: str = "split
     if calibration._sha256(labelled) != recorded:
         raise ValueError(f"{labelled} is not the holdout recorded in {record}")
     calibration.check_look(calibration.read_looks(looks_file), look)
-    return calibration.load_setups(setups_file)
+    return calibration.load_setups(setups_file, v2=record == "holdout.json")
 
 
 def _fmt_num(value, pattern: str = "{:.3f}") -> str:
@@ -778,7 +796,8 @@ def _metrics_lines(m: dict) -> list[str]:
              f"- judged pairs: {m['pairs']} (pairs labelled unclear are not judged)",
              f"- Cohen's kappa (labels vs verdicts): {_fmt_num(m['kappa'])} (over {', '.join(labels)})",
              f"- balanced accuracy: {_fmt_num(m['balanced_accuracy'])} (mean of the two recalls)",
-             f"- minutes per 100 pairs: {_fmt_num(m['minutes_per_100'], '{:.1f}')} (summed judge time)",
+             f"- minutes per 100 judged pairs (remark-rule pairs excluded): {_fmt_num(m['minutes_per_100'], '{:.1f}')} "
+             "(summed judge time)",
              f"- referee_failed: {_share(m['referee_failed'], m['pairs'])}",
              f"- quote_unmatched: {m['quote_unmatched']}",
              f"- caught by the remark rule (\"{calibration.REMARK_REASON}\"): {_share(m['remark'], m['pairs'])}; "
@@ -895,7 +914,7 @@ def cmd_calibrate(settings, args) -> int:
             print(f"Van disagrees on {compared - agreeing} of {compared}")
             return 1 if compared - agreeing > 3 else 0
         spec = load_bench(args.bench)
-        if action == "sample" and v2 and not (args.exclude or args.distinct):
+        if action == "sample" and v2 and not (args.exclude and args.distinct):
             raise ValueError("round v2 sampling needs --exclude <v1 csvs> and --distinct")
         if action == "sample" and (args.exclude or args.distinct):
             dev_ids = set()
@@ -944,6 +963,8 @@ def cmd_calibrate(settings, args) -> int:
         check_prompt(spec)
         if v2 and not args.split:
             raise ValueError("round v2 runs need --split dev or --split holdout --look N")
+        if args.split == "holdout" and not v2:
+            raise ValueError("the v1 holdout is retired (read for errors); round v2 looks only")
         if not (v2 and args.split == "holdout"):   # default-deny: only a sealed v2 look sees v2 holdout pairs
             _refuse_v2_holdout_pairs(files, results)
         if args.split == "holdout":
@@ -1034,7 +1055,8 @@ def cmd_calibrate(settings, args) -> int:
                 print(f"  {label} recall per distinct sentence: {hits} of {total}")
         if metrics:
             print(f"  kappa {_fmt_num(metrics['kappa'])}, balanced accuracy {_fmt_num(metrics['balanced_accuracy'])}, "
-                  f"{_fmt_num(metrics['minutes_per_100'], '{:.1f}')} minutes per 100 pairs, referee_failed "
+                  f"{_fmt_num(metrics['minutes_per_100'], '{:.1f}')} minutes per 100 judged pairs (remark-rule pairs "
+                  "excluded), referee_failed "
                   f"{metrics['referee_failed']}, quote_unmatched {metrics['quote_unmatched']}, remark rule "
                   f"{metrics['remark']} of {metrics['pairs']}")
         print("  PASS" if passed else "  FAIL", f"against the spec minimums. Saved: {report}")

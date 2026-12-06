@@ -29,7 +29,7 @@ CALIBRATION = """# Referee calibration: referee
 - supported recall: 95 of 100 = 0.950; 95% interval 0.888 to 0.979; minimum 0.9 (pass)
 - not_supported recall: 44 of 50 = 0.880; 95% interval 0.762 to 0.944; minimum 0.85 (pass)
 - labelled unclear (excluded): 3
-"""
+- prompt hash: """ + PROMPT_HASH + "\n"
 
 
 def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev", candidate="gemma-e4b",
@@ -719,3 +719,11 @@ def test_scorecard_refuses_another_referee_setup(tmp_path):
     out = make_eval(tmp_path, "eval-a", questions(2, setup_hash="f" * 64))
     with pytest.raises(ScorecardRefused, match="referee setup"):
         build_cards([out], SPEC, env={})
+
+
+def test_a_calibration_report_from_another_prompt_is_not_quoted():
+    cards = rank([card("good", [0.9] * 10)], PASS)
+    assert "supported recall: 95 of 100" in scorecard_markdown(cards, SPEC, CALIBRATION)
+    for stale in (CALIBRATION.replace(PROMPT_HASH, "0" * 64), CALIBRATION.split("- prompt hash")[0]):
+        text = scorecard_markdown(cards, SPEC, stale)
+        assert "stale calibration report (prompt hash differs)" in text and "95 of 100" not in text

@@ -13,8 +13,8 @@ The scorecard shows the referee-failed share and refuses a card above [referee] 
 
 Two kinds of referee ([referee] kind in the bench spec):
 - "chat": a chat model thinks, then gives a verdict and a quote (PROMPT below). A quote counts as found
-  when quote_in_source finds it (spacing and punctuation ignored, or one long run) or when 80% of its
-  words appear in order within one passage (words_in_order). Otherwise the verdict stands and the
+  when quote_in_source finds it (spacing and punctuation ignored, or one long run) or, for a quote of at
+  least 4 words, when 80% of its words appear in order within one passage (words_in_order). Otherwise the verdict stands and the
   Judgement is flagged quote_unmatched, to be counted, not failed. Sampling is the
   makers' thinking preset with a light repeat penalty (CHAT_SAMPLING): greedy decoding with thinking
   on loops (calibration v1 to v6, 2026-12-05).
@@ -285,12 +285,16 @@ def _words(text: str) -> list[str]:
     return re.sub(r"[^\w\s]|_", " ", text.lower()).split()
 
 
+MIN_ORDER_WORDS = 4   # shorter quotes match too easily by scattered words
+
+
 def words_in_order(quote: str, passages: list[str], min_share: float = 0.8) -> bool:
     """True when, in at least one passage, the longest common subsequence of the quote's words
     (lowercased, punctuation stripped) and the passage's words covers min_share of the quote's words.
-    Passages are tried one at a time; an empty quote never matches."""
+    Passages are tried one at a time. A quote of fewer than MIN_ORDER_WORDS words never matches here:
+    it must pass quote_in_source or be flagged."""
     wanted = _words(quote)
-    if not wanted:
+    if len(wanted) < MIN_ORDER_WORDS:
         return False
     for passage in passages:
         have = _words(passage)
@@ -466,7 +470,7 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: Refere
 
 
 SCORE_KEYS = ("statements", "cited", "uncited", "supported", "not_supported", "unclear",
-              "referee_errors", "referee_failed", "facts_right", "errors_through", "prompt_version", "prompt_hash",
+              "referee_errors", "referee_failed", "quote_unmatched", "facts_right", "errors_through", "prompt_version", "prompt_hash",
               "referee_sha256", "complete", "setup_hash", "referee_setup")
 
 

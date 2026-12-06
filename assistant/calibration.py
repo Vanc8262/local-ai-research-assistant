@@ -294,8 +294,8 @@ def run_metrics(rows: list[dict]) -> dict:
     not_supported; judge_pairs does not judge unclear labels): the label x verdict confusion matrix
     over LABELS (a verdict outside LABELS counts as unclear), Cohen's kappa of labels vs verdicts over
     the same three categories, balanced accuracy (the mean of the two recalls; None if a label has no
-    pairs), minutes per 100 pairs from the summed referee_seconds of the pairs that carry it (None
-    if none do), and counts of referee_failed, quote_unmatched and verdicts from the remark rule
+    pairs), minutes per 100 judged pairs from the summed referee_seconds of the pairs that carry it,
+    remark-rule pairs left out (None if none do), and counts of referee_failed, quote_unmatched and verdicts from the remark rule
     (reason REMARK_REASON), the last also among pairs labelled not_supported."""
     judged = [r for r in rows if r.get("label") in ("supported", "not_supported")]
     confusion = {label: {verdict: 0 for verdict in LABELS} for label in LABELS}
@@ -306,8 +306,9 @@ def run_metrics(rows: list[dict]) -> dict:
         pairs.append((row["label"], verdict))
     result = recall(judged)
     rates = [result[label][0] / result[label][1] for label in ("supported", "not_supported") if result[label][1]]
-    seconds = [float(r["referee_seconds"]) for r in judged if str(r.get("referee_seconds", "")).strip() != ""]
     remark = [r for r in judged if r.get("referee_reason") == REMARK_REASON]
+    seconds = [float(r["referee_seconds"]) for r in judged   # remark-rule pairs take ~0 s: left out
+               if r.get("referee_reason") != REMARK_REASON and str(r.get("referee_seconds", "")).strip() != ""]
     return {"pairs": len(judged), "confusion": confusion, "kappa": cohen_kappa(pairs),
             "balanced_accuracy": sum(rates) / 2 if len(rates) == 2 else None,
             "minutes_per_100": sum(seconds) / 60 / len(seconds) * 100 if seconds else None,
@@ -384,10 +385,11 @@ def check_look(looks: list[dict], look: int) -> None:
         raise ValueError(f"the next holdout look is {done + 1}, not {look}")
 
 
-def load_setups(path: Path) -> list[dict]:
+def load_setups(path: Path, v2: bool = False) -> list[dict]:
     """The frozen setups of results/referee_rework/frozen_setups.toml, each a [setups.<name>] table with
     tier, gguf_env, kind, checker_format, threshold and referee_sha256 (and optionally checker_context,
-    default ""), as {"name", "tier", "pin",
+    default ""; in round v2, v2=True, a checker setup must write checker_context, "" included), as
+    {"name", "tier", "pin",
     "referee_sha256"}. The pin is the spec's referee table with these values put in by the caller."""
     import tomllib
     from .bench_spec import RefereePin
@@ -400,6 +402,9 @@ def load_setups(path: Path) -> list[dict]:
         absent = [k for k in SETUP_KEYS if k not in table]
         if absent:
             raise ValueError(f"{path}: setup {name} lacks {', '.join(absent)}")
+        if v2 and table["kind"] == "checker" and "checker_context" not in table:
+            raise ValueError(f"{path}: setup {name} is a checker setup; round v2 needs checker_context "
+                             'written (checker_context = "" for none)')
         if not str(table["referee_sha256"]).strip():
             raise ValueError(f"{path}: setup {name} needs the referee file's sha256")
         pin = RefereePin(tier=table["tier"], gguf_env=table["gguf_env"], sha256="", prompt_version=0,
