@@ -27,6 +27,12 @@ def test_remarks_are_caught(sentence):
     "The source code is released under the MIT licence.",
     "Open-source tools such as Lucene implement BM25.",
     "Python 3.15 adds unpacking in comprehensions.",
+    "Raft is a consensus algorithm.",
+    "Paxos reaches consensus among replicas.",
+    "There is one source of truth in the index.",
+    "Latency has other sources such as disk I/O.",
+    "Llama is an open-source state-of-the-art model.",
+    "The data source states nothing about latency.",
     "",
 ])
 def test_ordinary_sentences_are_not(sentence):

@@ -7,12 +7,18 @@ import re
 
 REMARK_RULE_VERSION = 1
 
+# Each pattern needs a speech verb or a "sources agree" phrase, so "a consensus algorithm", "one source of
+# truth" and "other sources such as disk I/O" stay ordinary. (?<![-\w]) keeps "open-source state-of-the-art"
+# out. A determiner is required before "source" so "The data source states nothing" is not a remark.
+_SAY = r"(?:states?|says?|claims?|suggests?|notes?|reports?)"
 PATTERNS = (
-    r"\bone source\b",
-    r"\bother sources\b",
-    r"\banother source\b",
-    r"\bsources? (?:states?|suggests?|says?|claims?)\b",
-    r"\bconsensus\b",
+    rf"(?<![-\w])(?:one|another|a|the) source {_SAY}\b",
+    r"(?<![-\w])(?:in|by) (?:one|another) source(?: that\b|,)",
+    r"(?<![-\w])sources (?:state|say|claim|suggest|note|report)\b",
+    r"(?<![-\w])other sources (?:say|state|agree|disagree|align|suggest|report)\b",
+    r"\bconsensus (?:from|of|among) (?:the )?(?:other )?sources\b",
+    r"\b(?:overwhelming|no|general|broad) consensus\b",
+    r"(?-i:\bSource) (?:suggests|states|says|claims)\b",
 )
 
 _COMPILED = tuple(re.compile(p, re.IGNORECASE) for p in PATTERNS)
