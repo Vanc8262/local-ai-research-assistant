@@ -152,3 +152,5 @@ def test_qwen_backup_is_served_with_its_mtp_draft():
     script = (ROOT / "scripts" / "start_llama_swap.ps1").read_text(encoding="utf-8")
     assert "--spec-type draft-mtp --spec-draft-n-max 2" in script
     assert '$env:QWEN_DRAFT_ARGS = "-np 1"' in script
+    # llama-swap keeps quotes inside an env macro literally, so the draft path must not be quoted
+    assert '--model-draft `"' not in script

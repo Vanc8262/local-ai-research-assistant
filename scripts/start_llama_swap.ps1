@@ -38,7 +38,9 @@ if (-not $env:QWEN_DRAFT_ARGS) {
     $qwenDraft = Get-ChildItem -Path $Models -Recurse -File -Filter "*Qwen3.5-9B-MTP-ONLY*Q4_K_M*.gguf" -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($qwenDraft) {
-        $env:QWEN_DRAFT_ARGS = "--model-draft `"$($qwenDraft.FullName)`" --spec-type draft-mtp --spec-draft-n-max 2"
+        # No quotes around the path: llama-swap passes them through, and llama-server then looks for a
+        # file named '"D:\...gguf"' (2026-12-06). So the draft's path must not contain spaces.
+        $env:QWEN_DRAFT_ARGS = "--model-draft $($qwenDraft.FullName) --spec-type draft-mtp --spec-draft-n-max 2"
     } else {
         $env:QWEN_DRAFT_ARGS = "-np 1"
     }
