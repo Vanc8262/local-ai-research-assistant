@@ -18,11 +18,12 @@ import hashlib
 import json
 import random
 import re
+import time
 from pathlib import Path
 
 from .bench_spec import BenchSpec
 from .detail_check import clean_sentence
-from .referee import LABELS, judge, referee_passages, statements, stored_source_text
+from .referee import LABELS, REMARK_REASON, judge, referee_passages, statements, stored_source_text
 from .stats import wilson
 
 PAIR_FIELDS = ("pair_id", "question", "question_text", "mode", "run_id", "statement", "index", "stratum",
@@ -179,15 +180,17 @@ def spot_check(labelled: Path, out: Path, n: int = 25, seed: int = 20261116) -> 
     return picked
 
 
-def judge_pairs(labelled: Path, runs_dir: Path, gateway, tier: str, pin=None,
+def judge_pairs(labelled: Path | list[Path], runs_dir: Path, gateway, tier: str, pin=None,
                 questions: dict[str, str] | None = None) -> list[dict]:
     """Add referee_verdict (and referee_error, referee_failed) to every pair labelled supported or not_supported,
     reading only the stored sources of its run folder. Blank and unclear labels never reach recall,
     so they are not judged. The question goes to the referee from question_text, or when that is blank
     (a v1 split file has no such column) from the question definitions by id (`questions`, default the repo's
     evals/), and only as a last resort from the run report's title; each row records which in question_source.
-    When pin.checker_context is set, a pair with no question text at all raises ValueError before any model call. A label outside LABELS raises ValueError naming the pair_ids."""
-    every = _read(labelled)
+    When pin.checker_context is set, a pair with no question text at all raises ValueError before any model call. A label outside LABELS raises ValueError naming the pair_ids.
+    `labelled` may be a list of CSVs, read as one set in order (round v2 dev: both v1 files). Each row
+    records referee_seconds, the time its judgement took."""
+    every = [r for path in (labelled if isinstance(labelled, (list, tuple)) else [labelled]) for r in _read(path)]
     bad = [r["pair_id"] for r in every if r["label"] and r["label"] not in LABELS]
     if bad:
         raise ValueError(f"labels must be one of {LABELS}; pairs {', '.join(bad)} are not")
@@ -219,7 +222,9 @@ def judge_pairs(labelled: Path, runs_dir: Path, gateway, tier: str, pin=None,
         source = cache[run_dir].get(row["index"])
         text = stored_source_text(run_dir, row["index"], source) if source is not None else ""
         question = row.pop("_question")
+        started = time.perf_counter()
         judgement = judge(row["statement"], row["index"], source, text, gateway, tier, pin, question=question)
+        row["referee_seconds"] = round(time.perf_counter() - started, 3)
         row["referee_verdict"], row["referee_failed"] = judgement.verdict, judgement.referee_failed
         row["referee_p"] = "" if judgement.p_supported is None else judgement.p_supported
         row["referee_missing"] = "; ".join(judgement.missing or [])
@@ -252,12 +257,63 @@ def meets(result: dict, spec: BenchSpec) -> bool:
     return True
 
 
-def agreement(claude: Path, van: Path) -> tuple[int, int]:
-    """(agreeing, compared) over pair_ids both files label; a pair Van left blank is not compared."""
+def agreement_pairs(claude: Path, van: Path) -> list[tuple[str, str]]:
+    """(Claude's label, Van's label) for each pair_id both files label, in Van's order; a pair Van
+    left blank is not compared."""
     mine = {r["pair_id"]: r["label"] for r in _read(claude) if r.get("label") in LABELS}
     theirs = {r["pair_id"]: r["label"] for r in _read(van) if r.get("label") in LABELS}
-    common = [k for k in theirs if k in mine]
-    return sum(mine[k] == theirs[k] for k in common), len(common)
+    return [(mine[k], theirs[k]) for k in theirs if k in mine]
+
+
+def agreement(claude: Path, van: Path) -> tuple[int, int]:
+    """(agreeing, compared) over pair_ids both files label; a pair Van left blank is not compared."""
+    pairs = agreement_pairs(claude, van)
+    return sum(a == b for a, b in pairs), len(pairs)
+
+
+def cohen_kappa(pairs, categories=LABELS) -> float | None:
+    """Cohen's kappa of two raters over `categories` (default supported, not_supported, unclear):
+    (observed - chance agreement) / (1 - chance). None with no pairs, or when chance agreement is 1
+    (both raters gave one and the same category every time), where kappa is undefined."""
+    pairs = list(pairs)
+    if not pairs:
+        return None
+    n = len(pairs)
+    observed = sum(a == b for a, b in pairs) / n
+    chance = sum(sum(a == c for a, _ in pairs) * sum(b == c for _, b in pairs) for c in categories) / n / n
+    return None if chance >= 1 else (observed - chance) / (1 - chance)
+
+
+def _true(value) -> bool:
+    """A flag from judge_pairs (bool) or from a saved verdicts CSV ("True")."""
+    return value is True or str(value).strip().lower() in ("true", "1", "yes")
+
+
+def run_metrics(rows: list[dict]) -> dict:
+    """What a v2 run report gives beyond the recalls, over the judged pairs (labels supported or
+    not_supported; judge_pairs does not judge unclear labels): the label x verdict confusion matrix
+    over LABELS (a verdict outside LABELS counts as unclear), Cohen's kappa of labels vs verdicts over
+    the same three categories, balanced accuracy (the mean of the two recalls; None if a label has no
+    pairs), minutes per 100 pairs from the summed referee_seconds of the pairs that carry it (None
+    if none do), and counts of referee_failed, quote_unmatched and verdicts from the remark rule
+    (reason REMARK_REASON), the last also among pairs labelled not_supported."""
+    judged = [r for r in rows if r.get("label") in ("supported", "not_supported")]
+    confusion = {label: {verdict: 0 for verdict in LABELS} for label in LABELS}
+    pairs = []
+    for row in judged:
+        verdict = row.get("referee_verdict") if row.get("referee_verdict") in LABELS else "unclear"
+        confusion[row["label"]][verdict] += 1
+        pairs.append((row["label"], verdict))
+    result = recall(judged)
+    rates = [result[label][0] / result[label][1] for label in ("supported", "not_supported") if result[label][1]]
+    seconds = [float(r["referee_seconds"]) for r in judged if str(r.get("referee_seconds", "")).strip() != ""]
+    remark = [r for r in judged if r.get("referee_reason") == REMARK_REASON]
+    return {"pairs": len(judged), "confusion": confusion, "kappa": cohen_kappa(pairs),
+            "balanced_accuracy": sum(rates) / 2 if len(rates) == 2 else None,
+            "minutes_per_100": sum(seconds) / 60 / len(seconds) * 100 if seconds else None,
+            "referee_failed": sum(_true(r.get("referee_failed")) for r in judged),
+            "quote_unmatched": sum(_true(r.get("quote_unmatched")) for r in judged),
+            "remark": len(remark), "remark_not_supported": sum(r["label"] == "not_supported" for r in remark)}
 
 
 # ---- dev/holdout split, holdout looks and saved verdicts (referee rework plan, 2026-12-05) ----
@@ -265,7 +321,7 @@ def agreement(claude: Path, van: Path) -> tuple[int, int]:
 SPLIT_SEED = 20261205
 MAX_HOLDOUT_LOOKS = 2
 VERDICT_FIELDS = PAIR_FIELDS + ("referee_verdict", "referee_p", "referee_missing", "referee_failed",
-                                "referee_error", "referee_reason", "quote_unmatched", "question_source", "split", "setup", "setup_hash", "referee_sha256")
+                                "referee_error", "referee_reason", "quote_unmatched", "referee_seconds", "question_source", "split", "setup", "setup_hash", "referee_sha256")
 SETUP_KEYS = ("tier", "gguf_env", "kind", "checker_format", "threshold", "referee_sha256")
 LOOK_FIELDS = ("look", "setup", "setup_hash", "referee_sha256", "holdout_sha256", "commit", "started_utc")
 
@@ -393,11 +449,27 @@ V2_MAX_PAIRS = 160          # the stop criterion's cap
 V2_PREFIX = "v"
 
 
+_CURLY = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'",
+                        "\u201c": '"', "\u201d": '"', "\u201e": '"', "\u201f": '"'})
+_STRONG = re.compile(r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1")
+_EM = re.compile(r"(?<![\w*])([*_])(?=[^\s*_])(.+?)(?<=[^\s*_])\1(?![\w*])")
+
+
+def strip_emphasis(text: str) -> str:
+    """Markdown bold and emphasis wrappers (**x**, __x__, *x*, _x_) taken out, keeping x. An
+    underscore inside a word (max_tokens) and a spaced-out asterisk (2 * 3) stay."""
+    for pattern in (_STRONG, _EM):
+        text = pattern.sub(r"\2", text)
+    return text
+
+
 def sentence_key(statement: str) -> str:
-    """A sentence as compared across files: citation markers and the comma runs they leave removed
+    """A sentence as compared across files: curly quotes folded to straight ones, markdown emphasis
+    taken out (strip_emphasis), citation markers and the comma runs they leave removed
     (detail_check.clean_sentence), no space before punctuation, no trailing " ." or other end
     punctuation, whitespace collapsed, case folded."""
-    text = re.sub(r"\s+([.,;:!?)])", r"\1", clean_sentence(statement or ""))
+    text = strip_emphasis((statement or "").translate(_CURLY))
+    text = re.sub(r"\s+([.,;:!?)])", r"\1", clean_sentence(text))
     text = re.sub(r"[\s.,;:]+$", "", text)
     return " ".join(text.split()).casefold()
 
@@ -529,6 +601,8 @@ def blind_sheet(labelled: Path, runs_dir: Path, out: Path, n: int = 20, seed: in
     picked = random.Random(seed).sample(rows, min(n, len(rows)))
     for row in picked:
         row.update({"label": "", "labeller": "", "note": "", "stratum": ""})
+        for key in ("statement", "question_text"):
+            row[key] = strip_emphasis(row.get(key) or "").replace("**", "")
     out = Path(out)
     _write(out, picked)
     lines = [BLIND_HEADER.format(n=len(picked), seed=seed, csv=out.name)]
@@ -546,7 +620,7 @@ def blind_sheet(labelled: Path, runs_dir: Path, out: Path, n: int = 20, seed: in
         if not passages:
             lines += [f"> (no stored source text in runs/{row['run_id']} for source {row['index']})", ""]
         for passage in passages:
-            body = passage.replace("**", "").strip()
+            body = strip_emphasis(passage).replace("**", "").strip()
             lines += ["\n".join("> " + line for line in body.splitlines()), ""]
         lines += ["Label: ", ""]
     out.with_name(out.stem + "_passages.md").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")

@@ -188,6 +188,9 @@ class Statement:
     citations: list[str]
 
 
+REMARK_REASON = "remark about sources"   # the reason of a verdict from the remark rule (is_source_remark)
+
+
 @dataclass
 class Judgement:
     statement: str
@@ -367,7 +370,7 @@ def judge(statement: str, index: str, source: dict | None, text: str, gateway, t
     """One (sentence, cited source) judgement by the referee kind the pin names (chat when None).
     `question` is the question the report answers: a checker sends it as the pin's checker_context says."""
     if is_source_remark(statement):
-        return Judgement(statement, index, "not_supported", reason="remark about sources")
+        return Judgement(statement, index, "not_supported", reason=REMARK_REASON)
     if source is None:
         return Judgement(statement, index, "not_supported", reason="no such source")
     if not text:

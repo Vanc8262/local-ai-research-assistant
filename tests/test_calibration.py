@@ -242,6 +242,7 @@ def calibrate(tmp_path, monkeypatch):
 
     def fake_judge(labelled, runs_dir, gateway, tier, pin=None):
         state["pin"] = pin
+        state["labelled"] = labelled
         state["judged"] += 1
         return [{"label": "supported", "referee_verdict": "supported", "referee_error": ""},
                 {"label": "not_supported", "referee_verdict": "not_supported", "referee_error": ""}]
@@ -623,7 +624,8 @@ def test_a_checker_context_with_no_question_text_raises_before_any_model_call(tm
 
 # ---- v2 sampling and holdout bookkeeping (referee calibration v2, Task 6) ----
 
-from assistant.calibration import (blind_sheet, recall_distinct, sample_distinct, seal_holdout,  # noqa: E402
+from assistant.calibration import (agreement_pairs, cohen_kappa, run_metrics,  # noqa: E402
+                                   blind_sheet, recall_distinct, sample_distinct, seal_holdout,
                                    sentence_key, sentences_in)
 
 
@@ -842,25 +844,223 @@ def test_cli_v2_seal_refuses_unlabelled_repeated_or_v1_sentences(calibrate, monk
 
 def test_cli_v2_dev_runs_take_only_v1_pairs(calibrate, monkeypatch, capsys):
     rework, holdout = v2_repo(calibrate, monkeypatch)
-    dev = calibrate.repo / "results" / "calibration_v1_dev.csv"
-    assert calibrate("run", str(dev), "--round", "v2") == 1                                # needs --split
+    results = calibrate.repo / "results"
+    dev = results / "calibration_v1_dev.csv"
+    every = write_labels(calibrate.tmp / "all_v1.csv", read(dev) + read(results / "calibration_v1_holdout.csv"))
+    assert calibrate("run", str(every), "--round", "v2") == 1                              # needs --split
     assert calibrate("run", str(holdout), "--round", "v2", "--split", "dev") == 1          # sealed or not
     assert "v001" in capsys.readouterr().out and calibrate.state["judged"] == 0
-    assert calibrate("run", str(dev), "--round", "v2", "--split", "dev", "--kind", "checker",
+    assert calibrate("run", str(every), "--round", "v2", "--split", "dev", "--kind", "checker",
                      "--checker-format", "minicheck", "--checker-context", "claim_prefix") == 0
     assert calibrate.state["pin"].checker_context == "claim_prefix"
     report = rework / "dev_referee_minicheck_claim_prefix.md"
     assert "per distinct sentence" in report.read_text(encoding="utf-8")
     assert (rework / "dev_referee_minicheck_claim_prefix_verdicts.csv").is_file()
     # the v1 holdout is dev now: v1's split.json refuses it in round v1 only
-    v1_hold = calibrate.repo / "results" / "calibration_v1_holdout.csv"
-    (calibrate.repo / "results" / "referee_rework").mkdir()
-    (calibrate.repo / "results" / "referee_rework" / "split.json").write_text(
+    v1_hold = results / "calibration_v1_holdout.csv"
+    (results / "referee_rework").mkdir()
+    (results / "referee_rework" / "split.json").write_text(
         json.dumps({"holdout": {"file": str(v1_hold)}}), encoding="utf-8")
     assert calibrate("run", str(v1_hold), "--split", "dev") == 1
-    assert calibrate("run", str(calibrate.repo / "results" / "calibration_v1_holdout.csv"), "--round", "v2",
-                     "--split", "dev") == 0
     assert calibrate("split", str(dev), "--round", "v2") == 1
+
+
+# --- fix round 1: no v2 holdout pair is judged outside a look; dev is all 210 v1 pairs ---
+
+def test_cli_v2_dev_with_no_csv_reads_both_v1_files_as_one_set(calibrate, monkeypatch):
+    rework, _ = v2_repo(calibrate, monkeypatch)
+    results = calibrate.repo / "results"
+    assert calibrate("run", "--round", "v2", "--split", "dev", "--kind", "checker",
+                     "--checker-format", "minicheck") == 0
+    assert [Path(p).name for p in calibrate.state["labelled"]] == ["calibration_v1_dev.csv",
+                                                                    "calibration_v1_holdout.csv"]
+    assert calibrate.state["judged"] == 1                                                 # one run, one report
+    assert (rework / "dev_referee_minicheck.md").is_file()
+    assert calibrate("run", "--split", "dev") == 2                                         # v1 needs the CSV
+    assert calibrate("run", "--round", "v2", "--split", "holdout", "--look", "1") == 2     # a look names its CSV
+    for name in ("calibration_v1_dev.csv", "calibration_v1_holdout.csv"):
+        assert read(results / name)                                                       # read, never rewritten
+
+
+def test_judge_pairs_reads_several_files_as_one_set(tmp_path, monkeypatch):
+    seen = []
+    _fake_judge(monkeypatch, seen)
+    write_run(tmp_path, "r1", [("Alpha is fast", "supported")])
+    base = {f: "" for f in PAIR_FIELDS} | {"run_id": "r1", "index": "1", "question_text": "Q"}
+    a = write_labels(tmp_path / "a.csv", [base | {"pair_id": "p1", "statement": "Alpha is fast", "label": "supported"}])
+    b = write_labels(tmp_path / "b.csv", [base | {"pair_id": "x1", "statement": "Beta", "label": "not_supported"}])
+    rows = judge_pairs([a, b], tmp_path, None, "referee")
+    assert [r["pair_id"] for r in rows] == ["p1", "x1"]
+
+
+@pytest.mark.parametrize("change, match", [
+    ("subset", "missing 1 v1 pairs: p002"), ("extra", "not v1 pairs: p999"), ("reused", "p002"), ("twice", "twice: p001")])
+def test_cli_v2_dev_csv_must_hold_exactly_the_v1_pairs(calibrate, monkeypatch, capsys, change, match):
+    v2_repo(calibrate, monkeypatch)
+    results = calibrate.repo / "results"
+    rows = read(results / "calibration_v1_dev.csv") + read(results / "calibration_v1_holdout.csv")
+    if change == "subset":
+        rows = [r for r in rows if r["pair_id"] != "p002"]
+    elif change == "extra":
+        rows.append(rows[0] | {"pair_id": "p999", "statement": "Brand new"})
+    elif change == "reused":
+        rows[1] = rows[1] | {"statement": "Another sentence under an old id"}
+    else:
+        rows.append(dict(rows[0]))
+    given = write_labels(calibrate.tmp / "given.csv", rows)
+    assert calibrate("run", str(given), "--round", "v2", "--split", "dev") == 1
+    assert match in capsys.readouterr().out and calibrate.state["judged"] == 0
+
+
+def _v2_csv(calibrate, rows):
+    return write_labels(calibrate.tmp / "probe.csv", rows)
+
+
+@pytest.mark.parametrize("words", [(), ("--split", "dev"), ("--round", "v1"), ("--round", "v1", "--split", "dev"),
+                                   ("--round", "v2", "--split", "dev")])
+def test_no_run_but_a_v2_look_judges_a_v_pair(calibrate, monkeypatch, capsys, words):
+    import assistant.__main__ as cli_mod
+    monkeypatch.setattr(cli_mod, "_git", fake_git())
+    v1_dev_files(calibrate.repo / "results")     # no v2 holdout file and no seal yet: the v prefix alone refuses
+    probe = _v2_csv(calibrate, v2_rows(2))
+    assert calibrate("run", str(probe), *words) == 1
+    out = capsys.readouterr().out
+    assert "v001" in out and "--look" in out and calibrate.state["judged"] == 0
+
+
+@pytest.mark.parametrize("words", [(), ("--split", "dev"), ("--round", "v2", "--split", "dev")])
+def test_no_run_but_a_v2_look_judges_a_sealed_pair_or_a_holdout_sentence(calibrate, monkeypatch, capsys, words):
+    rework, holdout = v2_repo(calibrate, monkeypatch)
+    # a sealed file under another name, with ids that don't start with v
+    sealed = write_labels(calibrate.repo / "results" / "sealed.csv",
+                          [{"pair_id": "h001", "statement": "Sealed one", "label": "supported"}])
+    (rework / "holdout.json").write_text(json.dumps({"holdout": {"file": "results/sealed.csv"}}), encoding="utf-8")
+    assert sealed.is_file()
+    by_id = _v2_csv(calibrate, [{"pair_id": "h001", "statement": "Some other text", "label": "supported"}])
+    assert calibrate("run", str(by_id), *words) == 1
+    assert "h001" in capsys.readouterr().out
+    by_sentence = _v2_csv(calibrate, [{"pair_id": "p777", "statement": "NEW sentence 2 [3] .", "label": "supported"}])
+    assert calibrate("run", str(by_sentence), *words) == 1                    # in calibration_v2_holdout.csv
+    assert "p777" in capsys.readouterr().out
+    in_sealed = _v2_csv(calibrate, [{"pair_id": "p778", "statement": "sealed ONE", "label": "supported"}])
+    assert calibrate("run", str(in_sealed), *words) == 1                      # in the sealed file
+    assert "p778" in capsys.readouterr().out
+    assert calibrate.state["judged"] == 0
+
+
+def test_a_v1_holdout_look_refuses_a_v2_csv(calibrate, monkeypatch, capsys):
+    rework, holdout = holdout_ready(calibrate, monkeypatch)
+    probe = _v2_csv(calibrate, v2_rows(2))
+    assert calibrate("run", str(probe), "--split", "holdout", "--look", "1") == 1
+    assert "v001" in capsys.readouterr().out and calibrate.state["judged"] == 0
+
+
+def test_the_sealed_v2_look_still_runs(calibrate, monkeypatch):
+    rework, holdout = v2_repo(calibrate, monkeypatch)
+    assert calibrate("seal", str(holdout), "--round", "v2") == 0
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 0
+    assert calibrate.state["judged"] == 3
+
+
+# --- fix round 1: kappa, confusion matrix and the run metrics ---
+
+def test_cohen_kappa_by_hand():
+    pairs = ([("supported", "supported")] * 4 + [("supported", "not_supported")]
+             + [("not_supported", "not_supported")] * 3 + [("not_supported", "unclear"), ("not_supported", "supported")])
+    # po = 7/10; pe = (5*5 + 5*4 + 0*1) / 100 = 0.45; kappa = 0.25 / 0.55 = 5/11
+    assert cohen_kappa(pairs) == pytest.approx(5 / 11)
+    assert cohen_kappa([("supported", "supported")] * 3) is None             # pe = 1: undefined
+    assert cohen_kappa([]) is None
+    assert cohen_kappa([("supported", "not_supported"), ("not_supported", "supported")]) == pytest.approx(-1.0)
+
+
+def metric_rows():
+    rows = ([{"label": "supported", "referee_verdict": "supported"}] * 4
+            + [{"label": "supported", "referee_verdict": "not_supported", "referee_reason": "remark about sources"}]
+            + [{"label": "not_supported", "referee_verdict": "not_supported"}] * 2
+            + [{"label": "not_supported", "referee_verdict": "not_supported", "referee_reason": "remark about sources"}]
+            + [{"label": "not_supported", "referee_verdict": "unclear", "referee_failed": "True"},
+               {"label": "not_supported", "referee_verdict": "supported", "quote_unmatched": True}])
+    return [dict(r, referee_seconds=3.0) for r in rows]
+
+
+def test_run_metrics_by_hand():
+    m = run_metrics(metric_rows())
+    assert m["pairs"] == 10
+    assert m["confusion"]["supported"] == {"supported": 4, "not_supported": 1, "unclear": 0}
+    assert m["confusion"]["not_supported"] == {"supported": 1, "not_supported": 3, "unclear": 1}
+    assert m["confusion"]["unclear"] == {"supported": 0, "not_supported": 0, "unclear": 0}
+    assert m["kappa"] == pytest.approx(5 / 11)
+    assert m["balanced_accuracy"] == pytest.approx((4 / 5 + 3 / 5) / 2)
+    assert m["minutes_per_100"] == pytest.approx(5.0)                       # 30 s for 10 pairs
+    assert (m["referee_failed"], m["quote_unmatched"], m["remark"], m["remark_not_supported"]) == (1, 1, 2, 1)
+    assert run_metrics([{"label": "supported", "referee_verdict": "supported"}])["minutes_per_100"] is None
+
+
+def test_judge_pairs_times_each_judgement(tmp_path, monkeypatch):
+    seen = []
+    _fake_judge(monkeypatch, seen)
+    write_run(tmp_path, "r1", [("Alpha is fast", "supported")])
+    base = {f: "" for f in PAIR_FIELDS} | {"run_id": "r1", "index": "1", "question_text": "Q"}
+    a = write_labels(tmp_path / "a.csv", [base | {"pair_id": "p1", "statement": "Alpha is fast", "label": "supported"}])
+    rows = judge_pairs(a, tmp_path, None, "referee")
+    assert isinstance(rows[0]["referee_seconds"], float) and rows[0]["referee_seconds"] >= 0
+    assert "referee_seconds" in calibration.VERDICT_FIELDS
+
+
+@pytest.mark.parametrize("words, prefix", [(("--split", "dev"), "dev_referee_chat"), (("--split", "holdout", "--look", "1"), "holdout_look1_minicheck")])
+def test_v2_reports_carry_the_run_metrics(calibrate, monkeypatch, capsys, words, prefix):
+    rework, holdout = v2_repo(calibrate, monkeypatch)
+    monkeypatch.setattr(calibration, "judge_pairs", lambda *a, **k: calibrate.state.update(judged=1) or metric_rows())
+    if "holdout" in words:
+        assert calibrate("seal", str(holdout), "--round", "v2") == 0
+        target = [str(holdout)]
+    else:
+        target = []
+    # 4 of 5 and 3 of 5 are below the spec minimums: FAIL, exit 1, but the report is written
+    assert calibrate("run", *target, "--round", "v2", *words, *(("--kind", "chat") if "dev" in words else ())) == 1
+    text = (rework / f"{prefix}.md").read_text(encoding="utf-8")
+    for part in ("Cohen's kappa (labels vs verdicts): 0.455", "balanced accuracy: 0.700", "minutes per 100 pairs: 5.0",
+                 "referee_failed: 1 of 10 (10.0%)", "quote_unmatched: 1", "remark rule",
+                 "2 of 10 (20.0%)", "| supported | 4 | 1 | 0 |", "| not_supported | 1 | 3 | 1 |"):
+        assert part in text, part
+    out = capsys.readouterr().out
+    assert "kappa 0.455" in out and "balanced accuracy 0.700" in out
+
+
+def test_agree_prints_agreement_and_kappa(calibrate, capsys):
+    claude = write_labels(calibrate.tmp / "c.csv", [{"pair_id": f"v{i}", "label": l} for i, l in
+                                                     enumerate(["supported"] * 5 + ["not_supported"] * 5)])
+    van = write_labels(calibrate.tmp / "v.csv", [{"pair_id": f"v{i}", "label": l} for i, l in
+                                                  enumerate(["supported"] * 4 + ["not_supported"] * 4
+                                                            + ["unclear", "supported"])])
+    assert calibrate("agree", str(claude), str(van)) == 0
+    out = capsys.readouterr().out
+    # same pairs as test_cohen_kappa_by_hand: 7 of 10 agree, kappa 5/11
+    assert "Van agrees on 7 of 10" in out and "Cohen's kappa 0.455" in out and "Van disagrees on 3 of 10" in out
+    assert agreement_pairs(claude, van)[0] == ("supported", "supported")
+
+
+# --- fix round 1: emphasis and curly quotes ---
+
+def test_sentence_key_drops_emphasis_and_folds_curly_quotes():
+    plain = sentence_key('Top layers are "sparse" and fast')
+    for variant in ('Top layers are **"sparse"** and fast', "Top layers are __\u201csparse\u201d__ and *fast*",
+                    "Top layers are _\u201csparse\u201d_ and **fast**"):
+        assert sentence_key(variant) == plain, variant
+    assert sentence_key("It\u2019s max_tokens and snake_case_name") == "it's max_tokens and snake_case_name"
+    assert sentence_key("2 * 3 * 4 is 24") == "2 * 3 * 4 is 24"
+
+
+def test_blind_sheet_strips_emphasis_from_sentence_and_question(tmp_path):
+    write_run(tmp_path, "r1", [("Alpha is very fast", "supported")])
+    rows = [{"pair_id": "v001", "question": "d1", "question_text": "Is __alpha__ *fast*?", "run_id": "r1",
+             "statement": "Alpha is **very** _fast_", "index": "1", "label": "supported"}]
+    out = tmp_path / "blind.csv"
+    blind_sheet(write_labels(tmp_path / "h.csv", rows), tmp_path, out, n=1)
+    md = out.with_name("blind_passages.md").read_text(encoding="utf-8")
+    assert "Is alpha fast?" in md and "Sentence: Alpha is very fast" in md
+    assert "**" not in md and "__" not in md and "_fast_" not in md and "*fast*" not in md
 
 
 def test_cli_v2_sample_and_blind_sheet(calibrate, monkeypatch):
