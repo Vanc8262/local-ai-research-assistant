@@ -14,7 +14,9 @@ $repo = Split-Path $PSScriptRoot -Parent
 
 function Find-One([string]$Root, [string]$Pattern, [string]$What) {
     $hit = Get-ChildItem -Path $Root -Recurse -File -Filter $Pattern -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -notlike "mmproj*" } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        # MTP-ONLY files are draft heads (D:\models\qwen3.5-9b-mtp), not a model that runs on its own
+        Where-Object { $_.Name -notlike "mmproj*" -and $_.Name -notlike "*MTP-ONLY*" } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $hit) { throw "Could not find $What ($Pattern under $Root). Run scripts\copy_models.ps1, or download it into $Root." }
     return $hit.FullName
 }

@@ -69,3 +69,17 @@ run_id,model,tag,context,suite,score_pct,passed,total,manual_avg_1_to_5,median_t
 20261024-213946_gemma-4-e4b-qat_ctx32k,Gemma 4 E4B QAT,ctx32k,32768,research,100.0,5,5,,0.231,73.853,5167,5073,"fact recall 1.0, citation accuracy 1.0 (automatic part)"
 20261024-213946_gemma-4-e4b-qat_ctx32k,Gemma 4 E4B QAT,ctx32k,32768,speed,,3,3,,0.158,74.59,5167,5330,generation 74.59 tok/s; long input first token 1.039 s
 20261024-213946_gemma-4-e4b-qat_ctx32k,Gemma 4 E4B QAT,ctx32k,32768,headroom,,0,1,,0.154,92.994,5167,5042,Docker not reachable; start Docker and SearXNG for a realistic reading
+20261205-200331_qwen4-35b-a3b_A,Qwen4 35B-A3B UD-IQ2_XXS,A,32768,tools,96.7,29,30,,0.612,47.802,10933,496,"valid call format 100%; single 9/10, no_tool 4/4, arguments 4/4, chain 8/8, recovery 4/4"
+20261205-200331_qwen4-35b-a3b_A,Qwen4 35B-A3B UD-IQ2_XXS,A,32768,speed,,3,3,,0.739,46.401,10931,381,generation 46.401 tok/s; long input first token 3.49 s
+20261205-200737_qwen4-35b-a3b_B,Qwen4 35B-A3B UD-IQ2_XXS,B,32768,tools,96.7,29,30,,0.439,59.606,11073,476,"valid call format 100%; single 9/10, no_tool 4/4, arguments 4/4, chain 8/8, recovery 4/4"
+20261205-200737_qwen4-35b-a3b_B,Qwen4 35B-A3B UD-IQ2_XXS,B,32768,speed,,3,3,,1.388,54.475,11071,493,generation 55.202 tok/s; long input first token 3.579 s
+20261205-201113_qwen4-35b-a3b_best_mtp,Qwen4 35B-A3B UD-IQ2_XXS,best_mtp,32768,tools,96.7,29,30,,0.652,63.373,11487,423,"valid call format 100%; single 9/10, no_tool 4/4, arguments 4/4, chain 8/8, recovery 4/4"
+20261205-201113_qwen4-35b-a3b_best_mtp,Qwen4 35B-A3B UD-IQ2_XXS,best_mtp,32768,speed,,3,3,,1.918,45.024,11485,370,generation 45.024 tok/s; long input first token 5.169 s
+20261205-201530_qwen4-35b-a3b_best_reason_off,Qwen4 35B-A3B UD-IQ2_XXS,best_reason_off,32768,tools,100.0,30,30,,0.405,60.557,11095,544,"valid call format 100%; single 10/10, no_tool 4/4, arguments 4/4, chain 8/8, recovery 4/4"
+20261205-201530_qwen4-35b-a3b_best_reason_off,Qwen4 35B-A3B UD-IQ2_XXS,best_reason_off,32768,speed,,3,3,,1.892,55.131,11095,608,generation 52.031 tok/s; long input first token 4.153 s
+20261205-201816_qwen4-35b-a3b_best_reason_low,Qwen4 35B-A3B UD-IQ2_XXS,best_reason_low,32768,tools,100.0,30,30,,0.446,59.502,11099,516,"valid call format 100%; single 10/10, no_tool 4/4, arguments 4/4, chain 8/8, recovery 4/4"
+20261205-201816_qwen4-35b-a3b_best_reason_low,Qwen4 35B-A3B UD-IQ2_XXS,best_reason_low,32768,speed,,3,3,,1.095,56.278,11071,556,generation 56.278 tok/s; long input first token 3.698 s
+20261205-202137_qwen3.5-9b_S1_plain,Qwen3.5 9B,S1_plain,32768,tools,83.3,25,30,,0.22,53.842,6501,6267,"valid call format 100%; single 9/10, no_tool 4/4, arguments 3/4, chain 5/8, recovery 4/4"
+20261205-202137_qwen3.5-9b_S1_plain,Qwen3.5 9B,S1_plain,32768,speed,,3,3,,0.146,53.399,6499,6473,generation 53.399 tok/s; long input first token 1.112 s
+20261205-202829_qwen3.5-9b-mtp_S1_mtp,Qwen3.5 9B + MTP draft,S1_mtp,32768,tools,83.3,25,30,,0.217,89.752,7823,4996,"valid call format 100%; single 9/10, no_tool 4/4, arguments 3/4, chain 5/8, recovery 4/4"
+20261205-202829_qwen3.5-9b-mtp_S1_mtp,Qwen3.5 9B + MTP draft,S1_mtp,32768,speed,,3,3,,0.141,84.615,7821,5214,generation 86.569 tok/s; long input first token 1.173 s

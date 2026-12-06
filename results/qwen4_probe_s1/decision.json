@@ -1,0 +1,51 @@
+{
+  "pass_line": {
+    "min_free_ram_mb": 2048,
+    "min_decode_tps_16k": 25.0,
+    "min_prefill_tps_16k": 300.0,
+    "min_tools_score": 0.9,
+    "max_looping_prompts": 1,
+    "cycles": 3
+  },
+  "configurations": [
+    {
+      "label": "S1_mtp",
+      "items": {
+        "1_free_ram": true,
+        "2_speed_16k": true,
+        "3_tools": false,
+        "4_loops": false,
+        "5_cycles": true
+      },
+      "passes": false,
+      "measured": {
+        "min_free_ram_mb": 5050,
+        "decode_tps_16k": 81.11,
+        "prefill_tps_16k": 1659.92,
+        "tools_score": 0.8333333333333334,
+        "looping_prompts": 6,
+        "cycles_ok": 3
+      }
+    },
+    {
+      "label": "S1_plain",
+      "items": {
+        "1_free_ram": true,
+        "2_speed_16k": true,
+        "3_tools": false,
+        "4_loops": false,
+        "5_cycles": true
+      },
+      "passes": false,
+      "measured": {
+        "min_free_ram_mb": 5078,
+        "decode_tps_16k": 48.84,
+        "prefill_tps_16k": 1831.5,
+        "tools_score": 0.8333333333333334,
+        "looping_prompts": 6,
+        "cycles_ok": 3
+      }
+    }
+  ],
+  "h1_met": false
+}

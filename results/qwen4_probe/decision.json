@@ -1,0 +1,108 @@
+{
+  "pass_line": {
+    "min_free_ram_mb": 2048,
+    "min_decode_tps_16k": 25.0,
+    "min_prefill_tps_16k": 300.0,
+    "min_tools_score": 0.9,
+    "max_looping_prompts": 1,
+    "cycles": 3
+  },
+  "configurations": [
+    {
+      "label": "A",
+      "items": {
+        "1_free_ram": false,
+        "2_speed_16k": true,
+        "3_tools": true,
+        "4_loops": false,
+        "5_cycles": true
+      },
+      "passes": false,
+      "measured": {
+        "min_free_ram_mb": 411,
+        "decode_tps_16k": 45.66,
+        "prefill_tps_16k": 688.07,
+        "tools_score": 0.9666666666666667,
+        "looping_prompts": 7,
+        "cycles_ok": 3
+      }
+    },
+    {
+      "label": "B",
+      "items": {
+        "1_free_ram": false,
+        "2_speed_16k": true,
+        "3_tools": true,
+        "4_loops": false,
+        "5_cycles": true
+      },
+      "passes": false,
+      "measured": {
+        "min_free_ram_mb": 289,
+        "decode_tps_16k": 55.46,
+        "prefill_tps_16k": 400.79,
+        "tools_score": 0.9666666666666667,
+        "looping_prompts": 8,
+        "cycles_ok": 3
+      }
+    },
+    {
+      "label": "best_mtp",
+      "items": {
+        "1_free_ram": false,
+        "2_speed_16k": true,
+        "3_tools": true,
+        "4_loops": false,
+        "5_cycles": true
+      },
+      "passes": false,
+      "measured": {
+        "min_free_ram_mb": 291,
+        "decode_tps_16k": 53.54,
+        "prefill_tps_16k": 334.48,
+        "tools_score": 0.9666666666666667,
+        "looping_prompts": 8,
+        "cycles_ok": 3
+      }
+    },
+    {
+      "label": "best_reason_low",
+      "items": {
+        "1_free_ram": false,
+        "2_speed_16k": true,
+        "3_tools": true,
+        "4_loops": false,
+        "5_cycles": true
+      },
+      "passes": false,
+      "measured": {
+        "min_free_ram_mb": 334,
+        "decode_tps_16k": 53.21,
+        "prefill_tps_16k": 366.28,
+        "tools_score": 1.0,
+        "looping_prompts": 5,
+        "cycles_ok": 3
+      }
+    },
+    {
+      "label": "best_reason_off",
+      "items": {
+        "1_free_ram": false,
+        "2_speed_16k": true,
+        "3_tools": true,
+        "4_loops": false,
+        "5_cycles": true
+      },
+      "passes": false,
+      "measured": {
+        "min_free_ram_mb": 368,
+        "decode_tps_16k": 50.08,
+        "prefill_tps_16k": 357.75,
+        "tools_score": 1.0,
+        "looping_prompts": 2,
+        "cycles_ok": 3
+      }
+    }
+  ],
+  "h1_met": false
+}

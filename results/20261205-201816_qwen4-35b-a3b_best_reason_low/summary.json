@@ -1,0 +1,81 @@
+{
+  "speed": {
+    "name": "speed",
+    "score": null,
+    "passed": 3,
+    "total": 3,
+    "metrics": {
+      "repeats": 3,
+      "generate_tps": 56.278,
+      "long_input_ttft_s": 3.698,
+      "long_input_prompt_tps": 516.464,
+      "reasoning_comparison": [
+        {
+          "reasoning": "on",
+          "wall_s": 0.973,
+          "stats": {
+            "tokens_per_second": 56.943,
+            "time_to_first_token": 0.516,
+            "total_output_tokens": 26,
+            "reasoning_chars": 21
+          },
+          "answer": "17:05",
+          "correct": true
+        },
+        {
+          "reasoning": "off",
+          "error": "HTTP 500: {\"error\":{\"code\":500,\"message\":\"\\n------------\\nWhile executing CallExpression at line 111, column 28 in source:\\n...!= 'off' -%}↵        {{- raise_exception('Conflicting thinking settings: enable_...\\n                                           ^\\nError: Jinja Exception: Conflicting thinking settings: enable_thinking=false with reasoning_effort=low.\",\"type\":\"server_error\"}}",
+          "wall_s": 0.011
+        }
+      ],
+      "calls": 9,
+      "call_errors": 0,
+      "median_ttft_s": 1.095,
+      "median_ttfa_s": 3.388,
+      "median_gen_tps": 56.278,
+      "median_total_s": 7.402,
+      "completion_tokens": 2339,
+      "tokens_estimated": false,
+      "reasoning_observed": true,
+      "truncated_replies": 0,
+      "peak_vram_used_mb": 11071,
+      "peak_ram_used_mb": 15757,
+      "peak_swap_used_mb": 1393,
+      "peak_gpu_temp_c": 49,
+      "min_ram_available_mb": 556
+    },
+    "skipped": null
+  },
+  "tools": {
+    "name": "tools",
+    "score": 1.0,
+    "passed": 30,
+    "total": 30,
+    "metrics": {
+      "format_valid_rate": 1.0,
+      "pass_by_category": {
+        "single": "10/10",
+        "no_tool": "4/4",
+        "arguments": "4/4",
+        "chain": "8/8",
+        "recovery": "4/4"
+      },
+      "calls": 73,
+      "call_errors": 0,
+      "median_ttft_s": 0.446,
+      "median_ttfa_s": 0.64,
+      "median_gen_tps": 59.502,
+      "median_total_s": 1.355,
+      "completion_tokens": 4696,
+      "tokens_estimated": false,
+      "reasoning_observed": true,
+      "truncated_replies": 0,
+      "peak_vram_used_mb": 11099,
+      "peak_ram_used_mb": 15797,
+      "peak_swap_used_mb": 1449,
+      "peak_gpu_temp_c": 50,
+      "min_ram_available_mb": 516
+    },
+    "skipped": null
+  }
+}

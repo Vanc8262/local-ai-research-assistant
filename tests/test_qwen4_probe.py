@@ -50,7 +50,7 @@ def test_parse_timings_reads_llama_server_fields():
 
 def test_build_prompt_is_about_the_requested_size():
     text = probe.build_prompt(16_000)
-    assert 16_000 * 4 <= len(text) < 16_000 * 4 + 1000
+    assert 16_000 * probe.CHARS_PER_TOKEN <= len(text) < 16_000 * probe.CHARS_PER_TOKEN + 1000
 
 
 def good_summary(**changes) -> dict:
@@ -130,3 +130,13 @@ def test_server_errors_are_recorded_not_raised(tmp_path):
     summary = p.run("E", repeats=1)
     assert summary["errors"] == 3 + 10 + 3 and summary["cycles_ok"] == 0
     assert not probe.pass_line(summary, 1.0)["passes"]
+
+
+def test_gpu_snapshot_reads_decimal_temperature(monkeypatch):
+    """Driver 621 prints the temperature as 42.28; that must not drop the whole snapshot."""
+    import subprocess
+    from assistant import sysmon
+    monkeypatch.setattr(sysmon.shutil, "which", lambda _: "nvidia-smi")
+    monkeypatch.setattr(sysmon.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
+        a, 0, stdout="NVIDIA GeForce RTX 3060, 12288, 401, 11713, 6, 42.28\n"))
+    assert sysmon.gpu_snapshot()["vram_free_mb"] == 11713

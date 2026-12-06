@@ -49,7 +49,9 @@ LOOP_SPAN_WORDS = 50
 LOOP_REPEATS = 3
 
 PROMPT_SIZES = {"2k": 2_000, "16k": 16_000, "30k": 30_000}
-CHARS_PER_TOKEN = 4  # rough; the reply's timings.prompt_n records the real count
+# measured on this filler with Qwen4 (64,205 chars -> 11,243 tokens; 4 gave "16K" = 11K).
+# The reply's timings.prompt_n records the real count.
+CHARS_PER_TOKEN = 5.7
 
 LOOP_PROMPTS = [
     "Write a detailed 1,500-word tutorial on Python's asyncio event loop, with examples.",
@@ -127,7 +129,8 @@ class Probe:
 
     def chat(self, prompt: str, max_tokens: int) -> dict:
         body = {"model": self.model, "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": max_tokens, "stream": False, **self.sampling}
+                # cache_prompt off: otherwise repeats 2 and 3 reuse the slot's KV and "prefill" 4 tokens
+                "max_tokens": max_tokens, "stream": False, "cache_prompt": False, **self.sampling}
         reply = self.client.post(f"{self.base}/v1/chat/completions", json=body)
         reply.raise_for_status()
         return reply.json()
@@ -165,7 +168,9 @@ class Probe:
         try:
             self.client.get(f"{self.base}/unload").raise_for_status()
             reply = self.chat("Reply with the single word: ready", 16)
-            row["ok"] = bool(reply["choices"][0]["message"].get("content"))
+            message = reply["choices"][0]["message"]
+            # a thinking model can spend all 16 tokens reasoning; any reply text shows the load answered
+            row["ok"] = bool(message.get("content") or message.get("reasoning_content"))
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as error:
             row["ok"], row["error"] = False, f"{type(error).__name__}: {error}"
         row["load_and_reply_s"] = round(time.perf_counter() - start, 2)
