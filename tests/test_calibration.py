@@ -566,3 +566,56 @@ def test_cli_dev_run_takes_a_checker_context(calibrate, monkeypatch):
                      "--checker-context", "both") == 1
     assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1", "--checker-context",
                      "doc_prefix") == 1
+
+
+# ---- question text from the question definitions, and the context guard (v2 fix round 1) ----
+
+def _pairs_file(tmp_path, rows):
+    src = tmp_path / "l.csv"
+    fields = [f for f in PAIR_FIELDS if f != "question_text"]   # a v1 dev/holdout file has no question_text
+    base = {f: "" for f in fields} | {"run_id": "r1", "statement": "Alpha is fast", "index": "1", "label": "supported"}
+    with src.open("w", newline="", encoding="utf-8") as h:
+        w = csv.DictWriter(h, fieldnames=fields)
+        w.writeheader()
+        w.writerows(base | r for r in rows)
+    return src
+
+
+def _fake_judge(monkeypatch, seen):
+    def fake(statement, index, source, text, gateway, tier, pin=None, question=""):
+        seen.append(question)
+        return SimpleNamespace(verdict="supported", referee_failed=False, p_supported=None, missing=None,
+                               reason="", referee_error="")
+    monkeypatch.setattr(calibration, "judge", fake)
+
+
+def test_question_text_comes_from_the_definitions_by_id(tmp_path, monkeypatch):
+    write_run(tmp_path, "r1", [("Alpha is fast", "supported")])
+    src = _pairs_file(tmp_path, [{"pair_id": "p1", "question": "bm25"}, {"pair_id": "p2", "question": "nope"}])
+    seen = []
+    _fake_judge(monkeypatch, seen)
+    rows = judge_pairs(src, tmp_path, None, "referee", questions={"bm25": "What is BM25?"})
+    assert seen == ["What is BM25?", "Q"]   # unknown id: the report title, last resort
+    assert [r["question_source"] for r in rows] == ["definitions", "report_title"]
+
+
+def test_the_repo_definitions_cover_and_agree_with_the_v1_files():
+    from assistant.calibration import question_definitions
+    defs = question_definitions()
+    results = Path(calibration.__file__).resolve().parent.parent / "results"
+    for name in ("calibration_v1.csv", "calibration_v1_extra.csv"):
+        for r in read(results / name):
+            assert defs[r["question"]] == r["question_text"], (name, r["pair_id"])
+    for name in ("calibration_v1_dev.csv", "calibration_v1_holdout.csv"):
+        assert {r["question"] for r in read(results / name)} <= set(defs), name
+
+
+def test_a_checker_context_with_no_question_text_raises_before_any_model_call(tmp_path, monkeypatch):
+    (tmp_path / "r2").mkdir()   # no report, so no title either
+    src = _pairs_file(tmp_path, [{"pair_id": "p1", "question": "x", "run_id": "r2"}])
+    seen = []
+    _fake_judge(monkeypatch, seen)
+    pin = SimpleNamespace(checker_context="doc_prefix")
+    with pytest.raises(ValueError, match="p1"):
+        judge_pairs(src, tmp_path, None, "referee", pin, questions={})
+    assert seen == []

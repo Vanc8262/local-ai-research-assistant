@@ -82,6 +82,10 @@ def _row_end(text: str, start: int, cells: int) -> int | None:
         pos = text.find("|", pos + 1)
         if pos == -1 or "\n" in text[start:pos]:
             return None
+        while text.count("`", start, pos) % 2:   # a code span's pipe is not a cell break: go on to the next
+            pos = text.find("|", pos + 1)
+            if pos == -1 or "\n" in text[start:pos]:
+                return None
     return pos + 1
 
 

@@ -48,6 +48,22 @@ def _report_question(run_dir: Path) -> str:
     return first[2:].strip() if first.startswith("# ") else ""
 
 
+QUESTION_FILES = ("research_questions.toml", "heldout_questions.toml")
+
+
+def question_definitions(evals_dir: Path | None = None) -> dict[str, str]:
+    """question id -> question text from the repo's question sets (the source of truth for a pair's question)."""
+    import tomllib
+    folder = Path(evals_dir) if evals_dir else Path(__file__).resolve().parent.parent / "evals"
+    found: dict[str, str] = {}
+    for name in QUESTION_FILES:
+        path = folder / name
+        if path.is_file():
+            with path.open("rb") as handle:
+                found.update({q["id"]: q["text"] for q in tomllib.load(handle).get("question", []) if "id" in q})
+    return found
+
+
 def _run_pairs(eval_row: dict, run_dir: Path) -> list[dict]:
     """Every cited (statement, source) pair of one run, with the pipeline's verdict as stratum."""
     report = run_dir / "report.md"
@@ -142,23 +158,46 @@ def spot_check(labelled: Path, out: Path, n: int = 25, seed: int = 20261116) -> 
     return picked
 
 
-def judge_pairs(labelled: Path, runs_dir: Path, gateway, tier: str, pin=None) -> list[dict]:
+def judge_pairs(labelled: Path, runs_dir: Path, gateway, tier: str, pin=None,
+                questions: dict[str, str] | None = None) -> list[dict]:
     """Add referee_verdict (and referee_error, referee_failed) to every pair labelled supported or not_supported,
     reading only the stored sources of its run folder. Blank and unclear labels never reach recall,
     so they are not judged. The question goes to the referee from question_text, or when that is blank
-    (a v1 split file has no such column) from the run report's title. A label outside LABELS raises ValueError naming the pair_ids."""
+    (a v1 split file has no such column) from the question definitions by id (`questions`, default the repo's
+    evals/), and only as a last resort from the run report's title; each row records which in question_source.
+    When pin.checker_context is set, a pair with no question text at all raises ValueError before any model call. A label outside LABELS raises ValueError naming the pair_ids."""
     every = _read(labelled)
     bad = [r["pair_id"] for r in every if r["label"] and r["label"] not in LABELS]
     if bad:
         raise ValueError(f"labels must be one of {LABELS}; pairs {', '.join(bad)} are not")
     rows, cache, asked = [r for r in every if r["label"] in ("supported", "not_supported")], {}, {}
+    questions = question_definitions() if questions is None else questions
+    for row in rows:
+        run_dir = Path(runs_dir) / row["run_id"]
+        if run_dir not in asked:
+            asked[run_dir] = _report_question(run_dir)
+        text = (row.get("question_text") or "").strip()
+        if text:
+            row["question_source"] = "row"
+        elif (questions.get(row.get("question", "")) or "").strip():
+            text, row["question_source"] = questions[row["question"]].strip(), "definitions"
+        elif asked[run_dir]:
+            text, row["question_source"] = asked[run_dir], "report_title"
+        else:
+            row["question_source"] = ""
+        row["_question"] = text
+    if pin is not None and getattr(pin, "checker_context", ""):
+        blank = [r["pair_id"] for r in rows if not r["_question"]]
+        if blank:
+            raise ValueError(f"checker context {pin.checker_context} needs the question; no question text for pairs "
+                             f"{', '.join(blank)}")
     for row in rows:
         run_dir = Path(runs_dir) / row["run_id"]
         if run_dir not in cache:
-            cache[run_dir], asked[run_dir] = _sources(run_dir), _report_question(run_dir)
+            cache[run_dir] = _sources(run_dir)
         source = cache[run_dir].get(row["index"])
         text = stored_source_text(run_dir, row["index"], source) if source is not None else ""
-        question = (row.get("question_text") or "").strip() or asked[run_dir]
+        question = row.pop("_question")
         judgement = judge(row["statement"], row["index"], source, text, gateway, tier, pin, question=question)
         row["referee_verdict"], row["referee_failed"] = judgement.verdict, judgement.referee_failed
         row["referee_p"] = "" if judgement.p_supported is None else judgement.p_supported
@@ -204,7 +243,7 @@ def agreement(claude: Path, van: Path) -> tuple[int, int]:
 SPLIT_SEED = 20261205
 MAX_HOLDOUT_LOOKS = 2
 VERDICT_FIELDS = PAIR_FIELDS + ("referee_verdict", "referee_p", "referee_missing", "referee_failed",
-                                "referee_error", "referee_reason", "split", "setup", "setup_hash", "referee_sha256")
+                                "referee_error", "referee_reason", "question_source", "split", "setup", "setup_hash", "referee_sha256")
 SETUP_KEYS = ("tier", "gguf_env", "kind", "checker_format", "threshold", "referee_sha256")
 LOOK_FIELDS = ("look", "setup", "setup_hash", "referee_sha256", "holdout_sha256", "commit", "started_utc")
 

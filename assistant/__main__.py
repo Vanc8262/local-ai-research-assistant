@@ -823,6 +823,9 @@ def cmd_calibrate(settings, args) -> int:
         tier, pin, rows = setup["tier"], setup["pin"], setup["rows"]
         result = calibration.recall(rows)
         passed = calibration.meets(result, spec)
+        titled = sum(r.get("question_source") == "report_title" for r in rows)
+        if titled:
+            print(f"  {titled} of {len(rows)} pairs took the question from the run report's title (no question text or id match)")
         any_passed |= passed
         if args.split:
             name = f"calibration_v{spec.version}_{tier}_{args.split}" + (

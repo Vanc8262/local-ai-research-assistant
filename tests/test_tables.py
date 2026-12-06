@@ -97,3 +97,11 @@ def test_a_table_glued_to_prose_gets_line_breaks_and_exact_spans():
     assert formatted == "Results:\n" + "\n".join(LINES) + "\ndone."
     start, header_end, end = tables[0]
     assert formatted[start:header_end] == HEADER and formatted[start:end] == "\n".join(LINES)
+
+
+def test_a_code_pipe_inside_a_cell_does_not_split_the_row():
+    lines = ["| op | meaning |", "| --- | --- |", "| `a | b` | either one |", "| c | other |"]
+    text = BEFORE + " " + " ".join(lines) + " " + AFTER
+    formatted, tables = table_rows(text)
+    assert BEFORE + "\n" + "\n".join(lines) + "\n" + AFTER == formatted
+    assert len(tables) == 1
