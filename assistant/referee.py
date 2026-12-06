@@ -19,9 +19,10 @@ Two kinds of referee ([referee] kind in the bench spec):
   probability of "supported" comes from the first answer token's logprobs and must reach
   [referee] threshold, and the detail check (assistant.detail_check) must find every number,
   version, identifier and quoted phrase of the sentence in the passages. No quote is asked for.
-  It relies on llama-server's default pre-sampling top_logprobs. The Granite Guardian request
-  (role "context", guardian_config through chat_template_kwargs, needs --jinja) and MiniCheck's bare
-  "Document/Claim" prompt are still to be checked against the real GGUFs on the PC (plan Task 8).
+  It relies on llama-server's default pre-sampling top_logprobs. Both requests were checked against
+  the real GGUFs on the PC (2026-12-06, results/referee_rework/checker_smoke.md): MiniCheck needs
+  Ollama's system prompt, and Granite Guardian (role "context", guardian_config through
+  chat_template_kwargs, --jinja) answers after an empty think block.
 
 A chat referee samples at temperature 0.6 with a fixed seed: repeatable only on the same llama.cpp
 build and server settings, and calibration measures one sample per pair.
@@ -58,14 +59,21 @@ TEMPERATURE = 0.6
 # Qwen's thinking preset (temperature above, top_p, top_k, min_p) plus llama.cpp's repeat penalty
 CHAT_SAMPLING = {"top_p": 0.95, "top_k": 20, "min_p": 0.0, "repeat_penalty": 1.08, "repeat_last_n": 4096}
 CHECKER_TOP_LOGPROBS = 10
+MINICHECK_SYSTEM = ("Determine whether the provided claim is consistent with the corresponding document. Consistency "
+                    "in this context implies that all information presented in the claim is substantiated by the "
+                    "document. If not, it should be considered inconsistent. Please assess the claim's consistency "
+                    "with the document by responding with either \"Yes\" or \"No\".")
 # How each checker is asked. {document} is the passages, {claim} the sentence without citations.
 # The answer is read from the first answer token whose text is yes or no.
 CHECKER_REQUESTS = {
-    "minicheck": {"messages": [{"role": "user", "content": "Document: {document}\nClaim: {claim}"}],
+    # the GGUF's chat template has no system prompt; this is the one Ollama ships with the model
+    "minicheck": {"messages": [{"role": "system", "content": MINICHECK_SYSTEM},
+                               {"role": "user", "content": "Document: {document}\nClaim: {claim}"}],
                   "max_tokens": 2, "yes_means": "supported", "template_kwargs": {}},
     "granite-guardian": {"messages": [{"role": "context", "content": "{document}"},
                                       {"role": "assistant", "content": "{claim}"}],
-                         "max_tokens": 5, "yes_means": "not_supported",   # "yes": the risk was found
+                         # the reply opens with an empty think block: the yes/no is token 12 or 13
+                         "max_tokens": 20, "yes_means": "not_supported",   # "yes": the risk was found
                          "template_kwargs": {"guardian_config": {"criteria_id": "groundedness"}, "think": False}},
 }
 assert set(CHECKER_REQUESTS) == set(CHECKER_FORMATS)

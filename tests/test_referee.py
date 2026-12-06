@@ -591,6 +591,9 @@ def test_minicheck_request_shape():
     assert j.verdict == "supported" and j.p_supported == pytest.approx(0.9) and j.missing == [] and not j.quote
     kw = gw.kwargs[0]
     assert kw["temperature"] == 0 and kw["private"] is True and kw["max_tokens"] == 2
+    guardian = FakeGateway([checker_reply(0.1, prefix=("<think>", "</think>", "<score>"))])
+    judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, guardian, "referee", pin("granite-guardian"))
+    assert guardian.kwargs[0]["max_tokens"] == 20
     assert kw["extra_body"]["logprobs"] is True and kw["extra_body"]["top_logprobs"] == 10
     assert "chat_template_kwargs" not in kw["extra_body"]
 
@@ -604,8 +607,9 @@ def test_minicheck_message_has_the_document_and_the_clean_claim():
             return checker_reply(0.9)
 
     judge("BM25 uses term frequency [1], , .", "1", {"index": 1, "snippet": ""}, PAGE, GW(), "referee", pin())
-    text = seen[0][0]["content"]
-    assert seen[0][0]["role"] == "user" and text.startswith("Document: BM25 uses term frequency")
+    assert seen[0][0]["role"] == "system" and "\"Yes\" or \"No\"" in seen[0][0]["content"]
+    text = seen[0][1]["content"]
+    assert seen[0][1]["role"] == "user" and text.startswith("Document: BM25 uses term frequency")
     assert text.endswith("\nClaim: BM25 uses term frequency .") or text.endswith("\nClaim: BM25 uses term frequency.")
     assert "[1]" not in text.split("Claim:")[1]
 
