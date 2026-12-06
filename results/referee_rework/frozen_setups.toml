@@ -1,0 +1,38 @@
+# Referee rework, plan Task 10: the setups holdout look 1 scores, frozen 2026-12-06 from the dev tuning
+# (results/referee_rework/dev_tuning.md). Nothing here changes before the holdout look.
+# Read by assistant.calibration.load_setups (tier, gguf_env, kind, checker_format, threshold, referee_sha256);
+# detail_check_version, prompt_hash and commit record the code the look must run.
+
+[setups.minicheck]
+tier = "referee-minicheck"
+gguf_env = "MINICHECK_GGUF"
+kind = "checker"
+checker_format = "minicheck"
+threshold = 0.250414
+referee_sha256 = "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+detail_check_version = 3
+prompt_hash = "2ca31280bc3f071f801c3fa9cb2526b12942233547f8a73726a4773e23fce67c"
+commit = "2f8a4aef41e053d686a79625e8fd158032379c42"
+
+[setups.guardian]
+tier = "referee-guardian"
+gguf_env = "GUARDIAN_GGUF"
+kind = "checker"
+checker_format = "granite-guardian"
+threshold = 0.618812
+referee_sha256 = "4b4da519efeaa6681d700a437b16a263f813376151c2a2a4a8dd7bb03623e34f"
+detail_check_version = 3
+prompt_hash = "2ca31280bc3f071f801c3fa9cb2526b12942233547f8a73726a4773e23fce67c"
+commit = "2f8a4aef41e053d686a79625e8fd158032379c42"
+
+# Control E1: Qwen3.5 9B Q4_K_M as a chat referee (threshold unused for kind = "chat")
+[setups.control]
+tier = "referee"
+gguf_env = "REFEREE_GGUF"
+kind = "chat"
+checker_format = ""
+threshold = 0.5
+referee_sha256 = "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13"
+detail_check_version = 3
+prompt_hash = "2ca31280bc3f071f801c3fa9cb2526b12942233547f8a73726a4773e23fce67c"
+commit = "2f8a4aef41e053d686a79625e8fd158032379c42"
