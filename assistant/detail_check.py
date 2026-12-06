@@ -15,7 +15,10 @@ a unit glued on ("8GB", "128k", "3.5x") is checked as its number, and k / M / B 
 written-out value ("128k" passes on "128,000"). Markdown backslash escapes are dropped first, so
 "Q4\\_K\\_M" in a page reads as "Q4_K_M"; a name that starts with a capital or has a digit before its first hyphen is kept
 whole, so "Llama-3-8B" is one detail, not "Llama-3" and "8B", while "sub-8GB" is just "8GB"; a bracketed arXiv id ("[1509.05393]") is a
-citation marker, not a detail. Bump DETAIL_CHECK_VERSION on any change: it is part
+citation marker, not a detail. Quoted phrases lose edge punctuation ("approximate nearest neighbors,"
+is the phrase without the comma) and match with the last word singular or plural ("semantic gap" /
+"semantic gaps"; the -es form only for stems ending in s, x, z, ch or sh). A letter^digit exponent
+is read like the digit glued on, so n^2, n² and n2 match each other. Bump DETAIL_CHECK_VERSION on any change: it is part
 of the referee prompt hash.
 """
 from __future__ import annotations
@@ -142,7 +145,7 @@ def _plural_variants(phrase: str) -> list[str]:
     lasts = {last, last + "s", last + "es"}
     if len(last) > 3 and last.endswith("s") and not last.endswith("ss"):
         lasts.add(last[:-1])
-        if last.endswith("es"):
+        if last.endswith("es") and len(last) > 4 and re.search(r"(?:[sxz]|ch|sh)$", last[:-2]):
             lasts.add(last[:-2])
     return [" " + " ".join(head + [form]) + " " for form in sorted(lasts)]
 

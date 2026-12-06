@@ -131,6 +131,18 @@ def test_quoted_phrases_match_singular_and_plural():
     assert missing('It uses "bus" lines.', "A buses lines list.") == []
 
 
+def test_es_plural_only_for_sibilant_stems():
+    assert missing('He says "he does" it.', "He said he do it.") == ["he does"]
+    assert missing('It "goes" far.', "It go far.") == ["goes"]
+    assert missing('It "uses" less.', "It us less.") == ["uses"]
+    assert missing('See "ones" here.', "See on here.") == ["ones"]
+    assert missing('It uses "boxes" here.', "A box here.") == []
+    assert missing('It uses "box" here.', "Many boxes here.") == []
+    assert missing('It uses "matches" here.', "One match here.") == []
+    assert missing('It uses "buses" here.', "One bus here.") == []
+    assert missing('It uses "semantic gaps" here.', "A semantic gap here.") == []
+
+
 def test_unbacked_quoted_phrase_still_missing_and_ids_stay_strict():
     assert missing('Models "think critically" here.', "Models think about things.") == ["think critically"]
     assert missing("Qwen3 is used.", "Qwen3.5 is used.") == ["Qwen3"]
