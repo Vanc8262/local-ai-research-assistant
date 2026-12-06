@@ -15,7 +15,10 @@ a unit glued on ("8GB", "128k", "3.5x") is checked as its number, and k / M / B 
 written-out value ("128k" passes on "128,000"). Markdown backslash escapes are dropped first, so
 "Q4\\_K\\_M" in a page reads as "Q4_K_M"; a name that starts with a capital or has a digit before its first hyphen is kept
 whole, so "Llama-3-8B" is one detail, not "Llama-3" and "8B", while "sub-8GB" is just "8GB"; a bracketed arXiv id ("[1509.05393]") is a
-citation marker, not a detail. Bump DETAIL_CHECK_VERSION on any change: it is part
+citation marker, not a detail. Quoted phrases lose edge punctuation ("approximate nearest neighbors,"
+is the phrase without the comma) and match with the last word singular or plural ("semantic gap" /
+"semantic gaps"; the -es form only for stems ending in s, x, z, ch or sh). A letter^digit exponent
+is read like the digit glued on, so n^2, n² and n2 match each other. Bump DETAIL_CHECK_VERSION on any change: it is part
 of the referee prompt hash.
 """
 from __future__ import annotations
@@ -23,13 +26,14 @@ from __future__ import annotations
 import re
 import unicodedata
 
-DETAIL_CHECK_VERSION = 3
+DETAIL_CHECK_VERSION = 4
 
 # [3], [1, 2], [4-6], and arXiv ids [1509.05393] or [2401.01234v2]
 _CITATIONS = re.compile(r"\[\s*(?:\d+(?:\s*[,–-]\s*\d+)*|\d{4}\.\d{4,5}(?:v\d+)?)\s*\]")
 _ESCAPES = re.compile(r"\\([!-/:-@\[-`{-~])")                 # markdown: Q4\_K\_M, 1\.5
 _LEFTOVER_COMMAS = re.compile(r"(?:\s*,){2,}")                   # " , , , " left where citations were cut
 _DASHES = re.compile(r"[‐-―−]")
+_CARET_EXPONENT = re.compile(r"(?<=[A-Za-z])\^(?=\d)")          # n^2 reads as n2, like n² after NFKC
 _THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
 _QUOTED = re.compile(r"[\"“”]([^\"“”]{3,120})[\"“”]")
 # a token with a letter and a digit or underscore: Q4_K_M, bf16, GPT-4o, Qwen3.5, llama.cpp's -ngl stays out
@@ -48,6 +52,7 @@ def _normal(text: str) -> str:
     text = unicodedata.normalize("NFKC", text)
     text = _ESCAPES.sub(r"\1", text)
     text = _DASHES.sub("-", text)
+    text = _CARET_EXPONENT.sub("", text)
     return _THOUSANDS.sub("", text)
 
 
@@ -83,7 +88,7 @@ def details(sentence: str) -> list[str]:
             found.append(item)
 
     for match in _QUOTED.finditer(text):
-        add(match.group(1))
+        add(match.group(1).strip(" \t,.;:!?"))
     rest = _QUOTED.sub(" ", text)
     # names first, so a size inside one ("Llama-3-8B") is not cut out as a unit
     for match in _IDENTIFIER.finditer(rest):
@@ -130,10 +135,25 @@ def _words(text: str) -> str:
     return " " + " ".join(re.findall(r"[a-z0-9]+", text.lower())) + " "
 
 
+def _plural_variants(phrase: str) -> list[str]:
+    """The phrase's words, and the same with the last word's simple English -s / -es plural added or
+    removed ("semantic gap" / "semantic gaps", "K-quants" / "K-quant")."""
+    tokens = re.findall(r"[a-z0-9]+", phrase.lower())
+    if not tokens:
+        return [_words(phrase)]
+    head, last = tokens[:-1], tokens[-1]
+    lasts = {last, last + "s", last + "es"}
+    if len(last) > 3 and last.endswith("s") and not last.endswith("ss"):
+        lasts.add(last[:-1])
+        if last.endswith("es") and len(last) > 4 and re.search(r"(?:[sxz]|ch|sh)$", last[:-2]):
+            lasts.add(last[:-2])
+    return [" " + " ".join(head + [form]) + " " for form in sorted(lasts)]
+
+
 def missing(sentence: str, passages: list[str] | str) -> list[str]:
     """The details of `sentence` that the passages don't contain. Numbers match as whole numbers
     (also when the passage spells out zero to twelve, twenty, hundred or thousand); identifiers
-    match ignoring case; quoted phrases match ignoring spacing and punctuation."""
+    match ignoring case; quoted phrases match ignoring spacing, punctuation and a singular/plural last word."""
     text = _normal(passages if isinstance(passages, str) else "\n".join(passages))
     with_digits = _WORD_RE.sub(lambda m: _WORDS[m.group(1).lower()], text)
     lowered, words = text.lower(), _words(text)
@@ -152,7 +172,7 @@ def missing(sentence: str, passages: list[str] | str) -> list[str]:
                 loose = r"[^a-z0-9]?".join(re.escape(c) for c in _squash(item))
                 ok = re.search(r"(?<![a-z0-9.\-])" + loose + end, lowered) is not None
         else:
-            ok = _words(item) in words
+            ok = any(variant in words for variant in _plural_variants(item))
         if not ok:
             absent.append(item)
     return absent

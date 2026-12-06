@@ -44,6 +44,7 @@ class RefereePin:
     kind: str = "chat"                 # "chat": a chat model gives a verdict and a quote; "checker": a grounding
     checker_format: str = ""           # checker's P(supported) >= threshold, plus the detail check
     threshold: float = 0.5             # (formats: referee.CHECKER_FORMATS)
+    checker_context: str = ""          # checker only: how the question goes with the claim (CHECKER_CONTEXTS)
 
 
 @dataclass
@@ -101,16 +102,24 @@ def _build(cls, table: Mapping, where: str):
 
 REFEREE_KINDS = ("chat", "checker")
 CHECKER_FORMATS = ("minicheck", "granite-guardian")
+# "": the claim alone (v1); "claim_prefix": the question as a lead-in to the claim; "doc_prefix": the
+# question at the top of the document. What each sends: referee.CHECKER_REQUESTS[format]["contexts"].
+CHECKER_CONTEXTS = ("", "claim_prefix", "doc_prefix")
 
 
 def check_referee_kind(pin: RefereePin) -> None:
-    """BenchSpecError unless kind, checker_format and threshold fit together."""
+    """BenchSpecError unless kind, checker_format, checker_context and threshold fit together."""
     if pin.kind not in REFEREE_KINDS:
         raise BenchSpecError(f"bench spec: [referee] kind must be one of {REFEREE_KINDS}, not {pin.kind!r}")
     if pin.kind == "checker" and pin.checker_format not in CHECKER_FORMATS:
         raise BenchSpecError(f"bench spec: [referee] kind = \"checker\" needs checker_format, one of {CHECKER_FORMATS}")
     if pin.kind == "chat" and pin.checker_format:
         raise BenchSpecError("bench spec: [referee] checker_format is only for kind = \"checker\"")
+    if pin.checker_context not in CHECKER_CONTEXTS:
+        raise BenchSpecError(f"bench spec: [referee] checker_context must be one of {CHECKER_CONTEXTS}, "
+                             f"not {pin.checker_context!r}")
+    if pin.kind == "chat" and pin.checker_context:
+        raise BenchSpecError("bench spec: [referee] checker_context is only for kind = \"checker\"")
     if isinstance(pin.threshold, bool) or not isinstance(pin.threshold, (int, float)) or not 0 < pin.threshold < 1:
         raise BenchSpecError(f"bench spec: [referee] threshold must be a number between 0 and 1, not {pin.threshold!r}")
 

@@ -11,8 +11,8 @@ from assistant.bench_spec import REFEREE_CAVEAT, BenchSpecError, load_bench
 from assistant.config import Settings, Tier
 from assistant.evaluate import Question
 from assistant.manifest import sha256_file
-from assistant.referee import (PROMPT_HASH, PROMPT_VERSION, Judgement, check_prompt, judge, prompt_hash, score_eval,
-                               score_run, statement_verdict, statements)
+from assistant.referee import (PROMPT, PROMPT_HASH, PROMPT_VERSION, Judgement, check_prompt, judge, prompt_hash,
+                               score_eval, score_run, statement_verdict, statements, words_in_order)
 
 PAGE = ("BM25 uses term frequency to rank documents. It also applies saturation so that repeated "
         "terms add less and less to the score of a document.")
@@ -20,10 +20,11 @@ PAGE = ("BM25 uses term frequency to rank documents. It also applies saturation 
 
 class FakeGateway:
     def __init__(self, replies):
-        self.replies, self.calls, self.kwargs = list(replies), 0, []
+        self.replies, self.calls, self.kwargs, self.messages = list(replies), 0, [], []
 
     def ask(self, tier, messages, **kwargs):
         self.kwargs.append(kwargs)
+        self.messages.append(messages)
         self.calls += 1
         reply = self.replies.pop(0) if self.replies else ""
         if isinstance(reply, SimpleNamespace):
@@ -72,11 +73,71 @@ def test_supported_with_matching_quote(tmp_path):
                                 "repeat_last_n": 4096, "chat_template_kwargs": {"enable_thinking": True}}
 
 
-def test_quote_not_in_source_becomes_unclear():
+def test_quote_not_in_source_keeps_verdict_and_flags():
     gw = FakeGateway([verdict("supported", "something never written in the page at all")])
     j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
-    assert j.verdict == "unclear" and j.reason.startswith("quote not in source: ") and j.referee_failed
-    assert not j.referee_error
+    assert j.verdict == "supported" and j.quote_unmatched and not j.referee_failed and not j.referee_error
+
+
+def test_quote_matching_is_not_flagged():
+    gw = FakeGateway([verdict("supported", "BM25 uses term frequency to rank documents")])
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert j.verdict == "supported" and not j.quote_unmatched
+
+
+def test_empty_quote_with_supported_is_flagged_not_failed():
+    gw = FakeGateway([verdict("supported", "")])
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert j.verdict == "supported" and j.quote_unmatched and not j.referee_failed
+
+
+def test_loose_quote_passes_by_word_order():
+    gw = FakeGateway([verdict("supported", "BM25 uses TERM frequency, to rank some documents")])
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert not j.quote_unmatched
+
+
+def test_not_supported_quote_is_not_checked():
+    gw = FakeGateway([verdict("not_supported", "invented words only")])
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert j.verdict == "not_supported" and not j.quote_unmatched
+
+
+def test_words_in_order_helper():
+    passages = ["The quick brown fox jumps over the lazy dog."]
+    assert words_in_order("quick brown fox jumps over", passages)
+    assert words_in_order("Quick, brown FOX! jumps over the lazy cat", passages)      # 7 of 8
+    assert not words_in_order("dog lazy the over jumps fox brown quick", passages)    # wrong order
+    assert not words_in_order("quick red cat jumps", passages)
+    assert not words_in_order("", passages) and not words_in_order("!!!", passages)
+    assert not words_in_order("quick brown", [])
+    # one passage at a time: words split across two passages do not add up
+    assert not words_in_order("quick brown fox lazy dog", ["quick brown fox", "lazy dog"])
+
+
+def test_words_in_order_needs_at_least_four_words():
+    passages = ["The quick brown fox jumps over the lazy dog."]
+    assert words_in_order("quick brown fox jumps", passages)
+    assert not words_in_order("quick fox dog", passages)      # 3 words in order: too short to count
+    assert not words_in_order("brown dog", passages)
+
+
+def test_a_short_loose_quote_must_be_in_the_source():
+    gw = FakeGateway([verdict("supported", "BM25 rank documents")])   # words in order, not one run
+    j = judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee")
+    assert j.verdict == "supported" and j.quote_unmatched
+
+
+def test_prompt_v3_has_question_and_rules():
+    assert PROMPT_VERSION == 3
+    text = PROMPT.format(question="Q?", statement="S.", index="1", title="T", passages="P")
+    assert "Q?" in text and "not_supported" in text and '"verdict"' in text
+
+
+def test_judge_sends_question_in_chat_prompt():
+    gw = FakeGateway([verdict("supported", "BM25 uses term frequency to rank documents")])
+    judge("BM25 uses term frequency", "1", {"index": 1}, PAGE, gw, "referee", question="What is BM25?")
+    assert "What is BM25?" in gw.messages[0][0]["content"]
 
 
 def test_referee_dangling_citation_is_not_supported(tmp_path):
@@ -331,6 +392,7 @@ def test_score_eval_skips_failed_runs(tmp_path):
         written = list(csv.DictReader(handle))
     assert [r["run_id"] for r in written] == ["r1"]
     assert written[0]["supported"] == "1" and written[0]["referee_sha256"]
+    assert written[0]["quote_unmatched"] == "0"                      # carried into referee.csv
     text = (eval_dir / "referee.md").read_text(encoding="utf-8")
     assert REFEREE_CAVEAT in text and "| q |" in text
 
@@ -696,3 +758,146 @@ def test_score_eval_rejudges_when_the_threshold_changes(tmp_path):
     again = FakeGateway([checker_reply(0.9)])
     rows = score_eval(eval_dir, spec, settings, again, env=env, served=served(env), reloader=lambda *a: None)
     assert again.calls == 1 and rows[0]["supported"] == 0
+
+
+# ---- the source-remark rule ----
+
+REMARK = "It is worth noting that one source states otherwise, but other sources disagree."
+
+
+@pytest.mark.parametrize("pin_kind", ["chat", "checker"])
+def test_a_remark_about_sources_is_not_supported_without_a_model_call(pin_kind):
+    gateway = FakeGateway([])
+    result = judge(REMARK, "1", {"title": "S1"}, PAGE, gateway, "local", None if pin_kind == "chat" else pin())
+    assert (result.verdict, result.reason) == ("not_supported", "remark about sources")
+    assert gateway.calls == 0
+
+
+def test_prompt_hash_covers_the_remark_rule():
+    from assistant import remarks
+    assert prompt_hash(remark_patterns=remarks.PATTERNS + ("extra",)) != PROMPT_HASH
+    assert prompt_hash(remark_version=remarks.REMARK_RULE_VERSION + 1) != PROMPT_HASH
+
+
+# ---- the question as context for the checker (F3) ----
+
+QUESTION = "How does BM25 rank documents?"
+
+
+def context_pin(fmt="minicheck", context=""):
+    from dataclasses import replace
+    return replace(pin(fmt), checker_context=context)
+
+
+def sent(fmt, context, question=QUESTION):
+    seen = []
+
+    class GW:
+        def ask(self, tier, messages, **kw):
+            seen.append(messages)
+            return checker_reply(0.9 if fmt == "minicheck" else 0.1)
+
+    j = judge("BM25 uses term frequency", "1", {"index": 1, "snippet": ""}, PAGE, GW(), "referee",
+              context_pin(fmt, context), question=question)
+    return j, seen[0] if seen else None
+
+
+def test_minicheck_context_options():
+    _, plain = sent("minicheck", "")
+    assert plain[1]["content"] == f"Document: {PAGE}\nClaim: BM25 uses term frequency"   # v1, question unused
+    _, claim = sent("minicheck", "claim_prefix")
+    assert claim[1]["content"] == f"Document: {PAGE}\nQuestion: {QUESTION}\nClaim: BM25 uses term frequency"
+    _, doc = sent("minicheck", "doc_prefix")
+    assert doc[1]["content"] == f"Document: Question: {QUESTION}\n\n{PAGE}\nClaim: BM25 uses term frequency"
+    assert claim[0] == plain[0] == doc[0]   # the system prompt never changes
+
+
+def test_granite_guardian_context_options():
+    _, plain = sent("granite-guardian", "")
+    assert [m["content"] for m in plain] == [PAGE, "BM25 uses term frequency"]
+    _, claim = sent("granite-guardian", "claim_prefix")
+    assert [m["content"] for m in claim] == [PAGE, f"Question: {QUESTION}\nClaim: BM25 uses term frequency"]
+    _, doc = sent("granite-guardian", "doc_prefix")
+    assert [m["content"] for m in doc] == [f"Question: {QUESTION}\n\n{PAGE}", "BM25 uses term frequency"]
+
+
+def test_a_context_without_a_question_is_a_final_failure():
+    j, seen = sent("minicheck", "claim_prefix", question="  ")
+    assert seen is None and j.verdict == "unclear" and j.referee_failed and "question" in j.reason
+
+
+def test_braces_in_the_question_or_passages_are_sent_as_written():
+    seen = []
+
+    class GW:
+        def ask(self, tier, messages, **kw):
+            seen.append(messages)
+            return checker_reply(0.9)
+
+    page = PAGE + " The {claim} and {question} fields stay literal."
+    judge("BM25 uses term frequency", "1", {"index": 1, "snippet": ""}, page, GW(), "referee",
+          context_pin("minicheck", "claim_prefix"), question="What is {document}?")
+    assert seen[0][1]["content"] == (f"Document: {page}\nQuestion: What is {{document}}?\n"
+                                     "Claim: BM25 uses term frequency")
+
+
+def test_checker_context_is_validated_and_in_the_setup_hash():
+    from dataclasses import replace
+    from assistant.bench_spec import CHECKER_CONTEXTS, check_referee_kind
+    assert CHECKER_CONTEXTS == ("", "claim_prefix", "doc_prefix")
+    for context in CHECKER_CONTEXTS:
+        check_referee_kind(context_pin(context=context))
+    with pytest.raises(BenchSpecError, match="checker_context"):
+        check_referee_kind(context_pin(context="question_first"))
+    chat = RefereePin(tier="referee", gguf_env="X", sha256="", prompt_version=PROMPT_VERSION,
+                      min_supported_recall=0.9, min_not_supported_recall=0.85)
+    with pytest.raises(BenchSpecError, match="checker_context"):
+        check_referee_kind(replace(chat, checker_context="doc_prefix"))
+    hashes = {setup_hash(context_pin(context=c)) for c in CHECKER_CONTEXTS}
+    assert len(hashes) == 3 and setup_hash(pin()) in hashes
+    from assistant.referee import describe
+    assert describe(context_pin(context="doc_prefix")) == "checker minicheck at 0.5 with doc_prefix"
+
+
+def test_score_run_passes_the_question_text(tmp_path):
+    seen = []
+
+    class GW:
+        def ask(self, tier, messages, **kw):
+            seen.append(messages)
+            return checker_reply(0.9)
+
+    run = make_run(tmp_path, "# Q\n\nBM25 uses term frequency [1].\n")
+    score_run(run, q(), GW(), "referee", context_pin(context="claim_prefix"))
+    assert "\nQuestion: How does BM25 work?\nClaim: BM25 uses term frequency" in seen[0][1]["content"]
+
+
+def test_cli_referee_refuses_v2_holdout_runs_before_the_sealed_look(tmp_path, monkeypatch, capsys):
+    from assistant import __main__ as cli
+    config = tmp_path / "assistant.toml"
+    config.write_text(CLI_CONFIG.format(runs=(tmp_path / "runs").as_posix()), encoding="utf-8")
+    eval_dir = tmp_path / "runs" / "eval-1"
+    eval_dir.mkdir(parents=True)
+    (eval_dir / "summary.csv").write_text("question,run_id,outcome\nq,r1,ok\nq,r2,ok\nq,r3,ok\n", encoding="utf-8")
+    (eval_dir / "referee.md").write_text("# r\n", encoding="utf-8")
+    results = tmp_path / "repo" / "results"
+    results.mkdir(parents=True)
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path / "repo")
+    monkeypatch.setattr(cli, "_git", lambda *a: "")
+    seen = []
+    monkeypatch.setattr(cli, "score_eval", lambda *a, **kw: seen.append(a) or [])
+    argv = ["--config", str(config), "referee", str(eval_dir), "--bench", str(BENCH)]
+    cli.main(argv)
+    assert len(seen) == 1                                                       # no v2 holdout yet
+    (results / "calibration_v2_holdout.csv").write_text(
+        "pair_id,run_id,statement\nv001,r3,x\nv002,r1,y\nv003,r9,z\n", encoding="utf-8")
+    assert cli.main(argv) == 2
+    out = capsys.readouterr().out
+    assert "r1" in out and "r3" in out and "r2" not in out and len(seen) == 1   # refused before judging
+    looks = results / "referee_rework_v2" / "holdout_looks.csv"
+    looks.parent.mkdir()
+    looks.write_text("look,setup\n", encoding="utf-8")                          # no look logged yet
+    assert cli.main(argv) == 2 and len(seen) == 1
+    looks.write_text("look,setup\n1,minicheck\n", encoding="utf-8")            # the sealed look is taken
+    cli.main(argv)
+    assert len(seen) == 2

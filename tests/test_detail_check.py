@@ -106,3 +106,48 @@ def test_a_lowercase_prose_prefix_does_not_make_a_name():
 def test_bracketed_arxiv_ids_are_citations():
     assert details("Attention is costly [2205.14135], , [2307.08691v2].") == []
     assert clean_sentence("It is fast [2205.14135].") == "It is fast ."
+
+
+def test_quoted_phrase_edge_punctuation_is_not_part_of_the_phrase():
+    assert details('The results are "approximate nearest neighbors," meaning recall is traded for speed.') == [
+        "approximate nearest neighbors"]
+    passages = ["Approximate nearest neighbor search trades recall for speed.", "These are approximate nearest neighbors"]
+    assert missing('The results are "approximate nearest neighbors," meaning recall is traded.', passages) == []
+
+
+def test_superscript_and_caret_exponents_match_each_other():
+    sentence = "It drops cost from quadratic (O(n²)) to linear (O(n))."
+    for passage in ("Cost is O(n²) before.", "Cost is O(n^2) before.", "Cost is O(n2) before."):
+        assert missing(sentence, passage) == []
+    assert missing("Cost is O(n^2).", "Cost is O(n²).") == []
+    assert missing(sentence, "Cost is O(n^3) before.") == ["n2"]
+
+
+def test_quoted_phrases_match_singular_and_plural():
+    assert missing('There is a significant "semantic gap" between them.', "The semantic gaps remain.") == []
+    assert missing('The "semantic gaps" remain.', "There is a semantic gap here.") == []
+    assert missing('It uses "K-quants" for weights.', "K-quant formats are used.") == []
+    assert missing('It uses "box" shapes.', "Boxing is a sport.") == ["box"]
+    assert missing('It uses "bus" lines.', "A buses lines list.") == []
+
+
+def test_es_plural_only_for_sibilant_stems():
+    assert missing('He says "he does" it.', "He said he do it.") == ["he does"]
+    assert missing('It "goes" far.', "It go far.") == ["goes"]
+    assert missing('It "uses" less.', "It us less.") == ["uses"]
+    assert missing('See "ones" here.', "See on here.") == ["ones"]
+    assert missing('It uses "boxes" here.', "A box here.") == []
+    assert missing('It uses "box" here.', "Many boxes here.") == []
+    assert missing('It uses "matches" here.', "One match here.") == []
+    assert missing('It uses "buses" here.', "One bus here.") == []
+    assert missing('It uses "semantic gaps" here.', "A semantic gap here.") == []
+
+
+def test_unbacked_quoted_phrase_still_missing_and_ids_stay_strict():
+    assert missing('Models "think critically" here.', "Models think about things.") == ["think critically"]
+    assert missing("Qwen3 is used.", "Qwen3.5 is used.") == ["Qwen3"]
+    assert missing("It ran on 24 GPUs.", PASSAGES) == ["24"]
+
+
+def test_version_is_four():
+    assert DETAIL_CHECK_VERSION == 4
