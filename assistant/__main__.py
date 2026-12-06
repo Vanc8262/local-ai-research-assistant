@@ -769,9 +769,10 @@ def cmd_calibrate(settings, args) -> int:
         labelled = Path(rest[0])
         check_prompt(spec)
         if args.split == "holdout":
-            if any(v is not None for v in (args.tier, args.kind, args.checker_format, args.threshold, args.gguf_env)):
+            if any(v is not None for v in (args.tier, args.kind, args.checker_format, args.checker_context,
+                                           args.threshold, args.gguf_env)):
                 raise ValueError("a holdout look scores the committed frozen_setups.toml; --tier, --kind, "
-                                 "--checker-format, --threshold and --gguf-env are for dev runs")
+                                 "--checker-format, --checker-context, --threshold and --gguf-env are for dev runs")
             setups = _check_holdout_look(labelled, args.look, rework)
         else:
             if args.look is not None:
@@ -782,12 +783,15 @@ def cmd_calibrate(settings, args) -> int:
             pin = replace(spec.referee, kind=args.kind or spec.referee.kind,
                           checker_format=(args.checker_format if args.checker_format is not None
                                           else "" if args.kind == "chat" else spec.referee.checker_format),
+                          checker_context=(args.checker_context if args.checker_context is not None
+                                           else "" if args.kind == "chat" else spec.referee.checker_context),
                           threshold=spec.referee.threshold if args.threshold is None else args.threshold,
                           gguf_env=args.gguf_env or spec.referee.gguf_env)
             setups = [{"name": "", "tier": args.tier or spec.referee.tier, "pin": pin, "referee_sha256": ""}]
         for setup in setups:   # every file checked and served before anything is judged or logged
             setup["pin"] = replace(spec.referee, **{key: getattr(setup["pin"], key) for key in
-                                                    ("tier", "gguf_env", "kind", "checker_format", "threshold")})
+                                                    ("tier", "gguf_env", "kind", "checker_format",
+                                                     "checker_context", "threshold")})
             check_referee_kind(setup["pin"])
             check_referee_pin(replace(spec, referee=setup["pin"]), os.environ)
             env_gguf = os.environ.get(setup["pin"].gguf_env, "")
@@ -823,7 +827,7 @@ def cmd_calibrate(settings, args) -> int:
         if args.split:
             name = f"calibration_v{spec.version}_{tier}_{args.split}" + (
                 f"_look{args.look}_{setup['name']}" if args.split == "holdout" else
-                f"_{pin.checker_format or pin.kind}")
+                f"_{pin.checker_format or pin.kind}" + (f"_{pin.checker_context}" if pin.checker_context else ""))
             report = rework / f"{name}.md"
             for row in rows:
                 row.update({"split": args.split, "setup": setup["name"] or describe(pin),
@@ -1049,6 +1053,8 @@ def main(argv: list[str] | None = None) -> int:
     ref.add_argument("--look", type=int, help="calibrate run --split holdout: the look number (1 or 2)")
     ref.add_argument("--kind", choices=("chat", "checker"), help="calibrate run: referee kind (default: the spec's)")
     ref.add_argument("--checker-format", help="calibrate run: minicheck or granite-guardian (default: the spec's)")
+    ref.add_argument("--checker-context", help="calibrate run: how a checker gets the question: claim_prefix, "
+                     "doc_prefix, or an empty string for none (default: the spec's)")
     ref.add_argument("--threshold", type=float, help="calibrate run: checker threshold (default: the spec's)")
     ref.add_argument("--gguf-env", help="calibrate run (dev): the variable naming the referee file (default: the spec's)")
     snap = evaluate.add_mutually_exclusive_group()

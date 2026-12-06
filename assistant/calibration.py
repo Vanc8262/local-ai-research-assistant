@@ -23,8 +23,8 @@ from .bench_spec import BenchSpec
 from .referee import LABELS, judge, statements, stored_source_text
 from .stats import wilson
 
-PAIR_FIELDS = ("pair_id", "question", "mode", "run_id", "statement", "index", "stratum", "source_title",
-               "source_url", "label", "labeller", "note")
+PAIR_FIELDS = ("pair_id", "question", "question_text", "mode", "run_id", "statement", "index", "stratum",
+               "source_title", "source_url", "label", "labeller", "note")
 STRATA = ("supported", "doubtful", "removed")
 
 
@@ -37,6 +37,15 @@ def _sources(run_dir: Path) -> dict[str, dict]:
     if not path.exists():
         return {}
     return {str(s.get("index") or n): s for n, s in enumerate(_load(path), start=1)}
+
+
+def _report_question(run_dir: Path) -> str:
+    """The question a run answered: its report's "# <question>" title line ("" when there is none)."""
+    report = Path(run_dir) / "report.md"
+    if not report.is_file():
+        return ""
+    first = report.read_text(encoding="utf-8").split("\n", 1)[0]
+    return first[2:].strip() if first.startswith("# ") else ""
 
 
 def _run_pairs(eval_row: dict, run_dir: Path) -> list[dict]:
@@ -62,7 +71,8 @@ def _run_pairs(eval_row: dict, run_dir: Path) -> list[dict]:
     for st, stratum in found:
         for index in st.citations:
             source = sources.get(index, {})
-            out.append({"question": eval_row["question"], "mode": eval_row.get("mode", ""),
+            out.append({"question": eval_row["question"], "question_text": _report_question(run_dir),
+                        "mode": eval_row.get("mode", ""),
                         "run_id": eval_row["run_id"], "statement": st.text, "index": index, "stratum": stratum,
                         "source_title": source.get("title", ""),
                         "source_url": source.get("link") or source.get("url", ""),
@@ -135,19 +145,21 @@ def spot_check(labelled: Path, out: Path, n: int = 25, seed: int = 20261116) -> 
 def judge_pairs(labelled: Path, runs_dir: Path, gateway, tier: str, pin=None) -> list[dict]:
     """Add referee_verdict (and referee_error, referee_failed) to every pair labelled supported or not_supported,
     reading only the stored sources of its run folder. Blank and unclear labels never reach recall,
-    so they are not judged. A label outside LABELS raises ValueError naming the pair_ids."""
+    so they are not judged. The question goes to the referee from question_text, or when that is blank
+    (a v1 split file has no such column) from the run report's title. A label outside LABELS raises ValueError naming the pair_ids."""
     every = _read(labelled)
     bad = [r["pair_id"] for r in every if r["label"] and r["label"] not in LABELS]
     if bad:
         raise ValueError(f"labels must be one of {LABELS}; pairs {', '.join(bad)} are not")
-    rows, cache = [r for r in every if r["label"] in ("supported", "not_supported")], {}
+    rows, cache, asked = [r for r in every if r["label"] in ("supported", "not_supported")], {}, {}
     for row in rows:
         run_dir = Path(runs_dir) / row["run_id"]
         if run_dir not in cache:
-            cache[run_dir] = _sources(run_dir)
+            cache[run_dir], asked[run_dir] = _sources(run_dir), _report_question(run_dir)
         source = cache[run_dir].get(row["index"])
         text = stored_source_text(run_dir, row["index"], source) if source is not None else ""
-        judgement = judge(row["statement"], row["index"], source, text, gateway, tier, pin)
+        question = (row.get("question_text") or "").strip() or asked[run_dir]
+        judgement = judge(row["statement"], row["index"], source, text, gateway, tier, pin, question=question)
         row["referee_verdict"], row["referee_failed"] = judgement.verdict, judgement.referee_failed
         row["referee_p"] = "" if judgement.p_supported is None else judgement.p_supported
         row["referee_missing"] = "; ".join(judgement.missing or [])
@@ -257,7 +269,8 @@ def check_look(looks: list[dict], look: int) -> None:
 
 def load_setups(path: Path) -> list[dict]:
     """The frozen setups of results/referee_rework/frozen_setups.toml, each a [setups.<name>] table with
-    tier, gguf_env, kind, checker_format, threshold and referee_sha256, as {"name", "tier", "pin",
+    tier, gguf_env, kind, checker_format, threshold and referee_sha256 (and optionally checker_context,
+    default ""), as {"name", "tier", "pin",
     "referee_sha256"}. The pin is the spec's referee table with these values put in by the caller."""
     import tomllib
     from .bench_spec import RefereePin
@@ -274,7 +287,8 @@ def load_setups(path: Path) -> list[dict]:
             raise ValueError(f"{path}: setup {name} needs the referee file's sha256")
         pin = RefereePin(tier=table["tier"], gguf_env=table["gguf_env"], sha256="", prompt_version=0,
                          min_supported_recall=0, min_not_supported_recall=0, kind=table["kind"],
-                         checker_format=table["checker_format"], threshold=table["threshold"])
+                         checker_format=table["checker_format"], threshold=table["threshold"],
+                         checker_context=table.get("checker_context", ""))
         out.append({"name": name, "tier": table["tier"], "pin": pin, "referee_sha256": table["referee_sha256"]})
     return out
 

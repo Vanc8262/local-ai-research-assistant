@@ -516,3 +516,53 @@ def test_cli_dev_run_writes_verdicts_and_keeps_holdout_pairs_out(calibrate, monk
     assert calibrate("run", str(holdout), "--split", "dev") == 1                         # holdout pairs, no look
     assert calibrate("run", str(holdout.with_name("cal.csv"))) == 1                     # the full set holds them too
     assert calibrate.state["judged"] == judged
+
+
+# --- the question as checker context (v2, F3) ---------------------------------------------------
+
+def test_pairs_carry_the_question_text(tmp_path):
+    eval_dir = make_eval(tmp_path, n_runs=1)
+    rows = sample_pairs([eval_dir], tmp_path / "s.csv", {"d1"}, n=4, runs_dir=tmp_path)
+    assert "question_text" in PAIR_FIELDS and rows and all(r["question_text"] == "Q" for r in rows)
+
+
+def test_judge_pairs_passes_the_question_text(tmp_path, monkeypatch):
+    write_run(tmp_path, "r1", [("Alpha is fast", "supported")])
+    base = {f: "" for f in PAIR_FIELDS} | {"run_id": "r1", "statement": "Alpha is fast", "index": "1",
+                                          "label": "supported"}
+    src = tmp_path / "l.csv"
+    fields = [f for f in PAIR_FIELDS if f != "question_text"]   # a v1 split file has no question_text
+    with src.open("w", newline="", encoding="utf-8") as h:
+        w = csv.DictWriter(h, fieldnames=[*fields, "question_text"])
+        w.writeheader()
+        w.writerows([base | {"pair_id": "p1", "question_text": "Is alpha fast?"}, base | {"pair_id": "p2"}])
+    seen = []
+
+    def fake(statement, index, source, text, gateway, tier, pin=None, question=""):
+        seen.append(question)
+        return SimpleNamespace(verdict="supported", referee_failed=False, p_supported=None, missing=None,
+                               reason="", referee_error="")
+    monkeypatch.setattr(calibration, "judge", fake)
+    judge_pairs(src, tmp_path, None, "referee")
+    assert seen == ["Is alpha fast?", "Q"]   # blank: the run report's title, which is the question
+
+
+def test_load_setups_reads_an_optional_checker_context(tmp_path):
+    path = tmp_path / "frozen_setups.toml"
+    path.write_text(SETUPS.replace('threshold = 0.62', 'threshold = 0.62\nchecker_context = "doc_prefix"'),
+                    encoding="utf-8")
+    setups = load_setups(path)
+    assert setups[0]["pin"].checker_context == "doc_prefix" and setups[1]["pin"].checker_context == ""
+
+
+def test_cli_dev_run_takes_a_checker_context(calibrate, monkeypatch):
+    rework, holdout = holdout_ready(calibrate, monkeypatch)
+    dev = holdout.with_name("cal_dev.csv")
+    assert calibrate("run", str(dev), "--split", "dev", "--kind", "checker", "--checker-format", "minicheck",
+                     "--checker-context", "claim_prefix") == 0
+    assert calibrate.state["pin"].checker_context == "claim_prefix"
+    assert (rework / "calibration_v1_referee_dev_minicheck_claim_prefix_verdicts.csv").is_file()
+    assert calibrate("run", str(dev), "--split", "dev", "--kind", "checker", "--checker-format", "minicheck",
+                     "--checker-context", "both") == 1
+    assert calibrate("run", str(holdout), "--split", "holdout", "--look", "1", "--checker-context",
+                     "doc_prefix") == 1

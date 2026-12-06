@@ -40,15 +40,15 @@ from pathlib import Path
 
 import httpx
 
-from .bench_spec import (CHECKER_FORMATS, REFEREE_CAVEAT, BenchSpec, BenchSpecError, RefereePin, check_referee_pin,
-                         check_served_model, normal_hash, question_file_problems, served_model_path)
+from .bench_spec import (CHECKER_CONTEXTS, CHECKER_FORMATS, REFEREE_CAVEAT, BenchSpec, BenchSpecError, RefereePin,
+                         check_referee_pin, check_served_model, normal_hash, question_file_problems, served_model_path)
 from .config import Settings
 from .detail_check import DETAIL_CHECK_VERSION, clean_sentence, missing
 from .evaluate import Question, fact_pattern, load_questions, reload_model
 from .ledger import committed_eval_ids
 from .manifest import REPO_ROOT, sha256_file
 from .remarks import PATTERNS as REMARK_PATTERNS, REMARK_RULE_VERSION, is_source_remark
-from .text import best_passages
+from .text import PASSAGE_CHARS, TABLE_ROWS_VERSION, passage_starts, table_passages, table_rows
 from .verify import quote_in_source, split_claims, squash
 
 LABELS = ("supported", "not_supported", "unclear")
@@ -64,20 +64,39 @@ MINICHECK_SYSTEM = ("Determine whether the provided claim is consistent with the
                     "in this context implies that all information presented in the claim is substantiated by the "
                     "document. If not, it should be considered inconsistent. Please assess the claim's consistency "
                     "with the document by responding with either \"Yes\" or \"No\".")
-# How each checker is asked. {document} is the passages, {claim} the sentence without citations.
+# How each checker is asked. The messages' {document} and {claim} slots are filled from "contexts",
+# keyed by the pin's checker_context, where {passages} is the passages, {sentence} the sentence
+# without citations and {question} the question the report answers. What each option sends:
+#   MiniCheck user message   ""             Document: <passages>\nClaim: <sentence>   (v1)
+#                            claim_prefix   Document: <passages>\nQuestion: <q>\nClaim: <sentence>
+#                            doc_prefix     Document: Question: <q>\n\n<passages>\nClaim: <sentence>
+#   Guardian context / assistant: ""             <passages> / <sentence>   (v1)
+#                                 claim_prefix   <passages> / Question: <q>\nClaim: <sentence>
+#                                 doc_prefix     Question: <q>\n\n<passages> / <sentence>
 # The answer is read from the first answer token whose text is yes or no.
 CHECKER_REQUESTS = {
     # the GGUF's chat template has no system prompt; this is the one Ollama ships with the model
     "minicheck": {"messages": [{"role": "system", "content": MINICHECK_SYSTEM},
-                               {"role": "user", "content": "Document: {document}\nClaim: {claim}"}],
+                               {"role": "user", "content": "Document: {document}\n{claim}"}],
+                  "contexts": {"": {"document": "{passages}", "claim": "Claim: {sentence}"},
+                               "claim_prefix": {"document": "{passages}",
+                                                "claim": "Question: {question}\nClaim: {sentence}"},
+                               "doc_prefix": {"document": "Question: {question}\n\n{passages}",
+                                              "claim": "Claim: {sentence}"}},
                   "max_tokens": 2, "yes_means": "supported", "template_kwargs": {}},
     "granite-guardian": {"messages": [{"role": "context", "content": "{document}"},
                                       {"role": "assistant", "content": "{claim}"}],
+                         "contexts": {"": {"document": "{passages}", "claim": "{sentence}"},
+                                      "claim_prefix": {"document": "{passages}",
+                                                       "claim": "Question: {question}\nClaim: {sentence}"},
+                                      "doc_prefix": {"document": "Question: {question}\n\n{passages}",
+                                                     "claim": "{sentence}"}},
                          # the reply opens with an empty think block: the yes/no is token 12 or 13
                          "max_tokens": 20, "yes_means": "not_supported",   # "yes": the risk was found
                          "template_kwargs": {"guardian_config": {"criteria_id": "groundedness"}, "think": False}},
 }
 assert set(CHECKER_REQUESTS) == set(CHECKER_FORMATS)
+assert all(set(r["contexts"]) == set(CHECKER_CONTEXTS) for r in CHECKER_REQUESTS.values())
 
 PROMPT = """You are the referee of a research report. Judge one sentence of the report against
 the passages of the one source it cites.
@@ -99,16 +118,18 @@ RETRY = "\n\nEnd your reply with the JSON object only; nothing may come after it
 def prompt_hash(prompt: str = PROMPT, retry: str = RETRY, passages: int = PASSAGE_COUNT, seed: int = SEED,
                 max_tokens: int = MAX_TOKENS, temperature: float = TEMPERATURE, sampling: dict | None = None,
                 checkers: dict | None = None, detail_check: int = DETAIL_CHECK_VERSION,
-                remark_patterns: tuple = REMARK_PATTERNS, remark_version: int = REMARK_RULE_VERSION) -> str:
+                remark_patterns: tuple = REMARK_PATTERNS, remark_version: int = REMARK_RULE_VERSION,
+                table_rows: int = TABLE_ROWS_VERSION) -> str:
     """sha256 of everything in this code that decides what the referee is asked and how a reply is
     read: a change to any of it is a new referee prompt, which the bench spec pins as [referee]
-    prompt_hash. The spec's own kind, checker_format and threshold are in setup_hash."""
+    prompt_hash. The spec's own kind, checker_format, checker_context and threshold are in setup_hash."""
     text = json.dumps({"prompt": prompt, "retry": retry, "passages": passages, "seed": seed,
                        "max_tokens": max_tokens, "temperature": temperature,
                        "sampling": CHAT_SAMPLING if sampling is None else sampling,
                        "checkers": CHECKER_REQUESTS if checkers is None else checkers,
                        "top_logprobs": CHECKER_TOP_LOGPROBS, "detail_check": detail_check,
-                       "remark_patterns": list(remark_patterns), "remark_version": remark_version}, sort_keys=True)
+                       "remark_patterns": list(remark_patterns), "remark_version": remark_version,
+                       "table_rows": table_rows}, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -116,10 +137,11 @@ PROMPT_HASH = prompt_hash()
 
 
 def setup_hash(pin: RefereePin | None) -> str:
-    """sha256 of this code's prompt hash plus the spec's referee kind, checker format and threshold:
-    what a saved judgement must match to be reused."""
-    kind, fmt, threshold = (pin.kind, pin.checker_format, pin.threshold) if pin else ("chat", "", 0.5)
-    text = json.dumps({"prompt_hash": PROMPT_HASH, "kind": kind, "format": fmt,
+    """sha256 of this code's prompt hash plus the spec's referee kind, checker format, checker context
+    and threshold: what a saved judgement must match to be reused."""
+    kind, fmt, context, threshold = ((pin.kind, pin.checker_format, pin.checker_context, pin.threshold) if pin
+                                     else ("chat", "", "", 0.5))
+    text = json.dumps({"prompt_hash": PROMPT_HASH, "kind": kind, "format": fmt, "context": context,
                        "threshold": float(threshold) if kind == "checker" else None}, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -127,7 +149,8 @@ def setup_hash(pin: RefereePin | None) -> str:
 def describe(pin: RefereePin | None) -> str:
     if pin is None or pin.kind == "chat":
         return "chat"
-    return f"checker {pin.checker_format} at {pin.threshold:g}"
+    return f"checker {pin.checker_format} at {pin.threshold:g}" + (
+        f" with {pin.checker_context}" if pin.checker_context else "")
 
 
 def check_prompt(spec: BenchSpec) -> None:
@@ -228,8 +251,12 @@ def last_json_object(reply: str) -> dict:
 
 
 def referee_passages(statement: str, source: dict, text: str) -> list[str]:
-    """The passages every referee kind reads: the best PASSAGE_COUNT windows, plus the search snippet."""
-    passages = best_passages(statement, text, count=PASSAGE_COUNT)
+    """The passages every referee kind reads: the best PASSAGE_COUNT windows, plus the search snippet.
+    The windows are text.best_passages' windows, taken after markdown tables are put one row per line
+    (text.table_rows); a window that starts inside a table gets the table's header row in front."""
+    formatted, tables = table_rows(text)
+    starts = passage_starts(statement, formatted, count=PASSAGE_COUNT)
+    passages = [formatted] if starts is None else table_passages(formatted, tables, starts, PASSAGE_CHARS)
     snippet = source.get("snippet") or ""
     if snippet and squash(snippet) not in squash(" ".join(passages)):
         passages.append(snippet)
@@ -255,17 +282,23 @@ def support_probability(logprobs: list[dict], yes_means: str) -> float | None:
     return None
 
 
-def _fill(value, document: str, claim: str):
+def _fill(value, slots: dict[str, str]):
+    """Each {name} of `slots` in one pass, so a brace in a filled text is never filled again."""
     if isinstance(value, str):
-        return value.replace("{document}", document).replace("{claim}", claim)
+        return re.sub(r"\{(" + "|".join(map(re.escape, slots)) + r")\}", lambda m: slots[m.group(1)], value)
     return value
 
 
-def judge_checker(statement: str, index: str, passages: list[str], gateway, tier: str, pin: RefereePin) -> Judgement:
+def judge_checker(statement: str, index: str, passages: list[str], gateway, tier: str, pin: RefereePin,
+                  question: str = "") -> Judgement:
     request = CHECKER_REQUESTS[pin.checker_format]
-    claim = clean_sentence(statement)
-    document = "\n\n".join(passages)
-    messages = [{key: _fill(value, document, claim) for key, value in m.items()} for m in request["messages"]]
+    context = pin.checker_context
+    if context and not question.strip():
+        return Judgement(statement, index, "unclear", reason=f"checker context {context} needs the question",
+                         referee_failed=True)
+    given = {"passages": "\n\n".join(passages), "sentence": clean_sentence(statement), "question": question.strip()}
+    slots = {key: _fill(value, given) for key, value in request["contexts"][context].items()}
+    messages = [{key: _fill(value, slots) for key, value in m.items()} for m in request["messages"]]
     extra = {"seed": SEED, "logprobs": True, "top_logprobs": CHECKER_TOP_LOGPROBS}
     if request["template_kwargs"]:
         extra["chat_template_kwargs"] = request["template_kwargs"]
@@ -292,8 +325,9 @@ def judge_checker(statement: str, index: str, passages: list[str], gateway, tier
 
 
 def judge(statement: str, index: str, source: dict | None, text: str, gateway, tier: str,
-          pin: RefereePin | None = None) -> Judgement:
-    """One (sentence, cited source) judgement by the referee kind the pin names (chat when None)."""
+          pin: RefereePin | None = None, *, question: str = "") -> Judgement:
+    """One (sentence, cited source) judgement by the referee kind the pin names (chat when None).
+    `question` is the question the report answers: a checker sends it as the pin's checker_context says."""
     if is_source_remark(statement):
         return Judgement(statement, index, "not_supported", reason="remark about sources")
     if source is None:
@@ -302,7 +336,7 @@ def judge(statement: str, index: str, source: dict | None, text: str, gateway, t
         return Judgement(statement, index, "unclear", reason="source has no stored text", referee_failed=True)
     passages = referee_passages(statement, source, text)
     if pin is not None and pin.kind == "checker":
-        return judge_checker(statement, index, passages, gateway, tier, pin)
+        return judge_checker(statement, index, passages, gateway, tier, pin, question)
     prompt = PROMPT.format(statement=statement, index=index, title=source.get("title", ""),
                            passages="\n---\n".join(passages))
     passing, failure = "", ""
@@ -356,7 +390,7 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: Refere
         for index in st.citations:
             source = sources.get(index)
             text = stored_source_text(run_dir, index, source) if source is not None else ""
-            mine.append(judge(st.text, index, source, text, gateway, tier, pin))
+            mine.append(judge(st.text, index, source, text, gateway, tier, pin, question=question.text))
         judgements += mine
         verdicts.append(statement_verdict(mine))
         # a failed judgement could have been the one "supported": it decides unless another supports

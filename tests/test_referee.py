@@ -715,3 +715,96 @@ def test_prompt_hash_covers_the_remark_rule():
     from assistant import remarks
     assert prompt_hash(remark_patterns=remarks.PATTERNS + ("extra",)) != PROMPT_HASH
     assert prompt_hash(remark_version=remarks.REMARK_RULE_VERSION + 1) != PROMPT_HASH
+
+
+# ---- the question as context for the checker (F3) ----
+
+QUESTION = "How does BM25 rank documents?"
+
+
+def context_pin(fmt="minicheck", context=""):
+    from dataclasses import replace
+    return replace(pin(fmt), checker_context=context)
+
+
+def sent(fmt, context, question=QUESTION):
+    seen = []
+
+    class GW:
+        def ask(self, tier, messages, **kw):
+            seen.append(messages)
+            return checker_reply(0.9 if fmt == "minicheck" else 0.1)
+
+    j = judge("BM25 uses term frequency", "1", {"index": 1, "snippet": ""}, PAGE, GW(), "referee",
+              context_pin(fmt, context), question=question)
+    return j, seen[0] if seen else None
+
+
+def test_minicheck_context_options():
+    _, plain = sent("minicheck", "")
+    assert plain[1]["content"] == f"Document: {PAGE}\nClaim: BM25 uses term frequency"   # v1, question unused
+    _, claim = sent("minicheck", "claim_prefix")
+    assert claim[1]["content"] == f"Document: {PAGE}\nQuestion: {QUESTION}\nClaim: BM25 uses term frequency"
+    _, doc = sent("minicheck", "doc_prefix")
+    assert doc[1]["content"] == f"Document: Question: {QUESTION}\n\n{PAGE}\nClaim: BM25 uses term frequency"
+    assert claim[0] == plain[0] == doc[0]   # the system prompt never changes
+
+
+def test_granite_guardian_context_options():
+    _, plain = sent("granite-guardian", "")
+    assert [m["content"] for m in plain] == [PAGE, "BM25 uses term frequency"]
+    _, claim = sent("granite-guardian", "claim_prefix")
+    assert [m["content"] for m in claim] == [PAGE, f"Question: {QUESTION}\nClaim: BM25 uses term frequency"]
+    _, doc = sent("granite-guardian", "doc_prefix")
+    assert [m["content"] for m in doc] == [f"Question: {QUESTION}\n\n{PAGE}", "BM25 uses term frequency"]
+
+
+def test_a_context_without_a_question_is_a_final_failure():
+    j, seen = sent("minicheck", "claim_prefix", question="  ")
+    assert seen is None and j.verdict == "unclear" and j.referee_failed and "question" in j.reason
+
+
+def test_braces_in_the_question_or_passages_are_sent_as_written():
+    seen = []
+
+    class GW:
+        def ask(self, tier, messages, **kw):
+            seen.append(messages)
+            return checker_reply(0.9)
+
+    page = PAGE + " The {claim} and {question} fields stay literal."
+    judge("BM25 uses term frequency", "1", {"index": 1, "snippet": ""}, page, GW(), "referee",
+          context_pin("minicheck", "claim_prefix"), question="What is {document}?")
+    assert seen[0][1]["content"] == (f"Document: {page}\nQuestion: What is {{document}}?\n"
+                                     "Claim: BM25 uses term frequency")
+
+
+def test_checker_context_is_validated_and_in_the_setup_hash():
+    from dataclasses import replace
+    from assistant.bench_spec import CHECKER_CONTEXTS, check_referee_kind
+    assert CHECKER_CONTEXTS == ("", "claim_prefix", "doc_prefix")
+    for context in CHECKER_CONTEXTS:
+        check_referee_kind(context_pin(context=context))
+    with pytest.raises(BenchSpecError, match="checker_context"):
+        check_referee_kind(context_pin(context="question_first"))
+    chat = RefereePin(tier="referee", gguf_env="X", sha256="", prompt_version=PROMPT_VERSION,
+                      min_supported_recall=0.9, min_not_supported_recall=0.85)
+    with pytest.raises(BenchSpecError, match="checker_context"):
+        check_referee_kind(replace(chat, checker_context="doc_prefix"))
+    hashes = {setup_hash(context_pin(context=c)) for c in CHECKER_CONTEXTS}
+    assert len(hashes) == 3 and setup_hash(pin()) in hashes
+    from assistant.referee import describe
+    assert describe(context_pin(context="doc_prefix")) == "checker minicheck at 0.5 with doc_prefix"
+
+
+def test_score_run_passes_the_question_text(tmp_path):
+    seen = []
+
+    class GW:
+        def ask(self, tier, messages, **kw):
+            seen.append(messages)
+            return checker_reply(0.9)
+
+    run = make_run(tmp_path, "# Q\n\nBM25 uses term frequency [1].\n")
+    score_run(run, q(), GW(), "referee", context_pin(context="claim_prefix"))
+    assert "\nQuestion: How does BM25 work?\nClaim: BM25 uses term frequency" in seen[0][1]["content"]

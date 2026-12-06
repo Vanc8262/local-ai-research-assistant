@@ -36,6 +36,7 @@ prompt_version = 2
 prompt_hash = ""          # assistant.referee.PROMPT_HASH; required once frozen = true
 kind = "chat"             # "chat" or "checker" (a grounding checker plus the detail check)
 checker_format = ""       # kind = "checker" only: "minicheck" or "granite-guardian"
+checker_context = ""      # kind = "checker" only: "", "claim_prefix" or "doc_prefix" (how the question goes along)
 threshold = 0.5           # kind = "checker" only: lowest P(supported) that counts as supported
 max_referee_failed = 0.02 # a card is refused when the referee could not judge more of its statements
 min_supported_recall = 0.90
