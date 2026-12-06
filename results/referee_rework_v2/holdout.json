@@ -1,0 +1,20 @@
+{
+  "round": "v2",
+  "holdout": {
+    "file": "results/calibration_v2_holdout.csv",
+    "sha256": "59cb8e41e8ae29a8b4a8d59517c19c9ed7cc7784bc71de898cae5d8ca0f5984b",
+    "pairs": 160,
+    "supported": 135,
+    "not_supported": 25,
+    "unclear": 0,
+    "distinct_sentences": 160
+  },
+  "dev": {
+    "files": [
+      "results/calibration_v1_dev.csv",
+      "results/calibration_v1_holdout.csv"
+    ],
+    "pairs": 210,
+    "distinct_sentences": 163
+  }
+}
