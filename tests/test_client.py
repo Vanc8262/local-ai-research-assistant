@@ -157,3 +157,14 @@ def test_shipped_bench_toml_loads_and_holds_no_key(monkeypatch):
     monkeypatch.delenv("BENCH_BASE_URL", raising=False)
     shipped = Path(__file__).resolve().parent.parent / "bench.toml"
     assert load_config(shipped).base_url.startswith("http://127.0.0.1")   # load_config refuses a key in it
+
+
+def test_streamed_logprobs_are_kept():
+    first = {"choices": [{"index": 0, "delta": {"content": "Yes"}, "finish_reason": None,
+                          "logprobs": {"content": [{"token": "Yes", "logprob": -0.1,
+                                                    "top_logprobs": [{"token": "Yes", "logprob": -0.1},
+                                                                     {"token": "No", "logprob": -2.4}]}]}}]}
+    last = {"choices": [{"index": 0, "delta": {}, "finish_reason": "length", "logprobs": None}]}
+    result = client_for(stream(first, last, "[DONE]")).chat("m", [{"role": "user", "content": "x"}], max_tokens=1)
+    assert result.content == "Yes" and len(result.logprobs) == 1
+    assert [t["token"] for t in result.logprobs[0]["top_logprobs"]] == ["Yes", "No"]

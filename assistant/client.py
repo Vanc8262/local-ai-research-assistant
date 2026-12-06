@@ -38,6 +38,8 @@ class ChatResult:
     ttfa_s: float | None = None   # time to the first answer token (after reasoning)
     total_s: float = 0.0
     error: str | None = None
+    # per-token logprobs when the request asked for them (OpenAI format: token, logprob, top_logprobs)
+    logprobs: list[dict] = field(default_factory=list)
 
     @property
     def gen_tps(self) -> float | None:
@@ -207,6 +209,9 @@ class ChatClient:
                 if function.get("name") and not slot["name"]:
                     slot["name"] = function["name"]
                 slot["arguments"] += function.get("arguments") or ""
+            content_probs = (choice.get("logprobs") or {}).get("content")
+            if isinstance(content_probs, list):
+                result.logprobs += [p for p in content_probs if isinstance(p, dict)]
             if choice.get("finish_reason"):
                 result.finish_reason = choice["finish_reason"]
 

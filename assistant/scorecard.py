@@ -45,6 +45,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .bench_spec import REFEREE_CAVEAT, BenchSpec, PassLine, normal_hash, question_file_problems
+from .referee import describe, setup_hash
 from .fit import _number, fit_failures, report_seconds
 from .ledger import committed_eval_ids
 from .manifest import REPO_ROOT
@@ -379,6 +380,10 @@ def _referee_problems(eval_dir: Path, spec: BenchSpec, test: bool) -> list[str]:
     pinned_prompt = normal_hash(spec.referee.prompt_hash)
     if pinned_prompt and any(normal_hash(r.get("prompt_hash")) != pinned_prompt for r in referee.values()):
         problems.append(f"{name}: judged with another referee prompt hash than the spec's {pinned_prompt[:12]}")
+    setups = {r.get("setup_hash") or "" for r in referee.values()} - {setup_hash(spec.referee)}
+    if setups:
+        problems.append(f"{name}: judged with another referee setup (kind, checker format or threshold) than "
+                        f"the spec's {describe(spec.referee)}; re-run `assistant referee {name}`")
     pinned = normal_hash(spec.referee.sha256)
     if pinned and any(normal_hash(r.get("referee_sha256")) != pinned for r in referee.values()):
         problems.append(f"{name}: judged by another referee file than the spec pins")
