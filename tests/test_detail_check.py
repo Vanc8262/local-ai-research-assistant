@@ -97,6 +97,12 @@ def test_a_name_with_a_size_inside_stays_one_detail():
     assert missing("Mistral-7B-v0.3 ran.", ["We ran Mistral-7B twice."]) == ["Mistral-7B-v0.3"]
 
 
+def test_a_lowercase_prose_prefix_does_not_make_a_name():
+    assert details("Runs on sub-8GB cards.") == ["8GB"]
+    assert details("Fits in up-to-8GB of VRAM.") == ["8GB"]
+    assert missing("Runs on sub-8GB cards.", ["Needs 8GB of VRAM."]) == []
+
+
 def test_bracketed_arxiv_ids_are_citations():
     assert details("Attention is costly [2205.14135], , [2307.08691v2].") == []
     assert clean_sentence("It is fast [2205.14135].") == "It is fast ."

@@ -13,8 +13,8 @@ purpose: a version or a decimal must match as written, so "1.10" fails on "1.10.
 "85.2", and an identifier must not run on in the passage ("Qwen3" fails on "Qwen3.5"). A number with
 a unit glued on ("8GB", "128k", "3.5x") is checked as its number, and k / M / B also match the
 written-out value ("128k" passes on "128,000"). Markdown backslash escapes are dropped first, so
-"Q4\\_K\\_M" in a page reads as "Q4_K_M"; a name that starts with a letter is kept whole, so
-"Llama-3-8B" is one detail, not "Llama-3" and "8B"; a bracketed arXiv id ("[1509.05393]") is a
+"Q4\\_K\\_M" in a page reads as "Q4_K_M"; a name that starts with a capital or has a digit before its first hyphen is kept
+whole, so "Llama-3-8B" is one detail, not "Llama-3" and "8B", while "sub-8GB" is just "8GB"; a bracketed arXiv id ("[1509.05393]") is a
 citation marker, not a detail. Bump DETAIL_CHECK_VERSION on any change: it is part
 of the referee prompt hash.
 """
@@ -65,6 +65,12 @@ def _squash(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", text.lower())
 
 
+def _is_name(token: str) -> bool:
+    # a lowercase-word prefix ("sub-8GB", "up-to-8GB") is prose, not part of a name: leave it to the unit pass
+    first = token.split("-")[0]
+    return token[0].isalpha() and (first[0].isupper() or not first.isalpha())
+
+
 def details(sentence: str) -> list[str]:
     """The sentence's checkable details, in order, without repeats: quoted phrases, identifiers
     (letters with digits or underscores), then the numbers and versions outside those."""
@@ -81,9 +87,9 @@ def details(sentence: str) -> list[str]:
     rest = _QUOTED.sub(" ", text)
     # names first, so a size inside one ("Llama-3-8B") is not cut out as a unit
     for match in _IDENTIFIER.finditer(rest):
-        if match.group(0)[0].isalpha():
+        if _is_name(match.group(0)):
             add(match.group(0))
-    rest = _IDENTIFIER.sub(lambda m: " " if m.group(0)[0].isalpha() else m.group(0), rest)
+    rest = _IDENTIFIER.sub(lambda m: " " if _is_name(m.group(0)) else m.group(0), rest)
     for match in _UNIT.finditer(rest):
         add(match.group(0))
     rest = _UNIT.sub(" ", rest)
