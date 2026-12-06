@@ -1,0 +1,93 @@
+{
+  "measured_at_utc": "2026-12-05T23:00Z",
+  "disk_D": {
+    "physical_disk": "WD Blue SA510 2.5 2TB",
+    "media_type": "SSD",
+    "bus": "SATA",
+    "free_gb": 1479.0
+  },
+  "disk_C": {
+    "physical_disk": "WDC WDS100T2B0A",
+    "media_type": "SSD",
+    "bus": "SATA",
+    "free_gb": 454.3
+  },
+  "nvidia_driver": "621.24",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "vram_total_mb": 12288,
+  "vram_used_idle_mb": 392,
+  "llama_cpp_main": {
+    "current_txt": "C:\\Users\\vanc8\\tools\\llama.cpp\\b12292",
+    "sha256_before": "b755343720988675614ff67930f145ff47a587a428c65f9b2b6fd3b5b467fe25",
+    "sha256_after_qwen4_install": "b755343720988675614ff67930f145ff47a587a428c65f9b2b6fd3b5b467fe25",
+    "unchanged": true
+  },
+  "llama_cpp_qwen4": {
+    "path": "C:\\Users\\vanc8\\tools\\llama.cpp-qwen4\\b13007",
+    "tag": "b13007",
+    "commit": "8f50b1db9",
+    "cuda": "12.4",
+    "published": "2026-12-05T12:37:16Z",
+    "help_lists": {
+      "--spec-type": true,
+      "--lazy-mode": true,
+      "--n-cpu-moe": true,
+      "--moe-cache-mib": true
+    },
+    "pr_33626_qwen4": {
+      "merge_commit": "74e7f44650e264c311e777cd894e24f9847dc050",
+      "merged": "2026-12-03T18:18:57Z",
+      "included": true,
+      "b13007_ahead_by": 38
+    }
+  },
+  "ram_total_mb": 16314,
+  "baseline_free_ram_mb": {
+    "metric": "psutil virtual_memory().available (same as the probe)",
+    "samples": [
+      7032,
+      7035,
+      7046,
+      7039,
+      7109,
+      7116,
+      7142,
+      7111,
+      7157,
+      7162
+    ],
+    "min": 7032,
+    "median": 7111,
+    "conditions": "no model loaded (llama-swap up, nothing running), Docker Desktop + SearXNG container up, Claude desktop app (~2.8 GB) and its node helpers (~1.5 GB) running"
+  },
+  "apps_closed": [
+    {
+      "name": "msedge",
+      "ram_mb_before": 703,
+      "how": "already closed before the baseline (was running at 14:09 UTC, gone by 22:55 UTC; not closed by me)"
+    },
+    {
+      "name": "steam + steamwebhelper",
+      "ram_mb_before": 739,
+      "how": "already closed before the baseline (as above)"
+    },
+    {
+      "name": "referee llama-server (Gemma 4 12B QAT)",
+      "ram_mb_before": 7850,
+      "how": "llama-swap /unload after the calibration run had exited, at Van's request"
+    }
+  ],
+  "apps_not_closed": [
+    {
+      "name": "nordvpn-service + NordUpdateService",
+      "ram_mb": 255,
+      "why": "Windows services; Stop-Process -> Access is denied without admin. The NordVPN app itself was not running."
+    },
+    {
+      "name": "NVIDIA Overlay",
+      "ram_mb": 316,
+      "why": "Stop-Process worked but nvcontainer restarts it at once"
+    }
+  ],
+  "searxng": "container was stopped; started with `docker start searxng` (HTTP 200 on :8888)"
+}

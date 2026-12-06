@@ -14,7 +14,9 @@ $repo = Split-Path $PSScriptRoot -Parent
 
 function Find-One([string]$Root, [string]$Pattern, [string]$What) {
     $hit = Get-ChildItem -Path $Root -Recurse -File -Filter $Pattern -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -notlike "mmproj*" } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        # MTP-ONLY files are draft heads (D:\models\qwen3.5-9b-mtp), not a model that runs on its own
+        Where-Object { $_.Name -notlike "mmproj*" -and $_.Name -notlike "*MTP-ONLY*" } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $hit) { throw "Could not find $What ($Pattern under $Root). Run scripts\copy_models.ps1, or download it into $Root." }
     return $hit.FullName
 }
@@ -29,6 +31,18 @@ $env:PATH = "$bin;$env:PATH"
 
 $env:GEMMA_GGUF = Find-One $Models "*gemma-4-E4B*q4_0*.gguf" "Gemma 4 E4B QAT"
 $env:QWEN_GGUF = Find-One $Models "*Qwen3.5-9B*Q4_K_M*.gguf" "Qwen3.5 9B Q4_K_M"
+# Qwen3.5 9B's MTP draft (D:\models\qwen3.5-9b-mtp, from a4lg/Qwen3.5-9B-MTP-ONLY-GGUF): speeds up
+# decoding about 1.66x. If the file is missing, QWEN_DRAFT_ARGS gets a harmless repeat of -np 1 (not "",
+# which deletes the variable in PowerShell) and Qwen runs without speculative decoding.
+if (-not $env:QWEN_DRAFT_ARGS) {
+    $qwenDraft = Get-ChildItem -Path $Models -Recurse -File -Filter "*Qwen3.5-9B-MTP-ONLY*Q4_K_M*.gguf" -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($qwenDraft) {
+        $env:QWEN_DRAFT_ARGS = "--model-draft `"$($qwenDraft.FullName)`" --spec-type draft-mtp --spec-draft-n-max 2"
+    } else {
+        $env:QWEN_DRAFT_ARGS = "-np 1"
+    }
+}
 $env:NOMIC_GGUF = Find-One $Models "*nomic-embed-text-v1.5*.gguf" "nomic-embed-text v1.5"
 
 # The bench referee is optional: set REFEREE_GGUF to its file before starting (it is passed through
@@ -45,6 +59,33 @@ if (-not $env:REFEREE_GGUF) {
     Write-Host "Referee: $env:REFEREE_GGUF"
 }
 
+# Qwen4-35B-A3B (optional, fit probe): its own llama.cpp build in tools\llama.cpp-qwen4 (install with
+# install_llama_cpp.ps1 -Dest "$env:USERPROFILE\tools\llama.cpp-qwen4") and its GGUF under D:\models.
+# Like the referee, missing files get placeholder paths so the other models still load; only a request
+# for qwen4-35b-a3b then fails. QWEN4_ARGS carries the configuration under test (default: all experts
+# on the CPU, the safest start).
+if (-not $env:LLAMA_SERVER_QWEN4) {
+    $qwen4Current = Join-Path (Split-Path $LlamaCpp -Parent) "llama.cpp-qwen4\current.txt"
+    if (Test-Path $qwen4Current) {
+        $env:LLAMA_SERVER_QWEN4 = Join-Path (Get-Content $qwen4Current -Raw).Trim() "llama-server.exe"
+    } else {
+        $env:LLAMA_SERVER_QWEN4 = Join-Path $Models "no-qwen4-build\llama-server.exe"
+    }
+}
+if (-not $env:QWEN4_GGUF) {
+    $qwen4Hit = Get-ChildItem -Path $Models -Recurse -File -Filter "*Qwen4-35B-A3B*.gguf" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notlike "mmproj*" -and ($_.Name -notmatch "-of-\d+" -or $_.Name -match "-00001-of-") } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($qwen4Hit) {
+        $env:QWEN4_GGUF = $qwen4Hit.FullName
+    } else {
+        $env:QWEN4_GGUF = Join-Path $Models "no-qwen4.gguf"
+    }
+}
+if (-not $env:QWEN4_ARGS) {
+    $env:QWEN4_ARGS = "-cmoe"
+}
+Write-Host "Qwen4: $env:QWEN4_GGUF ($env:QWEN4_ARGS) via $env:LLAMA_SERVER_QWEN4"
 # Referee calibration candidates (MINICHECK_GGUF, GUARDIAN_GGUF), optional in the same way.
 if (-not $env:MINICHECK_GGUF) {
     $env:MINICHECK_GGUF = Join-Path $Models "no-minicheck-set.gguf"
@@ -61,6 +102,6 @@ if (-not $swap) {
 if (-not $swap) { throw "llama-swap not found. Install it with: winget install mostlygeek.llama-swap" }
 
 Write-Host "llama-server: $env:LLAMA_SERVER"
-Write-Host "Gemma: $env:GEMMA_GGUF`nQwen:  $env:QWEN_GGUF`nNomic: $env:NOMIC_GGUF"
+Write-Host "Gemma: $env:GEMMA_GGUF`nQwen:  $env:QWEN_GGUF ($env:QWEN_DRAFT_ARGS)`nNomic: $env:NOMIC_GGUF"
 Write-Host "llama-swap on http://$Listen (Ctrl+C to stop)"
 & $swap --config (Join-Path $repo "services\llama-swap\config.yaml") --listen $Listen

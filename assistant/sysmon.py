@@ -25,7 +25,8 @@ def gpu_snapshot() -> dict | None:
         ).stdout.strip().splitlines()[0]
         name, total, used, free, util, temp = [part.strip() for part in out.split(",")]
         return {"gpu": name, "vram_total_mb": int(total), "vram_used_mb": int(used),
-                "vram_free_mb": int(free), "gpu_util_pct": int(util), "gpu_temp_c": int(temp)}
+                # newer drivers print the temperature with decimals ("42.28")
+                "vram_free_mb": int(free), "gpu_util_pct": int(util), "gpu_temp_c": round(float(temp))}
     except (subprocess.SubprocessError, ValueError, IndexError, OSError):
         return None
 

@@ -161,6 +161,8 @@ Five models were benchmarked at 8K context on the RTX 3060, each with its maker'
 | Qwen3.5 9B Q6_K | 80% | 90% | 98% | 100% | 42 tok/s | 8.5 GB at 8K |
 | Gemma 4 12B QAT | 90% | 80% | 100% | 100% | 40 tok/s | 9.3 GB at 8K |
 
+*Since 2026-12-06*, llama-swap serves Qwen3.5 9B with its MTP draft (`a4lg/Qwen3.5-9B-MTP-ONLY-GGUF`, Q4_K_M, in `D:\models\qwen3.5-9b-mtp`) for speculative decoding. At a 16K prompt, decode went from 48.8 to 81.1 tok/s with the same tools score, for 1.3 GB more VRAM (7.8 GB at 32K) and about 9% slower prefill ([Qwen4 probe, side arm S1](results/qwen4_probe_2026-12-05.md)). Without the draft file, Qwen runs as before.
+
 Ranges cover the second seed. Research and vision show the automatic score; manual 1-5 scores are in each run's `manual_scores.csv`.
 
 **Decision:** Gemma 4 E4B QAT is the default. It is the fastest, the most reliable on code, and leaves about 4 GB of system RAM free, which the 16 GB machine needs once Docker and SearXNG run. Its weak spot is recovering after a tool error (1 to 3 of 4), so Qwen3.5 9B, which handled tool calls best, is the backup for tool-heavy steps and for retries.

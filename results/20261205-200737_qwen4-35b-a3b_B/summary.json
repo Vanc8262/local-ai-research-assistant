@@ -1,0 +1,88 @@
+{
+  "speed": {
+    "name": "speed",
+    "score": null,
+    "passed": 3,
+    "total": 3,
+    "metrics": {
+      "repeats": 3,
+      "generate_tps": 55.202,
+      "long_input_ttft_s": 3.579,
+      "long_input_prompt_tps": 533.643,
+      "reasoning_comparison": [
+        {
+          "reasoning": "on",
+          "wall_s": 1.364,
+          "stats": {
+            "tokens_per_second": 58.514,
+            "time_to_first_token": 0.51,
+            "total_output_tokens": 50,
+            "reasoning_chars": 71
+          },
+          "answer": "**17:05**",
+          "correct": true
+        },
+        {
+          "reasoning": "off",
+          "wall_s": 0.669,
+          "stats": {
+            "tokens_per_second": 67.882,
+            "time_to_first_token": 0.58,
+            "total_output_tokens": 6,
+            "reasoning_chars": 0
+          },
+          "answer": "17:05",
+          "correct": true
+        }
+      ],
+      "calls": 9,
+      "call_errors": 0,
+      "median_ttft_s": 1.388,
+      "median_ttfa_s": 4.031,
+      "median_gen_tps": 54.475,
+      "median_total_s": 6.628,
+      "completion_tokens": 2731,
+      "tokens_estimated": false,
+      "reasoning_observed": true,
+      "truncated_replies": 0,
+      "peak_vram_used_mb": 11071,
+      "peak_ram_used_mb": 15820,
+      "peak_swap_used_mb": 1348,
+      "peak_gpu_temp_c": 49,
+      "min_ram_available_mb": 493
+    },
+    "skipped": null
+  },
+  "tools": {
+    "name": "tools",
+    "score": 0.9666666666666667,
+    "passed": 29,
+    "total": 30,
+    "metrics": {
+      "format_valid_rate": 1.0,
+      "pass_by_category": {
+        "single": "9/10",
+        "no_tool": "4/4",
+        "arguments": "4/4",
+        "chain": "8/8",
+        "recovery": "4/4"
+      },
+      "calls": 72,
+      "call_errors": 0,
+      "median_ttft_s": 0.439,
+      "median_ttfa_s": 0.762,
+      "median_gen_tps": 59.606,
+      "median_total_s": 1.45,
+      "completion_tokens": 5547,
+      "tokens_estimated": false,
+      "reasoning_observed": true,
+      "truncated_replies": 0,
+      "peak_vram_used_mb": 11073,
+      "peak_ram_used_mb": 15838,
+      "peak_swap_used_mb": 1342,
+      "peak_gpu_temp_c": 50,
+      "min_ram_available_mb": 476
+    },
+    "skipped": null
+  }
+}

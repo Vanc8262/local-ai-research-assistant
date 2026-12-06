@@ -1,0 +1,33 @@
+{
+  "label": "B",
+  "min_free_ram_mb": 289,
+  "peak_vram_used_mb": 11103,
+  "speed": {
+    "2k": {
+      "prefill_tps": 295.89,
+      "decode_tps": 51.35,
+      "prompt_n": 2010,
+      "disk_read_mb": 71.7,
+      "errors": 0
+    },
+    "16k": {
+      "prefill_tps": 400.79,
+      "decode_tps": 55.46,
+      "prompt_n": 16059,
+      "disk_read_mb": 137.1,
+      "errors": 0
+    },
+    "30k": {
+      "prefill_tps": 410.35,
+      "decode_tps": 53.3,
+      "prompt_n": 30115,
+      "disk_read_mb": 57.9,
+      "errors": 0
+    }
+  },
+  "loop_prompts": 10,
+  "looping_prompts": 8,
+  "cycles": 3,
+  "cycles_ok": 3,
+  "errors": 0
+}

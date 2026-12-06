@@ -1,0 +1,33 @@
+{
+  "label": "S1_mtp",
+  "min_free_ram_mb": 5050,
+  "peak_vram_used_mb": 7823,
+  "speed": {
+    "2k": {
+      "prefill_tps": 1653.18,
+      "decode_tps": 81.69,
+      "prompt_n": 1998,
+      "disk_read_mb": 0.8,
+      "errors": 0
+    },
+    "16k": {
+      "prefill_tps": 1659.92,
+      "decode_tps": 81.11,
+      "prompt_n": 16047,
+      "disk_read_mb": 1.4,
+      "errors": 0
+    },
+    "30k": {
+      "prefill_tps": 1533.03,
+      "decode_tps": 74.46,
+      "prompt_n": 30103,
+      "disk_read_mb": 1.7,
+      "errors": 0
+    }
+  },
+  "loop_prompts": 10,
+  "looping_prompts": 6,
+  "cycles": 3,
+  "cycles_ok": 3,
+  "errors": 0
+}
