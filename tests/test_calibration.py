@@ -619,3 +619,276 @@ def test_a_checker_context_with_no_question_text_raises_before_any_model_call(tm
     with pytest.raises(ValueError, match="p1"):
         judge_pairs(src, tmp_path, None, "referee", pin, questions={})
     assert seen == []
+
+
+# ---- v2 sampling and holdout bookkeeping (referee calibration v2, Task 6) ----
+
+from assistant.calibration import (blind_sheet, recall_distinct, sample_distinct, seal_holdout,  # noqa: E402
+                                   sentence_key, sentences_in)
+
+
+def shared_eval(tmp_path, name="eval-s", runs=3):
+    """An eval whose runs all write the same four sentences, so a sentence comes up in several pairs."""
+    eval_dir = tmp_path / name
+    eval_dir.mkdir()
+    rows = []
+    for i in range(runs):
+        rid = f"{name}-r{i}"
+        write_run(tmp_path, rid, [("Alpha one is fast", "supported"), ("Beta two is slow", "supported"),
+                                  ("Gamma three is blue", "unsupported"), (f"Own sentence {i} here", "partial")],
+                  removed=["Epsilon five is green"])
+        rows.append({"question": "d1", "mode": "local", "run": i + 1, "run_id": rid, "outcome": "ok"})
+    with (eval_dir / "summary.csv").open("w", newline="", encoding="utf-8") as h:
+        w = csv.DictWriter(h, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    return eval_dir
+
+
+def test_sentence_key_ignores_citations_case_spacing_and_tails():
+    assert sentence_key("Alpha  is FAST [1], [2] .") == sentence_key("alpha is fast.") == "alpha is fast"
+    assert sentence_key('Top layers are "sparse" , with links [3] .') == 'top layers are "sparse", with links'
+    assert sentence_key("Alpha is fast") != sentence_key("Alpha is slow")
+
+
+def test_the_v1_files_hold_163_distinct_sentences():
+    results = Path(calibration.__file__).resolve().parent.parent / "results"
+    keys = sentences_in([results / "calibration_v1_dev.csv", results / "calibration_v1_holdout.csv"])
+    assert len(keys) == 163
+    assert keys == sentences_in([results / "calibration_v1.csv", results / "calibration_v1_extra.csv"])
+
+
+def test_sample_distinct_excludes_and_keeps_one_pair_per_sentence(tmp_path):
+    eval_dir = shared_eval(tmp_path)
+    old = write_labels(tmp_path / "old.csv", [{"pair_id": "p001", "statement": "ALPHA one is fast [4] ."}])
+    out = tmp_path / "v2.csv"
+    rows = sample_distinct([eval_dir], out, {"d1"}, [old], n=50, runs_dir=tmp_path)
+    keys = [sentence_key(r["statement"]) for r in rows]
+    assert len(keys) == len(set(keys)) == 6          # beta, gamma, epsilon and the three own sentences
+    assert "alpha one is fast" not in keys
+    assert [r["pair_id"] for r in rows] == [f"v{i:03d}" for i in range(1, 7)]
+    saved = read(out)
+    assert tuple(saved[0]) == PAIR_FIELDS and saved[0]["question_text"] == "Q"
+    again = sample_distinct([eval_dir], tmp_path / "v2b.csv", {"d1"}, [old], n=50, runs_dir=tmp_path)
+    assert [(r["pair_id"], r["run_id"], r["statement"]) for r in again] == \
+        [(r["pair_id"], r["run_id"], r["statement"]) for r in rows]        # seeded
+    with pytest.raises(ValueError, match="not dev questions: t1"):
+        sample_distinct([make_eval(tmp_path, name="eval-t", question="t1")], tmp_path / "t.csv", {"d1"}, [],
+                        runs_dir=tmp_path)
+
+
+def test_sample_distinct_keeps_the_strata_draw(tmp_path):
+    eval_dir = make_eval(tmp_path, n_runs=3)
+    rows = sample_distinct([eval_dir], tmp_path / "v2.csv", {"d1"}, [], n=9, runs_dir=tmp_path)
+    assert len(rows) == 9 and {r["stratum"] for r in rows} == {"supported", "doubtful", "removed"}
+    assert sum(r["stratum"] == "removed" for r in rows) == 3
+
+
+def test_sample_distinct_appends_new_sentences_with_new_ids(tmp_path):
+    eval_dir = shared_eval(tmp_path)
+    out = tmp_path / "v2.csv"
+    first = sample_distinct([eval_dir], out, {"d1"}, [], n=3, runs_dir=tmp_path)
+    before = out.read_bytes()
+    with pytest.raises(ValueError, match="append"):
+        sample_distinct([eval_dir], out, {"d1"}, [], n=3, runs_dir=tmp_path)
+    assert out.read_bytes() == before
+    more = sample_distinct([eval_dir], out, {"d1"}, [], n=3, runs_dir=tmp_path, append=True)
+    assert out.read_bytes().startswith(before)                                # earlier rows untouched
+    assert [r["pair_id"] for r in more] == ["v004", "v005", "v006"]
+    every = read(out)
+    assert len(every) == 6 and len({sentence_key(r["statement"]) for r in every}) == 6
+    with pytest.raises(ValueError, match="160"):
+        sample_distinct([eval_dir], out, {"d1"}, [], n=155, runs_dir=tmp_path, append=True)
+    assert len(read(out)) == 6
+
+
+def v1_dev_files(results):
+    """Stand-in v1 dev files (the 210 v1 pairs that are all dev in v2)."""
+    write_labels(results / "calibration_v1_dev.csv",
+                 [{"pair_id": "p001", "statement": "Old one", "label": "supported"},
+                  {"pair_id": "p002", "statement": "Old two", "label": "not_supported"}])
+    write_labels(results / "calibration_v1_holdout.csv",
+                 [{"pair_id": "x001", "statement": "Old three", "label": "supported"}])
+    return [results / "calibration_v1_dev.csv", results / "calibration_v1_holdout.csv"]
+
+
+def v2_rows(n=6):
+    labels = ("supported", "not_supported", "unclear")
+    return [{"pair_id": f"v{i:03d}", "statement": f"New sentence {i}", "label": labels[i % 3], "run_id": "r",
+             "index": "1"} for i in range(1, n + 1)]
+
+
+def test_seal_records_the_holdout_and_refuses_bad_files(tmp_path):
+    dev = v1_dev_files(tmp_path)
+    good = write_labels(tmp_path / "h.csv", v2_rows())
+    record = seal_holdout(good, dev, name="results/h.csv")
+    hold = record["holdout"]
+    assert hold["file"] == "results/h.csv" and hold["sha256"] == calibration._sha256(good)
+    assert (hold["pairs"], hold["supported"], hold["not_supported"], hold["unclear"], hold["distinct_sentences"]) \
+        == (6, 2, 2, 2, 6)
+    assert record["round"] == "v2" and record["dev"]["pairs"] == 3
+    cases = {"blank": [{"label": ""}], "nope": [{"label": "maybe"}],
+             "repeat": [{"statement": "new SENTENCE 1 [2] ."}], "v1": [{"statement": "Old two."}]}
+    for case, (change,) in cases.items():
+        rows = v2_rows()
+        rows[3] = rows[3] | change
+        bad = write_labels(tmp_path / f"{case}.csv", rows)
+        with pytest.raises(ValueError, match="v004"):
+            seal_holdout(bad, dev)
+
+
+def test_recall_per_distinct_sentence_counts_the_first_pair_of_each():
+    rows = [{"pair_id": "p2", "statement": "A [1].", "label": "supported", "referee_verdict": "not_supported"},
+            {"pair_id": "p1", "statement": "a", "label": "supported", "referee_verdict": "supported"},
+            {"pair_id": "p3", "statement": "B", "label": "not_supported", "referee_verdict": "not_supported"},
+            {"pair_id": "p4", "statement": "B .", "label": "not_supported", "referee_verdict": "supported"}]
+    per_pair, per_sentence = recall(rows), recall_distinct(rows)
+    assert per_pair["supported"][:2] == (1, 2) and per_pair["not_supported"][:2] == (1, 2)
+    assert per_sentence["supported"][:2] == (1, 1) and per_sentence["not_supported"][:2] == (1, 1)
+
+
+def test_blind_sheet_has_sentence_question_and_passages_only(tmp_path):
+    write_run(tmp_path, "r1", [("Alpha is very fast", "supported")])
+    rows = [{"pair_id": f"v{i:03d}", "question": "d1", "question_text": "Is alpha fast?", "run_id": "r1",
+             "statement": f"Alpha is very fast {i}", "index": "1", "stratum": "removed", "source_title": "S1",
+             "label": "not_supported", "labeller": "claude", "note": "**secret** evidence"} for i in range(30)]
+    src = write_labels(tmp_path / "h.csv", rows)
+    (tmp_path / "r1" / "pages" / "1.txt").write_text("Alpha is **very** fast indeed. " + PAGE, encoding="utf-8")
+    out = tmp_path / "blind.csv"
+    picked = blind_sheet(src, tmp_path, out, n=20)
+    saved = read(out)
+    assert len(saved) == 20 and len({r["pair_id"] for r in saved}) == 20
+    assert all(r["label"] == r["labeller"] == r["note"] == r["stratum"] == "" for r in saved)
+    assert [r["pair_id"] for r in picked] == [r["pair_id"] for r in blind_sheet(src, tmp_path, tmp_path / "b2.csv")]
+    md = out.with_name("blind_passages.md").read_text(encoding="utf-8")
+    assert md.count("\n## v") == 20 and "Is alpha fast?" in md and "Alpha is very fast indeed" in md
+    assert "**" not in md and "secret" not in md and "not_supported\n" not in md and "claude" not in md
+    assert "removed" not in md
+
+
+# --- the CLI in round v2 ---
+
+def v2_repo(calibrate, monkeypatch, rows=None):
+    """A stand-in repo with the v1 dev files, a labelled v2 holdout, a clean git tree and frozen v2 setups."""
+    import assistant.__main__ as cli_mod
+    monkeypatch.setattr(cli_mod, "_git", fake_git())
+    results = calibrate.repo / "results"
+    v1_dev_files(results)
+    holdout = write_labels(results / "calibration_v2_holdout.csv", rows or v2_rows())
+    rework = results / "referee_rework_v2"
+    rework.mkdir()
+    sha = cli_mod.sha256_file(Path(__import__("os").environ["REFEREE_GGUF"]))
+    (rework / "frozen_setups.toml").write_text(
+        SETUPS.replace('"aa"', f'"{sha}"').replace('"bb"', f'"{sha}"').replace(
+            'threshold = 0.62', 'threshold = 0.62\nchecker_context = "doc_prefix"') +
+        f'\n[setups.qwen]\ntier = "referee"\ngguf_env = "REFEREE_GGUF"\nkind = "chat"\nchecker_format = ""\n'
+        f'threshold = 0.5\nreferee_sha256 = "{sha}"\n', encoding="utf-8")
+    return rework, holdout
+
+
+def test_cli_v2_seal_once_then_holdout_looks(calibrate, monkeypatch, capsys):
+    rework, holdout = v2_repo(calibrate, monkeypatch)
+    v1_rework = calibrate.repo / "results" / "referee_rework"
+    assert calibrate("seal", str(holdout)) == 1                                           # round v2 only
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 1   # not sealed
+    assert calibrate("seal", str(holdout), "--round", "v2") == 0
+    record = json.loads((rework / "holdout.json").read_text(encoding="utf-8"))
+    assert record["holdout"]["file"] == "results/calibration_v2_holdout.csv" and record["holdout"]["pairs"] == 6
+    assert calibrate("seal", str(holdout), "--round", "v2") == 1                          # sealed once
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "2") == 1
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1",
+                     "--threshold", "0.3") == 1
+    assert calibrate.state["judged"] == 0
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 0
+    assert calibrate.state["judged"] == 3                                                 # every frozen setup
+    assert calibrate.state["pin"].kind == "chat"
+    looks = read(rework / "holdout_looks.csv")
+    assert [r["setup"] for r in looks] == ["minicheck", "guardian", "qwen"]
+    report = (rework / "holdout_look1_minicheck.md").read_text(encoding="utf-8")
+    assert "per distinct sentence" in report and "doc_prefix" in report
+    assert read(rework / "holdout_look1_qwen_verdicts.csv")[0]["split"] == "holdout"
+    assert not v1_rework.exists()                                                         # v1 files untouched
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 1
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "2") == 0
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "3") == 1
+    assert calibrate.state["judged"] == 6
+
+
+def test_cli_v2_holdout_refusals_before_judging(calibrate, monkeypatch, capsys):
+    import assistant.__main__ as cli_mod
+    rework, holdout = v2_repo(calibrate, monkeypatch)
+    assert calibrate("seal", str(holdout), "--round", "v2") == 0
+    capsys.readouterr()
+    monkeypatch.setattr(cli_mod, "_git", fake_git(dirty=" M assistant/referee.py"))
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 1
+    assert "clean git tree" in capsys.readouterr().out
+    monkeypatch.setattr(cli_mod, "_git", lambda *a: "" if a[:1] == ("ls-files",) else fake_git()(*a))
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 1
+    assert "committed" in capsys.readouterr().out
+    monkeypatch.setattr(cli_mod, "_git", fake_git())
+    holdout.write_text(holdout.read_text(encoding="utf-8") + "v999,x\n", encoding="utf-8")
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "holdout", "--look", "1") == 1
+    assert "not the holdout recorded in holdout.json" in capsys.readouterr().out
+    assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
+
+
+def test_cli_v2_seal_refuses_unlabelled_repeated_or_v1_sentences(calibrate, monkeypatch, capsys):
+    rows = v2_rows()
+    rows[1]["statement"] = "old ONE [2] ."
+    rework, holdout = v2_repo(calibrate, monkeypatch, rows)
+    assert calibrate("seal", str(holdout), "--round", "v2") == 1
+    assert "v002" in capsys.readouterr().out and not (rework / "holdout.json").exists()
+
+
+def test_cli_v2_dev_runs_take_only_v1_pairs(calibrate, monkeypatch, capsys):
+    rework, holdout = v2_repo(calibrate, monkeypatch)
+    dev = calibrate.repo / "results" / "calibration_v1_dev.csv"
+    assert calibrate("run", str(dev), "--round", "v2") == 1                                # needs --split
+    assert calibrate("run", str(holdout), "--round", "v2", "--split", "dev") == 1          # sealed or not
+    assert "v001" in capsys.readouterr().out and calibrate.state["judged"] == 0
+    assert calibrate("run", str(dev), "--round", "v2", "--split", "dev", "--kind", "checker",
+                     "--checker-format", "minicheck", "--checker-context", "claim_prefix") == 0
+    assert calibrate.state["pin"].checker_context == "claim_prefix"
+    report = rework / "dev_referee_minicheck_claim_prefix.md"
+    assert "per distinct sentence" in report.read_text(encoding="utf-8")
+    assert (rework / "dev_referee_minicheck_claim_prefix_verdicts.csv").is_file()
+    # the v1 holdout is dev now: v1's split.json refuses it in round v1 only
+    v1_hold = calibrate.repo / "results" / "calibration_v1_holdout.csv"
+    (calibrate.repo / "results" / "referee_rework").mkdir()
+    (calibrate.repo / "results" / "referee_rework" / "split.json").write_text(
+        json.dumps({"holdout": {"file": str(v1_hold)}}), encoding="utf-8")
+    assert calibrate("run", str(v1_hold), "--split", "dev") == 1
+    assert calibrate("run", str(calibrate.repo / "results" / "calibration_v1_holdout.csv"), "--round", "v2",
+                     "--split", "dev") == 0
+    assert calibrate("split", str(dev), "--round", "v2") == 1
+
+
+def test_cli_v2_sample_and_blind_sheet(calibrate, monkeypatch):
+    (calibrate.repo / "evals").mkdir()
+    for name in ("research_questions", "heldout_questions"):
+        (calibrate.repo / "evals" / f"{name}.toml").write_text(f'[[question]]\nid = "{name}"\ntext = "q"\n',
+                                                               encoding="utf-8")
+    seen = []
+    monkeypatch.setattr(calibration, "sample_distinct", lambda dirs, out, ids, exclude, **kw:
+                        seen.append((out, [Path(p).name for p in exclude], kw)) or [{}])
+    monkeypatch.setattr(calibration, "blind_sheet", lambda labelled, runs, out, **kw:
+                        seen.append((out, kw)) or [{}])
+    assert calibrate("sample", "runs/eval-x", "--exclude", "a.csv", "b.csv", "--distinct") == 0
+    assert calibrate("sample", "runs/eval-x", "--round", "v2") == 1                        # never the v1 draw
+    assert calibrate("sample", "runs/eval-x", "--exclude", "a.csv", "--distinct", "--n", "20", "--seed", "7",
+                     "--append") == 0
+    results = calibrate.repo / "results"
+    assert seen[0] == (results / "calibration_v2_holdout.csv", ["a.csv", "b.csv"],
+                       {"n": 100, "seed": 20261206, "runs_dir": calibrate.tmp / "runs", "append": False,
+                        "distinct": True})
+    assert seen[1][2] == {"n": 20, "seed": 7, "runs_dir": calibrate.tmp / "runs", "append": True,
+                         "distinct": True}
+    holdout = write_labels(results / "calibration_v2_holdout.csv", v2_rows())
+    assert calibrate("spot", str(holdout), "--round", "v2") == 0
+    assert seen[2] == (results / "calibration_v2_blind_van.csv", {"n": 20, "seed": 20261207})
+    (results / "calibration_v2_blind_van.csv").write_text("filled by Van", encoding="utf-8")
+    assert calibrate("spot", str(holdout), "--round", "v2") == 1                            # never overwrites
+    (calibrate.repo / "results" / "referee_rework_v2").mkdir()
+    (calibrate.repo / "results" / "referee_rework_v2" / "holdout.json").write_text(
+        json.dumps({"holdout": {"file": "results/calibration_v2_holdout.csv"}}), encoding="utf-8")
+    assert calibrate("sample", "runs/eval-x", "--distinct", "--append") == 1                # sealed: no more pairs

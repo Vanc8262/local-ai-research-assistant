@@ -17,10 +17,12 @@ import csv
 import hashlib
 import json
 import random
+import re
 from pathlib import Path
 
 from .bench_spec import BenchSpec
-from .referee import LABELS, judge, statements, stored_source_text
+from .detail_check import clean_sentence
+from .referee import LABELS, judge, referee_passages, statements, stored_source_text
 from .stats import wilson
 
 PAIR_FIELDS = ("pair_id", "question", "question_text", "mode", "run_id", "statement", "index", "stratum",
@@ -114,9 +116,11 @@ def _read(path: Path) -> list[dict]:
     return rows
 
 
-def sample_pairs(eval_dirs: list[Path], out: Path, dev_ids: set[str], n: int = 150, seed: int = 20261115,
-                 runs_dir: Path | None = None) -> list[dict]:
-    """About n/3 pairs from each stratum, topped up from what remains, drawn with a fixed seed."""
+def _draw(eval_dirs: list[Path], dev_ids: set[str], n: int, seed: int, runs_dir: Path | None,
+          exclude: set[str] | None = None, distinct: bool = False) -> list[dict]:
+    """About n/3 pairs from each stratum, topped up from what remains, drawn with a fixed seed.
+    `exclude` drops every pair whose sentence_key is in it; `distinct` first keeps one pair per
+    sentence_key, the first in a seeded shuffle of the pool (same rng, so the draw stays seeded)."""
     pool, seen = [], set()
     for eval_dir in map(Path, eval_dirs):
         base = Path(runs_dir) if runs_dir else eval_dir.parent
@@ -132,7 +136,17 @@ def sample_pairs(eval_dirs: list[Path], out: Path, dev_ids: set[str], n: int = 1
                 if key not in seen:
                     seen.add(key)
                     pool.append(pair)
+    if exclude:
+        pool = [p for p in pool if sentence_key(p["statement"]) not in exclude]
     rng = random.Random(seed)
+    if distinct:
+        order = list(pool)
+        rng.shuffle(order)
+        first: dict[str, dict] = {}
+        for pair in order:
+            first.setdefault(sentence_key(pair["statement"]), pair)
+        kept = {id(p) for p in first.values()}
+        pool = [p for p in pool if id(p) in kept]
     picked = []
     share = n // len(STRATA)
     for stratum in STRATA:
@@ -142,6 +156,13 @@ def sample_pairs(eval_dirs: list[Path], out: Path, dev_ids: set[str], n: int = 1
     rest = [p for p in pool if id(p) not in chosen]
     picked += rng.sample(rest, min(n - len(picked), len(rest)))
     rng.shuffle(picked)
+    return picked
+
+
+def sample_pairs(eval_dirs: list[Path], out: Path, dev_ids: set[str], n: int = 150, seed: int = 20261115,
+                 runs_dir: Path | None = None) -> list[dict]:
+    """About n/3 pairs from each stratum, topped up from what remains, drawn with a fixed seed."""
+    picked = _draw(eval_dirs, dev_ids, n, seed, runs_dir)
     for i, row in enumerate(picked, start=1):
         row["pair_id"] = f"p{i:03d}"
     _write(out, picked)
@@ -362,3 +383,171 @@ def recall_at(rows: list[dict], threshold: float) -> dict:
         ok = float(p) >= threshold and not row.get("referee_missing")
         again.append({**row, "referee_verdict": "supported" if ok else "not_supported"})
     return recall(again)
+
+
+# ---- round v2: distinct new sentences, the sealed v2 holdout and Van's blind sheet (v2 plan, Task 6) ----
+
+V2_SEED = 20261206          # sampling the v2 holdout
+V2_BLIND_SEED = 20261207    # Van's blind 20
+V2_MAX_PAIRS = 160          # the stop criterion's cap
+V2_PREFIX = "v"
+
+
+def sentence_key(statement: str) -> str:
+    """A sentence as compared across files: citation markers and the comma runs they leave removed
+    (detail_check.clean_sentence), no space before punctuation, no trailing " ." or other end
+    punctuation, whitespace collapsed, case folded."""
+    text = re.sub(r"\s+([.,;:!?)])", r"\1", clean_sentence(statement or ""))
+    text = re.sub(r"[\s.,;:]+$", "", text)
+    return " ".join(text.split()).casefold()
+
+
+def sentences_in(paths) -> set[str]:
+    """sentence_key of every `statement` in the CSVs. A file with no statement column is refused."""
+    keys = set()
+    for path in map(Path, paths):
+        rows = _read(path)
+        with path.open(encoding="utf-8") as handle:
+            header = next(csv.reader(handle), [])
+        if "statement" not in header:
+            raise ValueError(f"{path} has no statement column")
+        keys |= {sentence_key(r["statement"]) for r in rows}
+    return keys
+
+
+def sample_distinct(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude: list[Path], n: int = 100,
+                    seed: int = V2_SEED, runs_dir: Path | None = None, append: bool = False,
+                    distinct: bool = True) -> list[dict]:
+    """Draw up to n new pairs whose sentences are in none of the `exclude` CSVs, one per distinct
+    sentence (unless distinct=False), with the strata draw and seed of sample_pairs. Pair ids are
+    v001, v002, ... An existing `out` is refused unless `append`: then its sentences are excluded
+    too, numbering continues after its highest v id, and the new rows are appended without touching
+    the rows already there. The file may not grow past V2_MAX_PAIRS. Returns the new rows."""
+    out = Path(out)
+    existing: list[dict] = []
+    if out.is_file():
+        if not append:
+            raise ValueError(f"{out} exists; pass --append to add a batch to it")
+        with out.open(encoding="utf-8") as handle:
+            header = next(csv.reader(handle), [])
+        if tuple(header) != PAIR_FIELDS:
+            raise ValueError(f"{out} does not have the calibration columns, so a batch can't be appended")
+        existing = _read(out)
+    if len(existing) + n > V2_MAX_PAIRS:
+        raise ValueError(f"{out} has {len(existing)} pairs; {n} more would pass the cap of {V2_MAX_PAIRS}")
+    keys = sentences_in(exclude) | {sentence_key(r["statement"]) for r in existing}
+    numbers = [int(r["pair_id"][len(V2_PREFIX):]) for r in existing
+               if r["pair_id"].startswith(V2_PREFIX) and r["pair_id"][len(V2_PREFIX):].isdigit()]
+    picked = _draw(eval_dirs, dev_ids, n, seed, runs_dir, exclude=keys, distinct=distinct)
+    for i, row in enumerate(picked, start=max(numbers, default=0) + 1):
+        row["pair_id"] = f"{V2_PREFIX}{i:03d}"
+    if existing:
+        with out.open("a", newline="", encoding="utf-8") as handle:
+            csv.DictWriter(handle, fieldnames=PAIR_FIELDS, extrasaction="ignore").writerows(picked)
+    else:
+        _write(out, picked)
+    return picked
+
+
+def seal_holdout(path: Path, dev_files: list[Path], name: str | None = None) -> dict:
+    """What results/referee_rework_v2/holdout.json records about the v2 holdout: its file (`name`,
+    default the path as given), sha256, pair and label counts and distinct sentences, plus the dev
+    files it was checked against. ValueError, naming the pair_ids, when a label is blank or not one
+    of LABELS, a pair_id or a sentence repeats, or a sentence is in a dev file."""
+    rows = _read(path)
+    if not rows:
+        raise ValueError(f"{path} holds no pairs")
+    problems = []
+    unlabelled = [r["pair_id"] for r in rows if r.get("label") not in LABELS]
+    if unlabelled:
+        problems.append(f"labels must be one of {LABELS}; pairs {', '.join(unlabelled)} are not")
+    ids: dict[str, int] = {}
+    for row in rows:
+        ids[row["pair_id"]] = ids.get(row["pair_id"], 0) + 1
+    twice = [k for k, count in ids.items() if count > 1]
+    if twice:
+        problems.append(f"pair ids used twice: {', '.join(twice)}")
+    first: dict[str, str] = {}
+    repeats = []
+    for row in rows:
+        key = sentence_key(row["statement"])
+        if key in first:
+            repeats.append(f"{row['pair_id']} (same sentence as {first[key]})")
+        else:
+            first[key] = row["pair_id"]
+    if repeats:
+        problems.append(f"sentences repeat: {', '.join(repeats)}")
+    dev_rows = [r for f in dev_files for r in _read(f)]
+    dev_keys = {sentence_key(r["statement"]) for r in dev_rows}
+    in_dev = [r["pair_id"] for r in rows if sentence_key(r["statement"]) in dev_keys]
+    if in_dev:
+        problems.append(f"sentences already in the dev pairs: {', '.join(in_dev)}")
+    if problems:
+        raise ValueError("; ".join(problems))
+    return {"round": "v2",
+            "holdout": {"file": name or str(path), "sha256": _sha256(path), "pairs": len(rows),
+                        **{label: sum(r["label"] == label for r in rows) for label in LABELS},
+                        "distinct_sentences": len(first)},
+            "dev": {"files": [str(f) for f in dev_files], "pairs": len(dev_rows), "distinct_sentences": len(dev_keys)}}
+
+
+def recall_distinct(rows: list[dict]) -> dict:
+    """recall() with one pair per distinct sentence: of the pairs labelled supported or
+    not_supported, the first by pair_id for each sentence_key."""
+    first: dict[str, dict] = {}
+    for row in sorted((r for r in rows if r.get("label") in ("supported", "not_supported")),
+                      key=lambda r: r.get("pair_id", "")):
+        first.setdefault(sentence_key(row.get("statement", "")), row)
+    return recall(list(first.values()))
+
+
+BLIND_HEADER = """# Referee calibration v2: blind label check
+
+{n} of the v2 holdout pairs, drawn with seed {seed}. Nothing here shows anyone's label or notes. Put \
+`supported`, `not_supported` or `unclear` in the `label` column of `{csv}` (one of those three words only) \
+and your name in `labeller`.
+
+Rule (agreed 2026-11-29): judge only against the passages of this one source, not against what you know \
+is true. `supported` when the source backs the sentence's main point, unless the sentence adds a specific \
+checkable fact the source doesn't give: a number or range, a version, a named feature, tool or quoted phrase, \
+or something the source contradicts. Vague wording, emphasis and incompleteness don't count against it. A \
+sentence whose main point isn't in this source (including remarks about what other sources say) is \
+`not_supported`. `unclear` only when you can't tell. A quoted phrase must appear in the source, allowing case, \
+punctuation and singular or plural.
+
+The passages are the windows the referee reads from the stored source text. If they don't settle it, the full \
+stored text is in the run folder named in the CSV (`runs/<run_id>/pages/<index>.txt` or `sources.json`).
+"""
+
+
+def blind_sheet(labelled: Path, runs_dir: Path, out: Path, n: int = 20, seed: int = V2_BLIND_SEED) -> list[dict]:
+    """A seeded n of the pairs for Van to label blind: the CSV keeps the pair's identity, question
+    and sentence but blanks label, labeller, note and stratum (the pipeline's own verdict), and
+    <out stem>_passages.md next to it gives each sentence, its question and the passages the
+    referee reads, with markdown bold taken out."""
+    rows = _read(labelled)
+    picked = random.Random(seed).sample(rows, min(n, len(rows)))
+    for row in picked:
+        row.update({"label": "", "labeller": "", "note": "", "stratum": ""})
+    out = Path(out)
+    _write(out, picked)
+    lines = [BLIND_HEADER.format(n=len(picked), seed=seed, csv=out.name)]
+    cache: dict[Path, dict] = {}
+    for row in picked:
+        run_dir = Path(runs_dir) / row["run_id"]
+        if run_dir not in cache:
+            cache[run_dir] = _sources(run_dir)
+        source = cache[run_dir].get(row["index"])
+        text = stored_source_text(run_dir, row["index"], source) if source is not None else ""
+        passages = referee_passages(row["statement"], source, text) if text else []
+        lines += ["", f"## {row['pair_id']}: source [{row['index']}] {row.get('source_title', '')}", "",
+                  f"Question ({row.get('question', '')}): {row.get('question_text', '')}", "",
+                  f"Sentence: {row['statement']}", ""]
+        if not passages:
+            lines += [f"> (no stored source text in runs/{row['run_id']} for source {row['index']})", ""]
+        for passage in passages:
+            body = passage.replace("**", "").strip()
+            lines += ["\n".join("> " + line for line in body.splitlines()), ""]
+        lines += ["Label: ", ""]
+    out.with_name(out.stem + "_passages.md").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return picked

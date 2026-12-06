@@ -22,7 +22,7 @@
     python -m assistant rescore runs/eval-<id>               score a finished eval again from its saved reports
     python -m assistant referee runs/eval-<id> --bench evals/bench_v1.toml
                                                             judge an eval's reports with the pinned referee
-    python -m assistant referee calibrate sample|spot|agree|run ...
+    python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
                                                             the referee's calibration set: sample, spot-check, compare, score
     python -m assistant scorecard runs/eval-<a> runs/eval-<b> --bench evals/bench_v1.toml [--out FILE]
                                                             fit, refereed quality and rank of bench evals; on
@@ -661,26 +661,32 @@ def _tracked(path: Path) -> bool:
     return bool(rel) and bool(_git("ls-files", "--error-unmatch", rel))
 
 
-def _holdout_ids(rework: Path) -> set[str]:
-    """pair_ids of the holdout recorded in split.json, or none before the split."""
-    split_file = rework / "split.json"
+# round v2: the 210 v1 pairs (v1 dev plus v1 holdout, read for errors) are all dev (referee calibration v2 plan)
+V2_DEV_FILES = ("calibration_v1_dev.csv", "calibration_v1_holdout.csv")
+
+
+def _holdout_ids(rework: Path, record: str = "split.json") -> set[str]:
+    """pair_ids of the holdout recorded in split.json (round v2: holdout.json), or none before it.
+    A relative file name there is taken from the repo root."""
+    split_file = rework / record
     if not split_file.is_file():
         return set()
-    holdout = Path(json.loads(split_file.read_text(encoding="utf-8"))["holdout"]["file"])
+    holdout = Path(REPO_ROOT) / json.loads(split_file.read_text(encoding="utf-8"))["holdout"]["file"]
     return {r["pair_id"] for r in calibration._read(holdout)} if holdout.is_file() else set()
 
 
-def _check_holdout_look(labelled: Path, look, rework: Path) -> list[dict]:
+def _check_holdout_look(labelled: Path, look, rework: Path, record: str = "split.json") -> list[dict]:
     """The frozen setups to score, or ValueError unless a holdout look may start: a clean git tree,
-    split.json, the holdout CSV and frozen_setups.toml all committed, the holdout CSV unchanged since
-    the split, and the look number the next one (at most calibration.MAX_HOLDOUT_LOOKS)."""
+    split.json (round v2: holdout.json), the holdout CSV and frozen_setups.toml all committed, the
+    holdout CSV unchanged since the split (or seal), and the look number the next one (at most
+    calibration.MAX_HOLDOUT_LOOKS)."""
     if look is None:
         raise ValueError("--split holdout needs --look 1 or --look 2")
     dirty = _dirty_paths(_git("status", "--porcelain", "--untracked-files=no"))
     if dirty:
         raise ValueError("a holdout look needs a clean git tree (commit the frozen setups and the look log "
                          "first); changed: " + ", ".join(dirty[:5]))
-    split_file, setups_file, looks_file = rework / "split.json", rework / "frozen_setups.toml", rework / "holdout_looks.csv"
+    split_file, setups_file, looks_file = rework / record, rework / "frozen_setups.toml", rework / "holdout_looks.csv"
     for needed in (split_file, labelled, setups_file):
         if not needed.is_file() or not _tracked(needed):
             raise ValueError(f"a holdout look needs {needed} committed")
@@ -688,13 +694,15 @@ def _check_holdout_look(labelled: Path, look, rework: Path) -> list[dict]:
         raise ValueError(f"commit {looks_file} before the next look")
     recorded = json.loads(split_file.read_text(encoding="utf-8"))["holdout"]["sha256"]
     if calibration._sha256(labelled) != recorded:
-        raise ValueError(f"{labelled} is not the holdout recorded in split.json")
+        raise ValueError(f"{labelled} is not the holdout recorded in {record}")
     calibration.check_look(calibration.read_looks(looks_file), look)
     return calibration.load_setups(setups_file)
 
 
-def _calibration_report(path: Path, tier: str, spec, result: dict, passed: bool, sha: str = "", pin=None) -> None:
-    """results/calibration_v<version>_<tier>.md: both recalls with intervals, the verdict, and what pins them."""
+def _calibration_report(path: Path, tier: str, spec, result: dict, passed: bool, sha: str = "", pin=None,
+                        distinct: dict | None = None) -> None:
+    """results/calibration_v<version>_<tier>.md: both recalls with intervals, the verdict, and what pins them.
+    `distinct` (round v2) adds both recalls counted once per distinct sentence."""
     lines = [f"# Referee calibration: {tier}", "", f"**{'PASS' if passed else 'FAIL'}**", ""]
     for label, minimum in (("supported", spec.referee.min_supported_recall),
                            ("not_supported", spec.referee.min_not_supported_recall)):
@@ -703,6 +711,11 @@ def _calibration_report(path: Path, tier: str, spec, result: dict, passed: bool,
         ci = f"; 95% interval {interval[0]:.3f} to {interval[1]:.3f}" if interval else ""
         lines.append(f"- {label} recall: {hits} of {total} = {rate}{ci}; minimum {minimum} "
                      f"({'pass' if total and hits / total >= minimum else 'fail'})")
+    for label in (("supported", "not_supported") if distinct else ()):
+        hits, total, interval = distinct[label]
+        rate = f"{hits / total:.3f}" if total else "n/a"
+        ci = f"; 95% interval {interval[0]:.3f} to {interval[1]:.3f}" if interval else ""
+        lines.append(f"- {label} recall per distinct sentence (first pair by pair_id): {hits} of {total} = {rate}{ci}")
     lines += [f"- labelled unclear (excluded): {result['unclear_labels']}",
               f"- judgements that failed (gateway or reply errors, counted as misses): {result.get('referee_errors', 0)}",
               f"- prompt version: {PROMPT_VERSION}", f"- prompt hash: {PROMPT_HASH}",
@@ -718,16 +731,46 @@ def cmd_calibrate(settings, args) -> int:
     """referee calibrate sample|spot|agree|run (README: research bench). The default files are in the
     repo's results/, named after the bench version: calibration_v<version>.csv, ..._spot.csv, and the
     report calibration_v<version>_<tier>.md that the scorecard reads. `run` first checks the prompt,
-    the referee pin and that llama-swap serves the pinned file."""
+    the referee pin and that llama-swap serves the pinned file.
+
+    --round v2 (referee calibration v2 plan): dev is the 210 v1 pairs (V2_DEV_FILES), `seal` records
+    the labelled v2 holdout in results/referee_rework_v2/holdout.json, `run` needs --split and writes
+    there, `spot` writes Van's blind sheet. `sample --exclude/--distinct` draws new v2 sentences."""
     action, rest = (args.words[1] if len(args.words) > 1 else ""), args.words[2:]
-    if action not in ("sample", "spot", "agree", "split", "run") or not rest:
-        print("Usage: referee calibrate sample <eval dirs> | spot <csv> | agree <claude csv> <van csv> | "
-              "split <csv> [--extra <csv>] | run <csv> [--split dev|holdout --look N]")
+    if action not in ("sample", "spot", "agree", "split", "seal", "run") or not rest:
+        print("Usage: referee calibrate sample <eval dirs> [--exclude <csv>... --distinct --append] | spot <csv> | "
+              "agree <claude csv> <van csv> | split <csv> [--extra <csv>] | seal <csv> --round v2 | "
+              "run <csv> [--round v2] [--split dev|holdout --look N]")
         return 2
     results = Path(REPO_ROOT) / "results"
-    rework = results / "referee_rework"
+    v2 = getattr(args, "round", "v1") == "v2"
+    rework = results / ("referee_rework_v2" if v2 else "referee_rework")
+    record_name = "holdout.json" if v2 else "split.json"
     try:
+        if action == "seal":
+            if not v2:
+                raise ValueError("seal is for --round v2; v1 made its holdout with split")
+            if (rework / record_name).is_file():
+                raise ValueError(f"{rework / record_name} exists: the v2 holdout is sealed once")
+            labelled = Path(rest[0])
+            dev_files = [results / name for name in V2_DEV_FILES]
+            missing = [str(f) for f in dev_files if not f.is_file()]
+            if missing:
+                raise ValueError("round v2 needs the v1 pairs as dev: missing " + ", ".join(missing))
+            record = calibration.seal_holdout(labelled, dev_files, name=_repo_path(labelled) or str(labelled))
+            record["dev"]["files"] = [_repo_path(f) or str(f) for f in dev_files]
+            rework.mkdir(parents=True, exist_ok=True)
+            (rework / record_name).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            info = record["holdout"]
+            print(f"holdout: {info['pairs']} pairs ({info['supported']} supported, {info['not_supported']} "
+                  f"not_supported, {info['unclear']} unclear), {info['distinct_sentences']} distinct sentences")
+            if info["pairs"] < 100 or info["not_supported"] < 50:
+                print("  Below the stop criterion (at least 100 pairs, 50 of them not_supported).")
+            print(f"Saved: {rework / record_name}. Commit it, the holdout CSV and frozen_setups.toml before look 1.")
+            return 0
         if action == "split":
+            if v2:
+                raise ValueError("round v2 has no split: dev is the 210 v1 pairs; label the v2 holdout and seal it")
             labelled = Path(rest[0])
             if (rework / "split.json").is_file():
                 raise ValueError(f"{rework / 'split.json'} exists: the split is made once, so no pair moves "
@@ -752,6 +795,26 @@ def cmd_calibrate(settings, args) -> int:
             print(f"Van disagrees on {compared - agreeing} of {compared}")
             return 1 if compared - agreeing > 3 else 0
         spec = load_bench(args.bench)
+        if action == "sample" and v2 and not (args.exclude or args.distinct):
+            raise ValueError("round v2 sampling needs --exclude <v1 csvs> and --distinct")
+        if action == "sample" and (args.exclude or args.distinct):
+            dev_ids = set()
+            for path in spec.questions.get("dev", []):
+                path = Path(path) if Path(path).is_absolute() or Path(path).is_file() else Path(REPO_ROOT) / path
+                dev_ids |= {q.id for q in load_questions(path)}
+            out = Path(args.out) if args.out else results / "calibration_v2_holdout.csv"
+            sealed = results / "referee_rework_v2" / "holdout.json"
+            if sealed.is_file() and (Path(REPO_ROOT) / json.loads(sealed.read_text(encoding="utf-8"))["holdout"]["file"]
+                                     ).resolve() == out.resolve():
+                raise ValueError(f"{out} is the sealed v2 holdout; no pairs can be added to it")
+            rows = calibration.sample_distinct(
+                [Path(p) for p in rest], out, dev_ids, [Path(p) for p in args.exclude or []],
+                n=args.n if args.n is not None else 100,
+                seed=args.seed if args.seed is not None else calibration.V2_SEED,
+                runs_dir=settings.runs_dir, append=args.append, distinct=args.distinct)
+            print(f"Sampled {len(rows)} new pairs into {out}. Fill `label` (supported, not_supported, unclear) "
+                  "and `labeller`.")
+            return 0 if rows else 1
         if action == "sample":
             dev_ids = set()
             for path in spec.questions.get("dev", []):
@@ -761,6 +824,16 @@ def cmd_calibrate(settings, args) -> int:
             rows = calibration.sample_pairs([Path(p) for p in rest], out, dev_ids, runs_dir=settings.runs_dir)
             print(f"Sampled {len(rows)} pairs into {out}. Fill `label` (supported, not_supported, unclear) and `labeller`.")
             return 0 if rows else 1
+        if action == "spot" and v2:
+            out = Path(args.out) if args.out else results / "calibration_v2_blind_van.csv"
+            if out.exists():
+                raise ValueError(f"{out} exists; Van may have labelled it, so it is not overwritten")
+            rows = calibration.blind_sheet(Path(rest[0]), settings.runs_dir, out,
+                                           n=args.n if args.n is not None else 20,
+                                           seed=args.seed if args.seed is not None else calibration.V2_BLIND_SEED)
+            print(f"Wrote {len(rows)} pairs with labels, notes and strata blanked to {out}, and their passages to "
+                  f"{out.with_name(out.stem + '_passages.md')}, for Van to label blind.")
+            return 0 if rows else 1
         if action == "spot":
             out = Path(args.out) if args.out else results / f"calibration_v{spec.version}_spot.csv"
             rows = calibration.spot_check(Path(rest[0]), out)
@@ -768,18 +841,31 @@ def cmd_calibrate(settings, args) -> int:
             return 0 if rows else 1
         labelled = Path(rest[0])
         check_prompt(spec)
+        if v2 and not args.split:
+            raise ValueError("round v2 runs need --split dev or --split holdout --look N")
         if args.split == "holdout":
             if any(v is not None for v in (args.tier, args.kind, args.checker_format, args.checker_context,
                                            args.threshold, args.gguf_env)):
                 raise ValueError("a holdout look scores the committed frozen_setups.toml; --tier, --kind, "
                                  "--checker-format, --checker-context, --threshold and --gguf-env are for dev runs")
-            setups = _check_holdout_look(labelled, args.look, rework)
+            setups = _check_holdout_look(labelled, args.look, rework, record_name)
         else:
             if args.look is not None:
                 raise ValueError("--look is only for --split holdout")
-            held = _holdout_ids(rework)
-            if held and held & {r["pair_id"] for r in calibration._read(labelled)}:
+            held = _holdout_ids(rework, record_name)
+            ids = {r["pair_id"] for r in calibration._read(labelled)} if held or v2 else set()
+            if held and held & ids:
                 raise ValueError(f"{labelled} holds holdout pairs; score them only with --split holdout --look N")
+            if v2:   # default-deny: only the v1 pairs are dev in round v2
+                dev_ids = set()
+                for name in V2_DEV_FILES:
+                    if not (results / name).is_file():
+                        raise ValueError(f"round v2 needs the v1 pairs as dev: missing {results / name}")
+                    dev_ids |= {r["pair_id"] for r in calibration._read(results / name)}
+                outside = sorted(ids - dev_ids)
+                if outside:
+                    raise ValueError(f"round v2 dev runs take only the v1 pairs; {labelled} also holds "
+                                     + ", ".join(outside[:10]) + (" ..." if len(outside) > 10 else ""))
             pin = replace(spec.referee, kind=args.kind or spec.referee.kind,
                           checker_format=(args.checker_format if args.checker_format is not None
                                           else "" if args.kind == "chat" else spec.referee.checker_format),
@@ -827,8 +913,12 @@ def cmd_calibrate(settings, args) -> int:
         if titled:
             print(f"  {titled} of {len(rows)} pairs took the question from the run report's title (no question text or id match)")
         any_passed |= passed
+        distinct = calibration.recall_distinct(rows) if v2 else None
+        if v2:
+            name = (f"holdout_look{args.look}_{setup['name']}" if args.split == "holdout" else
+                    f"dev_{tier}_{pin.checker_format or pin.kind}" + (f"_{pin.checker_context}" if pin.checker_context else ""))
         if args.split:
-            name = f"calibration_v{spec.version}_{tier}_{args.split}" + (
+            name = name if v2 else f"calibration_v{spec.version}_{tier}_{args.split}" + (
                 f"_look{args.look}_{setup['name']}" if args.split == "holdout" else
                 f"_{pin.checker_format or pin.kind}" + (f"_{pin.checker_context}" if pin.checker_context else ""))
             report = rework / f"{name}.md"
@@ -838,11 +928,14 @@ def cmd_calibrate(settings, args) -> int:
             calibration.write_verdicts(rework / f"{name}_verdicts.csv", rows)
         else:
             report = results / f"calibration_v{spec.version}_{tier}.md"
-        _calibration_report(report, tier, spec, result, passed, setup["sha"], pin)
+        _calibration_report(report, tier, spec, result, passed, setup["sha"], pin, distinct)
         print(f"{setup['name'] or tier} ({describe(pin)}):")
         for label in ("supported", "not_supported"):
             hits, total, interval = result[label]
             print(f"  {label} recall: {hits} of {total}" + (f" (95% interval {interval[0]:.2f} to {interval[1]:.2f})" if interval else ""))
+            if distinct:
+                hits, total, _ = distinct[label]
+                print(f"  {label} recall per distinct sentence: {hits} of {total}")
         print("  PASS" if passed else "  FAIL", f"against the spec minimums. Saved: {report}")
     print(REFEREE_CAVEAT)
     return 0 if any_passed else 1
@@ -1060,6 +1153,17 @@ def main(argv: list[str] | None = None) -> int:
                      "doc_prefix, or an empty string for none (default: the spec's)")
     ref.add_argument("--threshold", type=float, help="calibrate run: checker threshold (default: the spec's)")
     ref.add_argument("--gguf-env", help="calibrate run (dev): the variable naming the referee file (default: the spec's)")
+    ref.add_argument("--round", choices=("v1", "v2"), default="v1",
+                     help="calibrate: v1 (default) or v2: dev is the 210 v1 pairs, the holdout is the sealed "
+                     "results/calibration_v2_holdout.csv, files go to results/referee_rework_v2/")
+    ref.add_argument("--exclude", nargs="+", metavar="CSV",
+                     help="calibrate sample: leave out every sentence in these CSVs' statement column (v2 sampling)")
+    ref.add_argument("--distinct", action="store_true",
+                     help="calibrate sample: one pair per distinct sentence (v2 sampling)")
+    ref.add_argument("--append", action="store_true",
+                     help="calibrate sample (v2): add a batch of new sentences to an existing --out file")
+    ref.add_argument("--n", type=int, help="calibrate sample|spot: how many pairs (default 150 or 25; v2: 100 or 20)")
+    ref.add_argument("--seed", type=int, help="calibrate sample|spot: the draw's seed (default: the plan's)")
     snap = evaluate.add_mutually_exclusive_group()
     snap.add_argument("--record-search", metavar="DIR", help="save the page searches of local and offline modes")
     snap.add_argument("--replay-search", metavar="DIR", help="answer the page searches from a recording, offline")
