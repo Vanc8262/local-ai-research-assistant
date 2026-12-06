@@ -39,7 +39,7 @@ if (-not $env:QWEN_DRAFT_ARGS) {
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($qwenDraft) {
         # No quotes around the path: llama-swap passes them through, and llama-server then looks for a
-        # file named '"D:\...gguf"' (2026-12-06). shortcut: a path with spaces breaks; move the file if so.
+        # file named '"D:\...gguf"' (2026-12-06). So the draft's path must not contain spaces.
         $env:QWEN_DRAFT_ARGS = "--model-draft $($qwenDraft.FullName) --spec-type draft-mtp --spec-draft-n-max 2"
     } else {
         $env:QWEN_DRAFT_ARGS = "-np 1"
