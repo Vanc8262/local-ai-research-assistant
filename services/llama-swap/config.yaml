@@ -28,9 +28,13 @@ models:
   "gemma-4-e4b-qat":
     cmd: |
       ${server} -m "${env.GEMMA_GGUF}" -c 32768 ${lean}
+  # QWEN_DRAFT_ARGS adds the MTP draft (Qwen3.5-9B-MTP-ONLY, a4lg) for speculative decoding: decode at a
+  # 16K prompt went from 48.8 to 81.1 tok/s with the same tools score, for 1.3 GB more VRAM (7.8 GB at 32K)
+  # and ~9% slower prefill (results/qwen4_probe_2026-12-05.md, side arm S1). Without the draft file the
+  # start script sets a no-op flag and Qwen runs as before.
   "qwen3.5-9b":
     cmd: |
-      ${server} -m "${env.QWEN_GGUF}" -c 32768 ${lean}
+      ${server} -m "${env.QWEN_GGUF}" -c 32768 ${lean} ${env.QWEN_DRAFT_ARGS}
   # The bench's pinned judge. Without a REFEREE_GGUF the start script points it at a file that
   # does not exist, so only a request for "referee" fails; `assistant referee` needs the real file.
   "referee":

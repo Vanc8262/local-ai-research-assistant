@@ -140,3 +140,15 @@ def test_gpu_snapshot_reads_decimal_temperature(monkeypatch):
     monkeypatch.setattr(sysmon.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
         a, 0, stdout="NVIDIA GeForce RTX 3060, 12288, 401, 11713, 6, 42.28\n"))
     assert sysmon.gpu_snapshot()["vram_free_mb"] == 11713
+
+
+def test_qwen_backup_is_served_with_its_mtp_draft():
+    """S1 met (2026-12-05) and Van chose to switch: the qwen3.5-9b entry carries QWEN_DRAFT_ARGS, and the
+    start script falls back to a no-op flag (never "") when the draft file is missing."""
+    import re
+    config = (ROOT / "services" / "llama-swap" / "config.yaml").read_text(encoding="utf-8")
+    entry = re.search(r'^  "qwen3\.5-9b":\n    cmd: \|\n      (.+)$', config, flags=re.M).group(1)
+    assert "${env.QWEN_DRAFT_ARGS}" in entry
+    script = (ROOT / "scripts" / "start_llama_swap.ps1").read_text(encoding="utf-8")
+    assert "--spec-type draft-mtp --spec-draft-n-max 2" in script
+    assert '$env:QWEN_DRAFT_ARGS = "-np 1"' in script

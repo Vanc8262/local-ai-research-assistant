@@ -31,6 +31,18 @@ $env:PATH = "$bin;$env:PATH"
 
 $env:GEMMA_GGUF = Find-One $Models "*gemma-4-E4B*q4_0*.gguf" "Gemma 4 E4B QAT"
 $env:QWEN_GGUF = Find-One $Models "*Qwen3.5-9B*Q4_K_M*.gguf" "Qwen3.5 9B Q4_K_M"
+# Qwen3.5 9B's MTP draft (D:\models\qwen3.5-9b-mtp, from a4lg/Qwen3.5-9B-MTP-ONLY-GGUF): speeds up
+# decoding about 1.66x. If the file is missing, QWEN_DRAFT_ARGS gets a harmless repeat of -np 1 (not "",
+# which deletes the variable in PowerShell) and Qwen runs without speculative decoding.
+if (-not $env:QWEN_DRAFT_ARGS) {
+    $qwenDraft = Get-ChildItem -Path $Models -Recurse -File -Filter "*Qwen3.5-9B-MTP-ONLY*Q4_K_M*.gguf" -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($qwenDraft) {
+        $env:QWEN_DRAFT_ARGS = "--model-draft `"$($qwenDraft.FullName)`" --spec-type draft-mtp --spec-draft-n-max 2"
+    } else {
+        $env:QWEN_DRAFT_ARGS = "-np 1"
+    }
+}
 $env:NOMIC_GGUF = Find-One $Models "*nomic-embed-text-v1.5*.gguf" "nomic-embed-text v1.5"
 
 # The bench referee is optional: set REFEREE_GGUF to its file before starting (it is passed through
@@ -90,6 +102,6 @@ if (-not $swap) {
 if (-not $swap) { throw "llama-swap not found. Install it with: winget install mostlygeek.llama-swap" }
 
 Write-Host "llama-server: $env:LLAMA_SERVER"
-Write-Host "Gemma: $env:GEMMA_GGUF`nQwen:  $env:QWEN_GGUF`nNomic: $env:NOMIC_GGUF"
+Write-Host "Gemma: $env:GEMMA_GGUF`nQwen:  $env:QWEN_GGUF ($env:QWEN_DRAFT_ARGS)`nNomic: $env:NOMIC_GGUF"
 Write-Host "llama-swap on http://$Listen (Ctrl+C to stop)"
 & $swap --config (Join-Path $repo "services\llama-swap\config.yaml") --listen $Listen
