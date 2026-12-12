@@ -658,7 +658,8 @@ def passages_sheet(rows: list[dict], runs_dir: Path, out: Path, header: str) -> 
 # ---- round v3: a fresh distinct-sentence holdout for the agreement bar (v3 plan, Task 1) ----
 
 V3_SEED = 20261212
-V3_MAX_PAIRS = 140
+V3_MAX_PAIRS = 140          # hard cap; --n above it is refused
+V3_DEFAULT_PAIRS = 100      # the design says "about 100"
 V3_PREFIX = "w"
 V3_SHARES = {"removed": 0.5, "doubtful": 0.3, "supported": 0.2}   # preferred order: the checker removed or doubted
 V3_MIN_NOT_SUPPORTED = 40   # target: pairs likely not_supported (strata removed + doubtful)
@@ -674,15 +675,15 @@ V3_HEADER = """# Referee calibration v3: holdout passages
 
 
 def sample_v3(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude: list[Path], record: Path,
-              n: int = V3_MAX_PAIRS, seed: int = V3_SEED, runs_dir: Path | None = None,
+              n: int = V3_DEFAULT_PAIRS, seed: int = V3_SEED, runs_dir: Path | None = None,
               passages: Path | None = None) -> list[dict]:
     """Draw the v3 holdout: up to n pairs (ids w001...), one per distinct sentence, none of whose
     sentences is in an `exclude` CSV, preferring pairs the pipeline's own checker removed or doubted
     (V3_SHARES) so that at least V3_MIN_NOT_SUPPORTED are likely not_supported. Writes `out` with
     label, labeller, note and stratum blank, the passages sheet for every pair to `passages`
     (default <out dir>/calibration_v3_holdout_passages.md), and to `record` (JSON, for the
-    analysis, not for labellers) the seed, n, shares, strata counts, per-pair strata and the
-    excluded files. Refuses to overwrite any of the three."""
+    analysis, not for labellers) the seed, n, shares, stratum counts (never per-pair strata: Claude labels on the same PC and
+    must stay blind to the pipeline's verdicts) and the excluded files. Refuses to overwrite any of the three."""
     out, record = Path(out), Path(record)
     passages = Path(passages) if passages else out.with_name("calibration_v3_holdout_passages.md")
     for path in (passages, record):
@@ -697,7 +698,6 @@ def sample_v3(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude: list
         "round": "v3", "seed": seed, "n": len(rows), "requested": n, "shares": V3_SHARES, "strata": counts,
         "likely_not_supported": likely, "target_not_supported": V3_MIN_NOT_SUPPORTED,
         "target_met": likely >= V3_MIN_NOT_SUPPORTED,
-        "pair_strata": {r["pair_id"]: r["stratum"] for r in rows},
         "pairs_file": str(out), "pairs_sha256": _sha256(out) if rows else "",
         "excluded_files": [str(Path(p)) for p in exclude]}, indent=2) + "\n", encoding="utf-8")
     passages_sheet(rows, runs_dir or Path("runs"), passages, V3_HEADER.format(n=len(rows), seed=seed))

@@ -1176,11 +1176,14 @@ def test_sample_v3_writes_blind_files_and_a_private_record(tmp_path):
     assert info["seed"] == 20261212 and info["n"] == 40 and info["excluded_files"] == [str(old)]
     assert sum(info["strata"].values()) == 40 and info["strata"]["removed"] == 20
     assert info["likely_not_supported"] == 32 and info["target_met"] is False   # target is 40 of 140, not of 40
-    assert info["pair_strata"]["w001"] in ("removed", "doubtful", "supported")
+    assert "pair_strata" not in info and "w001" not in json.dumps(info)   # counts only: labellers stay blind
     with pytest.raises(ValueError, match="exists"):
         calibration.sample_v3([eval_dir], tmp_path / "again.csv", {"d1"}, [old], record, n=40, runs_dir=tmp_path,
                               passages=tmp_path / "other.md")
     assert not (tmp_path / "again.csv").exists()
+    with pytest.raises(ValueError, match="cap of 140"):   # --n above the cap is refused
+        calibration.sample_v3([eval_dir], tmp_path / "big.csv", {"d1"}, [old], tmp_path / "big.json", n=141,
+                              runs_dir=tmp_path, passages=tmp_path / "big.md")
 
 
 def test_blind_header_keeps_the_v2_wording():
@@ -1217,7 +1220,10 @@ def test_cli_v3_sample_excludes_v1_and_v2_by_default(calibrate, monkeypatch, cap
     assert excluded == ["calibration_v1_dev.csv", "calibration_v1_holdout.csv", "calibration_v2_holdout.csv",
                         "extra.csv"]
     assert record == results / "referee_rework_v3" / "sample.json"
-    assert (kw["n"], kw["seed"]) == (140, 20261212)
-    assert "Warning: only 12" in capsys.readouterr().out
+    assert (kw["n"], kw["seed"]) == (100, 20261212)
+    warning = capsys.readouterr().out
+    assert "Warning: only 12" in warning and "fell short" in warning and "--n 140" in warning \
+        and "deviations.md" in warning
     assert calibrate("sample", "runs/eval-x", "--round", "v3", "--append") == 1
+    assert calibrate("sample", "runs/eval-x", "--round", "v3", "--n", "140") == 0 and seen[-1][3]["n"] == 140
     assert calibrate("seal", "x.csv", "--round", "v3") == 1                        # not built yet: Task 2

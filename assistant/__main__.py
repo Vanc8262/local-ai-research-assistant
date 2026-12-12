@@ -842,6 +842,15 @@ def _calibration_report(path: Path, tier: str, spec, result: dict, passed: bool,
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def _dev_question_ids(spec) -> set[str]:
+    """Ids of every dev question named in the bench spec; these are kept out of calibration samples."""
+    ids: set[str] = set()
+    for path in spec.questions.get("dev", []):
+        path = Path(path) if Path(path).is_absolute() or Path(path).is_file() else Path(REPO_ROOT) / path
+        ids |= {q.id for q in load_questions(path)}
+    return ids
+
+
 def cmd_calibrate(settings, args) -> int:
     """referee calibrate sample|spot|agree|run (README: research bench). The default files are in the
     repo's results/, named after the bench version: calibration_v<version>.csv, ..._spot.csv, and the
@@ -937,33 +946,29 @@ def cmd_calibrate(settings, args) -> int:
             missing = [str(f) for f in defaults if not f.is_file()]
             if missing:   # default-deny: no sampling unless every earlier sentence can be excluded
                 raise ValueError("round v3 excludes the v1 and v2 pairs; missing " + ", ".join(missing))
-            dev_ids = set()
-            for path in spec.questions.get("dev", []):
-                path = Path(path) if Path(path).is_absolute() or Path(path).is_file() else Path(REPO_ROOT) / path
-                dev_ids |= {q.id for q in load_questions(path)}
+            dev_ids = _dev_question_ids(spec)
             out = Path(args.out) if args.out else results / "calibration_v3_pairs.csv"
             rows = calibration.sample_v3(
                 [Path(p) for p in rest], out, dev_ids, defaults + [Path(p) for p in args.exclude or []],
                 results / "referee_rework_v3" / "sample.json",
-                n=args.n if args.n is not None else calibration.V3_MAX_PAIRS,
+                n=args.n if args.n is not None else calibration.V3_DEFAULT_PAIRS,
                 seed=args.seed if args.seed is not None else calibration.V3_SEED,
                 runs_dir=settings.runs_dir,
                 passages=out.with_name("calibration_v3_holdout_passages.md"))
             note = json.loads((results / "referee_rework_v3" / "sample.json").read_text(encoding="utf-8"))
             print(f"Sampled {len(rows)} pairs into {out} (unlabelled) and their passages into "
-                  f"{out.with_name('calibration_v3_holdout_passages.md')}. Strata and seed are in "
+                  f"{out.with_name('calibration_v3_holdout_passages.md')}. Stratum counts and seed are in "
                   f"{results / 'referee_rework_v3' / 'sample.json'}; labellers don't read it.")
             if not note["target_met"]:
                 print(f"Warning: only {note['likely_not_supported']} pairs are likely not_supported "
-                      f"(target {note['target_not_supported']}); the pool is short of removed or doubtful sentences.")
+                      f"(target {note['target_not_supported']}); the pool fell short of removed or doubtful "
+                      f"sentences. The PC may redraw once with --n {calibration.V3_MAX_PAIRS} before any "
+                      f"labelling, logged as a deviation in results/referee_rework_v3/deviations.md.")
             return 0 if rows else 1
         if action == "sample" and v2 and not (args.exclude and args.distinct):
             raise ValueError("round v2 sampling needs --exclude <v1 csvs> and --distinct")
         if action == "sample" and (args.exclude or args.distinct):
-            dev_ids = set()
-            for path in spec.questions.get("dev", []):
-                path = Path(path) if Path(path).is_absolute() or Path(path).is_file() else Path(REPO_ROOT) / path
-                dev_ids |= {q.id for q in load_questions(path)}
+            dev_ids = _dev_question_ids(spec)
             out = Path(args.out) if args.out else results / "calibration_v2_holdout.csv"
             sealed = results / "referee_rework_v2" / "holdout.json"
             if sealed.is_file() and (Path(REPO_ROOT) / json.loads(sealed.read_text(encoding="utf-8"))["holdout"]["file"]
@@ -978,10 +983,7 @@ def cmd_calibrate(settings, args) -> int:
                   "and `labeller`.")
             return 0 if rows else 1
         if action == "sample":
-            dev_ids = set()
-            for path in spec.questions.get("dev", []):
-                path = Path(path) if Path(path).is_absolute() or Path(path).is_file() else Path(REPO_ROOT) / path
-                dev_ids |= {q.id for q in load_questions(path)}
+            dev_ids = _dev_question_ids(spec)
             out = Path(args.out) if args.out else results / f"calibration_v{spec.version}.csv"
             rows = calibration.sample_pairs([Path(p) for p in rest], out, dev_ids, runs_dir=settings.runs_dir)
             print(f"Sampled {len(rows)} pairs into {out}. Fill `label` (supported, not_supported, unclear) and `labeller`.")
