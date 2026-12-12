@@ -1141,3 +1141,83 @@ def test_minutes_per_100_leave_out_remark_rule_pairs():
                 "referee_reason": calibration.REMARK_REASON}] * 4)
     assert calibration.run_metrics(rows)["minutes_per_100"] == pytest.approx(10.0)          # 6 s a judged pair, not 3
     assert calibration.run_metrics(rows[4:])["minutes_per_100"] is None
+
+
+# ---- round v3 sampling (referee calibration v3, Task 1) ----
+
+def test_draw_shares_prefer_the_first_strata(tmp_path):
+    eval_dir = make_eval(tmp_path, n_runs=10)           # per run: 2 supported, 2 doubtful, 2 removed
+    rows = sample_distinct([eval_dir], tmp_path / "w.csv", {"d1"}, [], n=20, runs_dir=tmp_path, prefix="w",
+                           shares={"removed": 0.5, "doubtful": 0.3, "supported": 0.2})
+    counts = {s: sum(r["stratum"] == s for r in rows) for s in ("removed", "doubtful", "supported")}
+    assert counts == {"removed": 10, "doubtful": 6, "supported": 4}
+    # a short stratum is topped up from the preferred ones, in order
+    short = sample_distinct([eval_dir], tmp_path / "w2.csv", {"d1"}, [], n=40, runs_dir=tmp_path, prefix="w",
+                            shares={"removed": 0.9, "doubtful": 0.05, "supported": 0.05})
+    assert len(short) == 40 and sum(r["stratum"] == "removed" for r in short) == 20
+
+
+def test_sample_v3_writes_blind_files_and_a_private_record(tmp_path):
+    eval_dir = make_eval(tmp_path, n_runs=10)
+    old = write_labels(tmp_path / "old.csv", [{"pair_id": "p001", "statement": "alpha number 0 one is fast"}])
+    out, record = tmp_path / "res" / "calibration_v3_pairs.csv", tmp_path / "res" / "v3" / "sample.json"
+    rows = calibration.sample_v3([eval_dir], out, {"d1"}, [old], record, n=40, runs_dir=tmp_path)
+    assert [r["pair_id"] for r in rows] == [f"w{i:03d}" for i in range(1, 41)]
+    saved = read(out)
+    assert tuple(saved[0]) == PAIR_FIELDS
+    assert all(r["label"] == r["labeller"] == r["note"] == r["stratum"] == "" for r in saved)
+    keys = [sentence_key(r["statement"]) for r in saved]
+    assert len(set(keys)) == 40 and "alpha number 0 one is fast" not in keys
+    md = (out.parent / "calibration_v3_holdout_passages.md").read_text(encoding="utf-8")
+    assert md.count("\n## w") == 40 and "calibration_v3_labels_van.csv" in md \
+        and "calibration_v3_labels_claude.csv" in md and "v2" not in md
+    assert calibration.RULE_TEXT in md and all(w not in md for w in ("removed", "doubtful", "stratum"))
+    info = json.loads(record.read_text(encoding="utf-8"))
+    assert info["seed"] == 20261212 and info["n"] == 40 and info["excluded_files"] == [str(old)]
+    assert sum(info["strata"].values()) == 40 and info["strata"]["removed"] == 20
+    assert info["likely_not_supported"] == 32 and info["target_met"] is False   # target is 40 of 140, not of 40
+    assert info["pair_strata"]["w001"] in ("removed", "doubtful", "supported")
+    with pytest.raises(ValueError, match="exists"):
+        calibration.sample_v3([eval_dir], tmp_path / "again.csv", {"d1"}, [old], record, n=40, runs_dir=tmp_path,
+                              passages=tmp_path / "other.md")
+    assert not (tmp_path / "again.csv").exists()
+
+
+def test_blind_header_keeps_the_v2_wording():
+    assert "labels of the v2" not in calibration.BLIND_HEADER and "v2 holdout pairs" in calibration.BLIND_HEADER
+    assert calibration.BLIND_HEADER.endswith(calibration.RULE_TEXT)
+    assert "Rule (agreed 2026-11-29)" in calibration.RULE_TEXT
+
+
+def test_cli_v3_sample_excludes_v1_and_v2_by_default(calibrate, monkeypatch, capsys):
+    (calibrate.repo / "evals").mkdir()
+    for name in ("research_questions", "heldout_questions"):
+        (calibrate.repo / "evals" / f"{name}.toml").write_text(f'[[question]]\nid = "{name}"\ntext = "q"\n',
+                                                               encoding="utf-8")
+    results = calibrate.repo / "results"
+    seen = []
+
+    def fake(dirs, out, ids, exclude, record, **kw):
+        seen.append((out, [Path(p).name for p in exclude], record, kw))
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(json.dumps({"target_met": False, "likely_not_supported": 12, "target_not_supported": 40}),
+                          encoding="utf-8")
+        return [{}]
+    monkeypatch.setattr(calibration, "sample_v3", fake)
+    assert calibrate("sample", "runs/eval-x", "--round", "v3") == 1               # a default file is missing
+    assert "missing" in capsys.readouterr().out and not seen
+    for name in ("calibration_v1_dev.csv", "calibration_v1_holdout.csv"):
+        write_labels(results / name, v2_rows(1))
+    assert calibrate("sample", "runs/eval-x", "--round", "v3") == 1               # still no v2 holdout
+    assert not seen
+    write_labels(results / "calibration_v2_holdout.csv", v2_rows(1))
+    assert calibrate("sample", "runs/eval-x", "--round", "v3", "--exclude", "extra.csv") == 0
+    out, excluded, record, kw = seen[0]
+    assert out == results / "calibration_v3_pairs.csv"
+    assert excluded == ["calibration_v1_dev.csv", "calibration_v1_holdout.csv", "calibration_v2_holdout.csv",
+                        "extra.csv"]
+    assert record == results / "referee_rework_v3" / "sample.json"
+    assert (kw["n"], kw["seed"]) == (140, 20261212)
+    assert "Warning: only 12" in capsys.readouterr().out
+    assert calibrate("sample", "runs/eval-x", "--round", "v3", "--append") == 1
+    assert calibrate("seal", "x.csv", "--round", "v3") == 1                        # not built yet: Task 2

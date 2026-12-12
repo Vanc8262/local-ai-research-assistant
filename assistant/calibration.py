@@ -118,10 +118,13 @@ def _read(path: Path) -> list[dict]:
 
 
 def _draw(eval_dirs: list[Path], dev_ids: set[str], n: int, seed: int, runs_dir: Path | None,
-          exclude: set[str] | None = None, distinct: bool = False) -> list[dict]:
+          exclude: set[str] | None = None, distinct: bool = False,
+          shares: dict[str, float] | None = None) -> list[dict]:
     """About n/3 pairs from each stratum, topped up from what remains, drawn with a fixed seed.
     `exclude` drops every pair whose sentence_key is in it; `distinct` first keeps one pair per
-    sentence_key, the first in a seeded shuffle of the pool (same rng, so the draw stays seeded)."""
+    sentence_key, the first in a seeded shuffle of the pool (same rng, so the draw stays seeded).
+    `shares` (stratum -> fraction of n) replaces the equal thirds, and the top-up then takes the
+    strata in the order given, so the first ones are preferred."""
     pool, seen = [], set()
     for eval_dir in map(Path, eval_dirs):
         base = Path(runs_dir) if runs_dir else eval_dir.parent
@@ -149,13 +152,21 @@ def _draw(eval_dirs: list[Path], dev_ids: set[str], n: int, seed: int, runs_dir:
         kept = {id(p) for p in first.values()}
         pool = [p for p in pool if id(p) in kept]
     picked = []
-    share = n // len(STRATA)
-    for stratum in STRATA:
+    for stratum in (shares or STRATA):
+        share = round(n * shares[stratum]) if shares else n // len(STRATA)
         members = [p for p in pool if p["stratum"] == stratum]
         picked += rng.sample(members, min(share, len(members)))
     chosen = {id(p) for p in picked}
     rest = [p for p in pool if id(p) not in chosen]
-    picked += rng.sample(rest, min(n - len(picked), len(rest)))
+    if shares:   # top up in the preferred order, then whatever stratum is left (e.g. "other")
+        for stratum in (*shares, None):
+            members = [p for p in rest if stratum is None or p["stratum"] == stratum]
+            take = rng.sample(members, min(n - len(picked), len(members)))
+            picked += take
+            taken = {id(p) for p in take}
+            rest = [p for p in rest if id(p) not in taken]
+    else:
+        picked += rng.sample(rest, min(n - len(picked), len(rest)))
     rng.shuffle(picked)
     return picked
 
@@ -494,12 +505,14 @@ def sentences_in(paths) -> set[str]:
 
 def sample_distinct(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude: list[Path], n: int = 100,
                     seed: int = V2_SEED, runs_dir: Path | None = None, append: bool = False,
-                    distinct: bool = True) -> list[dict]:
+                    distinct: bool = True, prefix: str = V2_PREFIX, cap: int = V2_MAX_PAIRS,
+                    shares: dict[str, float] | None = None, blind: bool = False) -> list[dict]:
     """Draw up to n new pairs whose sentences are in none of the `exclude` CSVs, one per distinct
-    sentence (unless distinct=False), with the strata draw and seed of sample_pairs. Pair ids are
-    v001, v002, ... An existing `out` is refused unless `append`: then its sentences are excluded
-    too, numbering continues after its highest v id, and the new rows are appended without touching
-    the rows already there. The file may not grow past V2_MAX_PAIRS. Returns the new rows."""
+    sentence (unless distinct=False), with the strata draw and seed of sample_pairs (or the
+    `shares` of _draw). Pair ids are <prefix>001, <prefix>002, ... (v for round v2). `blind` writes
+    the file with the stratum column blank; the returned rows keep it. An existing `out` is refused unless `append`: then its sentences are excluded
+    too, numbering continues after its highest id, and the new rows are appended without touching
+    the rows already there. The file may not grow past `cap` pairs. Returns the new rows."""
     out = Path(out)
     existing: list[dict] = []
     if out.is_file():
@@ -510,19 +523,20 @@ def sample_distinct(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude
         if tuple(header) != PAIR_FIELDS:
             raise ValueError(f"{out} does not have the calibration columns, so a batch can't be appended")
         existing = _read(out)
-    if len(existing) + n > V2_MAX_PAIRS:
-        raise ValueError(f"{out} has {len(existing)} pairs; {n} more would pass the cap of {V2_MAX_PAIRS}")
+    if len(existing) + n > cap:
+        raise ValueError(f"{out} has {len(existing)} pairs; {n} more would pass the cap of {cap}")
     keys = sentences_in(exclude) | {sentence_key(r["statement"]) for r in existing}
-    numbers = [int(r["pair_id"][len(V2_PREFIX):]) for r in existing
-               if r["pair_id"].startswith(V2_PREFIX) and r["pair_id"][len(V2_PREFIX):].isdigit()]
-    picked = _draw(eval_dirs, dev_ids, n, seed, runs_dir, exclude=keys, distinct=distinct)
+    numbers = [int(r["pair_id"][len(prefix):]) for r in existing
+               if r["pair_id"].startswith(prefix) and r["pair_id"][len(prefix):].isdigit()]
+    picked = _draw(eval_dirs, dev_ids, n, seed, runs_dir, exclude=keys, distinct=distinct, shares=shares)
     for i, row in enumerate(picked, start=max(numbers, default=0) + 1):
-        row["pair_id"] = f"{V2_PREFIX}{i:03d}"
+        row["pair_id"] = f"{prefix}{i:03d}"
+    written = [{**r, "stratum": ""} for r in picked] if blind else picked
     if existing:
         with out.open("a", newline="", encoding="utf-8") as handle:
-            csv.DictWriter(handle, fieldnames=PAIR_FIELDS, extrasaction="ignore").writerows(picked)
+            csv.DictWriter(handle, fieldnames=PAIR_FIELDS, extrasaction="ignore").writerows(written)
     else:
-        _write(out, picked)
+        _write(out, written)
     return picked
 
 
@@ -578,13 +592,7 @@ def recall_distinct(rows: list[dict]) -> dict:
     return recall(list(first.values()))
 
 
-BLIND_HEADER = """# Referee calibration v2: blind label check
-
-{n} of the v2 holdout pairs, drawn with seed {seed}. Nothing here shows anyone's label or notes. Put \
-`supported`, `not_supported` or `unclear` in the `label` column of `{csv}` (one of those three words only) \
-and your name in `labeller`.
-
-Rule (agreed 2026-11-29): judge only against the passages of this one source, not against what you know \
+RULE_TEXT = """Rule (agreed 2026-11-29): judge only against the passages of this one source, not against what you know \
 is true. `supported` when the source backs the sentence's main point, unless the sentence adds a specific \
 checkable fact the source doesn't give: a number or range, a version, a named feature, tool or quoted phrase, \
 or something the source contradicts. Vague wording, emphasis and incompleteness don't count against it. A \
@@ -595,6 +603,14 @@ punctuation and singular or plural.
 The passages are the windows the referee reads from the stored source text. If they don't settle it, the full \
 stored text is in the run folder named in the CSV (`runs/<run_id>/pages/<index>.txt` or `sources.json`).
 """
+
+BLIND_HEADER = """# Referee calibration v2: blind label check
+
+{n} of the v2 holdout pairs, drawn with seed {seed}. Nothing here shows anyone's label or notes. Put \
+`supported`, `not_supported` or `unclear` in the `label` column of `{csv}` (one of those three words only) \
+and your name in `labeller`.
+
+""" + RULE_TEXT
 
 
 def blind_sheet(labelled: Path, runs_dir: Path, out: Path, n: int = 20, seed: int = V2_BLIND_SEED) -> list[dict]:
@@ -610,9 +626,17 @@ def blind_sheet(labelled: Path, runs_dir: Path, out: Path, n: int = 20, seed: in
             row[key] = strip_emphasis(row.get(key) or "").replace("**", "")
     out = Path(out)
     _write(out, picked)
-    lines = [BLIND_HEADER.format(n=len(picked), seed=seed, csv=out.name)]
+    header = BLIND_HEADER.format(n=len(picked), seed=seed, csv=out.name)
+    passages_sheet(picked, runs_dir, out.with_name(out.stem + "_passages.md"), header)
+    return picked
+
+
+def passages_sheet(rows: list[dict], runs_dir: Path, out: Path, header: str) -> None:
+    """`header`, then for each pair its id, source, question, sentence and the passages the referee
+    reads (markdown bold taken out), with an empty `Label:` line. No label, note or stratum is shown."""
+    lines = [header]
     cache: dict[Path, dict] = {}
-    for row in picked:
+    for row in rows:
         run_dir = Path(runs_dir) / row["run_id"]
         if run_dir not in cache:
             cache[run_dir] = _sources(run_dir)
@@ -628,5 +652,53 @@ def blind_sheet(labelled: Path, runs_dir: Path, out: Path, n: int = 20, seed: in
             body = strip_emphasis(passage).replace("**", "").strip()
             lines += ["\n".join("> " + line for line in body.splitlines()), ""]
         lines += ["Label: ", ""]
-    out.with_name(out.stem + "_passages.md").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
-    return picked
+    Path(out).write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+
+# ---- round v3: a fresh distinct-sentence holdout for the agreement bar (v3 plan, Task 1) ----
+
+V3_SEED = 20261212
+V3_MAX_PAIRS = 140
+V3_PREFIX = "w"
+V3_SHARES = {"removed": 0.5, "doubtful": 0.3, "supported": 0.2}   # preferred order: the checker removed or doubted
+V3_MIN_NOT_SUPPORTED = 40   # target: pairs likely not_supported (strata removed + doubtful)
+
+V3_HEADER = """# Referee calibration v3: holdout passages
+
+{n} v3 holdout pairs, drawn with seed {seed}. Nothing here shows anyone's label or notes. Copy \
+`calibration_v3_pairs.csv` to your own label file, `calibration_v3_labels_van.csv` (Van) or \
+`calibration_v3_labels_claude.csv` (Claude), then put `supported`, `not_supported` or `unclear` in its \
+`label` column (one of those three words only) and your name in `labeller`.
+
+""" + RULE_TEXT
+
+
+def sample_v3(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude: list[Path], record: Path,
+              n: int = V3_MAX_PAIRS, seed: int = V3_SEED, runs_dir: Path | None = None,
+              passages: Path | None = None) -> list[dict]:
+    """Draw the v3 holdout: up to n pairs (ids w001...), one per distinct sentence, none of whose
+    sentences is in an `exclude` CSV, preferring pairs the pipeline's own checker removed or doubted
+    (V3_SHARES) so that at least V3_MIN_NOT_SUPPORTED are likely not_supported. Writes `out` with
+    label, labeller, note and stratum blank, the passages sheet for every pair to `passages`
+    (default <out dir>/calibration_v3_holdout_passages.md), and to `record` (JSON, for the
+    analysis, not for labellers) the seed, n, shares, strata counts, per-pair strata and the
+    excluded files. Refuses to overwrite any of the three."""
+    out, record = Path(out), Path(record)
+    passages = Path(passages) if passages else out.with_name("calibration_v3_holdout_passages.md")
+    for path in (passages, record):
+        if path.exists():
+            raise ValueError(f"{path} exists; the v3 sample is drawn once")
+    rows = sample_distinct(eval_dirs, out, dev_ids, exclude, n=n, seed=seed, runs_dir=runs_dir, distinct=True,
+                           prefix=V3_PREFIX, cap=V3_MAX_PAIRS, shares=V3_SHARES, blind=True)
+    counts = {s: sum(r["stratum"] == s for r in rows) for s in sorted({r["stratum"] for r in rows})}
+    likely = sum(counts.get(s, 0) for s in ("removed", "doubtful"))
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text(json.dumps({
+        "round": "v3", "seed": seed, "n": len(rows), "requested": n, "shares": V3_SHARES, "strata": counts,
+        "likely_not_supported": likely, "target_not_supported": V3_MIN_NOT_SUPPORTED,
+        "target_met": likely >= V3_MIN_NOT_SUPPORTED,
+        "pair_strata": {r["pair_id"]: r["stratum"] for r in rows},
+        "pairs_file": str(out), "pairs_sha256": _sha256(out) if rows else "",
+        "excluded_files": [str(Path(p)) for p in exclude]}, indent=2) + "\n", encoding="utf-8")
+    passages_sheet(rows, runs_dir or Path("runs"), passages, V3_HEADER.format(n=len(rows), seed=seed))
+    return rows

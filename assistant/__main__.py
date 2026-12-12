@@ -24,6 +24,7 @@
                                                             judge an eval's reports with the pinned referee
     python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
            (v2: seal <csv> --round v2 [--reseal])
+           (v3: sample <eval dirs> --round v3 [--exclude <csv>...]; excludes the v1 and v2 pairs itself)
                                                             the referee's calibration set: sample, spot-check, compare, score
     python -m assistant scorecard runs/eval-<a> runs/eval-<b> --bench evals/bench_v1.toml [--out FILE]
                                                             fit, refereed quality and rank of bench evals; on
@@ -859,10 +860,13 @@ def cmd_calibrate(settings, args) -> int:
               "run <csv> [--round v2] [--split dev|holdout --look N] | run --round v2 --split dev")
         return 2
     results = Path(REPO_ROOT) / "results"
+    v3 = getattr(args, "round", "v1") == "v3"
     v2 = getattr(args, "round", "v1") == "v2"
     rework = results / ("referee_rework_v2" if v2 else "referee_rework")
     record_name = "holdout.json" if v2 else "split.json"
     try:
+        if v3 and action != "sample":
+            raise ValueError("round v3 has only `sample` so far")
         if action == "seal":
             if not v2:
                 raise ValueError("seal is for --round v2; v1 made its holdout with split")
@@ -926,6 +930,33 @@ def cmd_calibrate(settings, args) -> int:
             print(f"Van disagrees on {compared - agreeing} of {compared}")
             return 1 if compared - agreeing > 3 else 0
         spec = load_bench(args.bench)
+        if action == "sample" and v3:
+            if args.append:
+                raise ValueError("round v3 is drawn once; --append is not allowed")
+            defaults = [results / name for name in (*V2_DEV_FILES, V2_HOLDOUT_FILE)]   # v1 210 and v2 160 pairs
+            missing = [str(f) for f in defaults if not f.is_file()]
+            if missing:   # default-deny: no sampling unless every earlier sentence can be excluded
+                raise ValueError("round v3 excludes the v1 and v2 pairs; missing " + ", ".join(missing))
+            dev_ids = set()
+            for path in spec.questions.get("dev", []):
+                path = Path(path) if Path(path).is_absolute() or Path(path).is_file() else Path(REPO_ROOT) / path
+                dev_ids |= {q.id for q in load_questions(path)}
+            out = Path(args.out) if args.out else results / "calibration_v3_pairs.csv"
+            rows = calibration.sample_v3(
+                [Path(p) for p in rest], out, dev_ids, defaults + [Path(p) for p in args.exclude or []],
+                results / "referee_rework_v3" / "sample.json",
+                n=args.n if args.n is not None else calibration.V3_MAX_PAIRS,
+                seed=args.seed if args.seed is not None else calibration.V3_SEED,
+                runs_dir=settings.runs_dir,
+                passages=out.with_name("calibration_v3_holdout_passages.md"))
+            note = json.loads((results / "referee_rework_v3" / "sample.json").read_text(encoding="utf-8"))
+            print(f"Sampled {len(rows)} pairs into {out} (unlabelled) and their passages into "
+                  f"{out.with_name('calibration_v3_holdout_passages.md')}. Strata and seed are in "
+                  f"{results / 'referee_rework_v3' / 'sample.json'}; labellers don't read it.")
+            if not note["target_met"]:
+                print(f"Warning: only {note['likely_not_supported']} pairs are likely not_supported "
+                      f"(target {note['target_not_supported']}); the pool is short of removed or doubtful sentences.")
+            return 0 if rows else 1
         if action == "sample" and v2 and not (args.exclude and args.distinct):
             raise ValueError("round v2 sampling needs --exclude <v1 csvs> and --distinct")
         if action == "sample" and (args.exclude or args.distinct):
@@ -1288,8 +1319,9 @@ def main(argv: list[str] | None = None) -> int:
                      "doc_prefix, or an empty string for none (default: the spec's)")
     ref.add_argument("--threshold", type=float, help="calibrate run: checker threshold (default: the spec's)")
     ref.add_argument("--gguf-env", help="calibrate run (dev): the variable naming the referee file (default: the spec's)")
-    ref.add_argument("--round", choices=("v1", "v2"), default="v1",
-                     help="calibrate: v1 (default) or v2: dev is the 210 v1 pairs, the holdout is the sealed "
+    ref.add_argument("--round", choices=("v1", "v2", "v3"), default="v1",
+                     help="calibrate: v1 (default), v3 (sample only: fresh distinct pairs, v1 and v2 sentences excluded, "
+                     "files in results/referee_rework_v3/) or v2: dev is the 210 v1 pairs, the holdout is the sealed "
                      "results/calibration_v2_holdout.csv, files go to results/referee_rework_v2/")
     ref.add_argument("--reseal", action="store_true",
                      help="calibrate seal --round v2: replace the v2 seal, keeping the old one in the record; "
