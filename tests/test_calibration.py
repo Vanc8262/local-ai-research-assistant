@@ -781,6 +781,27 @@ def test_cli_v2_seal_once_then_holdout_looks(calibrate, monkeypatch, capsys):
     assert calibrate.state["judged"] == 6
 
 
+def test_cli_v2_reseal_replaces_the_seal_before_any_look(calibrate, monkeypatch):
+    rework, holdout = v2_repo(calibrate, monkeypatch)
+    reseal = ("seal", str(holdout), "--round", "v2", "--reseal")
+    assert calibrate(*reseal) == 1                                                        # nothing sealed yet
+    assert calibrate("seal", str(holdout), "--round", "v2") == 0
+    first = json.loads((rework / "holdout.json").read_text(encoding="utf-8"))
+    assert "resealed_from" not in first
+    assert calibrate("seal", str(holdout), "--round", "v2") == 1                          # plain seal still refuses
+    holdout.write_text(holdout.read_text(encoding="utf-8").replace("not_supported", "supported", 1), encoding="utf-8")
+    assert calibrate(*reseal) == 0
+    second = json.loads((rework / "holdout.json").read_text(encoding="utf-8"))
+    assert second["resealed_from"] == [first["holdout"]] and second["holdout"]["sha256"] != first["holdout"]["sha256"]
+    holdout.write_text(holdout.read_text(encoding="utf-8").replace("unclear", "supported", 1), encoding="utf-8")
+    assert calibrate(*reseal) == 0
+    third = json.loads((rework / "holdout.json").read_text(encoding="utf-8"))
+    assert third["resealed_from"] == [first["holdout"], second["holdout"]]
+    calibration.record_look(rework / "holdout_looks.csv", {"look": 1})
+    assert calibrate(*reseal) == 1                                                        # a look is logged
+    assert json.loads((rework / "holdout.json").read_text(encoding="utf-8")) == third
+
+
 def test_cli_v2_holdout_refusals_before_judging(calibrate, monkeypatch, capsys):
     import assistant.__main__ as cli_mod
     rework, holdout = v2_repo(calibrate, monkeypatch)

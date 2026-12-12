@@ -23,6 +23,7 @@
     python -m assistant referee runs/eval-<id> --bench evals/bench_v1.toml
                                                             judge an eval's reports with the pinned referee
     python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
+           (v2: seal <csv> --round v2 [--reseal])
                                                             the referee's calibration set: sample, spot-check, compare, score
     python -m assistant scorecard runs/eval-<a> runs/eval-<b> --bench evals/bench_v1.toml [--out FILE]
                                                             fit, refereed quality and rank of bench evals; on
@@ -854,7 +855,7 @@ def cmd_calibrate(settings, args) -> int:
                       and args.split == "dev")   # reads both v1 files itself
     if action not in ("sample", "spot", "agree", "split", "seal", "run") or not (rest or v2_dev_default):
         print("Usage: referee calibrate sample <eval dirs> [--exclude <csv>... --distinct --append] | spot <csv> | "
-              "agree <claude csv> <van csv> | split <csv> [--extra <csv>] | seal <csv> --round v2 | "
+              "agree <claude csv> <van csv> | split <csv> [--extra <csv>] | seal <csv> --round v2 [--reseal] | "
               "run <csv> [--round v2] [--split dev|holdout --look N] | run --round v2 --split dev")
         return 2
     results = Path(REPO_ROOT) / "results"
@@ -865,7 +866,14 @@ def cmd_calibrate(settings, args) -> int:
         if action == "seal":
             if not v2:
                 raise ValueError("seal is for --round v2; v1 made its holdout with split")
-            if (rework / record_name).is_file():
+            old = None
+            if args.reseal:
+                if not (rework / record_name).is_file():
+                    raise ValueError(f"{rework / record_name} is missing: nothing to re-seal")
+                if calibration.read_looks(rework / "holdout_looks.csv"):
+                    raise ValueError("a holdout look is logged: re-sealing now would hide relabelling after seeing scores")
+                old = json.loads((rework / record_name).read_text(encoding="utf-8"))
+            elif (rework / record_name).is_file():
                 raise ValueError(f"{rework / record_name} exists: the v2 holdout is sealed once")
             labelled = Path(rest[0])
             dev_files = [results / name for name in V2_DEV_FILES]
@@ -874,9 +882,13 @@ def cmd_calibrate(settings, args) -> int:
                 raise ValueError("round v2 needs the v1 pairs as dev: missing " + ", ".join(missing))
             record = calibration.seal_holdout(labelled, dev_files, name=_repo_path(labelled) or str(labelled))
             record["dev"]["files"] = [_repo_path(f) or str(f) for f in dev_files]
+            if old:
+                record["resealed_from"] = old.get("resealed_from", []) + [old["holdout"]]
             rework.mkdir(parents=True, exist_ok=True)
             (rework / record_name).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
             info = record["holdout"]
+            if old:
+                print(f"re-sealed; the previous seal was sha256 {old['holdout']['sha256']}")
             print(f"holdout: {info['pairs']} pairs ({info['supported']} supported, {info['not_supported']} "
                   f"not_supported, {info['unclear']} unclear), {info['distinct_sentences']} distinct sentences")
             if info["pairs"] < 100 or info["not_supported"] < 50:
@@ -1279,6 +1291,9 @@ def main(argv: list[str] | None = None) -> int:
     ref.add_argument("--round", choices=("v1", "v2"), default="v1",
                      help="calibrate: v1 (default) or v2: dev is the 210 v1 pairs, the holdout is the sealed "
                      "results/calibration_v2_holdout.csv, files go to results/referee_rework_v2/")
+    ref.add_argument("--reseal", action="store_true",
+                     help="calibrate seal --round v2: replace the v2 seal, keeping the old one in the record; "
+                     "refused once any holdout look is logged")
     ref.add_argument("--exclude", nargs="+", metavar="CSV",
                      help="calibrate sample: leave out every sentence in these CSVs' statement column (v2 sampling)")
     ref.add_argument("--distinct", action="store_true",
