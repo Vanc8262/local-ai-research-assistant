@@ -893,7 +893,7 @@ H3_SEED = 20261212
 H3_DRAWS = 10000
 A1_MARGIN = 0.10
 A2_FLOORS = {"supported": 0.90, "not_supported": 0.70}
-A3_MAX_RATE = 0.02
+A3_MAX_FAILED = (1, 50)   # referee_failed / judged pairs <= 1/50 = 2%, compared in integers
 _TWO = ("supported", "not_supported")
 
 
@@ -926,34 +926,40 @@ def v3_verdict(verdict_rows: list[dict], van_labels: dict, claude_labels: dict,
       unclear, is excluded from all three kappas.
     - Recalls are against the adjudicated label; a referee_failed pair is a MISS (kept in the
       denominator, never a hit).
-    - referee_failed rate is failed / scored pairs; A3 passes at or below 2%.
+    - referee_failed rate is failed / ALL judged pairs (every verdict row, including adjudicated-unclear
+      pairs); the numerator is every referee_failed row among them. A3 passes at or below 2%.
     - A1: mean(kappa_ref_van, kappa_ref_claude) - kappa_van_claude >= -0.10 (a difference of exactly
       -0.10 passes; a tiny float tolerance guards the boundary). An undefined kappa fails A1.
     - A2: supported recall >= 0.90 and not_supported recall >= 0.70 (a label with no pairs fails).
-    - a1_ci: 2.5th and 97.5th percentiles of the A1 difference over `draws` bootstrap resamples of the
-      kappa triples (random.Random(seed)); reported, never deciding. Draws where a kappa is undefined
-      are skipped and counted in `ci_skipped`.
+    - a1_ci: 2.5th and 97.5th percentiles of the A1 difference over `draws` bootstrap resamples
+      (random.Random(seed)) of ALL scored pairs, with replacement; which resampled pairs are
+      kappa-eligible is recomputed inside each draw, so their number varies. Reported, never deciding.
+      Draws where a kappa is undefined are skipped and counted in `ci_skipped`.
     - h3 is "supported" only if A1, A2 and A3 all pass, else "rejected"."""
     scored = [r for r in verdict_rows if r.get("label") in _TWO]
     dropped = len(verdict_rows) - len(scored)
-    failed = sum(_true(r.get("referee_failed")) for r in scored)
+    failed = sum(_true(r.get("referee_failed")) for r in verdict_rows)
     recalls = {}
     for label in _TWO:
         mine = [r for r in scored if r["label"] == label]
         hits = sum(r.get("referee_verdict") == label and not _true(r.get("referee_failed")) for r in mine)
         recalls[label] = {"hits": hits, "total": len(mine), "recall": hits / len(mine) if mine else None}
-    triples = []
+    triples, per_pair = [], []   # per_pair: each scored pair's kappa triple, or None when not eligible
     for r in scored:
         pid = r["pair_id"]
         verdict, van, claude = r.get("referee_verdict"), _label_of(van_labels, pid), _label_of(claude_labels, pid)
         if not _true(r.get("referee_failed")) and verdict in _TWO and van in _TWO and claude in _TWO:
             triples.append((verdict, van, claude))
+            per_pair.append(triples[-1])
+        else:
+            per_pair.append(None)
     diff, kappas = _a1_difference(triples)
     rng = random.Random(seed)
     values, skipped = [], 0
-    if triples:
+    if per_pair:
         for _ in range(draws):
-            d, _k = _a1_difference([triples[rng.randrange(len(triples))] for _ in triples])
+            drawn = [per_pair[rng.randrange(len(per_pair))] for _ in per_pair]
+            d, _k = _a1_difference([t for t in drawn if t is not None])
             if d is None:
                 skipped += 1
             else:
@@ -962,13 +968,13 @@ def v3_verdict(verdict_rows: list[dict], van_labels: dict, claude_labels: dict,
     ci = (values[int(0.025 * len(values))], values[min(len(values) - 1, int(0.975 * len(values)))]) if values else None
     a1 = diff is not None and diff >= -A1_MARGIN - 1e-9
     a2 = all(recalls[label]["total"] and recalls[label]["recall"] >= floor for label, floor in A2_FLOORS.items())
-    a3 = failed * 50 <= len(scored)   # failed / scored <= 2%, in integers
-    return {"pairs": len(scored), "dropped_unclear": dropped, "kappa_pairs": len(triples),
+    a3 = failed * A3_MAX_FAILED[1] <= A3_MAX_FAILED[0] * len(verdict_rows)
+    return {"pairs": len(scored), "judged_pairs": len(verdict_rows), "dropped_unclear": dropped, "kappa_pairs": len(triples),
             "kappa_ref_van": kappas[0] if kappas else None, "kappa_ref_claude": kappas[1] if kappas else None,
             "kappa_van_claude": kappas[2] if kappas else None, "a1_diff": diff, "a1_ci": ci,
             "ci_draws": draws, "ci_skipped": skipped, "seed": seed,
             "recall_supported": recalls["supported"], "recall_not_supported": recalls["not_supported"],
-            "referee_failed": failed, "referee_failed_rate": failed / len(scored) if scored else None,
+            "referee_failed": failed, "referee_failed_rate": failed / len(verdict_rows) if verdict_rows else None,
             "a1": a1, "a2": a2, "a3": a3, "h3": "supported" if a1 and a2 and a3 else "rejected"}
 
 
@@ -991,7 +997,7 @@ def render_v3_verdict(v: dict) -> str:
         ("A2 supported recall", f"{rs['hits']}/{rs['total']} = {num(rs['recall'])}", ">= 0.90"),
         ("A2 not_supported recall", f"{rn['hits']}/{rn['total']} = {num(rn['recall'])}",
          f">= 0.70; A2 {mark(v['a2'])}"),
-        ("A3 referee_failed", f"{v['referee_failed']}/{v['pairs']} = {num(v['referee_failed_rate'])}",
+        ("A3 referee_failed", f"{v['referee_failed']}/{v['judged_pairs']} = {num(v['referee_failed_rate'])}",
          f"<= 0.02: {mark(v['a3'])}"),
         ("Dropped (adjudicated unclear)", str(v["dropped_unclear"]), ""),
     ]

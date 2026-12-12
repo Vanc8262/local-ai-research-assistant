@@ -1411,13 +1411,21 @@ def test_v3_a1_just_below_boundary_fails():
     assert calibrate_module().v3_verdict(*_v3_case(t), draws=10)["a1"] is False
 
 
-def test_v3_a1_boundary_exact_via_kappa_values(monkeypatch):
-    cal = calibrate_module()
-    vals = iter([0.8, 0.8, 0.9])
-    monkeypatch.setattr(cal, "cohen_kappa", lambda pairs, categories=None: next(vals))
-    diff, _ = cal._a1_difference([(S, S, S)])
-    assert diff == pytest.approx(-0.10)
-    assert diff >= -cal.A1_MARGIN - 1e-9
+# (referee, Van, Claude) triples found by search: a1_diff is exactly -0.10, and -0.1176 (just below)
+_A1_AT_BOUNDARY = [(S, N, S), (N, S, N), (S, N, N), (S, S, S), (N, N, S), (S, N, N)]
+_A1_BELOW_BOUNDARY = [(S, S, S), (S, S, N), (S, S, N), (S, N, N), (S, S, N)]
+
+
+def test_v3_a1_passes_at_exactly_minus_010():
+    out = calibrate_module().v3_verdict(*_v3_case(_A1_AT_BOUNDARY), draws=10)
+    assert out["a1_diff"] == pytest.approx(-0.10, abs=1e-12)
+    assert out["a1"] is True
+
+
+def test_v3_a1_fails_just_below_minus_010():
+    out = calibrate_module().v3_verdict(*_v3_case(_A1_BELOW_BOUNDARY), draws=10)
+    assert out["a1_diff"] == pytest.approx(-0.1176, abs=1e-3)
+    assert out["a1"] is False
 
 
 def _perfect(n_s, n_n):
@@ -1461,6 +1469,36 @@ def test_v3_failed_pair_is_a_recall_miss_and_out_of_the_kappas():
     assert out["referee_failed"] == 1 and out["referee_failed_rate"] == pytest.approx(0.05)
 
 
+def test_v3_a3_counts_a_failed_pair_that_was_adjudicated_unclear():
+    cal = calibrate_module()
+    # passes only under the all-pairs denominator: 1 failed / 50 judged = 2%, but 1 / 49 scored is over
+    t = _perfect(24, 25) + [(N, S, N)]
+    out = cal.v3_verdict(*_v3_case(t, adjudicated=[S] * 24 + [N] * 25 + ["unclear"], failed={49}), draws=10)
+    assert out["pairs"] == 49 and out["judged_pairs"] == 50 and out["referee_failed"] == 1
+    assert out["referee_failed_rate"] == pytest.approx(0.02) and out["a3"] is True
+    # fails only under it: 1 failed among 50 scored passes alone, the unclear pair's failure makes 2 / 51
+    t = _perfect(25, 25) + [(N, S, N)]
+    out = cal.v3_verdict(*_v3_case(t, adjudicated=[S] * 25 + [N] * 25 + ["unclear"], failed={0, 50}), draws=10)
+    assert out["referee_failed"] == 2 and out["judged_pairs"] == 51 and out["a3"] is False
+    assert cal.v3_verdict(*_v3_case(t[:50], failed={0}), draws=10)["a3"] is True
+
+
+def test_v3_bootstrap_resamples_all_scored_pairs_so_the_eligible_count_varies():
+    cal = calibrate_module()
+    # 20 scored pairs, 4 of them ineligible (referee failed or unclear); eligibility is recomputed per draw
+    t = _perfect(8, 8) + [(S, S, S)] * 2 + [("unclear", S, S)] * 2
+    case = _v3_case(t, adjudicated=[S] * 8 + [N] * 8 + [S] * 4, failed={16, 17})
+    seen = []
+    real = cal._a1_difference
+    cal._a1_difference = lambda tr: seen.append(len(tr)) or real(tr)
+    try:
+        out = cal.v3_verdict(*case, draws=100)
+    finally:
+        cal._a1_difference = real
+    assert out["kappa_pairs"] == 16
+    assert len(set(seen[1:])) > 1 and max(seen[1:]) <= 20
+
+
 def test_v3_unclear_adjudicated_pairs_are_dropped_everywhere():
     cal = calibrate_module()
     t = _perfect(5, 5) + [(N, S, N)]
@@ -1492,7 +1530,8 @@ def test_v3_bootstrap_is_deterministic_and_seed_sensitive():
     a, b = cal.v3_verdict(*case, draws=300), cal.v3_verdict(*case, draws=300)
     assert a == b
     assert cal.v3_verdict(*case, draws=300, seed=1)["a1_ci"] != a["a1_ci"]
-    assert a["a1_ci"][0] <= a["a1_diff"] + 1 and a["seed"] == 20261212
+    lo, hi = a["a1_ci"]
+    assert -2 <= lo <= hi <= 2 and a["seed"] == 20261212
 
 
 def test_v3_bootstrap_skips_draws_with_an_undefined_kappa():
