@@ -18,3 +18,17 @@ so a pass on not_supported recall is a point estimate on a small sample, not a t
 all came from the `supported` stratum (sentences the pipeline kept); 7 of the 160 come from the `removed` stratum.
 
 **Sealed:** results/referee_rework_v2/holdout.json records the file's sha256.
+
+## 2. Pre-look relabel after the blind check (Task 9, Van chose 2026-12-12 09:05 UTC, 135/25 -> 126/34)
+
+**Found by:** Van's blind check (results/referee_rework_v2/blind_check.md). We agreed on 17 of 20, within the
+plan's limit, but all three differences went one way: Van said not_supported where I said supported. That means
+my labels were more lenient than his.
+
+**Change:** Van picked the re-check over keeping the holdout as sealed. These nine pairs are now not_supported:
+v042, v052, v077, v080, v104, v106, v141, v145 and v160. Only their `label` cells changed; the file is otherwise
+byte-identical, and the `note` cells still give my original reasons. The holdout goes from 135 supported /
+25 not_supported to 126 / 34. Still below the stop criterion of 50 not_supported (deviation 1).
+
+**Timing:** no referee had seen any v2 holdout pair. The first seal (sha256 59cb8e41...) was replaced with
+`referee calibrate seal --reseal`; holdout.json now records sha256 15ec27ef... and lists the earlier seal under `resealed_from`.
