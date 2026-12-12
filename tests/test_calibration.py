@@ -1371,3 +1371,149 @@ def test_cli_v3_adjudicate_then_seal_once_and_reseal(calibrate, capsys):
     (res / "referee_rework_v3" / "holdout_looks.csv").write_text(
         ",".join(calibration.LOOK_FIELDS) + "\n1,a,b,c,d,e,f\n", encoding="utf-8")
     assert calibrate("seal", "--round", "v3", "--reseal") == 1            # a look is logged
+
+
+# ---- v3 agreement metrics and the H3 verdict (Task 3) ----
+
+def _v3_case(triples, adjudicated=None, failed=()):
+    """(rows, van, claude) from (referee, van, claude) triples; adjudicated defaults to Van's label."""
+    rows, van, claude = [], {}, {}
+    for i, (r, v, c) in enumerate(triples):
+        pid = f"p{i}"
+        rows.append({"pair_id": pid, "label": (adjudicated[i] if adjudicated else v), "referee_verdict": r,
+                     "referee_failed": i in failed})
+        van[pid], claude[pid] = {"label": v, "note": ""}, {"label": c, "note": ""}
+    return rows, van, claude
+
+
+S, N = "supported", "not_supported"
+
+
+def test_v3_kappas_by_hand():
+    # referee/Van: 3 of 4 agree, both 50/50 marginals -> (0.75 - 0.5) / 0.5 = 0.5; Van/Claude identical -> 1.0
+    t = [(S, S, S), (S, S, S), (N, N, N), (S, N, N)]
+    out = calibrate_module().v3_verdict(*_v3_case(t), draws=50)
+    assert out["kappa_ref_van"] == pytest.approx(0.5)
+    assert out["kappa_ref_claude"] == pytest.approx(0.5)
+    assert out["kappa_van_claude"] == pytest.approx(1.0)
+    assert out["a1_diff"] == pytest.approx(-0.5)
+    assert out["a1"] is False and out["h3"] == "rejected"
+
+
+def calibrate_module():
+    from assistant import calibration
+    return calibration
+
+
+def test_v3_a1_just_below_boundary_fails():
+    # referee kappa 0.5 against humans at 1.0 -> diff -0.5
+    t = [(S, S, S), (S, S, S), (N, N, N), (S, N, N)]
+    assert calibrate_module().v3_verdict(*_v3_case(t), draws=10)["a1"] is False
+
+
+def test_v3_a1_boundary_exact_via_kappa_values(monkeypatch):
+    cal = calibrate_module()
+    vals = iter([0.8, 0.8, 0.9])
+    monkeypatch.setattr(cal, "cohen_kappa", lambda pairs, categories=None: next(vals))
+    diff, _ = cal._a1_difference([(S, S, S)])
+    assert diff == pytest.approx(-0.10)
+    assert diff >= -cal.A1_MARGIN - 1e-9
+
+
+def _perfect(n_s, n_n):
+    return [(S, S, S)] * n_s + [(N, N, N)] * n_n
+
+
+def test_v3_all_agree_supports_h3():
+    out = calibrate_module().v3_verdict(*_v3_case(_perfect(10, 10)), draws=200)
+    assert (out["a1"], out["a2"], out["a3"], out["h3"]) == (True, True, True, "supported")
+    assert out["a1_diff"] == pytest.approx(0.0)
+    assert out["a1_ci"] is not None
+
+
+def test_v3_a2_floors_at_090_and_070():
+    cal = calibrate_module()
+    # supported 9/10 = 0.90 passes, not_supported 7/10 = 0.70 passes
+    t = [(S, S, S)] * 9 + [(N, S, S)] + [(N, N, N)] * 7 + [(S, N, N)] * 3
+    out = cal.v3_verdict(*_v3_case(t), draws=10)
+    assert out["a2"] is True
+    # supported 8/10 fails
+    t = [(S, S, S)] * 8 + [(N, S, S)] * 2 + [(N, N, N)] * 10
+    assert cal.v3_verdict(*_v3_case(t), draws=10)["a2"] is False
+    # not_supported 6/10 fails
+    t = [(S, S, S)] * 10 + [(N, N, N)] * 6 + [(S, N, N)] * 4
+    assert cal.v3_verdict(*_v3_case(t), draws=10)["a2"] is False
+
+
+def test_v3_a3_at_two_percent():
+    cal = calibrate_module()
+    t = _perfect(25, 25)                                    # 50 pairs: 1 failed = 2% passes
+    assert cal.v3_verdict(*_v3_case(t, failed={0}), draws=10)["a3"] is True
+    assert cal.v3_verdict(*_v3_case(t, failed={0, 30}), draws=10)["a3"] is False   # 4%
+
+
+def test_v3_failed_pair_is_a_recall_miss_and_out_of_the_kappas():
+    cal = calibrate_module()
+    rows, van, claude = _v3_case(_perfect(10, 10), failed={0})
+    out = cal.v3_verdict(rows, van, claude, draws=10)
+    assert out["recall_supported"]["hits"] == 9 and out["recall_supported"]["total"] == 10
+    assert out["kappa_pairs"] == 19
+    assert out["referee_failed"] == 1 and out["referee_failed_rate"] == pytest.approx(0.05)
+
+
+def test_v3_unclear_adjudicated_pairs_are_dropped_everywhere():
+    cal = calibrate_module()
+    t = _perfect(5, 5) + [(N, S, N)]
+    rows, van, claude = _v3_case(t, adjudicated=[S] * 5 + [N] * 5 + ["unclear"])
+    out = cal.v3_verdict(rows, van, claude, draws=10)
+    assert out["dropped_unclear"] == 1 and out["pairs"] == 10 and out["kappa_pairs"] == 10
+    assert out["recall_supported"]["total"] == 5
+
+
+def test_v3_pairs_with_an_unclear_labeller_or_referee_leave_the_kappas_only():
+    cal = calibrate_module()
+    t = _perfect(5, 5) + [(S, "unclear", S), ("unclear", S, S)]
+    out = cal.v3_verdict(*_v3_case(t, adjudicated=[S] * 5 + [N] * 5 + [S, S]), draws=10)
+    assert out["kappa_pairs"] == 10 and out["pairs"] == 12
+
+
+def test_v3_remark_rule_pairs_count():
+    cal = calibrate_module()
+    rows, van, claude = _v3_case(_perfect(5, 5))
+    for r in rows:
+        r["referee_reason"] = "remark about sources"
+    assert cal.v3_verdict(rows, van, claude, draws=10)["kappa_pairs"] == 10
+
+
+def test_v3_bootstrap_is_deterministic_and_seed_sensitive():
+    cal = calibrate_module()
+    t = [(S, S, S)] * 8 + [(N, S, S)] * 2 + [(N, N, N)] * 7 + [(S, N, N)] * 2 + [(S, S, N)]
+    case = _v3_case(t)
+    a, b = cal.v3_verdict(*case, draws=300), cal.v3_verdict(*case, draws=300)
+    assert a == b
+    assert cal.v3_verdict(*case, draws=300, seed=1)["a1_ci"] != a["a1_ci"]
+    assert a["a1_ci"][0] <= a["a1_diff"] + 1 and a["seed"] == 20261212
+
+
+def test_v3_bootstrap_skips_draws_with_an_undefined_kappa():
+    cal = calibrate_module()
+    # one not_supported among 6: many resamples hold only supported -> kappa undefined -> skipped
+    t = [(S, S, S)] * 5 + [(N, N, N)]
+    out = cal.v3_verdict(*_v3_case(t), draws=200)
+    assert out["ci_skipped"] > 0
+    assert out["a1_diff"] == pytest.approx(0.0)
+
+
+def test_v3_undefined_point_kappa_fails_a1():
+    out = calibrate_module().v3_verdict(*_v3_case([(S, S, S)] * 5), draws=10)
+    assert out["a1"] is False and out["a1_ci"] is None and out["h3"] == "rejected"
+
+
+def test_v3_accepts_plain_label_maps_and_renders():
+    cal = calibrate_module()
+    rows, van, claude = _v3_case(_perfect(10, 10))
+    van = {k: v["label"] for k, v in van.items()}
+    out = cal.v3_verdict(rows, van, claude, draws=50)
+    text = cal.render_v3_verdict(out)
+    assert "| A1 difference" in text and "A2 supported recall" in text and text.rstrip().endswith("H3: supported")
+    assert "H3: rejected" in cal.render_v3_verdict(cal.v3_verdict(*_v3_case([(S, S, S)] * 5), draws=5))

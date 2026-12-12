@@ -885,3 +885,116 @@ def seal_v3(pairs_path: Path, van_path: Path, claude_path: Path, holdout_path: P
             "holdout": {"file": name(holdout_path), "sha256": _sha256(holdout_path), "pairs": len(held),
                         **counts({r["pair_id"]: r for r in held}),
                         "dropped_unclear": sum(r["label"] == "unclear" for r in held)}}
+
+
+# ---- round v3: agreement metrics and the H3 verdict (referee calibration v3, Task 3) ----
+
+H3_SEED = 20261212
+H3_DRAWS = 10000
+A1_MARGIN = 0.10
+A2_FLOORS = {"supported": 0.90, "not_supported": 0.70}
+A3_MAX_RATE = 0.02
+_TWO = ("supported", "not_supported")
+
+
+def _label_of(labels: dict, pair_id: str) -> str:
+    entry = labels.get(pair_id)
+    return entry.get("label", "") if isinstance(entry, dict) else (entry or "")
+
+
+def _a1_difference(triples) -> tuple[float | None, tuple | None]:
+    """(a1 difference, (kappa_ref_van, kappa_ref_claude, kappa_van_claude)) over (referee, Van, Claude)
+    triples; (None, None) when any of the three kappas is undefined."""
+    rv = cohen_kappa([(r, v) for r, v, _ in triples], categories=_TWO)
+    rc = cohen_kappa([(r, c) for r, _, c in triples], categories=_TWO)
+    vc = cohen_kappa([(v, c) for _, v, c in triples], categories=_TWO)
+    if rv is None or rc is None or vc is None:
+        return None, None
+    return (rv + rc) / 2 - vc, (rv, rc, vc)
+
+
+def v3_verdict(verdict_rows: list[dict], van_labels: dict, claude_labels: dict,
+               seed: int = H3_SEED, draws: int = H3_DRAWS) -> dict:
+    """The pre-registered H3 verdict for one look. `verdict_rows` are the saved verdict rows
+    (pair_id, adjudicated label, referee_verdict, referee_failed); `van_labels` and `claude_labels` map
+    pair_id to {"label": ...} (as load_v3_labels returns) or to the label itself.
+
+    Scored pairs are those whose adjudicated label is supported or not_supported; `dropped_unclear`
+    counts the others, which no score uses. Remark-rule pairs count everywhere.
+    - Kappas (referee-Van, referee-Claude, Van-Claude) use only scored pairs where the referee and both
+      labellers say supported or not_supported. A referee_failed pair, or one the referee called
+      unclear, is excluded from all three kappas.
+    - Recalls are against the adjudicated label; a referee_failed pair is a MISS (kept in the
+      denominator, never a hit).
+    - referee_failed rate is failed / scored pairs; A3 passes at or below 2%.
+    - A1: mean(kappa_ref_van, kappa_ref_claude) - kappa_van_claude >= -0.10 (a difference of exactly
+      -0.10 passes; a tiny float tolerance guards the boundary). An undefined kappa fails A1.
+    - A2: supported recall >= 0.90 and not_supported recall >= 0.70 (a label with no pairs fails).
+    - a1_ci: 2.5th and 97.5th percentiles of the A1 difference over `draws` bootstrap resamples of the
+      kappa triples (random.Random(seed)); reported, never deciding. Draws where a kappa is undefined
+      are skipped and counted in `ci_skipped`.
+    - h3 is "supported" only if A1, A2 and A3 all pass, else "rejected"."""
+    scored = [r for r in verdict_rows if r.get("label") in _TWO]
+    dropped = len(verdict_rows) - len(scored)
+    failed = sum(_true(r.get("referee_failed")) for r in scored)
+    recalls = {}
+    for label in _TWO:
+        mine = [r for r in scored if r["label"] == label]
+        hits = sum(r.get("referee_verdict") == label and not _true(r.get("referee_failed")) for r in mine)
+        recalls[label] = {"hits": hits, "total": len(mine), "recall": hits / len(mine) if mine else None}
+    triples = []
+    for r in scored:
+        pid = r["pair_id"]
+        verdict, van, claude = r.get("referee_verdict"), _label_of(van_labels, pid), _label_of(claude_labels, pid)
+        if not _true(r.get("referee_failed")) and verdict in _TWO and van in _TWO and claude in _TWO:
+            triples.append((verdict, van, claude))
+    diff, kappas = _a1_difference(triples)
+    rng = random.Random(seed)
+    values, skipped = [], 0
+    if triples:
+        for _ in range(draws):
+            d, _k = _a1_difference([triples[rng.randrange(len(triples))] for _ in triples])
+            if d is None:
+                skipped += 1
+            else:
+                values.append(d)
+    values.sort()
+    ci = (values[int(0.025 * len(values))], values[min(len(values) - 1, int(0.975 * len(values)))]) if values else None
+    a1 = diff is not None and diff >= -A1_MARGIN - 1e-9
+    a2 = all(recalls[label]["total"] and recalls[label]["recall"] >= floor for label, floor in A2_FLOORS.items())
+    a3 = failed * 50 <= len(scored)   # failed / scored <= 2%, in integers
+    return {"pairs": len(scored), "dropped_unclear": dropped, "kappa_pairs": len(triples),
+            "kappa_ref_van": kappas[0] if kappas else None, "kappa_ref_claude": kappas[1] if kappas else None,
+            "kappa_van_claude": kappas[2] if kappas else None, "a1_diff": diff, "a1_ci": ci,
+            "ci_draws": draws, "ci_skipped": skipped, "seed": seed,
+            "recall_supported": recalls["supported"], "recall_not_supported": recalls["not_supported"],
+            "referee_failed": failed, "referee_failed_rate": failed / len(scored) if scored else None,
+            "a1": a1, "a2": a2, "a3": a3, "h3": "supported" if a1 and a2 and a3 else "rejected"}
+
+
+def render_v3_verdict(v: dict) -> str:
+    """The H3 numbers as a markdown table plus the H3 line."""
+    def num(x, nd=3):
+        return "n/a" if x is None else f"{x:.{nd}f}"
+
+    def mark(ok):
+        return "pass" if ok else "FAIL"
+    ci = v["a1_ci"]
+    ci_text = "n/a" if ci is None else f"[{ci[0]:.3f}, {ci[1]:.3f}]"
+    rs, rn = v["recall_supported"], v["recall_not_supported"]
+    rows = [
+        ("A1 kappa(referee, Van)", num(v["kappa_ref_van"]), ""),
+        ("A1 kappa(referee, Claude)", num(v["kappa_ref_claude"]), ""),
+        ("A1 kappa(Van, Claude)", num(v["kappa_van_claude"]), f"{v['kappa_pairs']} pairs"),
+        ("A1 difference (mean referee kappa - human kappa)", num(v["a1_diff"]),
+         f">= -0.10: {mark(v['a1'])}; 95% CI {ci_text} (not deciding; {v['ci_skipped']} of {v['ci_draws']} draws skipped)"),
+        ("A2 supported recall", f"{rs['hits']}/{rs['total']} = {num(rs['recall'])}", ">= 0.90"),
+        ("A2 not_supported recall", f"{rn['hits']}/{rn['total']} = {num(rn['recall'])}",
+         f">= 0.70; A2 {mark(v['a2'])}"),
+        ("A3 referee_failed", f"{v['referee_failed']}/{v['pairs']} = {num(v['referee_failed_rate'])}",
+         f"<= 0.02: {mark(v['a3'])}"),
+        ("Dropped (adjudicated unclear)", str(v["dropped_unclear"]), ""),
+    ]
+    lines = ["| Measure | Value | Bar / note |", "|---|---|---|"]
+    lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
+    return "\n".join(lines) + f"\n\nH3: {v['h3']}\n"
