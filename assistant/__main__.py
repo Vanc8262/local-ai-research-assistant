@@ -374,6 +374,19 @@ def _dirty_paths(porcelain: str) -> list[str]:
     return paths
 
 
+def _reseal_guard(rework, record_name, reseal, version):
+    """Check a seal may be written; return the old record when re-sealing, else None."""
+    if reseal:
+        if not (rework / record_name).is_file():
+            raise ValueError(f"{rework / record_name} is missing: nothing to re-seal")
+        if calibration.read_looks(rework / "holdout_looks.csv"):
+            raise ValueError("a holdout look is logged: re-sealing now would hide relabelling after seeing scores")
+        return json.loads((rework / record_name).read_text(encoding="utf-8"))
+    if (rework / record_name).is_file():
+        raise ValueError(f"{rework / record_name} exists: the {version} holdout is sealed once")
+    return None
+
+
 def _repo_path(path: Path) -> str | None:
     """`path` relative to the repo root, as git names it, or None when it is outside the repo."""
     try:
@@ -905,15 +918,7 @@ def cmd_calibrate(settings, args) -> int:
             print(f"{summary['unclear']} pairs are unclear after adjudication and are dropped from scoring.")
             return 0
         if action == "seal" and v3:
-            old = None
-            if args.reseal:
-                if not (rework / record_name).is_file():
-                    raise ValueError(f"{rework / record_name} is missing: nothing to re-seal")
-                if calibration.read_looks(rework / "holdout_looks.csv"):
-                    raise ValueError("a holdout look is logged: re-sealing now would hide relabelling after seeing scores")
-                old = json.loads((rework / record_name).read_text(encoding="utf-8"))
-            elif (rework / record_name).is_file():
-                raise ValueError(f"{rework / record_name} exists: the v3 holdout is sealed once")
+            old = _reseal_guard(rework, record_name, args.reseal, "v3")
             record = calibration.seal_v3(
                 results / "calibration_v3_pairs.csv", results / "calibration_v3_labels_van.csv",
                 results / "calibration_v3_labels_claude.csv", results / "calibration_v3_holdout.csv",
@@ -934,15 +939,7 @@ def cmd_calibrate(settings, args) -> int:
         if action == "seal":
             if not v2:
                 raise ValueError("seal is for --round v2; v1 made its holdout with split")
-            old = None
-            if args.reseal:
-                if not (rework / record_name).is_file():
-                    raise ValueError(f"{rework / record_name} is missing: nothing to re-seal")
-                if calibration.read_looks(rework / "holdout_looks.csv"):
-                    raise ValueError("a holdout look is logged: re-sealing now would hide relabelling after seeing scores")
-                old = json.loads((rework / record_name).read_text(encoding="utf-8"))
-            elif (rework / record_name).is_file():
-                raise ValueError(f"{rework / record_name} exists: the v2 holdout is sealed once")
+            old = _reseal_guard(rework, record_name, args.reseal, "v2")
             labelled = Path(rest[0])
             dev_files = [results / name for name in V2_DEV_FILES]
             missing = [str(f) for f in dev_files if not f.is_file()]
