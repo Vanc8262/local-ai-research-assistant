@@ -837,8 +837,11 @@ def _check_v3_look(results: Path, look, setup_choice: str, retry) -> tuple[Path,
     rework = results / "referee_rework_v3"
     record = calibration.check_v3_seal(rework / "holdout.json", Path(REPO_ROOT))
     reason = calibration.check_technical_retry(look, retry)
-    if setup_choice not in (*V3_SETUP_NAMES, "all"):
-        raise ValueError(f"--setup is minicheck, qwen or all, not {setup_choice}")
+    if setup_choice == "qwen":
+        raise ValueError("--setup qwen alone is refused: qwen can only run in the same look as minicheck, the "
+                         "primary setup that decides H3; use --setup minicheck or --setup all")
+    if setup_choice not in ("minicheck", "all"):
+        raise ValueError(f"--setup is minicheck or all, not {setup_choice}")
     _require_clean_tree()
     setups_file, looks_file = results / "referee_rework_v2" / "frozen_setups.toml", rework / "holdout_looks.csv"
     sealed = [Path(REPO_ROOT) / record["pairs"]["file"], Path(REPO_ROOT) / record["labels"]["van"]["file"],
@@ -940,6 +943,17 @@ def _prepare_setups(setups: list[dict], spec, settings) -> None:
                            fetch=served_model_path)
 
 
+def _save_v3_setup(rework: Path, look: int, setup: dict) -> None:
+    """Right after a setup is judged: count its transient-error rows as referee_failed (a look has no
+    rerun) and write its verdict CSV, so a later crash keeps it."""
+    rows = setup["rows"]
+    setup["server_errors"] = calibration.v3_count_server_errors(rows)
+    for row in rows:
+        row.update({"split": "holdout", "setup": setup["name"], "setup_hash": setup_hash(setup["pin"]),
+                    "referee_sha256": setup["sha"]})
+    calibration.write_verdicts(rework / f"look{look}_{setup['name']}_verdicts.csv", rows)
+
+
 def _finish_v3_look(rework: Path, record_name: str, look: int, retry: str, setups: list[dict]) -> int:
     """Write each setup's verdict CSV and look_<N>.md with the H3 numbers (v3_verdict against both label
     files); print them. Returns 0: a rejected H3 is a result, not an error."""
@@ -948,19 +962,18 @@ def _finish_v3_look(rework: Path, record_name: str, look: int, retry: str, setup
     van = calibration.load_v3_labels(Path(REPO_ROOT) / record["labels"]["van"]["file"], pair_ids)
     claude = calibration.load_v3_labels(Path(REPO_ROOT) / record["labels"]["claude"]["file"], pair_ids)
     verdicts = {}
-    for setup in setups:
-        rows = setup["rows"]
-        for row in rows:
-            row.update({"split": "holdout", "setup": setup["name"], "setup_hash": setup_hash(setup["pin"]),
-                        "referee_sha256": setup["sha"]})
-        calibration.write_verdicts(rework / f"look{look}_{setup['name']}_verdicts.csv", rows)
-        verdicts[setup["name"]] = calibration.v3_verdict(rows, van, claude)
+    for setup in setups:   # the verdict CSVs were written as each setup finished (_save_v3_setup)
+        verdicts[setup["name"]] = dict(calibration.v3_verdict(setup["rows"], van, claude),
+                                       server_error_rows=setup["server_errors"])
     report = rework / f"look_{look}.md"
     report.write_text(calibration.render_v3_look(look, verdicts, retry) + "\n" + REFEREE_CAVEAT + "\n", encoding="utf-8")
     for name, v in verdicts.items():
-        print(f"{name}{' (primary: decides H3)' if name == calibration.V3_PRIMARY else ''}: H3 {v['h3']} "
-              f"(A1 {'pass' if v['a1'] else 'FAIL'}, A2 {'pass' if v['a2'] else 'FAIL'}, "
-              f"A3 {'pass' if v['a3'] else 'FAIL'})")
+        primary = name == calibration.V3_PRIMARY
+        checks = (f"A1 {'pass' if v['a1'] else 'FAIL'}, A2 {'pass' if v['a2'] else 'FAIL'}, "
+                  f"A3 {'pass' if v['a3'] else 'FAIL'}")
+        print(f"{name} (primary: decides H3): H3 {v['h3']} ({checks})" if primary else
+              f"{name} (secondary; same bars, does not decide H3): {checks}")
+        print(f"  rows with a server error (counted as referee_failed): {v['server_error_rows']}")
     print(f"Saved: {report}")
     print(REFEREE_CAVEAT)
     return 0
@@ -984,7 +997,7 @@ def cmd_calibrate(settings, args) -> int:
         print("Usage: referee calibrate sample <eval dirs> [--exclude <csv>... --distinct --append] | spot <csv> | "
               "agree <claude csv> <van csv> | split <csv> [--extra <csv>] | seal <csv> --round v2 [--reseal] | "
               "adjudicate --round v3 | seal --round v3 [--reseal] | run <csv> [--round v2] [--split dev|holdout --look N] | run --round v2 --split dev | "
-              'run --round v3 --look N [--setup minicheck|qwen|all] [--technical-retry "<reason>"]')
+              'run --round v3 --look N [--setup minicheck|all] [--technical-retry "<reason>"]')
         return 2
     results = Path(REPO_ROOT) / "results"
     v3 = getattr(args, "round", "v1") == "v3"
@@ -1227,6 +1240,8 @@ def cmd_calibrate(settings, args) -> int:
             for setup in setups:
                 setup["rows"] = calibration.judge_pairs(labelled, settings.runs_dir, gateway, setup["tier"],
                                                         setup["pin"], **({"judge_unclear": True} if v3 else {}))
+                if v3:
+                    _save_v3_setup(rework, args.look, setup)
         finally:
             gateway.close()
         if v3:
@@ -1484,7 +1499,8 @@ def main(argv: list[str] | None = None) -> int:
     ref.add_argument("--split", choices=("dev", "holdout"),
                      help="calibrate run: which half of the labels this CSV is; holdout needs --look")
     ref.add_argument("--setup", default="minicheck", choices=("minicheck", "qwen", "all"),
-                     help="calibrate run --round v3: which frozen setup to score (default minicheck, the primary one)")
+                     help="calibrate run --round v3: minicheck (default, the primary setup) or all (minicheck and "
+                     "qwen); qwen alone is refused, it can only run in the same look as minicheck")
     ref.add_argument("--technical-retry", metavar="REASON",
                      help="calibrate run --round v3 --look 2: why look 1 failed for a technical reason; "
                      "recorded in holdout_looks.csv")

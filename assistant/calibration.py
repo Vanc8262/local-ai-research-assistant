@@ -981,8 +981,22 @@ def v3_verdict(verdict_rows: list[dict], van_labels: dict, claude_labels: dict,
             "a1": a1, "a2": a2, "a3": a3, "h3": "supported" if a1 and a2 and a3 else "rejected"}
 
 
-def render_v3_verdict(v: dict) -> str:
-    """The H3 numbers as a markdown table plus the H3 line."""
+def v3_count_server_errors(rows: list[dict]) -> int:
+    """Round v3 looks have no rerun, so a row the referee could not judge for a transient reason (a
+    referee_error with the verdict unclear and referee_failed false) counts as referee_failed for A3.
+    Sets referee_failed on those rows in place and returns how many there were. v2 and normal runs
+    never call this."""
+    n = 0
+    for r in rows:
+        if r.get("referee_error") and not _true(r.get("referee_failed")):
+            r["referee_failed"] = True
+            n += 1
+    return n
+
+
+def render_v3_verdict(v: dict, primary: bool = True) -> str:
+    """The H3 numbers as a markdown table plus the H3 line (only for the primary setup; a secondary
+    setup's table ends without one)."""
     def num(x, nd=3):
         return "n/a" if x is None else f"{x:.{nd}f}"
 
@@ -1006,7 +1020,7 @@ def render_v3_verdict(v: dict) -> str:
     ]
     lines = ["| Measure | Value | Bar / note |", "|---|---|---|"]
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
-    return "\n".join(lines) + f"\n\nH3: {v['h3']}\n"
+    return "\n".join(lines) + (f"\n\nH3: {v['h3']}\n" if primary else "\n")
 
 
 # ---- round v3: the look runs the v2 frozen setups unchanged (referee calibration v3, Task 4) ----
@@ -1078,7 +1092,8 @@ def check_technical_retry(look: int, reason: str | None) -> str:
 
 def render_v3_look(look: int, results: dict, retry: str = "") -> str:
     """results/referee_rework_v3/look_<N>.md: per setup (name -> v3_verdict output) the H3 table, the
-    primary setup first and marked, plus the fixed minimums for reference."""
+    primary setup first and marked, plus the fixed minimums for reference. Only the primary setup's
+    section ends with an H3 line."""
     lines = [f"# Referee calibration v3: holdout look {look}", ""]
     if retry:
         lines += [f"Technical retry, reason logged before scoring: {retry}", ""]
@@ -1087,8 +1102,11 @@ def render_v3_look(look: int, results: dict, retry: str = "") -> str:
               "for reference.", ""]
     for name in sorted(results, key=lambda n: (n != V3_PRIMARY, n)):
         v = results[name]
-        lines += [f"## {name}" + (" (primary: decides H3)" if name == V3_PRIMARY else " (secondary)"), "",
-                  render_v3_verdict(v)]
+        primary = name == V3_PRIMARY
+        lines += [f"## {name}" + (" (primary: decides H3)" if primary else " (secondary; same bars, does not decide H3)"),
+                  "", render_v3_verdict(v, primary=primary),
+                  f"Rows with a server error (transient referee error, counted as referee_failed for A3 because "
+                  f"a look has no rerun): {v.get('server_error_rows', 0)}", ""]
         parts = []
         for label, minimum in V3_FIXED_MINIMUMS.items():
             r = v[f"recall_{label}"]

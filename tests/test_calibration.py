@@ -1709,10 +1709,56 @@ def test_cli_v3_look_scores_the_selected_setups_with_the_verdict(calibrate, monk
     assert len(rows) == 5 and {r["split"] for r in rows} == {"holdout"} and rows[0]["referee_sha256"]
     assert (rework / "look1_qwen_verdicts.csv").is_file()
     report = (rework / "look_1.md").read_text(encoding="utf-8")
-    assert report.index("## minicheck (primary: decides H3)") < report.index("## qwen (secondary)")
+    assert report.index("## minicheck (primary: decides H3)") < report.index("## qwen (secondary; same bars, does not decide H3)")
     assert "H3: supported" in report and "A1 difference" in report and "Dropped (adjudicated unclear) | 1" in report
     assert "minimum 0.90" in report and "minimum 0.85" in report and "not that every sentence is true" in report
-    assert "H3 supported" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "minicheck (primary: decides H3): H3 supported" in out
+    assert "qwen (secondary; same bars, does not decide H3): A1" in out and "qwen: H3" not in out
+    assert out.count("H3 supported") == 1 and "qwen (secondary; same bars, does not decide H3): H3" not in out
+    qwen = report.split("## qwen")[1]
+    assert "H3:" not in qwen.replace("does not decide H3", "") and report.count("\nH3: ") == 1
+
+
+def test_cli_v3_look_refuses_qwen_alone_and_logs_nothing(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_judge(calibrate, monkeypatch)
+    assert calibrate(*V3_RUN, "--look", "1", "--setup", "qwen") == 1
+    assert "same look as minicheck" in capsys.readouterr().out
+    assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
+    assert not list(rework.glob("look*"))
+
+
+def test_cli_v3_look_counts_transient_errors_as_failed(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+
+    def fake(labelled, runs_dir, gateway, tier, pin=None, questions=None, judge_unclear=False):
+        return [dict(r, referee_verdict="unclear" if i < 2 else r["label"], referee_failed=False,
+                     referee_error="gateway 503" if i < 2 else "") for i, r in enumerate(read(labelled))]
+    monkeypatch.setattr(calibration, "judge_pairs", fake)
+    assert calibrate(*V3_RUN, "--look", "1") == 0
+    rows = read(rework / "look1_minicheck_verdicts.csv")
+    assert [r["referee_failed"] for r in rows][:3] == ["True", "True", "False"]
+    report = (rework / "look_1.md").read_text(encoding="utf-8")
+    assert "server error (transient referee error, counted as referee_failed for A3 because a look has no rerun): 2" in report
+    assert "| A3 referee_failed | 2/5 = 0.400 | <= 0.02: FAIL |" in report
+    out = capsys.readouterr().out
+    assert "A3 FAIL" in out and "rows with a server error (counted as referee_failed): 2" in out
+
+
+def test_cli_v3_look_keeps_a_finished_setups_verdicts_if_the_next_one_crashes(calibrate, monkeypatch):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    calls = []
+
+    def fake(labelled, runs_dir, gateway, tier, pin=None, questions=None, judge_unclear=False):
+        calls.append(pin.kind)
+        if len(calls) == 2:
+            raise OSError("llama-swap died")
+        return [dict(r, referee_verdict=r["label"], referee_failed=False, referee_error="") for r in read(labelled)]
+    monkeypatch.setattr(calibration, "judge_pairs", fake)
+    assert calibrate(*V3_RUN, "--look", "1", "--setup", "all") == 1
+    assert len(read(rework / "look1_minicheck_verdicts.csv")) == 5
+    assert not (rework / "look1_qwen_verdicts.csv").exists() and not (rework / "look_1.md").exists()
 
 
 def test_cli_v3_look_reports_a_rejected_h3_and_defaults_to_minicheck(calibrate, monkeypatch, capsys):
