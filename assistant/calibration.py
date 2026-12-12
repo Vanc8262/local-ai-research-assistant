@@ -702,3 +702,186 @@ def sample_v3(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude: list
         "excluded_files": [str(Path(p)) for p in exclude]}, indent=2) + "\n", encoding="utf-8")
     passages_sheet(rows, runs_dir or Path("runs"), passages, V3_HEADER.format(n=len(rows), seed=seed))
     return rows
+
+
+# ---- round v3: two labellers, adjudication, seal (referee calibration v3, Task 2) ----
+
+def load_v3_labels(path: Path, pair_ids) -> dict[str, dict]:
+    """A labeller's file (pair_id, label, note) as {pair_id: {"label", "note"}}. ValueError, naming the
+    ids, for a label outside LABELS (blank counts), a pair_id used twice, or one not in `pair_ids`.
+    A pair the file leaves out is not an error here; `require_cover` checks that."""
+    known = set(pair_ids)
+    out: dict[str, dict] = {}
+    bad, twice, stray = [], [], []
+    for row in _read(path):
+        pid = (row.get("pair_id") or "").strip()
+        if pid in out:
+            twice.append(pid)
+        if pid not in known:
+            stray.append(pid)
+        if row.get("label") not in LABELS:
+            bad.append(pid)
+        out.setdefault(pid, {"label": row.get("label", ""), "note": (row.get("note") or "").strip()})
+    problems = []
+    if bad:
+        problems.append(f"labels must be one of {LABELS}; pairs {', '.join(bad)} are not")
+    if twice:
+        problems.append(f"pair ids used twice: {', '.join(twice)}")
+    if stray:
+        problems.append(f"pair ids not in the pairs file: {', '.join(stray)}")
+    if problems:
+        raise ValueError(f"{path}: " + "; ".join(problems))
+    return out
+
+
+def require_cover(labels: dict[str, dict], pair_ids, name: str) -> None:
+    """ValueError naming the pairs `labels` (the loaded file called `name`) does not label."""
+    missing = [p for p in pair_ids if p not in labels]
+    if missing:
+        raise ValueError(f"{name} labels do not cover every pair; missing {', '.join(missing)}")
+
+
+def v3_kappa(van: dict[str, dict], claude: dict[str, dict]) -> tuple[float | None, int]:
+    """(kappa, pairs compared) of Van and Claude over the pairs both labelled supported or not_supported."""
+    pairs = [(van[p]["label"], claude[p]["label"]) for p in van
+             if p in claude and van[p]["label"] != "unclear" and claude[p]["label"] != "unclear"]
+    return cohen_kappa(pairs, categories=("supported", "not_supported")), len(pairs)
+
+
+def v3_differing(pair_ids, van: dict[str, dict], claude: dict[str, dict]) -> list[str]:
+    """Pairs where the labels differ; unclear on either side counts as differing, even unclear on both."""
+    return [p for p in pair_ids
+            if van[p]["label"] != claude[p]["label"] or van[p]["label"] == "unclear"]
+
+
+def _line(text) -> str:
+    return " ".join(str(text or "").split())
+
+
+def write_disagreements(path: Path, pairs: list[dict], differing: list[str],
+                        van: dict[str, dict], claude: dict[str, dict]) -> None:
+    """disagreements.md: one `## <pair_id>` block per differing pair with the sentence, both labels and
+    notes, and blank `final:` and `reason:` lines for the adjudicator to fill in."""
+    by_id = {r["pair_id"]: r for r in pairs}
+    lines = ["# Disagreements: referee calibration v3", "",
+             "Fill in `final:` (supported, not_supported or unclear) and `reason:` for every pair, then run",
+             "`referee calibrate adjudicate --round v3` again. Don't edit anything else in this file.", ""]
+    for pid in differing:
+        row = by_id[pid]
+        lines += [f"## {pid}", "", f"Question: {_line(row.get('question_text'))}",
+                  f"Sentence: {_line(row['statement'])}",
+                  f"Source: {_line(row.get('source_title'))} {_line(row.get('source_url'))}".rstrip(), "",
+                  f"- Van: {van[pid]['label']}" + (f" ({_line(van[pid]['note'])})" if van[pid]["note"] else ""),
+                  f"- Claude: {claude[pid]['label']}"
+                  + (f" ({_line(claude[pid]['note'])})" if claude[pid]["note"] else ""), "",
+                  "final: ", "reason: ", ""]
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def read_disagreements(path: Path) -> dict[str, dict]:
+    """{pair_id: {"final", "reason"}} from a disagreements.md written by write_disagreements."""
+    out: dict[str, dict] = {}
+    current = None
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            current = line[3:].strip()
+            out[current] = {"final": "", "reason": ""}
+        elif current and line.startswith("final:"):
+            out[current]["final"] = line[6:].strip().lower()
+        elif current and line.startswith("reason:"):
+            out[current]["reason"] = line[7:].strip()
+    return out
+
+
+def adjudicate_v3(pairs_path: Path, van_path: Path, claude_path: Path, holdout_out: Path,
+                  disagreements: Path) -> dict:
+    """Merge the two label files into the adjudicated holdout CSV (PAIR_FIELDS; label is the agreed or
+    final one; labeller "agreed" or "adjudicated", note the reason). Returns the summary. When pairs
+    differ and `disagreements` is missing, writes it (blank finals) and returns {"open": [all of them]}
+    without a holdout; with it present, ValueError if it lists other pairs than the differing ones,
+    and {"open": [...]} (no holdout written) while any final is not one of LABELS or any reason is empty.
+    The summary always carries kappa (Van vs Claude, supported/not_supported pairs), the number
+    compared and the count of differing pairs."""
+    pairs = _read(pairs_path)
+    ids = [r["pair_id"] for r in pairs]
+    van, claude = load_v3_labels(van_path, ids), load_v3_labels(claude_path, ids)
+    require_cover(van, ids, "Van's")
+    require_cover(claude, ids, "Claude's")
+    kappa, compared = v3_kappa(van, claude)
+    differing = v3_differing(ids, van, claude)
+    summary = {"kappa": kappa, "kappa_pairs": compared, "differing": len(differing), "open": [], "unclear": 0}
+    finals: dict[str, dict] = {}
+    if differing:
+        if not Path(disagreements).is_file():
+            write_disagreements(disagreements, pairs, differing, van, claude)
+            summary["open"] = list(differing)
+            summary["written"] = True
+            return summary
+        finals = read_disagreements(disagreements)
+        if set(finals) != set(differing):
+            raise ValueError(f"{disagreements} lists different pairs than the labels now differ on "
+                             f"(extra: {', '.join(sorted(set(finals) - set(differing))) or 'none'}; "
+                             f"missing: {', '.join(sorted(set(differing) - set(finals))) or 'none'}); "
+                             "the labels changed after it was written")
+        summary["open"] = [p for p in differing if finals[p]["final"] not in LABELS or not finals[p]["reason"]]
+        if summary["open"]:
+            return summary
+    rows = []
+    for row in pairs:
+        pid = row["pair_id"]
+        if pid in finals:
+            label, labeller, note = finals[pid]["final"], "adjudicated", finals[pid]["reason"]
+        else:
+            label, labeller, note = van[pid]["label"], "agreed", ""
+        rows.append({**row, "label": label, "labeller": labeller, "note": note})
+    _write(holdout_out, rows)
+    summary["unclear"] = sum(r["label"] == "unclear" for r in rows)
+    summary["pairs"] = len(rows)
+    summary.update({label: sum(r["label"] == label for r in rows) for label in LABELS})
+    return summary
+
+
+def seal_v3(pairs_path: Path, van_path: Path, claude_path: Path, holdout_path: Path, name=lambda p: str(p)) -> dict:
+    """What results/referee_rework_v3/holdout.json records: the sha256 of the pairs CSV, both label
+    files and the adjudicated CSV, label counts per file, kappa(Van, Claude) and the number of pairs
+    whose final label is unclear (dropped from scoring). ValueError unless both label files cover every
+    pair and only those, and the holdout has exactly those pairs, each labelled one of LABELS, with
+    every pair both labellers agreed on (not unclear) keeping that label."""
+    pairs = _read(pairs_path)
+    if not pairs:
+        raise ValueError(f"{pairs_path} holds no pairs")
+    ids = [r["pair_id"] for r in pairs]
+    van, claude = load_v3_labels(van_path, ids), load_v3_labels(claude_path, ids)
+    require_cover(van, ids, "Van's")
+    require_cover(claude, ids, "Claude's")
+    held = _read(holdout_path)
+    problems = []
+    blank = [r["pair_id"] for r in held if r.get("label") not in LABELS]
+    if blank:
+        problems.append(f"labels must be one of {LABELS}; pairs {', '.join(blank)} are not")
+    held_ids = [r["pair_id"] for r in held]
+    if sorted(held_ids) != sorted(ids):
+        problems.append(f"the holdout pairs differ from the pairs file (missing: "
+                        f"{', '.join(sorted(set(ids) - set(held_ids))) or 'none'}; extra or repeated: "
+                        f"{', '.join(sorted(p for p in set(held_ids) if p not in ids or held_ids.count(p) > 1)) or 'none'})")
+    else:
+        differing = set(v3_differing(ids, van, claude))
+        changed = [r["pair_id"] for r in held if r["pair_id"] not in differing and r["label"] != van[r["pair_id"]]["label"]]
+        if changed:
+            problems.append(f"pairs {', '.join(changed)} were agreed but the holdout label differs")
+    if problems:
+        raise ValueError("; ".join(problems))
+    kappa, compared = v3_kappa(van, claude)
+
+    def counts(labels):
+        return {label: sum(v["label"] == label for v in labels.values()) for label in LABELS}
+    return {"round": "v3",
+            "pairs": {"file": name(pairs_path), "sha256": _sha256(pairs_path), "pairs": len(pairs)},
+            "labels": {"van": {"file": name(van_path), "sha256": _sha256(van_path), **counts(van)},
+                       "claude": {"file": name(claude_path), "sha256": _sha256(claude_path), **counts(claude)}},
+            "kappa_van_claude": kappa, "kappa_pairs": compared,
+            "holdout": {"file": name(holdout_path), "sha256": _sha256(holdout_path), "pairs": len(held),
+                        **counts({r["pair_id"]: r for r in held}),
+                        "dropped_unclear": sum(r["label"] == "unclear" for r in held)}}

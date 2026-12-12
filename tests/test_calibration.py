@@ -1226,4 +1226,148 @@ def test_cli_v3_sample_excludes_v1_and_v2_by_default(calibrate, monkeypatch, cap
         and "deviations.md" in warning
     assert calibrate("sample", "runs/eval-x", "--round", "v3", "--append") == 1
     assert calibrate("sample", "runs/eval-x", "--round", "v3", "--n", "140") == 0 and seen[-1][3]["n"] == 140
-    assert calibrate("seal", "x.csv", "--round", "v3") == 1                        # not built yet: Task 2
+
+
+# ---- round v3: two labellers, adjudication, seal (Task 2) ----
+
+def v3_files(res, n=6, van=None, claude=None):
+    """results/ with a v3 pairs file of n pairs and two label files; returns the three paths."""
+    rows = [{"pair_id": f"w{i:03d}", "question": "q", "question_text": "Q?", "mode": "m", "run_id": "r",
+             "statement": f"sentence number {i} is here", "index": i, "stratum": "", "source_title": "T",
+             "source_url": "u", "label": "", "labeller": "", "note": ""} for i in range(1, n + 1)]
+    res.mkdir(parents=True, exist_ok=True)
+    calibration._write(res / "calibration_v3_pairs.csv", rows)
+    out = []
+    for name, labels in (("van", van), ("claude", claude)):
+        path = res / f"calibration_v3_labels_{name}.csv"
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["pair_id", "label", "note"])
+            for i, label in enumerate(labels or [], 1):
+                writer.writerow([f"w{i:03d}", label, f"{name} note {i}"])
+        out.append(path)
+    return (res / "calibration_v3_pairs.csv", *out)
+
+
+S, N, U = "supported", "not_supported", "unclear"
+
+
+def test_load_v3_labels_names_the_bad_ids(tmp_path):
+    pairs, van, _ = v3_files(tmp_path, 3, van=[S, N, S])
+    ids = ["w001", "w002", "w003"]
+    assert calibration.load_v3_labels(van, ids)["w002"] == {"label": N, "note": "van note 2"}
+    van.write_text("pair_id,label,note\nw001, Supported ,\nw002,maybe,\nw002,supported,\nw009,supported,\nw003,,\n",
+                   encoding="utf-8")
+    with pytest.raises(ValueError) as err:
+        calibration.load_v3_labels(van, ids)
+    msg = str(err.value)
+    assert "pairs w002, w003 are not" in msg and "used twice: w002" in msg and "not in the pairs file: w009" in msg
+
+
+def test_adjudicate_v3_agreed_pairs_pass_and_differing_ones_wait(tmp_path):
+    res = tmp_path / "results"
+    pairs, van, claude = v3_files(res, 6, van=[S, S, N, N, U, S], claude=[S, N, N, N, U, S])
+    out, md = res / "calibration_v3_holdout.csv", res / "referee_rework_v3" / "disagreements.md"
+    first = calibration.adjudicate_v3(pairs, van, claude, out, md)
+    assert first["open"] == ["w002", "w005"] and not out.exists()       # unclear on both counts as differing
+    assert first["kappa_pairs"] == 5 and first["kappa"] == pytest.approx(0.615, abs=1e-3)   # w005 (unclear) is left out
+    text = md.read_text(encoding="utf-8")
+    assert "## w002" in text and "## w001" not in text and "van note 2" in text and "claude note 2" in text
+    assert text.count("final: \n") == 2 and text.count("reason: \n") == 2
+    again = calibration.adjudicate_v3(pairs, van, claude, out, md)      # nothing filled in: still open, file kept
+    assert again["open"] == ["w002", "w005"] and not out.exists()
+    md.write_text(text.replace("final: \nreason: \n", "final: not_supported\nreason: quote absent\n", 1)
+                  .replace("final: \nreason: \n", "final: unclear\nreason:\n", 1), encoding="utf-8")
+    assert calibration.adjudicate_v3(pairs, van, claude, out, md)["open"] == ["w005"]   # empty reason
+    assert not out.exists()
+    md.write_text(md.read_text(encoding="utf-8").replace("reason:\n", "reason: cannot tell\n"), encoding="utf-8")
+    done = calibration.adjudicate_v3(pairs, van, claude, out, md)
+    assert done["open"] == [] and done["unclear"] == 1 and (done["supported"], done["not_supported"]) == (2, 3)
+    rows = read(out)
+    assert tuple(rows[0]) == PAIR_FIELDS and [r["label"] for r in rows] == [S, N, N, N, U, S]
+    assert [r["labeller"] for r in rows] == ["agreed", "adjudicated", "agreed", "agreed", "adjudicated", "agreed"]
+    assert rows[1]["note"] == "quote absent"
+
+
+def test_adjudicate_v3_refuses_a_bad_final_and_a_stale_file(tmp_path):
+    res = tmp_path / "results"
+    pairs, van, claude = v3_files(res, 3, van=[S, S, N], claude=[S, N, N])
+    out, md = res / "holdout.csv", res / "d.md"
+    calibration.adjudicate_v3(pairs, van, claude, out, md)
+    md.write_text(md.read_text(encoding="utf-8").replace("final: ", "final: probably", 1)
+                  .replace("reason: ", "reason: x", 1), encoding="utf-8")
+    assert calibration.adjudicate_v3(pairs, van, claude, out, md)["open"] == ["w002"] and not out.exists()
+    claude.write_text("pair_id,label,note\nw001,supported,\nw002,supported,\nw003,supported,\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="changed after"):               # w003 now differs; w002 no longer does
+        calibration.adjudicate_v3(pairs, van, claude, out, md)
+    claude.write_text("pair_id,label,note\nw001,supported,\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="missing w002, w003"):
+        calibration.adjudicate_v3(pairs, van, claude, out, md)
+
+
+def test_adjudicate_v3_with_no_disagreement_writes_the_holdout(tmp_path):
+    res = tmp_path / "results"
+    pairs, van, claude = v3_files(res, 3, van=[S, N, N], claude=[S, N, N])
+    done = calibration.adjudicate_v3(pairs, van, claude, res / "h.csv", res / "d.md")
+    assert done["open"] == [] and not (res / "d.md").exists() and done["differing"] == 0
+    assert [r["label"] for r in read(res / "h.csv")] == [S, N, N]
+
+
+def test_seal_v3_hashes_everything_and_checks_coverage(tmp_path):
+    res = tmp_path / "results"
+    pairs, van, claude = v3_files(res, 4, van=[S, S, N, U], claude=[S, N, N, N])
+    holdout = res / "h.csv"
+    with pytest.raises(OSError):                                         # no holdout yet
+        calibration.seal_v3(pairs, van, claude, holdout)
+    rows = [{**r, "label": l} for r, l in zip(read(pairs), [S, N, N, U])]
+    calibration._write(holdout, rows)
+    record = calibration.seal_v3(pairs, van, claude, holdout, name=lambda p: p.name)
+    assert record["pairs"]["sha256"] == calibration._sha256(pairs) and record["pairs"]["pairs"] == 4
+    assert record["labels"]["van"] == {"file": van.name, "sha256": calibration._sha256(van), S: 2, N: 1, U: 1}
+    assert record["labels"]["claude"]["sha256"] == calibration._sha256(claude)
+    assert record["holdout"]["sha256"] == calibration._sha256(holdout) and record["holdout"]["dropped_unclear"] == 1
+    assert record["kappa_pairs"] == 3 and record["kappa_van_claude"] == pytest.approx(0.4)   # w004 (unclear) left out
+    calibration._write(holdout, [{**r, "label": ""} if r["pair_id"] == "w002" else r for r in rows])
+    with pytest.raises(ValueError, match="pairs w002 are not"):
+        calibration.seal_v3(pairs, van, claude, holdout)
+    calibration._write(holdout, [{**r, "label": N} if r["pair_id"] == "w001" else r for r in rows])
+    with pytest.raises(ValueError, match="w001 were agreed"):
+        calibration.seal_v3(pairs, van, claude, holdout)
+    calibration._write(holdout, rows[:3])
+    with pytest.raises(ValueError, match="missing: w004"):
+        calibration.seal_v3(pairs, van, claude, holdout)
+    calibration._write(holdout, rows)
+    van.write_text("pair_id,label,note\nw001,supported,\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Van's labels do not cover every pair; missing w002, w003, w004"):
+        calibration.seal_v3(pairs, van, claude, holdout)
+
+
+def test_cli_v3_adjudicate_then_seal_once_and_reseal(calibrate, capsys):
+    res = calibrate.repo / "results"
+    v3_files(res, 5, van=[S, S, N, N, S], claude=[S, N, N, N, S])
+    assert calibrate("adjudicate") == 2                                   # round v3 only
+    assert calibrate("seal", "--round", "v3") == 1                        # nothing adjudicated
+    capsys.readouterr()
+    assert calibrate("adjudicate", "--round", "v3") == 1
+    out = capsys.readouterr().out
+    assert "kappa(Van, Claude) before adjudication: 0.615" in out and "w002" in out and "not written" in out
+    holdout, md = res / "calibration_v3_holdout.csv", res / "referee_rework_v3" / "disagreements.md"
+    assert not holdout.exists() and md.is_file()
+    md.write_text(md.read_text(encoding="utf-8").replace("final: ", "final: unclear").replace("reason: ", "reason: ambiguous"),
+                  encoding="utf-8")
+    assert calibrate("adjudicate", "--round", "v3") == 0
+    assert "1 pairs are unclear after adjudication and are dropped" in capsys.readouterr().out
+    assert calibrate("seal", "--round", "v3") == 0
+    record = json.loads((res / "referee_rework_v3" / "holdout.json").read_text(encoding="utf-8"))
+    assert record["holdout"]["dropped_unclear"] == 1 and record["holdout"]["pairs"] == 5
+    assert record["holdout"]["file"].endswith("calibration_v3_holdout.csv")
+    assert record["kappa_van_claude"] == pytest.approx(0.6153846, abs=1e-5)
+    assert calibrate("seal", "--round", "v3") == 1                        # sealed once
+    assert calibrate("adjudicate", "--round", "v3") == 1                  # and adjudication is closed
+    first = record["holdout"]
+    assert calibrate("seal", "--round", "v3", "--reseal") == 0
+    again = json.loads((res / "referee_rework_v3" / "holdout.json").read_text(encoding="utf-8"))
+    assert again["resealed_from"] == [first]
+    (res / "referee_rework_v3" / "holdout_looks.csv").write_text(
+        ",".join(calibration.LOOK_FIELDS) + "\n1,a,b,c,d,e,f\n", encoding="utf-8")
+    assert calibrate("seal", "--round", "v3", "--reseal") == 1            # a look is logged

@@ -24,7 +24,8 @@
                                                             judge an eval's reports with the pinned referee
     python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
            (v2: seal <csv> --round v2 [--reseal])
-           (v3: sample <eval dirs> --round v3 [--exclude <csv>...]; excludes the v1 and v2 pairs itself)
+           (v3: sample <eval dirs> --round v3 [--exclude <csv>...]; excludes the v1 and v2 pairs itself;
+            adjudicate --round v3; seal --round v3 [--reseal])
                                                             the referee's calibration set: sample, spot-check, compare, score
     python -m assistant scorecard runs/eval-<a> runs/eval-<b> --bench evals/bench_v1.toml [--out FILE]
                                                             fit, refereed quality and rank of bench evals; on
@@ -863,19 +864,73 @@ def cmd_calibrate(settings, args) -> int:
     action, rest = (args.words[1] if len(args.words) > 1 else ""), args.words[2:]
     v2_dev_default = (action == "run" and not rest and getattr(args, "round", "v1") == "v2"
                       and args.split == "dev")   # reads both v1 files itself
-    if action not in ("sample", "spot", "agree", "split", "seal", "run") or not (rest or v2_dev_default):
+    v3_fixed = action in ("adjudicate", "seal") and getattr(args, "round", "v1") == "v3"   # fixed file names
+    if action not in ("sample", "spot", "agree", "split", "seal", "adjudicate", "run") \
+            or not (rest or v2_dev_default or v3_fixed):
         print("Usage: referee calibrate sample <eval dirs> [--exclude <csv>... --distinct --append] | spot <csv> | "
               "agree <claude csv> <van csv> | split <csv> [--extra <csv>] | seal <csv> --round v2 [--reseal] | "
-              "run <csv> [--round v2] [--split dev|holdout --look N] | run --round v2 --split dev")
+              "adjudicate --round v3 | seal --round v3 [--reseal] | run <csv> [--round v2] [--split dev|holdout --look N] | run --round v2 --split dev")
         return 2
     results = Path(REPO_ROOT) / "results"
     v3 = getattr(args, "round", "v1") == "v3"
     v2 = getattr(args, "round", "v1") == "v2"
-    rework = results / ("referee_rework_v2" if v2 else "referee_rework")
-    record_name = "holdout.json" if v2 else "split.json"
+    rework = results / ("referee_rework_v3" if v3 else "referee_rework_v2" if v2 else "referee_rework")
+    record_name = "holdout.json" if v2 or v3 else "split.json"
     try:
-        if v3 and action != "sample":
-            raise ValueError("round v3 has only `sample` so far")
+        if v3 and action not in ("sample", "adjudicate", "seal"):
+            raise ValueError("round v3 has only `sample`, `adjudicate` and `seal` so far")
+        if action == "adjudicate":
+            if not v3:
+                raise ValueError("adjudicate is for --round v3")
+            if (rework / record_name).is_file():
+                raise ValueError(f"{rework / record_name} exists: the v3 holdout is sealed")
+            summary = calibration.adjudicate_v3(
+                results / "calibration_v3_pairs.csv", results / "calibration_v3_labels_van.csv",
+                results / "calibration_v3_labels_claude.csv", results / "calibration_v3_holdout.csv",
+                rework / "disagreements.md")
+            kappa = summary["kappa"]
+            print(f"kappa(Van, Claude) before adjudication: {'n/a' if kappa is None else format(kappa, '.3f')} "
+                  f"over {summary['kappa_pairs']} pairs both labelled supported or not_supported; "
+                  f"{summary['differing']} pairs differ (unclear counts as differing)")
+            if summary["open"]:
+                if summary.get("written"):
+                    print(f"Wrote {rework / 'disagreements.md'}.")
+                print(f"{len(summary['open'])} pairs still need a final label and a reason in "
+                      f"{rework / 'disagreements.md'}: {', '.join(summary['open'])}. "
+                      f"{results / 'calibration_v3_holdout.csv'} is not written yet.")
+                return 1
+            print(f"holdout: {summary['pairs']} pairs ({summary['supported']} supported, "
+                  f"{summary['not_supported']} not_supported, {summary['unclear']} unclear) -> "
+                  f"{results / 'calibration_v3_holdout.csv'}")
+            print(f"{summary['unclear']} pairs are unclear after adjudication and are dropped from scoring.")
+            return 0
+        if action == "seal" and v3:
+            old = None
+            if args.reseal:
+                if not (rework / record_name).is_file():
+                    raise ValueError(f"{rework / record_name} is missing: nothing to re-seal")
+                if calibration.read_looks(rework / "holdout_looks.csv"):
+                    raise ValueError("a holdout look is logged: re-sealing now would hide relabelling after seeing scores")
+                old = json.loads((rework / record_name).read_text(encoding="utf-8"))
+            elif (rework / record_name).is_file():
+                raise ValueError(f"{rework / record_name} exists: the v3 holdout is sealed once")
+            record = calibration.seal_v3(
+                results / "calibration_v3_pairs.csv", results / "calibration_v3_labels_van.csv",
+                results / "calibration_v3_labels_claude.csv", results / "calibration_v3_holdout.csv",
+                name=lambda p: _repo_path(p) or str(p))
+            if old:
+                record["resealed_from"] = old.get("resealed_from", []) + [old["holdout"]]
+            rework.mkdir(parents=True, exist_ok=True)
+            (rework / record_name).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            info = record["holdout"]
+            if old:
+                print(f"re-sealed; the previous seal was sha256 {old['holdout']['sha256']}")
+            kappa = record["kappa_van_claude"]
+            print(f"holdout: {info['pairs']} pairs ({info['supported']} supported, {info['not_supported']} "
+                  f"not_supported, {info['unclear']} unclear); {info['dropped_unclear']} unclear pairs are "
+                  f"dropped from scoring; kappa(Van, Claude) {'n/a' if kappa is None else format(kappa, '.3f')}")
+            print(f"Saved: {rework / record_name}. Commit it and the label files before look 1.")
+            return 0
         if action == "seal":
             if not v2:
                 raise ValueError("seal is for --round v2; v1 made its holdout with split")
@@ -1326,7 +1381,7 @@ def main(argv: list[str] | None = None) -> int:
                      "files in results/referee_rework_v3/) or v2: dev is the 210 v1 pairs, the holdout is the sealed "
                      "results/calibration_v2_holdout.csv, files go to results/referee_rework_v2/")
     ref.add_argument("--reseal", action="store_true",
-                     help="calibrate seal --round v2: replace the v2 seal, keeping the old one in the record; "
+                     help="calibrate seal --round v2|v3: replace the seal, keeping the old one in the record; "
                      "refused once any holdout look is logged")
     ref.add_argument("--exclude", nargs="+", metavar="CSV",
                      help="calibrate sample: leave out every sentence in these CSVs' statement column (v2 sampling)")
