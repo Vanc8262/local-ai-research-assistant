@@ -52,8 +52,8 @@ None of these comes from the holdout.
 | "Version 2 added streaming." | "Version 2.1 added streaming." | not_supported | The version isn't in the passages. |
 | "Tool X logs every request." | "Tool X logs every request to Splunk." | not_supported | Splunk is a named tool the passages don't mention. |
 | "It is a simple, fast filter." | "It acts as a \"cheap gatekeeper\" stage." | not_supported | The quoted phrase isn't in the passages. |
-| "Lower k makes the score ignore repeats." | "k controls how much repeats count." | supported | Says less than the source, and nothing checkable is added. |
-| "k sets how quickly repeats saturate." | "A higher k makes repeats saturate more slowly." | not_supported | The direction (higher means slower) is a claim the passages don't make. |
+| "Setting the timeout to zero disables retries entirely." | "The timeout affects retries." | supported | Says less than the source, and nothing checkable is added. |
+| "The timeout sets how long to wait." | "A longer timeout reduces failed requests." | not_supported | The effect on failures is a claim the passages don't make. |
 | (passages about topic A) | "Other sources disagree on this point." | not_supported | A remark about other sources; its main point isn't in this source. |
 
 ## How to send your answers
