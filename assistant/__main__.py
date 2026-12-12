@@ -25,7 +25,9 @@
     python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
            (v2: seal <csv> --round v2 [--reseal])
            (v3: sample <eval dirs> --round v3 [--exclude <csv>...]; excludes the v1 and v2 pairs itself;
-            adjudicate --round v3; seal --round v3 [--reseal])
+            adjudicate --round v3; seal --round v3 [--reseal];
+            run --round v3 --look N [--setup minicheck|all] [--technical-retry "<reason>"];
+            render --round v3 --look N)
                                                             the referee's calibration set: sample, spot-check, compare, score
     python -m assistant scorecard runs/eval-<a> runs/eval-<b> --bench evals/bench_v1.toml [--out FILE]
                                                             fit, refereed quality and rank of bench evals; on
@@ -830,8 +832,10 @@ def _check_v3_look(results: Path, look, setup_choice: str, retry) -> tuple[Path,
     unless a v3 look may start: the v3 seal exists and the pairs CSV, both label files and the adjudicated
     CSV still match it, the tree is clean with the seal, those files and the v2 frozen_setups.toml
     committed, the code still matches that file's pins (prompt hash, detail check, remark rule), and the
-    look is the next one (look 2 only with a technical-retry reason). The setups come from
-    results/referee_rework_v2/frozen_setups.toml, never from a v3 copy."""
+    look is the next one (look 2 only with a technical-retry reason, and only while look_1.md shows no
+    verdict). The setups come from results/referee_rework_v2/frozen_setups.toml, never from a v3 copy,
+    primary (minicheck) first whatever the file's order; the v2 holdout_looks.csv, whose look-1 rows
+    _check_v3_setups_match_v2_look compares them with, must be committed too."""
     if look is None:
         raise ValueError("round v3 runs are looks only: --look 1 or --look 2")
     rework = results / "referee_rework_v3"
@@ -846,15 +850,45 @@ def _check_v3_look(results: Path, look, setup_choice: str, retry) -> tuple[Path,
     setups_file, looks_file = results / "referee_rework_v2" / "frozen_setups.toml", rework / "holdout_looks.csv"
     sealed = [Path(REPO_ROOT) / record["pairs"]["file"], Path(REPO_ROOT) / record["labels"]["van"]["file"],
               Path(REPO_ROOT) / record["labels"]["claude"]["file"], Path(REPO_ROOT) / record["holdout"]["file"]]
-    _require_committed([rework / "holdout.json", setups_file, *sealed], looks_file)
+    settled = [Path(REPO_ROOT) / record["disagreements"]["file"]] if record["disagreements"] else []
+    _require_committed([rework / "holdout.json", setups_file, results / "referee_rework_v2" / "holdout_looks.csv",
+                        *sealed, *settled], looks_file)
     calibration.check_look(calibration.read_looks(looks_file), look)
+    earlier = rework / f"look_{look - 1}.md"
+    if look > 1 and earlier.is_file() and "\nH3: " in earlier.read_text(encoding="utf-8-sig"):
+        raise ValueError(f"{earlier} already shows the H3 verdict; look {look} is allowed only when it is logged "
+                         "before any verdict is read")
     calibration.check_frozen_pins(setups_file, PROMPT_HASH, DETAIL_CHECK_VERSION, REMARK_RULE_VERSION)
     setups = calibration.load_setups(setups_file, v2=True)
     wanted = V3_SETUP_NAMES if setup_choice == "all" else (setup_choice,)
     missing = [n for n in wanted if n not in {s["name"] for s in setups}]
     if missing:
         raise ValueError(f"{setups_file} has no setup {', '.join(missing)}")
-    return sealed[3], [s for s in setups if s["name"] in wanted], reason
+    chosen = sorted((s for s in setups if s["name"] in wanted), key=lambda s: s["name"] != calibration.V3_PRIMARY)
+    return sealed[3], chosen, reason
+
+
+def _check_v3_setups_match_v2_look(results: Path, setups: list[dict]) -> None:
+    """ValueError unless each prepared setup's setup_hash and referee file sha256 equal its look-1 row in
+    results/referee_rework_v2/holdout_looks.csv: a v3 look scores exactly what v2 look 1 scored, so an
+    edited threshold, format or context in frozen_setups.toml (which the prompt hash does not cover) is
+    refused."""
+    looks_file = results / "referee_rework_v2" / "holdout_looks.csv"
+    first = {r.get("setup"): r for r in calibration.read_looks(looks_file) if str(r.get("look", "")).strip() == "1"}
+    problems = []
+    for setup in setups:
+        row = first.get(setup["name"])
+        if row is None:
+            problems.append(f"setup {setup['name']} has no look-1 row")
+            continue
+        if normal_hash(row.get("setup_hash")) != setup_hash(setup["pin"]):
+            problems.append(f"setup {setup['name']}: setup hash {setup_hash(setup['pin'])} is not v2 look 1's "
+                            f"{normal_hash(row.get('setup_hash'))}")
+        if normal_hash(row.get("referee_sha256")) != normal_hash(setup["sha"]):
+            problems.append(f"setup {setup['name']}: referee sha256 {setup['sha']} is not v2 look 1's "
+                            f"{normal_hash(row.get('referee_sha256'))}")
+    if problems:
+        raise ValueError(f"a v3 look scores the setups of v2 look 1 unchanged ({looks_file}): " + "; ".join(problems))
 
 
 def _fmt_num(value, pattern: str = "{:.3f}") -> str:
@@ -925,14 +959,18 @@ def _dev_question_ids(spec) -> set[str]:
     return ids
 
 
+def _prepared_pin(referee, pin):
+    """The spec's referee table with a setup's tier, file variable, kind, format, context and threshold."""
+    return replace(referee, **{key: getattr(pin, key) for key in
+                               ("tier", "gguf_env", "kind", "checker_format", "checker_context", "threshold")})
+
+
 def _prepare_setups(setups: list[dict], spec, settings) -> None:
     """Put each setup's pin on the spec, check its referee file against the environment, the pinned
     sha256 and the served model, and set setup["sha"]; ValueError or the checks' own errors refuse, so
     nothing is judged or logged with a file that is not the frozen one."""
     for setup in setups:
-        setup["pin"] = replace(spec.referee, **{key: getattr(setup["pin"], key) for key in
-                                                ("tier", "gguf_env", "kind", "checker_format",
-                                                 "checker_context", "threshold")})
+        setup["pin"] = _prepared_pin(spec.referee, setup["pin"])
         check_referee_kind(setup["pin"])
         check_referee_pin(replace(spec, referee=setup["pin"]), os.environ)
         env_gguf = os.environ.get(setup["pin"].gguf_env, "")
@@ -951,32 +989,82 @@ def _save_v3_setup(rework: Path, look: int, setup: dict) -> None:
     for row in rows:
         row.update({"split": "holdout", "setup": setup["name"], "setup_hash": setup_hash(setup["pin"]),
                     "referee_sha256": setup["sha"]})
-    calibration.write_verdicts(rework / f"look{look}_{setup['name']}_verdicts.csv", rows)
+    calibration.write_verdicts(rework / f"look{look}_{setup['name']}_verdicts.csv", rows,
+                               fields=calibration.V3_VERDICT_FIELDS)
 
 
-def _finish_v3_look(rework: Path, record_name: str, look: int, retry: str, setups: list[dict]) -> int:
-    """Write each setup's verdict CSV and look_<N>.md with the H3 numbers (v3_verdict against both label
-    files); print them. Returns 0: a rejected H3 is a result, not an error."""
+def _finish_v3_look(rework: Path, record_name: str, look: int, retry: str, setups: list[dict],
+                    incomplete=(), force_full: bool = False) -> int:
+    """look_<N>.md with the H3 numbers (v3_verdict against both label files) of the setups that finished
+    (each carries "rows" and "server_errors"; their verdict CSVs were written as each finished); print them.
+    `incomplete` names secondary setups that did not finish. When the primary's server errors pass 2%
+    (v3_server_errors_over), only A3 and that count are written and printed, nothing of A1, A2, H3 or the
+    secondary setups, and the return is 1, unless `force_full` (`render`, once Van decides not to retry).
+    Otherwise returns 0: a rejected H3 is a result, not an error."""
     record = json.loads((rework / record_name).read_text(encoding="utf-8"))
     pair_ids = [r["pair_id"] for r in calibration._read(Path(REPO_ROOT) / record["pairs"]["file"])]
     van = calibration.load_v3_labels(Path(REPO_ROOT) / record["labels"]["van"]["file"], pair_ids)
     claude = calibration.load_v3_labels(Path(REPO_ROOT) / record["labels"]["claude"]["file"], pair_ids)
     verdicts = {}
-    for setup in setups:   # the verdict CSVs were written as each setup finished (_save_v3_setup)
+    for setup in setups:
         verdicts[setup["name"]] = dict(calibration.v3_verdict(setup["rows"], van, claude),
                                        server_error_rows=setup["server_errors"])
     report = rework / f"look_{look}.md"
-    report.write_text(calibration.render_v3_look(look, verdicts, retry) + "\n" + REFEREE_CAVEAT + "\n", encoding="utf-8")
-    for name, v in verdicts.items():
+    primary = verdicts[calibration.V3_PRIMARY]
+    if not force_full and calibration.v3_server_errors_over(primary["server_error_rows"], primary["judged_pairs"]):
+        report.write_text(calibration.render_v3_withheld(look, primary, retry) + "\n" + REFEREE_CAVEAT + "\n",
+                          encoding="utf-8")
+        rate = _fmt_num(primary["referee_failed_rate"])
+        print(f"{calibration.V3_PRIMARY} (primary): {primary['server_error_rows']} rows with a server error of "
+              f"{primary['judged_pairs']} judged pairs (more than 2%): a technical failure. Verdict withheld.")
+        print(f"  A3 referee_failed: {primary['referee_failed']}/{primary['judged_pairs']} = {rate} "
+              f"({'pass' if primary['a3'] else 'FAIL'})")
+        print(f"Look {look + 1} with --technical-retry \"<reason>\" is allowed (within the 2-look cap); log it before "
+              f"reading any verdict. If Van decides not to retry: referee calibrate render --round v3 --look {look}")
+        print(f"Saved: {report}")
+        return 1
+    report.write_text(calibration.render_v3_look(look, verdicts, retry, incomplete) + "\n" + REFEREE_CAVEAT + "\n",
+                      encoding="utf-8")
+    for name, v in sorted(verdicts.items(), key=lambda kv: kv[0] != calibration.V3_PRIMARY):
         primary = name == calibration.V3_PRIMARY
         checks = (f"A1 {'pass' if v['a1'] else 'FAIL'}, A2 {'pass' if v['a2'] else 'FAIL'}, "
                   f"A3 {'pass' if v['a3'] else 'FAIL'}")
         print(f"{name} (primary: decides H3): H3 {v['h3']} ({checks})" if primary else
               f"{name} (secondary; same bars, does not decide H3): {checks}")
         print(f"  rows with a server error (counted as referee_failed): {v['server_error_rows']}")
+    for name in incomplete:
+        print(f"{name} (secondary): incomplete, the look stopped before it finished")
     print(f"Saved: {report}")
     print(REFEREE_CAVEAT)
     return 0
+
+
+def _render_v3_look(rework: Path, record_name: str, look) -> int:
+    """`render --round v3 --look N`: the full look_<N>.md from the saved verdict CSVs of a logged look
+    (look<N>_<setup>_verdicts.csv), for when Van decides not to retry after a withheld verdict. Refuses
+    unless the seal still matches, look N is logged and the primary's CSV exists; a logged secondary
+    with no CSV is shown as incomplete. Judges nothing and logs nothing."""
+    if look is None:
+        raise ValueError("render needs --look N")
+    calibration.check_v3_seal(rework / record_name, Path(REPO_ROOT))
+    logged = [r for r in calibration.read_looks(rework / "holdout_looks.csv") if str(r.get("look", "")).strip() == str(look)]
+    if not logged:
+        raise ValueError(f"look {look} is not logged in {rework / 'holdout_looks.csv'}")
+    names = sorted({r["setup"] for r in logged}, key=lambda n: n != calibration.V3_PRIMARY)
+    if calibration.V3_PRIMARY not in names:
+        raise ValueError(f"look {look} did not run the primary setup {calibration.V3_PRIMARY}")
+    setups, incomplete = [], []
+    for name in names:
+        path = rework / f"look{look}_{name}_verdicts.csv"
+        if not path.is_file():
+            if name == calibration.V3_PRIMARY:
+                raise ValueError(f"{path} is missing: the primary setup's verdicts were not saved, nothing to render")
+            incomplete.append(name)
+            continue
+        rows = calibration._read(path)
+        setups.append({"name": name, "rows": rows, "server_errors": calibration.v3_server_error_rows(rows)})
+    retry = next((r.get("technical_retry") or "" for r in logged), "")
+    return _finish_v3_look(rework, record_name, look, retry, setups, incomplete, force_full=True)
 
 
 def cmd_calibrate(settings, args) -> int:
@@ -987,17 +1075,25 @@ def cmd_calibrate(settings, args) -> int:
 
     --round v2 (referee calibration v2 plan): dev is the 210 v1 pairs (V2_DEV_FILES), `seal` records
     the labelled v2 holdout in results/referee_rework_v2/holdout.json, `run` needs --split and writes
-    there, `spot` writes Van's blind sheet. `sample --exclude/--distinct` draws new v2 sentences."""
+    there, `spot` writes Van's blind sheet. `sample --exclude/--distinct` draws new v2 sentences.
+
+    --round v3 (referee calibration v3 plan), fixed file names in results/ and results/referee_rework_v3/:
+    `sample <eval dirs>` draws the fresh holdout once (v1 and v2 sentences excluded; calibration_v3_pairs.csv,
+    the passages sheet, sample.json); `adjudicate` merges calibration_v3_labels_van.csv and
+    calibration_v3_labels_claude.csv into calibration_v3_holdout.csv via disagreements.md; `seal` hashes all
+    of them into holdout.json; `run --look N` scores the v2 frozen setups unchanged (minicheck first, the
+    primary) and writes look_<N>.md with the H3 verdict, withheld when the primary's server errors pass 2%;
+    `render --look N` writes the full look_<N>.md from that look's saved verdict CSVs."""
     action, rest = (args.words[1] if len(args.words) > 1 else ""), args.words[2:]
     v2_dev_default = (action == "run" and not rest and getattr(args, "round", "v1") == "v2"
                       and args.split == "dev")   # reads both v1 files itself
-    v3_fixed = action in ("adjudicate", "seal", "run") and getattr(args, "round", "v1") == "v3"   # fixed file names
-    if action not in ("sample", "spot", "agree", "split", "seal", "adjudicate", "run") \
+    v3_fixed = action in ("adjudicate", "seal", "run", "render") and getattr(args, "round", "v1") == "v3"   # fixed file names
+    if action not in ("sample", "spot", "agree", "split", "seal", "adjudicate", "run", "render") \
             or not (rest or v2_dev_default or v3_fixed):
         print("Usage: referee calibrate sample <eval dirs> [--exclude <csv>... --distinct --append] | spot <csv> | "
               "agree <claude csv> <van csv> | split <csv> [--extra <csv>] | seal <csv> --round v2 [--reseal] | "
               "adjudicate --round v3 | seal --round v3 [--reseal] | run <csv> [--round v2] [--split dev|holdout --look N] | run --round v2 --split dev | "
-              'run --round v3 --look N [--setup minicheck|all] [--technical-retry "<reason>"]')
+              'run --round v3 --look N [--setup minicheck|all] [--technical-retry "<reason>"] | render --round v3 --look N')
         return 2
     results = Path(REPO_ROOT) / "results"
     v3 = getattr(args, "round", "v1") == "v3"
@@ -1005,8 +1101,12 @@ def cmd_calibrate(settings, args) -> int:
     rework = results / ("referee_rework_v3" if v3 else "referee_rework_v2" if v2 else "referee_rework")
     record_name = "holdout.json" if v2 or v3 else "split.json"
     try:
-        if v3 and action not in ("sample", "adjudicate", "seal", "run"):
-            raise ValueError("round v3 has only `sample`, `adjudicate`, `seal` and `run --look N`")
+        if v3 and action not in ("sample", "adjudicate", "seal", "run", "render"):
+            raise ValueError("round v3 has only `sample`, `adjudicate`, `seal`, `run --look N` and `render --look N`")
+        if action == "render":
+            if not v3:
+                raise ValueError("render is for --round v3")
+            return _render_v3_look(rework, record_name, args.look)
         if action == "adjudicate":
             if not v3:
                 raise ValueError("adjudicate is for --round v3")
@@ -1030,14 +1130,15 @@ def cmd_calibrate(settings, args) -> int:
             print(f"holdout: {summary['pairs']} pairs ({summary['supported']} supported, "
                   f"{summary['not_supported']} not_supported, {summary['unclear']} unclear) -> "
                   f"{results / 'calibration_v3_holdout.csv'}")
-            print(f"{summary['unclear']} pairs are unclear after adjudication and are dropped from scoring.")
+            print(f"{summary['unclear']} pairs are unclear after adjudication and are left out of the recalls (A2); "
+                  "they still count in the kappas when all three say supported or not_supported, and in A3.")
             return 0
         if action == "seal" and v3:
             old = _reseal_guard(rework, record_name, args.reseal, "v3")
             record = calibration.seal_v3(
                 results / "calibration_v3_pairs.csv", results / "calibration_v3_labels_van.csv",
                 results / "calibration_v3_labels_claude.csv", results / "calibration_v3_holdout.csv",
-                name=lambda p: _repo_path(p) or str(p))
+                name=lambda p: _repo_path(p) or str(p), disagreements=rework / "disagreements.md")
             if old:
                 record["resealed_from"] = old.get("resealed_from", []) + [old["holdout"]]
             rework.mkdir(parents=True, exist_ok=True)
@@ -1048,8 +1149,9 @@ def cmd_calibrate(settings, args) -> int:
             kappa = record["kappa_van_claude"]
             print(f"holdout: {info['pairs']} pairs ({info['supported']} supported, {info['not_supported']} "
                   f"not_supported, {info['unclear']} unclear); {info['dropped_unclear']} unclear pairs are "
-                  f"dropped from scoring; kappa(Van, Claude) {'n/a' if kappa is None else format(kappa, '.3f')}")
-            print(f"Saved: {rework / record_name}. Commit it and the label files before look 1.")
+                  f"left out of the recalls; kappa(Van, Claude) {'n/a' if kappa is None else format(kappa, '.3f')}")
+            print(f"Saved: {rework / record_name}. Commit it, the label files, the holdout CSV and disagreements.md "
+                  "before look 1.")
             return 0
         if action == "seal":
             if not v2:
@@ -1113,14 +1215,19 @@ def cmd_calibrate(settings, args) -> int:
             missing = [str(f) for f in defaults if not f.is_file()]
             if missing:   # default-deny: no sampling unless every earlier sentence can be excluded
                 raise ValueError("round v3 excludes the v1 and v2 pairs; missing " + ", ".join(missing))
+            out = results / "calibration_v3_pairs.csv"
+            if args.out and Path(args.out).resolve() != out.resolve():
+                raise ValueError(f"round v3 writes {out} and the files next to it; --out is not allowed")
+            seed = args.seed if args.seed is not None else calibration.V3_SEED
+            if seed != calibration.V3_SEED:
+                print(f"Warning: --seed {seed} is not the pre-registered v3 seed {calibration.V3_SEED}; log why in "
+                      "results/referee_rework_v3/deviations.md.")
             dev_ids = _dev_question_ids(spec)
-            out = Path(args.out) if args.out else results / "calibration_v3_pairs.csv"
             rows = calibration.sample_v3(
                 [Path(p) for p in rest], out, dev_ids, defaults + [Path(p) for p in args.exclude or []],
                 results / "referee_rework_v3" / "sample.json",
                 n=args.n if args.n is not None else calibration.V3_DEFAULT_PAIRS,
-                seed=args.seed if args.seed is not None else calibration.V3_SEED,
-                runs_dir=settings.runs_dir,
+                seed=seed, runs_dir=settings.runs_dir,
                 passages=out.with_name("calibration_v3_holdout_passages.md"))
             note = json.loads((results / "referee_rework_v3" / "sample.json").read_text(encoding="utf-8"))
             print(f"Sampled {len(rows)} pairs into {out} (unlabelled) and their passages into "
@@ -1130,7 +1237,13 @@ def cmd_calibrate(settings, args) -> int:
                 print(f"Warning: only {note['likely_not_supported']} pairs are likely not_supported "
                       f"(target {note['target_not_supported']}); the pool fell short of removed or doubtful "
                       f"sentences. The PC may redraw once with --n {calibration.V3_MAX_PAIRS} before any "
-                      f"labelling, logged as a deviation in results/referee_rework_v3/deviations.md.")
+                      f"labelling: first delete {out}, {out.with_name('calibration_v3_holdout_passages.md')} and "
+                      f"{results / 'referee_rework_v3' / 'sample.json'}, and log the redraw as a deviation in "
+                      "results/referee_rework_v3/deviations.md.")
+            if note.get("runs_with_referee_json"):
+                print(f"Warning: {note['runs_with_referee_json']} of the sampled run folders hold referee.json, a "
+                      "referee verdict. Labellers open only pages/<index>.txt and sources.json there (see the "
+                      "passages sheet), never referee.json.")
             return 0 if rows else 1
         if action == "sample" and v2 and not (args.exclude and args.distinct):
             raise ValueError("round v2 sampling needs --exclude <v1 csvs> and --distinct")
@@ -1219,6 +1332,8 @@ def cmd_calibrate(settings, args) -> int:
                           gguf_env=args.gguf_env or spec.referee.gguf_env)
             setups = [{"name": "", "tier": args.tier or spec.referee.tier, "pin": pin, "referee_sha256": ""}]
         _prepare_setups(setups, spec, settings)   # every file checked and served before anything is judged or logged
+        if v3:
+            _check_v3_setups_match_v2_look(results, setups)
         if v3:   # recorded before judging, so a stopped look still counts
             for setup in setups:
                 calibration.record_look(rework / "holdout_looks.csv", {
@@ -1237,11 +1352,21 @@ def cmd_calibrate(settings, args) -> int:
         log = RunLog(settings.runs_dir, task="referee calibrate " + ", ".join(s["tier"] for s in setups))
         gateway = Gateway(settings, log)
         try:
-            for setup in setups:
+            for setup in setups:   # v3: the primary (minicheck) is first, _check_v3_look sorts it there
                 setup["rows"] = calibration.judge_pairs(labelled, settings.runs_dir, gateway, setup["tier"],
                                                         setup["pin"], **({"judge_unclear": True} if v3 else {}))
                 if v3:
                     _save_v3_setup(rework, args.look, setup)
+        except BaseException:
+            # v3: a secondary setup crashed or the look was interrupted after the primary finished; the
+            # look still ends with the primary's verdict and the rest marked incomplete, then the error goes on
+            done = [s for s in setups if "server_errors" in s]
+            if v3 and done and done[0]["name"] == calibration.V3_PRIMARY:
+                print(f"The look stopped after {calibration.V3_PRIMARY} finished; writing look_{args.look}.md "
+                      "with the finished setups.")
+                _finish_v3_look(rework, record_name, args.look, retry, done,
+                                incomplete=[s["name"] for s in setups if "server_errors" not in s])
+            raise
         finally:
             gateway.close()
         if v3:
@@ -1504,7 +1629,8 @@ def main(argv: list[str] | None = None) -> int:
     ref.add_argument("--technical-retry", metavar="REASON",
                      help="calibrate run --round v3 --look 2: why look 1 failed for a technical reason; "
                      "recorded in holdout_looks.csv")
-    ref.add_argument("--look", type=int, help="calibrate run --split holdout: the look number (1 or 2)")
+    ref.add_argument("--look", type=int, help="calibrate run --split holdout, run|render --round v3: the look number "
+                     "(1 or 2)")
     ref.add_argument("--kind", choices=("chat", "checker"), help="calibrate run: referee kind (default: the spec's)")
     ref.add_argument("--checker-format", help="calibrate run: minicheck or granite-guardian (default: the spec's)")
     ref.add_argument("--checker-context", help="calibrate run: how a checker gets the question: claim_prefix, "
@@ -1512,9 +1638,12 @@ def main(argv: list[str] | None = None) -> int:
     ref.add_argument("--threshold", type=float, help="calibrate run: checker threshold (default: the spec's)")
     ref.add_argument("--gguf-env", help="calibrate run (dev): the variable naming the referee file (default: the spec's)")
     ref.add_argument("--round", choices=("v1", "v2", "v3"), default="v1",
-                     help="calibrate: v1 (default), v3 (sample only: fresh distinct pairs, v1 and v2 sentences excluded, "
-                     "files in results/referee_rework_v3/) or v2: dev is the 210 v1 pairs, the holdout is the sealed "
-                     "results/calibration_v2_holdout.csv, files go to results/referee_rework_v2/")
+                     help="calibrate: v1 (default); v2: dev is the 210 v1 pairs, the holdout is the sealed "
+                     "results/calibration_v2_holdout.csv, files go to results/referee_rework_v2/; v3 (the agreement "
+                     "bar, files in results/ and results/referee_rework_v3/): sample (fresh distinct pairs, v1 and "
+                     "v2 sentences excluded, drawn once), adjudicate (two label files into the holdout via "
+                     "disagreements.md), seal, run --look N (the v2 frozen setups unchanged, H3 verdict) and "
+                     "render --look N (the full look report from its saved verdict CSVs)")
     ref.add_argument("--reseal", action="store_true",
                      help="calibrate seal --round v2|v3: replace the seal, keeping the old one in the record; "
                      "refused once any holdout look is logged")

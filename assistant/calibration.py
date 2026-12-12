@@ -109,7 +109,8 @@ def _write(path: Path, rows: list[dict], fields=PAIR_FIELDS) -> None:
 
 
 def _read(path: Path) -> list[dict]:
-    with Path(path).open(encoding="utf-8") as handle:
+    """The CSV's rows. utf-8-sig: a file saved on Windows with a byte-order mark reads the same."""
+    with Path(path).open(encoding="utf-8-sig") as handle:
         rows = list(csv.DictReader(handle))
     for row in rows:   # a hand-typed " Supported" is still a label
         if row.get("label") is not None:
@@ -124,7 +125,8 @@ def _draw(eval_dirs: list[Path], dev_ids: set[str], n: int, seed: int, runs_dir:
     `exclude` drops every pair whose sentence_key is in it; `distinct` first keeps one pair per
     sentence_key, the first in a seeded shuffle of the pool (same rng, so the draw stays seeded).
     `shares` (stratum -> fraction of n) replaces the equal thirds, and the top-up then takes the
-    strata in the order given, so the first ones are preferred."""
+    strata in the order given, so the first ones are preferred; a share is cut so the draw never
+    passes n (the rounded shares can add up to n + 1)."""
     pool, seen = [], set()
     for eval_dir in map(Path, eval_dirs):
         base = Path(runs_dir) if runs_dir else eval_dir.parent
@@ -153,7 +155,7 @@ def _draw(eval_dirs: list[Path], dev_ids: set[str], n: int, seed: int, runs_dir:
         pool = [p for p in pool if id(p) in kept]
     picked = []
     for stratum in (shares or STRATA):
-        share = round(n * shares[stratum]) if shares else n // len(STRATA)
+        share = min(round(n * shares[stratum]), n - len(picked)) if shares else n // len(STRATA)
         members = [p for p in pool if p["stratum"] == stratum]
         picked += rng.sample(members, min(share, len(members)))
     chosen = {id(p) for p in picked}
@@ -339,6 +341,7 @@ VERDICT_FIELDS = PAIR_FIELDS + ("referee_verdict", "referee_p", "referee_missing
 SETUP_KEYS = ("tier", "gguf_env", "kind", "checker_format", "threshold", "referee_sha256")
 LOOK_FIELDS = ("look", "setup", "setup_hash", "referee_sha256", "holdout_sha256", "commit", "started_utc")
 V3_LOOK_FIELDS = LOOK_FIELDS + ("technical_retry",)
+V3_VERDICT_FIELDS = VERDICT_FIELDS + ("server_error",)   # a v3 look's rows: which failures were transient
 
 
 def _sha256(path: Path) -> str:
@@ -385,7 +388,7 @@ def read_looks(path: Path) -> list[dict]:
     path = Path(path)
     if not path.is_file():
         return []
-    with path.open(encoding="utf-8") as handle:
+    with path.open(encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle))
 
 
@@ -440,10 +443,10 @@ def record_look(path: Path, row: dict, fields=LOOK_FIELDS) -> None:
         writer.writerow(row)
 
 
-def write_verdicts(path: Path, rows: list[dict]) -> None:
+def write_verdicts(path: Path, rows: list[dict], fields=VERDICT_FIELDS) -> None:
     """Every judged pair with its verdict, P(supported) and missing details, so a new threshold can
-    be tried on dev without judging again."""
-    _write(path, rows, fields=VERDICT_FIELDS)
+    be tried on dev without judging again. Round v3 looks pass V3_VERDICT_FIELDS (adds server_error)."""
+    _write(path, rows, fields=fields)
 
 
 def recall_at(rows: list[dict], threshold: float) -> dict:
@@ -498,7 +501,7 @@ def sentences_in(paths) -> set[str]:
     keys = set()
     for path in map(Path, paths):
         rows = _read(path)
-        with path.open(encoding="utf-8") as handle:
+        with path.open(encoding="utf-8-sig") as handle:
             header = next(csv.reader(handle), [])
         if "statement" not in header:
             raise ValueError(f"{path} has no statement column")
@@ -521,7 +524,7 @@ def sample_distinct(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude
     if out.is_file():
         if not append:
             raise ValueError(f"{out} exists; pass --append to add a batch to it")
-        with out.open(encoding="utf-8") as handle:
+        with out.open(encoding="utf-8-sig") as handle:
             header = next(csv.reader(handle), [])
         if tuple(header) != PAIR_FIELDS:
             raise ValueError(f"{out} does not have the calibration columns, so a batch can't be appended")
@@ -664,17 +667,27 @@ V3_SEED = 20261212
 V3_MAX_PAIRS = 140          # hard cap; --n above it is refused
 V3_DEFAULT_PAIRS = 100      # the design says "about 100"
 V3_PREFIX = "w"
-V3_SHARES = {"removed": 0.5, "doubtful": 0.3, "supported": 0.2}   # preferred order: the checker removed or doubted
+# Half the draw from what the pipeline's own checker removed or doubted (about 50 likely not_supported of
+# 100, against the target of 40), half from what it kept, closer to what the bench referee sees in final
+# reports (controller ruling, final review). The order is the top-up preference: removed, then doubtful.
+V3_SHARES = {"removed": 0.3, "doubtful": 0.2, "supported": 0.5}
 V3_MIN_NOT_SUPPORTED = 40   # target: pairs likely not_supported (strata removed + doubtful)
+
+V3_FILES_RULE = """Round v3 only: in a pair's run folder, open only `runs/<run_id>/pages/<index>.txt` and \
+`sources.json`. Do not open verification.json, repair.json, report.original.md, referee.json or any other \
+file in the run folder: they show the pipeline's or the referee's own verdicts.
+"""
 
 V3_HEADER = """# Referee calibration v3: holdout passages
 
-{n} v3 holdout pairs, drawn with seed {seed}. Nothing here shows anyone's label or notes. Copy \
-`calibration_v3_pairs.csv` to your own label file, `calibration_v3_labels_van.csv` (Van) or \
-`calibration_v3_labels_claude.csv` (Claude), then put `supported`, `not_supported` or `unclear` in its \
-`label` column (one of those three words only) and your name in `labeller`.
+{n} v3 holdout pairs, drawn with seed {seed}. Nothing here shows anyone's label or notes. Each pair gets one \
+label: `supported`, `not_supported` or `unclear` (one of those three words only). Van labels from this sheet, \
+in any number of sittings, by replying in the project thread with one line per pair, such as \
+`w001 supported`; Claude records those lines in `calibration_v3_labels_van.csv` (pair_id, label, note) after \
+each batch, without telling Van its own labels. Claude labels every pair blind, with a short note each, in \
+`calibration_v3_labels_claude.csv` (pair_id, label, note). Nobody needs Excel or any other spreadsheet program.
 
-""" + RULE_TEXT
+""" + RULE_TEXT + "\n" + V3_FILES_RULE
 
 
 def sample_v3(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude: list[Path], record: Path,
@@ -682,27 +695,35 @@ def sample_v3(eval_dirs: list[Path], out: Path, dev_ids: set[str], exclude: list
               passages: Path | None = None) -> list[dict]:
     """Draw the v3 holdout: up to n pairs (ids w001...), one per distinct sentence, none of whose
     sentences is in an `exclude` CSV, preferring pairs the pipeline's own checker removed or doubted
-    (V3_SHARES) so that at least V3_MIN_NOT_SUPPORTED are likely not_supported. Writes `out` with
+    (V3_SHARES: removed 0.3, doubtful 0.2, supported 0.5) so that at least V3_MIN_NOT_SUPPORTED are
+    likely not_supported. Writes `out` with
     label, labeller, note and stratum blank, the passages sheet for every pair to `passages`
     (default <out dir>/calibration_v3_holdout_passages.md), and to `record` (JSON, for the
     analysis, not for labellers) the seed, n, shares, stratum counts (never per-pair strata: Claude labels on the same PC and
-    must stay blind to the pipeline's verdicts) and the excluded files. Refuses to overwrite any of the three."""
+    must stay blind to the pipeline's verdicts), the excluded files and `runs_with_referee_json`, how many of
+    the sampled run folders hold a referee.json (a referee verdict labellers must not open). Refuses to
+    overwrite any of the three."""
     out, record = Path(out), Path(record)
     passages = Path(passages) if passages else out.with_name("calibration_v3_holdout_passages.md")
-    for path in (passages, record):
+    for path in (out, passages, record):
         if path.exists():
-            raise ValueError(f"{path} exists; the v3 sample is drawn once")
+            raise ValueError(f"{path} exists; the v3 sample is drawn once (to redraw, delete the pairs CSV, the "
+                             "passages sheet and sample.json first, and log it in "
+                             "results/referee_rework_v3/deviations.md)")
     rows = sample_distinct(eval_dirs, out, dev_ids, exclude, n=n, seed=seed, runs_dir=runs_dir, distinct=True,
                            prefix=V3_PREFIX, cap=V3_MAX_PAIRS, shares=V3_SHARES, blind=True)
     counts = {s: sum(r["stratum"] == s for r in rows) for s in sorted({r["stratum"] for r in rows})}
     likely = sum(counts.get(s, 0) for s in ("removed", "doubtful"))
+    base = Path(runs_dir) if runs_dir else Path("runs")
+    with_referee = sum((base / run_id / "referee.json").is_file() for run_id in sorted({r["run_id"] for r in rows}))
     record.parent.mkdir(parents=True, exist_ok=True)
     record.write_text(json.dumps({
         "round": "v3", "seed": seed, "n": len(rows), "requested": n, "shares": V3_SHARES, "strata": counts,
         "likely_not_supported": likely, "target_not_supported": V3_MIN_NOT_SUPPORTED,
         "target_met": likely >= V3_MIN_NOT_SUPPORTED,
         "pairs_file": str(out), "pairs_sha256": _sha256(out) if rows else "",
-        "excluded_files": [str(Path(p)) for p in exclude]}, indent=2) + "\n", encoding="utf-8")
+        "excluded_files": [str(Path(p)) for p in exclude],
+        "runs_with_referee_json": with_referee}, indent=2) + "\n", encoding="utf-8")
     passages_sheet(rows, runs_dir or Path("runs"), passages, V3_HEADER.format(n=len(rows), seed=seed))
     return rows
 
@@ -787,7 +808,7 @@ def read_disagreements(path: Path) -> dict[str, dict]:
     """{pair_id: {"final", "reason"}} from a disagreements.md written by write_disagreements."""
     out: dict[str, dict] = {}
     current = None
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
         if line.startswith("## "):
             current = line[3:].strip()
             out[current] = {"final": "", "reason": ""}
@@ -846,12 +867,16 @@ def adjudicate_v3(pairs_path: Path, van_path: Path, claude_path: Path, holdout_o
     return summary
 
 
-def seal_v3(pairs_path: Path, van_path: Path, claude_path: Path, holdout_path: Path, name=lambda p: str(p)) -> dict:
+def seal_v3(pairs_path: Path, van_path: Path, claude_path: Path, holdout_path: Path, name=lambda p: str(p),
+            disagreements: Path | None = None) -> dict:
     """What results/referee_rework_v3/holdout.json records: the sha256 of the pairs CSV, both label
-    files and the adjudicated CSV, label counts per file, kappa(Van, Claude) and the number of pairs
-    whose final label is unclear (dropped from scoring). ValueError unless both label files cover every
-    pair and only those, and the holdout has exactly those pairs, each labelled one of LABELS, with
-    every pair both labellers agreed on (not unclear) keeping that label."""
+    files, the adjudicated CSV and `disagreements` (disagreements.md; null in the record when no pair
+    differs), label counts per file, kappa(Van, Claude) and the number of pairs whose final label is
+    unclear (left out of the recalls). ValueError unless both label files cover every pair and only
+    those, and the holdout has exactly those pairs, each labelled one of LABELS, with every pair both
+    labellers agreed on (not unclear) keeping that label and every differing pair carrying the final
+    label disagreements.md gives it with a reason (the pairs whose label differs, or that have no
+    reasoned final there, are named)."""
     pairs = _read(pairs_path)
     if not pairs:
         raise ValueError(f"{pairs_path} holds no pairs")
@@ -870,13 +895,36 @@ def seal_v3(pairs_path: Path, van_path: Path, claude_path: Path, holdout_path: P
                         f"{', '.join(sorted(set(ids) - set(held_ids))) or 'none'}; extra or repeated: "
                         f"{', '.join(sorted(p for p in set(held_ids) if p not in ids or held_ids.count(p) > 1)) or 'none'})")
     else:
-        differing = set(v3_differing(ids, van, claude))
+        differing = v3_differing(ids, van, claude)
         changed = [r["pair_id"] for r in held if r["pair_id"] not in differing and r["label"] != van[r["pair_id"]]["label"]]
         if changed:
             problems.append(f"pairs {', '.join(changed)} were agreed but the holdout label differs")
+        if differing:
+            if disagreements is None or not Path(disagreements).is_file():
+                problems.append(f"pairs {', '.join(differing)} differ, so the seal needs disagreements.md with "
+                                "their final labels and reasons")
+            else:
+                finals = read_disagreements(disagreements)
+                by_id = {r["pair_id"]: r["label"] for r in held}
+                unsettled = [p for p in differing if p not in finals or finals[p]["final"] not in LABELS
+                             or not finals[p]["reason"]]
+                if unsettled:
+                    problems.append(f"pairs {', '.join(unsettled)} have no final label with a reason in "
+                                    f"{Path(disagreements).name}")
+                extra = sorted(set(finals) - set(differing))
+                if extra:
+                    problems.append(f"{Path(disagreements).name} lists pairs that do not differ: {', '.join(extra)}")
+                off = [p for p in differing if p not in unsettled and by_id[p] != finals[p]["final"]]
+                if off:
+                    problems.append(f"pairs {', '.join(off)}: the holdout label is not the final label in "
+                                    f"{Path(disagreements).name}")
     if problems:
         raise ValueError("; ".join(problems))
     kappa, compared = v3_kappa(van, claude)
+    settled = None
+    if v3_differing(ids, van, claude):
+        settled = {"file": name(Path(disagreements)), "sha256": _sha256(disagreements),
+                   "pairs": len(v3_differing(ids, van, claude))}
 
     def counts(labels):
         return {label: sum(v["label"] == label for v in labels.values()) for label in LABELS}
@@ -884,7 +932,7 @@ def seal_v3(pairs_path: Path, van_path: Path, claude_path: Path, holdout_path: P
             "pairs": {"file": name(pairs_path), "sha256": _sha256(pairs_path), "pairs": len(pairs)},
             "labels": {"van": {"file": name(van_path), "sha256": _sha256(van_path), **counts(van)},
                        "claude": {"file": name(claude_path), "sha256": _sha256(claude_path), **counts(claude)}},
-            "kappa_van_claude": kappa, "kappa_pairs": compared,
+            "kappa_van_claude": kappa, "kappa_pairs": compared, "disagreements": settled,
             "holdout": {"file": name(holdout_path), "sha256": _sha256(holdout_path), "pairs": len(held),
                         **counts({r["pair_id"]: r for r in held}),
                         "dropped_unclear": sum(r["label"] == "unclear" for r in held)}}
@@ -922,21 +970,25 @@ def v3_verdict(verdict_rows: list[dict], van_labels: dict, claude_labels: dict,
     (pair_id, adjudicated label, referee_verdict, referee_failed); `van_labels` and `claude_labels` map
     pair_id to {"label": ...} (as load_v3_labels returns) or to the label itself.
 
-    Scored pairs are those whose adjudicated label is supported or not_supported; `dropped_unclear`
-    counts the others, which no score uses. Remark-rule pairs count everywhere.
-    - Kappas (referee-Van, referee-Claude, Van-Claude) use only scored pairs where the referee and both
-      labellers say supported or not_supported. A referee_failed pair, or one the referee called
-      unclear, is excluded from all three kappas.
-    - Recalls are against the adjudicated label; a referee_failed pair is a MISS (kept in the
-      denominator, never a hit).
+    Scored pairs (`pairs`) are those whose adjudicated label is supported or not_supported; they are the
+    recalls' pairs. `dropped_unclear` counts the others (adjudicated unclear), which only the recalls leave
+    out. Remark-rule pairs count everywhere.
+    - Kappas (referee-Van, referee-Claude, Van-Claude) use every verdict row, whatever its adjudicated
+      label, where the referee did not fail and the referee, Van and Claude each say supported or
+      not_supported (the plan's "pairs that all three label supported or not_supported"). So a pair Van
+      and Claude labelled differently and settled as unclear still counts, and lowers kappa(Van, Claude).
+      A referee_failed pair, or one the referee or either labeller called unclear, is in no kappa.
+    - Recalls are against the adjudicated label, over the scored pairs only; a referee_failed pair is a
+      MISS (kept in the denominator, never a hit).
     - referee_failed rate is failed / ALL judged pairs (every verdict row, including adjudicated-unclear
       pairs); the numerator is every referee_failed row among them. A3 passes at or below 2%.
     - A1: mean(kappa_ref_van, kappa_ref_claude) - kappa_van_claude >= -0.10 (a difference of exactly
       -0.10 passes; a tiny float tolerance guards the boundary). An undefined kappa fails A1.
     - A2: supported recall >= 0.90 and not_supported recall >= 0.70 (a label with no pairs fails).
     - a1_ci: 2.5th and 97.5th percentiles of the A1 difference over `draws` bootstrap resamples
-      (random.Random(seed)) of ALL scored pairs, with replacement; which resampled pairs are
-      kappa-eligible is recomputed inside each draw, so their number varies. Reported, never deciding.
+      (random.Random(seed)) of ALL verdict rows, with replacement; which resampled pairs are
+      kappa-eligible (the kappa rule above) is recomputed inside each draw, so their number varies.
+      Reported, never deciding.
       Draws where a kappa is undefined are skipped and counted in `ci_skipped`.
     - h3 is "supported" only if A1, A2 and A3 all pass, else "rejected"."""
     scored = [r for r in verdict_rows if r.get("label") in _TWO]
@@ -947,8 +999,8 @@ def v3_verdict(verdict_rows: list[dict], van_labels: dict, claude_labels: dict,
         mine = [r for r in scored if r["label"] == label]
         hits = sum(r.get("referee_verdict") == label and not _true(r.get("referee_failed")) for r in mine)
         recalls[label] = {"hits": hits, "total": len(mine), "recall": hits / len(mine) if mine else None}
-    triples, per_pair = [], []   # per_pair: each scored pair's kappa triple, or None when not eligible
-    for r in scored:
+    triples, per_pair = [], []   # per_pair: each verdict row's kappa triple, or None when not eligible
+    for r in verdict_rows:
         pid = r["pair_id"]
         verdict, van, claude = r.get("referee_verdict"), _label_of(van_labels, pid), _label_of(claude_labels, pid)
         if not _true(r.get("referee_failed")) and verdict in _TWO and van in _TWO and claude in _TWO:
@@ -984,14 +1036,29 @@ def v3_verdict(verdict_rows: list[dict], van_labels: dict, claude_labels: dict,
 def v3_count_server_errors(rows: list[dict]) -> int:
     """Round v3 looks have no rerun, so a row the referee could not judge for a transient reason (a
     referee_error with the verdict unclear and referee_failed false) counts as referee_failed for A3.
-    Sets referee_failed on those rows in place and returns how many there were. v2 and normal runs
-    never call this."""
+    Sets referee_failed on those rows in place, marks them server_error (saved, so a later render can
+    count them again: v3_server_error_rows) and returns how many there were. v2 and normal runs never
+    call this."""
     n = 0
     for r in rows:
         if r.get("referee_error") and not _true(r.get("referee_failed")):
             r["referee_failed"] = True
+            r["server_error"] = True
             n += 1
+        else:
+            r["server_error"] = _true(r.get("server_error"))
     return n
+
+
+def v3_server_error_rows(rows: list[dict]) -> int:
+    """How many saved verdict rows v3_count_server_errors marked server_error."""
+    return sum(_true(r.get("server_error")) for r in rows)
+
+
+def v3_server_errors_over(server_errors: int, judged_pairs: int) -> bool:
+    """More than 2% of the judged pairs failed for a server reason: the plan's technical failure, for
+    which look 2 (--technical-retry) is allowed. Compared in integers, as A3."""
+    return server_errors * A3_MAX_FAILED[1] > A3_MAX_FAILED[0] * judged_pairs
 
 
 def render_v3_verdict(v: dict, primary: bool = True) -> str:
@@ -1016,7 +1083,7 @@ def render_v3_verdict(v: dict, primary: bool = True) -> str:
          f">= 0.70; A2 {mark(v['a2'])}"),
         ("A3 referee_failed", f"{v['referee_failed']}/{v['judged_pairs']} = {num(v['referee_failed_rate'])}",
          f"<= 0.02: {mark(v['a3'])}"),
-        ("Dropped (adjudicated unclear)", str(v["dropped_unclear"]), ""),
+        ("Adjudicated unclear (left out of the recalls only)", str(v["dropped_unclear"]), ""),
     ]
     lines = ["| Measure | Value | Bar / note |", "|---|---|---|"]
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
@@ -1060,14 +1127,20 @@ def check_frozen_pins(path: Path, prompt_hash: str, detail_check_version: int, r
 
 
 def check_v3_seal(record_path: Path, root: Path) -> dict:
-    """The v3 seal record, or ValueError unless it exists and the pairs CSV, both label files and the
-    adjudicated holdout CSV on disk still hash to what it recorded (file names are relative to `root`)."""
+    """The v3 seal record, or ValueError unless it exists and the pairs CSV, both label files, the
+    adjudicated holdout CSV and disagreements.md (when the seal records one) on disk still hash to what it
+    recorded (file names are relative to `root`). A record without the disagreements entry predates its
+    hashing and is refused (reseal)."""
     record_path = Path(record_path)
     if not record_path.is_file():
         raise ValueError(f"the v3 holdout is not sealed: {record_path} is missing (adjudicate and seal first)")
     record = json.loads(record_path.read_text(encoding="utf-8"))
+    if "disagreements" not in record:
+        raise ValueError(f"{record_path} does not record disagreements.md; seal again with --reseal")
     entries = (("pairs file", record["pairs"]), ("Van's labels", record["labels"]["van"]),
                ("Claude's labels", record["labels"]["claude"]), ("holdout file", record["holdout"]))
+    if record["disagreements"]:
+        entries += (("disagreements file", record["disagreements"]),)
     changed = []
     for what, entry in entries:
         path = Path(root) / entry["file"]
@@ -1090,10 +1163,34 @@ def check_technical_retry(look: int, reason: str | None) -> str:
     return reason
 
 
-def render_v3_look(look: int, results: dict, retry: str = "") -> str:
+def render_v3_withheld(look: int, v: dict, retry: str = "") -> str:
+    """look_<N>.md when the primary setup's server errors pass 2% (v3_server_errors_over): A3 and the
+    server-error count only, no A1, A2, H3 or secondary setup, so look 2 stays open."""
+    lines = [f"# Referee calibration v3: holdout look {look}", ""]
+    if retry:
+        lines += [f"Technical retry, reason logged before scoring: {retry}", ""]
+    rate = "n/a" if v["referee_failed_rate"] is None else f"{v['referee_failed_rate']:.3f}"
+    lines += [f"Verdict withheld: the primary setup `{V3_PRIMARY}` had {v['server_error_rows']} rows with a server "
+              f"error of {v['judged_pairs']} judged pairs, more than 2%. That is a technical failure under the plan, "
+              "so only A3 and the server-error count are shown; the other results stay unread.", "",
+              f"- A3 referee_failed: {v['referee_failed']}/{v['judged_pairs']} = {rate} (<= 0.02: "
+              f"{'pass' if v['a3'] else 'FAIL'})",
+              f"- rows with a server error (transient referee error, counted as referee_failed): "
+              f"{v['server_error_rows']}", "",
+              f"Look {look + 1} with --technical-retry \"<reason>\" is allowed"
+              + (f" (`referee calibrate run --round v3 --look {look + 1} --technical-retry \"<reason>\"`)"
+                 if look < MAX_HOLDOUT_LOOKS else " only within the 2-look cap, which is used up")
+              + "; log it before reading any verdict. If Van decides not to retry, "
+              f"`referee calibrate render --round v3 --look {look}` writes the full results from the saved "
+              "verdict CSVs.", ""]
+    return "\n".join(lines)
+
+
+def render_v3_look(look: int, results: dict, retry: str = "", incomplete=()) -> str:
     """results/referee_rework_v3/look_<N>.md: per setup (name -> v3_verdict output) the H3 table, the
     primary setup first and marked, plus the fixed minimums for reference. Only the primary setup's
-    section ends with an H3 line."""
+    section ends with an H3 line. `incomplete` names secondary setups the look started but did not
+    finish (a crash or an interrupt): each gets a section saying so, with no numbers."""
     lines = [f"# Referee calibration v3: holdout look {look}", ""]
     if retry:
         lines += [f"Technical retry, reason logged before scoring: {retry}", ""]
@@ -1113,4 +1210,8 @@ def render_v3_look(look: int, results: dict, retry: str = "") -> str:
             parts.append(f"{label} recall {'n/a' if r['recall'] is None else format(r['recall'], '.3f')} "
                          f"(minimum {minimum:.2f}: " + ("pass" if r["total"] and r["recall"] >= minimum else "fail") + ")")
         lines += ["Fixed minimums (reference, not part of H3): " + "; ".join(parts), ""]
+    for name in incomplete:
+        lines += [f"## {name} (secondary; incomplete)", "",
+                  f"The look stopped before `{name}` finished judging (a crash or an interrupt), so it has no "
+                  "results. It does not decide H3.", ""]
     return "\n".join(lines)

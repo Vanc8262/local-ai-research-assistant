@@ -564,6 +564,22 @@ def test_question_text_comes_from_the_definitions_by_id(tmp_path, monkeypatch):
     assert [r["question_source"] for r in rows] == ["definitions", "report_title"]
 
 
+def test_judge_pairs_judges_unclear_labels_only_when_asked(tmp_path, monkeypatch):
+    # the real judge_pairs with a stub judge (no model, no gateway): a v3 look judges adjudicated-unclear pairs
+    write_run(tmp_path, "r1", [("Alpha is fast", "supported")])
+    src = _pairs_file(tmp_path, [{"pair_id": "w001", "label": "supported"}, {"pair_id": "w002", "label": "not_supported"},
+                                 {"pair_id": "w003", "label": "unclear"}, {"pair_id": "w004", "label": ""}])
+    seen = []
+    _fake_judge(monkeypatch, seen)
+    rows = judge_pairs(src, tmp_path, None, "referee", questions={}, judge_unclear=True)
+    assert [r["pair_id"] for r in rows] == ["w001", "w002", "w003"] and len(seen) == 3   # blank: never judged
+    assert rows[2]["label"] == "unclear" and rows[2]["referee_verdict"] == "supported"
+    assert all(r["referee_failed"] is False and "referee_seconds" in r for r in rows)
+    seen.clear()
+    assert [r["pair_id"] for r in judge_pairs(src, tmp_path, None, "referee", questions={})] == ["w001", "w002"]
+    assert len(seen) == 2
+
+
 def test_the_repo_definitions_cover_and_agree_with_the_v1_files():
     from assistant.calibration import question_definitions
     defs = question_definitions()
@@ -1172,18 +1188,46 @@ def test_sample_v3_writes_blind_files_and_a_private_record(tmp_path):
     assert md.count("\n## w") == 40 and "calibration_v3_labels_van.csv" in md \
         and "calibration_v3_labels_claude.csv" in md and "v2" not in md
     assert calibration.RULE_TEXT in md and all(w not in md for w in ("removed", "doubtful", "stratum"))
+    assert "`w001 supported`" in md and "project thread" in md and "Nobody needs Excel" in md
+    assert calibration.V3_FILES_RULE in md and "referee.json" in md and "verification.json" in md
     info = json.loads(record.read_text(encoding="utf-8"))
     assert info["seed"] == 20261212 and info["n"] == 40 and info["excluded_files"] == [str(old)]
-    assert sum(info["strata"].values()) == 40 and info["strata"]["removed"] == 20
-    assert info["likely_not_supported"] == 32 and info["target_met"] is False   # target is 40 of 140, not of 40
+    # shares 0.3 / 0.2 / 0.5 of 40 = 12 / 8 / 20; one supported sentence is excluded, so removed tops it up
+    assert info["strata"] == {"removed": 13, "doubtful": 8, "supported": 19}
+    assert info["shares"] == {"removed": 0.3, "doubtful": 0.2, "supported": 0.5}
+    assert info["likely_not_supported"] == 21 and info["target_met"] is False   # target is 40 of 100, not of 40
+    assert info["runs_with_referee_json"] == 0
     assert "pair_strata" not in info and "w001" not in json.dumps(info)   # counts only: labellers stay blind
     with pytest.raises(ValueError, match="exists"):
         calibration.sample_v3([eval_dir], tmp_path / "again.csv", {"d1"}, [old], record, n=40, runs_dir=tmp_path,
                               passages=tmp_path / "other.md")
     assert not (tmp_path / "again.csv").exists()
+    with pytest.raises(ValueError) as err:                # an existing pairs file: drawn once, never --append
+        calibration.sample_v3([eval_dir], out, {"d1"}, [old], tmp_path / "r2.json", n=40, runs_dir=tmp_path,
+                              passages=tmp_path / "p2.md")
+    assert "drawn once" in str(err.value) and "--append" not in str(err.value) and "deviations.md" in str(err.value)
     with pytest.raises(ValueError, match="cap of 140"):   # --n above the cap is refused
         calibration.sample_v3([eval_dir], tmp_path / "big.csv", {"d1"}, [old], tmp_path / "big.json", n=141,
                               runs_dir=tmp_path, passages=tmp_path / "big.md")
+
+
+def test_sample_v3_counts_run_folders_with_a_referee_json(tmp_path):
+    eval_dir = make_eval(tmp_path, n_runs=10)
+    for i in (0, 3):
+        (tmp_path / f"eval-1-r{i}" / "referee.json").write_text("{}", encoding="utf-8")
+    record = tmp_path / "res" / "sample.json"
+    rows = calibration.sample_v3([eval_dir], tmp_path / "res" / "calibration_v3_pairs.csv", {"d1"}, [], record,
+                                 n=40, runs_dir=tmp_path)
+    expected = sum((tmp_path / r / "referee.json").is_file() for r in {row["run_id"] for row in rows})
+    assert expected == 2 and json.loads(record.read_text(encoding="utf-8"))["runs_with_referee_json"] == 2
+
+
+def test_v3_draw_never_passes_n_when_the_rounded_shares_add_up_to_more(tmp_path):
+    eval_dir = make_eval(tmp_path, n_runs=10)
+    for n in (3, 19, 23, 39):   # round(0.3n) + round(0.2n) + round(0.5n) == n + 1 for these
+        rows = sample_distinct([eval_dir], tmp_path / f"d{n}.csv", {"d1"}, [], n=n, runs_dir=tmp_path, prefix="w",
+                               shares=calibration.V3_SHARES)
+        assert len(rows) == n
 
 
 def test_blind_header_keeps_the_v2_wording():
@@ -1223,9 +1267,37 @@ def test_cli_v3_sample_excludes_v1_and_v2_by_default(calibrate, monkeypatch, cap
     assert (kw["n"], kw["seed"]) == (100, 20261212)
     warning = capsys.readouterr().out
     assert "Warning: only 12" in warning and "fell short" in warning and "--n 140" in warning \
-        and "deviations.md" in warning
+        and "deviations.md" in warning and "--seed" not in warning
+    for name in ("calibration_v3_pairs.csv", "calibration_v3_holdout_passages.md", "sample.json"):
+        assert name in warning.split("first delete")[1]               # the files to delete before the redraw
     assert calibrate("sample", "runs/eval-x", "--round", "v3", "--append") == 1
     assert calibrate("sample", "runs/eval-x", "--round", "v3", "--n", "140") == 0 and seen[-1][3]["n"] == 140
+    capsys.readouterr()
+    count = len(seen)
+    assert calibrate("sample", "runs/eval-x", "--round", "v3", "--out", str(calibrate.tmp / "mine.csv")) == 1
+    assert "--out is not allowed" in capsys.readouterr().out and len(seen) == count
+    assert calibrate("sample", "runs/eval-x", "--round", "v3", "--out", str(results / "calibration_v3_pairs.csv")) == 0
+    assert calibrate("sample", "runs/eval-x", "--round", "v3", "--seed", "7") == 0 and seen[-1][3]["seed"] == 7
+    assert "Warning: --seed 7 is not the pre-registered v3 seed 20261212" in capsys.readouterr().out
+
+
+def test_cli_v3_sample_warns_about_run_folders_with_a_referee_json(calibrate, monkeypatch, capsys):
+    (calibrate.repo / "evals").mkdir()
+    for name in ("research_questions", "heldout_questions"):
+        (calibrate.repo / "evals" / f"{name}.toml").write_text(f'[[question]]\nid = "{name}"\ntext = "q"\n',
+                                                               encoding="utf-8")
+    results = calibrate.repo / "results"
+    for name in ("calibration_v1_dev.csv", "calibration_v1_holdout.csv", "calibration_v2_holdout.csv"):
+        write_labels(results / name, v2_rows(1))
+
+    def fake(dirs, out, ids, exclude, record, **kw):
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(json.dumps({"target_met": True, "runs_with_referee_json": 3}), encoding="utf-8")
+        return [{}]
+    monkeypatch.setattr(calibration, "sample_v3", fake)
+    assert calibrate("sample", "runs/eval-x", "--round", "v3") == 0
+    out = capsys.readouterr().out
+    assert "Warning: 3 of the sampled run folders hold referee.json" in out and "Warning: only" not in out
 
 
 # ---- round v3: two labellers, adjudication, seal (Task 2) ----
@@ -1262,6 +1334,21 @@ def test_load_v3_labels_names_the_bad_ids(tmp_path):
         calibration.load_v3_labels(van, ids)
     msg = str(err.value)
     assert "pairs w002, w003 are not" in msg and "used twice: w002" in msg and "not in the pairs file: w009" in msg
+
+
+def test_v3_files_saved_with_a_byte_order_mark_read_the_same(tmp_path):
+    pairs, van, _ = v3_files(tmp_path, 3, van=[S, N, S])
+    for path in (pairs, van):
+        path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())          # Excel / Notepad on Windows
+    ids = [r["pair_id"] for r in calibration._read(pairs)]
+    assert ids == ["w001", "w002", "w003"]
+    assert calibration.load_v3_labels(van, ids)["w001"] == {"label": S, "note": "van note 1"}
+    looks = tmp_path / "looks.csv"
+    looks.write_bytes(b"\xef\xbb\xbf" + (",".join(calibration.V3_LOOK_FIELDS) + "\n1,minicheck,a,b,c,d,e,\n").encode())
+    assert calibration.read_looks(looks)[0]["look"] == "1"
+    md = tmp_path / "d.md"
+    md.write_bytes(b"\xef\xbb\xbf## w002\nfinal: supported\nreason: x\n")
+    assert calibration.read_disagreements(md) == {"w002": {"final": S, "reason": "x"}}
 
 
 def test_adjudicate_v3_agreed_pairs_pass_and_differing_ones_wait(tmp_path):
@@ -1313,15 +1400,25 @@ def test_adjudicate_v3_with_no_disagreement_writes_the_holdout(tmp_path):
     assert [r["label"] for r in read(res / "h.csv")] == [S, N, N]
 
 
+def settled_md(path, finals, reason="settled"):
+    """A disagreements.md with each {pair_id: final} settled, with `reason` (blank leaves it unreasoned)."""
+    lines = ["# Disagreements: referee calibration v3", ""]
+    for pid, final in finals.items():
+        lines += [f"## {pid}", "", f"final: {final}", f"reason: {reason}", ""]
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
+    return Path(path)
+
+
 def test_seal_v3_hashes_everything_and_checks_coverage(tmp_path):
     res = tmp_path / "results"
     pairs, van, claude = v3_files(res, 4, van=[S, S, N, U], claude=[S, N, N, N])
-    holdout = res / "h.csv"
+    holdout, md = res / "h.csv", settled_md(res / "d.md", {"w002": N, "w004": U})
     with pytest.raises(OSError):                                         # no holdout yet
-        calibration.seal_v3(pairs, van, claude, holdout)
+        calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)
     rows = [{**r, "label": l} for r, l in zip(read(pairs), [S, N, N, U])]
     calibration._write(holdout, rows)
-    record = calibration.seal_v3(pairs, van, claude, holdout, name=lambda p: p.name)
+    record = calibration.seal_v3(pairs, van, claude, holdout, name=lambda p: p.name, disagreements=md)
+    assert record["disagreements"] == {"file": "d.md", "sha256": calibration._sha256(md), "pairs": 2}
     assert record["pairs"]["sha256"] == calibration._sha256(pairs) and record["pairs"]["pairs"] == 4
     assert record["labels"]["van"] == {"file": van.name, "sha256": calibration._sha256(van), S: 2, N: 1, U: 1}
     assert record["labels"]["claude"]["sha256"] == calibration._sha256(claude)
@@ -1329,17 +1426,46 @@ def test_seal_v3_hashes_everything_and_checks_coverage(tmp_path):
     assert record["kappa_pairs"] == 3 and record["kappa_van_claude"] == pytest.approx(0.4)   # w004 (unclear) left out
     calibration._write(holdout, [{**r, "label": ""} if r["pair_id"] == "w002" else r for r in rows])
     with pytest.raises(ValueError, match="pairs w002 are not"):
-        calibration.seal_v3(pairs, van, claude, holdout)
+        calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)
     calibration._write(holdout, [{**r, "label": N} if r["pair_id"] == "w001" else r for r in rows])
     with pytest.raises(ValueError, match="w001 were agreed"):
-        calibration.seal_v3(pairs, van, claude, holdout)
+        calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)
     calibration._write(holdout, rows[:3])
     with pytest.raises(ValueError, match="missing: w004"):
-        calibration.seal_v3(pairs, van, claude, holdout)
+        calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)
     calibration._write(holdout, rows)
     van.write_text("pair_id,label,note\nw001,supported,\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Van's labels do not cover every pair; missing w002, w003, w004"):
-        calibration.seal_v3(pairs, van, claude, holdout)
+        calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)
+
+
+def test_seal_v3_holds_differing_pairs_to_their_reasoned_finals(tmp_path):
+    res = tmp_path / "results"
+    pairs, van, claude = v3_files(res, 4, van=[S, S, N, U], claude=[S, N, N, N])
+    holdout = res / "h.csv"
+    rows = [{**r, "label": l} for r, l in zip(read(pairs), [S, N, N, U])]
+    calibration._write(holdout, rows)
+    with pytest.raises(ValueError, match="w002, w004 differ, so the seal needs disagreements.md"):
+        calibration.seal_v3(pairs, van, claude, holdout)                  # no disagreements file
+    md = settled_md(res / "d.md", {"w002": S, "w004": U})                 # a hand edit: w002 sealed as N
+    with pytest.raises(ValueError, match="pairs w002: the holdout label is not the final label in d.md"):
+        calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)
+    settled_md(md, {"w002": N, "w004": U}, reason="")
+    with pytest.raises(ValueError, match="pairs w002, w004 have no final label with a reason"):
+        calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)
+    settled_md(md, {"w002": N})
+    with pytest.raises(ValueError, match="pairs w004 have no final label"):
+        calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)
+    settled_md(md, {"w001": S, "w002": N, "w004": U})
+    with pytest.raises(ValueError, match="lists pairs that do not differ: w001"):
+        calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)
+    settled_md(md, {"w002": N, "w004": U})
+    md.write_bytes(b"\xef\xbb\xbf" + md.read_bytes())                      # a byte-order mark from Windows
+    assert calibration.seal_v3(pairs, van, claude, holdout, disagreements=md)["disagreements"]["pairs"] == 2
+    # no differing pair: no disagreements file needed, and the record says so
+    pairs, van, claude = v3_files(tmp_path / "agreed", 2, van=[S, N], claude=[S, N])
+    calibration._write(tmp_path / "agreed" / "h.csv", [{**r, "label": l} for r, l in zip(read(pairs), [S, N])])
+    assert calibration.seal_v3(pairs, van, claude, tmp_path / "agreed" / "h.csv")["disagreements"] is None
 
 
 def test_cli_v3_adjudicate_then_seal_once_and_reseal(calibrate, capsys):
@@ -1356,9 +1482,11 @@ def test_cli_v3_adjudicate_then_seal_once_and_reseal(calibrate, capsys):
     md.write_text(md.read_text(encoding="utf-8").replace("final: ", "final: unclear").replace("reason: ", "reason: ambiguous"),
                   encoding="utf-8")
     assert calibrate("adjudicate", "--round", "v3") == 0
-    assert "1 pairs are unclear after adjudication and are dropped" in capsys.readouterr().out
+    assert "1 pairs are unclear after adjudication and are left out of the recalls" in capsys.readouterr().out
     assert calibrate("seal", "--round", "v3") == 0
     record = json.loads((res / "referee_rework_v3" / "holdout.json").read_text(encoding="utf-8"))
+    assert record["disagreements"]["file"].endswith("referee_rework_v3/disagreements.md")
+    assert record["disagreements"]["sha256"] == calibration._sha256(md)
     assert record["holdout"]["dropped_unclear"] == 1 and record["holdout"]["pairs"] == 5
     assert record["holdout"]["file"].endswith("calibration_v3_holdout.csv")
     assert record["kappa_van_claude"] == pytest.approx(0.6153846, abs=1e-5)
@@ -1499,13 +1627,39 @@ def test_v3_bootstrap_resamples_all_scored_pairs_so_the_eligible_count_varies():
     assert len(set(seen[1:])) > 1 and max(seen[1:]) <= 20
 
 
-def test_v3_unclear_adjudicated_pairs_are_dropped_everywhere():
+def test_v3_adjudicated_unclear_pairs_leave_the_recalls_but_count_in_the_kappas():
     cal = calibrate_module()
+    # Van said supported, Claude not_supported, settled as unclear; the referee said not_supported
     t = _perfect(5, 5) + [(N, S, N)]
     rows, van, claude = _v3_case(t, adjudicated=[S] * 5 + [N] * 5 + ["unclear"])
     out = cal.v3_verdict(rows, van, claude, draws=10)
-    assert out["dropped_unclear"] == 1 and out["pairs"] == 10 and out["kappa_pairs"] == 10
-    assert out["recall_supported"]["total"] == 5
+    assert out["dropped_unclear"] == 1 and out["pairs"] == 10 and out["judged_pairs"] == 11
+    assert out["recall_supported"]["total"] == 5 and out["recall_not_supported"]["total"] == 5
+    assert out["kappa_pairs"] == 11
+    # Van/Claude agree on 10 of 11, marginals S 6/5 vs 5/6: (10/11 - 60/121) / (1 - 60/121) = 50/61, not 1.0
+    assert out["kappa_van_claude"] == pytest.approx(50 / 61) and out["kappa_van_claude"] < 1
+    assert out["kappa_ref_claude"] == pytest.approx(1.0) and out["kappa_ref_van"] == pytest.approx(50 / 61)
+    assert out["a1_diff"] == pytest.approx((1 - 50 / 61) / 2)
+    alone = cal.v3_verdict(*_v3_case(_perfect(5, 5)), draws=10)              # without it, the humans agree fully
+    assert alone["kappa_van_claude"] == pytest.approx(1.0)
+
+
+def test_v3_adjudicated_unclear_pairs_are_in_the_bootstrap_too():
+    cal = calibrate_module()
+    t = _perfect(10, 10) + [(N, S, N)]
+    out = cal.v3_verdict(*_v3_case(t, adjudicated=[S] * 10 + [N] * 10 + ["unclear"]), draws=300)
+    lo, hi = out["a1_ci"]
+    assert lo == pytest.approx(0.0) and hi > 0                # draws holding the unclear-settled pair move it
+
+
+def test_v3_adjudicated_unclear_pairs_still_need_all_three_to_say_s_or_ns():
+    cal = calibrate_module()
+    t = _perfect(5, 5) + [(S, U, S), (U, S, N), (N, S, N)]
+    rows, van, claude = _v3_case(t, adjudicated=[S] * 5 + [N] * 5 + [U, U, U], failed={12})
+    out = cal.v3_verdict(rows, van, claude, draws=10)
+    assert out["kappa_pairs"] == 10                           # a labeller unclear, the referee unclear, the referee failed
+    assert out["kappa_van_claude"] == pytest.approx(1.0)
+    assert out["referee_failed"] == 1 and out["judged_pairs"] == 13 and out["pairs"] == 10   # A3 counts it
 
 
 def test_v3_pairs_with_an_unclear_labeller_or_referee_leave_the_kappas_only():
@@ -1590,7 +1744,19 @@ def v3_repo(calibrate, monkeypatch, header=None):
         f'checker_format = "minicheck"\nchecker_context = "doc_prefix"\nthreshold = 0.22\nreferee_sha256 = "{sha}"\n'
         f'\n[setups.qwen]\ntier = "referee"\ngguf_env = "REFEREE_GGUF"\nkind = "chat"\nchecker_format = ""\n'
         f'threshold = 0.5\nreferee_sha256 = "{sha}"\n', encoding="utf-8")
+    v2_look1(v2dir, sha)
     return res, res / "referee_rework_v3"
+
+
+def v2_look1(v2dir, sha):
+    """results/referee_rework_v2/holdout_looks.csv with the look-1 row of each setup in frozen_setups.toml, as
+    the v2 look logged it: the setup hash of the prepared pin and the referee file's sha256."""
+    import assistant.__main__ as cli_mod
+    spec = cli_mod.load_bench(BENCH)
+    for setup in calibration.load_setups(v2dir / "frozen_setups.toml", v2=True):
+        calibration.record_look(v2dir / "holdout_looks.csv", {
+            "look": 1, "setup": setup["name"], "setup_hash": cli_mod.setup_hash(cli_mod._prepared_pin(spec.referee, setup["pin"])),
+            "referee_sha256": sha, "holdout_sha256": "h", "commit": "aa2e5a6", "started_utc": "2026-12-12T14:11:33Z"})
 
 
 def v3_judge(calibrate, monkeypatch, verdict=lambda r: r["label"], seen=None):
@@ -1617,13 +1783,20 @@ def test_cli_v3_look_needs_the_seal_and_every_sealed_file_unchanged(calibrate, m
     assert "not sealed" in capsys.readouterr().out
     res, rework = v3_repo(calibrate, monkeypatch)
     for name in ("calibration_v3_pairs.csv", "calibration_v3_labels_van.csv", "calibration_v3_labels_claude.csv",
-                 "calibration_v3_holdout.csv"):
+                 "calibration_v3_holdout.csv", "referee_rework_v3/disagreements.md"):
         path = res / name
         text = path.read_text(encoding="utf-8")
         path.write_text(text + "\n", encoding="utf-8")
         assert calibrate(*V3_RUN, "--look", "1") == 1
         assert f"{name} changed since the seal" in capsys.readouterr().out
         path.write_text(text, encoding="utf-8")
+    record = json.loads((rework / "holdout.json").read_text(encoding="utf-8"))
+    assert record["disagreements"]["file"] == "results/referee_rework_v3/disagreements.md"
+    old = dict(record)
+    del record["disagreements"]
+    (rework / "holdout.json").write_text(json.dumps(record), encoding="utf-8")
+    assert calibrate(*V3_RUN, "--look", "1") == 1 and "--reseal" in capsys.readouterr().out
+    (rework / "holdout.json").write_text(json.dumps(old), encoding="utf-8")
     assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
     assert calibrate(*V3_RUN) == 1                                         # a look number is required
     assert calibrate("run", "x.csv", "--round", "v3", "--look", "1") == 1  # no dev runs, no other files
@@ -1666,6 +1839,17 @@ def test_cli_v3_look_refuses_when_the_code_differs_from_the_v2_pins(calibrate, m
     assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
 
 
+def test_v3_help_and_usage_describe_every_v3_action(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["referee", "--help"])
+    text = " ".join(capsys.readouterr().out.split())
+    for words in ("sample (fresh distinct pairs", "adjudicate", "seal", "run --look N", "render --look N"):
+        assert words in text, words
+    assert "v3 (sample only" not in text
+    for words in ("adjudicate", "`seal`", "run --look N", "render --look N"):
+        assert words in cli.cmd_calibrate.__doc__, words
+
+
 def test_cli_v3_look_ignores_a_v3_copy_of_the_setups(calibrate, monkeypatch):
     res, rework = v3_repo(calibrate, monkeypatch)
     (rework / "frozen_setups.toml").write_text("not even toml [[[", encoding="utf-8")
@@ -1674,13 +1858,30 @@ def test_cli_v3_look_ignores_a_v3_copy_of_the_setups(calibrate, monkeypatch):
     assert calibrate.state["calls"][0]["pin"].threshold == 0.22            # the v2 file's value
 
 
+def v3_server_errors(monkeypatch, failing):
+    """judge_pairs fake whose first `failing` rows end in a transient referee error (verdict unclear)."""
+    def fake(labelled, runs_dir, gateway, tier, pin=None, questions=None, judge_unclear=False):
+        return [dict(r, referee_verdict="unclear" if i < failing else r["label"], referee_failed=False,
+                     referee_error="gateway 503" if i < failing else "") for i, r in enumerate(read(labelled))]
+    monkeypatch.setattr(calibration, "judge_pairs", fake)
+
+
 def test_cli_v3_looks_are_logged_first_limited_and_the_retry_is_recorded(calibrate, monkeypatch, capsys):
     res, rework = v3_repo(calibrate, monkeypatch)
     v3_judge(calibrate, monkeypatch)
     assert calibrate(*V3_RUN, "--look", "1", "--technical-retry", "server crashed") == 1   # look 1 refuses it
     assert calibrate(*V3_RUN, "--look", "2", "--technical-retry", "x") == 1                 # not the next look
     assert not (rework / "holdout_looks.csv").exists()
-    assert calibrate(*V3_RUN, "--look", "1") == 0
+    real = calibration.judge_pairs
+
+    def flaky(labelled, *a, **kw):   # look 1: one of five rows has a server error (20%), so it is withheld
+        rows = real(labelled, *a, **kw)
+        rows[0].update(referee_verdict="unclear", referee_error="gateway 503")
+        return rows
+    monkeypatch.setattr(calibration, "judge_pairs", flaky)
+    assert calibrate(*V3_RUN, "--look", "1") == 1
+    monkeypatch.setattr(calibration, "judge_pairs", real)
+    assert "Verdict withheld" in (rework / "look_1.md").read_text(encoding="utf-8")
     assert calibrate.state["calls"][0]["looked_first"] is True              # logged before the judge ran
     looks = read(rework / "holdout_looks.csv")
     assert [(r["look"], r["setup"], r["technical_retry"]) for r in looks] == [("1", "minicheck", "")]
@@ -1697,6 +1898,16 @@ def test_cli_v3_looks_are_logged_first_limited_and_the_retry_is_recorded(calibra
     assert calibrate.state["judged"] == 2
 
 
+def test_cli_v3_look_2_is_refused_once_look_1_shows_a_verdict(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_judge(calibrate, monkeypatch)
+    assert calibrate(*V3_RUN, "--look", "1") == 0 and "H3: supported" in (rework / "look_1.md").read_text(encoding="utf-8")
+    capsys.readouterr()
+    assert calibrate(*V3_RUN, "--look", "2", "--technical-retry", "I did not like it") == 1
+    assert "already shows the H3 verdict" in capsys.readouterr().out
+    assert calibrate.state["judged"] == 1 and len(read(rework / "holdout_looks.csv")) == 1
+
+
 def test_cli_v3_look_scores_the_selected_setups_with_the_verdict(calibrate, monkeypatch, capsys):
     res, rework = v3_repo(calibrate, monkeypatch)
     v3_judge(calibrate, monkeypatch)
@@ -1710,7 +1921,8 @@ def test_cli_v3_look_scores_the_selected_setups_with_the_verdict(calibrate, monk
     assert (rework / "look1_qwen_verdicts.csv").is_file()
     report = (rework / "look_1.md").read_text(encoding="utf-8")
     assert report.index("## minicheck (primary: decides H3)") < report.index("## qwen (secondary; same bars, does not decide H3)")
-    assert "H3: supported" in report and "A1 difference" in report and "Dropped (adjudicated unclear) | 1" in report
+    assert "H3: supported" in report and "A1 difference" in report \
+        and "Adjudicated unclear (left out of the recalls only) | 1" in report
     assert "minimum 0.90" in report and "minimum 0.85" in report and "not that every sentence is true" in report
     out = capsys.readouterr().out
     assert "minicheck (primary: decides H3): H3 supported" in out
@@ -1729,36 +1941,155 @@ def test_cli_v3_look_refuses_qwen_alone_and_logs_nothing(calibrate, monkeypatch,
     assert not list(rework.glob("look*"))
 
 
-def test_cli_v3_look_counts_transient_errors_as_failed(calibrate, monkeypatch, capsys):
+def test_cli_v3_look_withholds_the_verdict_when_server_errors_pass_2_percent(calibrate, monkeypatch, capsys):
     res, rework = v3_repo(calibrate, monkeypatch)
-
-    def fake(labelled, runs_dir, gateway, tier, pin=None, questions=None, judge_unclear=False):
-        return [dict(r, referee_verdict="unclear" if i < 2 else r["label"], referee_failed=False,
-                     referee_error="gateway 503" if i < 2 else "") for i, r in enumerate(read(labelled))]
-    monkeypatch.setattr(calibration, "judge_pairs", fake)
-    assert calibrate(*V3_RUN, "--look", "1") == 0
+    v3_server_errors(monkeypatch, 2)
+    capsys.readouterr()
+    assert calibrate(*V3_RUN, "--look", "1", "--setup", "all") == 1
     rows = read(rework / "look1_minicheck_verdicts.csv")
     assert [r["referee_failed"] for r in rows][:3] == ["True", "True", "False"]
+    assert [r["server_error"] for r in rows][:3] == ["True", "True", "False"]
+    assert (rework / "look1_qwen_verdicts.csv").is_file()                  # saved, but not shown
     report = (rework / "look_1.md").read_text(encoding="utf-8")
+    assert "Verdict withheld" in report and "A3 referee_failed: 2/5 = 0.400 (<= 0.02: FAIL)" in report
+    assert "rows with a server error (transient referee error, counted as referee_failed): 2" in report
+    assert "Look 2 with --technical-retry" in report and "render --round v3 --look 1" in report
+    for hidden in ("A1", "A2", "H3", "kappa", "recall", "qwen", "minimum"):
+        assert hidden not in report, hidden
+    out = capsys.readouterr().out
+    assert "Verdict withheld" in out and "A3 referee_failed: 2/5" in out and "--technical-retry" in out
+    for hidden in ("A1", "A2", "H3", "qwen", "kappa"):
+        assert hidden not in out, hidden
+
+
+def test_cli_v3_look_at_2_percent_server_errors_shows_the_verdict(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    pairs = res / "calibration_v3_holdout.csv"
+    assert len(read(pairs)) == 5
+    # 1 of 5 is 20%: withheld; the rule is server errors * 50 > judged pairs, checked directly at the edge
+    assert calibration.v3_server_errors_over(1, 50) is False and calibration.v3_server_errors_over(2, 99) is True
+    assert calibration.v3_server_errors_over(2, 100) is False
+    v3_server_errors(monkeypatch, 0)
+    assert calibrate(*V3_RUN, "--look", "1") == 0
+    assert "H3: supported" in (rework / "look_1.md").read_text(encoding="utf-8")
+    assert "rows with a server error (counted as referee_failed): 0" in capsys.readouterr().out
+
+
+def test_cli_v3_render_writes_the_full_look_from_the_saved_csvs(calibrate, monkeypatch, capsys):
+    import assistant.__main__ as cli_mod
+    res, rework = v3_repo(calibrate, monkeypatch)
+    assert calibrate("render", "--round", "v3", "--look", "1") == 1        # no look logged
+    assert "not logged" in capsys.readouterr().out
+    v3_server_errors(monkeypatch, 2)
+    assert calibrate(*V3_RUN, "--look", "1", "--setup", "all") == 1
+    looks = (rework / "holdout_looks.csv").read_text(encoding="utf-8")
+    capsys.readouterr()
+    judged = []
+    monkeypatch.setattr(calibration, "judge_pairs", lambda *a, **k: judged.append(1) or [])
+    monkeypatch.setattr(cli_mod, "Gateway", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no gateway")))
+    assert calibrate("render", "--look", "1") == 2 and "render --round v3 --look N" in capsys.readouterr().out
+    assert calibrate("render", "--round", "v3", "--look", "1") == 0
+    report = (rework / "look_1.md").read_text(encoding="utf-8")
+    assert "Verdict withheld" not in report and "\nH3: rejected" in report    # A3 fails at 2/5
+    assert "## qwen (secondary; same bars, does not decide H3)" in report
     assert "server error (transient referee error, counted as referee_failed for A3 because a look has no rerun): 2" in report
     assert "| A3 referee_failed | 2/5 = 0.400 | <= 0.02: FAIL |" in report
     out = capsys.readouterr().out
-    assert "A3 FAIL" in out and "rows with a server error (counted as referee_failed): 2" in out
+    assert "minicheck (primary: decides H3): H3 rejected" in out and "qwen (secondary" in out
+    assert not judged and (rework / "holdout_looks.csv").read_text(encoding="utf-8") == looks   # nothing new logged
+    (rework / "look1_minicheck_verdicts.csv").unlink()
+    assert calibrate("render", "--round", "v3", "--look", "1") == 1
+    assert "look1_minicheck_verdicts.csv is missing" in capsys.readouterr().out
+    assert calibrate("render", "--round", "v3") == 1                       # needs --look
 
 
-def test_cli_v3_look_keeps_a_finished_setups_verdicts_if_the_next_one_crashes(calibrate, monkeypatch):
-    res, rework = v3_repo(calibrate, monkeypatch)
+def v3_crash_on(monkeypatch, call, error):
+    """judge_pairs fake that raises `error` on call number `call` (1-based) and records each pin's kind."""
     calls = []
 
     def fake(labelled, runs_dir, gateway, tier, pin=None, questions=None, judge_unclear=False):
         calls.append(pin.kind)
-        if len(calls) == 2:
-            raise OSError("llama-swap died")
+        if len(calls) == call:
+            raise error
         return [dict(r, referee_verdict=r["label"], referee_failed=False, referee_error="") for r in read(labelled)]
     monkeypatch.setattr(calibration, "judge_pairs", fake)
+    return calls
+
+
+def test_cli_v3_look_finishes_with_the_primary_if_a_secondary_crashes(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_crash_on(monkeypatch, 2, OSError("llama-swap died"))
     assert calibrate(*V3_RUN, "--look", "1", "--setup", "all") == 1
     assert len(read(rework / "look1_minicheck_verdicts.csv")) == 5
-    assert not (rework / "look1_qwen_verdicts.csv").exists() and not (rework / "look_1.md").exists()
+    assert not (rework / "look1_qwen_verdicts.csv").exists()
+    report = (rework / "look_1.md").read_text(encoding="utf-8")
+    assert "## minicheck (primary: decides H3)" in report and "\nH3: supported" in report
+    assert "## qwen (secondary; incomplete)" in report and report.count("| A1 difference") == 1
+    out = capsys.readouterr().out
+    assert "H3 supported" in out and "qwen (secondary): incomplete" in out and "llama-swap died" in out
+
+
+def test_cli_v3_look_finishes_with_the_primary_if_interrupted_then_re_raises(calibrate, monkeypatch):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_crash_on(monkeypatch, 2, KeyboardInterrupt())
+    with pytest.raises(KeyboardInterrupt):
+        calibrate(*V3_RUN, "--look", "1", "--setup", "all")
+    report = (rework / "look_1.md").read_text(encoding="utf-8")
+    assert "\nH3: supported" in report and "## qwen (secondary; incomplete)" in report
+
+
+def test_cli_v3_look_writes_no_verdict_if_the_primary_fails(calibrate, monkeypatch):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    calls = v3_crash_on(monkeypatch, 1, OSError("llama-swap died"))
+    assert calibrate(*V3_RUN, "--look", "1", "--setup", "all") == 1
+    assert calls == ["checker"] and not list(rework.glob("look*_verdicts.csv")) and not (rework / "look_1.md").exists()
+    assert len(read(rework / "holdout_looks.csv")) == 2                    # the look still counts
+    res2 = calibrate.repo / "results"
+    with pytest.raises(KeyboardInterrupt):
+        v3_crash_on(monkeypatch, 1, KeyboardInterrupt())
+        calibrate(*V3_RUN, "--look", "2", "--technical-retry", "llama-swap died at pair 1")
+    assert not (res2 / "referee_rework_v3" / "look_2.md").exists()
+
+
+def test_cli_v3_look_judges_the_primary_first_whatever_the_toml_order(calibrate, monkeypatch):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    toml = res / "referee_rework_v2" / "frozen_setups.toml"
+    text = toml.read_text(encoding="utf-8")
+    head, mini, qwen = text.split("\n[setups.minicheck]")[0], "[setups.minicheck]" + text.split("[setups.minicheck]")[1].split("[setups.qwen]")[0], "[setups.qwen]" + text.split("[setups.qwen]")[1]
+    toml.write_text(head + "\n" + qwen + "\n" + mini, encoding="utf-8")
+    assert [s["name"] for s in calibration.load_setups(toml, v2=True)] == ["qwen", "minicheck"]
+    v3_judge(calibrate, monkeypatch)
+    assert calibrate(*V3_RUN, "--look", "1", "--setup", "all") == 0
+    assert [c["pin"].kind for c in calibrate.state["calls"]] == ["checker", "chat"]
+    assert [r["setup"] for r in read(rework / "holdout_looks.csv")] == ["minicheck", "qwen"]
+
+
+def test_cli_v3_look_needs_the_setups_of_v2_look_1(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_judge(calibrate, monkeypatch)
+    toml = res / "referee_rework_v2" / "frozen_setups.toml"
+    text = toml.read_text(encoding="utf-8")
+    toml.write_text(text.replace("threshold = 0.22", "threshold = 0.3"), encoding="utf-8")   # a threshold edit
+    assert calibrate(*V3_RUN, "--look", "1") == 1
+    out = capsys.readouterr().out
+    assert "setups of v2 look 1 unchanged" in out and "setup minicheck: setup hash" in out
+    toml.write_text(text, encoding="utf-8")
+    looks = res / "referee_rework_v2" / "holdout_looks.csv"
+    saved = looks.read_text(encoding="utf-8")
+    rows = read(looks)
+    rows[0]["referee_sha256"] = "d" * 64
+    with looks.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=calibration.LOOK_FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    assert calibrate(*V3_RUN, "--look", "1") == 1
+    assert "setup minicheck: referee sha256" in capsys.readouterr().out
+    looks.write_text(saved.splitlines()[0] + "\n" + saved.splitlines()[2] + "\n", encoding="utf-8")   # qwen row only
+    assert calibrate(*V3_RUN, "--look", "1") == 1
+    assert "setup minicheck has no look-1 row" in capsys.readouterr().out
+    assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
+    looks.write_text(saved, encoding="utf-8")                                # the match passes
+    assert calibrate(*V3_RUN, "--look", "1", "--setup", "all") == 0 and calibrate.state["judged"] == 2
 
 
 def test_cli_v3_look_reports_a_rejected_h3_and_defaults_to_minicheck(calibrate, monkeypatch, capsys):
