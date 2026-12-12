@@ -255,6 +255,8 @@ def test_cli_calibrate_run_without_referee_file_judges_nothing(run, monkeypatch,
 def test_cli_calibrate_run_bad_label_exits_1(run, monkeypatch, tmp_path, capsys):
     from pathlib import Path
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)   # a stand-in repo with no holdout files: the holdout guard
+    #                                                  (which reads the real results/) must not decide this test
     gguf = tmp_path / "ref.gguf"
     gguf.write_bytes(b"gguf")
     monkeypatch.setenv("REFEREE_GGUF", str(gguf))
@@ -263,4 +265,5 @@ def test_cli_calibrate_run_bad_label_exits_1(run, monkeypatch, tmp_path, capsys)
     monkeypatch.setattr(cli, "served_model_path", lambda base_url, model: str(gguf))
     bench = Path(__file__).resolve().parent.parent / "evals" / "bench_v1.toml"
     assert run(SUPPORTED, "referee", "calibrate", "run", str(csv_path), "--bench", str(bench), "--tier", "local") == 1
-    assert "p007" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "p007" in out and "labels must be one of" in out and "holdout" not in out

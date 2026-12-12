@@ -192,7 +192,7 @@ def spot_check(labelled: Path, out: Path, n: int = 25, seed: int = 20261116) -> 
 
 
 def judge_pairs(labelled: Path | list[Path], runs_dir: Path, gateway, tier: str, pin=None,
-                questions: dict[str, str] | None = None) -> list[dict]:
+                questions: dict[str, str] | None = None, judge_unclear: bool = False) -> list[dict]:
     """Add referee_verdict (and referee_error, referee_failed) to every pair labelled supported or not_supported,
     reading only the stored sources of its run folder. Blank and unclear labels never reach recall,
     so they are not judged. The question goes to the referee from question_text, or when that is blank
@@ -200,12 +200,14 @@ def judge_pairs(labelled: Path | list[Path], runs_dir: Path, gateway, tier: str,
     evals/), and only as a last resort from the run report's title; each row records which in question_source.
     When pin.checker_context is set, a pair with no question text at all raises ValueError before any model call. A label outside LABELS raises ValueError naming the pair_ids.
     `labelled` may be a list of CSVs, read as one set in order (round v2 dev: both v1 files). Each row
-    records referee_seconds, the time its judgement took."""
+    records referee_seconds, the time its judgement took. `judge_unclear` (round v3 looks) judges the
+    pairs labelled unclear too, so referee_failed counts every pair the look sent to the referee."""
     every = [r for path in (labelled if isinstance(labelled, (list, tuple)) else [labelled]) for r in _read(path)]
     bad = [r["pair_id"] for r in every if r["label"] and r["label"] not in LABELS]
     if bad:
         raise ValueError(f"labels must be one of {LABELS}; pairs {', '.join(bad)} are not")
-    rows, cache, asked = [r for r in every if r["label"] in ("supported", "not_supported")], {}, {}
+    judged = LABELS if judge_unclear else ("supported", "not_supported")
+    rows, cache, asked = [r for r in every if r["label"] in judged], {}, {}
     questions = question_definitions() if questions is None else questions
     for row in rows:
         run_dir = Path(runs_dir) / row["run_id"]
@@ -336,6 +338,7 @@ VERDICT_FIELDS = PAIR_FIELDS + ("referee_verdict", "referee_p", "referee_missing
                                 "referee_error", "referee_reason", "quote_unmatched", "referee_seconds", "question_source", "split", "setup", "setup_hash", "referee_sha256")
 SETUP_KEYS = ("tier", "gguf_env", "kind", "checker_format", "threshold", "referee_sha256")
 LOOK_FIELDS = ("look", "setup", "setup_hash", "referee_sha256", "holdout_sha256", "commit", "started_utc")
+V3_LOOK_FIELDS = LOOK_FIELDS + ("technical_retry",)
 
 
 def _sha256(path: Path) -> str:
@@ -426,12 +429,12 @@ def load_setups(path: Path, v2: bool = False) -> list[dict]:
     return out
 
 
-def record_look(path: Path, row: dict) -> None:
+def record_look(path: Path, row: dict, fields=LOOK_FIELDS) -> None:
     path = Path(path)
     new = not path.is_file()
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=LOOK_FIELDS, extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         if new:
             writer.writeheader()
         writer.writerow(row)
@@ -1004,3 +1007,92 @@ def render_v3_verdict(v: dict) -> str:
     lines = ["| Measure | Value | Bar / note |", "|---|---|---|"]
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
     return "\n".join(lines) + f"\n\nH3: {v['h3']}\n"
+
+
+# ---- round v3: the look runs the v2 frozen setups unchanged (referee calibration v3, Task 4) ----
+
+FROZEN_REMARK_RULE_VERSION = 1   # the plan's "remark rule v1"; frozen_setups.toml does not record it (see below)
+V3_PRIMARY = "minicheck"         # H3 is decided by this setup only
+V3_FIXED_MINIMUMS = {"supported": 0.90, "not_supported": 0.85}   # the spec's referee minimums, for reference
+_PIN_HASH = re.compile(r"referee prompt hash\s+([0-9a-fA-F]{64})")
+_PIN_DETAIL = re.compile(r"DETAIL_CHECK_VERSION\s+(\d+)")
+
+
+def read_frozen_pins(path: Path) -> dict:
+    """{"prompt_hash", "detail_check_version"} from the header comment of frozen_setups.toml (the v2 file
+    records them only there), ValueError when either is missing. The remark rule version is not written in
+    the file: it feeds referee.prompt_hash (remark_patterns and remark_version), so the prompt hash pins it,
+    and FROZEN_REMARK_RULE_VERSION pins it a second time by name."""
+    header = "\n".join(line for line in Path(path).read_text(encoding="utf-8").splitlines()
+                       if line.lstrip().startswith("#"))
+    found_hash, found_detail = _PIN_HASH.search(header), _PIN_DETAIL.search(header)
+    if not found_hash or not found_detail:
+        raise ValueError(f"{path} does not record the referee prompt hash and DETAIL_CHECK_VERSION in its header")
+    return {"prompt_hash": found_hash.group(1).lower(), "detail_check_version": int(found_detail.group(1))}
+
+
+def check_frozen_pins(path: Path, prompt_hash: str, detail_check_version: int, remark_rule_version: int) -> None:
+    """ValueError naming every pin of frozen_setups.toml that the current code no longer matches."""
+    pins = read_frozen_pins(path)
+    problems = []
+    if prompt_hash != pins["prompt_hash"]:
+        problems.append(f"referee prompt hash is {prompt_hash}, frozen {pins['prompt_hash']}")
+    if detail_check_version != pins["detail_check_version"]:
+        problems.append(f"DETAIL_CHECK_VERSION is {detail_check_version}, frozen {pins['detail_check_version']}")
+    if remark_rule_version != FROZEN_REMARK_RULE_VERSION:
+        problems.append(f"REMARK_RULE_VERSION is {remark_rule_version}, frozen {FROZEN_REMARK_RULE_VERSION}")
+    if problems:
+        raise ValueError(f"the code differs from the frozen setups in {path}: " + "; ".join(problems))
+
+
+def check_v3_seal(record_path: Path, root: Path) -> dict:
+    """The v3 seal record, or ValueError unless it exists and the pairs CSV, both label files and the
+    adjudicated holdout CSV on disk still hash to what it recorded (file names are relative to `root`)."""
+    record_path = Path(record_path)
+    if not record_path.is_file():
+        raise ValueError(f"the v3 holdout is not sealed: {record_path} is missing (adjudicate and seal first)")
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    entries = (("pairs file", record["pairs"]), ("Van's labels", record["labels"]["van"]),
+               ("Claude's labels", record["labels"]["claude"]), ("holdout file", record["holdout"]))
+    changed = []
+    for what, entry in entries:
+        path = Path(root) / entry["file"]
+        if not path.is_file():
+            changed.append(f"{what} {entry['file']} is missing")
+        elif _sha256(path) != entry["sha256"]:
+            changed.append(f"{what} {entry['file']} changed since the seal")
+    if changed:
+        raise ValueError(f"{record_path}: " + "; ".join(changed))
+    return record
+
+
+def check_technical_retry(look: int, reason: str | None) -> str:
+    """The recorded reason: look 2 needs one, look 1 refuses one."""
+    reason = (reason or "").strip()
+    if look == 1 and reason:
+        raise ValueError("--technical-retry is only for look 2")
+    if look == 2 and not reason:
+        raise ValueError('look 2 is allowed only for a technical failure of look 1: give --technical-retry "<reason>"')
+    return reason
+
+
+def render_v3_look(look: int, results: dict, retry: str = "") -> str:
+    """results/referee_rework_v3/look_<N>.md: per setup (name -> v3_verdict output) the H3 table, the
+    primary setup first and marked, plus the fixed minimums for reference."""
+    lines = [f"# Referee calibration v3: holdout look {look}", ""]
+    if retry:
+        lines += [f"Technical retry, reason logged before scoring: {retry}", ""]
+    lines += [f"Frozen setups of results/referee_rework_v2/frozen_setups.toml, run unchanged. "
+              f"`{V3_PRIMARY}` is the primary setup: H3 is decided only by it; other setups are secondary, reported "
+              "for reference.", ""]
+    for name in sorted(results, key=lambda n: (n != V3_PRIMARY, n)):
+        v = results[name]
+        lines += [f"## {name}" + (" (primary: decides H3)" if name == V3_PRIMARY else " (secondary)"), "",
+                  render_v3_verdict(v)]
+        parts = []
+        for label, minimum in V3_FIXED_MINIMUMS.items():
+            r = v[f"recall_{label}"]
+            parts.append(f"{label} recall {'n/a' if r['recall'] is None else format(r['recall'], '.3f')} "
+                         f"(minimum {minimum:.2f}: " + ("pass" if r["total"] and r["recall"] >= minimum else "fail") + ")")
+        lines += ["Fixed minimums (reference, not part of H3): " + "; ".join(parts), ""]
+    return "\n".join(lines)

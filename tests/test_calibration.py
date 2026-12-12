@@ -1556,3 +1556,215 @@ def test_v3_accepts_plain_label_maps_and_renders():
     text = cal.render_v3_verdict(out)
     assert "| A1 difference" in text and "A2 supported recall" in text and text.rstrip().endswith("H3: supported")
     assert "H3: rejected" in cal.render_v3_verdict(cal.v3_verdict(*_v3_case([(S, S, S)] * 5), draws=5))
+
+
+# ---- round v3: the look runs the v2 frozen setups unchanged (Task 4) ----
+
+def v3_header(prompt_hash=None, detail=4):
+    from assistant.referee import PROMPT_HASH
+    return (f"# Referee calibration v2: frozen.\n# DETAIL_CHECK_VERSION {detail}; referee prompt hash "
+            f"{prompt_hash or PROMPT_HASH}.\n")
+
+
+def v3_repo(calibrate, monkeypatch, header=None):
+    """A stand-in repo with a sealed v3 holdout (5 pairs, both labellers agree, w005 unclear), a clean git
+    tree and the v2 frozen setups (minicheck, qwen) pinned to the test referee file."""
+    import os
+    import assistant.__main__ as cli_mod
+    monkeypatch.setattr(cli_mod, "_git", fake_git())
+    res = calibrate.repo / "results"
+    labels = [S, S, N, N, U]
+    v3_files(res, 5, van=labels, claude=labels)
+    assert calibrate("adjudicate", "--round", "v3") == 1             # w005 (both unclear) still needs a final label
+    md = res / "referee_rework_v3" / "disagreements.md"
+    md.write_text(md.read_text(encoding="utf-8").replace("final: ", "final: unclear").replace("reason: ", "reason: unclear"),
+                  encoding="utf-8")
+    assert calibrate("adjudicate", "--round", "v3") == 0
+    assert calibrate("seal", "--round", "v3") == 0
+    sha = cli_mod.sha256_file(Path(os.environ["REFEREE_GGUF"]))
+    v2dir = res / "referee_rework_v2"
+    v2dir.mkdir()
+    (v2dir / "frozen_setups.toml").write_text(
+        (header or v3_header()) +
+        f'\n[setups.minicheck]\ntier = "referee"\ngguf_env = "REFEREE_GGUF"\nkind = "checker"\n'
+        f'checker_format = "minicheck"\nchecker_context = "doc_prefix"\nthreshold = 0.22\nreferee_sha256 = "{sha}"\n'
+        f'\n[setups.qwen]\ntier = "referee"\ngguf_env = "REFEREE_GGUF"\nkind = "chat"\nchecker_format = ""\n'
+        f'threshold = 0.5\nreferee_sha256 = "{sha}"\n', encoding="utf-8")
+    return res, res / "referee_rework_v3"
+
+
+def v3_judge(calibrate, monkeypatch, verdict=lambda r: r["label"], seen=None):
+    """judge_pairs fake for a v3 look: judges every row of the holdout CSV, as the real one with
+    judge_unclear, giving each the verdict `verdict(row)`; records what it saw."""
+    def fake(labelled, runs_dir, gateway, tier, pin=None, questions=None, judge_unclear=False):
+        looks = calibrate.repo / "results" / "referee_rework_v3" / "holdout_looks.csv"
+        calibrate.state.setdefault("calls", []).append(
+            {"labelled": labelled, "judge_unclear": judge_unclear, "pin": pin, "looked_first": looks.is_file()})
+        calibrate.state["judged"] += 1
+        return [dict(r, referee_verdict=verdict(r), referee_failed=False, referee_error="")
+                for r in read(labelled) if judge_unclear or r["label"] != U]
+    monkeypatch.setattr(calibration, "judge_pairs", fake)
+
+
+V3_RUN = ("run", "--round", "v3")
+
+
+def test_cli_v3_look_needs_the_seal_and_every_sealed_file_unchanged(calibrate, monkeypatch, capsys):
+    import assistant.__main__ as cli_mod
+    monkeypatch.setattr(cli_mod, "_git", fake_git())
+    v3_judge(calibrate, monkeypatch)
+    assert calibrate(*V3_RUN, "--look", "1") == 1
+    assert "not sealed" in capsys.readouterr().out
+    res, rework = v3_repo(calibrate, monkeypatch)
+    for name in ("calibration_v3_pairs.csv", "calibration_v3_labels_van.csv", "calibration_v3_labels_claude.csv",
+                 "calibration_v3_holdout.csv"):
+        path = res / name
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text + "\n", encoding="utf-8")
+        assert calibrate(*V3_RUN, "--look", "1") == 1
+        assert f"{name} changed since the seal" in capsys.readouterr().out
+        path.write_text(text, encoding="utf-8")
+    assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
+    assert calibrate(*V3_RUN) == 1                                         # a look number is required
+    assert calibrate("run", "x.csv", "--round", "v3", "--look", "1") == 1  # no dev runs, no other files
+    assert calibrate(*V3_RUN, "--look", "1", "--threshold", "0.3") == 1    # frozen setups only
+    assert calibrate.state["judged"] == 0
+
+
+def test_cli_v3_look_needs_a_clean_tree_and_committed_files(calibrate, monkeypatch, capsys):
+    import assistant.__main__ as cli_mod
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_judge(calibrate, monkeypatch)
+    monkeypatch.setattr(cli_mod, "_git", fake_git(dirty=" M assistant/referee.py"))
+    assert calibrate(*V3_RUN, "--look", "1") == 1 and "clean git tree" in capsys.readouterr().out
+    monkeypatch.setattr(cli_mod, "_git", lambda *a: "" if a[:1] == ("ls-files",) else fake_git()(*a))
+    assert calibrate(*V3_RUN, "--look", "1") == 1 and "committed" in capsys.readouterr().out
+    assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
+
+
+def test_cli_v3_look_refuses_when_the_code_differs_from_the_v2_pins(calibrate, monkeypatch, capsys):
+    import assistant.__main__ as cli_mod
+    res, rework = v3_repo(calibrate, monkeypatch, header=v3_header(prompt_hash="0" * 64))
+    v3_judge(calibrate, monkeypatch)
+    assert calibrate(*V3_RUN, "--look", "1") == 1
+    assert "referee prompt hash" in capsys.readouterr().out
+    toml = res / "referee_rework_v2" / "frozen_setups.toml"
+    toml.write_text(toml.read_text(encoding="utf-8").replace("0" * 64, __import__("assistant.referee", fromlist=["x"]).PROMPT_HASH)
+                    .replace("DETAIL_CHECK_VERSION 4", "DETAIL_CHECK_VERSION 3"), encoding="utf-8")
+    assert calibrate(*V3_RUN, "--look", "1") == 1
+    assert "DETAIL_CHECK_VERSION is 4, frozen 3" in capsys.readouterr().out
+    toml.write_text(toml.read_text(encoding="utf-8").replace("DETAIL_CHECK_VERSION 3", "DETAIL_CHECK_VERSION 4"),
+                    encoding="utf-8")
+    monkeypatch.setattr(cli_mod, "REMARK_RULE_VERSION", 2)
+    assert calibrate(*V3_RUN, "--look", "1") == 1
+    assert "REMARK_RULE_VERSION is 2, frozen 1" in capsys.readouterr().out
+    monkeypatch.setattr(cli_mod, "REMARK_RULE_VERSION", 1)
+    text = toml.read_text(encoding="utf-8")
+    toml.write_text(text.replace(text.split('referee_sha256 = "')[1][:64], "c" * 64, 1), encoding="utf-8")
+    assert calibrate(*V3_RUN, "--look", "1") == 1
+    assert "not the file" in capsys.readouterr().out                       # the GGUF sha256 pin
+    assert calibrate.state["judged"] == 0 and not (rework / "holdout_looks.csv").exists()
+
+
+def test_cli_v3_look_ignores_a_v3_copy_of_the_setups(calibrate, monkeypatch):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    (rework / "frozen_setups.toml").write_text("not even toml [[[", encoding="utf-8")
+    v3_judge(calibrate, monkeypatch)
+    assert calibrate(*V3_RUN, "--look", "1") == 0
+    assert calibrate.state["calls"][0]["pin"].threshold == 0.22            # the v2 file's value
+
+
+def test_cli_v3_looks_are_logged_first_limited_and_the_retry_is_recorded(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_judge(calibrate, monkeypatch)
+    assert calibrate(*V3_RUN, "--look", "1", "--technical-retry", "server crashed") == 1   # look 1 refuses it
+    assert calibrate(*V3_RUN, "--look", "2", "--technical-retry", "x") == 1                 # not the next look
+    assert not (rework / "holdout_looks.csv").exists()
+    assert calibrate(*V3_RUN, "--look", "1") == 0
+    assert calibrate.state["calls"][0]["looked_first"] is True              # logged before the judge ran
+    looks = read(rework / "holdout_looks.csv")
+    assert [(r["look"], r["setup"], r["technical_retry"]) for r in looks] == [("1", "minicheck", "")]
+    assert looks[0]["commit"] == "abc123" and looks[0]["started_utc"] and looks[0]["setup_hash"]
+    assert looks[0]["holdout_sha256"] == calibration._sha256(res / "calibration_v3_holdout.csv")
+    assert calibrate(*V3_RUN, "--look", "1") == 1                           # never reused
+    assert calibrate(*V3_RUN, "--look", "2") == 1                           # needs the reason
+    assert "--technical-retry" in capsys.readouterr().out
+    assert calibrate(*V3_RUN, "--look", "2", "--technical-retry", "  ") == 1
+    assert calibrate(*V3_RUN, "--look", "2", "--technical-retry", "llama-swap crashed at pair 40") == 0
+    assert read(rework / "holdout_looks.csv")[-1]["technical_retry"] == "llama-swap crashed at pair 40"
+    assert "llama-swap crashed at pair 40" in (rework / "look_2.md").read_text(encoding="utf-8")
+    assert calibrate(*V3_RUN, "--look", "3", "--technical-retry", "again") == 1   # at most 2 looks
+    assert calibrate.state["judged"] == 2
+
+
+def test_cli_v3_look_scores_the_selected_setups_with_the_verdict(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_judge(calibrate, monkeypatch)
+    assert calibrate(*V3_RUN, "--look", "1", "--setup", "all") == 0
+    assert [c["pin"].kind for c in calibrate.state["calls"]] == ["checker", "chat"]
+    assert all(c["judge_unclear"] and c["labelled"] == res / "calibration_v3_holdout.csv"
+               for c in calibrate.state["calls"])                           # unclear pairs are judged too
+    assert [r["setup"] for r in read(rework / "holdout_looks.csv")] == ["minicheck", "qwen"]
+    rows = read(rework / "look1_minicheck_verdicts.csv")
+    assert len(rows) == 5 and {r["split"] for r in rows} == {"holdout"} and rows[0]["referee_sha256"]
+    assert (rework / "look1_qwen_verdicts.csv").is_file()
+    report = (rework / "look_1.md").read_text(encoding="utf-8")
+    assert report.index("## minicheck (primary: decides H3)") < report.index("## qwen (secondary)")
+    assert "H3: supported" in report and "A1 difference" in report and "Dropped (adjudicated unclear) | 1" in report
+    assert "minimum 0.90" in report and "minimum 0.85" in report and "not that every sentence is true" in report
+    assert "H3 supported" in capsys.readouterr().out
+
+
+def test_cli_v3_look_reports_a_rejected_h3_and_defaults_to_minicheck(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_judge(calibrate, monkeypatch, verdict=lambda r: "supported")         # never says not_supported
+    assert calibrate(*V3_RUN, "--look", "1") == 0
+    assert [c["pin"].kind for c in calibrate.state["calls"]] == ["checker"]
+    assert not (rework / "look1_qwen_verdicts.csv").exists()
+    assert "H3: rejected" in (rework / "look_1.md").read_text(encoding="utf-8")
+
+
+def test_v3_pairs_are_kept_out_of_every_other_run(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    v3_judge(calibrate, monkeypatch)
+    v1_dev_files(res)
+    by_prefix = write_labels(calibrate.tmp / "a.csv", [{"pair_id": "w900", "statement": "Fresh", "label": "supported"}])
+    by_sentence = write_labels(calibrate.tmp / "b.csv", [{"pair_id": "p900", "statement": "Sentence NUMBER 2 is here",
+                                                          "label": "supported"}])
+    for csv_path, bad in ((by_prefix, "w900"), (by_sentence, "p900")):
+        for words in ((), ("--split", "dev"), ("--round", "v2", "--split", "dev")):
+            assert calibrate("run", str(csv_path), *words) == 1
+            out = capsys.readouterr().out
+            assert bad in out and "v3 holdout pairs are judged only in a sealed look" in out
+    assert calibrate.state["judged"] == 0
+
+
+def test_v3_sentences_are_refused_before_the_seal_too(calibrate, monkeypatch, capsys):
+    import assistant.__main__ as cli_mod
+    monkeypatch.setattr(cli_mod, "_git", fake_git())
+    v1_dev_files(calibrate.repo / "results")
+    v3_files(calibrate.repo / "results", 3)                                 # the pairs file only, not sealed
+    probe = write_labels(calibrate.tmp / "p.csv", [{"pair_id": "p900", "statement": "sentence number 1 is here",
+                                                    "label": "supported"}])
+    assert calibrate("run", str(probe), "--round", "v2", "--split", "dev") == 1
+    assert "p900" in capsys.readouterr().out and calibrate.state["judged"] == 0
+
+
+def test_referee_on_a_dev_eval_refuses_v3_runs_until_a_v3_look(calibrate, monkeypatch, capsys):
+    res, rework = v3_repo(calibrate, monkeypatch)
+    pairs = res / "calibration_v3_pairs.csv"
+    rows = read(pairs)
+    for r in rows:
+        r["run_id"] = "run-v3"
+    calibration._write(pairs, rows)
+    eval_dir = calibrate.tmp / "eval-x"
+    eval_dir.mkdir()
+    (eval_dir / "summary.csv").write_text("question,run_id,outcome\nq,run-v3,ok\nq,other,ok\n", encoding="utf-8")
+    config = calibrate.tmp / "assistant.toml"
+    assert cli.main(["--config", str(config), "referee", str(eval_dir)]) == 2
+    out = capsys.readouterr().out
+    assert "v3: run-v3" in out and "v2" not in out
+    calibration.record_look(rework / "holdout_looks.csv", {"look": 1}, fields=calibration.V3_LOOK_FIELDS)
+    capsys.readouterr()
+    cli.main(["--config", str(config), "referee", str(eval_dir)])
+    assert "these runs hold holdout sentences" not in capsys.readouterr().out
