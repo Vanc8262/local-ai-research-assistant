@@ -362,6 +362,7 @@ def eval_folder(tmp_path, outcomes=("ok",)):
     qfile = tmp_path / "qs.toml"
     qfile.write_text('[[question]]\nid = "q"\ntext = "How does BM25 work?"\n', encoding="utf-8")
     spec = load_bench(BENCH)
+    spec.frozen = False   # the stand-in referee below has no pins
     spec.referee = replace(spec.referee, tier="referee", gguf_env="REFEREE_GGUF", sha256="", prompt_hash="", kind="chat",
                            checker_format="", checker_context="", threshold=0.5)   # these tests use a chat referee
     spec.questions = {"dev": [str(qfile)], "test": [str(tmp_path / "not_yet.toml")]}   # test file absent: skipped
@@ -465,7 +466,8 @@ def test_prompt_hash_covers_the_prompt_and_its_settings():
 
 def test_check_prompt(tmp_path):
     spec = load_bench(BENCH)
-    check_prompt(spec)   # version 1, no hash yet (not frozen)
+    spec.frozen, spec.referee.prompt_hash = False, ""
+    check_prompt(spec)   # no hash yet (not frozen)
     spec.referee.prompt_version = PROMPT_VERSION + 1
     with pytest.raises(BenchSpecError, match=f"{PROMPT_VERSION + 1}.*{PROMPT_VERSION}"):
         check_prompt(spec)

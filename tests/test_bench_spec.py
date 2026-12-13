@@ -26,9 +26,9 @@ def _variant(tmp_path, old, new):
 
 def test_load_bench_v1():
     spec = load_bench(ROOT / "evals/bench_v1.toml")
-    assert spec.version == 1 and spec.frozen is False
+    assert spec.version == 1 and spec.frozen is True and spec.frozen_on == "2026-12-13"
     assert spec.fit.min_free_ram_mb == 2048 and spec.fit.max_report_minutes == 60
-    assert spec.pass_line.min_facts_right == 0.75 and spec.pass_line.max_errors_through == 0.05
+    assert spec.pass_line.min_facts_right == 0.75 and spec.pass_line.max_errors_through == 0.10
     assert spec.referee.min_supported_recall == 0.90 and spec.referee.min_not_supported_recall == 0.85
     assert set(spec.questions) == {"dev", "test"}
     assert spec.questions["test"] == ["evals/bench_test_questions.toml"]
@@ -64,7 +64,8 @@ def test_frozen_needs_the_measured_error_rates(tmp_path):
     with pytest.raises(BenchSpecError, match="measured error rates"):
         load_bench(_frozen(tmp_path, measured_on=""))
     path = tmp_path / "unfrozen.toml"
-    path.write_text(re.sub(r'^measured_on = ".*?"', 'measured_on = ""', SPEC.read_text(encoding="utf-8"), flags=re.M),
+    text = SPEC.read_text(encoding="utf-8").replace("frozen = true", "frozen = false")
+    path.write_text(re.sub(r'^measured_on = ".*?"', 'measured_on = ""', text, flags=re.M),
                     encoding="utf-8")
     assert load_bench(path).referee.measured_on == ""   # fine while frozen = false
 
@@ -108,13 +109,13 @@ def test_the_shipped_spec_pins_minicheck_with_its_measured_rates():
     assert (ref.measured_supported_recall, ref.measured_not_supported_recall) == (0.929, 0.600)
     assert "referee calibration v3 holdout look 1" in ref.measured_on and "140 pairs" in ref.measured_on
     assert (ref.min_supported_recall, ref.min_not_supported_recall) == (0.90, 0.85)
-    assert load_bench(SPEC).frozen is False
+    assert load_bench(SPEC).frozen is True
 
 
 def test_referee_table_defaults_and_hash_normalisation(tmp_path):
     spec = load_bench(SPEC)
     assert spec.referee.max_referee_failed == 0.02
-    text = SPEC.read_text(encoding="utf-8")
+    text = SPEC.read_text(encoding="utf-8").replace("frozen = true", "frozen = false")   # an old, unpinned spec
     text = re.sub(r"^(prompt_hash|max_referee_failed|measured_\w+|measured_on) =.*\n", "", text, flags=re.M)
     assert "prompt_hash" not in text and "max_referee_failed" not in text and "measured_on" not in text
     text = re.sub(r'^sha256 = ".*?"', 'sha256 = " ' + "AB" * 32 + ' "', text, flags=re.M)

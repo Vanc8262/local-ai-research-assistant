@@ -168,8 +168,9 @@ def bench(tmp_path, monkeypatch):
                             f"dev = [{dev}]")
         text = text.replace('test = ["evals/bench_test_questions.toml"]', f"test = [{test}]")
         text = re.sub(r'^sha256 = ".*"$', 'sha256 = ""', text, flags=re.M)   # the stand-in file has another hash
-        if frozen:
-            text = text.replace("frozen = false", "frozen = true")
+        if not frozen:
+            text = text.replace("frozen = true", "frozen = false")
+        else:
             text = text.replace('sha256 = ""', f'sha256 = "{sha256_file(referee)}"')
         path.write_text(text, encoding="utf-8")
         return path

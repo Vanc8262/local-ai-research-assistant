@@ -228,6 +228,7 @@ def _unpinned_bench(tmp_path):
     from pathlib import Path
     text = (Path(__file__).resolve().parent.parent / "evals" / "bench_v1.toml").read_text(encoding="utf-8")
     path = tmp_path / "bench_unpinned.toml"
+    text = text.replace("frozen = true", "frozen = false")   # no pin, so not frozen
     path.write_text(re.sub(r'^sha256 = ".*"$', 'sha256 = ""', text, flags=re.M), encoding="utf-8")
     return path
 

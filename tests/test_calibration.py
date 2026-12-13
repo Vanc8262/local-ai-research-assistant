@@ -222,7 +222,7 @@ model = "referee"
 def chat_referee_bench(tmp_path):
     """The real spec with a chat referee on REFEREE_GGUF and no GGUF hash: what these tests calibrate
     (the shipped spec pins the MiniCheck checker and its file hash)."""
-    text = BENCH.read_text(encoding="utf-8")
+    text = BENCH.read_text(encoding="utf-8").replace("frozen = true", "frozen = false")   # no pins, so not frozen
     start, end = text.index("[referee]"), text.index("[candidates.")
     text = text[:start] + (
         '[referee]\ntier = "referee"\ngguf_env = "REFEREE_GGUF"\nsha256 = ""\nprompt_version = 3\nprompt_hash = ""\n'
