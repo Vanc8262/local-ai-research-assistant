@@ -22,6 +22,8 @@
     python -m assistant rescore runs/eval-<id>               score a finished eval again from its saved reports
     python -m assistant referee runs/eval-<id> --bench evals/bench_v1.toml
                                                             judge an eval's reports with the pinned referee
+    python -m assistant referee audit sample runs/eval-<id> | score <labelled csv> runs/eval-<id>
+                                                            hand-label a sample of the referee's verdicts; errors through corrected
     python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
            (v2: seal <csv> --round v2 [--reseal])
            (v3: sample <eval dirs> --round v3 [--exclude <csv>...]; excludes the v1 and v2 pairs itself;
@@ -61,7 +63,7 @@ from .codex import CatalogError, build_index, fetch, load_catalog, read_manifest
 from .config import load_settings
 from .decide import METHODS, Decider, noul
 from . import decide_check
-from . import calibration, claim_sample, scorecard
+from . import calibration, claim_sample, referee_audit, scorecard
 from .evaluate import MODES, RUNS, EvalAborted, load_questions, reload_model, rescore, run_eval
 from .fit import fetch_llama_swap_log, parse_offload
 from .gateway import Gateway, PrivacyError, TierNotReady
@@ -643,6 +645,8 @@ def cmd_referee(settings, args) -> int:
     line and exit code 1."""
     if args.words[0] == "calibrate":
         return cmd_calibrate(settings, args)
+    if args.words[0] == "audit":
+        return cmd_audit(args)
     eval_dir = Path(args.words[0])
     if not (eval_dir / "summary.csv").is_file():
         print(f"Referee refused: {eval_dir} is not a finished eval folder (no summary.csv)")
@@ -674,6 +678,34 @@ def cmd_referee(settings, args) -> int:
         print(f"The referee could not judge {failed} of {total} statements (counted as unclear); the "
               "scorecard shows the share and refuses a card above [referee] max_referee_failed.")
     return 0 if rows and not incomplete else 1
+
+
+def cmd_audit(args) -> int:
+    """referee audit sample <eval dir> [--n N --seed S] | score <labelled csv> <eval dir>: hand-label a
+    sample of the referee's verdicts, then show errors through corrected by the labels."""
+    action, paths = (args.words[1:2] or [""])[0], args.words[2:]
+    try:
+        if action == "sample" and len(paths) == 1:
+            eval_dir = Path(paths[0])
+            try:
+                candidate = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8"))["bench"]["candidate"]
+            except (OSError, KeyError, TypeError, ValueError):
+                candidate = "eval"
+            kwargs = {key: value for key, value in (("n", args.n), ("seed", args.seed)) if value is not None}
+            rows = referee_audit.sample(eval_dir, **kwargs)
+            out = referee_audit.write_sheet(
+                rows, Path("results") / "referee_audit" / f"{candidate}_{eval_dir.name.removeprefix('eval-')}.csv")
+            print(f"Wrote {len(rows)} statements to {out} (passages beside it). Fill `label` with supported or "
+                  f"not_supported, then run: python -m assistant referee audit score {out} {eval_dir}")
+            return 0 if rows else 1
+        if action == "score" and len(paths) == 2:
+            print(referee_audit.score_table(referee_audit.score(Path(paths[0]), Path(paths[1]))))
+            return 0
+    except (OSError, KeyError, ValueError) as exc:
+        print(f"Audit refused: {_one_line(exc)}")
+        return 1
+    print("Usage: referee audit sample <eval dir> [--n N --seed S] | referee audit score <labelled csv> <eval dir>")
+    return 2
 
 
 def _scored(card) -> str:
