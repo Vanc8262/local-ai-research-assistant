@@ -7,12 +7,13 @@ import pytest
 
 from assistant import __main__ as cli
 from assistant import preflight
-from assistant.config import Tier
+from assistant.bench_spec import FitLimits
+from assistant.config import SearchSettings, Settings, Tier
 from assistant.preflight import BenchRefused, log_problems, require_passed, run_problems, search_problems, write_record
 from test_ledger import bench  # noqa: F401  (the fixture: a fake repo, git, GGUFs and run_eval)
 
 REAL_REQUIRE = preflight.require_passed
-FIT = SimpleNamespace(max_report_minutes=60, min_free_ram_mb=2048)
+FIT = FitLimits(min_free_ram_mb=2048, max_report_minutes=60, max_error_share=0.1, context=8192)
 TIER = Tier(name="local", kind="local", base_url="http://127.0.0.1:1234/v1", model="m", max_tokens=1000)
 
 
@@ -24,7 +25,7 @@ def _model(path, n, purpose, step=None, tokens=10, finish="stop", answer="text",
 
 
 def test_search_problems_reports_down_services():
-    settings = SimpleNamespace(search=SimpleNamespace(searxng_url="http://s:8888", kiwix_url="http://k:8090"))
+    settings = Settings(searxng_url="http://s:8888", search=SearchSettings(kiwix_url="http://k:8090"))
 
     def get(url, timeout):
         if "s:8888" in url:

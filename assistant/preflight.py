@@ -26,7 +26,7 @@ class BenchRefused(Exception):
 def search_problems(settings, get=httpx.get) -> list[str]:
     """SearXNG and Kiwix must both answer 200 within 10 s."""
     problems = []
-    for url in (f"{settings.search.searxng_url}/search?q=test&format=json", settings.search.kiwix_url):
+    for url in (f"{settings.searxng_url}/search?q=test&format=json", settings.search.kiwix_url):
         try:
             status = get(url, timeout=10).status_code
             failure = None if status == 200 else f"answered HTTP {status}"
