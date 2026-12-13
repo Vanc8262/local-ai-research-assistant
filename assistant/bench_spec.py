@@ -45,6 +45,9 @@ class RefereePin:
     checker_format: str = ""           # checker's P(supported) >= threshold, plus the detail check
     threshold: float = 0.5             # (formats: referee.CHECKER_FORMATS)
     checker_context: str = ""          # checker only: how the question goes with the claim (CHECKER_CONTEXTS)
+    measured_supported_recall: float = 0.0      # the referee's measured error rates, printed on every scorecard
+    measured_not_supported_recall: float = 0.0
+    measured_on: str = ""              # where and how the rates were measured; empty means not measured
 
 
 @dataclass
@@ -152,6 +155,10 @@ def load_bench(path: str | Path) -> BenchSpec:
         **top,
     )
     check_referee_kind(spec.referee)
+    for key in ("measured_supported_recall", "measured_not_supported_recall"):
+        rate = getattr(spec.referee, key)
+        if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not 0 <= rate <= 1:
+            raise BenchSpecError(f"bench spec: [referee] {key} must be a number between 0 and 1, not {rate!r}")
     spec.referee.sha256 = normal_hash(spec.referee.sha256)
     spec.referee.prompt_hash = normal_hash(spec.referee.prompt_hash)
     if spec.frozen and not spec.referee.sha256:
@@ -159,6 +166,8 @@ def load_bench(path: str | Path) -> BenchSpec:
     if spec.frozen and not spec.referee.prompt_hash:
         raise BenchSpecError("bench spec: frozen = true needs the referee's prompt_hash in [referee] "
                              "(assistant.referee.PROMPT_HASH)")
+    if spec.frozen and not str(spec.referee.measured_on).strip():
+        raise BenchSpecError("bench spec: frozen = true needs the referee's measured error rates in [referee]")
     return spec
 
 

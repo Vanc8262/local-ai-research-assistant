@@ -1,4 +1,5 @@
 """Exit codes of the command line, run through `assistant.__main__.main` with mock servers."""
+import re
 import json
 from types import SimpleNamespace
 
@@ -196,16 +197,16 @@ def test_cli_referee_exit_codes(run, monkeypatch, tmp_path, rows, code):
         return rows
     monkeypatch.setattr(cli, "score_eval", fake_score)
     assert run(SUPPORTED, "referee", str(eval_dir), "--bench", "evals/bench_v1.toml") == code
-    assert seen["tier"] == "referee"
+    assert seen["tier"] == "referee-minicheck"
 
 
 def test_cli_referee_pin_error_exits_1(run, monkeypatch, tmp_path, capsys):
     eval_dir = tmp_path / "runs" / "eval-1"
     eval_dir.mkdir()
     (eval_dir / "summary.csv").write_text("question,run_id,outcome\n", encoding="utf-8")
-    monkeypatch.delenv("REFEREE_GGUF", raising=False)
+    monkeypatch.delenv("MINICHECK_GGUF", raising=False)
     assert run(SUPPORTED, "referee", str(eval_dir), "--bench", "evals/bench_v1.toml") == 1
-    assert "REFEREE_GGUF" in capsys.readouterr().out
+    assert "MINICHECK_GGUF" in capsys.readouterr().out
 
 
 def _labels(path, labels):
@@ -222,6 +223,15 @@ def test_cli_calibrate_agree_exit_codes(run, tmp_path, capsys, flips, code):
     assert f"Van disagrees on {flips} of 25" in capsys.readouterr().out
 
 
+def _unpinned_bench(tmp_path):
+    """The real spec without the GGUF hash, so a stand-in file passes the pin check."""
+    from pathlib import Path
+    text = (Path(__file__).resolve().parent.parent / "evals" / "bench_v1.toml").read_text(encoding="utf-8")
+    path = tmp_path / "bench_unpinned.toml"
+    path.write_text(re.sub(r'^sha256 = ".*"$', 'sha256 = ""', text, flags=re.M), encoding="utf-8")
+    return path
+
+
 def test_cli_calibrate_run_writes_report(run, monkeypatch, tmp_path, capsys):
     from pathlib import Path
     from assistant import calibration
@@ -231,9 +241,9 @@ def test_cli_calibrate_run_writes_report(run, monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
     gguf = tmp_path / "ref.gguf"
     gguf.write_bytes(b"gguf")
-    monkeypatch.setenv("REFEREE_GGUF", str(gguf))
+    monkeypatch.setenv("MINICHECK_GGUF", str(gguf))
     monkeypatch.setattr(cli, "served_model_path", lambda base_url, model: str(gguf))
-    bench = Path(__file__).resolve().parent.parent / "evals" / "bench_v1.toml"
+    bench = _unpinned_bench(tmp_path)
     assert run(SUPPORTED, "referee", "calibrate", "run", "x.csv", "--bench", str(bench), "--tier", "local") == 0
     text = (tmp_path / "results" / "calibration_v1_local.md").read_text(encoding="utf-8")   # the tier judged
     assert cli.sha256_file(gguf) in text and "judgements that failed" in text
@@ -246,10 +256,10 @@ def test_cli_calibrate_run_without_referee_file_judges_nothing(run, monkeypatch,
     from assistant import calibration
     called = []
     monkeypatch.setattr(calibration, "judge_pairs", lambda *a, **k: called.append(1) or [])
-    monkeypatch.delenv("REFEREE_GGUF", raising=False)
+    monkeypatch.delenv("MINICHECK_GGUF", raising=False)
     bench = Path(__file__).resolve().parent.parent / "evals" / "bench_v1.toml"
     assert run(SUPPORTED, "referee", "calibrate", "run", "x.csv", "--bench", str(bench)) == 1
-    assert not called and "REFEREE_GGUF" in capsys.readouterr().out
+    assert not called and "MINICHECK_GGUF" in capsys.readouterr().out
 
 
 def test_cli_calibrate_run_bad_label_exits_1(run, monkeypatch, tmp_path, capsys):
@@ -259,11 +269,11 @@ def test_cli_calibrate_run_bad_label_exits_1(run, monkeypatch, tmp_path, capsys)
     #                                                  (which reads the real results/) must not decide this test
     gguf = tmp_path / "ref.gguf"
     gguf.write_bytes(b"gguf")
-    monkeypatch.setenv("REFEREE_GGUF", str(gguf))
+    monkeypatch.setenv("MINICHECK_GGUF", str(gguf))
     csv_path = tmp_path / "l.csv"
     csv_path.write_text("pair_id,run_id,statement,index,label\np007,r1,s,1,suported\n", encoding="utf-8")
     monkeypatch.setattr(cli, "served_model_path", lambda base_url, model: str(gguf))
-    bench = Path(__file__).resolve().parent.parent / "evals" / "bench_v1.toml"
+    bench = _unpinned_bench(tmp_path)
     assert run(SUPPORTED, "referee", "calibrate", "run", str(csv_path), "--bench", str(bench), "--tier", "local") == 1
     out = capsys.readouterr().out
     assert "p007" in out and "labels must be one of" in out and "holdout" not in out

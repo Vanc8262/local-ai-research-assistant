@@ -1,6 +1,7 @@
 """The bench attempt ledger, the retest cap, and `eval --bench/--candidate/--split`."""
 import csv
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -118,7 +119,7 @@ def bench(tmp_path, monkeypatch):
     gemma.write_bytes(b"GGUF gemma")
     referee.write_bytes(b"GGUF referee")
     monkeypatch.setenv("GEMMA_GGUF", str(gemma))
-    monkeypatch.setenv("REFEREE_GGUF", str(referee))
+    monkeypatch.setenv("MINICHECK_GGUF", str(referee))
     ledger = repo / "results" / "bench_ledger.csv"
     header = ",".join(LEDGER_FIELDS) + "\n"
     ledger.write_text(header, encoding="utf-8")   # as committed: the header only
@@ -166,10 +167,10 @@ def bench(tmp_path, monkeypatch):
         text = text.replace('dev = ["evals/research_questions.toml", "evals/heldout_questions.toml"]',
                             f"dev = [{dev}]")
         text = text.replace('test = ["evals/bench_test_questions.toml"]', f"test = [{test}]")
+        text = re.sub(r'^sha256 = ".*"$', 'sha256 = ""', text, flags=re.M)   # the stand-in file has another hash
         if frozen:
             text = text.replace("frozen = false", "frozen = true")
             text = text.replace('sha256 = ""', f'sha256 = "{sha256_file(referee)}"')
-            text = text.replace('prompt_hash = ""', f'prompt_hash = "{PROMPT_HASH}"')
         path.write_text(text, encoding="utf-8")
         return path
 
@@ -313,7 +314,7 @@ def test_test_split_refuses_flags_that_change_the_run(bench, capsys, flag):
 def test_referee_pin_is_checked_before_the_candidate_gguf_is_hashed(bench, monkeypatch):
     hashed = []
     monkeypatch.setattr(cli, "sha256_file", lambda path: hashed.append(Path(path).name) or "0" * 64)
-    monkeypatch.delenv("REFEREE_GGUF")
+    monkeypatch.delenv("MINICHECK_GGUF")
     assert bench("--candidate", "gemma-e4b", "--split", "test") == 2
     assert "gemma.gguf" not in hashed
 
@@ -357,7 +358,7 @@ def test_test_split_refusals(bench, monkeypatch, capsys, change, needle):
     elif change == "missing_gguf":
         monkeypatch.setenv("GEMMA_GGUF", str(bench.gemma.with_name("gone.gguf")))
     elif change == "bad_referee":
-        monkeypatch.delenv("REFEREE_GGUF")
+        monkeypatch.delenv("MINICHECK_GGUF")
     else:
         test_files = ("test", "nope")
     assert bench("--candidate", "gemma-e4b", "--split", "test", test_files=test_files) == 2

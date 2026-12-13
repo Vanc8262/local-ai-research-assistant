@@ -77,11 +77,12 @@ temperature = 0.0
 max_tokens = 4000
 extra_body = { seed = 20261115 }
 
-# Referee calibration candidates (referee rework plan, 2026-12-05): grounding checkers judged with
+# The bench v1 referee: Bespoke-MiniCheck-7B, pinned in evals/bench_v1.toml (not a candidate), with
+# MINICHECK_GGUF naming the file. Calibration runs use it too:
 # `referee calibrate run --tier referee-minicheck --gguf-env MINICHECK_GGUF --kind checker ...`.
 [tiers.referee-minicheck]
 kind = "local"
-label = "Bespoke-MiniCheck-7B (referee candidate)"
+label = "Bespoke-MiniCheck-7B (bench v1 referee, pinned in evals/bench_v1.toml)"
 base_url = "http://127.0.0.1:1234/v1"
 model = "referee-minicheck"
 temperature = 0.0

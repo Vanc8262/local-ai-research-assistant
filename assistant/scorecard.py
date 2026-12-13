@@ -568,8 +568,27 @@ def _calibration_lines(spec: BenchSpec, calibration_md: str | None) -> list[str]
               if line.lstrip("- ").startswith("prompt hash:")]
     if hashes[:1] != [PROMPT_HASH]:
         return lines + ["stale calibration report (prompt hash differs)"]
+    setups = re.findall(r"^- referee setup: .*\(setup hash ([0-9a-fA-F]+)\)\s*$", calibration_md, flags=re.M)
+    ggufs = re.findall(r"^- referee GGUF sha256: *([0-9a-fA-F]+)\s*$", calibration_md, flags=re.M)
+    pinned_sha = normal_hash(spec.referee.sha256)
+    if (setups and normal_hash(setups[0]) != setup_hash(spec.referee)) or (
+            ggufs and pinned_sha and normal_hash(ggufs[0]) != pinned_sha):
+        return lines + ["stale calibration report (referee setup differs)"]
     verdict = [line for line in calibration_md.splitlines() if line.startswith("**")]
     return lines + verdict[:1] + [""] + [line for line in calibration_md.splitlines() if line.startswith("- ")]
+
+
+def _referee_rates_paragraph(spec: BenchSpec) -> str:
+    pin = spec.referee
+    if not pin.measured_on.strip():
+        return "Referee error rates: not measured ([referee] measured_on is empty)."
+    miss = 1 - pin.measured_not_supported_recall
+    return (f"Referee error rates: the referee is {describe(pin)}. It was measured on {pin.measured_on}. "
+            f"It marked {pin.measured_supported_recall:.1%} of the supported statements as supported and caught "
+            f"{pin.measured_not_supported_recall:.1%} of the not_supported statements. So about {miss:.1%} of "
+            "unsupported statements pass as supported. Errors through counts only the errors the referee "
+            "catches, so the true share of errors is higher than shown. Every candidate is judged by the same "
+            "referee, so the ranking stays comparable.")
 
 
 def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str | None,
@@ -578,6 +597,7 @@ def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str |
     split = cards[0].split if cards else ""
     fit, line = spec.fit, spec.pass_line
     lines = [f"# Research bench v{spec.version} scorecard ({split or 'no'} split)", "", REFEREE_CAVEAT, "",
+             _referee_rates_paragraph(spec), "",
              f"Pass line: facts right at least {line.min_facts_right:.0%} and errors through at most "
              f"{line.max_errors_through:.0%} on the test split, plus fit. Errors through is pooled over all final "
              "statements: the not_supported statements of all the card's reports over all their statements. "
@@ -646,19 +666,23 @@ def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str |
 
 CSV_FIELDS = ("rank", "candidate", "mode", "candidate_key", "eval_id", "bench_version", "split", "gguf_sha256",
               "gguf_file", "fit", "facts_right", "facts_ci_low", "facts_ci_high", "errors_through", "errors_ci_low",
-              "errors_ci_high", "referee_failed_share", "median_minutes", "flags", "passes", "result")
+              "errors_ci_high", "referee_failed_share", "median_minutes", "flags", "passes", "result",
+              "referee_supported_recall", "referee_not_supported_recall")
 
 
-def _csv_row(number: str, card: Card) -> dict:
+def _csv_row(number: str, card: Card, spec: BenchSpec) -> dict:
     ci = lambda interval, i: "" if interval is None else round(interval[i], 4)
     num = lambda v: "" if v is None else round(v, 4)
+    measured = bool(spec.referee.measured_on.strip())
+    rates = (spec.referee.measured_supported_recall, spec.referee.measured_not_supported_recall) if measured else ("", "")
     return {"rank": number, "candidate": card.candidate, "mode": card.mode, "candidate_key": card.candidate_key,
             "eval_id": card.eval_id, "bench_version": card.bench_version, "split": card.split,
             "gguf_sha256": card.gguf_sha256, "gguf_file": card.gguf_file, "fit": _fit_cell(card),
             "facts_right": num(card.facts_right), "facts_ci_low": ci(card.facts_ci, 0),
             "facts_ci_high": ci(card.facts_ci, 1), "errors_through": num(card.errors_through),
             "errors_ci_low": ci(card.errors_ci, 0), "errors_ci_high": ci(card.errors_ci, 1),
-            "referee_failed_share": num(card.referee_failed_share), "median_minutes": num(card.median_minutes), "flags": " | ".join(card.flags), "passes": card.passes, "result": result(card)}
+            "referee_failed_share": num(card.referee_failed_share), "median_minutes": num(card.median_minutes), "flags": " | ".join(card.flags), "passes": card.passes, "result": result(card),
+            "referee_supported_recall": rates[0], "referee_not_supported_recall": rates[1]}
 
 
 def write_scorecard(out: Path, cards: list[Card], spec: BenchSpec, *, calibration_md: str | None = None,
@@ -670,5 +694,5 @@ def write_scorecard(out: Path, cards: list[Card], spec: BenchSpec, *, calibratio
     with out.with_suffix(".csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, lineterminator="\n")
         writer.writeheader()
-        writer.writerows([_csv_row(n, c) for n, c in zip(_ranks(cards), cards)] +
-                         [_csv_row("", c) for c in reference])
+        writer.writerows([_csv_row(n, c, spec) for n, c in zip(_ranks(cards), cards)] +
+                         [_csv_row("", c, spec) for c in reference])

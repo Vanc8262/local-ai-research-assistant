@@ -28,19 +28,27 @@ tavily_fallback = false
 dev = ["evals/research_questions.toml", "evals/heldout_questions.toml"]
 test = ["evals/bench_test_questions.toml"]
 
+# The referee is pinned with its measured error rates by Van's decision of 2026-12-13, after referee
+# calibration v3 rejected its hypothesis H3. The minimums below were NOT met (measured supported recall
+# 0.929, not_supported recall 0.600); they stay as fields because the calibration code still reads them.
+# Every scorecard prints the measured rates. All candidates face the same referee, so the ranking stays
+# comparable even though the referee is lenient.
 [referee]
-tier = "referee"
-gguf_env = "REFEREE_GGUF"
-sha256 = ""
+tier = "referee-minicheck"
+gguf_env = "MINICHECK_GGUF"
+sha256 = "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
 prompt_version = 3
-prompt_hash = ""          # assistant.referee.PROMPT_HASH; required once frozen = true
-kind = "chat"             # "chat" or "checker" (a grounding checker plus the detail check)
-checker_format = ""       # kind = "checker" only: "minicheck" or "granite-guardian"
-checker_context = ""      # kind = "checker" only: "", "claim_prefix" or "doc_prefix" (how the question goes along)
-threshold = 0.5           # kind = "checker" only: lowest P(supported) that counts as supported
+prompt_hash = "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63"  # assistant.referee.PROMPT_HASH
+kind = "checker"          # "chat" or "checker" (a grounding checker plus the detail check)
+checker_format = "minicheck"  # kind = "checker" only: "minicheck" or "granite-guardian"
+checker_context = "doc_prefix"  # kind = "checker" only: "", "claim_prefix" or "doc_prefix" (how the question goes along)
+threshold = 0.219902      # kind = "checker" only: lowest P(supported) that counts as supported
 max_referee_failed = 0.02 # a card is refused when the referee could not judge more of its statements
-min_supported_recall = 0.90
-min_not_supported_recall = 0.85
+min_supported_recall = 0.90      # calibration minimum, not met
+min_not_supported_recall = 0.85  # calibration minimum, not met
+measured_supported_recall = 0.929      # 79 of 85
+measured_not_supported_recall = 0.600  # 33 of 55
+measured_on = "referee calibration v3 holdout look 1: 140 pairs labelled by Van and Claude, disagreements settled by Van (results/referee_rework_v3/report.md)"
 
 [candidates.gemma-e4b]
 tier = "local"
