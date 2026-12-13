@@ -740,7 +740,10 @@ def test_scorecard_states_the_referee_error_rates_after_the_first_caveat():
     assert "checker minicheck at 0.219902 with doc_prefix" in para
     assert "92.9%" in para and "60.0%" in para and "about 40.0% of unsupported statements pass" in para
     assert "referee calibration v3 holdout look 1" in para
-    assert "true share of errors is higher" in para and "same referee" in para
+    assert "about 7.1% of supported statements are counted as errors" in para
+    assert "off in either direction" in para and "claim and source pairs" in para
+    assert "also judged by the referee" in para and "compared on equal terms" in para
+    assert "lower bound" not in para and "true share" not in para
     assert "—" not in para
 
 

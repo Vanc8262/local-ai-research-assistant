@@ -32,7 +32,8 @@ test = ["evals/bench_test_questions.toml"]
 # calibration v3 rejected its hypothesis H3. The minimums below were NOT met (measured supported recall
 # 0.929, not_supported recall 0.600); they stay as fields because the calibration code still reads them.
 # Every scorecard prints the measured rates. All candidates face the same referee, so the ranking stays
-# comparable even though the referee is lenient.
+# comparable even though the referee is lenient. Errors through can be off in either direction (unsupported
+# statements pass, supported ones are counted as errors); it is not a lower bound.
 [referee]
 tier = "referee-minicheck"
 gguf_env = "MINICHECK_GGUF"

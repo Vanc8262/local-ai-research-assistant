@@ -79,6 +79,23 @@ def test_measured_rates_must_be_numbers_between_0_and_1(tmp_path, key, value):
         load_bench(path)
 
 
+def test_measured_on_must_be_a_string(tmp_path):
+    path = tmp_path / "bench.toml"
+    path.write_text(re.sub(r'^measured_on = ".*?"', "measured_on = 5", SPEC.read_text(encoding="utf-8"), flags=re.M),
+                    encoding="utf-8")
+    with pytest.raises(BenchSpecError, match="measured_on must be a string"):
+        load_bench(path)
+
+
+@pytest.mark.parametrize("key", ["measured_supported_recall", "measured_not_supported_recall"])
+def test_measured_on_set_needs_both_rates_above_zero(tmp_path, key):
+    path = tmp_path / "bench.toml"
+    path.write_text(re.sub(rf"^{key} = [^\s#]+", f"{key} = 0.0", SPEC.read_text(encoding="utf-8"), flags=re.M),
+                    encoding="utf-8")
+    with pytest.raises(BenchSpecError, match="measured rate is 0"):
+        load_bench(path)
+
+
 def test_the_shipped_spec_pins_minicheck_with_its_measured_rates():
     from assistant.referee import PROMPT_HASH, setup_hash
     ref = load_bench(SPEC).referee

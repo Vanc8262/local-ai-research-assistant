@@ -583,12 +583,14 @@ def _referee_rates_paragraph(spec: BenchSpec) -> str:
     if not pin.measured_on.strip():
         return "Referee error rates: not measured ([referee] measured_on is empty)."
     miss = 1 - pin.measured_not_supported_recall
-    return (f"Referee error rates: the referee is {describe(pin)}. It was measured on {pin.measured_on}. "
-            f"It marked {pin.measured_supported_recall:.1%} of the supported statements as supported and caught "
-            f"{pin.measured_not_supported_recall:.1%} of the not_supported statements. So about {miss:.1%} of "
-            "unsupported statements pass as supported. Errors through counts only the errors the referee "
-            "catches, so the true share of errors is higher than shown. Every candidate is judged by the same "
-            "referee, so the ranking stays comparable.")
+    wrong = 1 - pin.measured_supported_recall
+    return (f"Referee error rates: the referee is {describe(pin)}. The rates were measured on claim and source "
+            f"pairs: {pin.measured_on}. It marked {pin.measured_supported_recall:.1%} of the supported statements "
+            f"as supported and caught {pin.measured_not_supported_recall:.1%} of the not_supported statements. So "
+            f"about {miss:.1%} of unsupported statements pass as supported, and about {wrong:.1%} of supported "
+            "statements are counted as errors, so errors through can be off in either direction. Facts right is "
+            "also judged by the referee: it counts facts only in statements the referee accepted. Every candidate "
+            "is judged by the same referee, so they are compared on equal terms.")
 
 
 def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str | None,

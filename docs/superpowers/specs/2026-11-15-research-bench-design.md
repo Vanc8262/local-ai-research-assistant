@@ -147,6 +147,8 @@ Van. The bar is never lowered quietly (Claude's call).
 - The referee must reach agreed minimums before bench v1 is frozen (proposed: at least 90% recall on
   `supported` and at least 85% on `not_supported`, with Wilson intervals). Its measured error rates
   are printed on every scorecard, so a score is never read as truth.
+  Update: the minimums were not reached; Van pinned MiniCheck with its measured rates instead
+  (2026-12-13, `docs/referee/referee-pin-minicheck-plan.md`).
 - Prompt work on the referee happens **only** against the calibration set, before the freeze.
 
 ### 6.4 Fit limits (pass/fail, checked first)

@@ -159,6 +159,12 @@ def load_bench(path: str | Path) -> BenchSpec:
         rate = getattr(spec.referee, key)
         if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not 0 <= rate <= 1:
             raise BenchSpecError(f"bench spec: [referee] {key} must be a number between 0 and 1, not {rate!r}")
+    if not isinstance(spec.referee.measured_on, str):
+        raise BenchSpecError(f"bench spec: [referee] measured_on must be a string, not {spec.referee.measured_on!r}")
+    if spec.referee.measured_on.strip() and not (spec.referee.measured_supported_recall > 0
+                                                 and spec.referee.measured_not_supported_recall > 0):
+        raise BenchSpecError("bench spec: [referee] measured_on is set but a measured rate is 0; "
+                             "give both measured_supported_recall and measured_not_supported_recall")
     spec.referee.sha256 = normal_hash(spec.referee.sha256)
     spec.referee.prompt_hash = normal_hash(spec.referee.prompt_hash)
     if spec.frozen and not spec.referee.sha256:
