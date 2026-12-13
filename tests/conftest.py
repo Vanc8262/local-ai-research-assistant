@@ -13,3 +13,10 @@ def no_search_pacing(monkeypatch):
     from assistant import sources
     for name, gate in sources.GATES.items():
         monkeypatch.setattr(gate, "gap_s", 0.0)
+
+
+@pytest.fixture(autouse=True)
+def no_server_probe(monkeypatch):
+    """The manifest asks llama-swap for its build; tests must never reach a real server."""
+    from assistant import manifest
+    monkeypatch.setattr(manifest, "_fetch_props", lambda url: {})

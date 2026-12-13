@@ -13,11 +13,14 @@ import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
+
+import httpx
 
 from .config import Settings
 from .sources import CACHE_VERSION
@@ -60,9 +63,42 @@ def gguf_files(env=os.environ, hash_files: bool = True) -> dict:
     return files
 
 
+def _fetch_props(url: str) -> dict:
+    return httpx.get(url, timeout=300).json()   # a cold model load can take minutes
+
+
+def server_info(settings: Settings, fetch_props=None, config_path: Path | None = None) -> dict:
+    """The llama.cpp build that serves the local tiers (llama-server's /props via llama-swap, as in
+    bench_spec.served_model_path) and the llama-swap launch command of each such model. Both are
+    best effort: an unreachable server gives build "" and a missing config gives no commands."""
+    fetch_props = fetch_props or _fetch_props
+    config_path = Path(config_path or REPO_ROOT / "services" / "llama-swap" / "config.yaml")
+    local = [t for t in settings.tiers.values() if t.kind == "local"]
+    build = ""
+    for tier in local:
+        url = f"{tier.base_url.removesuffix('/').removesuffix('/v1')}/upstream/{tier.model}/props"
+        try:
+            build = str(fetch_props(url).get("build_info") or "")
+        except Exception:   # noqa: BLE001 - the manifest must not fail because the server is down
+            continue
+        if build:
+            break
+    try:
+        text = config_path.read_text(encoding="utf-8")
+    except OSError:
+        text = ""
+    commands = {}
+    # No yaml module here: each entry is `  "name":` then `    cmd: |` and an indented block.
+    for name, cmd in re.findall(r'^  "?([^"\n:]+)"?:\n    cmd: \|\n((?:      .*\n?)+)', text, re.MULTILINE):
+        if any(t.model == name for t in local):
+            commands[name] = cmd.strip()
+    return {"llama_cpp_build": build, "commands": commands}
+
+
 def build_manifest(settings: Settings, *, modes: list[str], runs: int, question_ids: list[str],
                    questions_path: str | Path | None = None, env=os.environ, hash_files: bool = True,
-                   bench: dict | None = None) -> dict:
+                   bench: dict | None = None, fetch_props=None,
+                   llama_swap_config: Path | None = None) -> dict:
     """bench: the research bench stamp of a candidate run (version, split, candidate, candidate_key,
     candidate_gguf_sha256), saved under "bench" so a score names the bench and candidate it is for."""
     tiers = {}
@@ -85,6 +121,7 @@ def build_manifest(settings: Settings, *, modes: list[str], runs: int, question_
         "runs": runs,
         "questions": question_ids,
         "gguf": gguf_files(env, hash_files),
+        "server": server_info(settings, fetch_props, llama_swap_config),
     }
     if questions_path and Path(questions_path).is_file():
         manifest["questions_file"] = {"path": str(questions_path), "sha256": sha256_file(Path(questions_path))}
