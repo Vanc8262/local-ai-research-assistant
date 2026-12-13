@@ -67,8 +67,9 @@ def log_problems(run_logs: list[Path], tier: Tier) -> list[str]:
             problems.append(f"{step}: {empty} of {len(lines)} replies were empty")
         sizes = [l["completion_tokens"] for l in lines if l.get("completion_tokens") is not None]
         if len(sizes) >= MIN_CALLS_FOR_P90:
-            cap = next((l["sent"]["max_tokens"] for l in lines if (l.get("sent") or {}).get("max_tokens")),
-                       None) or tier.for_step(step)[1]
+            # the smallest cap seen: a retry may send a larger one
+            caps = [l["sent"]["max_tokens"] for l in lines if (l.get("sent") or {}).get("max_tokens")]
+            cap = min(caps) if caps else tier.for_step(step)[1]
             p90 = _p90(sizes)
             if p90 > MAX_CAP_SHARE * cap:
                 problems.append(f"{step}: p90 reply length {p90} tokens is over {MAX_CAP_SHARE:.0%} of its {cap} cap")
@@ -107,7 +108,8 @@ def write_record(key: str, eval_id: str, problems: list[str], root: Path) -> Pat
 def require_passed(key: str, root: Path) -> None:
     path = Path(root) / PREFLIGHT_DIR / f"{key}.json"
     try:
-        passed = json.loads(path.read_text(encoding="utf-8")).get("passed") is True
+        record = json.loads(path.read_text(encoding="utf-8"))
+        passed = record.get("passed") is True and record.get("candidate_key") == key
     except (OSError, ValueError):
         passed = False
     if not passed:

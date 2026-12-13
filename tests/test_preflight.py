@@ -41,9 +41,10 @@ def test_log_problems_flags_length_empty_and_p90(tmp_path):
     _model(log, 1, "verify", finish="length")
     _model(log, 1, "verify", answer="  ")
     _model(log, 1, "verify", answer="", error="timeout")   # a transport error is not an empty reply
-    _model(log, 8, "proxy", tokens=5000, cap=6000)         # p90 5000 under 0.8 * 6000 = 4800? no: over
+    _model(log, 8, "proxy", tokens=5000, cap=6000)         # p90 5000 is over 0.8 * 6000 = 4800
     _model(log, 4, "repair", tokens=990, cap=1000)         # too few calls to judge p90
-    log.open("a").write(json.dumps({"kind": "decide", "error": "down"}) + "\n")
+    with log.open("a") as handle:
+        handle.write(json.dumps({"kind": "decide", "error": "down"}) + "\n")
     problems = log_problems([log], TIER)
     assert any(p.startswith("check") and "1 of 3 replies were cut off" in p for p in problems)
     assert any(p.startswith("check") and "1 of 3 replies were empty" in p for p in problems)
@@ -56,8 +57,24 @@ def test_log_problems_clean(tmp_path):
     log = tmp_path / "a.jsonl"
     _model(log, 6, "proxy", step="research", tokens=3000, cap=6000)
     _model(log, 2, "verify", tokens=50)
-    log.open("a").write(json.dumps({"kind": "decide", "error": None}) + "\n")
+    with log.open("a") as handle:
+        handle.write(json.dumps({"kind": "decide", "error": None}) + "\n")
     assert log_problems([log], TIER) == []
+
+
+def test_p90_uses_the_smallest_cap_seen(tmp_path):
+    log = tmp_path / "a.jsonl"
+    _model(log, 4, "verify", tokens=1300, cap=3000)   # the retry's doubled cap
+    _model(log, 4, "verify", tokens=1300, cap=1500)
+    assert any("p90" in p and "1500" in p for p in log_problems([log], TIER))
+
+
+def test_require_passed_checks_the_key_inside_the_record(tmp_path):
+    write_record("k1", "e", [], tmp_path)
+    (tmp_path / "results/preflight/k2.json").write_text(
+        (tmp_path / "results/preflight/k1.json").read_text(encoding="utf-8"), encoding="utf-8")
+    with pytest.raises(BenchRefused):
+        require_passed("k2", tmp_path)
 
 
 def test_run_problems_check_errors_and_fit():
@@ -82,6 +99,14 @@ def test_record_roundtrip_and_require_passed(tmp_path):
     require_passed("k1", tmp_path)
 
 
+def _good_run(bench):
+    """One finished run with a clean log, as the fake eval returns it."""
+    runs = bench.tmp / "runs"
+    runs.mkdir(exist_ok=True)
+    _model(runs / "r1.jsonl", 1, "verify", tokens=10)
+    bench.state["rows"] = [{"outcome": "ok", "gate": "pass", "run_id": "r1"}]
+
+
 def _real_rule(monkeypatch):
     monkeypatch.setattr(cli.preflight, "require_passed", REAL_REQUIRE)
     monkeypatch.setattr(cli.preflight, "search_problems", lambda settings: [])
@@ -95,6 +120,7 @@ def test_test_split_refuses_without_preflight(bench, monkeypatch, capsys):
 
 def test_untracked_preflight_record_keeps_tree_clean(bench, monkeypatch, capsys):
     _real_rule(monkeypatch)
+    _good_run(bench)
     assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 0
     (call,) = bench.calls
     key = call["bench"]["candidate_key"]
@@ -128,3 +154,21 @@ def test_preflight_stops_before_the_eval_when_search_is_down(bench, monkeypatch,
     monkeypatch.setattr(cli.preflight, "search_problems", lambda settings: ["http://s down; start Docker"])
     assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 4
     assert not bench.calls and "start Docker" in capsys.readouterr().out
+
+
+def test_aborted_preflight_overwrites_an_older_passing_record(bench, monkeypatch, capsys):
+    _real_rule(monkeypatch)
+    _good_run(bench)
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 0
+    key = bench.calls[0]["bench"]["candidate_key"]
+    bench.state["rows"] = cli.EvalAborted("too many check errors")
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 4
+    record = json.loads((bench.repo / "results" / "preflight" / f"{key}.json").read_text(encoding="utf-8"))
+    assert record["passed"] is False and "eval aborted: too many check errors" in record["problems"]
+    assert bench("--candidate", "gemma-e4b", "--split", "test") == 2
+
+
+def test_preflight_without_run_logs_does_not_pass(bench, monkeypatch):
+    _real_rule(monkeypatch)
+    bench.state["rows"] = [{"outcome": "ok", "run_id": "missing"}]
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 4

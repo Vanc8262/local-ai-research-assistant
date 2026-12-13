@@ -572,12 +572,15 @@ def _bench_eval(settings, args, plan: dict) -> int:
                 _ledger_locked(exc, _mark_error_command(attempt))
         if isinstance(stopped, EvalAborted):
             print(f"Eval aborted: {stopped}")
+            if plan["preflight"]:   # an older passing record for this key must not stay valid
+                return _preflight_result(bench["candidate_key"], attempt, [f"eval aborted: {stopped}"])
             return 3
         raise
     if plan["preflight"]:
         logs = [Path(settings.runs_dir) / f"{r['run_id']}.jsonl" for r in rows if r.get("run_id")]
-        problems = (preflight.run_problems(rows, spec.fit)
-                    + preflight.log_problems([p for p in logs if p.is_file()], settings.tier(plan["tier"])))
+        logs = [p for p in logs if p.is_file()]
+        problems = (preflight.run_problems(rows, spec.fit) + preflight.log_problems(logs, settings.tier(plan["tier"]))
+                    + ([] if logs else ["no run logs found"]))
         _eval_result(out_dir, rows)
         return _preflight_result(bench["candidate_key"], attempt, problems)
     own = [r for r in rows if (r.get("mode") or "local") == "local"]
