@@ -21,7 +21,6 @@ embed_model = "text-embedding-nomic-embed-text-v1.5"   # codex index embeddings,
 codex_k = 8                                            # codex chunks returned per search
 tavily_fallback = true                                 # public questions only: ask Tavily when SearXNG returns nothing (needs TAVILY_API_KEY)
 web_pages = 6                                          # searxng results per search, each with page passages; 0 = snippets only
-writer_temperature = 0.3                               # local tiers while writing reports; steadier runs
 
 # The search router (assistant/sources.py) behind --search searxng and --search offline.
 # Layers: offline Kiwix copies on this PC, free public APIs called directly, SearXNG's general engines.
@@ -54,6 +53,23 @@ lms_key = "gemma-4-e4b-it-qat"
 temperature = 1.0
 max_tokens = 6000
 extra_body = { top_p = 0.95, top_k = 64 }
+# Per-step profiles: spec "Per-model thinking and budget notes" (docs/superpowers/specs/2026-12-13-bench-run-machinery-design.md).
+[tiers.local.steps.research]
+thinking = true
+max_tokens = 6000
+
+[tiers.local.steps.check]
+temperature = 1.0
+thinking = true
+max_tokens = 4000   # 2x the longest dev check reply (1,812 tokens, 2026-12-13)
+
+[tiers.local.steps.repair]
+temperature = 1.0
+thinking = true
+max_tokens = 3000
+
+[tiers.local.steps.decide]
+thinking = false
 
 [tiers.local-backup]
 kind = "local"
@@ -64,6 +80,27 @@ lms_key = "qwen/qwen3.5-9b"              # the Q4_K_M; plain "qwen3.5-9b" makes 
 temperature = 0.6
 max_tokens = 6000
 extra_body = { top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+# Per-step profiles: spec "Per-model thinking and budget notes" (docs/superpowers/specs/2026-12-13-bench-run-machinery-design.md).
+[tiers.local-backup.steps.research]
+thinking = false
+temperature = 0.7
+max_tokens = 6000
+extra_body = { top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5, repeat_last_n = 1024 }
+
+[tiers.local-backup.steps.check]
+thinking = false
+temperature = 0.7
+max_tokens = 1500
+extra_body = { top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5, repeat_last_n = 1024 }
+
+[tiers.local-backup.steps.repair]
+thinking = false
+temperature = 0.7
+max_tokens = 1000
+extra_body = { top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5, repeat_last_n = 1024 }
+
+[tiers.local-backup.steps.decide]
+thinking = false
 
 # The chat referee, used for calibration; it is not the pinned bench v1 referee (that is referee-minicheck
 # below). REFEREE_GGUF names its file. Not in bench.toml, so the sampling-match test skips it. Sampling, seed and token limits are set per

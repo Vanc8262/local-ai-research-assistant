@@ -20,7 +20,7 @@ SPEC_PATH = ROOT / "evals" / "bench_v1.toml"
 SPEC = load_bench(SPEC_PATH)
 PASS = PassLine(min_facts_right=0.75, max_errors_through=0.05)
 SUMMARY_FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repair_s", "min_free_ram_mb",
-                  "run_id")
+                  "run_id", "claims_before", "check_errors")
 REFEREE_FIELDS = ("question", "run", "mode", "run_id", "statements", "not_supported", "referee_failed", "facts_right",
                   "errors_through", "complete", "referee_sha256", "prompt_version", "prompt_hash", "setup_hash")
 CALIBRATION = """# Referee calibration: referee
@@ -49,7 +49,8 @@ def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev"
         minutes = r.get("minutes", 10)
         row = {"question": r["question"], "mode": r.get("mode", "local"), "run": r.get("run", 1),
                "outcome": r.get("outcome", "ok"), "research_s": minutes * 60 * 0.6, "verify_s": minutes * 60 * 0.3,
-               "repair_s": minutes * 60 * 0.1, "min_free_ram_mb": r.get("ram", 4000), "run_id": run_id}
+               "repair_s": minutes * 60 * 0.1, "min_free_ram_mb": r.get("ram", 4000), "run_id": run_id,
+               "claims_before": r.get("claims_before", ""), "check_errors": r.get("check_errors", "")}
         if row["outcome"] != "ok":
             row["verify_s"] = row["repair_s"] = ""
         summary.append(row)
@@ -789,3 +790,25 @@ def test_a_calibration_report_for_another_referee_setup_is_stale():
     # no pinned file hash: only the setup hash can make it stale
     unpinned = replace(SPEC, referee=replace(SPEC.referee, sha256=""))
     assert "95 of 100" in scorecard_markdown(cards, unpinned, CALIBRATION + _setup_lines(setup_hash(SPEC.referee), "e" * 64))
+
+
+def test_scorecard_prints_check_error_share(tmp_path):
+    out = make_eval(tmp_path, "eval-a", questions(3, claims_before=20, check_errors=1))
+    (built,), _ = build_cards([out], SPEC, env={})
+    assert built.check_error_share == 3 / 60
+    text = scorecard_markdown([built], SPEC, None)
+    assert "| Check errors |" in text and "| 5.0% |" in text
+    plain = make_eval(tmp_path, "eval-b", questions(3))   # an eval from before the column existed
+    (old,), _ = build_cards([plain], SPEC, env={})
+    assert old.check_error_share is None
+
+
+def test_check_error_share_is_unknown_without_the_column(tmp_path):
+    out = make_eval(tmp_path, "eval-c", questions(2, claims_before=20))
+    text = (out / "summary.csv").read_text(encoding="utf-8").splitlines()
+    names = text[0].split(",")
+    drop = names.index("check_errors")
+    kept = [",".join(v for i, v in enumerate(line.split(",")) if i != drop) for line in text]
+    (out / "summary.csv").write_text("\n".join(kept) + "\n", encoding="utf-8")
+    (old,), _ = build_cards([out], SPEC, env={})
+    assert old.check_error_share is None

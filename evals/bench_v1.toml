@@ -18,8 +18,8 @@
 # A referee pass means the referee accepted the report, not that every sentence is true.
 
 version = 1
-frozen = false
-frozen_on = ""
+frozen = true
+frozen_on = "2026-12-13"
 runs = 1
 search = "searxng"
 tavily_fallback = false
@@ -67,4 +67,4 @@ context = 32768
 
 [pass_line]
 min_facts_right = 0.75
-max_errors_through = 0.05
+max_errors_through = 0.10  # Van's choice 2026-12-13, raised from 0.05: the pinned referee's measured error rates make errors through uncertain both ways

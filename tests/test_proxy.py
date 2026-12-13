@@ -123,24 +123,24 @@ def test_unknown_model_and_model_list(tmp_path):
     assert seen == []
 
 
-def test_writer_temperature_applies_to_local_tiers_only(tmp_path, monkeypatch):
+def test_proxy_uses_research_step(tmp_path):
     bodies = []
 
     def handler(request):
         bodies.append(json.loads(request.content))
         return httpx.Response(200, content=fake_model.sse({"content": "ok"}))
 
-    monkeypatch.setenv("TEST_WRITER_KEY", "k")
     settings = Settings(runs_dir=tmp_path / "runs", default_tier="local")
-    settings.tiers["local"] = Tier(name="local", kind="local", base_url="http://localhost/v1", model="gemma", temperature=1.0)
-    settings.tiers["cloud"] = Tier(name="cloud", kind="cloud", base_url="http://cloud/v1", model="flash",
-                                   api_key_env="TEST_WRITER_KEY", temperature=1.0)
+    settings.tiers["local"] = Tier(name="local", kind="local", base_url="http://localhost/v1", model="gemma",
+                                   temperature=1.0, steps={"research": {"temperature": 0.7}})
+    settings.tiers["plain"] = Tier(name="plain", kind="local", base_url="http://localhost/v1", model="g2",
+                                   temperature=0.9)
     gateway = Gateway(settings, RunLog(settings.runs_dir), transport=httpx.MockTransport(handler))
-    proxy = Proxy(settings, gateway, private=False, local_temperature=0.3)
+    proxy = Proxy(settings, gateway, private=False)
     proxy.complete({"model": "local", "messages": [{"role": "user", "content": "hi"}]})
-    proxy.complete({"model": "cloud", "messages": [{"role": "user", "content": "hi"}]})
+    proxy.complete({"model": "plain", "messages": [{"role": "user", "content": "hi"}]})
     gateway.close()
-    assert [b["temperature"] for b in bodies] == [0.3, 1.0]
+    assert [b["temperature"] for b in bodies] == [0.7, 0.9]
 
 
 def test_a_fallback_tier_that_is_not_ready_returns_503(tmp_path, monkeypatch):

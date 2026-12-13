@@ -1,0 +1,140 @@
+"""The referee audit sheet and corrected errors-through, from fixture eval folders (no model)."""
+import csv
+import json
+from pathlib import Path
+
+import pytest
+
+from assistant import referee_audit
+from assistant.referee_audit import sample, score, score_table, write_sheet
+
+
+def make_eval(tmp_path, verdicts, numeric=()):
+    """eval-1 with one ok run whose statement i has verdicts[i]; statements in `numeric` contain a digit."""
+    run = tmp_path / "r1"
+    run.mkdir()
+    texts = [f"Claim number {i} holds" if i not in numeric else f"Claim has {i} items" for i in range(len(verdicts))]
+    texts = [f"{t} word{i}" for i, t in enumerate(texts)]
+    (run / "sources.json").write_text(json.dumps([{"index": 1, "title": "T", "url": "https://a/1",
+                                                   "snippet": "a snippet"}]), encoding="utf-8")
+    (run / "referee.json").write_text(json.dumps({"statements": [
+        {"text": t, "raw": t, "citations": ["1"], "verdict": v, "referee_failed": False}
+        for t, v in zip(texts, verdicts)]}), encoding="utf-8")
+    eval_dir = tmp_path / "eval-1"
+    eval_dir.mkdir()
+    (eval_dir / "summary.csv").write_text("run_id,outcome,question\nr1,ok,q\n", encoding="utf-8")
+    return eval_dir, texts
+
+
+def labelled(tmp_path, texts, labels, weights=None):
+    path = tmp_path / "sheet.csv"
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        w = csv.DictWriter(handle, fieldnames=referee_audit.FIELDS)
+        w.writeheader()
+        for i, label in labels.items():
+            w.writerow({"audit_id": f"a{i}", "run_id": "r1", "statement": texts[i],
+                        "weight": (weights or {}).get(i, 1), "label": label})
+    return path
+
+
+def test_sample_hides_verdicts_and_overweights_numbers(tmp_path):
+    eval_dir, _ = make_eval(tmp_path, ["supported"] * 100, numeric=range(10))
+    rows = sample(eval_dir, n=30)
+    assert len(rows) == 30 and [r["audit_id"] for r in rows][:2] == ["a001", "a002"]
+    assert sum(r["weight"] == 3 for r in rows) / 30 > 0.2   # 10% of the pool, so clearly over-drawn
+    out = write_sheet(rows, tmp_path / "out" / "sheet.csv")
+    header = out.read_text(encoding="utf-8").splitlines()[0]
+    assert "verdict" not in header and "supported" not in out.read_text(encoding="utf-8")
+    assert (tmp_path / "out" / "sheet_passages.md").read_text(encoding="utf-8").count("## a") == 30
+
+
+def test_sample_is_deterministic(tmp_path):
+    eval_dir, _ = make_eval(tmp_path, ["supported"] * 50, numeric=range(5))
+    first = [r["statement"] for r in sample(eval_dir, n=10)]
+    assert first == [r["statement"] for r in sample(eval_dir, n=10)]
+    assert first != [r["statement"] for r in sample(eval_dir, n=10, seed=1)]
+
+
+def test_score_rogan_gladen_and_ppi(tmp_path):
+    # referee: statements 0-3 not_supported, 4-9 supported, so raw 0.4
+    eval_dir, texts = make_eval(tmp_path, ["not_supported"] * 4 + ["supported"] * 6)
+    sheet = labelled(tmp_path, texts, {0: "not_supported", 1: "supported", 4: "supported", 5: "not_supported",
+                                       6: "supported", 2: "not_supported"}, weights={1: 3})
+    r = score(sheet, eval_dir)
+    assert r["n"] == 6 and r["raw_errors_through"] == pytest.approx(0.4)
+    assert r["sensitivity"] == pytest.approx(2 / 3)
+    assert r["specificity"] == pytest.approx(6 / 7)   # the weight-3 miss counts 1/3
+    assert r["rg_errors_through"] == pytest.approx((0.4 + 6 / 7 - 1) / (2 / 3 + 6 / 7 - 1)) and not r["rg_clipped"]
+    assert r["ppi_errors_through"] == pytest.approx(0.4 + (-1 / 3 + 1) / (5 + 1 / 3))
+    assert "Rogan-Gladen" in score_table(r)
+
+
+def test_score_clips_negative_rg(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["not_supported"] * 2 + ["supported"] * 8)
+    sheet = labelled(tmp_path, texts, {0: "not_supported", 1: "supported", 2: "supported", 3: "supported",
+                                       4: "not_supported"})
+    r = score(sheet, eval_dir)   # sens 1/2, spec 2/3, raw 0.2: (0.2 + 2/3 - 1) / (1/6) < 0
+    assert r["rg_errors_through"] == 0.0 and r["rg_clipped"]
+
+
+def test_score_rg_undefined_when_referee_is_no_better_than_chance(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["supported"] * 4)
+    sheet = labelled(tmp_path, texts, {0: "not_supported", 1: "supported"})   # sens 0, spec 1
+    r = score(sheet, eval_dir)
+    assert r["rg_errors_through"] is None and r["rg_clipped"]
+    assert "undefined" in score_table(r)
+
+
+def test_score_names_a_statement_missing_from_the_eval(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["supported"] * 3)
+    sheet = labelled(tmp_path, ["edited statement"] * 3, {1: "supported"})
+    with pytest.raises(ValueError, match="a1"):
+        score(sheet, eval_dir)
+
+
+def test_score_refuses_bad_weight_and_empty_labels(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["supported"] * 3)
+    with pytest.raises(ValueError, match="weight"):
+        score(labelled(tmp_path, texts, {0: "supported"}, weights={0: "x"}), eval_dir)
+    with pytest.raises(ValueError, match="no labelled rows"):
+        score(labelled(tmp_path, texts, {0: ""}), eval_dir)
+
+
+def test_score_table_counts_unclear_verdicts(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["unclear", "supported", "not_supported"])
+    sheet = labelled(tmp_path, texts, {0: "supported", 1: "supported", 2: "not_supported"})
+    r = score(sheet, eval_dir)
+    assert r["unclear"] == 1 and "1 audited statements have an unclear" in score_table(r)
+
+
+def test_cli_audit_sample_never_overwrites_a_sheet(tmp_path, monkeypatch, capsys):
+    from assistant import __main__ as cli
+    eval_dir, _ = make_eval(tmp_path, ["supported"] * 5)
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
+    args = ["--config", str(Path(__file__).parent.parent / "assistant.toml"), "referee", "audit", "sample",
+            str(eval_dir)]
+    assert cli.main(args) == 0
+    sheet = tmp_path / "results" / "referee_audit" / "eval_1.csv"
+    sheet.write_text("my labels", encoding="utf-8")
+    assert cli.main(args) == 1
+    assert "already exists" in capsys.readouterr().out and sheet.read_text(encoding="utf-8") == "my labels"
+
+
+def test_only_the_candidates_own_rows_are_sampled(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["supported"] * 3)
+    hybrid = tmp_path / "r2"
+    hybrid.mkdir()
+    (hybrid / "referee.json").write_text(json.dumps({"statements": [
+        {"text": "Hybrid only sentence", "raw": "", "citations": ["1"], "verdict": "supported"}]}), encoding="utf-8")
+    (eval_dir / "summary.csv").write_text("run_id,outcome,mode\nr1,ok,local\nr2,ok,hybrid\n", encoding="utf-8")
+    assert {r["statement"] for r in sample(eval_dir, n=30)} == set(texts)
+
+
+def test_cli_audit_sample_writes_nothing_for_an_empty_draw(tmp_path, monkeypatch, capsys):
+    from assistant import __main__ as cli
+    eval_dir, _ = make_eval(tmp_path, [])
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
+    args = ["--config", str(Path(__file__).parent.parent / "assistant.toml"), "referee", "audit", "sample",
+            str(eval_dir)]
+    assert cli.main(args) == 1
+    assert not (tmp_path / "results" / "referee_audit").exists()

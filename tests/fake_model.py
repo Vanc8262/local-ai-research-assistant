@@ -70,7 +70,7 @@ def sse(answer: dict, reasoning: str = "Let me think.") -> bytes:
         out.append(event({"tool_calls": [{"index": index, "id": f"call_{index}", "type": "function",
                                           "function": {"name": name, "arguments": arguments[:half]}}]}))
         out.append(event({"tool_calls": [{"index": index, "function": {"arguments": arguments[half:]}}]}))
-    out.append(event({}, "tool_calls" if answer.get("tool_calls") else "stop"))
+    out.append(event({}, answer.get("finish") or ("tool_calls" if answer.get("tool_calls") else "stop")))
     out.append("data: " + json.dumps({"choices": [], "usage": {"prompt_tokens": 120, "completion_tokens": 40}}) + "\n\n")
     out.append("data: [DONE]\n\n")
     return "".join(out).encode("utf-8")

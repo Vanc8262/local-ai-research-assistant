@@ -284,3 +284,24 @@ def test_numbered_list_labels_are_not_claims():
               "3. The pillar covers selecting resource types and sizes for each workload.\n")
     assert [c.text for c in split_claims(report)] == [
         "The pillar covers selecting resource types and sizes for each workload."]
+
+
+def test_repair_uses_repair_step(tmp_path):
+    run_dir = make_run(tmp_path)
+    settings = settings_for(tmp_path)
+    log = RunLog(settings.runs_dir)
+    gateway = Gateway(settings, log, transport=transport([]))
+    verify_run(run_dir, gateway, log, transport=transport([]))
+    settings.tiers["local"].steps = {"repair": {"temperature": 0.2, "max_tokens": 777}}
+    bodies = []
+    inner = transport([])
+
+    def handler(request):
+        if request.url.host == "localhost":
+            bodies.append(json.loads(request.content))
+        return inner.handler(request)
+
+    gateway = Gateway(settings, log, transport=httpx.MockTransport(handler))
+    repair_run(run_dir, gateway, log, transport=httpx.MockTransport(handler))
+    rewrites = [b for b in bodies if "failed a citation check" in b["messages"][0]["content"]]
+    assert rewrites and all(b["max_tokens"] == 777 and b["temperature"] == 0.2 for b in rewrites)

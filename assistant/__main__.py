@@ -22,6 +22,8 @@
     python -m assistant rescore runs/eval-<id>               score a finished eval again from its saved reports
     python -m assistant referee runs/eval-<id> --bench evals/bench_v1.toml
                                                             judge an eval's reports with the pinned referee
+    python -m assistant referee audit sample runs/eval-<id> | score <labelled csv> runs/eval-<id>
+                                                            hand-label a sample of the referee's verdicts; errors through corrected
     python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
            (v2: seal <csv> --round v2 [--reseal])
            (v3: sample <eval dirs> --round v3 [--exclude <csv>...]; excludes the v1 and v2 pairs itself;
@@ -61,8 +63,8 @@ from .codex import CatalogError, build_index, fetch, load_catalog, read_manifest
 from .config import load_settings
 from .decide import METHODS, Decider, noul
 from . import decide_check
-from . import calibration, claim_sample, scorecard
-from .evaluate import MODES, RUNS, load_questions, reload_model, rescore, run_eval
+from . import calibration, claim_sample, referee_audit, scorecard
+from .evaluate import MODES, RUNS, EvalAborted, load_questions, reload_model, rescore, run_eval
 from .fit import fetch_llama_swap_log, parse_offload
 from .gateway import Gateway, PrivacyError, TierNotReady
 from .proxy import Proxy, make_server
@@ -80,6 +82,8 @@ from .remarks import REMARK_RULE_VERSION
 from .referee import PROMPT_HASH, PROMPT_VERSION, check_prompt, describe, score_eval, setup_hash
 from .verify import CAVEAT, failures, verify_run
 from . import vault
+from . import preflight
+from .preflight import BenchRefused
 
 
 def cmd_tiers(settings, args) -> int:
@@ -332,8 +336,8 @@ def cmd_eval(settings, args) -> int:
             print(f"Eval refused: {exc}")
             return 2
         return _bench_eval(settings, args, plan)
-    if args.candidate or args.split:
-        print("Eval refused: --candidate and --split need --bench (e.g. --bench evals/bench_v1.toml)")
+    if args.candidate or args.split or args.preflight:
+        print("Eval refused: --candidate, --split and --preflight need --bench (e.g. --bench evals/bench_v1.toml)")
         return 2
     if args.no_tavily:   # the fully local gate: no keyed search service at all
         settings.research.tavily_fallback = False
@@ -343,14 +347,14 @@ def cmd_eval(settings, args) -> int:
         questions = [q for q in questions if q.id in args.only]
     # offline mode runs by default only once Kiwix copies are configured
     modes = args.mode or [m for m in MODES if m != "offline" or settings.search.kiwix_books]
-    out_dir, rows = run_eval(settings, questions, modes, verify_tier=args.verify_tier,
-                              reload=not args.no_reload, runs=RUNS if args.runs is None else args.runs,
-                              questions_path=questions_path, **_snapshot_options(args))
+    try:
+        out_dir, rows = run_eval(settings, questions, modes, verify_tier=args.verify_tier,
+                                  reload=not args.no_reload, runs=RUNS if args.runs is None else args.runs,
+                                  questions_path=questions_path, **_snapshot_options(args))
+    except EvalAborted as exc:
+        print(f"Eval aborted: {exc}")
+        return 3
     return _eval_result(out_dir, rows)
-
-
-class BenchRefused(Exception):
-    """A bench run that must not start; the message says why."""
 
 
 BENCH_MODES = ("local", "hybrid")   # the candidate, and Gemini as a reference row
@@ -442,13 +446,16 @@ def _bench_plan(settings, args) -> dict:
         raise BenchRefused(f"the spec's search {spec.search!r} is not the local mode's {MODES['local'][1]!r}")
     split = args.split or "dev"
     test = split == "test"
-    if test:
+    pre = bool(args.preflight)
+    if pre and args.split != "dev":
+        raise BenchRefused("--preflight is a dev run; use --split dev")
+    if test or pre:
         changed = [flag for flag, value in (("--only", args.only), ("--verify-tier", args.verify_tier),
                                             ("--no-tavily", args.no_tavily), ("--replay-search", args.replay_search))
                    if value]
         if changed:
-            raise BenchRefused("the test split runs the whole spec as written, with the candidate as checker: "
-                               f"leave out {', '.join(changed)}")
+            raise BenchRefused("the test split and the preflight run the spec as written, with the candidate as "
+                               f"checker: leave out {', '.join(changed)}")
     if test and not spec.frozen:
         raise BenchRefused(f"the test split needs a frozen bench spec (frozen = true in {args.bench}); "
                            "use --split dev until then")
@@ -461,12 +468,17 @@ def _bench_plan(settings, args) -> dict:
     questions = [q for f in files for q in load_questions(f)]
     if args.only:
         questions = [q for q in questions if q.id in args.only]
+    if pre:
+        questions = questions[:preflight.PREFLIGHT_QUESTIONS]
     ledger, spec_path = Path(args.ledger), Path(args.bench)
     ledger_rel, spec_rel = _repo_path(ledger), _repo_path(spec_path)
     commit = _git("rev-parse", "HEAD")
     # the ledger is the one file a test run is expected to leave changed; it doesn't touch the pipeline
     dirty = [p for p in _dirty_paths(_git("status", "--porcelain", "--untracked-files=no"))
              if (Path(REPO_ROOT) / p).resolve() != ledger.resolve()]
+    if pre and (not commit or dirty):
+        raise BenchRefused("preflight needs a clean git tree at a commit (the candidate key names it)"
+                           + (": " + ", ".join(dirty[:5]) if dirty else ""))
     if test:
         if not commit:
             raise BenchRefused("the test split needs a git commit to name in the candidate key")
@@ -481,31 +493,35 @@ def _bench_plan(settings, args) -> dict:
             raise BenchRefused("the git tree has uncommitted changes (" + ", ".join(dirty[:5]) +
                                "); commit them first: the candidate key names the commit")
     gguf = os.environ.get(ref.gguf_env, "")
-    if test and not gguf:
+    if (test or pre) and not gguf:
         raise BenchRefused(f"candidate GGUF: environment variable {ref.gguf_env} is not set")
-    if test and not Path(gguf).is_file():
+    if (test or pre) and not Path(gguf).is_file():
         raise BenchRefused(f"candidate GGUF: file from {ref.gguf_env} does not exist: {gguf}")
     if test:
         check_referee_pin(spec, os.environ)
     gguf_sha = sha256_file(Path(gguf)) if gguf and Path(gguf).is_file() else ""
     key = candidate_key(gguf_sha, commit, tier)
     if test:
-        check_attempt(ledger, spec.version, gguf_sha, key)
-    # the hash above is of the file the shell names; llama-swap must serve that file (test: or refuse)
-    warning = check_served_model(tier, gguf, f"candidate GGUF ({ref.gguf_env})", strict=test,
+        preflight.require_passed(key, Path(REPO_ROOT))
+        check_attempt(ledger, spec.version, gguf_sha, key, getattr(args, "retest_reason", "") or "",
+                      Path(REPO_ROOT) / "results" / f"bench_v{spec.version}_scorecard.csv",
+                      spec.pass_line.min_facts_right, spec.pass_line.max_errors_through)
+    # the hash above is of the file the shell names; llama-swap must serve that file (test or preflight: or refuse)
+    warning = check_served_model(tier, gguf, f"candidate GGUF ({ref.gguf_env})", strict=test or pre,
                                  fetch=served_model_path)
     if warning:
         print(warning)
-    modes = ["local"] + (["hybrid"] if "hybrid" in (args.mode or []) else [])
+    modes = ["local"] + (["hybrid"] if "hybrid" in (args.mode or []) and not pre else [])
     named = lambda path: _repo_path(Path(path)) or Path(path).as_posix()
     bench = {"version": spec.version, "split": split, "candidate": args.candidate, "candidate_key": key,
              "candidate_gguf_sha256": gguf_sha, "tree_clean": bool(commit) and not dirty,
              "question_files": {named(f): sha256_file(Path(f)) for f in files},
              "spec": {"path": named(spec_path), "sha256": sha256_file(spec_path)},
              "referee_prompt_version": PROMPT_VERSION, "referee_prompt_hash": PROMPT_HASH,
-             "ledger": ledger_rel if test else None}
+             "ledger": ledger_rel if test else None,
+             "retest_reason": (getattr(args, "retest_reason", "") or "").strip()}
     return {"spec": spec, "tier": ref.tier, "questions": questions, "modes": modes, "test": test,
-            "commit": commit, "bench": bench}
+            "commit": commit, "bench": bench, "preflight": pre}
 
 
 def _command(args) -> str:
@@ -533,12 +549,17 @@ def _bench_eval(settings, args, plan: dict) -> int:
     settings.research.tavily_fallback = spec.tavily_fallback and not args.no_tavily
     eval_id = new_run_id()
     attempt = f"eval-{eval_id}"
+    if plan["preflight"]:
+        down = preflight.search_problems(settings)
+        if down:
+            return _preflight_result(bench["candidate_key"], "", down)
     if plan["test"]:
         try:
             record_attempt(ledger, {"bench_version": spec.version, "candidate": bench["candidate"],
                                     "candidate_key": bench["candidate_key"],
                                     "gguf_sha256": bench["candidate_gguf_sha256"], "git_commit": plan["commit"],
-                                    "split": "test", "eval_id": attempt,
+                                    "split": "test", "eval_id": attempt, "note": bench["retest_reason"],
+                                    "preflight": f"{preflight.PREFLIGHT_DIR}/{bench['candidate_key']}.json",
                                     "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")})
         except OSError as exc:   # nothing has run yet: the same command starts the attempt
             _ledger_locked(exc, _command(args))
@@ -549,13 +570,25 @@ def _bench_eval(settings, args, plan: dict) -> int:
                                  reload=not args.no_reload, runs=spec.runs, candidate_tier=plan["tier"],
                                  bench=bench, eval_id=eval_id, **_snapshot_options(args),
                                  offload_probe=lambda: parse_offload(fetch_llama_swap_log(base_url)))
-    except BaseException:   # a crash or Ctrl-C still used up the attempt
+    except BaseException as stopped:   # a crash or Ctrl-C still used up the attempt
         if plan["test"]:
             try:
                 finish_attempt(ledger, attempt, "error")
             except OSError as exc:   # report it, then re-raise the eval's own exception
                 _ledger_locked(exc, _mark_error_command(attempt))
+        if isinstance(stopped, EvalAborted):
+            print(f"Eval aborted: {stopped}")
+            if plan["preflight"]:   # an older passing record for this key must not stay valid
+                return _preflight_result(bench["candidate_key"], attempt, [f"eval aborted: {stopped}"])
+            return 3
         raise
+    if plan["preflight"]:
+        logs = [Path(settings.runs_dir) / f"{r['run_id']}.jsonl" for r in rows if r.get("run_id")]
+        logs = [p for p in logs if p.is_file()]
+        problems = (preflight.run_problems(rows, spec.fit) + preflight.log_problems(logs, settings.tier(plan["tier"]))
+                    + ([] if logs else ["no run logs found"]))
+        _eval_result(out_dir, rows)
+        return _preflight_result(bench["candidate_key"], attempt, problems)
     own = [r for r in rows if (r.get("mode") or "local") == "local"]
     if plan["test"] and (not own or any(r.get("outcome") != "ok" for r in own)):
         try:
@@ -568,6 +601,14 @@ def _bench_eval(settings, args, plan: dict) -> int:
     if plan["test"]:
         print(f"Test attempt {attempt} is in {ledger}; commit that file.")
     return code
+
+
+def _preflight_result(key: str, eval_id: str, problems: list[str]) -> int:
+    path = preflight.write_record(key, eval_id, problems, Path(REPO_ROOT))
+    print(f"Preflight {'FAILED' if problems else 'passed'} for candidate key {key}; record: {path}")
+    for problem in problems:
+        print(f"  - {problem}")
+    return 4 if problems else 0
 
 
 def cmd_rescore(settings, args) -> int:
@@ -604,6 +645,8 @@ def cmd_referee(settings, args) -> int:
     line and exit code 1."""
     if args.words[0] == "calibrate":
         return cmd_calibrate(settings, args)
+    if args.words[0] == "audit":
+        return cmd_audit(args)
     eval_dir = Path(args.words[0])
     if not (eval_dir / "summary.csv").is_file():
         print(f"Referee refused: {eval_dir} is not a finished eval folder (no summary.csv)")
@@ -635,6 +678,40 @@ def cmd_referee(settings, args) -> int:
         print(f"The referee could not judge {failed} of {total} statements (counted as unclear); the "
               "scorecard shows the share and refuses a card above [referee] max_referee_failed.")
     return 0 if rows and not incomplete else 1
+
+
+def cmd_audit(args) -> int:
+    """referee audit sample <eval dir> [--n N --seed S] | score <labelled csv> <eval dir>: hand-label a
+    sample of the referee's verdicts, then show errors through corrected by the labels."""
+    action, paths = (args.words[1:2] or [""])[0], args.words[2:]
+    try:
+        if action == "sample" and len(paths) == 1:
+            eval_dir = Path(paths[0])
+            try:
+                candidate = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8"))["bench"]["candidate"]
+            except (OSError, KeyError, TypeError, ValueError):
+                candidate = "eval"
+            target = Path(REPO_ROOT) / "results" / "referee_audit" / f"{candidate}_{eval_dir.name.removeprefix('eval-')}.csv"
+            if target.exists():   # a second draw would blank Van's hand labels
+                print(f"Audit refused: {target} already exists; move it aside to draw a new sample")
+                return 1
+            kwargs = {key: value for key, value in (("n", args.n), ("seed", args.seed)) if value is not None}
+            rows = referee_audit.sample(eval_dir, **kwargs)
+            if not rows:   # an empty sheet would block the next draw
+                print("Audit refused: the draw has no statements, so nothing was written")
+                return 1
+            out = referee_audit.write_sheet(rows, target)
+            print(f"Wrote {len(rows)} statements to {out} (passages beside it). Fill `label` with supported or "
+                  f"not_supported, then run: python -m assistant referee audit score {out} {eval_dir}")
+            return 0
+        if action == "score" and len(paths) == 2:
+            print(referee_audit.score_table(referee_audit.score(Path(paths[0]), Path(paths[1]))))
+            return 0
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        print(f"Audit refused: {_one_line(exc)}")
+        return 1
+    print("Usage: referee audit sample <eval dir> [--n N --seed S] | referee audit score <labelled csv> <eval dir>")
+    return 2
 
 
 def _scored(card) -> str:
@@ -1609,6 +1686,11 @@ def main(argv: list[str] | None = None) -> int:
     evaluate.add_argument("--candidate", default=None, help="with --bench: a name from the spec's [candidates]")
     evaluate.add_argument("--split", choices=("dev", "test"), default=None,
                           help="with --bench: dev (default; free, not logged) or test (frozen spec, capped, logged)")
+    evaluate.add_argument("--preflight", action="store_true",
+                          help="with --bench --split dev: 3 questions plus log checks; a test attempt needs it to pass")
+    evaluate.add_argument("--retest-reason", default="", metavar="TEXT",
+                          help='with --split test, for a GGUF that already has a test run: "interval" (the pass line '
+                          'is inside its last 95% interval) or "defect: <what was fixed>"; goes in the ledger note')
     evaluate.add_argument("--ledger", default=DEFAULT_LEDGER,
                           help="with --bench: the committed record of test-split attempts")
     again = sub.add_parser("rescore", help="score a finished eval again from its saved reports (no model calls)")

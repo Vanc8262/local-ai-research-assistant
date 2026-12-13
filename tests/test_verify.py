@@ -7,7 +7,7 @@ from assistant.config import Settings, Tier
 from assistant.gateway import Gateway
 from assistant.runlog import RunLog, read_run
 from assistant.text import best_passages, html_to_text
-from assistant.verify import (missing_facts, parse_verdict, split_claims,
+from assistant.verify import (fetch_source, missing_facts, parse_verdict, split_claims,
                               verify_run, quote_in_source, PROMPT, COMBINED_PROMPT)
 
 REPORT = """# What is new in Python 3.15?
@@ -187,7 +187,7 @@ def test_unparsed_reply_is_kept_for_diagnosis(tmp_path):
     log = RunLog(settings.runs_dir)
     gateway = Gateway(settings, log, transport=httpx.MockTransport(handler))
     (claim,) = verify_run(run_dir, gateway, log, transport=httpx.MockTransport(handler)).claims
-    assert claim.verdict == "unchecked" and claim.checks[0].reason == "model reply was not a verdict: I am not sure."
+    assert claim.verdict == "unchecked" and claim.checks[0].reason == "check error (parse): model reply was not a verdict: I am not sure."
 
 
 def test_quote_matching_tolerates_formatting_but_not_invention():
@@ -363,3 +363,93 @@ def test_source_text_includes_the_text_the_search_source_gave(tmp_path):
     source = {"link": "https://github.com/x/y/releases/tag/v1", "snippet": abstract[:40], "full_content": abstract}
     page, _, both = source_text(source, "2", None, tmp_path)
     assert "Releases v1.0.1" in page and abstract in page and abstract in both
+
+
+def test_check_uses_check_step(tmp_path):
+    run_dir = make_run(tmp_path)
+    settings = settings_for(tmp_path)
+    settings.tiers["local"].steps = {"check": {"temperature": 0.4, "max_tokens": 2000}}
+    log = RunLog(settings.runs_dir)
+    bodies = []
+    inner = transport([])
+
+    def handler(request):
+        if request.url.host == "localhost":
+            bodies.append(json.loads(request.content))
+        return inner.handler(request)
+
+    gateway = Gateway(settings, log, transport=httpx.MockTransport(handler))
+    verify_run(run_dir, gateway, log, transport=httpx.MockTransport(handler))
+    assert bodies and all(b["max_tokens"] == 2000 and b["temperature"] == 0.4 for b in bodies)
+
+
+LAZY_ANSWER = json.dumps({"verdict": "supported", "quote": "the new lazy keyword defers loading a module until first use",
+                          "reason": "stated"})
+
+
+def verify_with_replies(tmp_path, replies, report="Python 3.15 adds lazy imports through a keyword [1].\n"):
+    """Verify a one-claim report; the model's replies are the given answer dicts, in order. Returns
+    (result, the max_tokens of each model request)."""
+    run_dir = make_run(tmp_path)
+    (run_dir / "report.md").write_text(report, encoding="utf-8")
+    replies, limits = iter(replies), []
+
+    def handler(request):
+        if request.url.host == "localhost":
+            limits.append(json.loads(request.content).get("max_tokens"))
+            return httpx.Response(200, content=fake_model.sse(next(replies)))
+        return httpx.Response(200, text=PAGES["/3/whatsnew/3.15.html"], headers={"content-type": "text/html"})
+
+    settings = settings_for(tmp_path)
+    log = RunLog(settings.runs_dir)
+    gateway = Gateway(settings, log, transport=httpx.MockTransport(handler))
+    return verify_run(run_dir, gateway, log, transport=httpx.MockTransport(handler)), limits
+
+
+def test_cut_off_reply_is_check_error_truncated(tmp_path):
+    result, limits = verify_with_replies(tmp_path, [{"content": "", "finish": "length"}, {"content": LAZY_ANSWER}])
+    assert result.claims[0].verdict == "supported" and result.claims[0].checks[0].error == ""
+    assert limits == [1500, 3000]   # the retry gets twice the step's cap
+
+
+def test_empty_and_parse_errors(tmp_path):
+    cut = {"content": "{\"verdict\": \"supp", "finish": "length"}
+    for name, replies, kind in (("empty", [{"content": ""}] * 2, "empty"), ("parse", [{"content": "hmm"}] * 2, "parse"),
+                                ("cut", [cut, cut], "truncated")):
+        result, _ = verify_with_replies(tmp_path / name, replies)
+        check = result.claims[0].checks[0]
+        assert (check.verdict, check.error) == ("unchecked", kind)   # the gate still sees "unchecked"
+        assert check.reason.startswith(f"check error ({kind})")
+
+
+def test_check_errors_in_summary(tmp_path):
+    result, _ = verify_with_replies(tmp_path, [{"content": ""}] * 2)
+    assert result.summary()["check_errors"] == 1 and result.summary()["unchecked"] == 1
+    assert "Check errors: 1 claims" in (tmp_path / "runs" / "r1" / "verification.md").read_text(encoding="utf-8")
+
+
+def test_only_claims_whose_every_check_failed_are_check_errors():
+    from assistant.verify import Check, Claim, Verification
+    failed = Check(index="1", error="empty")
+    claims = [Claim("a", ["1"], [failed]),
+              Claim("b", ["1", "2"], [failed, Check(index="2", verdict="supported")]),
+              Claim("c", ["1", "2"], [failed, Check(index="2", reason="source could not be read")]),
+              Claim("d", [])]
+    summary = Verification(claims).summary()
+    assert summary["check_errors"] == 1
+    assert summary["decider_calls"] == 0
+
+
+def test_fetch_source_gives_empty_text_for_a_link_with_no_host(tmp_path):
+    cache = tmp_path / "p.txt"
+    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text="x"))) as client:
+        assert fetch_source(client, "http:///go/v1/x", cache) == ""
+    assert cache.read_text(encoding="utf-8") == ""
+
+
+def test_reply_error_names_a_gateway_error_transport():
+    from types import SimpleNamespace
+    from assistant.verify import reply_error
+    assert reply_error(SimpleNamespace(finish_reason=None, error="HTTP 500", content="")) == "transport"
+    assert reply_error(SimpleNamespace(finish_reason="length", error=None, content="")) == "truncated"
+    assert reply_error(SimpleNamespace(finish_reason="stop", error=None, content="")) == "empty"

@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import httpx
+import pytest
 
 import fake_model
 from assistant.config import Settings, Tier
@@ -420,3 +421,78 @@ def test_the_referee_placeholder_is_a_non_empty_path():
     assert guard, "the script must give REFEREE_GGUF a placeholder when it is unset"
     (value,) = re.findall(r"^\s+\$env:REFEREE_GGUF\s*=\s*(.+)$", guard.group(1), flags=re.M)
     assert value.strip() not in ('""', "''", "$null") and ".gguf" in value
+
+
+@pytest.fixture
+def stub_manifest(monkeypatch):
+    """The manifest probes the tier's server and hashes the GGUF files; either can stall a stubbed eval."""
+    monkeypatch.setattr("assistant.manifest._fetch_props", lambda url: {})
+    monkeypatch.setattr("assistant.manifest.gguf_files", lambda env, hash_files: {})   # no multi-GB hashing
+
+
+def _stub_row(question, mode, claims, check_errors):
+    """A finished run with the numbers summary.md needs, and these claim and check-error counts."""
+    return {"question": question.id, "mode": mode, "outcome": "ok", "claims_before": claims,
+            "check_errors": check_errors, "gate": "pass", "coverage": 1.0, "accuracy": 1.0,
+            "coverage_before": 1.0, "accuracy_before": 1.0, "facts": 1.0, "facts_before": 1.0,
+            "removed_share": 0}
+
+
+def _stub_rows(monkeypatch, errors_by_mode: dict):
+    """Make every run 10 claims with the mode's number of check errors."""
+    monkeypatch.setattr("assistant.evaluate._one", lambda settings, question, mode, *a, **k:
+                        _stub_row(question, mode, 10, errors_by_mode[mode]))
+
+
+def test_eval_aborts_above_two_percent(tmp_path, monkeypatch, stub_manifest):
+    from assistant.evaluate import EvalAborted
+    _stub_rows(monkeypatch, {"local": 1})   # 1 in 10 claims is 10%
+    with pytest.raises(EvalAborted, match="1 of 10 claims"):
+        run_eval(settings_for(tmp_path), [Question(id="q", text="q")], ["local"], runs=1, ram_interval_s=60)
+    # 1 error in 100 claims is under the limit
+    monkeypatch.setattr("assistant.evaluate._one", lambda settings, question, mode, *a, **k:
+                        _stub_row(question, mode, 100, 1 if question.id == "q0" else 0))
+    questions = [Question(id=f"q{i}", text="q") for i in range(2)]
+    run_eval(settings_for(tmp_path), questions, ["local"], runs=1, ram_interval_s=60)
+
+
+def test_hybrid_check_errors_do_not_abort_a_candidate_eval(tmp_path, monkeypatch, stub_manifest):
+    from assistant.evaluate import EvalAborted
+    settings = settings_for(tmp_path)
+    settings.tiers["cand"] = Tier(name="cand", kind="local", base_url="http://localhost/v1", model="cand")
+    _stub_rows(monkeypatch, {"local": 0, "hybrid": 5})
+    question = Question(id="q", text="q", public=True)
+    run_eval(settings, [question], ["local", "hybrid"], runs=1, ram_interval_s=60, candidate_tier="cand")
+    with pytest.raises(EvalAborted):   # without a candidate every row counts
+        run_eval(settings, [question], ["local", "hybrid"], runs=1, ram_interval_s=60)
+
+
+def test_a_repair_failed_run_still_counts_its_check_errors(tmp_path, monkeypatch, stub_manifest):
+    from types import SimpleNamespace
+    from assistant import evaluate
+    from assistant.evaluate import EvalAborted
+    from assistant.repair import RepairError
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "report.md").write_text("# q\n", encoding="utf-8")
+    found = SimpleNamespace(summary="s", sources=[1], tavily_sources=0, layer_sources={}, error=None,
+                            run_dir=run_dir, report_path=run_dir / "report.md")
+    monkeypatch.setattr(evaluate, "run_research", lambda *a, **k: found)
+    monkeypatch.setattr(evaluate, "verify_run", lambda *a, **k: SimpleNamespace(
+        summary=lambda: {"claims": 10, "check_errors": 10}))
+
+    def fail(*a, **k):
+        raise RepairError("nothing to repair")
+    monkeypatch.setattr(evaluate, "repair_run", fail)
+    with pytest.raises(EvalAborted, match="10 of 10 claims"):
+        run_eval(settings_for(tmp_path), [Question(id="q", text="q")], ["local"], runs=1, ram_interval_s=60)
+
+
+def test_abort_waits_for_100_claims_mid_eval_but_not_at_the_end(tmp_path, monkeypatch, stub_manifest):
+    from assistant.evaluate import EvalAborted, _abort_on_check_errors
+    rows = [_stub_row(Question(id="q", text="q"), "local", 40, 1)]   # 2.5% of 40 claims
+    _abort_on_check_errors(rows, False)   # too few claims to judge mid-eval
+    with pytest.raises(EvalAborted):
+        _abort_on_check_errors(rows, False, final=True)
+    with pytest.raises(EvalAborted):   # 3 in 100 is over the limit even mid-eval
+        _abort_on_check_errors([_stub_row(Question(id="q", text="q"), "local", 100, 3)], False)

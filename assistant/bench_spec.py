@@ -267,6 +267,8 @@ def question_file_problems(bench: Mapping, root: Path) -> list[str]:
 def tier_settings_hash(tier: Tier) -> str:
     settings = {"model": tier.model, "temperature": tier.temperature,
                 "max_tokens": tier.max_tokens, "extra_body": tier.extra_body}
+    if tier.steps:   # only when profiled, so tiers without steps keep their old hash
+        settings["steps"] = tier.steps
     return hashlib.sha256(json.dumps(settings, sort_keys=True).encode("utf-8")).hexdigest()[:12]
 
 

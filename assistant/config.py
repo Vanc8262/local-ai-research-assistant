@@ -13,6 +13,11 @@ from .sources import LIVE_SOURCES
 KINDS = ("local", "cloud")
 MODEL_SERVERS = ("lmstudio", "llama-swap")
 LOOPBACK = ("127.0.0.1", "localhost", "::1")   # hosts that are this PC
+STEPS = ("research", "check", "repair", "decide")   # pipeline steps a tier can be profiled for
+STEP_KEYS = ("temperature", "max_tokens", "extra_body", "thinking")
+# What check and repair used before profiles existed, so a tier nobody profiled behaves as it did.
+STEP_DEFAULTS = {"check": {"temperature": 0.0, "max_tokens": 1500},
+                 "repair": {"temperature": 0.0, "max_tokens": 1000}}
 
 
 def is_loopback(url: str) -> bool:
@@ -31,8 +36,19 @@ class Tier:
     max_tokens: int = 4000
     extra_body: dict = field(default_factory=dict)
     lms_key: str = ""         # LM Studio model key for `lms load`, when it differs from `model`
+    steps: dict[str, dict] = field(default_factory=dict)   # [tiers.<name>.steps.<step>] overrides
 
     def __post_init__(self) -> None:
+        for step, table in self.steps.items():
+            if step not in STEPS:
+                raise ValueError(f"tier {self.name!r}: unknown step {step!r}; known: {STEPS}")
+            bad = set(table) - set(STEP_KEYS)
+            if bad:
+                raise ValueError(f"tier {self.name!r}: step {step!r} has unknown keys {sorted(bad)}; "
+                                 f"allowed: {STEP_KEYS}")
+            if "thinking" in table and not isinstance(table["thinking"], bool):
+                raise ValueError(f"tier {self.name!r}: step {step!r} thinking must be true or false, "
+                                 f"not {table['thinking']!r}")
         if self.kind not in KINDS:
             raise ValueError(f"tier {self.name!r}: kind must be one of {KINDS}, not {self.kind!r}")
         # Private prompts go to any "local" tier, so a local tier must really be on this PC:
@@ -42,6 +58,18 @@ class Tier:
                              f"({', '.join(LOOPBACK)}), not {self.base_url!r}")
         self.label = self.label or self.name
         self.base_url = self.base_url.rstrip("/")
+
+    def for_step(self, step: str) -> tuple[float, int, dict]:
+        """(temperature, max_tokens, extra_body) for a step: tier's own, then the defaults, then its table."""
+        if step not in STEPS:
+            raise ValueError(f"unknown step {step!r}; known: {STEPS}")
+        merged = {"temperature": self.temperature, "max_tokens": self.max_tokens,
+                  **STEP_DEFAULTS.get(step, {}), **self.steps.get(step, {})}
+        extra = {**self.extra_body, **merged.get("extra_body", {})}
+        if "thinking" in merged:
+            extra["chat_template_kwargs"] = {**extra.get("chat_template_kwargs", {}),
+                                              "enable_thinking": merged["thinking"]}
+        return merged["temperature"], merged["max_tokens"], extra
 
     @property
     def api_key(self) -> str:
@@ -66,7 +94,6 @@ class ResearchSettings:
     tavily_fallback: bool = True         # public searxng research asks Tavily when SearXNG returns nothing
     web_min_sources: int = 8             # distinct web results the write-up sees at least (ldr_runner.top_up)
     web_pages: int = 6                   # searxng results per search, each with page passages; 0 = snippets only
-    writer_temperature: float | None = None   # local tiers while writing a report; None keeps the tier's
 
     def __post_init__(self) -> None:
         if not str(self.ldr_python) or str(self.ldr_python) == ".":

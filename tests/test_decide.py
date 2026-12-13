@@ -195,3 +195,51 @@ def test_noul_cases_are_balanced_and_tuned_cases_are_in_the_dev_split():
     assert 0.4 <= sum(c.expect == "true" for c in nouls) / len(nouls) <= 0.6
     assert {c.id for c in cases if c.split == "dev"} == {"grade-07", "grade-08"}
     assert "label-06" not in {c.id for c in cases}   # its label was ambiguous (eval review, 2026-11-14)
+
+
+def test_decider_body_carries_decide_step_extra_body(tmp_path):
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=chat_reply({"A": 0.9, "B": 0.1}))
+
+    decider, _ = make(tmp_path, handler)
+    decider.settings.tiers["local"].steps = {"decide": {"thinking": False}}
+    decider.ask("s", noul("x"))
+    assert bodies[0]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert bodies[0]["reasoning_effort"] == "none" and bodies[0]["temperature"] == 0.0
+
+
+def test_greedy_decider_carries_decide_step_extra_body(tmp_path):
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, content=fake_model.sse({"content": "A"}))
+
+    decider, _ = make(tmp_path, handler, method="greedy")
+    decider.settings.tiers["local"].steps = {"decide": {"thinking": False}}
+    decider.ask("s", noul("x"))
+    assert bodies[0]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert bodies[0]["reasoning_effort"] == "none" and bodies[0]["temperature"] == 0.0
+
+
+def test_decider_cut_off_counts_as_error(tmp_path):
+    from assistant.verify import Check, Claim, Verification, _second_opinion
+    cut = {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}
+    decider, _ = make(tmp_path, lambda r: httpx.Response(200, json=cut))
+    decision = decider.ask("s", noul("x"))
+    assert decision.error
+    check = _second_opinion(Check(index="1", verdict="supported"), Claim("X is Y.", ["1"]), ["p"], decider)
+    summary = Verification([Claim("X is Y.", ["1"], [check])]).summary()
+    # "0 errors from 0 calls" must be told apart from "1 error from 1 call"
+    assert (summary["decider_errors"], summary["decider_calls"]) == (1, 1)
+
+
+def test_decide_log_records_what_was_sent(tmp_path):
+    decider, log = make(tmp_path, lambda request: httpx.Response(200, json=chat_reply({"A": 0.9, "B": 0.1})))
+    decider.ask("s", choice("Which?", {"a": "x", "b": "y"}))
+    step = [r for r in read_run(log.path) if r.get("kind") == "decide"][0]
+    assert step["sent"]["temperature"] == 0.0 and step["sent"]["step"] == "decide"
+    assert step["sent"]["extra_body"]["reasoning_effort"] == "none" and step["sent"]["max_tokens"]

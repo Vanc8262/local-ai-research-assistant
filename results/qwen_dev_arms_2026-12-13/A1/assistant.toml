@@ -1,0 +1,109 @@
+# Stage 1 settings: the model tiers the assistant can call, and where the run log goes.
+# Keys are never stored here. A tier names the environment variable that holds its key.
+
+[assistant]
+default_tier = "local"
+backup_tier = "local-backup"             # a label only: `tiers` marks it; use it with -t local-backup. Nothing falls back to it automatically.
+runs_dir = "runs"                        # git-ignored; one JSONL file per run
+searxng_url = "http://127.0.0.1:8888"    # from compose.yaml
+proxy_port = 8765                        # python -m assistant proxy; LDR points here
+codex_dir = "~/Desktop/local-ai-codex"   # papers and books (private, outside the repo); see codex/catalog.toml
+vault_dir = "D:/model-vault"             # verified model weights (outside the repo); see assistant/vault.py
+model_server = "llama-swap"              # or "lmstudio"; start it with scripts/start_llama_swap.ps1 (README, "Model server")
+
+# Stage 2: Local Deep Research, run in its own venv and pointed at the gateway proxy.
+[research]
+ldr_python = "~/.venvs/ldr/Scripts/python.exe"
+context_window = 32768
+iterations = 3
+timeout_s = 3600
+embed_model = "text-embedding-nomic-embed-text-v1.5"   # codex index embeddings, served by llama-swap
+codex_k = 8                                            # codex chunks returned per search
+tavily_fallback = true                                 # public questions only: ask Tavily when SearXNG returns nothing (needs TAVILY_API_KEY)
+web_pages = 6                                          # searxng results per search, each with page passages; 0 = snippets only
+# writer_temperature = 0.3 (off for the Qwen dev arms)                               # local tiers while writing reports; steadier runs
+
+# The search router (assistant/sources.py) behind --search searxng and --search offline.
+# Layers: offline Kiwix copies on this PC, free public APIs called directly, SearXNG's general engines.
+# No keyed commercial search: Tavily stays a fallback for public questions only (eval --no-tavily turns it off).
+# Optional free keys, from environment variables only: GITHUB_TOKEN, OPENALEX_API_KEY, STACKEXCHANGE_KEY.
+[search]
+router = true
+kiwix_url = "http://127.0.0.1:8090"                    # docker compose up -d kiwix (README, "Offline copies")
+# ZIM names without their date; the newest served file is used. Empty list: no offline layer.
+kiwix_books = ["wikipedia_en_all_nopic", "devdocs_en_python", "devdocs_en_pandas", "devdocs_en_numpy",
+               "devdocs_en_scikit-learn", "devdocs_en_pytorch", "devdocs_en_docker", "devdocs_en_kubernetes",
+               "devdocs_en_terraform", "devdocs_en_git", "devdocs_en_postgresql", "devdocs_en_fastapi",
+               "ai.stackexchange.com_en_all", "datascience.stackexchange.com_en_all",
+               "stats.stackexchange.com_en_all", "stackoverflow.com_en_all"]
+live = ["arxiv", "openalex", "hf_papers", "github", "stackexchange", "hackernews"]
+searxng_bonus = true
+cache_days = 7
+per_source = 2
+
+# The sampling settings of a model in both assistant.toml and bench.toml must match;
+# tests/test_assistant.py checks it.
+# Local tiers: llama-swap (or LM Studio) on this PC, same port and model names. Chosen in Stage 0 (see README, "Stage 0 results").
+# 127.0.0.1, not localhost: on Windows "localhost" adds a ~2.3 s IPv6 fallback per request.
+[tiers.local]
+kind = "local"
+label = "Gemma 4 E4B QAT (local)"
+base_url = "http://127.0.0.1:1234/v1"
+model = "gemma-4-e4b-qat"
+lms_key = "gemma-4-e4b-it-qat"
+temperature = 1.0
+max_tokens = 6000
+extra_body = { top_p = 0.95, top_k = 64 }
+
+[tiers.local-backup]
+kind = "local"
+label = "Qwen3.5 9B Q4_K_M (local)"
+base_url = "http://127.0.0.1:1234/v1"
+model = "qwen3.5-9b"
+lms_key = "qwen/qwen3.5-9b"              # the Q4_K_M; plain "qwen3.5-9b" makes `lms load` pick the Q6_K import
+temperature = 1.0
+max_tokens = 6000
+extra_body = { top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 1.5, repeat_last_n = 1024 }
+
+# The chat referee, used for calibration; it is not the pinned bench v1 referee (that is referee-minicheck
+# below). REFEREE_GGUF names its file. Not in bench.toml, so the sampling-match test skips it. Sampling, seed and token limits are set per
+# request by assistant/referee.py (pinned by its prompt hash), not here.
+[tiers.referee]
+kind = "local"
+label = "Chat referee (calibration only)"
+base_url = "http://127.0.0.1:1234/v1"
+model = "referee"
+temperature = 0.0
+max_tokens = 4000
+extra_body = { seed = 20261115 }
+
+# The bench v1 referee: Bespoke-MiniCheck-7B, pinned in evals/bench_v1.toml (not a candidate), with
+# MINICHECK_GGUF naming the file. Calibration runs use it too:
+# `referee calibrate run --tier referee-minicheck --gguf-env MINICHECK_GGUF --kind checker ...`.
+[tiers.referee-minicheck]
+kind = "local"
+label = "Bespoke-MiniCheck-7B (bench v1 referee, pinned in evals/bench_v1.toml)"
+base_url = "http://127.0.0.1:1234/v1"
+model = "referee-minicheck"
+temperature = 0.0
+max_tokens = 2
+
+[tiers.referee-guardian]
+kind = "local"
+label = "Granite Guardian 3.3 8B (referee candidate)"
+base_url = "http://127.0.0.1:1234/v1"
+model = "referee-guardian"
+temperature = 0.0
+max_tokens = 20
+
+# Free cloud tier: Gemini through Google's OpenAI-compatible endpoint.
+# On the free tier Google may use prompts to improve its products, so private
+# code never goes here (enforced by the gateway; see assistant/gateway.py).
+[tiers.gemini]
+kind = "cloud"
+label = "Gemini 2.5 Flash (free tier)"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-2.5-flash"
+api_key_env = "GEMINI_API_KEY"
+temperature = 1.0
+max_tokens = 6000

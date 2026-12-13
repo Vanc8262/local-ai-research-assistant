@@ -1,1 +1,3 @@
-bench_version,candidate,candidate_key,gguf_sha256,git_commit,split,eval_id,status,started_utc,note
+bench_version,candidate,candidate_key,gguf_sha256,git_commit,split,eval_id,status,started_utc,note,preflight,looked_at_test
+1,gemma-e4b,676c35070db6-43ed08df3-8b7111bcf0dc,676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee,43ed08df332bb9045389a5d97fcd9525dab3d096,test,eval-20261212-223816-5d9520,missed,2026-12-13T03:38:16+00:00,,,
+1,qwen-9b,cd76ec205963-43ed08df3-086ace030094,cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13,43ed08df332bb9045389a5d97fcd9525dab3d096,test,eval-20261213-023157-f09a20,error,2026-12-13T07:31:57+00:00,"aborted by Van at 17/25 questions (2026-12-13 10:38 UTC): token-budget bug, Qwen's thinking used all 6000 max_tokens (finish_reason length) and left empty answers; 10 of 17 runs had no report",,
