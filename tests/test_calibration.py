@@ -219,6 +219,20 @@ model = "referee"
 """
 
 
+def chat_referee_bench(tmp_path):
+    """The real spec with a chat referee on REFEREE_GGUF and no GGUF hash: what these tests calibrate
+    (the shipped spec pins the MiniCheck checker and its file hash)."""
+    text = BENCH.read_text(encoding="utf-8")
+    start, end = text.index("[referee]"), text.index("[candidates.")
+    text = text[:start] + (
+        '[referee]\ntier = "referee"\ngguf_env = "REFEREE_GGUF"\nsha256 = ""\nprompt_version = 3\nprompt_hash = ""\n'
+        'kind = "chat"\nchecker_format = ""\nchecker_context = ""\nthreshold = 0.5\nmax_referee_failed = 0.02\n'
+        'min_supported_recall = 0.90\nmin_not_supported_recall = 0.85\n\n') + text[end:]
+    path = tmp_path / "bench_chat_referee.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
 @pytest.fixture
 def calibrate(tmp_path, monkeypatch):
     """A stand-in repo root, a cwd elsewhere, a referee GGUF, a fake served-file check and a fake
@@ -252,8 +266,11 @@ def calibrate(tmp_path, monkeypatch):
     labelled = tmp_path / "labelled.csv"
     labelled.write_text(",".join(PAIR_FIELDS) + "\n", encoding="utf-8")
 
-    def go(*words, bench=BENCH):
-        return cli.main(["--config", str(config), "referee", "calibrate", *words, "--bench", str(bench)])
+    default_bench = chat_referee_bench(tmp_path)
+
+    def go(*words, bench=None):
+        return cli.main(["--config", str(config), "referee", "calibrate", *words, "--bench",
+                         str(bench or default_bench)])
     go.repo, go.state, go.labelled, go.elsewhere, go.tmp = repo, state, labelled, elsewhere, tmp_path
     return go
 
@@ -267,7 +284,7 @@ def test_calibrate_run_writes_the_report_the_scorecard_reads(calibrate):
 
 def test_calibrate_report_name_follows_the_spec_version(calibrate):
     spec = calibrate.tmp / "bench_v2.toml"
-    spec.write_text(BENCH.read_text(encoding="utf-8").replace("version = 1", "version = 2", 1), encoding="utf-8")
+    spec.write_text(chat_referee_bench(calibrate.tmp).read_text(encoding="utf-8").replace("version = 1", "version = 2", 1), encoding="utf-8")
     assert calibrate("run", str(calibrate.labelled), bench=spec) == 0
     assert (calibrate.repo / "results" / "calibration_v2_referee.md").is_file()
 

@@ -1,6 +1,7 @@
 """Referee scoring of a saved run folder, with a scripted fake gateway (no model, no network)."""
 import csv
 import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -361,6 +362,8 @@ def eval_folder(tmp_path, outcomes=("ok",)):
     qfile = tmp_path / "qs.toml"
     qfile.write_text('[[question]]\nid = "q"\ntext = "How does BM25 work?"\n', encoding="utf-8")
     spec = load_bench(BENCH)
+    spec.referee = replace(spec.referee, tier="referee", gguf_env="REFEREE_GGUF", sha256="", prompt_hash="", kind="chat",
+                           checker_format="", checker_context="", threshold=0.5)   # these tests use a chat referee
     spec.questions = {"dev": [str(qfile)], "test": [str(tmp_path / "not_yet.toml")]}   # test file absent: skipped
     gguf = tmp_path / "ref.gguf"
     gguf.write_bytes(b"gguf bytes")

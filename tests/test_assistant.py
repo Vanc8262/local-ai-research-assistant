@@ -157,3 +157,12 @@ def test_referee_tier_is_local_loopback():
     tier = settings.tier("referee")
     assert tier.kind == "local" and tier.base_url.startswith("http://127.0.0.1")
     assert (tier.temperature, tier.max_tokens, tier.extra_body) == (0.0, 4000, {"seed": 20261115})
+
+
+def test_the_pinned_referee_tier_exists_and_is_not_labelled_a_candidate():
+    from assistant.bench_spec import load_bench
+    root = Path(__file__).resolve().parent.parent
+    pinned = load_bench(root / "evals" / "bench_v1.toml").referee.tier
+    tier = load_settings(root / "assistant.toml").tier(pinned)
+    assert tier.kind == "local" and tier.base_url.startswith("http://127.0.0.1")
+    assert "bench v1 referee" in tier.label and "candidate" not in tier.label

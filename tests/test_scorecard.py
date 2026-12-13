@@ -1,6 +1,7 @@
 """The bench scorecard: quality per question, the paired bootstrap tie rule, ranking, and refusals."""
 import csv
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,7 @@ from assistant import scorecard
 from assistant.bench_spec import REFEREE_CAVEAT, PassLine, load_bench
 from assistant.ledger import LEDGER_FIELDS, read_ledger, record_attempt
 from assistant.manifest import sha256_file
-from assistant.referee import PROMPT_HASH, PROMPT_VERSION, setup_hash
+from assistant.referee import PROMPT_HASH, PROMPT_VERSION, describe, setup_hash
 from assistant.scorecard import (Card, Pairwise, ScorecardRefused, build_cards, paired_bootstrap, per_question, rank,
                                  referee_family, scorecard_markdown, write_scorecard)
 
@@ -58,8 +59,8 @@ def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev"
                          "statements": statements, "not_supported": round(errors * statements),
                          "referee_failed": r.get("referee_failed", 0),
                          "facts_right": r.get("facts", 0.8), "errors_through": errors,
-                         "complete": r.get("complete", True), "referee_sha256": "", "prompt_version": PROMPT_VERSION,
-                         "prompt_hash": PROMPT_HASH, "setup_hash": r.get("setup_hash", setup_hash(None))})
+                         "complete": r.get("complete", True), "referee_sha256": SPEC.referee.sha256, "prompt_version": PROMPT_VERSION,
+                         "prompt_hash": PROMPT_HASH, "setup_hash": r.get("setup_hash", setup_hash(SPEC.referee))})
     with (out / "summary.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=SUMMARY_FIELDS)
         writer.writeheader()
@@ -78,7 +79,7 @@ def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev"
     ids = questions or list(dict.fromkeys(r["question"] for r in runs if r.get("mode", "local") == "local"))
     manifest = {"git_dirty": True, "runs": runs_per_q, "questions": ids, "bench": bench,
                 "gguf": gguf or {"GEMMA_GGUF": {"path": "D:\\models\\gemma-4-e4b-it-qat.gguf"},
-                                 "REFEREE_GGUF": {"path": "D:\\models\\granite-4.2-8b-Q6_K.gguf"}}}
+                                 "MINICHECK_GGUF": {"path": "D:\\models\\granite-4.2-8b-Q6_K.gguf"}}}
     (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     return out
 
@@ -251,7 +252,7 @@ def test_referee_family_flag(tmp_path):
     assert not referee_family("", "")
     same = make_eval(tmp_path, "eval-a", questions(3), gguf={
         "GEMMA_GGUF": {"path": "D:\\models\\gemma-4-e4b-it-qat.gguf"},
-        "REFEREE_GGUF": {"path": "D:\\models\\gemma-4-12b-it-qat.gguf"}})
+        "MINICHECK_GGUF": {"path": "D:\\models\\gemma-4-12b-it-qat.gguf"}})
     other = make_eval(tmp_path, "eval-b", questions(3))
     (a,), _ = build_cards([same], SPEC, env={})
     (b,), _ = build_cards([other], SPEC, env={})
@@ -507,7 +508,7 @@ def test_cli_scorecard_checks_every_attempt_before_writing_any(repo, tmp_path, c
 
 
 def test_cli_scorecard_default_paths_are_in_the_repo(repo, tmp_path, monkeypatch):
-    (repo.root / "results" / "calibration_v1_referee.md").write_text(CALIBRATION, encoding="utf-8")
+    (repo.root / "results" / "calibration_v1_referee-minicheck.md").write_text(CALIBRATION, encoding="utf-8")
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
@@ -642,7 +643,7 @@ def test_scorecard_refuses_another_prompt_hash_or_referee_file(tmp_path):
     with pytest.raises(ScorecardRefused, match="prompt hash"):
         build_cards([out], pinned, env={})
     build_cards([out], replace(SPEC, referee=replace(SPEC.referee, prompt_hash=PROMPT_HASH)), env={})
-    text = (out / "referee.csv").read_text(encoding="utf-8").replace(",True,,", ",True," + "AB" * 32 + ",")
+    text = (out / "referee.csv").read_text(encoding="utf-8").replace(",True," + SPEC.referee.sha256 + ",", ",True," + "AB" * 32 + ",")
     (out / "referee.csv").write_text(text, encoding="utf-8")
     build_cards([out], replace(SPEC, referee=replace(SPEC.referee, sha256="ab" * 32)), env={})   # any case
     with pytest.raises(ScorecardRefused, match="another referee file"):
@@ -727,3 +728,64 @@ def test_a_calibration_report_from_another_prompt_is_not_quoted():
     for stale in (CALIBRATION.replace(PROMPT_HASH, "0" * 64), CALIBRATION.split("- prompt hash")[0]):
         text = scorecard_markdown(cards, SPEC, stale)
         assert "stale calibration report (prompt hash differs)" in text and "95 of 100" not in text
+
+
+# --- the referee's measured error rates ---------------------------------------------------------
+
+def test_scorecard_states_the_referee_error_rates_after_the_first_caveat():
+    text = scorecard_markdown(rank([card("A", [0.9] * 10)], PASS), SPEC, None)
+    head = text.split(REFEREE_CAVEAT, 1)[1]
+    para = head.strip().split("\n\n")[0]
+    assert para.startswith("Referee error rates:")
+    assert "checker minicheck at 0.219902 with doc_prefix" in para
+    assert "92.9%" in para and "60.0%" in para and "about 40.0% of unsupported statements pass" in para
+    assert "referee calibration v3 holdout look 1" in para
+    assert "about 7.1% of supported statements are counted as errors" in para
+    assert "off in either direction" in para and "claim and source pairs" in para
+    assert "also judged by the referee" in para and "compared on equal terms" in para
+    assert "lower bound" not in para and "true share" not in para
+    assert "—" not in para
+
+
+def test_scorecard_says_when_the_referee_rates_were_not_measured():
+    spec = replace(SPEC, referee=replace(SPEC.referee, measured_on=""))
+    text = scorecard_markdown(rank([card("A", [0.9] * 10)], PASS), spec, None)
+    assert "Referee error rates: not measured ([referee] measured_on is empty)." in text
+    assert "92.9%" not in text
+
+
+def test_the_csv_carries_the_referee_rates_on_every_row(tmp_path):
+    ranked = rank([card("A", [0.9] * 10)], PASS)
+    reference = [replace(card("R", [0.8] * 10), mode="hybrid")]
+    write_scorecard(tmp_path / "card.md", ranked, SPEC, reference=reference)
+    with (tmp_path / "card.csv").open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+        handle.seek(0)
+        assert next(csv.reader(handle))[-2:] == ["referee_supported_recall", "referee_not_supported_recall"]
+    assert len(rows) == 2
+    assert all((r["referee_supported_recall"], r["referee_not_supported_recall"]) == ("0.929", "0.6") for r in rows)
+    unmeasured = replace(SPEC, referee=replace(SPEC.referee, measured_on=""))
+    write_scorecard(tmp_path / "blank.md", ranked, unmeasured, reference=reference)
+    with (tmp_path / "blank.csv").open(encoding="utf-8") as handle:
+        assert all((r["referee_supported_recall"], r["referee_not_supported_recall"]) == ("", "")
+                   for r in csv.DictReader(handle))
+
+
+def _setup_lines(setup, sha):
+    return (f"- referee setup: {describe(SPEC.referee)} (setup hash {setup})\n"
+            f"- referee GGUF sha256: {sha}\n")
+
+
+def test_a_calibration_report_for_another_referee_setup_is_stale():
+    cards = rank([card("good", [0.9] * 10)], PASS)
+    same = CALIBRATION + _setup_lines(setup_hash(SPEC.referee), SPEC.referee.sha256)
+    assert "supported recall: 95 of 100" in scorecard_markdown(cards, SPEC, same)
+    for stale in (CALIBRATION + _setup_lines("f" * 64, SPEC.referee.sha256),
+                  CALIBRATION + _setup_lines(setup_hash(SPEC.referee), "e" * 64)):
+        text = scorecard_markdown(cards, SPEC, stale)
+        assert "stale calibration report (referee setup differs)" in text and "95 of 100" not in text
+    # a report written before those lines existed is judged by the prompt hash alone
+    assert "supported recall: 95 of 100" in scorecard_markdown(cards, SPEC, CALIBRATION)
+    # no pinned file hash: only the setup hash can make it stale
+    unpinned = replace(SPEC, referee=replace(SPEC.referee, sha256=""))
+    assert "95 of 100" in scorecard_markdown(cards, unpinned, CALIBRATION + _setup_lines(setup_hash(SPEC.referee), "e" * 64))

@@ -36,34 +36,94 @@ def test_load_bench_v1():
     assert spec.runs == 1 and spec.search == "searxng" and spec.tavily_fallback is False
 
 
+def _frozen(tmp_path, **drop):
+    """The real spec with frozen = true and the named [referee] keys emptied."""
+    text = SPEC.read_text(encoding="utf-8").replace("frozen = false", "frozen = true")
+    for key in drop:
+        text = re.sub(rf'^{key} = ".*?"', f'{key} = ""', text, flags=re.M)
+    path = tmp_path / "bench.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_the_pinned_spec_loads_frozen_once_all_pins_are_there(tmp_path):
+    assert load_bench(_frozen(tmp_path)).frozen is True
+
+
 def test_frozen_needs_referee_hash(tmp_path):
-    path = _variant(tmp_path, "frozen = false", "frozen = true")
     with pytest.raises(BenchSpecError, match="sha256"):
-        load_bench(path)
+        load_bench(_frozen(tmp_path, sha256=""))
 
 
 def test_frozen_needs_the_prompt_hash(tmp_path):
-    text = SPEC.read_text(encoding="utf-8").replace("frozen = false", "frozen = true")
-    text = text.replace('sha256 = ""', 'sha256 = "' + "a" * 64 + '"')
-    path = tmp_path / "bench.toml"
-    path.write_text(text, encoding="utf-8")
     with pytest.raises(BenchSpecError, match="prompt_hash"):
+        load_bench(_frozen(tmp_path, prompt_hash=""))
+
+
+def test_frozen_needs_the_measured_error_rates(tmp_path):
+    with pytest.raises(BenchSpecError, match="measured error rates"):
+        load_bench(_frozen(tmp_path, measured_on=""))
+    path = tmp_path / "unfrozen.toml"
+    path.write_text(re.sub(r'^measured_on = ".*?"', 'measured_on = ""', SPEC.read_text(encoding="utf-8"), flags=re.M),
+                    encoding="utf-8")
+    assert load_bench(path).referee.measured_on == ""   # fine while frozen = false
+
+
+@pytest.mark.parametrize("key", ["measured_supported_recall", "measured_not_supported_recall"])
+@pytest.mark.parametrize("value", ["1.5", "-0.1", '"0.9"', "true"])
+def test_measured_rates_must_be_numbers_between_0_and_1(tmp_path, key, value):
+    path = tmp_path / "bench.toml"
+    path.write_text(re.sub(rf"^{key} = [^\s#]+", f"{key} = {value}", SPEC.read_text(encoding="utf-8"), flags=re.M),
+                    encoding="utf-8")
+    with pytest.raises(BenchSpecError, match=key):
         load_bench(path)
-    path.write_text(text.replace('prompt_hash = ""', 'prompt_hash = "' + "b" * 64 + '"'), encoding="utf-8")
-    assert load_bench(path).referee.prompt_hash == "b" * 64
+
+
+def test_measured_on_must_be_a_string(tmp_path):
+    path = tmp_path / "bench.toml"
+    path.write_text(re.sub(r'^measured_on = ".*?"', "measured_on = 5", SPEC.read_text(encoding="utf-8"), flags=re.M),
+                    encoding="utf-8")
+    with pytest.raises(BenchSpecError, match="measured_on must be a string"):
+        load_bench(path)
+
+
+@pytest.mark.parametrize("key", ["measured_supported_recall", "measured_not_supported_recall"])
+def test_measured_on_set_needs_both_rates_above_zero(tmp_path, key):
+    path = tmp_path / "bench.toml"
+    path.write_text(re.sub(rf"^{key} = [^\s#]+", f"{key} = 0.0", SPEC.read_text(encoding="utf-8"), flags=re.M),
+                    encoding="utf-8")
+    with pytest.raises(BenchSpecError, match="measured rate is 0"):
+        load_bench(path)
+
+
+def test_the_shipped_spec_pins_minicheck_with_its_measured_rates():
+    from assistant.referee import PROMPT_HASH, setup_hash
+    ref = load_bench(SPEC).referee
+    assert (ref.tier, ref.gguf_env, ref.kind) == ("referee-minicheck", "MINICHECK_GGUF", "checker")
+    assert (ref.checker_format, ref.checker_context, ref.threshold) == ("minicheck", "doc_prefix", 0.219902)
+    assert ref.sha256 == "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+    assert ref.prompt_version == 3 and ref.prompt_hash == PROMPT_HASH == (
+        "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63")
+    assert setup_hash(ref) == "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268"
+    assert (ref.measured_supported_recall, ref.measured_not_supported_recall) == (0.929, 0.600)
+    assert "referee calibration v3 holdout look 1" in ref.measured_on and "140 pairs" in ref.measured_on
+    assert (ref.min_supported_recall, ref.min_not_supported_recall) == (0.90, 0.85)
+    assert load_bench(SPEC).frozen is False
 
 
 def test_referee_table_defaults_and_hash_normalisation(tmp_path):
     spec = load_bench(SPEC)
-    assert spec.referee.prompt_hash == "" and spec.referee.max_referee_failed == 0.02
+    assert spec.referee.max_referee_failed == 0.02
     text = SPEC.read_text(encoding="utf-8")
-    text = re.sub(r"^(prompt_hash|max_referee_failed) =.*\n", "", text, flags=re.M)
-    assert "prompt_hash" not in text and "max_referee_failed" not in text
-    text = text.replace('sha256 = ""', 'sha256 = " ' + "AB" * 32 + ' "')
+    text = re.sub(r"^(prompt_hash|max_referee_failed|measured_\w+|measured_on) =.*\n", "", text, flags=re.M)
+    assert "prompt_hash" not in text and "max_referee_failed" not in text and "measured_on" not in text
+    text = re.sub(r'^sha256 = ".*?"', 'sha256 = " ' + "AB" * 32 + ' "', text, flags=re.M)
     path = tmp_path / "bench.toml"
     path.write_text(text, encoding="utf-8")
     old = load_bench(path)   # both keys are optional; the pin is kept in lower case
     assert old.referee.prompt_hash == "" and old.referee.max_referee_failed == 0.02
+    assert (old.referee.measured_supported_recall, old.referee.measured_not_supported_recall,
+            old.referee.measured_on) == (0.0, 0.0, "")
     assert old.referee.sha256 == "ab" * 32
 
 
@@ -83,7 +143,8 @@ def test_referee_pin_mismatch(tmp_path):
     gguf = tmp_path / "r.gguf"
     gguf.write_bytes(b"x")
     spec = load_bench(SPEC)
-    env = {"REFEREE_GGUF": str(gguf)}
+    env = {"MINICHECK_GGUF": str(gguf)}
+    spec = replace(spec, referee=replace(spec.referee, sha256=""))
     check_referee_pin(spec, env)  # empty sha256: only the file must exist
     bad = replace(spec, referee=replace(spec.referee, sha256="0" * 64))
     with pytest.raises(BenchSpecError, match="hash"):
@@ -97,10 +158,10 @@ def test_referee_pin_mismatch(tmp_path):
 
 def test_referee_pin_unset_or_missing(tmp_path):
     spec = load_bench(SPEC)
-    with pytest.raises(BenchSpecError, match="REFEREE_GGUF"):
+    with pytest.raises(BenchSpecError, match="MINICHECK_GGUF"):
         check_referee_pin(spec, {})
     with pytest.raises(BenchSpecError, match="missing|exist"):
-        check_referee_pin(spec, {"REFEREE_GGUF": str(tmp_path / "nope.gguf")})
+        check_referee_pin(spec, {"MINICHECK_GGUF": str(tmp_path / "nope.gguf")})
 
 
 def test_candidate_key_changes_with_settings():
@@ -211,11 +272,6 @@ def _referee_variant(tmp_path, kind, fmt, threshold):
     path = tmp_path / "bench.toml"
     path.write_text(text, encoding="utf-8")
     return path
-
-
-def test_the_shipped_spec_uses_a_chat_referee():
-    spec = load_bench(SPEC)
-    assert (spec.referee.kind, spec.referee.checker_format, spec.referee.threshold) == ("chat", "", 0.5)
 
 
 @pytest.mark.parametrize("kind,fmt,threshold", [("checker", "minicheck", 0.5), ("checker", "granite-guardian", 0.37)])

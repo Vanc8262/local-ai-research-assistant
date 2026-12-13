@@ -1,0 +1,51 @@
+{
+  "round": "v3",
+  "pairs": {
+    "file": "results/calibration_v3_pairs.csv",
+    "sha256": "7ce74bf2133ff1d2890a88a6e652780a5901798916bef6e0e72b80249573566a",
+    "pairs": 140
+  },
+  "labels": {
+    "van": {
+      "file": "results/calibration_v3_labels_van.csv",
+      "sha256": "52ed4776ee9867271b8074e83dcbb837ac75a59206f3c266ea34f398b851e703",
+      "supported": 105,
+      "not_supported": 35,
+      "unclear": 0
+    },
+    "claude": {
+      "file": "results/calibration_v3_labels_claude.csv",
+      "sha256": "e731d66e755fddf75ebd688b46f6c1435fcdb03722cac9fcc1b378fbf6e50a75",
+      "supported": 87,
+      "not_supported": 53,
+      "unclear": 0
+    }
+  },
+  "kappa_van_claude": 0.6422764227642277,
+  "kappa_pairs": 140,
+  "disagreements": {
+    "file": "results/referee_rework_v3/disagreements.md",
+    "sha256": "355c0d9b75b1ac6487091a5e57f2ef85f24b968534b3f12a7db66fc09eb9050d",
+    "pairs": 22
+  },
+  "holdout": {
+    "file": "results/calibration_v3_holdout.csv",
+    "sha256": "62d71b21ab2f4e45fed3e2420caec9474dc9e4802e1487a20825ea745273213f",
+    "pairs": 140,
+    "supported": 85,
+    "not_supported": 55,
+    "unclear": 0,
+    "dropped_unclear": 0
+  },
+  "resealed_from": [
+    {
+      "file": "results/calibration_v3_holdout.csv",
+      "sha256": "902d31a763c44b52f7c80fc84a71082e82a0c3b4f88f4bb091e0ad50187bfa97",
+      "pairs": 140,
+      "supported": 87,
+      "not_supported": 53,
+      "unclear": 0,
+      "dropped_unclear": 0
+    }
+  ]
+}
