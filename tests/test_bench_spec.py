@@ -8,7 +8,7 @@ import httpx
 
 from assistant.bench_spec import (BenchSpecError, REFEREE_CAVEAT, candidate_key, check_referee_pin,
                                   check_served_model, load_bench, question_file_problems, same_model_file,
-                                  served_model_path)
+                                  served_model_path, tier_settings_hash)
 from assistant.config import Tier
 from assistant.manifest import sha256_file
 
@@ -288,3 +288,17 @@ def test_checker_referees_load(tmp_path, kind, fmt, threshold):
 def test_bad_referee_kinds_are_refused(tmp_path, kind, fmt, threshold, match):
     with pytest.raises(BenchSpecError, match=match):
         load_bench(_referee_variant(tmp_path, kind, fmt, threshold))
+
+
+def test_settings_hash_unchanged_without_steps():
+    import hashlib, json
+    t = Tier(name="t", kind="local", base_url="http://localhost/v1", model="m", extra_body={"a": 1})
+    old = {"model": "m", "temperature": 0.0, "max_tokens": 4000, "extra_body": {"a": 1}}
+    assert tier_settings_hash(t) == hashlib.sha256(
+        json.dumps(old, sort_keys=True).encode("utf-8")).hexdigest()[:12]
+
+
+def test_settings_hash_changes_with_steps():
+    base = Tier(name="t", kind="local", base_url="http://localhost/v1", model="m")
+    with_steps = replace(base, steps={"check": {"thinking": False}})
+    assert tier_settings_hash(base) != tier_settings_hash(with_steps)
