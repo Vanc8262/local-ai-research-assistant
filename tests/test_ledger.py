@@ -45,7 +45,7 @@ def test_ledger_counts_started_attempts(tmp_path):
 def test_two_retests_then_refused(tmp_path):
     led = tmp_path / "l.csv"
     for n, key in enumerate(("k1", "k2", "k3")):
-        check_attempt(led, 1, "g", key)   # the first attempt and two retests are allowed
+        check_attempt(led, 1, "g", key, "defect: fixed the budget bug")   # the first attempt and two retests
         record_attempt(led, _row(key, eval_id=f"eval-{n}"))
     assert MAX_TEST_ATTEMPTS == 3
     with pytest.raises(RetestLimit, match="3"):
@@ -582,3 +582,66 @@ def test_dev_split_only_warns_about_the_served_file(bench, capsys):
     bench.state["served"] = str(other)
     assert bench("--candidate", "gemma-e4b", "--split", "dev") == 0
     assert "other.gguf" in capsys.readouterr().out and len(bench.calls) == 2
+
+
+def _card(path, eval_id, low, high, mode="local"):
+    path.write_text("eval_id,mode,facts_ci_low,facts_ci_high,errors_ci_low,errors_ci_high\n"
+                    f"{eval_id},{mode},{low},{high},0.0,0.04\n", encoding="utf-8")
+    return path
+
+
+def test_old_ledger_rows_read_with_new_columns():
+    rows = read_ledger(ROOT / "results" / "bench_ledger.csv")
+    assert [r["candidate"] for r in rows] == ["gemma-e4b", "qwen-9b"]
+    assert [r["status"] for r in rows] == ["missed", "error"]
+    assert rows[0]["eval_id"] == "eval-20261212-223816-5d9520" and rows[0]["note"] == ""
+    assert rows[1]["note"].startswith("aborted by Van at 17/25")
+    assert all(r["preflight"] == "" and r["looked_at_test"] == "" for r in rows)
+
+
+def test_read_ledger_fills_columns_missing_from_an_old_file(tmp_path):
+    led = tmp_path / "l.csv"
+    led.write_text("bench_version,candidate,candidate_key,gguf_sha256,git_commit,split,eval_id,status,"
+                   "started_utc,note\n1,c,k,g,abc,test,e,started,t,\n", encoding="utf-8")
+    assert read_ledger(led)[0]["preflight"] == ""
+    finish_attempts(led, {"e": "missed"})   # a rewrite keeps the new columns
+    assert led.read_text(encoding="utf-8").splitlines()[0] == ",".join(LEDGER_FIELDS)
+
+
+def test_retest_needs_reason(tmp_path):
+    led = tmp_path / "l.csv"
+    record_attempt(led, _row("k1"))
+    for reason in ("", "because", "defect: short", "interval "):
+        with pytest.raises(RetestLimit, match="interval.*defect|defect.*interval"):
+            check_attempt(led, 1, "g", "k2", reason)
+    check_attempt(led, 1, "h", "k2")   # another GGUF is a first attempt
+
+
+def test_retest_interval_rule(tmp_path):
+    led = tmp_path / "l.csv"
+    record_attempt(led, _row("k1", eval_id="eval-1"))
+    with pytest.raises(RetestLimit, match="pass line"):
+        check_attempt(led, 1, "g", "k2", "interval", _card(tmp_path / "s.csv", "eval-1", 0.4366, 0.6267))
+    check_attempt(led, 1, "g", "k2", "interval", _card(tmp_path / "s.csv", "eval-1", 0.70, 0.80))
+    with pytest.raises(RetestLimit, match="no scorecard row"):   # e.g. the attempt ended in "error"
+        check_attempt(led, 1, "g", "k2", "interval", _card(tmp_path / "s.csv", "eval-other", 0.70, 0.80))
+    with pytest.raises(RetestLimit, match="scorecard"):
+        check_attempt(led, 1, "g", "k2", "interval", None)
+    check_attempt(led, 1, "g", "k2", "defect: referee tier timed out", tmp_path / "none.csv")
+
+
+def test_retest_interval_uses_the_most_recent_earlier_row(tmp_path):
+    led = tmp_path / "l.csv"
+    record_attempt(led, _row("k1", eval_id="eval-1"))
+    record_attempt(led, _row("k2", eval_id="eval-2"))
+    card = _card(tmp_path / "s.csv", "eval-1", 0.70, 0.80)   # only the older attempt qualifies
+    with pytest.raises(RetestLimit, match="no scorecard row"):
+        check_attempt(led, 1, "g", "k3", "interval", card)
+
+
+def test_retest_defect_reason_recorded_in_note(tmp_path):
+    led = tmp_path / "l.csv"
+    reason = "defect: token budget cut the answers"
+    record_attempt(led, {**_row("k2", eval_id="eval-2"), "note": reason, "preflight": "results/preflight/k2.json"})
+    row = read_ledger(led)[0]
+    assert row["note"] == reason and row["preflight"] == "results/preflight/k2.json"

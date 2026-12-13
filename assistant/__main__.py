@@ -501,7 +501,9 @@ def _bench_plan(settings, args) -> dict:
     key = candidate_key(gguf_sha, commit, tier)
     if test:
         preflight.require_passed(key, Path(REPO_ROOT))
-        check_attempt(ledger, spec.version, gguf_sha, key)
+        check_attempt(ledger, spec.version, gguf_sha, key, getattr(args, "retest_reason", "") or "",
+                      Path(REPO_ROOT) / "results" / f"bench_v{spec.version}_scorecard.csv",
+                      spec.pass_line.min_facts_right, spec.pass_line.max_errors_through)
     # the hash above is of the file the shell names; llama-swap must serve that file (test: or refuse)
     warning = check_served_model(tier, gguf, f"candidate GGUF ({ref.gguf_env})", strict=test,
                                  fetch=served_model_path)
@@ -514,7 +516,8 @@ def _bench_plan(settings, args) -> dict:
              "question_files": {named(f): sha256_file(Path(f)) for f in files},
              "spec": {"path": named(spec_path), "sha256": sha256_file(spec_path)},
              "referee_prompt_version": PROMPT_VERSION, "referee_prompt_hash": PROMPT_HASH,
-             "ledger": ledger_rel if test else None}
+             "ledger": ledger_rel if test else None,
+             "retest_reason": (getattr(args, "retest_reason", "") or "").strip()}
     return {"spec": spec, "tier": ref.tier, "questions": questions, "modes": modes, "test": test,
             "commit": commit, "bench": bench, "preflight": pre}
 
@@ -553,7 +556,8 @@ def _bench_eval(settings, args, plan: dict) -> int:
             record_attempt(ledger, {"bench_version": spec.version, "candidate": bench["candidate"],
                                     "candidate_key": bench["candidate_key"],
                                     "gguf_sha256": bench["candidate_gguf_sha256"], "git_commit": plan["commit"],
-                                    "split": "test", "eval_id": attempt,
+                                    "split": "test", "eval_id": attempt, "note": bench["retest_reason"],
+                                    "preflight": f"{preflight.PREFLIGHT_DIR}/{bench['candidate_key']}.json",
                                     "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")})
         except OSError as exc:   # nothing has run yet: the same command starts the attempt
             _ledger_locked(exc, _command(args))
@@ -1646,6 +1650,9 @@ def main(argv: list[str] | None = None) -> int:
                           help="with --bench: dev (default; free, not logged) or test (frozen spec, capped, logged)")
     evaluate.add_argument("--preflight", action="store_true",
                           help="with --bench --split dev: 3 questions plus log checks; a test attempt needs it to pass")
+    evaluate.add_argument("--retest-reason", default="", metavar="TEXT",
+                          help='with --split test, for a GGUF that already has a test run: "interval" (the pass line '
+                          'is inside its last 95% interval) or "defect: <what was fixed>"; goes in the ledger note')
     evaluate.add_argument("--ledger", default=DEFAULT_LEDGER,
                           help="with --bench: the committed record of test-split attempts")
     again = sub.add_parser("rescore", help="score a finished eval again from its saved reports (no model calls)")

@@ -22,7 +22,7 @@ from pathlib import Path
 
 DEFAULT_LEDGER = "results/bench_ledger.csv"   # repo-relative; the only ledger the test split accepts
 LEDGER_FIELDS = ("bench_version", "candidate", "candidate_key", "gguf_sha256", "git_commit", "split",
-                 "eval_id", "status", "started_utc", "note")
+                 "eval_id", "status", "started_utc", "note", "preflight", "looked_at_test")
 MAX_TEST_ATTEMPTS = 3
 FINAL_STATUSES = ("passed", "missed", "error")
 
@@ -68,7 +68,7 @@ def read_ledger(ledger: Path) -> list[dict]:
     if not path.is_file():
         return []
     with path.open(encoding="utf-8", newline="") as handle:
-        return list(csv.DictReader(handle))
+        return [{**{field: "" for field in LEDGER_FIELDS}, **row} for row in csv.DictReader(handle)]
 
 
 def committed_eval_ids(committed_ledger: str | None) -> set[str]:
@@ -82,7 +82,33 @@ def _test_rows(ledger: Path, version: int) -> list[dict]:
     return [r for r in read_ledger(ledger) if r.get("split") == "test" and r.get("bench_version") == str(version)]
 
 
-def check_attempt(ledger: Path, version: int, gguf_sha256: str, key: str) -> None:
+def _interval_problem(previous: dict, scorecard_csv: Path | None, min_facts_right: float,
+                      max_errors_through: float) -> str:
+    """Why "interval" doesn't justify a retest, or "" when the pass line sits inside the previous
+    attempt's 95% interval for facts right or errors through (the scorecard's own CSV)."""
+    if scorecard_csv is None or not Path(scorecard_csv).is_file():
+        return "there is no scorecard CSV to read the previous attempt's interval from"
+    with Path(scorecard_csv).open(encoding="utf-8", newline="") as handle:   # local row, not the hybrid reference
+        cards = [r for r in csv.DictReader(handle)
+                 if r.get("eval_id") == previous.get("eval_id") and (r.get("mode") or "local") == "local"]
+    if not cards:
+        return f"the previous attempt {previous.get('eval_id')} has no scorecard row (it ended without a score)"
+    try:
+        card = cards[0]
+        if (float(card["facts_ci_low"]) <= min_facts_right <= float(card["facts_ci_high"])
+                or float(card["errors_ci_low"]) <= max_errors_through <= float(card["errors_ci_high"])):
+            return ""
+    except (KeyError, ValueError):
+        return "the scorecard row has no readable intervals"
+    return (f"the pass line (facts right {min_facts_right}, errors through {max_errors_through}) is outside "
+            f"the previous attempt's 95% intervals")
+
+
+def check_attempt(ledger: Path, version: int, gguf_sha256: str, key: str, retest_reason: str = "",
+                  scorecard_csv: Path | None = None, min_facts_right: float = 0.75,
+                  max_errors_through: float = 0.10) -> None:
+    """Refuse a test attempt that repeats a key, goes over the cap, or retests without a reason:
+    "interval" (the pass line inside the previous attempt's interval) or "defect: <10+ characters>"."""
     rows = _test_rows(ledger, version)
     if any(r.get("candidate_key") == key for r in rows):
         raise RetestLimit(f"candidate key {key} already ran the test split of bench v{version}; "
@@ -91,6 +117,19 @@ def check_attempt(ledger: Path, version: int, gguf_sha256: str, key: str) -> Non
     if len(same_model) >= MAX_TEST_ATTEMPTS:
         raise RetestLimit(f"GGUF {gguf_sha256[:12]} already has {len(same_model)} test runs on bench v{version} "
                           f"(at most {MAX_TEST_ATTEMPTS}: the first and two retests)")
+    if not same_model:
+        return
+    reason = retest_reason.strip()
+    if reason.startswith("defect: ") and len(reason) - len("defect: ") >= 10:
+        return
+    options = ('--retest-reason "interval" (the pass line must sit inside the previous attempt\'s 95% interval) '
+               'or --retest-reason "defect: <what was broken and fixed>" (at least 10 characters)')
+    if reason != "interval":
+        raise RetestLimit(f"this GGUF already has a test run on bench v{version}; a retest needs {options}")
+    problem = _interval_problem(same_model[-1], scorecard_csv, min_facts_right, max_errors_through)
+    if problem:
+        raise RetestLimit(f"retest reason \"interval\" refused: {problem}; use --retest-reason "
+                          '"defect: <what was broken and fixed>" instead')
 
 
 def record_attempt(ledger: Path, row: dict) -> None:
