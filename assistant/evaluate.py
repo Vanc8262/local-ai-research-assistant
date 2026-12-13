@@ -298,7 +298,7 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
     try:   # verification always runs on a local tier, whatever wrote the report
         options = dict(tier=verify_tier, private=True, transport=transport,
                        reload_every=RELOAD_EVERY if reload else 0, reloader=reload, decider=decider)
-        verify_run(result.run_dir, gateway, log, **options)
+        verified = verify_run(result.run_dir, gateway, log, **options).summary()
         row["verify_s"] = round(time.perf_counter() - started, 1)
         facts_before = question.facts_found(result.report_path.read_text(encoding="utf-8"))
         started = time.perf_counter()
@@ -306,7 +306,9 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
         try:
             repair = repair_run(result.run_dir, gateway, log, **options)
         except RepairError as exc:   # the report is back as it was; keep going with the next one
-            return {**row, "outcome": "repair_failed", "error": str(exc), **_tokens(log)}
+            # the checks still count toward the abort: a checker that fails every claim ends here
+            return {**row, "outcome": "repair_failed", "error": str(exc), "claims_before": verified["claims"],
+                    "check_errors": verified["check_errors"], **_tokens(log)}
     finally:
         decider.close()
         gateway.close()

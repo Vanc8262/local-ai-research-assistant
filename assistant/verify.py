@@ -486,9 +486,9 @@ def _combined_check(claim: Claim, sources: dict, client, run_dir: Path, gateway,
         return check
     prompt = COMBINED_PROMPT.format(claim=claim.text, passages="\n---\n".join(blocks))
     kind, cap = "", None
-    for _ in range(2):   # one retry, with twice the budget when the first reply was cut off
-        try:
-            answer = gateway.ask(tier, [{"role": "user", "content": prompt}], purpose="verify",
+    for attempt in (prompt, prompt + "\n\nReply with the JSON object only, nothing before or after it."):
+        try:   # one retry, with twice the budget when the first reply was cut off
+            answer = gateway.ask(tier, [{"role": "user", "content": attempt}], purpose="verify",
                                  private=private, step="check", **({"max_tokens": cap} if cap else {}))
         except (PrivacyError, TierNotReady) as exc:
             check.reason = str(exc)
