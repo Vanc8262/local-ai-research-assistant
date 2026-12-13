@@ -1,0 +1,27 @@
+{
+  "round": "v3",
+  "seed": 20261212,
+  "n": 140,
+  "requested": 140,
+  "shares": {
+    "removed": 0.3,
+    "doubtful": 0.2,
+    "supported": 0.5
+  },
+  "strata": {
+    "doubtful": 28,
+    "removed": 42,
+    "supported": 70
+  },
+  "likely_not_supported": 70,
+  "target_not_supported": 40,
+  "target_met": true,
+  "pairs_file": "C:\\Users\\vanc8\\Desktop\\local-ai-research-assistant\\results\\calibration_v3_pairs.csv",
+  "pairs_sha256": "7ce74bf2133ff1d2890a88a6e652780a5901798916bef6e0e72b80249573566a",
+  "excluded_files": [
+    "C:\\Users\\vanc8\\Desktop\\local-ai-research-assistant\\results\\calibration_v1_dev.csv",
+    "C:\\Users\\vanc8\\Desktop\\local-ai-research-assistant\\results\\calibration_v1_holdout.csv",
+    "C:\\Users\\vanc8\\Desktop\\local-ai-research-assistant\\results\\calibration_v2_holdout.csv"
+  ],
+  "runs_with_referee_json": 0
+}
