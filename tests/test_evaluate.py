@@ -424,7 +424,7 @@ def test_the_referee_placeholder_is_a_non_empty_path():
 
 
 @pytest.fixture
-def no_server_probe(monkeypatch):
+def stub_manifest(monkeypatch):
     """The manifest probes the tier's server and hashes the GGUF files; either can stall a stubbed eval."""
     monkeypatch.setattr("assistant.manifest._fetch_props", lambda url: {})
     monkeypatch.setattr("assistant.manifest.gguf_files", lambda env, hash_files: {})   # no multi-GB hashing
@@ -444,7 +444,7 @@ def _stub_rows(monkeypatch, errors_by_mode: dict):
                         _stub_row(question, mode, 10, errors_by_mode[mode]))
 
 
-def test_eval_aborts_above_two_percent(tmp_path, monkeypatch, no_server_probe):
+def test_eval_aborts_above_two_percent(tmp_path, monkeypatch, stub_manifest):
     from assistant.evaluate import EvalAborted
     _stub_rows(monkeypatch, {"local": 1})   # 1 in 10 claims is 10%
     with pytest.raises(EvalAborted, match="1 of 10 claims"):
@@ -456,7 +456,7 @@ def test_eval_aborts_above_two_percent(tmp_path, monkeypatch, no_server_probe):
     run_eval(settings_for(tmp_path), questions, ["local"], runs=1, ram_interval_s=60)
 
 
-def test_hybrid_check_errors_do_not_abort_a_candidate_eval(tmp_path, monkeypatch, no_server_probe):
+def test_hybrid_check_errors_do_not_abort_a_candidate_eval(tmp_path, monkeypatch, stub_manifest):
     from assistant.evaluate import EvalAborted
     settings = settings_for(tmp_path)
     settings.tiers["cand"] = Tier(name="cand", kind="local", base_url="http://localhost/v1", model="cand")
@@ -467,7 +467,7 @@ def test_hybrid_check_errors_do_not_abort_a_candidate_eval(tmp_path, monkeypatch
         run_eval(settings, [question], ["local", "hybrid"], runs=1, ram_interval_s=60)
 
 
-def test_a_repair_failed_run_still_counts_its_check_errors(tmp_path, monkeypatch, no_server_probe):
+def test_a_repair_failed_run_still_counts_its_check_errors(tmp_path, monkeypatch, stub_manifest):
     from types import SimpleNamespace
     from assistant import evaluate
     from assistant.evaluate import EvalAborted
