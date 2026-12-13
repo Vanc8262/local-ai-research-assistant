@@ -1,0 +1,20 @@
+# Referee calibration v2: the two setups scored in holdout look 1 (plan Task 11).
+# Frozen 2026-12-12 after dev tuning on the 210 v1 pairs (dev_tuning.md). Code at commit a11559f;
+# DETAIL_CHECK_VERSION 4; referee prompt hash 0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63.
+
+[setups.minicheck]   # (a) MiniCheck-7B Q8_0 + remark rule + detail check v4 + question context
+tier = "referee-minicheck"
+gguf_env = "MINICHECK_GGUF"
+kind = "checker"
+checker_format = "minicheck"
+checker_context = "doc_prefix"
+threshold = 0.219902
+referee_sha256 = "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+
+[setups.qwen]        # (b) Qwen3.5 9B Q4_K_M + chat prompt v3 + remark rule + relaxed quote check
+tier = "referee"
+gguf_env = "REFEREE_GGUF"
+kind = "chat"
+checker_format = ""
+threshold = 0.5      # unused by chat
+referee_sha256 = "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13"
