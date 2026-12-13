@@ -105,7 +105,8 @@ only and never runs the bench `code` suite.
 
 - Verify reads `finish_reason`. A failed check becomes `check_error_empty`, `check_error_truncated` or
   `check_error_parse`, separate from "unchecked: source could not be read".
-- Repair re-asks a failed check once with double the step's cap before giving up (pipeline change).
+- A check cut off by its limit is asked once more with double the step's cap before it counts as an error
+  (pipeline change). Repair's re-check goes through the same code, so it gets the same retry.
 - The decider counts a call as an error when it returns no letter, an empty reply or a cut-off reply. Today
   the counter stays 0 when every decider call is cut off.
 - The summary and scorecard print the check-error share per run and per candidate.
@@ -124,8 +125,8 @@ Written policy (Artificial Analysis's rule): reasoning models run at their vendo
 temperature 0 only for non-reasoning calls such as the one-letter decider and the referee. Budget rule: a
 step's cap is at least twice its measured p99 on dev, and the preflight fails when p90 passes 80% of it.
 
-A legacy profile (`gemma-e4b-r1`) reproduces round 1 exactly (research 0.3, check and repair 0 at 1,500 and
-1,000), so round 1 stays reproducible.
+Profiles live on the tiers in `assistant.toml` as `[tiers.<name>.steps.<step>]` tables. Round 1 stays
+reproducible from its own pipeline commit (`43ed08d`); no legacy profile is kept.
 
 #### Per-model thinking and budget notes
 
@@ -205,6 +206,8 @@ numbers or on the upper bound of errors through; pre-register how unchecked, che
 verdicts count; pin question hashes and the server build in the spec; two runs per question.
 
 ## 4. Order of work
+
+Plan: `docs/superpowers/plans/2026-12-13-bench-run-machinery.md`.
 
 1. This document, the bench design note, the README and project memory (one commit, no code).
 2. Fix 4 (logging) and fix 2 (fail-loud states): the signals the preflight reads.
