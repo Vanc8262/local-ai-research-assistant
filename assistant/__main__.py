@@ -691,10 +691,13 @@ def cmd_audit(args) -> int:
                 candidate = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8"))["bench"]["candidate"]
             except (OSError, KeyError, TypeError, ValueError):
                 candidate = "eval"
+            target = Path("results") / "referee_audit" / f"{candidate}_{eval_dir.name.removeprefix('eval-')}.csv"
+            if target.exists():   # a second draw would blank Van's hand labels
+                print(f"Audit refused: {target} already exists; move it aside to draw a new sample")
+                return 1
             kwargs = {key: value for key, value in (("n", args.n), ("seed", args.seed)) if value is not None}
             rows = referee_audit.sample(eval_dir, **kwargs)
-            out = referee_audit.write_sheet(
-                rows, Path("results") / "referee_audit" / f"{candidate}_{eval_dir.name.removeprefix('eval-')}.csv")
+            out = referee_audit.write_sheet(rows, target)
             print(f"Wrote {len(rows)} statements to {out} (passages beside it). Fill `label` with supported or "
                   f"not_supported, then run: python -m assistant referee audit score {out} {eval_dir}")
             return 0 if rows else 1

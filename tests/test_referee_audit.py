@@ -1,6 +1,7 @@
 """The referee audit sheet and corrected errors-through, from fixture eval folders (no model)."""
 import csv
 import json
+from pathlib import Path
 
 import pytest
 
@@ -82,3 +83,38 @@ def test_score_rg_undefined_when_referee_is_no_better_than_chance(tmp_path):
     r = score(sheet, eval_dir)
     assert r["rg_errors_through"] is None and r["rg_clipped"]
     assert "undefined" in score_table(r)
+
+
+def test_score_names_a_statement_missing_from_the_eval(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["supported"] * 3)
+    sheet = labelled(tmp_path, ["edited statement"] * 3, {1: "supported"})
+    with pytest.raises(ValueError, match="a1"):
+        score(sheet, eval_dir)
+
+
+def test_score_refuses_bad_weight_and_empty_labels(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["supported"] * 3)
+    with pytest.raises(ValueError, match="weight"):
+        score(labelled(tmp_path, texts, {0: "supported"}, weights={0: "x"}), eval_dir)
+    with pytest.raises(ValueError, match="no labelled rows"):
+        score(labelled(tmp_path, texts, {0: ""}), eval_dir)
+
+
+def test_score_table_counts_unclear_verdicts(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["unclear", "supported", "not_supported"])
+    sheet = labelled(tmp_path, texts, {0: "supported", 1: "supported", 2: "not_supported"})
+    r = score(sheet, eval_dir)
+    assert r["unclear"] == 1 and "1 audited statements have an unclear" in score_table(r)
+
+
+def test_cli_audit_sample_never_overwrites_a_sheet(tmp_path, monkeypatch, capsys):
+    from assistant import __main__ as cli
+    eval_dir, _ = make_eval(tmp_path, ["supported"] * 5)
+    monkeypatch.chdir(tmp_path)
+    args = ["--config", str(Path(__file__).parent.parent / "assistant.toml"), "referee", "audit", "sample",
+            str(eval_dir)]
+    assert cli.main(args) == 0
+    sheet = tmp_path / "results" / "referee_audit" / "eval_1.csv"
+    sheet.write_text("my labels", encoding="utf-8")
+    assert cli.main(args) == 1
+    assert "already exists" in capsys.readouterr().out and sheet.read_text(encoding="utf-8") == "my labels"

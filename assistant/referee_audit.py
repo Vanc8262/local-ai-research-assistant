@@ -100,9 +100,20 @@ def score(labelled_csv: Path, eval_dir: Path) -> dict:
             continue
         if label not in LABELS:
             raise ValueError(f"{row['audit_id']}: label must be supported or not_supported, not {label!r}")
-        verdict = verdicts[(row["run_id"], row["statement"])]
-        audited.append((label == "not_supported", verdict == "not_supported", verdict == "supported",
-                        1 / float(row["weight"])))
+        verdict = verdicts.get((row["run_id"], row["statement"]))
+        if verdict is None:
+            raise ValueError(f"{row['audit_id']}: its run_id and statement are not in {Path(eval_dir).name}; "
+                             "do not edit those columns")
+        try:
+            weight = float(row["weight"])
+        except ValueError:
+            weight = 0.0
+        if not weight > 0:   # also catches nan
+            raise ValueError(f"{row['audit_id']}: weight must be a positive number, not {row['weight']!r}")
+        audited.append((label == "not_supported", verdict == "not_supported", verdict == "supported", 1 / weight,
+                        verdict == "unclear"))
+    if not audited:
+        raise ValueError(f"{Path(labelled_csv).name} has no labelled rows; fill the label column first")
     raw = sum(v == "not_supported" for v in verdicts.values()) / len(verdicts)
 
     def rate(hit, among):
@@ -112,7 +123,7 @@ def score(labelled_csv: Path, eval_dir: Path) -> dict:
 
     sens = rate(lambda a: a[1], lambda a: a[0])
     spec = rate(lambda a: a[2], lambda a: not a[0])
-    result = {"n": len(audited), "sensitivity": sens, "specificity": spec, "raw_errors_through": raw,
+    result = {"n": len(audited), "unclear": sum(a[4] for a in audited), "sensitivity": sens, "specificity": spec, "raw_errors_through": raw,
               "rg_errors_through": None, "rg_clipped": False, "ppi_errors_through": None}
     if sens is not None and spec is not None:
         if sens + spec - 1 <= 0:
@@ -120,9 +131,7 @@ def score(labelled_csv: Path, eval_dir: Path) -> dict:
         else:
             rg = (raw + spec - 1) / (sens + spec - 1)
             result["rg_errors_through"], result["rg_clipped"] = min(1.0, max(0.0, rg)), not 0 <= rg <= 1
-    if audited:
-        weights = sum(a[3] for a in audited)
-        result["ppi_errors_through"] = raw + sum(a[3] * (a[0] - a[1]) for a in audited) / weights
+    result["ppi_errors_through"] = raw + sum(a[3] * (a[0] - a[1]) for a in audited) / sum(a[3] for a in audited)
     return result
 
 
@@ -139,5 +148,7 @@ def score_table(result: dict) -> str:
         f"Errors through, raw: {pct(result['raw_errors_through'])}",
         f"Errors through, Rogan-Gladen corrected: {rg}",
         f"Errors through, PPI corrected: {pct(result['ppi_errors_through'])}",
+        *([f"{result['unclear']} audited statements have an unclear referee verdict; they count against "
+           "specificity when the human says supported."] if result["unclear"] else []),
         "Corrected numbers rest on a small hand-labelled sample and are estimates, not proof that every "
         "sentence is true; facts right stays raw in bench v1."])
