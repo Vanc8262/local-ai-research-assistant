@@ -1,0 +1,141 @@
+pair_id,label,note
+w001,supported,"stated: users must choose among configurations that trade size, speed and quality in non-obvious ways"
+w002,not_supported,3.15's profiling package with Tachyon is there; the co-equal claim that 3.14 also introduced library changes is not
+w003,not_supported,source quantises the base model to 4-bit but keeps the LoRA matrices in higher precision; the sentence says both are quantised
+w004,supported,"NF4: information-theoretically optimal for normally distributed data, better than 4-bit Integers and Floats"
+w005,supported,"Performance Efficiency: selecting cloud resources, optimising compute and storage, performance measurement"
+w006,supported,55.8 s vs 11.8 s reading the CSV
+w007,not_supported,"3.14's release date, template strings and deferred annotations are not in this video source"
+w008,supported,"conclusion: best practices across six pillars for reliable, secure, efficient, cost-effective, sustainable systems"
+w009,supported,"retrieve tokens, isRel relevance critique, support and utility tokens"
+w010,not_supported,source credits quantising the low-rank matrices (4x); data type optimisations and memory management strategies are not there
+w011,not_supported,source says go Q5_K_M if memory allows; the degraded-quality motive is not there and Q5 doesn't improve size
+w012,not_supported,the README excerpt (commands only) says nothing about what the 4 means
+w013,supported,"role-based least access, encrypting data, controls to detect security events, identity and access management"
+w014,not_supported,the passages' reliability text has recovery and horizontal scaling; dynamically acquiring resources to meet demand is not there
+w015,not_supported,"K_M uses Q6_K for half of attention.wv/feed_forward.w2 is there; ""Mosty"" as what K_M stands for, and ""most sensitive parts"", are not"
+w016,supported,"upgraded REPL, template strings, lazy annotations, subinterpreters"
+w017,supported,"most aligned to the organisation's requirements, not necessarily the lowest cost"
+w018,supported,stated word for word
+w019,supported,"Q8_0 ~7.7 GB vs ~14 GB FP16, under 0.5% loss"
+w020,supported,helps detect overfitting or underfitting
+w021,not_supported,Q5_K_M ~5.5 bpw is there; 5.7 to 5.7036 bpw is not
+w022,supported,cost optimisation: optimising resources for cost-efficiency
+w023,supported,BM25 improves TF-IDF by normalising term frequency and accounting for document length
+w024,not_supported,the reliability text gives high availability and recovery; monitoring and learning from operational events are operational excellence here
+w025,not_supported,"this source says five conceptual areas, not six pillars"
+w026,not_supported,K-quant super-blocks and per-block scales are there; superior quality over Q4_0/Q5_0 at the same bits is not
+w027,supported,Q8_0 8 bits vs ~4.5 and ~5.5 for Q4_K_M and Q5_K_M
+w028,supported,lazy helps when chaining many transformations; Polars optimises the whole pipeline
+w029,supported,noisy or narrow labels still optimise the wrong signal; DPO depends on preference validity
+w030,supported,LoRA memory footprint is minimal; LoRA parameters take 26 MB
+w031,supported,Q4_K_M ~75% size reduction in the table
+w032,not_supported,"source is about the 2026 CFL season, nothing on Python"
+w033,not_supported,Q4_K_M as the safe default for balance is there; the 8 GB or 16 GB RAM/VRAM detail is not
+w034,not_supported,source covers all six pillars; the claim that the materials lack definitions of five pillars is not there
+w035,supported,"select the right resources, enable auto-scaling, optimise workloads for changing demand"
+w036,supported,Q5_K_M 67.23 ±1.08 t/s vs Q4_K_M 71.93 t/s
+w037,supported,stated word for word
+w038,not_supported,"this source says QLoRA quantises the low-rank matrices, not the base model weights"
+w039,not_supported,source names the new sampling profiler only; finding where bottlenecks hide is not stated
+w040,not_supported,"page 2 mentions gradient checkpointing spikes, not activation and gradient overhead after quantisation"
+w041,supported,"the same example is in the source (PEP 798, replaces itertools.chain.from_iterable())"
+w042,not_supported,"Q5_K_M is ~57% of FP16 size; the 40-45% saving range is not stated (borderline, about 43% by arithmetic)"
+w043,supported,"these constants themselves consumed memory, particularly for large models"
+w044,not_supported,the conclusion page names no pillar; the claim that the sources do not detail its coverage is not there
+w045,supported,security pillar: take advantage of cloud technologies to protect
+w046,supported,LoRA freezes base weights and injects small trainable rank-decomposition matrices
+w047,supported,"abi3t, a new stable ABI for free-threaded builds (PEP 803)"
+w048,not_supported,Q6_K for half of attention.wv/feed_forward.w2 is there; less quality loss than uniform Q4 is not stated
+w049,supported,standard RAG prepends documents without evaluating relevance or factual support
+w050,supported,force-unlock removes a lock manually after automatic unlocking failed
+w051,not_supported,"this source has QLoRA quantising the low-rank matrices, not tackling base-model storage"
+w052,supported,"Q8_0 virtually identical to FP16, not usually worth the size premium over Q6_K or Q5_K_M, overpriced for daily use"
+w053,supported,"pillars as a design vocabulary for tradeoffs, explained with concrete design decisions (borderline)"
+w054,not_supported,the README page has only the table and links; the purpose claim is not there
+w055,not_supported,Q8_0 ~70 GB for 70B is there; 7.5 to 9.5 GB for 7B is not
+w056,supported,"concurrently processes multiple passages, generates outputs, critique tokens choose the best"
+w057,not_supported,the enum excerpt doesn't show Q8_0 or say what it means
+w058,supported,"Q5_K_M +0.0142 ppl @ 7B, very low quality loss"
+w059,supported,"Q = family, K = k-quant, M = medium preset"
+w060,not_supported,7.95 GiB and 50.93 t/s are there; Q8_0 as the preferred choice for quality is not stated in this table
+w061,not_supported,source lists the six pillars and says each covers a different part; the claim that descriptions are missing is not there
+w062,supported,quantization shrinks memory and raises speed with a controlled quality trade-off; Q4_K_M etc. are GGUF levels
+w063,supported,Qwen Q4_K_M matched BF16; Llama Q6_K highest quantized accuracy
+w064,supported,the release improves error messages and the REPL
+w065,not_supported,eliminating unnecessary costs is there; maximising business value is not in this source
+w066,supported,stated word for word (performance efficiency section)
+w067,supported,"code without explicit encoding= may read files differently, especially on Windows"
+w068,supported,the formula lead-in is in the source
+w069,not_supported,"Q6_K for half of attention.wv/feed_forward.w2 is there; ""most critical parts"" and mitigating quality loss are not stated"
+w070,supported,0.5 bits to 0.127 bits per parameter at blocksize 64
+w071,not_supported,the PR page names Q8_0 only for block size; it doesn't compare its precision with the Q4/Q5 mixes
+w072,not_supported,"this source defines cost optimisation as avoiding unneeded costs; spend control, right-sizing and cost-aware culture are not there"
+w073,not_supported,general design principles and specific best practices are there; advice for different workloads is not (the guidance is by pillar)
+w074,supported,ANN accepts missed results for big speedups; exact scan too slow at a million 768-d vectors
+w075,not_supported,"InfoWorld says more precise and useful; the quoted ""sharper"" and ""other programming languages"" are not in this source"
+w076,supported,reflection tokens make the LM controllable at inference to tailor its behaviour; self-evaluates generation quality
+w077,supported,"eager executes immediately, each step materialises a DataFrame"
+w078,not_supported,double quantization of the constants is there; constants typically stored in bfloat16 is not
+w079,supported,Q4_K_M is 72% smaller than F16
+w080,supported,"self-RAG combats hallucinations, higher factual accuracy and reliability"
+w081,supported,"Q4_K: scales and mins quantized with 6 bits, 4.5 bpw"
+w082,supported,neglecting the pillars makes it hard to build a system that meets expectations and requirements
+w083,supported,"4-bit NormalFloat storage, dequantized to 16-bit BrainFloat for forward and backward pass"
+w084,supported,"two stages SFT -> DPO fine-tuning, supervised classification-like loss on preference data"
+w085,not_supported,retrieving multiple times is there; re-triggering when grounding is insufficient is not in this source
+w086,supported,Q8_0 closest to F16 at half the memory; same VRAM fits a larger model at Q4_K_M than Q8_0
+w087,supported,"imports can wait until you need them, trimming the time you spend waiting"
+w088,supported,explicit lazy imports called the most impactful change / among the biggest additions
+w089,not_supported,Q5_K_M ~48 GB for 70B is there; 5.5 to 7 GB for 7B is not
+w090,supported,stated word for word
+w091,not_supported,BMC's reliability text is about automatic recovery and design principles; acquiring resources to meet demand and the network-issue example are not there
+w092,not_supported,page 13 lists Sustainability as a pillar but doesn't describe what it covers
+w093,supported,"PEP 788 finalization protection; PEP 803, 820, 793 stable ABI"
+w094,supported,Q8_0 ~8-9 GB for 7B in the RAM table
+w095,supported,Q5_K uses the same layout at 5.5 bits per weight
+w096,supported,"abi3t, a new stable ABI for free-threaded builds, PEP 803"
+w097,supported,cannot compute gradients through truly 4-bit arithmetic; dequantises each block to bf16 on the fly
+w098,supported,"LoRA ~20 GB for 7B, QLoRA ~8-10 GB"
+w099,supported,stated word for word
+w100,supported,base weights dominate memory in standard LoRA; 4-bit quantization directly addresses this bottleneck
+w101,supported,"Q8_0 8.5008 bits/weight, 7.95 GiB, the largest of the three"
+w102,not_supported,page 13 only lists the pillars; nothing on what performance efficiency covers
+w103,not_supported,"the Modal page doesn't mention NF4, double quantization or paged optimizers"
+w104,supported,"Q5_K_M uses Q6_K for half of attention.wv/feed_forward.w2, else Q5_K (mixed, more bits than Q4_K_M)"
+w105,not_supported,"the survey says conventional pipelines always retrieve; ""indiscriminately"" and a fixed number of documents are not in it"
+w106,supported,conventional RAG retrieves regardless of need (example needs no factual knowledge); Self-RAG retrieves on demand (borderline)
+w107,supported,trains an LM that retrieves on demand and reflects; reflection tokens make it controllable at inference
+w108,supported,Q5_K_M 5.33 GiB
+w109,not_supported,"source gives Q8_0 7B at ~8-9 GB, not 6.7 GB"
+w110,supported,"PEP 803, 820, 793: stable ABI for free-threaded builds and related C API"
+w111,supported,for every x and preceding generation the model decodes a retrieval token to evaluate its utility
+w112,supported,SHAP is one of the most promising interpretation methods
+w113,not_supported,the table gives size and bits/weight; no quality-loss figures on this page
+w114,not_supported,the page says 3.15.0 has been superseded by 3.15.2
+w115,supported,PEP 798: unpacking in comprehensions
+w116,not_supported,the GGUF spec enum says nothing about shrinking size or running on consumer hardware
+w117,not_supported,the page says 3.15.0 has been superseded by 3.15.2 (it is the newest major release)
+w118,supported,Q4_K_M 4.8944 bits/weight
+w119,supported,"from_uri ValueError rules, added in 3.13"
+w120,supported,"139, 108, 95 and 80 MB for nomic-embed-text-v1.5"
+w121,supported,the framework is for designing cost-effective systems (borderline: the page doesn't describe the pillar itself)
+w122,not_supported,this excerpt doesn't say standard LoRA keeps the base weights in 16-bit
+w123,not_supported,this page names Double Quantization only; 8-bit constants and the size of the saving are not in it
+w124,supported,"immutable, preserves insertion order, not a subclass of dict"
+w125,supported,Q5_K_M ~97-98% quality vs F16
+w126,supported,thoroughly test recovery to recover all data and serve customers even with sustained problems
+w127,supported,Q8 near-indistinguishable from FP16 at half the size
+w128,supported,24 GB VRAM: Q8_0 for 13B; M2/M3 36 GB: Q8_0 for 34B
+w129,not_supported,"the source gives Q8_0 a ~50% size reduction, not 15-20%"
+w130,supported,plain LoRA trains faster if the base fits; QLoRA steps are slower
+w131,supported,second generate stage: integrate passages with the prompt and condition the LLM answer on both
+w132,supported,the action step interfaces with external sources such as knowledge bases or environments
+w133,not_supported,Q4 is 73% smaller than FP16 here; the 70-75% range is not stated (borderline)
+w134,supported,frozen weights still sit in VRAM at half precision
+w135,not_supported,the PR page gives no Q8_0 size or memory figure; largest-file claim is not on it
+w136,not_supported,"source is about the 2026 CFL season, nothing on Python 2.0"
+w137,supported,explicit lazy imports with the lazy keyword
+w138,supported,"Q5_K_M superior quality, file 25% larger; Q8_0 maximum quality, requires powerful hardware"
+w139,not_supported,this table gives Q4_K_M ~4.0 GB vs F16 ~14 GB; the 73% figure is not in it
+w140,supported,"QLoRA builds on LoRA by loading the base in a lower-precision quantized format, using less memory"
