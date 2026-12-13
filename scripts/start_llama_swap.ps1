@@ -47,8 +47,8 @@ if (-not $env:QWEN_DRAFT_ARGS) {
 }
 $env:NOMIC_GGUF = Find-One $Models "*nomic-embed-text-v1.5*.gguf" "nomic-embed-text v1.5"
 
-# The bench referee is optional: set REFEREE_GGUF to its file before starting (it is passed through
-# to llama-swap as is); `assistant referee` checks it against the pin in evals\bench_v1.toml.
+# The chat referee (REFEREE_GGUF, model "referee") is optional: set REFEREE_GGUF to its file before starting
+# (it is passed through to llama-swap as is). The pinned bench v1 referee is MiniCheck (MINICHECK_GGUF, below).
 # llama-swap fills in ${env.X} across the whole config and refuses to load it when any X is unset,
 # so without a referee the variable still needs a value: a path that does not exist. Only a request
 # for the referee then fails (llama-server cannot open it); the other models load as usual. It must
@@ -88,7 +88,8 @@ if (-not $env:QWEN4_ARGS) {
     $env:QWEN4_ARGS = "-cmoe"
 }
 Write-Host "Qwen4: $env:QWEN4_GGUF ($env:QWEN4_ARGS) via $env:LLAMA_SERVER_QWEN4"
-# Referee calibration candidates (MINICHECK_GGUF, GUARDIAN_GGUF), optional in the same way.
+# MINICHECK_GGUF is the pinned bench v1 referee (evals\bench_v1.toml checks its sha256); GUARDIAN_GGUF was a
+# calibration candidate. Both are optional in the same way.
 if (-not $env:MINICHECK_GGUF) {
     $env:MINICHECK_GGUF = Join-Path $Models "no-minicheck-set.gguf"
 } elseif (-not (Test-Path $env:MINICHECK_GGUF)) { throw "MINICHECK_GGUF does not exist: $env:MINICHECK_GGUF" }
