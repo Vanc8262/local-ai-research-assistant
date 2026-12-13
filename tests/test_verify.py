@@ -363,3 +363,21 @@ def test_source_text_includes_the_text_the_search_source_gave(tmp_path):
     source = {"link": "https://github.com/x/y/releases/tag/v1", "snippet": abstract[:40], "full_content": abstract}
     page, _, both = source_text(source, "2", None, tmp_path)
     assert "Releases v1.0.1" in page and abstract in page and abstract in both
+
+
+def test_check_uses_check_step(tmp_path):
+    run_dir = make_run(tmp_path)
+    settings = settings_for(tmp_path)
+    settings.tiers["local"].steps = {"check": {"temperature": 0.4, "max_tokens": 2000}}
+    log = RunLog(settings.runs_dir)
+    bodies = []
+    inner = transport([])
+
+    def handler(request):
+        if request.url.host == "localhost":
+            bodies.append(json.loads(request.content))
+        return inner.handler(request)
+
+    gateway = Gateway(settings, log, transport=httpx.MockTransport(handler))
+    verify_run(run_dir, gateway, log, transport=httpx.MockTransport(handler))
+    assert bodies and all(b["max_tokens"] == 2000 and b["temperature"] == 0.4 for b in bodies)

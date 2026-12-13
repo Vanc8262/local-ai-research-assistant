@@ -46,6 +46,9 @@ class Tier:
             if bad:
                 raise ValueError(f"tier {self.name!r}: step {step!r} has unknown keys {sorted(bad)}; "
                                  f"allowed: {STEP_KEYS}")
+            if "thinking" in table and not isinstance(table["thinking"], bool):
+                raise ValueError(f"tier {self.name!r}: step {step!r} thinking must be true or false, "
+                                 f"not {table['thinking']!r}")
         if self.kind not in KINDS:
             raise ValueError(f"tier {self.name!r}: kind must be one of {KINDS}, not {self.kind!r}")
         # Private prompts go to any "local" tier, so a local tier must really be on this PC:
@@ -58,11 +61,14 @@ class Tier:
 
     def for_step(self, step: str) -> tuple[float, int, dict]:
         """(temperature, max_tokens, extra_body) for a step: tier's own, then the defaults, then its table."""
+        if step not in STEPS:
+            raise ValueError(f"unknown step {step!r}; known: {STEPS}")
         merged = {"temperature": self.temperature, "max_tokens": self.max_tokens,
                   **STEP_DEFAULTS.get(step, {}), **self.steps.get(step, {})}
         extra = {**self.extra_body, **merged.get("extra_body", {})}
         if "thinking" in merged:
-            extra["chat_template_kwargs"] = {"enable_thinking": merged["thinking"]}
+            extra["chat_template_kwargs"] = {**extra.get("chat_template_kwargs", {}),
+                                              "enable_thinking": merged["thinking"]}
         return merged["temperature"], merged["max_tokens"], extra
 
     @property
@@ -88,7 +94,6 @@ class ResearchSettings:
     tavily_fallback: bool = True         # public searxng research asks Tavily when SearXNG returns nothing
     web_min_sources: int = 8             # distinct web results the write-up sees at least (ldr_runner.top_up)
     web_pages: int = 6                   # searxng results per search, each with page passages; 0 = snippets only
-    writer_temperature: float | None = None   # local tiers while writing a report; None keeps the tier's
 
     def __post_init__(self) -> None:
         if not str(self.ldr_python) or str(self.ldr_python) == ".":

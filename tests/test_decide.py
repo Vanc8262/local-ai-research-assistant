@@ -195,3 +195,31 @@ def test_noul_cases_are_balanced_and_tuned_cases_are_in_the_dev_split():
     assert 0.4 <= sum(c.expect == "true" for c in nouls) / len(nouls) <= 0.6
     assert {c.id for c in cases if c.split == "dev"} == {"grade-07", "grade-08"}
     assert "label-06" not in {c.id for c in cases}   # its label was ambiguous (eval review, 2026-11-14)
+
+
+def test_decider_body_carries_decide_step_extra_body(tmp_path):
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=chat_reply({"A": 0.9, "B": 0.1}))
+
+    decider, _ = make(tmp_path, handler)
+    decider.settings.tiers["local"].steps = {"decide": {"thinking": False}}
+    decider.ask("s", noul("x"))
+    assert bodies[0]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert bodies[0]["reasoning_effort"] == "none" and bodies[0]["temperature"] == 0.0
+
+
+def test_greedy_decider_carries_decide_step_extra_body(tmp_path):
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, content=fake_model.sse({"content": "A"}))
+
+    decider, _ = make(tmp_path, handler, method="greedy")
+    decider.settings.tiers["local"].steps = {"decide": {"thinking": False}}
+    decider.ask("s", noul("x"))
+    assert bodies[0]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert bodies[0]["reasoning_effort"] == "none" and bodies[0]["temperature"] == 0.0

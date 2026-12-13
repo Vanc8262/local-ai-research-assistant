@@ -35,3 +35,18 @@ def test_load_settings_reads_steps(tmp_path):
                  'base_url = "http://localhost/v1"\nmodel = "m"\n'
                  '[tiers.x.steps.check]\nmax_tokens = 2500\nthinking = false\n', encoding="utf-8")
     assert load_settings(p).tier("x").steps == {"check": {"max_tokens": 2500, "thinking": False}}
+
+
+def test_for_step_merges_chat_template_kwargs():
+    t = tier(extra_body={"chat_template_kwargs": {"x": 1}}, steps={"check": {"thinking": False}})
+    assert t.for_step("check")[2] == {"chat_template_kwargs": {"x": 1, "enable_thinking": False}}
+
+
+def test_non_bool_thinking_raises():
+    with pytest.raises(ValueError, match="'t'.*thinking"):
+        tier(steps={"check": {"thinking": "no"}})
+
+
+def test_for_step_unknown_step_raises():
+    with pytest.raises(ValueError, match="nope"):
+        tier().for_step("nope")

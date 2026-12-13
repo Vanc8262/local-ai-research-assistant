@@ -41,7 +41,6 @@ ORIGINALS = ("report.md", "verification.json", "verification.md")
 CANDIDATE_SOURCES = 2     # sources tried for an uncited claim, the ones sharing most words with it
 MIN_REWRITE_CHARS = 20
 MIN_QUOTE_OVERLAP = 0.25  # share of a moved claim's words that its new quote must contain
-TEMPERATURE = 0.0
 
 REWRITE_PROMPT = """A sentence in a research report failed a citation check. Shorten it, by deleting words, so it says only what the passages below state.
 
@@ -221,7 +220,7 @@ def _rewrite(claim: Claim, reasons: str, sources: dict, run_dir: Path, client, m
         return ""
     prompt = REWRITE_PROMPT.format(claim=claim.text, reasons=reasons, passages="\n---\n".join(blocks))
     answer = model.ask(tier, [{"role": "user", "content": prompt}], purpose="repair", private=private,
-                       max_tokens=1000, temperature=TEMPERATURE)
+                       step="repair")
     data = json_object(answer.content)
     sentence = " ".join(CITATION_RE.sub("", str(data.get("sentence") or "")).split())
     if data.get("action") != "rewrite" or len(sentence) < MIN_REWRITE_CHARS or squash(sentence) == squash(claim.text):

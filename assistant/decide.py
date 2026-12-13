@@ -48,8 +48,10 @@ ANSWER_TOKENS = 8      # room for a stray space or newline before the letter
 LETTERS = string.ascii_uppercase
 # Gemma 4 and Qwen3.5 think before answering. LM Studio keeps the thinking out of the
 # logprobs, so with a few answer tokens the budget runs out before any letter appears.
-# Measured on 2026-11-08 (LM Studio 0.4.25): reasoning_effort "none" makes both models answer
-# straight away; chat_template_kwargs enable_thinking=false does not.
+# Measured on 2026-11-08 on LM Studio: reasoning_effort "none" makes both models answer
+# straight away; enable_thinking=false did not. llama-server honours reasoning_effort from
+# llama.cpp PR 26045 and enable_thinking from the template, so both are sent (the tier's
+# decide step adds the second).
 NO_THINKING = {"reasoning_effort": "none"}
 
 SYSTEM = ("You make one decision. Read the state and the question, then answer with the letter "
@@ -264,7 +266,8 @@ class Decider:
         headers = {"Authorization": f"Bearer {tier.api_key}"} if tier.api_key else {}
         if method == "chat":
             body = {"model": tier.model, "messages": messages, "temperature": 0.0, "max_tokens": ANSWER_TOKENS,
-                    "stream": False, "logprobs": True, "top_logprobs": TOP_LOGPROBS, **NO_THINKING}
+                    "stream": False, "logprobs": True, "top_logprobs": TOP_LOGPROBS,
+                    **tier.for_step("decide")[2], **NO_THINKING}
             resp = self.http.post(f"{tier.base_url}/chat/completions", json=body, headers=headers)
             data = self._json(resp)
             choice_ = (data.get("choices") or [{}])[0]
@@ -305,7 +308,7 @@ class Decider:
 
     def _greedy(self, messages: list[dict], tier: Tier, purpose: str, letters: str) -> tuple[dict, str]:
         result = self.gateway.ask(tier.name, messages, purpose=f"{purpose} (greedy)", private=True,
-                                  max_tokens=ANSWER_TOKENS * 4, temperature=0.0, extra_body=NO_THINKING)
+                                  max_tokens=ANSWER_TOKENS * 4, temperature=0.0, step="decide", extra_body=NO_THINKING)
         if result.error:
             raise Unsupported(result.error)
         found = re.search(r"\b([A-Z])\b", result.content or "")

@@ -32,12 +32,11 @@ class ProxyError(Exception):
 
 class Proxy:
     def __init__(self, settings: Settings, gateway: Gateway, *, private: bool = True,
-                 local_temperature: float | None = None, search=None) -> None:
+                 search=None) -> None:
         self.search = search   # query -> results, served at POST /search for LDR's page retriever
         self.settings = settings
         self.gateway = gateway
         self.private = private
-        self.local_temperature = local_temperature   # overrides a local tier's own; cloud tiers keep theirs
         # LM Studio answers one request at a time anyway, and this keeps run-log
         # step numbers in order.
         self._lock = threading.Lock()
@@ -64,10 +63,10 @@ class Proxy:
         tier = self.resolve(str(body.get("model", self.settings.default_tier)))
         options = {"purpose": PURPOSE, "private": self.private,
                    "max_tokens": body.get("max_tokens") or body.get("max_completion_tokens"),
-                   "tools": body.get("tools")}
+                   "tools": body.get("tools"), "step": "research"}
         with self._lock:
             try:
-                result = self.gateway.ask(tier.name, body["messages"], **options, temperature=self._temperature(tier))
+                result = self.gateway.ask(tier.name, body["messages"], **options)
             except PrivacyError as exc:
                 raise ProxyError(403, str(exc), "privacy_blocked") from None
             except TierNotReady as exc:
@@ -78,8 +77,7 @@ class Proxy:
                 options["purpose"] = f"{PURPOSE} (fallback from {tier.name})"
                 tier = self.settings.tier(self.settings.default_tier)
                 try:
-                    result = self.gateway.ask(tier.name, body["messages"], **options,
-                                              temperature=self._temperature(tier))
+                    result = self.gateway.ask(tier.name, body["messages"], **options)
                 except PrivacyError as exc:
                     raise ProxyError(403, str(exc), "privacy_blocked") from None
                 except TierNotReady as exc:
@@ -87,9 +85,6 @@ class Proxy:
         if result.error:
             raise ProxyError(502, result.error, "upstream_error")
         return tier, result
-
-    def _temperature(self, tier: Tier) -> float | None:
-        return self.local_temperature if tier.kind == "local" else None
 
     def _can_fall_back(self, tier: Tier) -> bool:
         return tier.kind == "cloud" and self.settings.default_tier != tier.name
