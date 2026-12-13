@@ -7,7 +7,7 @@ from assistant.config import Settings, Tier
 from assistant.gateway import Gateway
 from assistant.runlog import RunLog, read_run
 from assistant.text import best_passages, html_to_text
-from assistant.verify import (missing_facts, parse_verdict, split_claims,
+from assistant.verify import (fetch_source, missing_facts, parse_verdict, split_claims,
                               verify_run, quote_in_source, PROMPT, COMBINED_PROMPT)
 
 REPORT = """# What is new in Python 3.15?
@@ -438,3 +438,10 @@ def test_only_claims_whose_every_check_failed_are_check_errors():
     summary = Verification(claims).summary()
     assert summary["check_errors"] == 1
     assert summary["decider_calls"] == 0
+
+
+def test_fetch_source_gives_empty_text_for_a_link_with_no_host(tmp_path):
+    cache = tmp_path / "p.txt"
+    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text="x"))) as client:
+        assert fetch_source(client, "http:///go/v1/x", cache) == ""
+    assert cache.read_text(encoding="utf-8") == ""

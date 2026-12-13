@@ -232,7 +232,7 @@ def fetch_source(client: httpx.Client, url: str, cache: Path) -> str:
             text = html_to_text(resp.text)
         elif resp.status_code == 200 and kind.startswith("text/"):
             text = " ".join(resp.text.split())
-    except httpx.HTTPError:
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError):   # a link that cannot be requested is a failed fetch
         pass
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(text, encoding="utf-8")

@@ -61,3 +61,16 @@ def test_web_pages_loads_without_the_gateway():
     out = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, check=True).stdout
     for module in ("assistant.gateway", "assistant.client", "assistant.verify", "bench"):
         assert f"'{module}" not in out, out
+
+
+def test_hits_with_no_host_are_dropped():
+    def handler(request):
+        if request.url.path == "/search":
+            return httpx.Response(200, json={"results": [
+                {"title": "Bad", "url": "/go/v1/x", "content": "relative"},
+                {"title": "Bad2", "url": "http:///go/v1/x", "content": "empty host"},
+                {"title": "Good", "url": "https://a.example/p", "content": "fine"}]})
+        return httpx.Response(503)
+
+    hits = search_pages("http://127.0.0.1:8888", "q", transport=httpx.MockTransport(handler))
+    assert [h["url"] for h in hits] == ["https://a.example/p"]

@@ -100,6 +100,8 @@ def search_pages(searxng_url: str, query: str, k: int = 6, transport=None, tavil
                 hits, engine = searxng_hits(client, searxng_url, query, k, engines=TOPIC_ENGINES), "searxng-topic"
             hits = [{**h, "engine": engine, "layer": "cloud" if engine == "tavily" else "bonus"} for h in hits]
 
+        hits = [h for h in hits if urlparse(h["url"]).hostname]   # a link with no host can be neither fetched nor cited
+
         def fetch(hit):
             if offline and urlparse(hit["url"]).hostname not in LOOPBACK:
                 return ""   # offline: only kiwix-serve's own pages are fetched
