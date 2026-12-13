@@ -109,6 +109,8 @@ def bench(tmp_path, monkeypatch):
     (repo / "evals").mkdir(parents=True)
     (repo / "results").mkdir()
     monkeypatch.setattr(cli, "REPO_ROOT", repo)
+    # these tests are about the ledger; tests/test_preflight.py puts the real preflight rule back
+    monkeypatch.setattr(cli.preflight, "require_passed", lambda key, root: None)
     runs = tmp_path / "runs"
     config = tmp_path / "assistant.toml"
     config.write_text(CONFIG.format(runs=runs.as_posix()), encoding="utf-8")
