@@ -12,8 +12,8 @@ Source: What 's new in Python 3.15 — Python 3.15.1 documentation https://docs.
 - Van: supported
 - Claude: not_supported (3.15's profiling package with Tachyon is there; the co-equal claim that 3.14 also introduced library changes is not)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w010
 
@@ -24,8 +24,8 @@ Source: LoRA vs. QLoRA : Efficient fine-tuning techniques for LLMs - Modal https
 - Van: supported
 - Claude: not_supported (source credits quantising the low-rank matrices (4x); data type optimisations and memory management strategies are not there)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w014
 
@@ -36,8 +36,8 @@ Source: The AWS Well-Architected Framework Explained | StratusGrid https://strat
 - Van: supported
 - Claude: not_supported (the passages' reliability text has recovery and horizontal scaling; dynamically acquiring resources to meet demand is not there)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w015
 
@@ -48,8 +48,8 @@ Source: llama.cpp pull request 1684: k-quants (new quantization types, sizes and
 - Van: supported
 - Claude: not_supported (K_M uses Q6_K for half of attention.wv/feed_forward.w2 is there; "Mosty" as what K_M stands for, and "most sensitive parts", are not)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w024
 
@@ -60,8 +60,8 @@ Source: AWS Well-Architected Framework: Six Key Pillars | Cloudticity https://bl
 - Van: supported
 - Claude: not_supported (the reliability text gives high availability and recovery; monitoring and learning from operational events are operational excellence here)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w038
 
@@ -72,8 +72,8 @@ Source: LoRA vs. QLoRA : Efficient fine-tuning techniques for LLMs - Modal https
 - Van: supported
 - Claude: not_supported (this source says QLoRA quantises the low-rank matrices, not the base model weights)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w040
 
@@ -84,8 +84,8 @@ Source: QLoRA: Efficient Finetuning of Quantized LLMs (p. 2) file:///C:/Users/va
 - Van: supported
 - Claude: not_supported (page 2 mentions gradient checkpointing spikes, not activation and gradient overhead after quantisation)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w047
 
@@ -96,8 +96,8 @@ Source: Python 3.15: Cool New Features for You to Try – Real Python https://re
 - Van: not_supported
 - Claude: supported (abi3t, a new stable ABI for free-threaded builds (PEP 803))
 
-final: 
-reason: 
+final: not_supported
+reason: Van's label; Claude conceded: the 'no-GIL' gloss and 'crucial' are not in the source
 
 ## w048
 
@@ -108,8 +108,8 @@ Source: llama.cpp pull request 1684: k-quants (new quantization types, sizes and
 - Van: supported
 - Claude: not_supported (Q6_K for half of attention.wv/feed_forward.w2 is there; less quality loss than uniform Q4 is not stated)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w051
 
@@ -120,8 +120,8 @@ Source: LoRA vs. QLoRA : Efficient fine-tuning techniques for LLMs - Modal https
 - Van: supported
 - Claude: not_supported (this source has QLoRA quantising the low-rank matrices, not tackling base-model storage)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w054
 
@@ -132,8 +132,8 @@ Source: llama.cpp quantize README (quantization types, size and perplexity) (p. 
 - Van: supported
 - Claude: not_supported (the README page has only the table and links; the purpose claim is not there)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w060
 
@@ -144,8 +144,8 @@ Source: llama.cpp quantize README (quantization types, size and perplexity) (p. 
 - Van: supported
 - Claude: not_supported (7.95 GiB and 50.93 t/s are there; Q8_0 as the preferred choice for quality is not stated in this table)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w065
 
@@ -156,8 +156,8 @@ Source: AWS Well-Architected Framework: The 6 Pillars Explained in Detail https:
 - Van: supported
 - Claude: not_supported (eliminating unnecessary costs is there; maximising business value is not in this source)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w069
 
@@ -168,8 +168,8 @@ Source: llama.cpp pull request 1684: k-quants (new quantization types, sizes and
 - Van: supported
 - Claude: not_supported (Q6_K for half of attention.wv/feed_forward.w2 is there; "most critical parts" and mitigating quality loss are not stated)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w071
 
@@ -180,8 +180,8 @@ Source: llama.cpp pull request 1684: k-quants (new quantization types, sizes and
 - Van: supported
 - Claude: not_supported (the PR page names Q8_0 only for block size; it doesn't compare its precision with the Q4/Q5 mixes)
 
-final: 
-reason: 
+final: supported
+reason: Van's label; Claude called it borderline (8-bit vs 4/5-bit makes the comparison near-obvious)
 
 ## w073
 
@@ -192,8 +192,8 @@ Source: PDF AWS Well-Architected Framework https://pages.awscloud.com/rs/112-TZM
 - Van: supported
 - Claude: not_supported (general design principles and specific best practices are there; advice for different workloads is not (the guidance is by pillar))
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w085
 
@@ -204,8 +204,8 @@ Source: Self-RAG: Learning to Retrieve, Generate and Critique through Self-Refle
 - Van: supported
 - Claude: not_supported (retrieving multiple times is there; re-triggering when grounding is insufficient is not in this source)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w106
 
@@ -216,8 +216,8 @@ Source: Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Refl
 - Van: not_supported
 - Claude: supported (conventional RAG retrieves regardless of need (example needs no factual knowledge); Self-RAG retrieves on demand (borderline))
 
-final: 
-reason: 
+final: not_supported
+reason: Van's label; Claude conceded: the source does not say Self-RAG skips retrieval when facts aren't needed
 
 ## w113
 
@@ -228,8 +228,8 @@ Source: llama.cpp quantize README (quantization types, size and perplexity) (p. 
 - Van: supported
 - Claude: not_supported (the table gives size and bits/weight; no quality-loss figures on this page)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w122
 
@@ -240,8 +240,8 @@ Source: QLoRA: Efficient Finetuning of Quantized LLMs - arXiv https://arxiv.org/
 - Van: supported
 - Claude: not_supported (this excerpt doesn't say standard LoRA keeps the base weights in 16-bit)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
 
 ## w133
 
@@ -252,8 +252,8 @@ Source: LLM Quantization Explained: Run Bigger Models on Less RAM - Enclave AI -
 - Van: supported
 - Claude: not_supported (Q4 is 73% smaller than FP16 here; the 70-75% range is not stated (borderline))
 
-final: 
-reason: 
+final: supported
+reason: Van's label; Claude called it borderline (the source's 73% sits inside 70-75%)
 
 ## w135
 
@@ -264,5 +264,5 @@ Source: llama.cpp pull request 1684: k-quants (new quantization types, sizes and
 - Van: supported
 - Claude: not_supported (the PR page gives no Q8_0 size or memory figure; largest-file claim is not on it)
 
-final: 
-reason: 
+final: not_supported
+reason: Van accepted Claude's suggestion (strict rule: claim not stated in the source)
