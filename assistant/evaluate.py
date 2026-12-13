@@ -203,7 +203,7 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
     out_dir = Path(settings.runs_dir) / f"eval-{eval_id or new_run_id()}"
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = build_manifest(settings, modes=modes, runs=runs, question_ids=[q.id for q in questions],
-                              questions_path=questions_path, bench=bench)
+                              questions_path=questions_path, bench=bench, server_tier=candidate_tier)
     write_manifest(out_dir, manifest)
     rows = []
     with Timeline(out_dir / "ram.csv", interval_s=ram_interval_s) as ram:

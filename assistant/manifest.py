@@ -67,27 +67,30 @@ def _fetch_props(url: str) -> dict:
     return httpx.get(url, timeout=300).json()   # a cold model load can take minutes
 
 
-def server_info(settings: Settings, fetch_props=None, config_path: Path | None = None) -> dict:
-    """The llama.cpp build that serves the local tiers (llama-server's /props via llama-swap, as in
-    bench_spec.served_model_path) and the llama-swap launch command of each such model. Both are
-    best effort: an unreachable server gives build "" and a missing config gives no commands."""
+def server_info(settings: Settings, tier_name: str | None = None, fetch_props=None,
+                config_path: Path | None = None) -> dict:
+    """The llama.cpp build that serves the tier the run uses (llama-server's /props via llama-swap,
+    as in bench_spec.served_model_path) and the llama-swap launch command of each local model.
+    Only that one tier is probed: the request loads its model, and probing more would swap models
+    for nothing. Best effort: no local tier or an unreachable server gives build ""; a missing
+    config gives no commands."""
     fetch_props = fetch_props or _fetch_props
     config_path = Path(config_path or REPO_ROOT / "services" / "llama-swap" / "config.yaml")
     local = [t for t in settings.tiers.values() if t.kind == "local"]
+    used = settings.tier(tier_name or settings.default_tier)
     build = ""
-    for tier in local:
-        url = f"{tier.base_url.removesuffix('/').removesuffix('/v1')}/upstream/{tier.model}/props"
+    if used.kind == "local":
+        url = f"{used.base_url.removesuffix('/').removesuffix('/v1')}/upstream/{used.model}/props"
         try:
             build = str(fetch_props(url).get("build_info") or "")
         except Exception:   # noqa: BLE001 - the manifest must not fail because the server is down
-            continue
-        if build:
-            break
+            pass
     try:
         text = config_path.read_text(encoding="utf-8")
     except OSError:
         text = ""
     commands = {}
+    # shortcut: regex needs 2/4/6-space indentation and the `cmd: |` form; use a YAML parser if the config format changes.
     # No yaml module here: each entry is `  "name":` then `    cmd: |` and an indented block.
     for name, cmd in re.findall(r'^  "?([^"\n:]+)"?:\n    cmd: \|\n((?:      .*\n?)+)', text, re.MULTILINE):
         if any(t.model == name for t in local):
@@ -98,7 +101,7 @@ def server_info(settings: Settings, fetch_props=None, config_path: Path | None =
 def build_manifest(settings: Settings, *, modes: list[str], runs: int, question_ids: list[str],
                    questions_path: str | Path | None = None, env=os.environ, hash_files: bool = True,
                    bench: dict | None = None, fetch_props=None,
-                   llama_swap_config: Path | None = None) -> dict:
+                   llama_swap_config: Path | None = None, server_tier: str | None = None) -> dict:
     """bench: the research bench stamp of a candidate run (version, split, candidate, candidate_key,
     candidate_gguf_sha256), saved under "bench" so a score names the bench and candidate it is for."""
     tiers = {}
@@ -121,7 +124,7 @@ def build_manifest(settings: Settings, *, modes: list[str], runs: int, question_
         "runs": runs,
         "questions": question_ids,
         "gguf": gguf_files(env, hash_files),
-        "server": server_info(settings, fetch_props, llama_swap_config),
+        "server": server_info(settings, server_tier, fetch_props, llama_swap_config),
     }
     if questions_path and Path(questions_path).is_file():
         manifest["questions_file"] = {"path": str(questions_path), "sha256": sha256_file(Path(questions_path))}
