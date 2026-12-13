@@ -1,0 +1,98 @@
+A3 runs/eval-20261213-055710-443e8e
+  lora-vs-qlora: ok, research 279.6s verify 270.9s repair 619.7s, claims 9, unchecked 5, decider_errors 0, facts 0.5
+  aws-pillars: ok, research 227.8s verify 377.5s repair 995.0s, claims 11, unchecked 8, decider_errors 0, facts 0.5
+  reports 2/2, unchecked 13, decider_errors 0
+  length/calls by phase: research 0/8, verify 26/33, repair 78/78
+  tokens prompt/completion by phase: research 13150/23830, verify 26227/46677, repair 61950/117000
+  calls with reasoning 119, median reasoning chars 6517
+A2 runs/eval-20261213-064540-64b9b0
+  lora-vs-qlora: ok, research 49.6s verify 16.0s repair 8.2s, claims 7, unchecked 0, decider_errors 0, facts 0.25
+  aws-pillars: ok, research 46.2s verify 19.1s repair 0.9s, claims 11, unchecked 0, decider_errors 0, facts 0.667
+  kv-cache: ok, research 46.9s verify 27.8s repair 9.4s, claims 13, unchecked 0, decider_errors 0, facts 1.0
+  reports 3/3, unchecked 0, decider_errors 0
+  length/calls by phase: research 0/13, verify 0/33, repair 0/12
+  tokens prompt/completion by phase: research 22520/1570, verify 25846/2261, repair 8772/592
+  calls with reasoning 58, median reasoning chars 0
+A1 runs/eval-20261213-065019-ad3d61
+  lora-vs-qlora: ok, research 467.1s verify 65.0s repair 205.4s, claims 2, unchecked 1, decider_errors 0, facts 0.25
+  reports 1/1, unchecked 1, decider_errors 0
+  length/calls by phase: research 2/5, verify 2/3, repair 8/9
+  tokens prompt/completion by phase: research 9219/24455, verify 2511/4390, repair 7699/12990
+  calls with reasoning 17, median reasoning chars 5982
+R1-qwen runs/eval-20261213-023157-f09a20
+  python-mro: ok, research 282.9s verify 37.3s repair 107.3s, claims 1, unchecked 1, decider_errors 0, facts 0.25
+  asyncio-single-thread: ok, research 277.2s verify 287.5s repair 865.2s, claims 7, unchecked 7, decider_errors 0, facts 0.5
+  cpython-memory-freeing: no_report, research 312.0s verify s repair s, claims , unchecked , decider_errors , facts 
+  semver-numbers: no_report, research 284.7s verify s repair s, claims , unchecked , decider_errors , facts 
+  solid-l-principle: no_report, research 311.9s verify s repair s, claims , unchecked , decider_errors , facts 
+  mutation-testing: ok, research 312.7s verify 317.4s repair 956.7s, claims 9, unchecked 9, decider_errors 0, facts 0.5
+  circuit-breaker: ok, research 299.4s verify 359.9s repair 1078.1s, claims 10, unchecked 10, decider_errors 0, facts 0.75
+  s3-read-after-write: no_report, research 294.9s verify s repair s, claims , unchecked , decider_errors , facts 
+  twelve-factor-config: no_report, research 310.6s verify s repair s, claims , unchecked , decider_errors , facts 
+  batch-norm-train-vs-infer: no_report, research 278.5s verify s repair s, claims , unchecked , decider_errors , facts 
+  boosting-vs-forest: no_report, research 300.5s verify s repair s, claims , unchecked , decider_errors , facts 
+  imbalanced-accuracy: no_report, research 308.2s verify s repair s, claims , unchecked , decider_errors , facts 
+  bpe-tokenizer: ok, research 295.9s verify 205.6s repair 525.6s, claims 8, unchecked 5, decider_errors 0, facts 0.25
+  temperature-top-p: ok, research 295.0s verify 112.2s repair 210.4s, claims 5, unchecked 2, decider_errors 0, facts 0.0
+  mcp-protocol: no_report, research 289.3s verify s repair s, claims , unchecked , decider_errors , facts 
+  reflexion-agents: no_report, research 304.5s verify s repair s, claims , unchecked , decider_errors , facts 
+  swe-bench: ok, research 234.8s verify 131.9s repair 308.7s, claims 5, unchecked 3, decider_errors 0, facts 0.5
+  reports 7/17, unchecked 37, decider_errors 0
+  length/calls by phase: research 45/69, verify 76/84, repair 228/228
+  tokens prompt/completion by phase: research 88542/372816, verify 58914/122073, repair 159348/342000
+  calls with reasoning 381, median reasoning chars 6835
+R1-gemma runs/eval-20261212-223816-5d9520
+  python-mro: ok, research 101.0s verify 33.7s repair 18.6s, claims 5, unchecked 0, decider_errors 0, facts 0.5
+  python-mro: ok, research 20.8s verify 259.3s repair 32.6s, claims 15, unchecked 0, decider_errors 0, facts 0.75
+  asyncio-single-thread: ok, research 104.4s verify 46.7s repair 0.9s, claims 5, unchecked 0, decider_errors 0, facts 0.75
+  asyncio-single-thread: ok, research 21.5s verify 337.8s repair 0.9s, claims 19, unchecked 0, decider_errors 0, facts 1.0
+  cpython-memory-freeing: ok, research 131.0s verify 42.8s repair 18.9s, claims 4, unchecked 0, decider_errors 0, facts 0.667
+  cpython-memory-freeing: ok, research 23.1s verify 457.0s repair 0.9s, claims 17, unchecked 0, decider_errors 0, facts 1.0
+  semver-numbers: ok, research 102.1s verify 28.9s repair 0.9s, claims 4, unchecked 0, decider_errors 0, facts 0.25
+  semver-numbers: ok, research 21.1s verify 238.2s repair 0.9s, claims 17, unchecked 0, decider_errors 0, facts 0.75
+  solid-l-principle: ok, research 102.3s verify 15.1s repair 0.9s, claims 2, unchecked 0, decider_errors 0, facts 0.75
+  solid-l-principle: ok, research 14.7s verify 129.2s repair 0.9s, claims 6, unchecked 0, decider_errors 0, facts 1.0
+  mutation-testing: ok, research 106.6s verify 71.0s repair 0.9s, claims 9, unchecked 0, decider_errors 0, facts 0.5
+  mutation-testing: ok, research 20.0s verify 297.1s repair 30.4s, claims 13, unchecked 0, decider_errors 0, facts 1.0
+  circuit-breaker: ok, research 106.1s verify 91.9s repair 0.9s, claims 10, unchecked 0, decider_errors 0, facts 0.75
+  circuit-breaker: ok, research 21.6s verify 455.9s repair 0.9s, claims 18, unchecked 0, decider_errors 0, facts 1.0
+  s3-read-after-write: ok, research 120.1s verify 40.4s repair 32.3s, claims 4, unchecked 0, decider_errors 0, facts 1.0
+  s3-read-after-write: ok, research 16.7s verify 343.1s repair 97.9s, claims 9, unchecked 0, decider_errors 0, facts 1.0
+  twelve-factor-config: ok, research 119.6s verify 78.5s repair 32.1s, claims 4, unchecked 0, decider_errors 0, facts 0.5
+  twelve-factor-config: ok, research 17.8s verify 175.0s repair 0.9s, claims 10, unchecked 0, decider_errors 0, facts 1.0
+  batch-norm-train-vs-infer: ok, research 98.4s verify 92.0s repair 25.2s, claims 10, unchecked 0, decider_errors 0, facts 0.5
+  batch-norm-train-vs-infer: ok, research 22.0s verify 241.8s repair 0.9s, claims 12, unchecked 0, decider_errors 0, facts 0.75
+  boosting-vs-forest: ok, research 100.1s verify 53.6s repair 27.7s, claims 8, unchecked 0, decider_errors 0, facts 0.5
+  boosting-vs-forest: ok, research 20.9s verify 493.8s repair 204.8s, claims 18, unchecked 1, decider_errors 0, facts 1.0
+  imbalanced-accuracy: ok, research 111.4s verify 110.5s repair 0.9s, claims 16, unchecked 0, decider_errors 0, facts 1.0
+  imbalanced-accuracy: ok, research 21.3s verify 352.8s repair 1.0s, claims 20, unchecked 0, decider_errors 0, facts 1.0
+  bpe-tokenizer: ok, research 101.3s verify 71.6s repair 0.9s, claims 6, unchecked 0, decider_errors 0, facts 0.25
+  bpe-tokenizer: ok, research 20.4s verify 334.3s repair 0.9s, claims 15, unchecked 0, decider_errors 0, facts 1.0
+  temperature-top-p: ok, research 102.0s verify 103.1s repair 0.9s, claims 11, unchecked 0, decider_errors 0, facts 0.25
+  temperature-top-p: ok, research 20.8s verify 434.0s repair 14.1s, claims 19, unchecked 0, decider_errors 0, facts 1.0
+  mcp-protocol: ok, research 113.1s verify 120.5s repair 0.9s, claims 9, unchecked 0, decider_errors 0, facts 0.2
+  mcp-protocol: ok, research 20.6s verify 412.9s repair 0.9s, claims 18, unchecked 0, decider_errors 0, facts 0.4
+  reflexion-agents: ok, research 115.1s verify 53.0s repair 16.1s, claims 5, unchecked 0, decider_errors 0, facts 0.2
+  reflexion-agents: ok, research 19.1s verify 212.5s repair 0.9s, claims 9, unchecked 0, decider_errors 0, facts 0.8
+  swe-bench: ok, research 100.0s verify 56.0s repair 0.9s, claims 8, unchecked 0, decider_errors 0, facts 0.5
+  swe-bench: ok, research 19.2s verify 311.6s repair 0.9s, claims 14, unchecked 0, decider_errors 0, facts 0.75
+  rrf-fusion: ok, research 127.4s verify 108.6s repair 8.4s, claims 10, unchecked 0, decider_errors 0, facts 0.333
+  rrf-fusion: ok, research 20.6s verify 358.3s repair 26.3s, claims 18, unchecked 0, decider_errors 0, facts 0.667
+  ragas-metrics: ok, research 90.4s verify 133.0s repair 0.9s, claims 11, unchecked 0, decider_errors 0, facts 1.0
+  ragas-metrics: ok, research 19.5s verify 331.7s repair 0.9s, claims 13, unchecked 0, decider_errors 0, facts 1.0
+  lost-in-the-middle: ok, research 109.4s verify 85.1s repair 32.3s, claims 5, unchecked 0, decider_errors 0, facts 0.75
+  lost-in-the-middle: ok, research 18.9s verify 195.5s repair 0.9s, claims 6, unchecked 0, decider_errors 0, facts 0.75
+  ollama-packaging: ok, research 106.6s verify 65.3s repair 29.1s, claims 7, unchecked 0, decider_errors 0, facts 0.5
+  ollama-packaging: ok, research 20.3s verify 364.0s repair 57.4s, claims 14, unchecked 0, decider_errors 0, facts 1.0
+  apple-mlx: ok, research 105.2s verify 43.5s repair 0.9s, claims 5, unchecked 0, decider_errors 0, facts 0.25
+  apple-mlx: ok, research 21.8s verify 382.5s repair 0.9s, claims 11, unchecked 0, decider_errors 0, facts 0.75
+  simpsons-paradox: ok, research 131.6s verify 50.2s repair 0.9s, claims 6, unchecked 0, decider_errors 0, facts 0.5
+  simpsons-paradox: ok, research 19.7s verify 234.9s repair 42.7s, claims 11, unchecked 0, decider_errors 0, facts 0.75
+  sql-window-functions: ok, research 97.0s verify 56.7s repair 1.0s, claims 5, unchecked 0, decider_errors 0, facts 0.333
+  sql-window-functions: ok, research 19.9s verify 560.2s repair 1.0s, claims 22, unchecked 0, decider_errors 0, facts 0.667
+  parquet-columnar: ok, research 110.7s verify 36.6s repair 0.9s, claims 5, unchecked 0, decider_errors 0, facts 0.5
+  parquet-columnar: ok, research 19.8s verify 307.4s repair 11.3s, claims 14, unchecked 0, decider_errors 0, facts 1.0
+  reports 50/50, unchecked 1, decider_errors 0
+  length/calls by phase: research 0/250, verify 2/1118, repair 2/82
+  tokens prompt/completion by phase: research 856998/134528, verify 994467/676379, repair 80265/50881
+  calls with reasoning 1450, median reasoning chars 2063
