@@ -97,7 +97,7 @@ Source: Python 3.15: Cool New Features for You to Try – Real Python https://re
 - Claude: supported (abi3t, a new stable ABI for free-threaded builds (PEP 803))
 
 final: not_supported
-reason: Van's label; Claude conceded: the 'no-GIL' gloss and 'crucial' are not in the source
+reason: Van's final call (02:37 UTC), Claude agreed: the 'no-GIL' gloss and 'crucial' are not in the source
 
 ## w048
 
@@ -180,8 +180,8 @@ Source: llama.cpp pull request 1684: k-quants (new quantization types, sizes and
 - Van: supported
 - Claude: not_supported (the PR page names Q8_0 only for block size; it doesn't compare its precision with the Q4/Q5 mixes)
 
-final: supported
-reason: Van's label; Claude called it borderline (8-bit vs 4/5-bit makes the comparison near-obvious)
+final: not_supported
+reason: Van's final call (02:37 UTC): the PR never compares Q8_0's precision with the Q4/Q5 mixes
 
 ## w073
 
@@ -217,7 +217,7 @@ Source: Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Refl
 - Claude: supported (conventional RAG retrieves regardless of need (example needs no factual knowledge); Self-RAG retrieves on demand (borderline))
 
 final: not_supported
-reason: Van's label; Claude conceded: the source does not say Self-RAG skips retrieval when facts aren't needed
+reason: Van's final call (02:37 UTC), Claude agreed: the source does not say Self-RAG skips retrieval when facts aren't needed
 
 ## w113
 
@@ -252,8 +252,8 @@ Source: LLM Quantization Explained: Run Bigger Models on Less RAM - Enclave AI -
 - Van: supported
 - Claude: not_supported (Q4 is 73% smaller than FP16 here; the 70-75% range is not stated (borderline))
 
-final: supported
-reason: Van's label; Claude called it borderline (the source's 73% sits inside 70-75%)
+final: not_supported
+reason: Van's final call (02:37 UTC): the source says 73%; the 70-75% range is not stated
 
 ## w135
 
