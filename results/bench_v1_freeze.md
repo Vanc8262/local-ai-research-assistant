@@ -23,4 +23,8 @@ Calibration asked for supported recall of at least 0.90 and not-supported recall
 
 Any change to the referee, the scoring, the pass line or the test questions means bench v2, and v1 scores are not compared with v2. Pipeline changes stay free on the dev split; each candidate gets one test-split run per bench version, plus at most 2 retests after a miss.
 
+## After round 1 (2026-12-13)
+
+The freeze stays valid. Van approved seven fixes from the design review (`docs/superpowers/specs/2026-12-13-bench-run-machinery-design.md`). Pipeline and tier changes among them (per-model profiles, the repair retry) produce new candidate keys under rule 1; reporting, logging, the preflight and the retest eligibility rule leave v1 scores comparable; the referee threshold and scoring changes wait for bench v2. Round 1 ran with SearXNG and Kiwix down (all sources from the free APIs), which the preflight now checks.
+
 A referee pass means the referee accepted the report, not that every sentence is true.

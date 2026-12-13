@@ -258,3 +258,15 @@ These go in the bench spec's header and the README:
 4. Test questions drafted by a fresh session, approved by Van, committed; freeze bench v1.
 5. Scorecard and tie rule.
 6. First round: the default (Gemma 4 E4B) and the backup (Qwen3.5 9B), then Stage 2 sign-off against the pass line.
+
+## 10. After round 1: review and approved fixes (2026-12-13)
+
+A design review after round 1 found the process sound and the run machinery below standard: token budgets
+sized for Gemma and applied to every model, one model's settings applied to all (`writer_temperature`, the
+hard-coded temperature 0 in check and repair), failed checks silently becoming "unchecked", and no cheap run
+before a test attempt. Two departures from this design are recorded: errors through counts "unclear" in its
+denominator (6.5 said it would not), and the question files' hashes are not in the spec. Search also ran
+without SearXNG and Kiwix in round 1 (Docker was not running). Van approved seven fixes: a preflight,
+fail-loud check states, per-model profiles, logging of the settings actually sent, a retest eligibility
+rule, a hand-labelled referee audit per candidate, and a bench v2 design. The bench v1 freeze stays valid.
+Details and what each fix touches: `2026-12-13-bench-run-machinery-design.md`.

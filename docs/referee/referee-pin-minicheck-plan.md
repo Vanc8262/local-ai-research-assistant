@@ -62,3 +62,7 @@ tests/test_scorecard.py (and any test that breaks because bench_v1.toml now pins
   rates as a second measurement, kappas, prompt hash, setup hash, GGUF sha256, caveat. The scorecard reads it.
 - [ ] README research bench section: the referee is pinned MiniCheck with documented rates.
 - [ ] This plan and the decision recorded in docs/referee/.
+
+## Follow-up (2026-12-13)
+
+The design review rated the pinned referee's not_supported recall (0.600) below the usual 0.80 minimum. Van approved a referee audit per candidate (20 to 40 hand-labelled verdicts on each candidate's own statements, corrected numbers reported beside raw ones, v1 gate unchanged) and a bench v2 design that retunes the threshold on a fresh test set. See `docs/superpowers/specs/2026-12-13-bench-run-machinery-design.md`, fixes 6 and 7.
