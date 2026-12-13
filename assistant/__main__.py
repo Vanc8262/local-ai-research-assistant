@@ -62,7 +62,7 @@ from .config import load_settings
 from .decide import METHODS, Decider, noul
 from . import decide_check
 from . import calibration, claim_sample, scorecard
-from .evaluate import MODES, RUNS, load_questions, reload_model, rescore, run_eval
+from .evaluate import MODES, RUNS, EvalAborted, load_questions, reload_model, rescore, run_eval
 from .fit import fetch_llama_swap_log, parse_offload
 from .gateway import Gateway, PrivacyError, TierNotReady
 from .proxy import Proxy, make_server
@@ -343,9 +343,13 @@ def cmd_eval(settings, args) -> int:
         questions = [q for q in questions if q.id in args.only]
     # offline mode runs by default only once Kiwix copies are configured
     modes = args.mode or [m for m in MODES if m != "offline" or settings.search.kiwix_books]
-    out_dir, rows = run_eval(settings, questions, modes, verify_tier=args.verify_tier,
-                              reload=not args.no_reload, runs=RUNS if args.runs is None else args.runs,
-                              questions_path=questions_path, **_snapshot_options(args))
+    try:
+        out_dir, rows = run_eval(settings, questions, modes, verify_tier=args.verify_tier,
+                                  reload=not args.no_reload, runs=RUNS if args.runs is None else args.runs,
+                                  questions_path=questions_path, **_snapshot_options(args))
+    except EvalAborted as exc:
+        print(f"Eval aborted: {exc}")
+        return 3
     return _eval_result(out_dir, rows)
 
 
@@ -549,12 +553,15 @@ def _bench_eval(settings, args, plan: dict) -> int:
                                  reload=not args.no_reload, runs=spec.runs, candidate_tier=plan["tier"],
                                  bench=bench, eval_id=eval_id, **_snapshot_options(args),
                                  offload_probe=lambda: parse_offload(fetch_llama_swap_log(base_url)))
-    except BaseException:   # a crash or Ctrl-C still used up the attempt
+    except BaseException as stopped:   # a crash or Ctrl-C still used up the attempt
         if plan["test"]:
             try:
                 finish_attempt(ledger, attempt, "error")
             except OSError as exc:   # report it, then re-raise the eval's own exception
                 _ledger_locked(exc, _mark_error_command(attempt))
+        if isinstance(stopped, EvalAborted):
+            print(f"Eval aborted: {stopped}")
+            return 3
         raise
     own = [r for r in rows if (r.get("mode") or "local") == "local"]
     if plan["test"] and (not own or any(r.get("outcome") != "ok" for r in own)):

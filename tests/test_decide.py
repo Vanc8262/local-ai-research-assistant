@@ -223,3 +223,15 @@ def test_greedy_decider_carries_decide_step_extra_body(tmp_path):
     decider.ask("s", noul("x"))
     assert bodies[0]["chat_template_kwargs"] == {"enable_thinking": False}
     assert bodies[0]["reasoning_effort"] == "none" and bodies[0]["temperature"] == 0.0
+
+
+def test_decider_cut_off_counts_as_error(tmp_path):
+    from assistant.verify import Check, Claim, Verification, _second_opinion
+    cut = {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}
+    decider, _ = make(tmp_path, lambda r: httpx.Response(200, json=cut))
+    decision = decider.ask("s", noul("x"))
+    assert decision.error
+    check = _second_opinion(Check(index="1", verdict="supported"), Claim("X is Y.", ["1"]), ["p"], decider)
+    summary = Verification([Claim("X is Y.", ["1"], [check])]).summary()
+    # "0 errors from 0 calls" must be told apart from "1 error from 1 call"
+    assert (summary["decider_errors"], summary["decider_calls"]) == (1, 1)

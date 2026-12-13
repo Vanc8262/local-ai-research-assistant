@@ -92,6 +92,7 @@ class Check:
     combined: bool = False    # one check of all the claim's sources together
     decider_p: float | None = None   # the decider's probability that the passages support the claim
     decider_error: str = ""
+    error: str = ""   # "empty", "truncated" or "parse" when the checker's reply gave no verdict
 
 
 @dataclass
@@ -143,12 +144,19 @@ class Verification:
                                       for check in claim.checks),
             "doubted": sum(check.reason.startswith(DOUBTED) for claim in self.claims for check in claim.checks),
             "decider_errors": sum(bool(check.decider_error) for claim in self.claims for check in claim.checks),
+            # Zero errors from zero calls looks like a healthy decider; the decider only sees "supported" checks.
+            "decider_calls": sum(check.decider_p is not None or bool(check.decider_error)
+                                 for claim in self.claims for check in claim.checks),
+            "check_errors": sum(bool(claim.checks) and all(check.error for check in claim.checks)
+                                for claim in self.claims),
         }
 
 
 # What keeps a checked report from passing. "unchecked" and "partial" fail too: a report whose
 # checks never ran (the model was down, a source could not be read) has shown nothing.
 FAILING = ("uncited", "unsupported", "partial", "unchecked", "dangling_citations")
+CHECK_ERRORS_NOTE = ("The checker returned no verdict (cut off, empty or unreadable); these claims stay "
+                     "unchecked and unrepaired.")
 CAVEAT = "A pass shows the checker accepts the report, not that every sentence is true."
 
 
@@ -248,6 +256,13 @@ def parse_verdict(answer: str) -> dict:
         data = {}
     verdict = data.get("verdict") if data.get("verdict") in ("supported", "partial", "unsupported") else "unchecked"
     return {"verdict": verdict, "quote": str(data.get("quote") or ""), "reason": str(data.get("reason") or "")}
+
+
+def reply_error(answer) -> str:
+    """Why a reply gave no verdict: cut off by the token limit, empty, or text that was not a verdict."""
+    if answer.finish_reason == "length":
+        return "truncated"
+    return "parse" if (answer.content or "").strip() else "empty"
 
 
 def squash(text: str) -> str:
@@ -370,21 +385,26 @@ def check_citation(claim: Claim, index: str, sources: dict, client, run_dir: Pat
         passages.append(snippet)
     prompt = PROMPT.format(claim=claim.text, index=index, title=source.get("title", ""),
                            passages="\n---\n".join(passages))
-    parsed, raw = {"verdict": "unchecked", "quote": "", "reason": ""}, ""
+    parsed, raw, kind, cap = {"verdict": "unchecked", "quote": "", "reason": ""}, "", "", None
     for attempt in (prompt, prompt + "\n\nReply with the JSON object only, nothing before or after it."):
+        # A cut-off first reply is retried with twice the step's budget, not the same one again.
+        if kind == "truncated":
+            cap = 2 * gateway.settings.tier(tier).for_step("check")[1]
         try:
             answer = gateway.ask(tier, [{"role": "user", "content": attempt}], purpose="verify",
-                                 private=private, step="check")
+                                 private=private, step="check", **({"max_tokens": cap} if cap else {}))
         except (PrivacyError, TierNotReady) as exc:
             check.reason = str(exc)
             return check
         raw = answer.error or answer.content
         parsed = parse_verdict("" if answer.error else answer.content)
-        if parsed["verdict"] != "unchecked":
+        kind = "" if parsed["verdict"] != "unchecked" else reply_error(answer)
+        if not kind:
             break
     check.verdict, check.quote, check.reason = parsed["verdict"], parsed["quote"], parsed["reason"]
     if check.verdict == "unchecked":
-        check.reason = "model reply was not a verdict: " + " ".join(raw.split())[:300]
+        check.error = kind
+        check.reason = f"check error ({kind}): model reply was not a verdict: " + " ".join(raw.split())[:300]
     if check.verdict == "supported" and check.quote and not quote_in_source(check.quote, text):
         check.verdict, check.reason = "partial", "the model's quote is not in the source: " + check.reason
     if check.verdict == "supported" and check.missing_facts:
@@ -465,16 +485,24 @@ def _combined_check(claim: Claim, sources: dict, client, run_dir: Path, gateway,
         check.reason = "fewer than two readable sources"
         return check
     prompt = COMBINED_PROMPT.format(claim=claim.text, passages="\n---\n".join(blocks))
-    try:
-        answer = gateway.ask(tier, [{"role": "user", "content": prompt}], purpose="verify",
-                             private=private, step="check")
-    except (PrivacyError, TierNotReady) as exc:
-        check.reason = str(exc)
-        return check
-    data = json_object("" if answer.error else answer.content)
-    verdict = data.get("verdict")
-    check.verdict = verdict if verdict in ("supported", "partial", "unsupported") else "unchecked"
-    check.reason = str(data.get("reason") or "")
+    kind, cap = "", None
+    for _ in range(2):   # one retry, with twice the budget when the first reply was cut off
+        try:
+            answer = gateway.ask(tier, [{"role": "user", "content": prompt}], purpose="verify",
+                                 private=private, step="check", **({"max_tokens": cap} if cap else {}))
+        except (PrivacyError, TierNotReady) as exc:
+            check.reason = str(exc)
+            return check
+        data = json_object("" if answer.error else answer.content)
+        verdict = data.get("verdict")
+        check.verdict = verdict if verdict in ("supported", "partial", "unsupported") else "unchecked"
+        kind = "" if check.verdict != "unchecked" else reply_error(answer)
+        if not kind:
+            break
+        if kind == "truncated":
+            cap = 2 * gateway.settings.tier(tier).for_step("check")[1]
+    check.error = kind
+    check.reason = (f"check error ({kind}): " if kind else "") + str(data.get("reason") or "")
     # Quotes come as {"source", "quote"} objects; some replies give bare strings instead,
     # which count when they are in any of the claim's sources.
     quotes = []
@@ -517,7 +545,9 @@ def verification_markdown(result: Verification) -> str:
              f"({s['supported']} supported, {s['partial']} partial, {s['unsupported']} unsupported, "
              f"{s['unchecked']} unchecked)",
              f"- Citations to a missing source: {s['dangling_citations']}",
-             f"- Passes the decider doubted: {s['doubted']} (decider errors: {s['decider_errors']})",
+             f"- Passes the decider doubted: {s['doubted']} (decider errors: {s['decider_errors']} "
+             f"of {s['decider_calls']} calls)",
+             f"- Check errors: {s['check_errors']} claims. " + CHECK_ERRORS_NOTE,
              f"- Result: {'fails (' + ', '.join(failures(s)) + ')' if failures(s) else 'passes'}", "",
              CAVEAT, "",
              "## Claims that need attention", ""]

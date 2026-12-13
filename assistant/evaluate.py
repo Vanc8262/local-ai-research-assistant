@@ -71,13 +71,20 @@ GATE_MIN_CLAIMS = 6             # claims in the repaired report
 GATE_MIN_ACCURACY_BEFORE = 0.8  # supported share of checked claims before repair
 GATE_MAX_CHANGED = 5            # claims removed or rewritten by repair; the share cap is GATE_MAX_REMOVED
 RUNS = 2
+# An eval whose checker fails to give a verdict on more than this share of claims is not measuring the
+# model's checking; it stops instead of scoring a checker that was cut off or silent.
+MAX_CHECK_ERROR_SHARE = 0.02
 RELOAD_EVERY = 40   # verification model calls between reloads; a 58-claim report makes ~100
 FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repair_s", "sources", "claims", "coverage",
           "accuracy", "supported", "partial", "unsupported", "uncited", "facts", "claims_before",
           "coverage_before", "accuracy_before", "facts_before", "cited", "rewritten", "removed",
-          "removed_share", "changed", "changed_share", "unchecked", "gate_failures", "doubted", "decider_errors", "min_free_ram_mb", "local_tokens", "cloud_tokens",
+          "removed_share", "changed", "changed_share", "unchecked", "gate_failures", "doubted", "decider_errors", "decider_calls", "check_errors", "min_free_ram_mb", "local_tokens", "cloud_tokens",
           "gate", "run_id", "error", "tavily_sources", "offline_sources", "live_sources", "bonus_sources",
           "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed")
+
+
+class EvalAborted(RuntimeError):
+    """The eval stopped because too many claims got no verdict from the checker."""
 
 
 @dataclass
@@ -227,10 +234,24 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
                     ram.sample()
                     rows.append({**row, "run": run, "min_free_ram_mb": ram.low})
                     write_summary(out_dir, rows, ram.lowest)   # after every run, so a long eval can be read as it goes
+                    _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes)
             if number == 0 and offload_probe is not None and bench is not None:
                 _save_offload(out_dir, manifest, offload_probe)
     write_summary(out_dir, rows, ram.lowest)
     return out_dir, rows
+
+
+def _abort_on_check_errors(rows: list[dict], own_only: bool) -> None:
+    """Raise EvalAborted when the claims so far have more check errors than the allowed share.
+    own_only: count only the candidate's own (local) runs, because the eval also has a hybrid
+    reference row, as the bench's own-run test does."""
+    counted = [r for r in rows if not own_only or (r.get("mode") or "local") == "local"]
+    errors = sum(int(r.get("check_errors") or 0) for r in counted)
+    claims = sum(int(r.get("claims_before") or 0) for r in counted)
+    if errors > MAX_CHECK_ERROR_SHARE * claims:
+        raise EvalAborted(f"{errors} of {claims} claims got no verdict from the checker (cut off, empty or "
+                          f"unreadable), above the {MAX_CHECK_ERROR_SHARE:.0%} limit; the eval stopped. "
+                          "See check_errors in summary.csv.")
 
 
 def _save_offload(out_dir: Path, manifest: dict, probe) -> None:
@@ -302,6 +323,7 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
                supported=summary["supported"], partial=summary["partial"],
                unsupported=summary["unsupported"], uncited=summary["uncited"], facts=facts,
                doubted=repair.before["doubted"], decider_errors=summary["decider_errors"],
+               decider_calls=summary["decider_calls"], check_errors=repair.before["check_errors"],
                claims_before=repair.before["claims"], coverage_before=repair.before["citation_coverage"],
                accuracy_before=repair.before["citation_accuracy"], facts_before=facts_before,
                cited=repair.count("cited"), rewritten=repair.count("rewritten"), removed=repair.count("removed"),
@@ -362,6 +384,9 @@ def summary_markdown(rows: list[dict], lowest_ram: tuple | None = None) -> str:
                          f"(before {mean('accuracy_before'):.0%}), mean facts {mean('facts'):.0%} "
                          f"(before {mean('facts_before'):.0%}), mean claims removed {mean('removed_share'):.0%}, "
                          f"{sum(r['gate'] == 'pass' for r in done)} pass the gate.")
+            errors, claims = sum(int(r.get("check_errors") or 0) for r in done), sum(int(r.get("claims_before") or 0) for r in done)
+            lines.append(f"Check errors: {errors} of {claims} claims ({errors / claims:.1%})" if claims else "Check errors: -")
+            lines[-1] += ". The checker returned no verdict (cut off, empty or unreadable); these claims stay unchecked and unrepaired."
         used = [r for r in done if int(r.get("tavily_sources") or 0)]
         if used:
             lines.append(f"Tavily fallback (SearXNG returned nothing): {len(used)} of these reports used it, "

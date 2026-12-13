@@ -340,6 +340,14 @@ def test_a_test_run_that_raises_is_marked_error(bench):
     assert [r["status"] for r in read_ledger(bench.ledger)] == ["error"]
 
 
+def test_an_eval_aborted_for_check_errors_is_marked_error_and_exits_3(bench, capsys):
+    from assistant.evaluate import EvalAborted
+    bench.state["rows"] = EvalAborted("3 of 10 claims got no verdict")
+    assert bench("--candidate", "gemma-e4b", "--split", "test") == 3
+    assert "Eval aborted: 3 of 10 claims" in capsys.readouterr().out
+    assert [r["status"] for r in read_ledger(bench.ledger)] == ["error"]
+
+
 def test_the_same_candidate_never_runs_the_test_split_twice(bench, capsys):
     assert bench("--candidate", "gemma-e4b", "--split", "test") == 0
     capsys.readouterr()

@@ -81,6 +81,7 @@ class Card:
     gguf_file: str = ""
     ledger_status: str = ""   # the test attempt's status before the scorecard; "error" stays error
     referee_failed_share: float | None = None   # statements the referee could not judge, of all statements
+    check_error_share: float | None = None   # claims the checker gave no verdict on, of all claims checked
 
 
 @dataclass
@@ -410,6 +411,8 @@ def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env) -> Ca
     else:
         flags.append(f"{mode} reference: another writer, checked by {candidate}")
     minutes = [v["minutes"] for v in per_q.values() if v["minutes"] is not None]
+    rows = eval_rows(eval_dir, mode)
+    claims = sum(_count(r.get("claims_before")) for r in rows)
     card = Card(candidate=candidate, candidate_key=bench.get("candidate_key", ""), eval_id=Path(eval_dir).name,
                 bench_version=bench.get("version"), fit=fit,
                 facts_right=_mean(v["facts_right"] for v in per_q.values()), facts_ci=_ci(per_q, "facts_right"),
@@ -417,7 +420,8 @@ def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env) -> Ca
                 median_minutes=statistics.median(minutes) if minutes else None, per_question=per_q, flags=flags,
                 passes=False, split=bench.get("split", ""), mode=mode,
                 gguf_sha256=bench.get("candidate_gguf_sha256", ""), gguf_file=gguf,
-                referee_failed_share=pooled(per_q, "referee_failed"))
+                referee_failed_share=pooled(per_q, "referee_failed"),
+                check_error_share=sum(_count(r.get("check_errors")) for r in rows) / claims if claims else None)
     card.passes = mode == LOCAL and _passes(card, spec.pass_line)
     return card
 
@@ -623,16 +627,18 @@ def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str |
     if split != "test":
         lines += [f"This is the {split or '-'} split: the pass line counts only on the test split.", ""]
     lines += [f"Referee failed: the share of the card's statements the referee could not judge (counted as "
-              f"unclear); a card above {_pct(spec.referee.max_referee_failed)} is refused.", "",
+              f"unclear); a card above {_pct(spec.referee.max_referee_failed)} is refused. Check errors: the share "
+              "of claims the checker gave no verdict on (cut off, empty or unreadable); they stay unchecked and "
+              "unrepaired.", "",
               "| Rank | Candidate | Eval | Candidate key | GGUF sha256 | Fit | Facts right (95% CI) | "
-              "Errors through, pooled (95% CI) | Referee failed | Median minutes | Flags | Pass line |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "Errors through, pooled (95% CI) | Referee failed | Check errors | Median minutes | Flags | Pass line |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for number, card in zip(_ranks(cards), cards):
         flags = ", ".join(f for f in card.flags if f != "gpu?") or "-"
         lines.append(f"| {number or '-'} | {card.candidate} | {card.eval_id} | {card.candidate_key} | "
                      f"{card.gguf_sha256[:12] or '-'} | {_fit_cell(card)} | {_with_ci(card.facts_right, card.facts_ci)} | "
                      f"{_with_ci(card.errors_through, card.errors_ci)} | {_pct(card.referee_failed_share)} | "
-                     f"{_minutes(card.median_minutes)} | {flags} | {result(card)} |")
+                     f"{_pct(card.check_error_share)} | {_minutes(card.median_minutes)} | {flags} | {result(card)} |")
     pairs = _pairwise_lines(cards)
     if pairs:
         lines += [""] + pairs
@@ -668,7 +674,7 @@ def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str |
 
 CSV_FIELDS = ("rank", "candidate", "mode", "candidate_key", "eval_id", "bench_version", "split", "gguf_sha256",
               "gguf_file", "fit", "facts_right", "facts_ci_low", "facts_ci_high", "errors_through", "errors_ci_low",
-              "errors_ci_high", "referee_failed_share", "median_minutes", "flags", "passes", "result",
+              "errors_ci_high", "referee_failed_share", "check_error_share", "median_minutes", "flags", "passes", "result",
               "referee_supported_recall", "referee_not_supported_recall")
 
 
@@ -683,7 +689,8 @@ def _csv_row(number: str, card: Card, spec: BenchSpec) -> dict:
             "facts_right": num(card.facts_right), "facts_ci_low": ci(card.facts_ci, 0),
             "facts_ci_high": ci(card.facts_ci, 1), "errors_through": num(card.errors_through),
             "errors_ci_low": ci(card.errors_ci, 0), "errors_ci_high": ci(card.errors_ci, 1),
-            "referee_failed_share": num(card.referee_failed_share), "median_minutes": num(card.median_minutes), "flags": " | ".join(card.flags), "passes": card.passes, "result": result(card),
+            "referee_failed_share": num(card.referee_failed_share),
+            "check_error_share": num(card.check_error_share), "median_minutes": num(card.median_minutes), "flags": " | ".join(card.flags), "passes": card.passes, "result": result(card),
             "referee_supported_recall": rates[0], "referee_not_supported_recall": rates[1]}
 
 
