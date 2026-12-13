@@ -61,7 +61,7 @@ max_tokens = 6000
 [tiers.local.steps.check]
 temperature = 1.0
 thinking = true
-max_tokens = 3000
+max_tokens = 4000   # 2x the longest dev check reply (1,812 tokens, 2026-12-13)
 
 [tiers.local.steps.repair]
 temperature = 1.0

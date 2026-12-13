@@ -45,7 +45,7 @@ def test_candidate_profiles():
     gemma, qwen = settings.tier("local"), settings.tier("local-backup")
     gemma_extra = {"top_p": 0.95, "top_k": 64}
     assert gemma.for_step("research") == (1.0, 6000, {**gemma_extra, "chat_template_kwargs": {"enable_thinking": True}})
-    assert gemma.for_step("check") == (1.0, 3000, {**gemma_extra, "chat_template_kwargs": {"enable_thinking": True}})
+    assert gemma.for_step("check") == (1.0, 4000, {**gemma_extra, "chat_template_kwargs": {"enable_thinking": True}})
     assert gemma.for_step("repair") == (1.0, 3000, {**gemma_extra, "chat_template_kwargs": {"enable_thinking": True}})
     assert gemma.for_step("decide")[2]["chat_template_kwargs"] == {"enable_thinking": False}
     qwen_extra = {"top_p": 0.8, "top_k": 20, "min_p": 0.0, "presence_penalty": 1.5, "repeat_last_n": 1024,

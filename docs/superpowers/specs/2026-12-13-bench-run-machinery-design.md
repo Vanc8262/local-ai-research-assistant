@@ -159,6 +159,32 @@ reproducible from its own pipeline commit (`43ed08d`); no legacy profile is kept
   research 6,000, check 1,500, repair 1,000. A thinking-on profile is a dev experiment only: its check step
   would need 8,000 tokens or more and has no measured need yet.
 
+**Dev preflight measurements, 2026-12-13** (commit 593673c, first 3 dev questions, one run each, SearXNG
+and Kiwix up; completion tokens per call; both preflights passed with 0 cut-off replies and 0 check errors):
+
+| Candidate | Step | Calls | p50 | p90 | Max | Cap | Cap after |
+|---|---|---|---|---|---|---|---|
+| gemma-e4b (thinking on) | research | 14 | 990 | 1,532 | 1,766 | 6,000 | 6,000 |
+| gemma-e4b | check | 73 | 476 | 815 | 1,812 | 3,000 | 4,000 |
+| gemma-e4b | repair | 0 | - | - | - | 3,000 | 3,000 |
+| qwen-9b (thinking off) | research | 14 | 75 | 422 | 1,205 | 6,000 | 6,000 |
+| qwen-9b | check | 72 | 71 | 106 | 221 | 1,500 | 1,500 |
+| qwen-9b | repair | 6 | 47 | 55 | 55 | 1,000 | 1,000 |
+
+- Budget rule: a cap is at least 2x the dev p99 (with under 100 calls, the max). Gemma's check max of 1,812
+  needs 3,624, so its check cap goes to 4,000. Every other cap already holds. Gemma needed no repair on
+  these questions, so its repair cap stays at 3,000 from the round 1 numbers (round 1 hit its 1,000 cap once).
+- Gemma's thinking was on in every call (reasoning p50 3,739 characters for research, 1,761 for check).
+  Qwen's thinking was off (0 reasoning characters).
+- Sources by layer: Gemma offline 3, free APIs 17, SearXNG 4; Qwen offline 6, free APIs 20, SearXNG 3.
+- Qwen's lowest free RAM was 2,065 MB against the 2,048 MB fit limit: close enough that a test run may
+  fail fit on RAM alone.
+- The first real preflight runs found two defects that tests had missed, both fixed before these numbers:
+  the SearXNG address was read from the wrong settings object, and a search hit with no host
+  ("http:///go/v1/...") crashed the claim check.
+- The cap change makes a new candidate key, and so does any later commit, so both preflights run again at
+  the commit a test attempt uses.
+
 **The decider** (runs on the candidate's own model).
 - A one-letter answer read from logprobs: temperature 0, 8 tokens (32 for the greedy fallback), thinking
   must be off. It sends `reasoning_effort: "none"`, which llama.cpp honours since PR
