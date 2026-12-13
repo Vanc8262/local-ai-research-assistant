@@ -33,8 +33,8 @@ SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(*])")
 # Hard facts that must appear in a source verbatim: versions like 3.15 or 1.10.7,
 # percentages, and numbers with three or more digits (years, sizes, counts).
 FACT_RE = re.compile(r"\b\d+\.\d+(?:\.\d+)*\b|\b\d+(?:\.\d+)?\s?%|\b\d{3,}\b")
-# Verdicts are judgements, not writing: sample greedily so the same report gets the same
-# verdicts on every run, and a change in the score measures a change in the code.
+# Verdicts are judgements, not writing: the check step's settings (see for_step) decide the sampling,
+# and a profile may set a temperature and thinking for it.
 MIN_CLAIM_CHARS = 40
 BOLD_HEADING_RE = re.compile(r"^\*\*[^*]+\*\*:?\s*$|^[^*]*\*\*\s*$")   # a bold line, or one ending in a stray **
 NUMBERED_RE = re.compile(r"^\d+[.)]\s+")
@@ -259,9 +259,12 @@ def parse_verdict(answer: str) -> dict:
 
 
 def reply_error(answer) -> str:
-    """Why a reply gave no verdict: cut off by the token limit, empty, or text that was not a verdict."""
+    """Why a reply gave no verdict: cut off by the token limit, no reply at all (transport), empty, or
+    text that was not a verdict."""
     if answer.finish_reason == "length":
         return "truncated"
+    if answer.error:
+        return "transport"
     return "parse" if (answer.content or "").strip() else "empty"
 
 

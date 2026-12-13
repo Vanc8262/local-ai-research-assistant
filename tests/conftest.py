@@ -20,3 +20,11 @@ def no_server_probe(monkeypatch):
     """The manifest asks llama-swap for its build; tests must never reach a real server."""
     from assistant import manifest
     monkeypatch.setattr(manifest, "_fetch_props", lambda url: {})
+
+
+@pytest.fixture(autouse=True)
+def no_real_gguf_hashing(monkeypatch):
+    """The user's shell names multi-GB GGUF files; a test that needs one sets it itself."""
+    from assistant import manifest
+    for name in manifest.GGUF_ENVS:
+        monkeypatch.delenv(name, raising=False)

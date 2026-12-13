@@ -445,3 +445,11 @@ def test_fetch_source_gives_empty_text_for_a_link_with_no_host(tmp_path):
     with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text="x"))) as client:
         assert fetch_source(client, "http:///go/v1/x", cache) == ""
     assert cache.read_text(encoding="utf-8") == ""
+
+
+def test_reply_error_names_a_gateway_error_transport():
+    from types import SimpleNamespace
+    from assistant.verify import reply_error
+    assert reply_error(SimpleNamespace(finish_reason=None, error="HTTP 500", content="")) == "transport"
+    assert reply_error(SimpleNamespace(finish_reason="length", error=None, content="")) == "truncated"
+    assert reply_error(SimpleNamespace(finish_reason="stop", error=None, content="")) == "empty"

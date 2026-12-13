@@ -801,3 +801,14 @@ def test_scorecard_prints_check_error_share(tmp_path):
     plain = make_eval(tmp_path, "eval-b", questions(3))   # an eval from before the column existed
     (old,), _ = build_cards([plain], SPEC, env={})
     assert old.check_error_share is None
+
+
+def test_check_error_share_is_unknown_without_the_column(tmp_path):
+    out = make_eval(tmp_path, "eval-c", questions(2, claims_before=20))
+    text = (out / "summary.csv").read_text(encoding="utf-8").splitlines()
+    names = text[0].split(",")
+    drop = names.index("check_errors")
+    kept = [",".join(v for i, v in enumerate(line.split(",")) if i != drop) for line in text]
+    (out / "summary.csv").write_text("\n".join(kept) + "\n", encoding="utf-8")
+    (old,), _ = build_cards([out], SPEC, env={})
+    assert old.check_error_share is None

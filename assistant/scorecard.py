@@ -421,7 +421,8 @@ def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env) -> Ca
                 passes=False, split=bench.get("split", ""), mode=mode,
                 gguf_sha256=bench.get("candidate_gguf_sha256", ""), gguf_file=gguf,
                 referee_failed_share=pooled(per_q, "referee_failed"),
-                check_error_share=sum(_count(r.get("check_errors")) for r in rows) / claims if claims else None)
+                check_error_share=(sum(_count(r.get("check_errors")) for r in rows) / claims
+                                   if claims and rows and "check_errors" in rows[0] else None))   # round-1 evals lack the column
     card.passes = mode == LOCAL and _passes(card, spec.pass_line)
     return card
 

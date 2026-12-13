@@ -97,20 +97,22 @@ candidate setup (profile, GGUF, pipeline commit) and fails if:
 - SearXNG or Kiwix does not answer, or llama-swap serves a different file;
 - a fit limit is breached (free RAM, minutes per report).
 
-The result is written to `results/preflight/<candidate_key>.json` and committed. A test-split eval refuses
+The result is written to `results/preflight/<candidate_key>.json`; it stays untracked until after the test attempt
+(committing it first would change HEAD and the key), then is committed with the ledger. A test-split eval refuses
 a candidate key without a passing preflight record for that same key. Preflight uses research dev questions
 only and never runs the bench `code` suite.
 
 ### Fix 2. Fail-loud check states
 
-- Verify reads `finish_reason`. A failed check becomes `check_error_empty`, `check_error_truncated` or
-  `check_error_parse`, separate from "unchecked: source could not be read".
+- Verify reads `finish_reason`. A failed check becomes `check_error_empty`, `check_error_truncated`,
+  `check_error_transport` (the gateway returned an error) or `check_error_parse`, separate from "unchecked: source could not be read".
 - A check cut off by its limit is asked once more with double the step's cap before it counts as an error
   (pipeline change). Repair's re-check goes through the same code, so it gets the same retry.
 - The decider counts a call as an error when it returns no letter, an empty reply or a cut-off reply. Today
   the counter stays 0 when every decider call is cut off.
 - The summary and scorecard print the check-error share per run and per candidate.
-- An eval aborts with a non-zero exit and no gate verdict when check errors pass 2% of claims, as Inspect
+- An eval aborts with a non-zero exit and no gate verdict when check errors pass 2% of claims (checked after each run once at least 100 claims are in, and always after
+  the last run), as Inspect
   does with `fail_on_error`. A test attempt that aborts is recorded as `error` in the ledger.
 
 ### Fix 3. Per-model profiles

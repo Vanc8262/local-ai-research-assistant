@@ -79,7 +79,7 @@ def build_overrides(settings: Settings, *, tier: str, search: str, proxy_url: st
         "llm.openai_endpoint.api_key": "via-gateway",   # the proxy holds the real keys
         "llm.model": tier,
         "llm.local_context_window_size": research.context_window,
-        "llm.max_tokens": settings.tier(tier).max_tokens,
+        "llm.max_tokens": settings.tier(tier).for_step("research")[1],   # LDR's value wins over the step cap in the proxy
         "llm.temperature": settings.tier(tier).temperature,
         "llm.require_local_endpoint": private,
         "search.tool": search,

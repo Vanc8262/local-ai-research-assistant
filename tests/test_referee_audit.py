@@ -110,7 +110,7 @@ def test_score_table_counts_unclear_verdicts(tmp_path):
 def test_cli_audit_sample_never_overwrites_a_sheet(tmp_path, monkeypatch, capsys):
     from assistant import __main__ as cli
     eval_dir, _ = make_eval(tmp_path, ["supported"] * 5)
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
     args = ["--config", str(Path(__file__).parent.parent / "assistant.toml"), "referee", "audit", "sample",
             str(eval_dir)]
     assert cli.main(args) == 0
@@ -118,3 +118,23 @@ def test_cli_audit_sample_never_overwrites_a_sheet(tmp_path, monkeypatch, capsys
     sheet.write_text("my labels", encoding="utf-8")
     assert cli.main(args) == 1
     assert "already exists" in capsys.readouterr().out and sheet.read_text(encoding="utf-8") == "my labels"
+
+
+def test_only_the_candidates_own_rows_are_sampled(tmp_path):
+    eval_dir, texts = make_eval(tmp_path, ["supported"] * 3)
+    hybrid = tmp_path / "r2"
+    hybrid.mkdir()
+    (hybrid / "referee.json").write_text(json.dumps({"statements": [
+        {"text": "Hybrid only sentence", "raw": "", "citations": ["1"], "verdict": "supported"}]}), encoding="utf-8")
+    (eval_dir / "summary.csv").write_text("run_id,outcome,mode\nr1,ok,local\nr2,ok,hybrid\n", encoding="utf-8")
+    assert {r["statement"] for r in sample(eval_dir, n=30)} == set(texts)
+
+
+def test_cli_audit_sample_writes_nothing_for_an_empty_draw(tmp_path, monkeypatch, capsys):
+    from assistant import __main__ as cli
+    eval_dir, _ = make_eval(tmp_path, [])
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
+    args = ["--config", str(Path(__file__).parent.parent / "assistant.toml"), "referee", "audit", "sample",
+            str(eval_dir)]
+    assert cli.main(args) == 1
+    assert not (tmp_path / "results" / "referee_audit").exists()

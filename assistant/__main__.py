@@ -449,13 +449,13 @@ def _bench_plan(settings, args) -> dict:
     pre = bool(args.preflight)
     if pre and args.split != "dev":
         raise BenchRefused("--preflight is a dev run; use --split dev")
-    if test:
+    if test or pre:
         changed = [flag for flag, value in (("--only", args.only), ("--verify-tier", args.verify_tier),
                                             ("--no-tavily", args.no_tavily), ("--replay-search", args.replay_search))
                    if value]
         if changed:
-            raise BenchRefused("the test split runs the whole spec as written, with the candidate as checker: "
-                               f"leave out {', '.join(changed)}")
+            raise BenchRefused("the test split and the preflight run the spec as written, with the candidate as "
+                               f"checker: leave out {', '.join(changed)}")
     if test and not spec.frozen:
         raise BenchRefused(f"the test split needs a frozen bench spec (frozen = true in {args.bench}); "
                            "use --split dev until then")
@@ -506,8 +506,8 @@ def _bench_plan(settings, args) -> dict:
         check_attempt(ledger, spec.version, gguf_sha, key, getattr(args, "retest_reason", "") or "",
                       Path(REPO_ROOT) / "results" / f"bench_v{spec.version}_scorecard.csv",
                       spec.pass_line.min_facts_right, spec.pass_line.max_errors_through)
-    # the hash above is of the file the shell names; llama-swap must serve that file (test: or refuse)
-    warning = check_served_model(tier, gguf, f"candidate GGUF ({ref.gguf_env})", strict=test,
+    # the hash above is of the file the shell names; llama-swap must serve that file (test or preflight: or refuse)
+    warning = check_served_model(tier, gguf, f"candidate GGUF ({ref.gguf_env})", strict=test or pre,
                                  fetch=served_model_path)
     if warning:
         print(warning)
@@ -691,20 +691,23 @@ def cmd_audit(args) -> int:
                 candidate = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8"))["bench"]["candidate"]
             except (OSError, KeyError, TypeError, ValueError):
                 candidate = "eval"
-            target = Path("results") / "referee_audit" / f"{candidate}_{eval_dir.name.removeprefix('eval-')}.csv"
+            target = Path(REPO_ROOT) / "results" / "referee_audit" / f"{candidate}_{eval_dir.name.removeprefix('eval-')}.csv"
             if target.exists():   # a second draw would blank Van's hand labels
                 print(f"Audit refused: {target} already exists; move it aside to draw a new sample")
                 return 1
             kwargs = {key: value for key, value in (("n", args.n), ("seed", args.seed)) if value is not None}
             rows = referee_audit.sample(eval_dir, **kwargs)
+            if not rows:   # an empty sheet would block the next draw
+                print("Audit refused: the draw has no statements, so nothing was written")
+                return 1
             out = referee_audit.write_sheet(rows, target)
             print(f"Wrote {len(rows)} statements to {out} (passages beside it). Fill `label` with supported or "
                   f"not_supported, then run: python -m assistant referee audit score {out} {eval_dir}")
-            return 0 if rows else 1
+            return 0
         if action == "score" and len(paths) == 2:
             print(referee_audit.score_table(referee_audit.score(Path(paths[0]), Path(paths[1]))))
             return 0
-    except (OSError, KeyError, ValueError) as exc:
+    except (OSError, KeyError, TypeError, ValueError) as exc:
         print(f"Audit refused: {_one_line(exc)}")
         return 1
     print("Usage: referee audit sample <eval dir> [--n N --seed S] | referee audit score <labelled csv> <eval dir>")

@@ -74,6 +74,7 @@ RUNS = 2
 # An eval whose checker fails to give a verdict on more than this share of claims is not measuring the
 # model's checking; it stops instead of scoring a checker that was cut off or silent.
 MAX_CHECK_ERROR_SHARE = 0.02
+MIN_CLAIMS_FOR_ABORT = 100   # fewer claims than this is too few for a share; only the end of the eval judges it
 RELOAD_EVERY = 40   # verification model calls between reloads; a 58-claim report makes ~100
 FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repair_s", "sources", "claims", "coverage",
           "accuracy", "supported", "partial", "unsupported", "uncited", "facts", "claims_before",
@@ -238,17 +239,19 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
             if number == 0 and offload_probe is not None and bench is not None:
                 _save_offload(out_dir, manifest, offload_probe)
     write_summary(out_dir, rows, ram.lowest)
+    _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes, final=True)
     return out_dir, rows
 
 
-def _abort_on_check_errors(rows: list[dict], own_only: bool) -> None:
+def _abort_on_check_errors(rows: list[dict], own_only: bool, final: bool = False) -> None:
     """Raise EvalAborted when the claims so far have more check errors than the allowed share.
+    Mid-eval it waits for MIN_CLAIMS_FOR_ABORT claims; after the last run (final) it always applies.
     own_only: count only the candidate's own (local) runs, because the eval also has a hybrid
     reference row, as the bench's own-run test does."""
     counted = [r for r in rows if not own_only or (r.get("mode") or "local") == "local"]
     errors = sum(int(r.get("check_errors") or 0) for r in counted)
     claims = sum(int(r.get("claims_before") or 0) for r in counted)
-    if errors > MAX_CHECK_ERROR_SHARE * claims:
+    if (final or claims >= MIN_CLAIMS_FOR_ABORT) and errors > MAX_CHECK_ERROR_SHARE * claims:
         raise EvalAborted(f"{errors} of {claims} claims got no verdict from the checker (cut off, empty or "
                           f"unreadable), above the {MAX_CHECK_ERROR_SHARE:.0%} limit; the eval stopped. "
                           "See check_errors in summary.csv.")

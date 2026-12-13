@@ -173,3 +173,18 @@ def test_preflight_without_run_logs_does_not_pass(bench, monkeypatch):
     _real_rule(monkeypatch)
     bench.state["rows"] = [{"outcome": "ok", "run_id": "missing"}]
     assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 4
+
+
+def test_preflight_refuses_flags_that_change_the_run(bench, monkeypatch, capsys):
+    _real_rule(monkeypatch)
+    for flags in (["--only", "dev_a"], ["--verify-tier", "local"], ["--no-tavily"], ["--replay-search", "snap"]):
+        assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight", *flags) == 2
+        assert "leave out" in capsys.readouterr().out
+    assert not bench.calls
+
+
+def test_preflight_refuses_a_different_served_gguf(bench, monkeypatch, capsys):
+    _real_rule(monkeypatch)
+    bench.state["served"] = str(bench.tmp / "other.gguf")
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 2
+    assert "other.gguf" in capsys.readouterr().out and not bench.calls

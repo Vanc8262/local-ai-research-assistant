@@ -32,8 +32,8 @@ def _judged(eval_dir: Path) -> list[tuple[str, dict]]:
     """(run_id, saved statement) for every statement of the eval's ok runs, in a fixed order."""
     out = []
     for row in sorted(_read_csv(Path(eval_dir) / "summary.csv"), key=lambda r: r["run_id"]):
-        if row.get("outcome") != "ok":
-            continue
+        if row.get("outcome") != "ok" or (row.get("mode") or "local") != "local":
+            continue   # only the candidate's own rows, as scorecard.eval_rows does
         saved = json.loads((Path(eval_dir).parent / row["run_id"] / "referee.json").read_text(encoding="utf-8"))
         out += [(row["run_id"], st) for st in saved["statements"]]
     return out

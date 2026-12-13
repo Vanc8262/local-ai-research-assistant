@@ -36,6 +36,13 @@ MIN_GAP_S = 4.0   # between SearXNG queries: LDR fires several at once and Brave
 _gate, _last = threading.Lock(), [0.0]
 
 
+def _host(url: str) -> str | None:
+    try:
+        return urlparse(url).hostname
+    except ValueError:   # a malformed link such as "http://[abc"
+        return None
+
+
 def page_text(client: httpx.Client, url: str) -> str:
     try:
         resp = client.get(url)
@@ -100,10 +107,10 @@ def search_pages(searxng_url: str, query: str, k: int = 6, transport=None, tavil
                 hits, engine = searxng_hits(client, searxng_url, query, k, engines=TOPIC_ENGINES), "searxng-topic"
             hits = [{**h, "engine": engine, "layer": "cloud" if engine == "tavily" else "bonus"} for h in hits]
 
-        hits = [h for h in hits if urlparse(h["url"]).hostname]   # a link with no host can be neither fetched nor cited
+        hits = [h for h in hits if _host(h["url"])]   # a link with no host can be neither fetched nor cited
 
         def fetch(hit):
-            if offline and urlparse(hit["url"]).hostname not in LOOPBACK:
+            if offline and _host(hit["url"]) not in LOOPBACK:
                 return ""   # offline: only kiwix-serve's own pages are fetched
             return page_text(client, hit["url"])
         with ThreadPoolExecutor(max_workers=max(len(hits), 1)) as pool:

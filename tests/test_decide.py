@@ -235,3 +235,11 @@ def test_decider_cut_off_counts_as_error(tmp_path):
     summary = Verification([Claim("X is Y.", ["1"], [check])]).summary()
     # "0 errors from 0 calls" must be told apart from "1 error from 1 call"
     assert (summary["decider_errors"], summary["decider_calls"]) == (1, 1)
+
+
+def test_decide_log_records_what_was_sent(tmp_path):
+    decider, log = make(tmp_path, lambda request: httpx.Response(200, json=chat_reply({"A": 0.9, "B": 0.1})))
+    decider.ask("s", choice("Which?", {"a": "x", "b": "y"}))
+    step = [r for r in read_run(log.path) if r.get("kind") == "decide"][0]
+    assert step["sent"]["temperature"] == 0.0 and step["sent"]["step"] == "decide"
+    assert step["sent"]["extra_body"]["reasoning_effort"] == "none" and step["sent"]["max_tokens"]

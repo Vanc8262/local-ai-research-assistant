@@ -199,3 +199,12 @@ def test_ldr_subprocess_gets_no_keys_or_tokens(tmp_path, monkeypatch):
         result = run_research(settings, "q", RunLog(settings.runs_dir), public=public,
                               runner=[sys.executable, str(script)])
         assert result.summary == "env LDR_SEARCH_PRIVATE_ENGINE_URL_ALLOWLIST [1]", result.error
+
+
+def test_ldr_gets_the_research_step_max_tokens(tmp_path):
+    settings = settings_for(tmp_path)
+    settings.tiers["local"].max_tokens = 1000
+    settings.tiers["local"].steps = {"research": {"max_tokens": 7000}}
+    overrides = build_overrides(settings, tier="local", search="searxng",
+                                proxy_url="http://127.0.0.1:5555/v1", private=True)
+    assert overrides["llm.max_tokens"] == 7000

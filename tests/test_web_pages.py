@@ -74,3 +74,15 @@ def test_hits_with_no_host_are_dropped():
 
     hits = search_pages("http://127.0.0.1:8888", "q", transport=httpx.MockTransport(handler))
     assert [h["url"] for h in hits] == ["https://a.example/p"]
+
+
+def test_a_malformed_link_is_dropped_not_a_crash():
+    def handler(request):
+        if request.url.path == "/search":
+            return httpx.Response(200, json={"results": [
+                {"title": "Bad", "url": "http://[abc", "content": "unclosed bracket"},
+                {"title": "Good", "url": "https://a.example/p", "content": "fine"}]})
+        return httpx.Response(503)
+
+    hits = search_pages("http://127.0.0.1:8888", "q", transport=httpx.MockTransport(handler))
+    assert [h["url"] for h in hits] == ["https://a.example/p"]

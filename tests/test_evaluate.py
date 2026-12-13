@@ -486,3 +486,13 @@ def test_a_repair_failed_run_still_counts_its_check_errors(tmp_path, monkeypatch
     monkeypatch.setattr(evaluate, "repair_run", fail)
     with pytest.raises(EvalAborted, match="10 of 10 claims"):
         run_eval(settings_for(tmp_path), [Question(id="q", text="q")], ["local"], runs=1, ram_interval_s=60)
+
+
+def test_abort_waits_for_100_claims_mid_eval_but_not_at_the_end(tmp_path, monkeypatch, stub_manifest):
+    from assistant.evaluate import EvalAborted, _abort_on_check_errors
+    rows = [_stub_row(Question(id="q", text="q"), "local", 40, 1)]   # 2.5% of 40 claims
+    _abort_on_check_errors(rows, False)   # too few claims to judge mid-eval
+    with pytest.raises(EvalAborted):
+        _abort_on_check_errors(rows, False, final=True)
+    with pytest.raises(EvalAborted):   # 3 in 100 is over the limit even mid-eval
+        _abort_on_check_errors([_stub_row(Question(id="q", text="q"), "local", 100, 3)], False)
