@@ -215,6 +215,20 @@ def test_dev_split_runs_unfrozen_with_a_hybrid_reference_row(bench):
     assert bench.calls[0]["bench"]["candidate_gguf_sha256"] == sha256_file(bench.gemma)
 
 
+def test_dev_split_runs_the_diagnostic_modes_in_a_fixed_order(bench):
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--mode", "local-tavily", "--mode", "hybrid-local",
+                 "--mode", "hybrid", frozen=False) == 0
+    assert bench.calls[0]["modes"] == ["local", "hybrid", "local-tavily", "hybrid-local"]
+
+
+@pytest.mark.parametrize("mode", ["local-tavily", "hybrid-local"])
+@pytest.mark.parametrize("extra", [["--split", "test"], ["--split", "dev", "--preflight"]])
+def test_diagnostic_modes_are_dev_only_and_not_in_a_preflight(bench, capsys, mode, extra):
+    assert bench("--candidate", "gemma-e4b", *extra, "--mode", mode) == 2
+    out = capsys.readouterr().out
+    assert mode in out and "dev-only" in out and not bench.calls
+
+
 def test_test_split_refused_when_not_frozen(bench, capsys):
     assert bench("--candidate", "gemma-e4b", "--split", "test", frozen=False) == 2
     assert "frozen" in capsys.readouterr().out
@@ -591,7 +605,7 @@ def _card(path, eval_id, low, high, mode="local"):
 
 
 def test_old_ledger_rows_read_with_new_columns():
-    rows = read_ledger(ROOT / "results" / "bench_ledger.csv")
+    rows = read_ledger(ROOT / "results" / "bench_ledger.csv")[:2]   # later attempts are appended after these
     assert [r["candidate"] for r in rows] == ["gemma-e4b", "qwen-9b"]
     assert [r["status"] for r in rows] == ["missed", "error"]
     assert rows[0]["eval_id"] == "eval-20261212-223816-5d9520" and rows[0]["note"] == ""

@@ -358,6 +358,7 @@ def cmd_eval(settings, args) -> int:
 
 
 BENCH_MODES = ("local", "hybrid")   # the candidate, and Gemini as a reference row
+BENCH_DIAGNOSTIC_MODES = ("local-tavily", "hybrid-local")   # dev only; they split the facts gap by writer and search
 
 
 def _snapshot_options(args) -> dict:
@@ -439,9 +440,11 @@ def _bench_plan(settings, args) -> dict:
     if tier is None or tier.kind != "local":
         raise BenchRefused(f"candidate {args.candidate!r} runs on tier {ref.tier!r}, which is not a local tier in "
                            f"{args.config}")
-    other = [m for m in args.mode or [] if m not in BENCH_MODES]
+    diagnostic = [m for m in BENCH_DIAGNOSTIC_MODES if m in (args.mode or [])]
+    other = [m for m in args.mode or [] if m not in BENCH_MODES + BENCH_DIAGNOSTIC_MODES]
     if other:
-        raise BenchRefused(f"with --bench only local mode runs, plus hybrid as a reference row; not {', '.join(other)}")
+        raise BenchRefused(f"with --bench only local mode runs, plus hybrid as a reference row (and on dev, the "
+                           f"diagnostic modes {', '.join(BENCH_DIAGNOSTIC_MODES)}); not {', '.join(other)}")
     if spec.search != MODES["local"][1]:
         raise BenchRefused(f"the spec's search {spec.search!r} is not the local mode's {MODES['local'][1]!r}")
     split = args.split or "dev"
@@ -449,6 +452,9 @@ def _bench_plan(settings, args) -> dict:
     pre = bool(args.preflight)
     if pre and args.split != "dev":
         raise BenchRefused("--preflight is a dev run; use --split dev")
+    if diagnostic and (test or pre):
+        raise BenchRefused(f"{', '.join(diagnostic)} are dev-only diagnostics: they run on --split dev, not on "
+                           "the test split or in a --preflight")
     if test or pre:
         changed = [flag for flag, value in (("--only", args.only), ("--verify-tier", args.verify_tier),
                                             ("--no-tavily", args.no_tavily), ("--replay-search", args.replay_search))
@@ -511,7 +517,7 @@ def _bench_plan(settings, args) -> dict:
                                  fetch=served_model_path)
     if warning:
         print(warning)
-    modes = ["local"] + (["hybrid"] if "hybrid" in (args.mode or []) and not pre else [])
+    modes = ["local"] + [m for m in ("hybrid", *BENCH_DIAGNOSTIC_MODES) if m in (args.mode or []) and not pre]
     named = lambda path: _repo_path(Path(path)) or Path(path).as_posix()
     bench = {"version": spec.version, "split": split, "candidate": args.candidate, "candidate_key": key,
              "candidate_gguf_sha256": gguf_sha, "tree_clean": bool(commit) and not dirty,

@@ -279,6 +279,15 @@ def test_missing_local_runs_count_as_failed_runs(tmp_path):
     assert c.per_question["q02"]["facts_right"] == 0.0 and "errors" in c.fit
 
 
+def test_every_non_local_mode_is_a_reference_row(tmp_path):
+    out = make_eval(tmp_path, "eval-a", questions(3, facts=0.6) + questions(3, mode="hybrid", facts=0.9)
+                    + questions(3, mode="local-tavily", facts=0.7) + questions(3, mode="hybrid-local", facts=0.8))
+    cards, reference = build_cards([out], SPEC, env={})
+    assert len(cards) == 1 and cards[0].facts_right == pytest.approx(0.6)
+    assert sorted((r.mode, round(r.facts_right, 2)) for r in reference) == [
+        ("hybrid", 0.9), ("hybrid-local", 0.8), ("local-tavily", 0.7)]
+
+
 def test_hybrid_rows_are_reference_not_ranked(tmp_path):
     out = make_eval(tmp_path, "eval-a", questions(3, facts=0.6) + questions(3, mode="hybrid", facts=0.9))
     cards, reference = build_cards([out], SPEC, env={})

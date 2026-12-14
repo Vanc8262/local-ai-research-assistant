@@ -63,6 +63,9 @@ from .verify import verify_run
 MODES = {
     "local": (None, "searxng", False),
     "hybrid": ("gemini", "tavily", True),
+    # dev-only diagnostics that split the hybrid-versus-local facts gap into a search share and a writer share
+    "local-tavily": (None, "tavily", True),   # the candidate writes (WRITER_RULES kept), Tavily searches
+    "hybrid-local": ("gemini", "searxng", True),   # Gemini writes, the local search router searches
     "codex": (None, "codex", False),   # local, from the codex papers; only questions marked codex = true
     "offline": (None, "offline", False),   # local, Kiwix copies only: nothing leaves the PC (reported, not gated)
 }

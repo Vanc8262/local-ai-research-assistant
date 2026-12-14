@@ -114,6 +114,27 @@ def test_a_private_question_never_runs_hybrid_or_reaches_tavily(tmp_path, monkey
     assert [(c["public"], c["public_search"]) for c in calls] == [(False, False)]
 
 
+def test_the_diagnostic_modes_split_writer_from_search():
+    from assistant.evaluate import MODES
+    assert MODES["local-tavily"] == (None, "tavily", True)
+    assert MODES["hybrid-local"] == ("gemini", "searxng", True)
+
+
+@pytest.mark.parametrize("mode, tier, search", [("local-tavily", "local", "tavily"), ("hybrid-local", "gemini", "searxng")])
+def test_diagnostic_modes_pass_their_tier_and_search_and_skip_private_questions(tmp_path, monkeypatch, mode, tier, search):
+    from assistant import evaluate
+    calls = []
+    def fake_research(settings, text, log, **options):
+        calls.append(options)
+        raise RuntimeError("stop here")
+    monkeypatch.setattr(evaluate, "run_research", fake_research)
+    questions = [Question(id="pub", text="q", public=True), Question(id="priv", text="q")]
+    _, rows = run_eval(settings_for(tmp_path), questions, [mode], runner=["never-run"], transport=transport([]),
+                       runs=1, candidate_tier="local", reload=False)
+    assert [r["question"] for r in rows] == ["pub"]
+    assert [(c["tier"], c["search"], c["public"]) for c in calls] == [(tier, search, True)]
+
+
 def test_shipped_questions_load():
     questions = load_questions(ROOT / "evals" / "research_questions.toml")
     assert len(questions) == 5 and all(q.expect for q in questions)
