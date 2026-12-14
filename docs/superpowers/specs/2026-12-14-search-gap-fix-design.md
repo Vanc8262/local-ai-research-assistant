@@ -1,6 +1,6 @@
 # Search gap fix: a better local router with Tavily as fallback
 
-Status: draft for Van's approval (2026-12-14). Thread "Close the bench facts gap".
+Status: APPROVED by Van (2026-12-14 21:27 UTC), with option (a): fallback on the test split via bench v2. Thread "Close the bench facts gap".
 Evidence: the diagnosis doc (https://claude.ai/artifact/4fbqE4tefTV2yHAMCtC3K8) and the 2x2 dev run
 `results/facts_gap_2x2/` (eval-20261214-105103-9093a8).
 
@@ -146,9 +146,9 @@ different: `evals/bench_v1.toml` is frozen with `tavily_fallback = false`, and t
 spec as written. Using the fallback on the test split therefore needs a spec change, which the rules allow
 only as a new bench version. See the open question below.
 
-## Open question for Van
+## Test split: bench v2 (Van chose (a), 2026-12-14)
 
-Should the test split use the fallback?
+Should the test split use the fallback? Van chose (a).
 
 - (a) Bench v2: v1 plus `tavily_fallback = true` and the thin rule, same questions, referee and scoring;
   each candidate starts with 3 fresh attempts and v1 scores stay as they are, not compared with v2.
