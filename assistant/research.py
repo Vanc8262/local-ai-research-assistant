@@ -230,7 +230,7 @@ def make_router(settings: Settings, *, offline: bool = False):
                   live=[] if offline else list(cfg.live),
                   searxng_url="" if offline or not cfg.searxng_bonus else settings.searxng_url,
                   cache_dir=Path(settings.runs_dir) / "search-cache", cache_days=cfg.cache_days,
-                  per_source=cfg.per_source)
+                  per_source=cfg.per_source, caps=dict(cfg.caps))
 
 
 CITATION_GROUP_RE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")

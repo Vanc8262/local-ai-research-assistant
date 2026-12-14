@@ -112,7 +112,10 @@ class SearchSettings:
                                                      "stackexchange", "hackernews"])
     searxng_bonus: bool = True           # also ask SearXNG's general engines
     cache_days: float = 7.0
-    per_source: int = 2                  # hits any one source may place in a search's results
+    per_source: int = 2                  # hits any source not named in caps may place in a search's results
+    caps: dict[str, int] = field(default_factory=dict)   # [search.caps]: per-source hit caps
+    thin_explainers: int = 3             # fewer explainer hits than this, or fewer than thin_total hits, is a thin search
+    thin_total: int = 5
 
     def __post_init__(self) -> None:
         unknown = set(self.live) - set(LIVE_SOURCES)
