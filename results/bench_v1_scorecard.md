@@ -8,11 +8,18 @@ Pass line: facts right at least 75% and errors through at most 10% on the test s
 
 Ranking: fit failures are listed last and not ranked. Every pair of the rest is decided by facts right, then errors through, each by a paired bootstrap over the questions both have (95%; each pair is tested on its own, with no multiple-comparison correction). A measure needs at least 10 shared questions to separate a pair; with fewer it counts as tied. When both are tied, the lower median minutes per report wins the pair. Errors through is compared only on questions where both produced a report: a failed run already costs facts right (it counts as 0) and counts toward the fit check's limit on runs without a report; per question it is pooled over that question's runs. The rank is the Copeland score, pairwise wins minus losses; equal scores are ordered first by their head-to-head results (the winner of a pair ranks higher), then by facts right, median minutes and candidate key. The intervals in the table are each card's own, unpaired bootstrap over questions; the ranking uses the paired intervals under Pairwise comparisons, so two cards whose intervals overlap can still be separated.
 
-Referee failed: the share of the card's statements the referee could not judge (counted as unclear); a card above 2.0% is refused.
+Referee failed: the share of the card's statements the referee could not judge (counted as unclear); a card above 2.0% is refused. Check errors: the share of claims the checker gave no verdict on (cut off, empty or unreadable); they stay unchecked and unrepaired.
 
-| Rank | Candidate | Eval | Candidate key | GGUF sha256 | Fit | Facts right (95% CI) | Errors through, pooled (95% CI) | Referee failed | Median minutes | Flags | Pass line |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | gemma-e4b | eval-20261212-223816-5d9520 | 676c35070db6-43ed08df3-8b7111bcf0dc | 676c35070db6 | pass, gpu? | 52.9% (43.7% to 62.7%) | 1.7% (0.0% to 4.0%) | 0.0% | 3.1 | - | miss |
+| Rank | Candidate | Eval | Candidate key | GGUF sha256 | Fit | Facts right (95% CI) | Errors through, pooled (95% CI) | Referee failed | Check errors | Median minutes | Flags | Pass line |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | qwen-9b | eval-20261213-204818-4d7bb5 | cd76ec205963-062aa7333-9d6426b954dd | cd76ec205963 | pass, gpu? | 56.9% (45.6% to 67.9%) | 1.6% (0.4% to 3.0%) | 0.0% | 0.3% | 1.6 | - | miss |
+| 2 | gemma-e4b | eval-20261213-162847-f7a825 | 676c35070db6-3f5f22533-0a8084f483b8 | 676c35070db6 | pass, gpu? | 49.2% (39.0% to 59.5%) | 4.5% (1.6% to 7.4%) | 0.0% | 1.1% | 2.9 | - | miss |
+
+## Pairwise comparisons
+
+Differences are first minus second, paired by question.
+
+- qwen-9b vs gemma-e4b: facts right +7.7% (-3.7% to +20.0%) over 25 shared questions; errors through -2.7% (-6.8% to +1.0%) over 25 shared questions; qwen-9b wins the pair on minutes.
 
 ## Reference (not ranked)
 
@@ -20,7 +27,8 @@ Rows from another writer in the same eval (hybrid: Gemini writes with Tavily sea
 
 | Mode | Checked by | Eval | Facts right (95% CI) | Errors through, pooled (95% CI) | Referee failed | Median minutes |
 |---|---|---|---|---|---|---|
-| hybrid | gemma-e4b | eval-20261212-223816-5d9520 | 79.1% (68.3% to 88.5%) | 4.2% (2.2% to 6.5%) | 0.0% | 5.9 |
+| hybrid | gemma-e4b | eval-20261213-162847-f7a825 | 86.1% (77.0% to 93.2%) | 3.1% (1.6% to 4.7%) | 0.0% | 6.3 |
+| hybrid | qwen-9b | eval-20261213-204818-4d7bb5 | 82.3% (72.8% to 90.2%) | 6.3% (3.6% to 9.2%) | 0.0% | 1.7 |
 
 ## Referee calibration
 
@@ -44,32 +52,32 @@ Minimums: supported recall 0.9, not_supported recall 0.85.
 
 Facts right / errors through / minutes; facts and minutes averaged over runs, errors through pooled over the runs' statements.
 
-| Question | gemma-e4b (local, eval-20261212-223816-5d9520) | gemma-e4b (hybrid, eval-20261212-223816-5d9520) |
-|---|---|---|
-| apple-mlx | 25.0% / 0.0% / 2.5 | 50.0% / 18.2% / 6.8 |
-| asyncio-single-thread | 75.0% / 0.0% / 2.5 | 100.0% / 0.0% / 6.0 |
-| batch-norm-train-vs-infer | 50.0% / 0.0% / 3.6 | 75.0% / 0.0% / 4.4 |
-| boosting-vs-forest | 50.0% / 0.0% / 3.0 | 100.0% / 0.0% / 12.0 |
-| bpe-tokenizer | 25.0% / 0.0% / 2.9 | 100.0% / 6.7% / 5.9 |
-| circuit-breaker | 75.0% / 0.0% / 3.3 | 100.0% / 0.0% / 8.0 |
-| cpython-memory-freeing | 66.7% / 0.0% / 3.2 | 100.0% / 5.9% / 8.0 |
-| imbalanced-accuracy | 100.0% / 12.5% / 3.7 | 100.0% / 5.0% / 6.3 |
-| lost-in-the-middle | 75.0% / 0.0% / 3.8 | 75.0% / 0.0% / 3.6 |
-| mcp-protocol | 20.0% / 0.0% / 3.9 | 40.0% / 0.0% / 7.2 |
-| mutation-testing | 50.0% / 0.0% / 3.0 | 100.0% / 0.0% / 5.8 |
-| ollama-packaging | 50.0% / 0.0% / 3.4 | 75.0% / 14.3% / 7.4 |
-| parquet-columnar | 50.0% / 0.0% / 2.5 | 100.0% / 7.1% / 5.6 |
-| python-mro | 50.0% / 0.0% / 2.6 | 75.0% / 6.7% / 5.2 |
-| ragas-metrics | 100.0% / 0.0% / 3.7 | 0.0% / 7.7% / 5.9 |
-| reflexion-agents | 20.0% / 0.0% / 3.1 | 80.0% / 11.1% / 3.9 |
-| rrf-fusion | 33.3% / 10.0% / 4.1 | 66.7% / 0.0% / 6.8 |
-| s3-read-after-write | 100.0% / 0.0% / 3.2 | 100.0% / 0.0% / 7.6 |
-| semver-numbers | 25.0% / 0.0% / 2.2 | 75.0% / 0.0% / 4.3 |
-| simpsons-paradox | 50.0% / 0.0% / 3.0 | 25.0% / 9.1% / 5.0 |
-| solid-l-principle | 75.0% / 0.0% / 2.0 | 100.0% / 0.0% / 2.4 |
-| sql-window-functions | 33.3% / 0.0% / 2.6 | 66.7% / 13.6% / 9.7 |
-| swe-bench | 50.0% / 0.0% / 2.6 | 75.0% / 0.0% / 5.5 |
-| temperature-top-p | 25.0% / 0.0% / 3.4 | 100.0% / 0.0% / 7.8 |
-| twelve-factor-config | 50.0% / 0.0% / 3.8 | 100.0% / 0.0% / 3.2 |
+| Question | qwen-9b (local, eval-20261213-204818-4d7bb5) | gemma-e4b (local, eval-20261213-162847-f7a825) | gemma-e4b (hybrid, eval-20261213-162847-f7a825) | qwen-9b (hybrid, eval-20261213-204818-4d7bb5) |
+|---|---|---|---|---|
+| apple-mlx | 75.0% / 0.0% / 1.7 | 50.0% / 0.0% / 2.6 | 100.0% / 9.1% / 7.8 | 100.0% / 0.0% / 1.8 |
+| asyncio-single-thread | 100.0% / 0.0% / 1.4 | 50.0% / 0.0% / 2.3 | 100.0% / 0.0% / 6.7 | 100.0% / 5.9% / 1.9 |
+| batch-norm-train-vs-infer | 50.0% / 0.0% / 1.8 | 75.0% / 0.0% / 3.8 | 75.0% / 0.0% / 5.2 | 75.0% / 0.0% / 1.2 |
+| boosting-vs-forest | 75.0% / 0.0% / 1.5 | 50.0% / 14.3% / 3.7 | 100.0% / 5.6% / 8.6 | 100.0% / 14.3% / 2.0 |
+| bpe-tokenizer | 75.0% / 0.0% / 2.3 | 75.0% / 0.0% / 2.5 | 100.0% / 8.3% / 7.2 | 75.0% / 27.3% / 1.3 |
+| circuit-breaker | 100.0% / 8.3% / 1.2 | 25.0% / 0.0% / 3.7 | 100.0% / 0.0% / 7.7 | 100.0% / 0.0% / 1.9 |
+| cpython-memory-freeing | 66.7% / 0.0% / 2.0 | 66.7% / 0.0% / 2.4 | 100.0% / 0.0% / 5.1 | 100.0% / 11.1% / 2.4 |
+| imbalanced-accuracy | 100.0% / 4.0% / 2.1 | 100.0% / 7.1% / 5.6 | 100.0% / 4.5% / 8.3 | 75.0% / 0.0% / 2.6 |
+| lost-in-the-middle | 75.0% / 0.0% / 1.5 | 75.0% / 0.0% / 4.1 | 75.0% / 0.0% / 2.3 | 75.0% / 14.3% / 1.1 |
+| mcp-protocol | 20.0% / 11.1% / 1.7 | 20.0% / 0.0% / 4.0 | 80.0% / 0.0% / 5.4 | 60.0% / 15.8% / 2.3 |
+| mutation-testing | 75.0% / 0.0% / 1.6 | 75.0% / 0.0% / 3.0 | 100.0% / 6.2% / 7.0 | 100.0% / 5.9% / 1.9 |
+| ollama-packaging | 50.0% / 0.0% / 2.0 | 50.0% / 0.0% / 3.4 | 100.0% / 7.7% / 5.9 | 100.0% / 11.1% / 0.9 |
+| parquet-columnar | 100.0% / 0.0% / 1.7 | 25.0% / 0.0% / 2.8 | 100.0% / 0.0% / 4.6 | 100.0% / 7.7% / 1.7 |
+| python-mro | 25.0% / 0.0% / 1.6 | 50.0% / 0.0% / 3.3 | 75.0% / 0.0% / 7.9 | 75.0% / 7.1% / 1.8 |
+| ragas-metrics | 50.0% / 0.0% / 1.5 | 100.0% / 11.8% / 5.1 | 0.0% / 0.0% / 5.9 | 0.0% / 0.0% / 1.4 |
+| reflexion-agents | 60.0% / 0.0% / 1.6 | 60.0% / 0.0% / 2.5 | 80.0% / 11.1% / 3.6 | 80.0% / 0.0% / 1.1 |
+| rrf-fusion | 33.3% / 0.0% / 2.5 | 33.3% / 12.5% / 4.7 | 100.0% / 0.0% / 7.5 | 66.7% / 0.0% / 1.5 |
+| s3-read-after-write | 33.3% / 0.0% / 0.9 | 66.7% / 25.0% / 1.8 | 100.0% / 0.0% / 6.3 | 100.0% / 22.2% / 1.2 |
+| semver-numbers | 0.0% / 0.0% / 1.7 | 25.0% / 0.0% / 1.9 | 75.0% / 0.0% / 6.0 | 50.0% / 0.0% / 2.1 |
+| simpsons-paradox | 75.0% / 0.0% / 2.3 | 50.0% / 0.0% / 2.9 | 75.0% / 9.1% / 8.0 | 75.0% / 0.0% / 1.1 |
+| solid-l-principle | 50.0% / 0.0% / 1.5 | 0.0% / 33.3% / 2.3 | 75.0% / 0.0% / 3.5 | 75.0% / 0.0% / 1.2 |
+| sql-window-functions | 33.3% / 0.0% / 1.0 | 33.3% / 0.0% / 2.5 | 66.7% / 0.0% / 4.5 | 100.0% / 9.1% / 1.8 |
+| swe-bench | 50.0% / 0.0% / 1.6 | 50.0% / 0.0% / 1.8 | 75.0% / 0.0% / 6.4 | 75.0% / 7.7% / 1.6 |
+| temperature-top-p | 0.0% / 0.0% / 1.8 | 0.0% / 0.0% / 4.5 | 100.0% / 7.7% / 11.0 | 100.0% / 0.0% / 2.1 |
+| twelve-factor-config | 50.0% / 14.3% / 1.3 | 25.0% / 0.0% / 2.2 | 100.0% / 0.0% / 2.5 | 100.0% / 0.0% / 0.9 |
 
 A referee pass means the referee accepted the report, not that every sentence is true.
