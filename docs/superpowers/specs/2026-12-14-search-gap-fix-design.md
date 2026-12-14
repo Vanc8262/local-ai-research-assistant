@@ -162,6 +162,15 @@ the last v1 attempts on a setup that has never cleared 75% even on dev.
 This plan covers the router, the fallback, fail-loud checks, replay docs and the dev measurement. A bench
 v2 spec, if Van picks (a), is one small follow-up task after the dev results, not part of this build.
 
+## Future improvement (Van, 2026-12-14, not in this build)
+
+A source-gap study: compare model + local search with model + Tavily, question by question, to find which
+expected facts the local material misses and which sources Tavily found them in (site, page type, whether an
+offline copy of it could exist: a ZIM, a docs set, a codex document). The output is a ranked list of
+missing source kinds, to decide what to add to Kiwix or the codex. It can start from the 2x2 run files
+(results/facts_gap_2x2/) and the per-fact trace script (results/retest_diagnosis/facts_trace.py), and be
+repeated on the fixed router's dev runs.
+
 ## Left to the builder
 
 Exact regex word lists, retry timings, test fixtures, and where the per-run counts sit in the code.
