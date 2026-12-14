@@ -43,7 +43,7 @@ LIVE_SOURCES = ("arxiv", "openalex", "hf_papers", "github", "stackexchange", "ha
 TIMEOUT_S = 20.0
 
 PAPER = re.compile(r"\b(papers?|stud(?:y|ies)|benchmarks?|arxiv|surveys?|preprints?|et al|proceedings)\b|"
-                   r"[\"\u201c\u2018'][^\"\u201d\u2019']{6,}[\"\u201d\u2019']", re.I)
+                   r"[\"\u201c][^\"\u201d]{6,}[\"\u201d]|(?<!\w)['\u2018][^'\u2018\u2019]{6,}['\u2019](?!\w)", re.I)
 TOOL = re.compile(r"\b(library|libraries|package|packages|repo|repos|repository|cli|install\w*|release[sd]?|versions?|"
                   r"api|exception|docker|kubernetes|aws|azure|gcp|llama\.?cpp|gguf|framework|sql|git|github|"
                   r"pandas|numpy|pytorch|compiler|terraform)\b", re.I)

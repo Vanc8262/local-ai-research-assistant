@@ -68,6 +68,9 @@ def router(tmp_path, **kw):
 def test_query_kinds():
     assert query_kinds("How does Python decide which parent class to search first when a method is called?") == set()
     assert query_kinds("What did the 'Lost in the Middle' study find about long contexts?") == {"paper"}
+    assert query_kinds("What did the 'Lost in the Middle' study find about where in a long input LLMs make the best use of relevant information?") == {"paper"}
+    assert query_kinds("How does Python's MRO differ from Java's approach?") == set()
+    assert query_kinds("What's the difference between a mutex and a semaphore, and why isn't one enough?") == set()
     assert query_kinds("How does Ollama package and serve models on a laptop?") == {"tool"}
     assert query_kinds("What are the main new features in the latest stable Python release?") == {"tool", "news"}
 
