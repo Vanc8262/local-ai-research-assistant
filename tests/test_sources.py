@@ -260,3 +260,54 @@ def test_github_drops_words_until_it_finds_repos():
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         hits = github(client, "What are the pillars of the AWS Well-Architected Framework and what does each one cover?", 5)
     assert len(asked) == 2 and len(asked[0].split()) == 4 and hits[0]["url"] == "https://github.com/a/b"
+
+
+def _rate_limited_then(responses):
+    """A handler that answers each request from `responses` in turn (the last one repeats)."""
+    calls = []
+
+    def handler(request):
+        calls.append(request.url.host)
+        return responses[min(len(calls), len(responses)) - 1]
+    return handler, calls
+
+
+def test_openalex_retries_once_on_429(monkeypatch):
+    from assistant.sources import openalex
+    slept = []
+    monkeypatch.setattr("assistant.sources.time.sleep", slept.append)
+    body = {"results": [{"title": "QLoRA", "doi": "https://doi.org/10.1/qlora",
+                         "abstract_inverted_index": {"QLoRA": [0]}}]}
+    handler, calls = _rate_limited_then([httpx.Response(429, headers={"Retry-After": "1"}),
+                                         httpx.Response(200, json=body)])
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        hits = openalex(client, "QLoRA paper", 3)
+    assert [h["title"] for h in hits] == ["QLoRA"] and len(calls) == 2
+    assert 1.0 in slept
+
+
+def test_arxiv_retries_once_on_429_with_default_wait(monkeypatch):
+    from assistant.sources import arxiv
+    slept = []
+    monkeypatch.setattr("assistant.sources.time.sleep", slept.append)
+    handler, calls = _rate_limited_then([httpx.Response(429), httpx.Response(200, text=ARXIV)])
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        hits = arxiv(client, "QLoRA paper", 2)
+    assert [h["title"] for h in hits] == ["QLoRA: Efficient Finetuning of Quantized LLMs"] and len(calls) == 2
+    assert 3.0 in slept
+
+
+def test_second_429_is_an_error_and_other_sources_still_answer(tmp_path, monkeypatch):
+    monkeypatch.setattr("assistant.sources.time.sleep", lambda s: None)
+    base = upstream([])
+
+    def handler(request):
+        if request.url.host == "api.openalex.org":
+            return httpx.Response(429, headers={"Retry-After": "1"})
+        return base.handler(request)
+    hits, status = router(tmp_path).search("What did the 'Lost in the Middle' study find about long contexts?", 8,
+                                            transport=httpx.MockTransport(handler))
+    rows = {s["source"]: s["outcome"] for s in status}
+    assert rows["openalex"].startswith("error: ")
+    assert rows["stackexchange"] in ("ok", "cached")
+    assert any(h["source"] == "stackexchange" for h in hits)

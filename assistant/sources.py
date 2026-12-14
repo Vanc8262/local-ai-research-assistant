@@ -129,6 +129,22 @@ def _hit(title: str, url: str, content: str, engine: str, layer: str) -> dict:
             "engine": engine, "layer": layer}
 
 
+def _get_with_retry(client: httpx.Client, url: str, *, params, headers=None, gate: RateGate,
+                    default_wait_s: float) -> httpx.Response:
+    """GET once; on 429 wait (Retry-After if the server gives it, at most 10 s, else default_wait_s),
+    then try once more. A second 429 is returned for the caller's raise_for_status to report."""
+    resp = client.get(url, params=params, headers=headers)
+    if resp.status_code == 429:
+        try:
+            wait = min(float(resp.headers.get("Retry-After", default_wait_s)), 10.0)
+        except ValueError:
+            wait = default_wait_s
+        time.sleep(max(0.0, wait))
+        gate.wait()
+        resp = client.get(url, params=params, headers=headers)
+    return resp
+
+
 # --- live sources -------------------------------------------------------------------------------
 
 def arxiv(client: httpx.Client, query: str, k: int) -> list[dict]:
@@ -137,8 +153,9 @@ def arxiv(client: httpx.Client, query: str, k: int) -> list[dict]:
     tries = [" AND ".join(f"all:{w}" for w in words[:n]) for n in (3, 2) if len(words) >= n] or \
             [f"all:{w}" for w in words[:1]]
     for search in tries:
-        resp = client.get("https://export.arxiv.org/api/query",
-                          params={"search_query": search, "max_results": k, "sortBy": "relevance"})
+        resp = _get_with_retry(client, "https://export.arxiv.org/api/query",
+                               params={"search_query": search, "max_results": k, "sortBy": "relevance"},
+                               gate=GATES["arxiv"], default_wait_s=3.0)
         resp.raise_for_status()
         entries = ET.fromstring(resp.text).findall(f"{atom}entry")
         if entries:
@@ -161,7 +178,8 @@ def openalex(client: httpx.Client, query: str, k: int) -> list[dict]:
               "select": "id,doi,title,abstract_inverted_index,primary_location"}
     if os.environ.get("OPENALEX_API_KEY"):
         params["api_key"] = os.environ["OPENALEX_API_KEY"]
-    resp = client.get("https://api.openalex.org/works", params=params)
+    resp = _get_with_retry(client, "https://api.openalex.org/works", params=params,
+                           gate=GATES["openalex"], default_wait_s=1.0)
     resp.raise_for_status()
     out = []
     for work in resp.json().get("results", []):
