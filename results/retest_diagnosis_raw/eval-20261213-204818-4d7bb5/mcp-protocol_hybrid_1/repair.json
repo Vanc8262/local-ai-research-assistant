@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.947,
+    "dangling_citations": 0,
+    "doubted": 8,
+    "decider_errors": 0,
+    "decider_calls": 39,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 7,
+    "decider_errors": 0,
+    "decider_calls": 40,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "Streamable HTTP / HTTP with Server-Sent Events (SSE): Used for remote servers communicating over a network (often utilizing HTTP POST with optional SSE and OAuth 2.0 authentication) .",
+      "after": "Streamable HTTP is used for remote servers using HTTP POST with optional Server-Sent Events [3][10].",
+      "reason": "the decider doubts it (p 0.75, confidence 0.19); The passage explicitly states that Streamable HTTP is used for remote servers using HTTP POST with optional Server-Sent Events, matching the claim's description.; The source confirms Streamable HTTP uses HTTP POST with optional SSE and OAuth 2.0 for remote servers but omits the mention of 'remote servers communicating over a network' found in the claim.; The claim is partially supported because the sources confirm the use of HTTP POST, SSE, and OAuth 2.0, but they do not explicitly state that authentication 'often' utilizes HTTP POST specifically for the OAuth component, nor do they mention the specific phrasing 'optional SSE and OAuth 2.0 authentication' as a combined unit in the way the claim presents it."
+    }
+  ]
+}

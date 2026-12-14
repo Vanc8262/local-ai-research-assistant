@@ -1,0 +1,545 @@
+{
+  "summary": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "To Ollama, a model is not just a single file, but rather a small OCI-style JSON manifest paired with content-addressed blobs stored locally under `~/.ollama/models` , .",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Goal: Pin down what a \"model\" actually is to Ollama — not a file but a small OCI-style manifest pointing at content-addressed blobs",
+          "reason": "The passage explicitly states that a model is not a single file but a small OCI-style manifest pointing to content-addressed blobs.",
+          "combined": false,
+          "decider_p": 0.9816,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "A name like llama 3.2 resolves to a manifest, and the manifest lists layers, each a blob named by its SHA-256 digest.",
+          "reason": "The source confirms the use of manifests and content-addressed blobs but does not mention the OCI-style JSON format or the specific local storage path.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To Ollama, a model is not just a single file, but rather a small OCI-style JSON manifest paired with content-addressed blobs stored locally under `~/.ollama/models` [1], [6].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "The Manifest and Blobs: A registry entry (such as a model name and tag) resolves to a manifest that lists various layers by their SHA-256 digests , .",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The latest file is a Docker/OCI v2 manifest : a small JSON document whose config and layers[] each reference a blob by its sha256: digest .",
+          "reason": "The source explicitly states that the manifest references layers by their SHA-256 digests.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A name like llama 3.2 resolves to a manifest, and the manifest lists layers, each a blob named by its SHA-256 digest.",
+          "reason": "The source explicitly states that a model name resolves to a manifest which lists layers identified by their SHA-256 digests.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**The Manifest and Blobs:** A registry entry (such as a model name and tag) resolves to a manifest that lists various layers by their SHA-256 digests [1], [6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "These layers are content-addressed and deduped so that models sharing weights do not duplicate files on disk , .",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Every blob is named by the hash of its own contents — so identical content is automatically a single file, shared by every model that needs it.",
+          "reason": "The source explicitly states that blobs are named by their content hash, ensuring identical content is shared and not duplicated.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Because blobs are content-addressed, a pull only downloads layers you don't have, and models sharing weights share one file on disk.",
+          "reason": "The source explicitly states that blobs are content-addressed and that models sharing weights share one file on disk.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "These layers are content-addressed and deduped so that models sharing weights do not duplicate files on disk [1], [6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The layers include a configuration blob, small metadata blobs (handling things like prompts, parameters, system messages, templates, licenses, and adapters), and a large weights blob , .",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "blobs/\n├── sha256-<64hex> ← config blob (model.ConfigV2 JSON)\n├── sha256-<64hex> ← GGUF weights (application/vnd.ollama.image.model)\n├── sha256-<64hex> ← template / system / params / license / messages …\n└── … ← content-addressed, deduped, shared across models",
+          "reason": "The passages explicitly list the configuration blob, GGUF weights, and various metadata types (template, system, params, license, messages) within the blobs directory.",
+          "combined": false,
+          "decider_p": 0.9953,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The big layer is the GGUF weights. Small layers hold the prompt template, system message, parameters, adapters and the license.",
+          "reason": "The source explicitly identifies the large weights blob and lists the specific metadata contained within the small layers.",
+          "combined": false,
+          "decider_p": 0.9838,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The layers include a configuration blob, small metadata blobs (handling things like prompts, parameters, system messages, templates, licenses, and adapters), and a large weights blob [1], [6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The Modelfile: A model is built or customized using a plain-text recipe called a Modelfile (similar in design to a Dockerfile) , .",
+      "citations": [
+        "3",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "What is an Ollama Modelfile? An Ollama Modelfile is a plain-text recipe, similar in spirit to a Dockerfile, that ollama create compiles into a named model you can run, serve over the API and push to ollama.com.",
+          "reason": "The passage explicitly defines the Modelfile as a plain-text recipe similar to a Dockerfile used to create a model.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "You build your own model with a Modelfile. It reads like a Dockerfile for models.",
+          "reason": "The source explicitly states that the Modelfile is used to build models and compares its design to a Dockerfile.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**The Modelfile:** A model is built or customized using a plain-text recipe called a **Modelfile** (similar in design to a Dockerfile) [3], [6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Compiled using the `ollama create` command, a Modelfile uses instructions like `FROM` to designate base weights (from the Ollama library, a local GGUF file, or a Safetensors folder/directory), alongside `PARAMETER`, `SYSTEM`, `MESSAGE`, and `TEMPLATE` instructions to configure runtime behaviors, context lengths, and system prompts , , .",
+      "citations": [
+        "3",
+        "4",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An Ollama Modelfile is a plain-text recipe that ollama create turns into a named local model. FROM picks the weights (a library model, a GGUF file or a safetensors folder); PARAMETER, SYSTEM, MESSAGE and TEMPLATE set sampling, the default system prompt, few-shot turns and the prompt format.",
+          "reason": "The source confirms that ollama create compiles the Modelfile and details how FROM and the specified instructions configure weights and behaviors.",
+          "combined": false,
+          "decider_p": 0.9953,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "This example comes straight from the Modelfile docs: FROM llama3.2 PARAMETER num_ctx 4096 SYSTEM You are Mario from super mario bros, acting as an assistant.",
+          "reason": "The source confirms the use of FROM, PARAMETER, and SYSTEM instructions for configuration, but does not mention MESSAGE or TEMPLATE instructions.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Supported Modelfile directives: FROM: base model (Ollama library tag, or absolute path to a GGUF file for importing custom weights). SYSTEM: static system prompt injected before every conversation. Overrides the base model's default system prompt. PARAMETER temperature: inference temperature (0.0–2.0). Lower values produce more deterministic, focused outputs.",
+          "reason": "The source supports FROM, SYSTEM, and PARAMETER directives, but does not mention MESSAGE, TEMPLATE, or Safetensors folder/directory.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Compiled using the `ollama create` command, a Modelfile uses instructions like `FROM` to designate base weights (from the Ollama library, a local GGUF file, or a Safetensors folder/directory), alongside `PARAMETER`, `SYSTEM`, `MESSAGE`, and `TEMPLATE` instructions to configure runtime behaviors, context lengths, and system prompts [3], [4], [14].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Ollama uses the GGUF (GPT-Generated Unified Format) file format as its standard container for model weights , .",
+      "citations": [
+        "2",
+        "12"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Both run GGUF , the standard quantized weight format, and both can pull models straight from Hugging Face. Ollama adds its own model library and a Modelfile for importing and customizing models (system prompt, parameters, adapters). You can run any GGUF from Hugging Face directly.",
+          "reason": "the decider doubts it (p 0.78, confidence 0.25); The source states that Ollama runs GGUF, which is described as the standard quantized weight format.",
+          "combined": false,
+          "decider_p": 0.7842,
+          "decider_error": ""
+        },
+        {
+          "index": "12",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama uses the GGUF (GPT-Generated Unified Format) file format for storing model weights.",
+          "reason": "The source explicitly states that Ollama uses the GGUF file format for storing model weights.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Ollama uses the **GGUF** (GPT-Generated Unified Format) file format as its standard container for model weights [2], [12].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "GGUF is a single-file binary format designed for efficient inference that embeds typed key/value KV metadata, tensor descriptors, and raw quantized tensor bytes (such as Q4_0 or Q4_K_M) directly within the file , , , .",
+      "citations": [
+        "1",
+        "5",
+        "12",
+        "22"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The weights blob is a GGUF file: a header, a block of typed key/value metadata , then a table of tensor descriptors, then the raw tensor bytes.",
+          "reason": "The source describes the structure (metadata, descriptors, raw bytes) but does not mention specific quantization types like Q4_0 or Q4_K_M.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "According to the ggml specification , GGUF is a single-file format for GGML-based runtimes that can hold quantization types (such as Q4_0 or Q4_K) for each tensor.",
+          "reason": "The passage confirms GGUF is a single-file format and holds quantization types, but it does not mention the embedding of KV metadata or tensor descriptors.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "12",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "GGUF is an efficient format designed for inference:\n* Metadata - Includes model configuration and tokenizer data",
+          "reason": "The source confirms GGUF is an efficient format for inference and includes metadata, but it does not mention KV metadata, tensor descriptors, or specific quantization types.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "22",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Internally, GGUF encapsulates the model’s architecture, weights (often quantized to reduce size and memory footprint), and vocabulary.\nUnlike older formats, GGUF embeds metadata about the tensors (like their name, shape, and data type) directly within the file.",
+          "reason": "The passages confirm GGUF is designed for efficient inference and embeds both quantized weights and tensor metadata directly within the file.",
+          "combined": false,
+          "decider_p": 0.9958,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "GGUF is a single-file binary format designed for efficient inference that embeds typed key/value KV metadata, tensor descriptors, and raw quantized tensor bytes (such as Q4_0 or Q4_K_M) directly within the file [1], [5], [12], [22].",
+      "verdict": "supported",
+      "support": "1 of 4"
+    },
+    {
+      "text": "While Ollama natively handles GGUF weights, it can also transparently import and convert other formats like Safetensors internally during the `ollama create` process via a Modelfile , .",
+      "citations": [
+        "16",
+        "18"
+      ],
+      "checks": [
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Here's the part people miss: Ollama converts `safetensors` to GGUF for you during import. You don't need llama.cpp for this at all.\nOllama reads the `safetensors`, converts them to a GGUF internally, and registers the model.",
+          "reason": "The source explicitly states that Ollama converts safetensors to GGUF internally during the import process via a Modelfile.",
+          "combined": false,
+          "decider_p": 0.9953,
+          "decider_error": ""
+        },
+        {
+          "index": "18",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "You can pull them from the Ollama library or import your own with a Modelfile whose FROM line points at a GGUF file or a Safetensors directory.",
+          "reason": "The source confirms that Safetensors can be imported via a Modelfile, but it does not state that Ollama performs an internal conversion.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While Ollama natively handles GGUF weights, it can also transparently import and convert other formats like Safetensors internally during the `ollama create` process via a Modelfile [16], [18].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "On Apple Silicon, Ollama also supports Apple's MLX format through its MLX-based engine , .",
+      "citations": [
+        "21",
+        "27"
+      ],
+      "checks": [
+        {
+          "index": "21",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama's own MLX-based engine runs MLX-format models on Apple Silicon.",
+          "reason": "The source explicitly states that Ollama's MLX-based engine runs MLX-format models on Apple Silicon.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "27",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama's own MLX-based engine runs MLX-format models on Apple Silicon.",
+          "reason": "The source explicitly states that Ollama's MLX-based engine runs MLX-format models on Apple Silicon.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "On Apple Silicon, Ollama also supports Apple's MLX format through its MLX-based engine [21], [27].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Inference Engine: Ollama primarily runs models through a backend derived from llama.cpp (which directly utilizes the GGML/GGUF tensor framework and can interact natively with Go or C++ layers) .",
+      "citations": [
+        "26"
+      ],
+      "checks": [
+        {
+          "index": "26",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama is a thin Go application that wraps llama.cpp — the high-performance C++ inference engine that does the actual matrix math.",
+          "reason": "The passages confirm that Ollama is a Go application that wraps the C++ inference engine llama.cpp, which uses the GGUF format.",
+          "combined": false,
+          "decider_p": 0.9965,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Inference Engine:** Ollama primarily runs models through a backend derived from **llama.cpp** (which directly utilizes the GGML/GGUF tensor framework and can interact natively with Go or C++ layers) [26].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Additionally, Ollama features an MLX-based engine specifically for handling MLX-format models on Apple Silicon hardware , .",
+      "citations": [
+        "21",
+        "27"
+      ],
+      "checks": [
+        {
+          "index": "21",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama's own MLX-based engine runs MLX-format models on Apple Silicon.",
+          "reason": "The source explicitly states that Ollama uses an MLX-based engine for MLX-format models on Apple Silicon.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        },
+        {
+          "index": "27",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama's own MLX-based engine runs MLX-format models on Apple Silicon.",
+          "reason": "The source explicitly states that Ollama uses an MLX-based engine for MLX-format models on Apple Silicon.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Additionally, Ollama features an MLX-based engine specifically for handling MLX-format models on Apple Silicon hardware [21], [27].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Port: Ollama runs as a background server daemon that listens by default on port 11434 (`127.0.0.1:11434`) , , , .",
+      "citations": [
+        "4",
+        "5",
+        "13",
+        "24"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama has two parts. A background server loads models into memory and exposes an HTTP API on 127.0.0.1:11434 by default.",
+          "reason": "The passage explicitly states that a background server exposes an HTTP API on 127.0.0.1:11434 by default.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The default listening port is 127.0.0.1:11434 according to the FAQ.",
+          "reason": "The source explicitly states the default listening port and address for Ollama.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama runs open-weight models on Mac, Windows and Linux with one install and one command, and its server listens on 127.0.0.1:11434 by default.",
+          "reason": "The passage explicitly states that the server listens on 127.0.0.1:11434 by default.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "24",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "By default, Ollama binds to 127.0.0.1:11434 , accessible only from the local machine.",
+          "reason": "The source explicitly states that Ollama binds by default to 127.0.0.1:11434.",
+          "combined": false,
+          "decider_p": 0.9973,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Port:** Ollama runs as a background server daemon that listens by default on **port 11434** (`127.0.0.1:11434`) [4], [5], [13], [24].",
+      "verdict": "supported",
+      "support": "4 of 4"
+    },
+    {
+      "text": "This server exposes both its native REST API and an OpenAI-compatible interface, which can be modified via the `OLLAMA_HOST` environment variable if network-wide exposure is needed , , , .",
+      "citations": [
+        "5",
+        "7",
+        "13",
+        "25"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The entry point for execution is CLI and HTTP. To expose it to the LAN, change OLLAMA_HOST. It is not just the native API that makes app integration effective. OpenAI compatibility describes Chat Completions and similar features using http://localhost:11434/v1/ as the base URL.",
+          "reason": "the model's quote is not in the source: The passages confirm the existence of both a native API and an OpenAI-compatible interface, and specify that OLLAMA_HOST is used for network exposure.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source confirms the existence of both APIs but does not mention the OLLAMA_HOST environment variable or network exposure settings.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Ollama is a Go server that manages models and exposes a REST API, and it runs inference through `llama.cpp`-based backends (its release notes also mention MLX on Apple Silicon).\nWhen Ollama starts, it runs a background service on port `11434`, bound to `127.0.0.1` unless you change `OLLAMA_HOST`.",
+          "reason": "The passages confirm the existence of a REST API and the use of OLLAMA_HOST for network exposure, but they do not mention an OpenAI-compatible interface.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "25",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama serves a REST API at `http://localhost:11434` plus an OpenAI-compatible endpoint at `/v1`",
+          "reason": "The source confirms the existence of both a REST API and an OpenAI-compatible endpoint, and another passage details the use of OLLAMA_HOST for network exposure.",
+          "combined": false,
+          "decider_p": 0.9236,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This server exposes both its native REST API and an OpenAI-compatible interface, which can be modified via the `OLLAMA_HOST` environment variable if network-wide exposure is needed [5], [7], [13], [25].",
+      "verdict": "supported",
+      "support": "1 of 4"
+    }
+  ]
+}

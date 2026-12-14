@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.929,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Each subsequent function ($F_{m+1}$) attempts to correct the errors of its predecessor ($F_m$) .",
+      "after": "Each subsequent function ($F_{m+1}$) attempts to correct the errors of its predecessor ($F_m$) [4].",
+      "reason": "The source explicitly states that models are built sequentially to correct the errors of their predecessors."
+    }
+  ]
+}

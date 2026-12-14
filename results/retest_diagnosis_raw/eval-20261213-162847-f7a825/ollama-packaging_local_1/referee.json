@@ -1,0 +1,110 @@
+{
+  "summary": {
+    "statements": 4,
+    "cited": 4,
+    "uncited": 0,
+    "supported": 4,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.5,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Ollama utilizes GGUF files to serve models internally, as GGUF has become the native model format of Ollama .",
+      "raw": "Ollama utilizes GGUF files to serve models internally, as GGUF has become the native model format of Ollama [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The GGUF file is a single binary file format that holds both tensors and metadata in one file, which makes it a self-contained format that stores the tensors, the tokenizer, and all the metadata needed to run the model .",
+      "raw": "The GGUF file is a single binary file format that holds both tensors and metadata in one file, which makes it a self-contained format that stores the tensors, the tokenizer, and all the metadata needed to run the model [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This format is designed to support various data types, including common floating-point data formats such as float32, float16, and bfloat16, alongside quantized integer types ranging from 2-bit to 8-bit and 1.58-bit quantization .",
+      "raw": "This format is designed to support various data types, including common floating-point data formats such as float32, float16, and bfloat16, alongside quantized integer types ranging from 2-bit to 8-bit and 1.58-bit quantization [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ollama runs with `llama.cpp` acting as its inference backend .",
+      "raw": "Ollama runs with `llama.cpp` acting as its inference backend [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Ollama utilizes GGUF files to serve models internally, as GGUF has become the native model format of Ollama .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956292,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The GGUF file is a single binary file format that holds both tensors and metadata in one file, which makes it a self-contained format that stores the tensors, the tokenizer, and all the metadata needed to run the model .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964868,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This format is designed to support various data types, including common floating-point data formats such as float32, float16, and bfloat16, alongside quantized integer types ranging from 2-bit to 8-bit and 1.58-bit quantization .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957322,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ollama runs with `llama.cpp` acting as its inference backend .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956532,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

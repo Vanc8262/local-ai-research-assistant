@@ -1,0 +1,182 @@
+[
+ {
+  "title": "GGUF",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/GGUF",
+  "snippet": "...\n...\n-endian support. [ 2 ] Design GGUF focuses on quantization, the act of reducing precision in the model weights. This can lead to reduced memory usage and increased speed, albeit at the cost of reduced model accuracy. [ 8 ] [ 6 ] The format is designed to be: Self-contained — a single file holds the tensors, the tokenizer and all metadata needed to load and run the model, eliminating the need for accompanying configuration files. [ 4 ] Memory-mappable — tensor data are aligned (by default",
+  "full_content": "...\n...\n-endian support. [ 2 ] Design GGUF focuses on quantization, the act of reducing precision in the model weights. This can lead to reduced memory usage and increased speed, albeit at the cost of reduced model accuracy. [ 8 ] [ 6 ] The format is designed to be: Self-contained — a single file holds the tensors, the tokenizer and all metadata needed to load and run the model, eliminating the need for accompanying configuration files. [ 4 ] Memory-mappable — tensor data are aligned (by default to a 32-byte boundary) so that weights can be accessed directly through pointers without loading the entire file into RAM , allowing models larger than available memory to be served through operating-system \n...\nackwards compatibility as support was added for other model architectures. [ 5 ] [ 6 ] It superseded previous formats used by the project such as GGML and is typically produced by converting models developed with a different machine-learning library such as PyTorch . [ 4 ] GGUF has become the standard format for distributing quantized large language models for local inference and is natively supported by tools such as llama.cpp, Ollama , LM Studio, GPT4All, Jan, and koboldcpp. [ 4 ] As of 2026, tens of thousands of GGUF checkpoints are hosted on Hugging Face , which provides first-class integration, including a metadata viewer, an inference endpoint service, and a JavaScript parser library. \n...\n-byte boundary) so that weights can be accessed directly through pointers without loading the entire file into RAM , allowing models larger than available memory to be served through operating-system paging. [ 2 ] Extensible — the key–value metadata block lets new fields be added without breaking compatibility with older readers. [ 7 ] GGUF supports 2-bit to 8-bit quantized integer types, [ 9 ] common floating-point data formats such as float32 , float16 and bfloat16 , and 1.58-bit quantization . [ 10 ] Several \"K-quant\" variants (such as Q4_K, Q5_K and Q6_K) use a block-based scheme with separate scale and minimum values per super-block, generally giving better quality at a given bit-width ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/GGUF",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Optimizing RAG Techniques for Automotive Industry PDF Chatbots: A Case Study with Locally Deployed Ollama ModelsOptimizing RAG Techniques Based on Locally Deployed Ollama ModelsA Case Study with Locally Deployed Ollama Models",
+  "url": "https://doi.org/10.1145/3707292.3707358",
+  "snippet": "With the growing demand for offline PDF chatbots in automotive industrial production environments, optimizing the deployment of large language models (LLMs) in local, low-performance settings has become increasingly important. This study focuses on enhancing Retrieval-Augmented Generation (RAG) techniques for processing complex automotive industry documents using locally deployed Ollama models. Based on the Langchain framework, we propose a multi-dimensional optimization approach for Ollama's lo",
+  "full_content": "With the growing demand for offline PDF chatbots in automotive industrial production environments, optimizing the deployment of large language models (LLMs) in local, low-performance settings has become increasingly important. This study focuses on enhancing Retrieval-Augmented Generation (RAG) techniques for processing complex automotive industry documents using locally deployed Ollama models. Based on the Langchain framework, we propose a multi-dimensional optimization approach for Ollama's local RAG implementation. Our method addresses key challenges in automotive document processing, including multi-column layouts and technical specifications. We introduce improvements in PDF processing, retrieval mechanisms, and context compression, tailored to the unique characteristics of automotive industry documents. Additionally, we design custom classes supporting embedding pipelines and an agent supporting self-RAG based on LangGraph best practices. To evaluate our approach, we constructed a proprietary dataset comprising typical automotive industry documents, including technical reports and corporate regulations. We compared our optimized RAG model and self-RAG agent against a naive RAG baseline across three datasets: our automotive industry dataset, QReCC, and CoQA. Results demonstrate significant improvements in context precision, context recall, answer relevancy, and faithfulness, with particularly notable performance on the automotive industry dataset. Our optimization scheme provides an effective solution for deploying local RAG systems in the automotive sector, addressing the specific needs of PDF chatbots in industrial production environments. This research has important implications for advancing information processing and intelligent production in the automotive industry.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Optimizing RAG Techniques for Automotive Industry PDF Chatbots: A Case Study with Locally Deployed Ollama ModelsOptimizing RAG Techniques Based on Locally Deployed Ollama ModelsA Case Study with Locally Deployed Ollama Models",
+   "source": "https://doi.org/10.1145/3707292.3707358",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "d33bs/ollama-serve",
+  "url": "https://github.com/d33bs/ollama-serve",
+  "snippet": "A Python package that ensures the Ollama server is running and ready with the models your project expects.\n...\nve Keep your local Ollama server warm and your favorite models ready. This package offers small, composable helpers to check server health, start it when needed, and pull models on demand. Install uv add ollama-serve Quick start from ollama_serve import ensure_model_and_server_ready if ensure_model_and_server_ready ( \"llama3:latest\" ): print ( \"Ready to chat.\" ) Common flows from ollama",
+  "full_content": "A Python package that ensures the Ollama server is running and ready with the models your project expects.\n...\nve Keep your local Ollama server warm and your favorite models ready. This package offers small, composable helpers to check server health, start it when needed, and pull models on demand. Install uv add ollama-serve Quick start from ollama_serve import ensure_model_and_server_ready if ensure_model_and_server_ready ( \"llama3:latest\" ): print ( \"Ready to chat.\" ) Common flows from ollama_serve import ( is_ollama_running , run_ollama_server , is_model_installed , install_model , ) is_ollama_running () run_ollama_server () is_model_installed ( \"llama3:latest\" ) install_model ( \"llama3:latest\" ) Tips If Ollama is not on your PATH, install it from https://ollama.com/download . Use smaller timeout\n...\n on your PATH. Logging and config Uses standard Python logging via logging.getLogger(\"ollama_serve\") . Default settings can be overridden with env vars: OLLAMA_SERVE_TIMEOUT (seconds, default 0.2 ) OLLAMA_SERVE_RETRIES (default 1 ) OLLAMA_SERVE_RETRY_DELAY (seconds, default 0.2 ) About A Python package that ensures the Ollama server is running and ready with the models your project expects. d33bs.github.io/ollama-serve/ Resources Readme BSD-3-Clause license Code of conduct Code of conduct Contributing Contributing Cite this repository Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - d33bs/ollama-serve: A Python package that ensures the Ollama server is running and ready with the models your project expects. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last commit message Last commit date .github .github docs/ src docs/ src src/ ollama_serve src/ ollama_serve tests tests .gitignore .gitignore .pre-commit",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "d33bs/ollama-serve",
+   "source": "https://github.com/d33bs/ollama-serve",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Lists of open-source artificial intelligence software",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Lists_of_open-source_artificial_intelligence_software",
+  "snippet": "...\n...\ng – framework for structured generation and high-performance LLM inference and serving vLLM – high-throughput inference engine for large language models using techniques such as PagedAttention Ollama - a software platform that enables easy deployment and interaction with many large language models locally . Model formats and optimization toolkits ONNX – Open Neural Network Exchange format for interoperability between AI frameworks OpenVINO – Intel 's toolkit for optimizing deep learning ",
+  "full_content": "...\n...\ng – framework for structured generation and high-performance LLM inference and serving vLLM – high-throughput inference engine for large language models using techniques such as PagedAttention Ollama - a software platform that enables easy deployment and interaction with many large language models locally . Model formats and optimization toolkits ONNX – Open Neural Network Exchange format for interoperability between AI frameworks OpenVINO – Intel 's toolkit for optimizing deep learning models for edge devices TensorRT-LLM — Nvidia toolkit for optimizing and deploying large language models on GPUs Artificial neural networks See also: Artificial neural network EDLUT – event-driven neural netw\n...\nor edge devices TensorRT-LLM — Nvidia toolkit for optimizing and deploying large language models on GPUs Artificial neural networks See also: Artificial neural network EDLUT – event-driven neural network simulator for large-scale spiking networks Emergent – cognitive modeling platform implementing neural networks Encog – machine learning framework for Java and C# supporting neural networks JOONE – Java-based neural network framework with modular architecture for learning tasks Nengo – Python library for building and simulating large-scale neural systems Neuroph – lightweight Java framework for creating neural networks OpenNN – C++ library for designing, training, and deploying neural network\n...\nnguage engine and dialog management system General Architecture for Text Engineering – information extraction Gensim – topic modeling and document similarity analysis library GloVe – unsupervised learning algorithm for obtaining vector representations of words Mallet – Java \"Machine Learning for Language Toolkit\" MontyLingua – libraries and programs for symbolic and statistical NLP for both Python and Java Moses – statistical machine translation engine to train statistical models of text from a source language to a target language NiuTrans – statistical machine translation NLTK – natural Language toolkit for symbolic and statistical NLP Probabilistic Action Cores – interpreter for natural-la",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Lists of open-source artificial intelligence software",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Lists_of_open-source_artificial_intelligence_software",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Smart Prompt Analyzer and Recommendation System: An Ollama-Based Local LLM Platform for Prompt Quality Analysis and Optimization",
+  "url": "https://doi.org/10.55248/gengpi.07.0726.2264",
+  "snippet": "Effective use of Large Language Models (LLMs) depends heavily on the quality of the prompt supplied to them, yet most users lack familiarity with prompt engineering principles such as role, context, task, constraints, tone and output format, and consequently receive vague or off-target responses. Existing prompt-generation tools compound this problem: they focus on producing a response rather than helping the user construct a better instruction, and they are almost universally built around cloud",
+  "full_content": "Effective use of Large Language Models (LLMs) depends heavily on the quality of the prompt supplied to them, yet most users lack familiarity with prompt engineering principles such as role, context, task, constraints, tone and output format, and consequently receive vague or off-target responses. Existing prompt-generation tools compound this problem: they focus on producing a response rather than helping the user construct a better instruction, and they are almost universally built around cloud AI APIs, introducing latency, recurring cost, data-privacy exposure and a hard dependency on connectivity. This paper presents the Smart Prompt Analyzer and Recommendation System, a Flask-based web platform that generates, analyzes and optimizes prompts using a completely self-hosted Large Language Model served through Ollama with the Qwen2.5:3B-Instruct model. The system decomposes a prompt into its constituent engineering elements through a rule-based Prompt DNA Analysis module, scores prompt quality, and produces intelligent recommendations to improve clarity, context and completeness before the prompt is ever submitted for generation. A modular architecture — comprising a web-based user interface, a Flask application server, a Prompt Analyzer, an Edge Cache and the Ollama service — keeps the system responsive and operational even when the underlying AI model is temporarily unavailable, since the rule-based analyzer transparently takes over as a fallback. Functional, integration, performance and user-acceptance testing across fifteen test cases confirmed correct end-to-end operation of prompt generation, Prompt DNA analysis and streamed content generation, with all issues identified during the first testing pass resolved prior to final validation. The system demonstrates that pairing local LLM inference with structured prompt-quality evaluation can make prompt engineering accessible to users with no prior background in the discipline, while eliminating the cost, latency and privacy concerns associated with cloud-hosted alternatives.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Smart Prompt Analyzer and Recommendation System: An Ollama-Based Local LLM Platform for Prompt Quality Analysis and Optimization",
+   "source": "https://doi.org/10.55248/gengpi.07.0726.2264",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Z33MScEssex/offline-llm-gateway",
+  "url": "https://github.com/Z33MScEssex/offline-llm-gateway",
+  "snippet": "Self-hosted LLM service that works with no internet access. Models served by Ollama (CPU) and vLLM (GPU) behind a LiteLLM gateway with per-user keys and rate limits, packaged with Docker and monitored with Prometheus\n...\ny files navigation Offline LLM Gateway Status: all 10 stages done (October 2026). Known gaps are listed under each section and in results/ . A self-hosted large language model (LLM) service that works with no route to the internet. Models are served locally, sit behind a gateway",
+  "full_content": "Self-hosted LLM service that works with no internet access. Models served by Ollama (CPU) and vLLM (GPU) behind a LiteLLM gateway with per-user keys and rate limits, packaged with Docker and monitored with Prometheus\n...\ny files navigation Offline LLM Gateway Status: all 10 stages done (October 2026). Known gaps are listed under each section and in results/ . A self-hosted large language model (LLM) service that works with no route to the internet. Models are served locally, sit behind a gateway that controls who can use them and how much, and everything is packaged so it can be rebuilt from this repo in one command. Why I'm building it Most LLM demos call a cloud API. A lot of real organisations can't do that: defence, government and regulated industries often run on networks with no internet access at all. This project is about the platform layer that makes a model usable in that setting: serving a model s\n...\ndefence, government and regulated industries often run on networks with no internet access at all. This project is about the platform layer that makes a model usable in that setting: serving a model so engineers can call it like any other API putting a gateway in front of it with keys, limits and logging watching how it performs, and knowing when it's struggling proving the whole thing really does work offline Architecture client (curl, Python, app) | v LiteLLM gateway ---> per-user keys, rate limits, usage logs | +----> Ollama (small model on CPU, local laptop) +----> vLLM (GPU, tested on Google Colab) | Prometheus <---- metrics from the gateway and model servers All services run in Docker \n...\nthat does not forward outside names. One gap was measured and is recorded in results/stage9_kubernetes.txt : a new pod is open for under a second before the policy reaches it. Remove with kind delete cluster --name llm-gateway . How it stays offline Every service sits on one Docker network marked internal , which has no route off the machine. No container can reach the internet, the local network, or outside DNS. The model weights come from the host's Ollama folder, mounted read-only, so nothing needs downloading. Docker cannot publish a port from an internal network, so the gateway has no localhost port. Instead it has a fixed address on that network. The laptop can reach it there, because ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Z33MScEssex/offline-llm-gateway",
+   "source": "https://github.com/Z33MScEssex/offline-llm-gateway",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "GGUF",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/GGUF",
+  "snippet": "...of\n...\nackwards compatibility as support was added for other model architectures. [ 5 ] [ 6 ] It superseded previous formats used by the project such as GGML and is typically produced by converting models developed with a different machine-learning library such as PyTorch . [ 4 ] GGUF has become the standard format for distributing quantized large language models for local inference and is natively supported by tools such as llama.cpp, Ollama , LM Studio, GPT4All, Jan, and koboldcpp. [ 4 ] As",
+  "full_content": "...of\n...\nackwards compatibility as support was added for other model architectures. [ 5 ] [ 6 ] It superseded previous formats used by the project such as GGML and is typically produced by converting models developed with a different machine-learning library such as PyTorch . [ 4 ] GGUF has become the standard format for distributing quantized large language models for local inference and is natively supported by tools such as llama.cpp, Ollama , LM Studio, GPT4All, Jan, and koboldcpp. [ 4 ] As of 2026, tens of thousands of GGUF checkpoints are hosted on Hugging Face , which provides first-class integration, including a metadata viewer, an inference endpoint service, and a JavaScript parser library. \n...\n-endian support. [ 2 ] Design GGUF focuses on quantization, the act of reducing precision in the model weights. This can lead to reduced memory usage and increased speed, albeit at the cost of reduced model accuracy. [ 8 ] [ 6 ] The format is designed to be: Self-contained — a single file holds the tensors, the tokenizer and all metadata needed to load and run the model, eliminating the need for accompanying configuration files. [ 4 ] Memory-mappable — tensor data are aligned (by default to a 32-byte boundary) so that weights can be accessed directly through pointers without loading the entire file into RAM , allowing models larger than available memory to be served through operating-system \n...\nel architecture or quantization scheme typically required code changes that broke compatibility with existing files. [ 6 ] As llama.cpp grew during 2023 to support additional architectures beyond Llama — including Mistral , Falcon, and others — these limitations became increasingly difficult to manage. GGUF was introduced on 21 August 2023 as a backwards-incompatible successor, with the specification formalized through pull request #302 in the ggerganov/ggml repository. [ 1 ] The format inherits GGJT's overall layout but replaces its flat hyperparameter list with a structured key–value metadata system, allowing new fields — architecture details, tokenizer vocabularies, training parameters — ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/GGUF",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define",
+  "url": "https://arxiv.org/abs/2610.04403",
+  "snippet": "Post-training quantization to the GGUF format's mixed-precision K-quants is commonly how open-weight language models reach consumer hardware, yet its effect on fine-grained lexical competence is uncharacterized. We audit 27 quantized artifacts across 13 families and four architecture backbones, 0.35B-14B parameters, evaluated down their published ladder to Q2_K (about 2.6 bits per weight), on 429 frequency-validated rare English words under two probes: surface inclusion of a prompt-supplied word",
+  "full_content": "Post-training quantization to the GGUF format's mixed-precision K-quants is commonly how open-weight language models reach consumer hardware, yet its effect on fine-grained lexical competence is uncharacterized. We audit 27 quantized artifacts across 13 families and four architecture backbones, 0.35B-14B parameters, evaluated down their published ladder to Q2_K (about 2.6 bits per weight), on 429 frequency-validated rare English words under two probes: surface inclusion of a prompt-supplied word and its one-sentence definition, scored by a tiered multi-synonym matcher, its error measured by a blind LLM-judge census of every definition, with human verification. Three regimes emerge at Q2: total collapse into unusable builds, severe semantic dissociation in sub-2B models, and mostly robust preservation above about 3B. In every sub-2B artifact, definitions fall 20-67% below the artifact's baseline, typically several times the inclusion loss. Two controls separate rarity from task difficulty: within the rare set, loss rises with rarity in six of seven sub-2B artifacts, and on a 100-word common-word set rare words lose more than common words in all eight, significantly in six. Tokenizer vocabulary size does not predict the damage (Spearman rho=0.12); parameter count dominates (rho=0.72), confirmed within five of six same-tokenizer families. Q4_K_M remains lexically clean at >=1B. The damage is frequency-graded, provider-dependent, and not calibrated by WikiText-2 perplexity: across nine artifact-matched ladders, near-identical Q2 penalties (44.7%/47.6%) separate an artifact keeping its definitions (3.6%) from one losing them (43.6%). Aggressively quantized small models can keep generating fluent text while no longer knowing what it means, risking hardware-constrained deployments in domains where semantics carries consequences. Validation must be per artifact.\n...\n Kumar Singh [ view email ] [v1] Sat, 3 Oct 2026 09:50:16 UTC (297 KB) Full-text links: Access Paper: View a PDF of the paper titled Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define, by Saurabh Kumar Singh and 2 other authors View PDF HTML (experimental) TeX Source view license Additional Features Audio Summary Current browse context: cs.CL < prev | next > new | recent | 2026-10 Change to browse by: cs cs.LG References & Citations SciX Google Scholar Semantic Scholar export BibTeX citation Loading... BibTeX formatted citation × loading... Data provided by: Bookmark Bibliographic Tools Bibliographic and Citation Tools Bibl\n...\n a PDF of the paper titled Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define, by Saurabh Kumar Singh and 2 other authors View PDF HTML (experimental) Abstract: Post-training quantization to the GGUF format's mixed-precision K-quants is commonly how open-weight language models reach consumer hardware, yet its effect on fine-grained lexical competence is uncharacterized. We audit 27 quantized artifacts across 13 families and four architecture backbones, 0.35B-14B parameters, evaluated down their published ladder to Q2_K (about 2.6 bits per weight), on 429 frequency-validated rare English words under two probes: surface inclu\n...\n[2610.04403] Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Computation and Language arXiv:2610.04403 (cs) [Submitted on 3 Oct 2026] Title: Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define Authors: Saurabh Kumar Singh , Yogeshwar Singh Dadwhal , Malhar Vedak View a PDF of the paper titled Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define, by Saurabh Kumar Singh and 2 other authors View PDF ...[cut 1 chars]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define",
+   "source": "https://arxiv.org/abs/2610.04403",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "QKV-Core/QKV-Core",
+  "url": "https://github.com/QKV-Core/QKV-Core",
+  "snippet": "\"Adaptive Hybrid Quantization Framework for deploying 7B+ LLMs on low-VRAM devices (e.g., GTX 1050). Features surgical block alignment and Numba-accelerated inference.\n...\n ctivate # Windows # Install dependencies pip install -r requirements.txt # Install GGUF support (optional, for GGUF models) # See GGUF_INSTALL.md for platform-specific instructions 🎯 Quick Start Web Interface python launch_web_ui.py Then open your browser to http://localhost:7861 Command Line Interface # Train a tokenizer pyt",
+  "full_content": "\"Adaptive Hybrid Quantization Framework for deploying 7B+ LLMs on low-VRAM devices (e.g., GTX 1050). Features surgical block alignment and Numba-accelerated inference.\n...\n ctivate # Windows # Install dependencies pip install -r requirements.txt # Install GGUF support (optional, for GGUF models) # See GGUF_INSTALL.md for platform-specific instructions 🎯 Quick Start Web Interface python launch_web_ui.py Then open your browser to http://localhost:7861 Command Line Interface # Train a tokenizer python cli/run.py train-tokenizer --corpus data/sample_corpus.txt --output tokenizer/my_tokenizer.pkl # Train a model python cli/run.py train --data data/sample_corpus.txt --tokenizer tokenizer/my_tokenizer.pkl # Chat with a model python debug_chat.py 📚 Documentation CONTRIBUTING.md : Comprehensive contribution guidelines GGUF_INSTALL.md : GGUF model installation guide doc\n...\nokenizer tokenizer/my_tokenizer.pkl # Chat with a model python debug_chat.py 📚 Documentation CONTRIBUTING.md : Comprehensive contribution guidelines GGUF_INSTALL.md : GGUF model installation guide docs/RESEARCH_IMPLEMENTATIONS.md : Research paper implementations 🏗️ Project Structure QKV-Core/ ├── core/ # Core transformer implementation ├── models/ # Inference engines ├── training/ # Training implementations ├── web_ui/ # Gradio web interface ├── cli/ # Command-line interface ├── utils/ # Utility modules └── docs/ # Documentation 🤝 Contributing We welcome contributions! Please see CONTRIBUTING.md for guidelines. 📄 License See LICENSE file for details. 🙏 Acknowledgments Built on the fundamenta\n...\ndia & Articles Read the engineering story behind QKV Core: Part 1: Breaking the 4GB VRAM Barrier - How I ran 7B LLMs on a GTX 1050 without crashing. Part 2: Inside the Architecture - (Coming Soon) 🧐 The Problem: It's Not Size, It's Fragmentation Millions of developers are stuck on \"GPU Poor\" hardware like the NVIDIA GTX 1050 (4GB) . When you try to load a standard quantized 7B model (e.g., Q4_K_M ~4.3GB or even smaller), you often hit the \"OOM Cliff\": 🚀 Features Transformer Architecture : Full implementation of GPT-style transformer models Training & Fine-tuning : Support for full training, incremental training, and fine-tuning Parameter-Efficient Methods : LoRA and QLoRA for efficient fine-",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "QKV-Core/QKV-Core",
+   "source": "https://github.com/QKV-Core/QKV-Core",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "FADA: Fetal Ultrasound Interpretation Dataset — 56,805 Expert Sonographer Clinical Descriptions",
+  "url": "https://doi.org/10.5281/zenodo.20104810",
+  "snippet": "FADA Interpretation Dataset: Expert Sonographer Clinical Descriptions for Fetal Ultrasound This is the primary data contribution of the FADA project. An expert sonographer with >10 years of clinical experience in obstetric ultrasound imaging created structured clinical descriptions for 18,935 fetal ultrasound images (56,805 total conversations) across 14 anatomical categories. What This Dataset Contains For each fetal ultrasound image, the expert sonographer answered 8 standardized clinical ques",
+  "full_content": "FADA Interpretation Dataset: Expert Sonographer Clinical Descriptions for Fetal Ultrasound This is the primary data contribution of the FADA project. An expert sonographer with >10 years of clinical experience in obstetric ultrasound imaging created structured clinical descriptions for 18,935 fetal ultrasound images (56,805 total conversations) across 14 anatomical categories. What This Dataset Contains For each fetal ultrasound image, the expert sonographer answered 8 standardized clinical questions, encoded as a structured JSON object: anatomical_structures — All visible fetal anatomical structures (e.g., \"aorta, inferior vena cava, liver, stomach\") fetal_orientation — Spatial orientation and presentation (e.g., \"Axial upper abdomen, vertebral column to right\") imaging_plane — Standard ultrasound imaging plane (e.g., \"Transverse trans-abdominal plane\") biometric_measurements — Obtainable biometric measurements (e.g., \"AC\", \"BPD\", \"FL\") gestational_age — Estimated gestational age from visible anatomy image_quality — Assessment of ultrasound image quality normality_assessment — Normal vs. abnormal findings clinical_recommendations — Suggested clinical follow-up actions Dataset Composition Total conversations: 56,805 Unique images: 18,935 Full 8-field entries: 37,870 (complete clinical assessment) 4-field subset entries: 18,935 (anatomical_structures, fetal_orientation, imaging_plane, biometric_measurements) Anatomical categories (14): Abdomen, Aorta, Cervical, Cervix, CRL-View, Femur, Non-standard NT, NT-View, Public Symphysis/Fetal Head, Standard NT, Thorax, Trans-cerebellum, Trans-thalamic, Trans-ventricular Source Images All ultrasound images are sourced from publicly available datasets released under Creative Commons Attribution 4.0 (CC-BY-4.0) licenses: FPUS23 (Fetal Pose, Zenodo) FUSEP (Fetal Brain Structures, Zenodo) HC18 / Fetal Head (Brain Segmentation, Zenodo) CRL_NT (Crown-Rump Length / Nuchal Translucency, Mendeley Data) FOCUS (First-trimester Cardiac, Zenodo) Fetal Abdominal Structures (Doppler Vessels, Zenodo) PS-FH (Pubic Symphysis-Fetal Head, Zenodo) Our contribution is the clinical interpretation annotations — the expert sonographer descriptions that transform raw ultrasound images into structured clinical knowledge. The source images themselves are not redistributed; users should obtain them from the original repositories above. File Format The dataset is provided as a JSONL file where each line contains a conversation with a user message (image path + prompt) and an assistant message (structured JSON clinical interpretation). This format is directly compatible with VLM fine-tuning frameworks (e.g., Qwen-VL, LLaVA). Validation The interpretation quality was validated by an expert sonographer on 237 images (blinded scoring, 1-3 scale) and 49 clinical cases in human-in-the-loop mode. Results: 73.5% of interpretations received a perfect score (1), with a mean score of 1.286. Full validation scoring data is included as external_validation_scoring_v2.csv. Associated Resources Paper: \"FADA: Accessible fetal ultrasound interpretation and annotation with a selectively distilled unified vision-language model. Code: github.com/mahmoodphd/FADA Model Weights: huggingface.co/mshz88/FADA-SKD-4B Mobile Model (GGUF): huggingface.co/mshz88/FADA-Mobile-GGUF (Q4_K_M quantization for llama.cpp, 712 MB total) Mobile App (APK): github.com/mahmoodphd/FADA/releases (Android app for offline inference) Web Application: https://mshz88-fada-ultrasound-vlm.hf.space. Mobile Edge Deployment The FADA-SKD 0.8B model is deployed on Android via llama.cpp with GGUF quantization (Q4_K_M). Validated on Honor 90 (Snapdragon 7 Gen 1, 12 GB RAM, Android 15): full 5-phase pipeline completes in ~59 seconds entirely offline, demonstrating stand-alone integration with portable fetal ultrasound devices without cloud connectivity. Video Demonstration A video demonstration of the FADA system is available on YouTube: https://youtu.be/CbXcz74fn6k The demo sh ...[cut 2566 chars]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "FADA: Fetal Ultrasound Interpretation Dataset — 56,805 Expert Sonographer Clinical Descriptions",
+   "source": "https://doi.org/10.5281/zenodo.20104810",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ }
+]

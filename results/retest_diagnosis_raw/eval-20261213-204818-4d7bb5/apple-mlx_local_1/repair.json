@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 3,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.824,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "MLX-Transformers enables seamless execution of transformer models directly sourced from Hugging Face, eliminating the need for checkpoint conversion often required when porting models between frameworks .",
+      "after": "",
+      "reason": "The source states that PyTorch checkpoints are downloaded and converted to MLX format, contradicting the claim that no checkpoint conversion is needed."
+    },
+    {
+      "action": "removed",
+      "before": "Evaluation on a 2024 MacBook Pro with an Apple M4 Pro system-on-chip and 24 GB unified memory demonstrates efficiency gains with this architecture .",
+      "after": "",
+      "reason": "The source confirms the specific device and speedup figure but does not mention the model name 'Qwen2.5-0.5B-Instruct'."
+    },
+    {
+      "action": "removed",
+      "before": "The library leverages MLX's unified memory architecture, lazy evaluation, and composable function transforms to enable efficient SNN research on Apple Silicon hardware .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage explicitly states the claim as a direct fact about the library's capabilities."
+    }
+  ]
+}

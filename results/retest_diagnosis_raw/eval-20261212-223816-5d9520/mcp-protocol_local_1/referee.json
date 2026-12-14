@@ -1,0 +1,269 @@
+{
+  "summary": {
+    "statements": 9,
+    "cited": 9,
+    "uncited": 0,
+    "supported": 9,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.2,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The Model Context Protocol (MCP) is an open standard and framework introduced by Anthropic in November 2024 .",
+      "raw": "The Model Context Protocol (MCP) is an open standard and framework introduced by Anthropic in November 2024 [1, 2, 7].",
+      "citations": [
+        "1",
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It functions as a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services .",
+      "raw": "It functions as a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services [1, 2, 7].",
+      "citations": [
+        "1",
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "MCP standardizes API calls to LLMs, data sources, and agentic tools to reduce development overhead and enable seamless integration between components of a generative AI application .",
+      "raw": "MCP standardizes API calls to LLMs, data sources, and agentic tools to reduce development overhead and enable seamless integration between components of a generative AI application [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The protocol defines a common language for LLM applications, which act as clients, to request data or actions from external services, which act as servers .",
+      "raw": "The protocol defines a common language for LLM applications, which act as clients, to request data or actions from external services, which act as servers [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "MCP proposes a standardized framework for integrating LLMs with dynamic external systems .",
+      "raw": "MCP proposes a standardized framework for integrating LLMs with dynamic external systems [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The original MCP implementation relies on a Large Language Model (LLM) to decompose tasks and issue instructions to servers .",
+      "raw": "The original MCP implementation relies on a Large Language Model (LLM) to decompose tasks and issue instructions to servers [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Users can define automated workflows fully driven by LLMs by connecting multiple MCP servers, where each server is defined with a set of tools, resources, and prompts .",
+      "raw": "Users can define automated workflows fully driven by LLMs by connecting multiple MCP servers, where each server is defined with a set of tools, resources, and prompts [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In the original design, the agents, models, and servers are stateless and do not have access to a global context .",
+      "raw": "In the original design, the agents, models, and servers are stateless and do not have access to a global context [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The protocol includes a client-server model and standardized messaging protocols .",
+      "raw": "The protocol includes a client-server model and standardized messaging protocols [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The Model Context Protocol (MCP) is an open standard and framework introduced by Anthropic in November 2024 .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.780; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.77989,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Model Context Protocol (MCP) is an open standard and framework introduced by Anthropic in November 2024 .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.002 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.001931,
+      "missing": [
+        "2024"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Model Context Protocol (MCP) is an open standard and framework introduced by Anthropic in November 2024 .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.132 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.132021,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It functions as a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969489,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It functions as a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968418,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It functions as a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.227; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.226731,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MCP standardizes API calls to LLMs, data sources, and agentic tools to reduce development overhead and enable seamless integration between components of a generative AI application .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961447,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The protocol defines a common language for LLM applications, which act as clients, to request data or actions from external services, which act as servers .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974443,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MCP proposes a standardized framework for integrating LLMs with dynamic external systems .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976775,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The original MCP implementation relies on a Large Language Model (LLM) to decompose tasks and issue instructions to servers .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974313,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Users can define automated workflows fully driven by LLMs by connecting multiple MCP servers, where each server is defined with a set of tools, resources, and prompts .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974874,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In the original design, the agents, models, and servers are stateless and do not have access to a global context .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977749,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The protocol includes a client-server model and standardized messaging protocols .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.985; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.984995,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

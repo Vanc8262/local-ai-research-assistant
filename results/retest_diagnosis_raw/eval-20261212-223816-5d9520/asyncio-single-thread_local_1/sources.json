@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Governed Event Loops",
+  "url": "https://doi.org/10.5281/zenodo.22769072",
+  "snippet": "Event-driven architectures---Node.js, nginx, Redis, Tokio, asyncio---handle tens of thousands of concurrent connections on a single thread by multiplexing I/O readiness via epoll, kqueue, or io\\_uring. The critical invariant that makes this possible---callbacks must never block---is enforced entirely by developer convention. A single blocking callback freezes every connection on the loop. We identify this as an instance of a general pattern: an ungoverned execution unit under scale pressure, ana",
+  "full_content": "Event-driven architectures---Node.js, nginx, Redis, Tokio, asyncio---handle tens of thousands of concurrent connections on a single thread by multiplexing I/O readiness via epoll, kqueue, or io\\_uring. The critical invariant that makes this possible---callbacks must never block---is enforced entirely by developer convention. A single blocking callback freezes every connection on the loop. We identify this as an instance of a general pattern: an ungoverned execution unit under scale pressure, analogous to the pre-cgroup process and the pre-namespace container. Applying the Systems Innovation Compiler (SIC) framework, we derive the Governance Maturation Sequence---a predictive method that traces how ungoverned execution units acquire Boundary, Authority, Invariant, and Feedback under scale---and apply it to event-loop callbacks to produce a concrete architecture: the Governed Execution Slice. We specify three implementation tiers (cooperative, runtime-preemptive, kernel-native), prototype cooperative governance in Node.js and Python asyncio, and show that the same structural pattern recurs across processes, containers, I/O operations, filesystem working sets, and autonomous agent steps. The governed event loop is not an ad-hoc design but a predicted output of a general theory of governance maturation in computing systems\n...\nGoverned Event Loops | Zenodo Skip to main Nikit Phadke — Research Archive Published June 24, 2026 | Version v1 Preprint Open Governed Event Loops Authors/Creators Phadke, Nikit Description Event-driven architectures---Node.js, nginx, Redis, Tokio, asyncio---handle tens of thousands of concurrent connections on a single thread by multiplexing I/O readiness via epoll, kqueue, or io\\_uring. The critical invariant that makes this possible---callbacks must never block---is enforced entirely by developer convention. A single blocking callback freezes every connection on the loop. We identify this as an instance of a general pattern: an ungoverned execution unit under scale pressure, analogous to \n...\noper convention. A single blocking callback freezes every connection on the loop. We identify this as an instance of a general pattern: an ungoverned execution unit under scale pressure, analogous to the pre-cgroup process and the pre-namespace container. Applying the Systems Innovation Compiler (SIC) framework, we derive the Governance Maturation Sequence---a predictive method that traces how ungoverned execution units acquire Boundary, Authority, Invariant, and Feedback under scale---and apply it to event-loop callbacks to produce a concrete architecture: the Governed Execution Slice. We specify three implementation tiers (cooperative, runtime-preemptive, kernel-native), prototype cooperat\n...\n it to event-loop callbacks to produce a concrete architecture: the Governed Execution Slice. We specify three implementation tiers (cooperative, runtime-preemptive, kernel-native), prototype cooperative governance in Node.js and Python asyncio, and show that the same structural pattern recurs across processes, containers, I/O operations, filesystem working sets, and autonomous agent steps. The governed event loop is not an ad-hoc design but a predicted output of a general theory of governance maturation in computing systems Files governed_event_loops.pdf Files (322.4 kB) Name Size governed_event_loops.pdf md5:f2b87d38b0a2f44aefdd4a7b7b31dd21 322.4 kB Preview Download 9 Views 15 Downloads Sh",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Governed Event Loops",
+   "source": "https://doi.org/10.5281/zenodo.22769072",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Use cases for threading and asyncio in python",
+  "url": "https://stackoverflow.com/questions/75471729/use-cases-for-threading-and-asyncio-in-python",
+  "snippet": "I've read quite a few articles on threading and asyncio modules in python and the major difference I can seem to draw (correct me if I'm wrong) is that in, threading : multiple threads can be used to execute the python program and these threads are juggled by the OS itself. Further only when non blocking I/O is happening on a thread the GIL lock can be released to allow another thread to use it (since GIL makes python interpreter single threaded). This is also more resource intensive than asynci",
+  "full_content": "I've read quite a few articles on threading and asyncio modules in python and the major difference I can seem to draw (correct me if I'm wrong) is that in, threading : multiple threads can be used to execute the python program and these threads are juggled by the OS itself. Further only when non blocking I/O is happening on a thread the GIL lock can be released to allow another thread to use it (since GIL makes python interpreter single threaded). This is also more resource intensive than asyncio io, since multiple threads will be utilising multiple resources. asyncio : one single thread can have multiple tasks/coroutines that multitask cooperatively to achieve concurrency. Here, the issue of GIL doesn't arise since it is on a single thread anyway and whenever one non blocking I/O bound task is happening, python interpreter can be used by another coroutine - and all of this is managed by asyncio's event loop. Also, one article: http://masnun.rocks/2016/10/06/async-python-the-different-forms-of-concurrency/ says, if io_bound: if io_very_slow: print(\"Use Asyncio\") else: print(\"Use Threads\") else: print(\"Multi Processing\") I'd like to understand, just for better clarity, why exactly we can't use asyncio and threading as substitutes for each other, given we have sufficient resources available. Use cases of when to use what would help understand better. Further, since this topic is very new for me, there might be gaps in my understanding, so any kind of resources, explanations and",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Use cases for threading and asyncio in python",
+   "source": "https://stackoverflow.com/questions/75471729/use-cases-for-threading-and-asyncio-in-python",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Real World Gevent and Asyncio usecase",
+  "url": "https://stackoverflow.com/questions/58521927/real-world-gevent-and-asyncio-usecase",
+  "snippet": "After reading lots of article on the web, here are my understanding of concurrent programs- In python, if we have CPU bound task, then we can take advantage of the multiprocessing module (reason GIL). If we are doing network i/o or disk i/o then we can take advantage of multithreading. Before this, I tried to understand the basics behind this all and these are my thoughts about them- Synchronous in the multithreaded environment: Tasks get executed in different threads but wait for any other exec",
+  "full_content": "After reading lots of article on the web, here are my understanding of concurrent programs- In python, if we have CPU bound task, then we can take advantage of the multiprocessing module (reason GIL). If we are doing network i/o or disk i/o then we can take advantage of multithreading. Before this, I tried to understand the basics behind this all and these are my thoughts about them- Synchronous in the multithreaded environment: Tasks get executed in different threads but wait for any other executing tasks on any other thread. Asynchronous: Single-threaded: Tasks start executing without waiting for a different task to finish. At a given time a single task gets executed. Multithreaded: Tasks get executed in different threads without waiting for any tasks and independently finish off their executions. The asynchronous programming model helps us to achieve concurrency. The asynchronous programming model in a multi-threaded environment is a way to achieve parallelism. So my understanding boils down to threads, greenlets and coroutines run using event loop in asyncio library. We can achieve asyncio behavior using threads (if we leave thread os scheduling, context switch, and memory overhead) then where we can have benefits of all these 3 paradigms. Please provide some real and production level examples with an explanation of why they are using used. Thanks",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Real World Gevent and Asyncio usecase",
+   "source": "https://stackoverflow.com/questions/58521927/real-world-gevent-and-asyncio-usecase",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Concurrent http requests using a blocking http library with Python in a single thread",
+  "url": "https://stackoverflow.com/questions/32225538/concurrent-http-requests-using-a-blocking-http-library-with-python-in-a-single-t",
+  "snippet": "So I have this problem I am trying to solve in a particular way, but I am not sure how hard it is to achieve. I would like to use the asyncio/coroutines features of Python 3.4 to trigger many concurrent http requests using a blocking http library, like requests, or any Python api that does http requests like boto for aws. I know about run_in_executor() method to run tasks in threads/processes, but I would like to avoid that. I would like to do it in a single-thread, using those select features i",
+  "full_content": "So I have this problem I am trying to solve in a particular way, but I am not sure how hard it is to achieve. I would like to use the asyncio/coroutines features of Python 3.4 to trigger many concurrent http requests using a blocking http library, like requests, or any Python api that does http requests like boto for aws. I know about run_in_executor() method to run tasks in threads/processes, but I would like to avoid that. I would like to do it in a single-thread, using those select features in Linux/Unix kernel. Actually I was following David Beazley's presentation on this, and I was trying to use this code: https://github.com/dabeaz/concurrencylive/blob/master/aserver.py but without the future/pool stuff, and use my blocking-api call instead of computing the Fibonacci number. Put it seems that the http requests are still running in sequence. Any ideas if this is possible? And how? Thanks",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Concurrent http requests using a blocking http library with Python in a single thread",
+   "source": "https://stackoverflow.com/questions/32225538/concurrent-http-requests-using-a-blocking-http-library-with-python-in-a-single-t",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "MagicStack/uvloop",
+  "url": "https://github.com/MagicStack/uvloop",
+  "snippet": "Ultra fast asyncio event loop.\n...\ne built-in asyncio event loop. uvloop is implemented in Cython and uses libuv under the hood. The project documentation can be found here . Please also check out the wiki . Performance uvloop makes asyncio 2-4x faster. The above chart shows the performance of an echo server with different message sizes. The sockets benchmark uses loop.sock_recv() and loop.sock_sendall() methods; the streams benchmark uses asyncio high-level streams, created by the asyncio.start",
+  "full_content": "Ultra fast asyncio event loop.\n...\ne built-in asyncio event loop. uvloop is implemented in Cython and uses libuv under the hood. The project documentation can be found here . Please also check out the wiki . Performance uvloop makes asyncio 2-4x faster. The above chart shows the performance of an echo server with different message sizes. The sockets benchmark uses loop.sock_recv() and loop.sock_sendall() methods; the streams benchmark uses asyncio high-level streams, created by the asyncio.start_server() function; and the protocol benchmark uses loop.create_server() with a simple echo protocol. Read more about uvloop in a blog post about it. Installation uvloop requires Python 3.9 or greater and is available on PyPI. Use pip \n...\nloop . run ( main ()) uvloop.run() works by simply configuring asyncio.run() to use uvloop, passing all of the arguments to it, such as debug , e.g. uvloop.run(main(), debug=True) . With Python 3.11 and earlier the following alternative snippet can be used: import asyncio import sys import uvloop async def main (): # Main entry-point. ... if sys . version_info >= ( 3 , 11 ): with asyncio . Runner ( loop_factory = uvloop . new_event_loop ) as runner : runner . run ( main ()) else : uvloop . install () asyncio . run ( main ()) Building From Source To build uvloop, you'll need Python 3.9 or greater: Clone the repository: $ git clone --recursive git@github.com:MagicStack/uvloop.git $ cd uvloop C\n...\nll () asyncio . run ( main ()) Building From Source To build uvloop, you'll need Python 3.9 or greater: Clone the repository: $ git clone --recursive git@github.com:MagicStack/uvloop.git $ cd uvloop Create a virtual environment and activate it: $ python3 -m venv uvloop-dev $ source uvloop-dev/bin/activate Install development dependencies: $ pip install -e .[dev] Build and run tests: $ make $ make test License uvloop is dual-licensed under MIT and Apache 2.0 licenses. About Ultra fast asyncio event loop. Topics async async-await async-python asyncio event-loop high-performance libuv networking python python-3 Resources Readme Apache-2.0, MIT licenses found Activity Custom properties Stars 12.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "MagicStack/uvloop",
+   "source": "https://github.com/MagicStack/uvloop",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Narasimha1997/aio-eth",
+  "url": "https://github.com/Narasimha1997/aio-eth",
+  "snippet": "A simple python library that can be used to run large Web3 queries on Ethereum blockchain concurrently as per Ethereum JSON-RPC specification.\n...\nt can be allowed to be submitted at once by calling set_max_tasks method. By default it is set to 100. When we try to more tasks above this limit using push_task an exception is thrown. Example: async with aio_eth . EthAioAPI ( URL , max_tasks = 100 ) as api : ...... # set max task size api . set_max_tasks ( 500 ) ....... TODO: Support Web Sockets cha",
+  "full_content": "A simple python library that can be used to run large Web3 queries on Ethereum blockchain concurrently as per Ethereum JSON-RPC specification.\n...\nt can be allowed to be submitted at once by calling set_max_tasks method. By default it is set to 100. When we try to more tasks above this limit using push_task an exception is thrown. Example: async with aio_eth . EthAioAPI ( URL , max_tasks = 100 ) as api : ...... # set max task size api . set_max_tasks ( 500 ) ....... TODO: Support Web Sockets channel Contributing Please feel free to raise issues and submit PRs. About A simple python library that can be used to run large Web3 queries on Ethereum blockchain concurrently as per Ethereum JSON-RPC specification. Topics asyncio blockchain ethereum python3 web3 Resources Readme License Activity Stars 29 stars Watchers 1 watching Forks 1 fork R\n...\ne try to more tasks above this limit using push_task an exception is thrown. Example: async with aio_eth . EthAioAPI ( URL , max_tasks = 100 ) as api : ...... # set max task size api . set_max_tasks ( 500 ) ....... TODO: Support Web Sockets channel Contributing Please feel free to raise issues and submit PRs. About A simple python library that can be used to run large Web3 queries on Ethereum blockchain concurrently as per Ethereum JSON-RPC specification. Topics asyncio blockchain ethereum python3 web3 Resources Readme License Activity Stars 29 stars Watchers 1 watching Forks 1 fork Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\nkchain in a local database for faster Web2 queries. Features Provides interface for concurrent execution of large number of JSON-RPC queries Provides interface for batched execution of large number of JSON-RPC queries Provides complete flexibility to call any JSON-RPC method by allowing users to specify raw queries directly. Requirements: Python 3.6+ How to install: From source: git clone git@github.com:Narasimha1997/aio-eth.git cd aio-eth pip3 install -e . From PyPi : pip3 install aio-eth Examples: Run tasks concurrently: This method will create a socket for each task on the client-side and executes the JSON-RPC calls concurrently. Under the hood, this method uses aiohttp module. By this wa",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Narasimha1997/aio-eth",
+   "source": "https://github.com/Narasimha1997/aio-eth",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "How to create Python3 Asynchronous Web Requests with asyncio & aiohttp?",
+  "url": "https://stackoverflow.com/questions/64655186/how-to-create-python3-asynchronous-web-requests-with-asyncio-aiohttp",
+  "snippet": "I am struggling to wrap my head around the asyncio library. I thought you could simply define the sections of your code you want to run asynchronous, but in all the examples I have seen, people tend to define their main function as asynchronous. Here is the code that I have written: async def download_post(id, path): print(f\"Begin downloading {id}\") async with aiohttp.ClientSession() as session: async with session.get(f\"{apiurl}item/{id}.json?print=pretty\") as resp: json = await resp.json() cont",
+  "full_content": "I am struggling to wrap my head around the asyncio library. I thought you could simply define the sections of your code you want to run asynchronous, but in all the examples I have seen, people tend to define their main function as asynchronous. Here is the code that I have written: async def download_post(id, path): print(f\"Begin downloading {id}\") async with aiohttp.ClientSession() as session: async with session.get(f\"{apiurl}item/{id}.json?print=pretty\") as resp: json = await resp.json() content = await resp.text() print(f\"Done downloading {id}\") if json[\"type\"] == \"story\": print(f\"Begin writing to {id}.json\") with open(os.path.join(path, f\"{id}.json\"), \"w\") as file: file.write(content) print(f\"Done writing to {id}.json\") async def update_posts(path): myid = get_myid(path) if myid < maxid: # Database can be updated for id in range(myid+1, maxid): await download_post(id, path) def main(): if not os.path.exists(posts_dir): os.makedirs(posts_dir) path = os.path.join(os.getcwd(), posts_dir) loop = asyncio.get_event_loop() loop.run_until_complete(update_posts(path)) loop.close() #domain_counts(path) if __name__ == '__main__': main() The key here is that range(myid+1, maxid): is very large, and requests.get() takes a relatively long time. However, after trying to switch from requests to aiohttp with asyncio, I am still getting responces one-by-one as shown in the output below Begin downloading 1 Done downloading 1 Begin writing to 1.json Done writing to 1.json Begin downloading",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to create Python3 Asynchronous Web Requests with asyncio & aiohttp?",
+   "source": "https://stackoverflow.com/questions/64655186/how-to-create-python3-asynchronous-web-requests-with-asyncio-aiohttp",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "runtime-config/runtime-config-py",
+  "url": "https://github.com/runtime-config/runtime-config-py",
+  "snippet": "Library for updating settings at runtime for projects in python.\n...\ne (..., source = your_source ) Development Install deps poetry install --all-extras Tests Check the work of the library on several versions of Python at once using the command below: make test-multi-versions The simple test run is available through the command below: make test Style code For automatic code formatting and code verification, you need to use the command below: make lint About Library for updating settings at runti",
+  "full_content": "Library for updating settings at runtime for projects in python.\n...\ne (..., source = your_source ) Development Install deps poetry install --all-extras Tests Check the work of the library on several versions of Python at once using the command below: make test-multi-versions The simple test run is available through the command below: make test Style code For automatic code formatting and code verification, you need to use the command below: make lint About Library for updating settings at runtime for projects in python. Topics asyncio client-library feature-flags feature-toggles python3 runtime-config runtime-settings Resources Readme MIT license Activity Custom properties Stars 4 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Us\n...\n-all-extras Tests Check the work of the library on several versions of Python at once using the command below: make test-multi-versions The simple test run is available through the command below: make test Style code For automatic code formatting and code verification, you need to use the command below: make lint About Library for updating settings at runtime for projects in python. Topics asyncio client-library feature-flags feature-toggles python3 runtime-config runtime-settings Resources Readme MIT license Activity Custom properties Stars 4 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\nGitHub - runtime-config/runtime-config-py: Library for updating settings at runtime for projects in python. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 27 Commits 27 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows example example scripts scripts src/ runtime_config src/ runtime_config tests tests .envrc.example .envrc",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "runtime-config/runtime-config-py",
+   "source": "https://github.com/runtime-config/runtime-config-py",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

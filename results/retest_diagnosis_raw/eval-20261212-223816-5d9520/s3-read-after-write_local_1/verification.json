@@ -1,0 +1,105 @@
+{
+  "summary": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "For newly created objects, S3 supports \"read-after-first write\" consistency .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "While S3 supports \"read-after-first write\" consistency for newly created objects, I wanted to understand how bucket versioning might affect the consistency guarantees—specifically, when accessing a document using a key and a version.",
+          "reason": "The passage explicitly states that S3 supports \"read-after-first write\" consistency for newly created objects.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For newly created objects, S3 supports \"read-after-first write\" consistency [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "However, when overwriting an existing object, accessing the object by key alone will yield an eventually consistent result .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Obviously when overwriting an existing object (regardless) of bucket versioning, when I access the object by key alone, I'll get an eventually consistent result.",
+          "reason": "The source explicitly states that overwriting an object and accessing it by key alone results in eventual consistency.",
+          "combined": false,
+          "decider_p": 0.9954,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "However, when overwriting an existing object, accessing the object by key alone will yield an eventually consistent result [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A caveat exists for new objects: if a HEAD or GET request is made to the key name before the object is created, Amazon S3 provides eventual consistency for read-after-write .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The AWS docs state (emphasis mine): Amazon S3 provides read-after-write consistency for PUTS of new objects in your S3 bucket in all regions with one caveat. The caveat is that if you make a HEAD or GET request to the key name (to find if the object exists) before creating the object, Amazon S3 provides eventual consistency for read-after-write.",
+          "reason": "The passage directly quotes the AWS documentation regarding the caveat for new objects.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A caveat exists for new objects: if a HEAD or GET request is made to the key name before the object is created, Amazon S3 provides eventual consistency for read-after-write [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "AWS has offered read-after-write consistency since December 2020 .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "(AWS offers read-after-write consistency since Dec 2020 )",
+          "reason": "The source explicitly states that AWS offers read-after-write consistency since Dec 2020.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "AWS has offered read-after-write consistency since December 2020 [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

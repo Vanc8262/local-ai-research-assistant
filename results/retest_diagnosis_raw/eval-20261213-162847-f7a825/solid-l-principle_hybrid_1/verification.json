@@ -1,0 +1,324 @@
+{
+  "summary": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The 'L' in the SOLID object-oriented design principles stands for the Liskov Substitution Principle (LSP) , .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Liskov Substitution Principle (LSP) is the “L” in the SOLID principles and is named after Barbara Liskov, who first introduced the concept in a 1987 conference keynote.",
+          "reason": "The source explicitly states that LSP is the 'L' in the SOLID principles.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "## 3. L – Liskov Substitution Principle (LSP)",
+          "reason": "The source explicitly labels 'L' as standing for the Liskov Substitution Principle (LSP).",
+          "combined": false,
+          "decider_p": 0.9974,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The 'L' in the SOLID object-oriented design principles stands for the **Liskov Substitution Principle (LSP)** [2], [3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The principle requires that objects of a superclass (or base type) must be replaceable with objects of a subclass (or subtype) without altering the correctness, behavior, or desirable properties of the program, and without breaking the application , , , , .",
+      "citations": [
+        "2",
+        "3",
+        "4",
+        "6",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The principle states that objects of a superclass should be replaceable with objects of a subclass without affecting the correctness of the program.",
+          "reason": "The source explicitly states that objects of a superclass must be replaceable with objects of a subclass without affecting program correctness.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Objects of a superclass should be replaceable with objects of its subclasses without altering the correctness of the program.",
+          "reason": "The source directly quotes the principle regarding replacement without altering correctness.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If S is a subtype of T, then objects of type T may be replaced with objects of type S (i.e. objects of type S may substitute objects of type T) without altering any of the desirable properties of that program (correctness, task performed, etc.).",
+          "reason": "The cited source includes a direct definition stating that objects of a subtype can replace objects of a base type without altering desirable properties.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Objects of a superclass should be replaceable with objects of its subtypes without altering the correctness of the program.",
+          "reason": "The source supports replacement without altering correctness and behavior, but does not mention desirable properties or breaking the application.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The principle defines that objects of a superclass shall be replaceable with objects of its subclasses without breaking the application.",
+          "reason": "The source defines the principle by requiring that superclass objects are replaceable with subclass objects without breaking the application.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The principle requires that objects of a superclass (or base type) must be replaceable with objects of a subclass (or subtype) without altering the correctness, behavior, or desirable properties of the program, and without breaking the application [2], [3], [4], [6], [7].",
+      "verdict": "supported",
+      "support": "4 of 5"
+    },
+    {
+      "text": "Derived classes must retain the functionality of their parent class and fit into any context expecting the parent class without causing unexpected behavior, errors, or requiring the client code to explicitly check for specific derived types , , .",
+      "citations": [
+        "1",
+        "2",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Essentially this means that all derived classes should retain the functionality of their parent class and cannot replace any functionality the parent provides.",
+          "reason": "The source supports the requirement to retain parent functionality but does not explicitly mention avoiding unexpected behavior, errors, or requiring client code to check specific derived types.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In simpler terms, if class B is a subclass of class A, then wherever A is expected, B should be able to fit in without causing any errors or unexpected behavior.",
+          "reason": "The source defines the principle as ensuring that a subclass can replace a superclass in any context without causing errors or unexpected behavior.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This means that any time you have a piece of code that relies on a particular base type, passing in a derived type instead should work correctly. There shouldn't be any need to do specific checks to see if a particular derived type is being used and act on that information by changing the logic of the method.",
+          "reason": "The source states that subtypes must be substitutable for their base types without requiring explicit type checking.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Derived classes must retain the functionality of their parent class and fit into any context expecting the parent class without causing unexpected behavior, errors, or requiring the client code to explicitly check for specific derived types [1], [2], [10].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "A subclass must adhere to its superclass's contract, meaning it cannot replace or violate the parent's functionality , .",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Essentially this means that all derived classes should retain the functionality of their parent class and cannot replace any functionality the parent provides.",
+          "reason": "The source explicitly states that derived classes must retain and not replace the parent's functionality.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This way, we ensure that each subclass adheres to its superclass’s contract, and objects of subclasses can be substituted for objects of their superclass without altering the behavior of the program.",
+          "reason": "The source explicitly states that adherence to the superclass's contract is necessary for successful substitution.",
+          "combined": false,
+          "decider_p": 0.9964,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A subclass must adhere to its superclass's contract, meaning it cannot replace or violate the parent's functionality [1], [6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The concept was first introduced by computer scientist Barbara Liskov during a conference keynote address in 1987 , , , .",
+      "citations": [
+        "2",
+        "6",
+        "7",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Liskov Substitution Principle (LSP) is the “L” in the SOLID principles and is named after Barbara Liskov, who first introduced the concept in a 1987 conference keynote.",
+          "reason": "The passage explicitly states that Barbara Liskov introduced the concept in a 1987 conference keynote.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The LSP, introduced by Barbara Liskov in 1987, is a fundamental principle in object-oriented programming (OOP) that guides the creation of robust and maintainable class hierarchies.",
+          "reason": "The source confirms the concept was introduced by Barbara Liskov in 1987, but it does not mention the presentation being a conference keynote address.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The principle was initially introduced by Barbara Liskov in a 1987 conference keynote address titled Data abstraction and hierarchy.",
+          "reason": "The source explicitly states that the principle was initially introduced by Barbara Liskov in a 1987 conference keynote address.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The concept was introduced by Barbara Liskov in 1987.",
+          "reason": "The source confirms the author and year but does not mention it was presented during a conference keynote address.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The concept was first introduced by computer scientist **Barbara Liskov** during a conference keynote address in 1987 [2], [6], [7], [9].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "She later provided a formal mathematical/substitutability definition alongside Jeannette Wing in 1994 .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Barbara Liskov and Jeannette Wing described the principle succinctly in a 1994 paper as follows: Let Φ(x) be a property provable about objects x of type T. Then Φ(y) should be true for objects y of type S where S is a subtype of T.",
+          "reason": "The source confirms that Barbara Liskov and Jeannette Wing provided a formal definition in a 1994 paper.",
+          "combined": false,
+          "decider_p": 0.9516,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "She later provided a formal mathematical/substitutability definition alongside Jeannette Wing in 1994 [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Martin popularized a more practical, widely understood interpretation of the principle (often phrased as \"subtypes must be substitutable for their base types\") to help developers map the principle to real-world software projects , .",
+      "citations": [
+        "4",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "I am very thankful to Robert C. Martin for defining it in a way that made sense to me: “ Functions that use pointers or references to base classes must be able to use objects of derived classes without knowing it.” I can correlate this with scenarios and examples from real-world past projects I’ve worked on.",
+          "reason": "The source confirms Martin provided a practical interpretation for real-world application, but does not state that his phrase was \"subtypes must be substitutable for their base types.\"",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The most practical definition of this principle was written by Robert C. Martin in his book, \"Agile Software Development, Principles, Patterns, and Practices:\" \"Subtypes must be substitutable for their base types.\"",
+          "reason": "The source states that Martin's definition is the 'most practical definition' and provides the exact phrasing mentioned in the claim.",
+          "combined": false,
+          "decider_p": 0.9913,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Martin popularized a more practical, widely understood interpretation of the principle (often phrased as \"subtypes must be substitutable for their base types\") to help developers map the principle to real-world software projects [4], [9].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    }
+  ]
+}

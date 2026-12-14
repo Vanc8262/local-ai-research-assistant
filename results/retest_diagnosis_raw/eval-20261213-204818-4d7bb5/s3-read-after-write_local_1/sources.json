@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Amazon S3 Strong Consistency",
+  "url": "https://aws.amazon.com/s3/consistency/",
+  "snippet": "After a successful write of a new object, or an overwrite or delete of an existing object, any subsequent read request immediately receives the latest version of the object. S3 also provides strong consistency for list operations, so after a write, you can immediately perform a listing of the objects in a bucket with any changes reflected.\n...\nn immediately download the object and the latest write is returned. You can also immediately perform a listing of the objects in a bucket after a write an",
+  "full_content": "After a successful write of a new object, or an overwrite or delete of an existing object, any subsequent read request immediately receives the latest version of the object. S3 also provides strong consistency for list operations, so after a write, you can immediately perform a listing of the objects in a bucket with any changes reflected.\n...\nn immediately download the object and the latest write is returned. You can also immediately perform a listing of the objects in a bucket after a write and any changes will be reflected in the results returned. How strong consistency for Amazon S3 works? After a successful write of a new object, or an overwrite or delete of an existing object, any subsequent read request immediately receives the latest version of the object. S3 also provides strong consistency for list operations, so after a write, you can immediately perform a listing of the objects in a bucket with any changes reflected. For all existing and new objects, and in all regions, all S3 GET , PUT , and LIST operations, as well a\n...\nAmazon S3 Strong Consistency Skip to main content Amazon S3 Overview Features Storage classes Pricing Security Resources FAQs Amazon S3 Strong Consistency Overview Amazon S3 delivers strong read-after-write consistency automatically for all applications, without changes to performance or availability, without sacrificing regional isolation for applications, and at no additional cost. With strong consistency, S3 simplifies the migration of on-premises analytics workloads by removing the need to make changes to applications, and reduces costs by removing the need for extra infrastructure to provide strong consistency. After a successful write of a new object, or an overwrite or delete of an ex\n...\nake changes to applications, and reduces costs by removing the need for extra infrastructure to provide strong consistency. After a successful write of a new object, or an overwrite or delete of an existing object, any subsequent read request immediately receives the latest version of the object. S3 also provides strong consistency for list operations, so after a write, you can immediately perform a listing of the objects in a bucket with any changes reflected. Play What is strong consistency? Amazon S3 pioneered object storage in the cloud with high availability, performance, and virtually unlimited scalability, with eventual consistency. Millions of customers of all sizes and industries ha",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Amazon S3 Strong Consistency",
+   "source": "https://aws.amazon.com/s3/consistency/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Amazon S3 Glacier",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Amazon_S3_Glacier",
+  "snippet": "\n...\nt 24, 2012). \"Could the tech beneath Amazon's Glacier revolutionise data storage?\" . ZDNet . Retrieved June 18, 2015 . ^ \"Former S3 employee here. I was on my way out of the company just after the stora... | Hacker News\" . News.ycombinator.com . Retrieved June 18, 2015 . ^ Gallagher, Sean (November 9, 2015). \"How Facebook puts petabytes of old cat pix on ice in the name of sustainability\" . Ars Technica . ^ \"Amazon Glacier: 99.999999999% durability long-term storage, for a penny a gig\" . Ex",
+  "full_content": "\n...\nt 24, 2012). \"Could the tech beneath Amazon's Glacier revolutionise data storage?\" . ZDNet . Retrieved June 18, 2015 . ^ \"Former S3 employee here. I was on my way out of the company just after the stora... | Hacker News\" . News.ycombinator.com . Retrieved June 18, 2015 . ^ Gallagher, Sean (November 9, 2015). \"How Facebook puts petabytes of old cat pix on ice in the name of sustainability\" . Ars Technica . ^ \"Amazon Glacier: 99.999999999% durability long-term storage, for a penny a gig\" . ExtremeTech. August 21, 2012 . Retrieved June 18, 2015 . ^ Paul Cooper (November 9, 2013). \"One of tech's most elusive mysteries: The secret of Amazon Glacier\" . IT ProPortal . Archived from the original on \n...\nspeculation. Amazon officially states in their S3 FAQS: [ 5 ] Q: What is the backend infrastructure supporting the S3 Glacier Flexible Retrieval and S3 Glacier Deep Archive storage class? We prefer to focus on the customer outcomes of performance, durability, availability, and security. However, this question is often asked by our customers. We use a number of different technologies which allow us to offer the prices we do to our customers. Our services are built using common data storage technologies specifically assembled into purpose-built, cost-optimized systems using AWS-developed software. The S3 Glacier storage classes benefit from our ability to optimize the sequence of inputs and ou\n...\nthat the storage is based on cheap optical disks such as Blu-ray , based on hints from public sources. [ 14 ] Cost Glacier has at least four costs associated. The following prices reflect East Coast USA as of 2026 in USD, and is representative of how pricing is segmented into categories and their relative differences. Other regions may have different prices. [ 15 ] A per-file upload fee of 5 cents per 1,000 files A per-month storage fee of $0.00099/GB or about $1/TB A thaw fee. Standard is 0.02 per GB (12 hour guarantee). Bulk is 0.0025/GB (48 hour guarantee). An egress (download) fee of 0.09 per GB. The prices for monthly storage have dropped over time: when Glacier launched in 2012, the st",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Amazon S3 Glacier",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Amazon_S3_Glacier",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "An Evaluation of Amazon's Grid Computing Services: EC2, S3, and SQS",
+  "url": "http://nrs.harvard.edu/urn-3:HUL.InstRepos:24829568",
+  "snippet": "Amazon.com’s Elastic Compute Cloud (EC2), Simple Storage Service (S3) and Simple Queue Service (SQS) offer enterprise-class computing, storage and coordination facilities to any organization or individual in the world with a valid credit card. This paper details our experience working with these commodity grid computing services between November 2006 and May 2007, including an analysis of the overall system’s API and ease-of-use; an analysis of EC2’s management and security facilities; an end-to",
+  "full_content": "Amazon.com’s Elastic Compute Cloud (EC2), Simple Storage Service (S3) and Simple Queue Service (SQS) offer enterprise-class computing, storage and coordination facilities to any organization or individual in the world with a valid credit card. This paper details our experience working with these commodity grid computing services between November 2006 and May 2007, including an analysis of the overall system’s API and ease-of-use; an analysis of EC2’s management and security facilities; an end-to-end performance analysis of S3’s throughput and latency as observed from Amazon’s EC2 cluster and other locations on the Internet; and an analysis of the SQS operation and performance. We conclude with a report of our experience moving a large-scale re-search application from dedicated hardware to the Amazon offering. We find that this collection of Amazon Web Services (AWS) has great promise but are hobbled by service consistency problems, the lack of a Service Level Agreement (SLA), and a problematic Web Services Licensing Agreement (WSLA).",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "An Evaluation of Amazon's Grid Computing Services: EC2, S3, and SQS",
+   "source": "http://nrs.harvard.edu/urn-3:HUL.InstRepos:24829568",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "yashsheth46/MobileCloudCache",
+  "url": "https://github.com/yashsheth46/MobileCloudCache",
+  "snippet": "Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded\n...\noud computing to the mobile environment. The code provides an intermediate brokering facility to aggregate files from multiplemobile devices and upload them in a single transaction. It also smartly schedules these uploads as per the urgency of the file, likely to be accessed and also based on a user le",
+  "full_content": "Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded\n...\noud computing to the mobile environment. The code provides an intermediate brokering facility to aggregate files from multiplemobile devices and upload them in a single transaction. It also smartly schedules these uploads as per the urgency of the file, likely to be accessed and also based on a user level billing model. The code is completely written in java, along with the front-end Android app. About Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded Resources Readme Activity Stars 0 stars Watchers 3 watching Forks 1 fork Report repository Releases P\n...\n brokering facility to aggregate files from multiplemobile devices and upload them in a single transaction. It also smartly schedules these uploads as per the urgency of the file, likely to be accessed and also based on a user level billing model. The code is completely written in java, along with the front-end Android app. About Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded Resources Readme Activity Stars 0 stars Watchers 3 watching Forks 1 fork Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - yashsheth46/MobileCloudCache: Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date Source Code Source Code",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "yashsheth46/MobileCloudCache",
+   "source": "https://github.com/yashsheth46/MobileCloudCache",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "S3",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/language/backend/s3",
+  "snippet": "\n...\nant to control access to reading the state file. If state locking is enabled, the lock file ( <key>.tflock ) must also be included in the access controls. Amazon S3 supports fine-grained access control on a per-object-path basis using IAM policy. A full description of S3's access control mechanism is beyond the scope of this guide, but an example IAM policy granting access to only a single state object within an S3 bucket is shown below: { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\":",
+  "full_content": "\n...\nant to control access to reading the state file. If state locking is enabled, the lock file ( <key>.tflock ) must also be included in the access controls. Amazon S3 supports fine-grained access control on a per-object-path basis using IAM policy. A full description of S3's access control mechanism is beyond the scope of this guide, but an example IAM policy granting access to only a single state object within an S3 bucket is shown below: { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": \"s3:ListBucket\", \"Resource\": \"arn:aws:s3:::example-bucket\", \"Condition\": { \"StringEquals\": { \"s3:prefix\": \"path/to/state\" } } }, { \"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutO\n...\nS3 S3 Stores the state as a given key in a given bucket on Amazon S3 . This backend also supports state locking which can be enabled by setting the use_lockfile argument to true . Warning! It is highly recommended that you enable Bucket Versioning on the S3 bucket to allow for state recovery in the case of accidental deletions and human error. Example Configuration terraform { backend \"s3\" { bucket = \"mybucket\" key = \"path/to/my/key\" region = \"us-east-1\" } } This assumes we have a bucket created called mybucket . The Terraform state is written to the key path/to/my/key . Note that for the access credentials we recommend using a partial configuration . State Storage The S3 backend stores stat\n...\n called mybucket . The Terraform state is written to the key path/to/my/key . Note that for the access credentials we recommend using a partial configuration . State Storage The S3 backend stores state data in an S3 object at the path set by the key parameter in the S3 bucket indicated by the bucket parameter. Using the example shown above, the state would be stored at the path path/to/my/key in the bucket mybucket . When using workspaces , the state for the default workspace is stored at the location described above. Other workspaces are stored using the path <workspace_key_prefix>/<workspace_name>/<key> . The default workspace key prefix is env: and it can be configured using the parameter",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "S3",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/language/backend/s3",
+   "engine": "kiwix:devdocs_en_terraform_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3",
+  "url": "https://doi.org/10.1145/3477132.3483540",
+  "snippet": "This paper reports our experience applying lightweight formal methods to validate the correctness of ShardStore, a new key-value storage node implementation for the Amazon S3 cloud object storage service. By \"lightweight formal methods\" we mean a pragmatic approach to verifying the correctness of a production storage node that is under ongoing feature development by a full-time engineering team. We do not aim to achieve full formal verification, but instead emphasize automation, usability, and t",
+  "full_content": "This paper reports our experience applying lightweight formal methods to validate the correctness of ShardStore, a new key-value storage node implementation for the Amazon S3 cloud object storage service. By \"lightweight formal methods\" we mean a pragmatic approach to verifying the correctness of a production storage node that is under ongoing feature development by a full-time engineering team. We do not aim to achieve full formal verification, but instead emphasize automation, usability, and the ability to continually ensure correctness as both software and its specification evolve over time. Our approach decomposes correctness into independent properties, each checked by the most appropriate tool, and develops executable reference models as specifications to be checked against the implementation. Our work has prevented 16 issues from reaching production, including subtle crash consistency and concurrency problems, and has been extended by non-formal-methods experts to check new features and properties as ShardStore has evolved.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3",
+   "source": "https://doi.org/10.1145/3477132.3483540",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Wuling Hongguang S3",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Wuling_Hongguang_S3",
+  "snippet": "...\n...\n量榜-易车榜-易车\" . car.yiche.com . Retrieved 2026-01-28 . ^ \"History of Wuling\" . mjs.home.xs4all.nl . Retrieved 2025-04-15 . External links Wikimedia Commons has media related to Wuling Hongguang S3 . Wuling Hongguang S3 website (China) SAIC-GM-Wuling (SGMW) Parents SAIC Motor (50.1%) General Motors (44%) Wuling Motors (5.9%) Marques Wuling Baojun Subsidiaries SGMW Motor Indonesia Current Wuling vehicles Small EVs Air EV Binguo Binguo Pro Hongguang Mini EV Cars Cloud EV Starlight Minivans Con",
+  "full_content": "...\n...\n量榜-易车榜-易车\" . car.yiche.com . Retrieved 2026-01-28 . ^ \"History of Wuling\" . mjs.home.xs4all.nl . Retrieved 2025-04-15 . External links Wikimedia Commons has media related to Wuling Hongguang S3 . Wuling Hongguang S3 website (China) SAIC-GM-Wuling (SGMW) Parents SAIC Motor (50.1%) General Motors (44%) Wuling Motors (5.9%) Marques Wuling Baojun Subsidiaries SGMW Motor Indonesia Current Wuling vehicles Small EVs Air EV Binguo Binguo Pro Hongguang Mini EV Cars Cloud EV Starlight Minivans Confero / Formo Cortez Hongguang Hongguang Plus Hongguang S Hongguang S Classic Hongguang V Jiachen Starlight 730 / Darion Victory Zhengcheng Crossovers/SUVs Almaz Asta Binguo Plus Binguo S Hongguang S3 Nebula S\n...\ns the same platform positioned slightly below the Wuling Hongguang S3 [ 7 ] References ^ \"上汽通用五菱-五菱宏光S3\" . ^ a b Joey Wang (7 November 2017). \"Wuling Hongguang S3 SUV Launched On The Chinese Car Market\" . Car News China . ^ Tycho de Feijter (24 April 2017). \"Wuling Goes SUV With The New Hongguang S3\" . Car News China . ^ \"【易车销量榜】全国2023年五菱汽车终端量销量榜-易车榜-易车\" . car.yiche.com . Retrieved 2026-01-28 . ^ \"【易车销量榜】全国2024年五菱汽车终端量销量榜-易车榜-易车\" . car.yiche.com . Retrieved 2026-01-28 . ^ \"【易车销量榜】全国2025年五菱汽车终端量销量榜-易车榜-易车\" . car.yiche.com . Retrieved 2026-01-28 . ^ \"History of Wuling\" . mjs.home.xs4all.nl . Retrieved 2025-04-15 . External links Wikimedia Commons has media related to Wuling Hongguang S3 . Wuli\n...\normo Cortez Hongguang Hongguang Plus Hongguang S Hongguang S Classic Hongguang V Jiachen Starlight 730 / Darion Victory Zhengcheng Crossovers/SUVs Almaz Asta Binguo Plus Binguo S Hongguang S3 Nebula Starlight S Starlight 560 / Eksion Starlight L Xingchi / Alvez Commercial vans Rongguang Rongguang S Sunshine I Sunshine III Yangguang / Mitra EV Pickup trucks Formo Max Longka Rongguang Discontinued Wuling models Dragon E10 EV Hongtu LZW6370 Nano EV Rongguang V Sunshine II Sunshine S Sunshine V Xingwang Zhengtu Current Baojun vehicles Small EVs Yep Yep Plus Cars Xiangjing Yunduo Crossovers/SUVs Yunhai Discontinued Baojun models 310 310W 330 360 510 530 560 610 630 730 E100 E200 KiWi EV Lechi RC-",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Wuling Hongguang S3",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Wuling_Hongguang_S3",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Digitalisation in Your Organisation: Amazon Simple Storage Service (S3) and the AWS Digital Platform",
+  "url": "https://doi.org/10.5281/zenodo.19032518",
+  "snippet": "Amazon S3 is analysed as an instance of Stage 3 digitalisation, in which the product is pure software infrastructure embodying all three general-purpose technology denominators and all four knowledge-based asset properties identified by Haskel and Westlake. The Business Model Canvas reveals a value proposition centred on 99.999999999% object durability and the elimination of on-premises storage cost, delivered through an IaaS pay-per-use model whose ISV partner ecosystem generates the network ef",
+  "full_content": "Amazon S3 is analysed as an instance of Stage 3 digitalisation, in which the product is pure software infrastructure embodying all three general-purpose technology denominators and all four knowledge-based asset properties identified by Haskel and Westlake. The Business Model Canvas reveals a value proposition centred on 99.999999999% object durability and the elimination of on-premises storage cost, delivered through an IaaS pay-per-use model whose ISV partner ecosystem generates the network effects that Evans and Schmalensee attribute to multi-sided platform orchestrators at the AWS level. Software Value Map prioritisation across five selected value aspects ranks storage class tiering as the highest-value requirement, owing to its simultaneous impact on customer cost reduction, competitive pricing, and application technology value, with compliance certifications and in-place data processing jointly second, and encryption lowest as a widely expected market-entry baseline.\n...\nDigitalisation in Your Organisation: Amazon Simple Storage Service (S3) and the AWS Digital Platform | Zenodo Skip to main Published March 15, 2026 | Version v1 Publication Open Digitalisation in Your Organisation: Amazon Simple Storage Service (S3) and the AWS Digital Platform Authors/Creators Fröhling, Björn Description Amazon S3 is analysed as an instance of Stage 3 digitalisation, in which the product is pure software infrastructure embodying all three general-purpose technology denominators and all four knowledge-based asset properties identified by Haskel and Westlake. The Business Model Canvas reveals a value proposition centred on 99.999999999% object durability and the elimination o\n...\n and all four knowledge-based asset properties identified by Haskel and Westlake. The Business Model Canvas reveals a value proposition centred on 99.999999999% object durability and the elimination of on-premises storage cost, delivered through an IaaS pay-per-use model whose ISV partner ecosystem generates the network effects that Evans and Schmalensee attribute to multi-sided platform orchestrators at the AWS level. Software Value Map prioritisation across five selected value aspects ranks storage class tiering as the highest-value requirement, owing to its simultaneous impact on customer cost reduction, competitive pricing, and application technology value, with compliance certifications\n...\n32519) reStructuredText .. image:: https://zenodo.org/badge/DOI/10.5281/zenodo.19032519.svg :target: https://doi.org/10.5281/zenodo.19032519 HTML <a href=\"https://doi.org/10.5281/zenodo.19032519\"><img src=\"https://zenodo.org/badge/DOI/10.5281/zenodo.19032519.svg\" alt=\"DOI\"></a> Image URL https://zenodo.org/badge/DOI/10.5281/zenodo.19032519.svg Target URL https://doi.org/10.5281/zenodo.19032519 Resource type Publication Publisher Zenodo Rights License Creative Commons Attribution 4.0 International Citation Export Technical metadata Created March 15, 2026 Modified March 15, 2026 Jump up This site uses cookies. Find out more on how we use cookies Accept all cookies Accept only essential cookies",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Digitalisation in Your Organisation: Amazon Simple Storage Service (S3) and the AWS Digital Platform",
+   "source": "https://doi.org/10.5281/zenodo.19032518",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

@@ -1,0 +1,203 @@
+{
+  "summary": {
+    "claims": 8,
+    "uncited": 0,
+    "supported": 8,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 8,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "File and record formats are often treated as interchangeable substrates for analytics, yet query cost is strongly shaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "File and record formats are often treated as interchangeable substrates for analytics, yet query cost is strongly shaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead.",
+          "reason": "The passage contains the exact sentence asserting the claim.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "File and record formats are often treated as interchangeable substrates for analytics, yet query cost is strongly shaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Sorted Parquet with 8 MB row-groups and ZSTD compressed ~23 MB at approximately 1% selectivity versus 0.77 GB for CSV and 2.35 GB for NDJSON .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In the refreshed runs (TPC-H SF1, 15 repetitions), sorted Parquet with 8 MB row-groups and ZSTD scanned ~23 MB at ≈1% selectivity versus 0.77 GB (CSV) and 2.35 GB (NDJSON)",
+          "reason": "The passage explicitly states the scan sizes for Parquet, CSV, and NDJSON under the specified conditions.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Sorted Parquet with 8 MB row-groups and ZSTD compressed ~23 MB at approximately 1% selectivity versus 0.77 GB for CSV and 2.35 GB for NDJSON [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In those same refreshed runs, sorted Parquet achieved a P95 latency of 2–3 ms versus 226–239 ms for CSV .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In the refreshed runs (TPC-H SF1, 15 repetitions), sorted Parquet with 8 MB row-groups and ZSTD scanned ~23 MB at ≈1% selectivity versus 0.77 GB (CSV) and 2.35 GB (NDJSON), with P95 latency of 2–3 ms versus 226–239 ms; skip rate ≈94%.",
+          "reason": "The passage explicitly states the P95 latency values for sorted Parquet and CSV match the claim.",
+          "combined": false,
+          "decider_p": 0.9963,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In those same refreshed runs, sorted Parquet achieved a P95 latency of 2–3 ms versus 226–239 ms for CSV [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Traditional row-based storage requires reading all data from disk, parsing every row, and extracting only the desired field before discarding the rest .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Problem: To read just the \"name\" column, you must:\nRead all data from disk\nParse every row\nExtract only the name field\nDiscard the rest",
+          "reason": "The source explicitly lists these four steps as the requirements for reading a specific column in traditional row-based storage.",
+          "combined": false,
+          "decider_p": 0.9792,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Traditional row-based storage requires reading all data from disk, parsing every row, and extracting only the desired field before discarding the rest [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Columnar byte savings are only realized as latency savings when the analytical engine has a native scanner with predicate pushdown support .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "columnar byte savings are only realized as latency savings when the analytical engine has a native scanner with predicate pushdown support.",
+          "reason": "The passage explicitly states this claim as an isolated ecosystem constraint based on experimental results where an ORC file showed byte savings but higher latency compared to CSV.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Columnar byte savings are only realized as latency savings when the analytical engine has a native scanner with predicate pushdown support [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Loading benchmarks measure how faithfully a reader reproduces a file, not whether answers computed from it are right .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "loading benchmarks such as Pollock measure how faithfully a reader reproduces a file, not whether answers computed from it are right",
+          "reason": "The source explicitly states that loading benchmarks measure faithful reproduction rather than correctness of computed answers.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Loading benchmarks measure how faithfully a reader reproduces a file, not whether answers computed from it are right [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This study shows that a clean load is weak evidence of a correct answer .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This study shows that a clean load is weak evidence of a correct answer.",
+          "reason": "The text explicitly states the claim as a conclusion of the study.",
+          "combined": false,
+          "decider_p": 0.9978,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This study shows that a clean load is weak evidence of a correct answer [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "File formats such as JSON, CSV, and binary formats are commonly ingested into the cloud .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The last decade has witnessed a huge increase in data being ingested into the cloud, in forms such as JSON, CSV, and binary formats.",
+          "reason": "The passage explicitly lists JSON, CSV, and binary formats as types of data commonly ingested into the cloud.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "File formats such as JSON, CSV, and binary formats are commonly ingested into the cloud [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

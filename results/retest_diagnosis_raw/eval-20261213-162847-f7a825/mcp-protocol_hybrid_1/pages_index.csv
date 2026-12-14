@@ -1,0 +1,10 @@
+index,bytes,first_200_chars
+3,3005,What is Model Context Protocol? | Sistava AI Glossary Model Context Protocol is an open standard that defines how AI applications connect to external tools and data sources. It specifies a client and 
+4,5426,Anthropic Publishes Model Context Protocol Specification for LLM App Integration - InfoQ BT InfoQ Software Architects' Newsletter A monthly overview of things you need to know as an architect or aspir
+5,5806,Anthropic introduces the Model Context Protocol | InfoWorld Topics Close Analytics Artificial Intelligence Careers Cloud Computing Commercial Content Data Management Databases Development Tools Devops
+6,5426,Anthropic Publishes Model Context Protocol Specification for LLM App Integration - InfoQ BT InfoQ Software Architects' Newsletter A monthly overview of things you need to know as an architect or aspir
+7,8012,MCP - Model Context Protocol | Pattern & Architectures | AI Technology Radar MCP - Model Context Protocol protocol Jul 2026 Adopt Update 07/2026 (trial → adopt): MCP has become the de-facto standard f
+8,14723,"MCP Architecture: Hosts, Clients, Servers, Layers | Bifrost MCP Architecture: How Hosts, Clients and Servers Work See how hosts, clients and servers connect over JSON-RPC 2.0, how data and transport l"
+9,13143,What is MCP? The Model Context Protocol Explained | Elegant Software Solutions Understanding MCP Part 1 of 5 Parts: View Full Series Part 2 : MCP Architecture: How the Model Context Protocol Works Wha
+10,47152,"All about MCP (Model Context Protocol) Agree & Join LinkedIn By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement , Privacy Policy , and Cookie Policy . Sign in to view more"
+11,12676,"Model Context Protocol (MCP): Architecture & Guide | LLMs Blog Skip to main content Diagram of Model Context Protocol showing Host, Client, and Server components interacting via JSON-RPC messages The "

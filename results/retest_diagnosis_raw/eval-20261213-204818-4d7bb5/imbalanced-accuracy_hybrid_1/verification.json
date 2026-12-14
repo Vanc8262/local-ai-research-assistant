@@ -1,0 +1,677 @@
+{
+  "summary": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 17,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 32,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Accuracy is calculated as the total number of correct predictions divided by the total number of predictions .",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Accuracy = correct predictions / total predictions.",
+          "reason": "The passage explicitly states the formula for accuracy matching the claim.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "accuracy answers \"How often are predictions correct?\"",
+          "reason": "the decider doubts it (p 0.29, confidence 0.13); The source explicitly defines accuracy as measuring how often predictions are correct.",
+          "combined": false,
+          "decider_p": 0.2928,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It works well when:\n- Classes are balanced\n- Error costs are equal\n- The problem is symmetric\n- The model is used purely for classification",
+          "reason": "The source confirms the formula applies only under specific conditions like balanced classes rather than universally.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Accuracy is calculated as the total number of correct predictions divided by the total number of predictions [1][2][3].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "When one class is extremely rare (such as 0.1% fraudulent transactions or rare diseases), accuracy becomes deeply misleading because it is heavily dominated by the majority class .",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "A model that predicts \"not fraud\" for every transaction is 99.9% accurate. A model that never fires is useless but technically very accurate. This is the fundamental problem with accuracy on imbalanced datasets",
+          "reason": "the model's quote is not in the source: The source explicitly states that accuracy is misleading on imbalanced datasets because it is dominated by the majority class.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [
+            "0.1"
+          ],
+          "quote": "Classification accuracy can be misleading when the classes are imbalanced",
+          "reason": "source does not mention 0.1; The source explicitly states that accuracy is misleading specifically when classes are imbalanced.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [
+            "0.1"
+          ],
+          "quote": "Accuracy is dominated by the majority class.\nThe model can ignore the minority class entirely and still look \"good\" on paper.",
+          "reason": "source does not mention 0.1; The passages explicitly state that accuracy is dominated by the majority class and allows ignoring the minority class, directly supporting the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "1+2+3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[1] Accuracy is misleading on imbalanced datasets. | [1] A fraud detection model that flags zero transactions as fraudulent achieves 99.9% accuracy on most datasets, because 99.9% of transactions are legitimate. | [2] The same problem arises in rare-disease detection, failure prediction, and other applications with a rare but important positive class.",
+          "reason": "Sources 1 and 2 explicitly state that accuracy is misleading for imbalanced datasets (like rare fraud or diseases) because high accuracy can be achieved by simply predicting the majority class while missing all minority events.",
+          "combined": true,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When one class is extremely rare (such as 0.1% fraudulent transactions or rare diseases), accuracy becomes deeply misleading because it is heavily dominated by the majority class [1, 2, 3].",
+      "verdict": "supported",
+      "support": "0 of 3 (together)"
+    },
+    {
+      "text": "Swamped Numerators: The massive volume of True Negatives (TN) dwarfs all other values in the confusion matrix, rendering crucial metrics like True Positives (TP) and False Negatives (FN) virtually weightless in the final accuracy calculation .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The problem: when TN is enormous (because negatives are common), it swamps the numerator and denominator alike. The terms that matter for rare-event detection, TP and FN, barely move the result.",
+          "reason": "The passage explicitly states that a large number of True Negatives swamps the numerator and denominator, making TP and FN have little effect on the accuracy calculation.",
+          "combined": false,
+          "decider_p": 0.9601,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Swamped Numerators:** The massive volume of True Negatives (TN) dwarfs all other values in the confusion matrix, rendering crucial metrics like True Positives (TP) and False Negatives (FN) virtually weightless in the final accuracy calculation [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Concealed Risk: High aggregate accuracy completely hides the model's actual performance where the risk resides, creating a false sense of security for high-impact decisions like fraud detection or medical diagnosis .",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Overall accuracy can conceal subgroup problems",
+          "reason": "The source explicitly states that looking only at aggregate accuracy hides weaknesses in specific subgroups, directly supporting the claim.",
+          "combined": false,
+          "decider_p": 0.9808,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Track recall, precision, and F1 for the minority class in every imbalanced model evaluation so aggregate accuracy does not hide failure where the risk sits.",
+          "reason": "The source explicitly states that relying on aggregate accuracy hides failure where the risk sits in imbalanced models.",
+          "combined": false,
+          "decider_p": 0.996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Concealed Risk:** High aggregate accuracy completely hides the model's actual performance where the risk resides, creating a false sense of security for high-impact decisions like fraud detection or medical diagnosis [2, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Confusion Matrix: Rather than hiding results in a single average, a confusion matrix displays the explicit counts of True Positives, True Negatives, False Positives, and False Negatives, allowing a direct look at per-class behavior .",
+      "citations": [
+        "2",
+        "5",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Confusion matrix: Shows the actual counts of TP, TN, FP, and FN instead of hiding them in one average.",
+          "reason": "The passage explicitly states that a confusion matrix displays these specific counts rather than hiding them in a single average, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Report per-class metrics and confusion matrices.",
+          "reason": "The text explicitly lists reporting per-class metrics and confusion matrices as a technique to improve model evaluation on skewed class distributions.",
+          "combined": false,
+          "decider_p": 0.9794,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A confusion matrix is a useful tool for understanding how the model is performing in each class.",
+          "reason": "The passage explicitly states that a confusion matrix allows understanding performance per class, which supports the claim about displaying explicit counts and allowing a direct look at per-class behavior.",
+          "combined": false,
+          "decider_p": 0.9807,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Confusion Matrix:** Rather than hiding results in a single average, a confusion matrix displays the explicit counts of True Positives, True Negatives, False Positives, and False Negatives, allowing a direct look at per-class behavior [2, 5, 13].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Precision: Measures how many of the items predicted as positive were actually positive ($TP / (TP + FP)$) .",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Precision: Of predictions labeled positive, how many were truly positive?",
+          "reason": "The passage explicitly defines precision as the proportion of true positives among all positive predictions.",
+          "combined": false,
+          "decider_p": 0.9962,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Precision asks what fraction of your positive predictions were correct.",
+          "reason": "The passage explicitly defines Precision as the fraction of positive predictions that were correct.",
+          "combined": false,
+          "decider_p": 0.9972,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Precision:** Measures how many of the items predicted as positive were actually positive ($TP / (TP + FP)$) [2][9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This is vital when false alarms (false positives) are costly or erode trust .",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Precision: Of predictions labeled positive, how many were truly positive? Important when false alarms are costly.",
+          "reason": "The source explicitly states that Precision is the metric to use when false alarms are costly.",
+          "combined": false,
+          "decider_p": 0.9918,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Prioritize precision when false alarms are expensive or erode trust: spam filtering, ad targeting, or any alert that humans must triage manually.",
+          "reason": "The passage explicitly states that precision should be prioritized when false alarms are costly or erode trust.",
+          "combined": false,
+          "decider_p": 0.9979,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This is vital when false alarms (false positives) are costly or erode trust [2, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Recall (Sensitivity / True Positive Rate): Measures how many of the actual positive cases the model successfully detected ($TP / (TP + FN)$) .",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Recall (sensitivity): How many actual positives did the model detect? Important when misses are costly.",
+          "reason": "The source explicitly defines recall as the measure of actual positives detected and notes its importance when misses are costly, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Recall (sensitivity) asks what fraction of true positives you caught.",
+          "reason": "The passage explicitly defines Recall as measuring the fraction of true positives caught, which matches the standard definition provided in the claim.",
+          "combined": false,
+          "decider_p": 0.997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Recall (Sensitivity / True Positive Rate):** Measures how many of the actual positive cases the model successfully detected ($TP / (TP + FN)$) [2][9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This is critical when missing a positive case (false negative) is catastrophic, such as in cancer screening or fraud detection .",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In disease screening, missing a real case ( false negative ) may be much worse than requesting an unnecessary follow-up ( false positive ).",
+          "reason": "The source explicitly states that missing a real case (false negative) can be much worse than a false positive in contexts like disease screening, matching the claim about cancer screening.",
+          "combined": false,
+          "decider_p": 0.977,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Prioritize recall when missing a positive is catastrophic: cancer screening, fraud blocking, structural-failure detection.",
+          "reason": "The passage explicitly states that recall should be prioritized when missing a positive case is catastrophic, citing cancer screening and fraud detection as examples.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This is critical when missing a positive case (false negative) is catastrophic, such as in cancer screening or fraud detection [2, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Balanced Accuracy: Averages sensitivity (recall) and specificity, ensuring that each class is given equal weight regardless of its size (e.g., a completely failing classifier scores 50% rather than 99%) .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Balanced accuracy: Gives each class equal weight through its recall; for binary classification, it averages sensitivity and specificity.\n\nFor the all-legitimate fraud classifier, balanced accuracy is 50%, not 99%: sensitivity is 0% and specificity is 100%, so `(0% + 100%) / 2 = 50%`.",
+          "reason": "The source explicitly defines balanced accuracy as averaging sensitivity and specificity to give equal weight to each class and provides the exact example where a failing classifier scores 50% instead of 99%.",
+          "combined": false,
+          "decider_p": 0.9979,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Balanced Accuracy:** Averages sensitivity (recall) and specificity, ensuring that each class is given equal weight regardless of its size (e.g., a completely failing classifier scores 50% rather than 99%) [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Matthews Correlation Coefficient (MCC): Considers all four cells of the confusion matrix (TP, TN, FP, FN) and yields a high score only if the model performs well across all categories, making it robust to extreme skew .",
+      "citations": [
+        "5",
+        "11",
+        "13",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MCC = correlation between predicted and actual; +1 is perfect , 0 is random , -1 is inverse .",
+          "reason": "The source explicitly defines MCC as a metric that accounts for all outcomes (implied by correlation between predicted and actual) and describes its properties regarding randomness and perfection, supporting the claim that it considers all cells and yields high scores only for good performance.",
+          "combined": false,
+          "decider_p": 0.8721,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MCC = correlation between predicted and actual; +1 is perfect , 0 is random , -1 is inverse .",
+          "reason": "The source defines MCC as measuring correlation between predictions and actual values with a range from -1 to +1, which implies it considers all four confusion matrix cells and yields scores based on overall performance rather than just one class.",
+          "combined": false,
+          "decider_p": 0.8721,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Matthews correlation coefficient is another metric that takes into account the true positive, true negative, false positive, and false negative values in the confusion matrix. It is generally regarded as a balanced measure that can be used even if the classes are of very different sizes.",
+          "reason": "The passage explicitly states that MCC considers all four confusion matrix cells and is a balanced measure suitable for highly imbalanced classes, which matches the claim.",
+          "combined": false,
+          "decider_p": 0.9946,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Matthews Correlation Coefficient (MCC) is also an efficient way to assess the quality of binary classifications in an imbalanced dataset setting. It takes into account all four entries of the confusion matrix.",
+          "reason": "The passage confirms MCC considers all four confusion matrix cells and is suitable for imbalanced datasets, supporting the claim about its robustness.",
+          "combined": false,
+          "decider_p": 0.9945,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Matthews Correlation Coefficient (MCC):** Considers all four cells of the confusion matrix (TP, TN, FP, FN) and yields a high score only if the model performs well across all categories, making it robust to extreme skew [5, 11, 13, 15].",
+      "verdict": "supported",
+      "support": "4 of 4"
+    },
+    {
+      "text": "Precision-Recall AUC (PR-AUC): While standard ROC-AUC can remain overly optimistic under severe imbalance because of a massive true negative rate, PR-AUC focuses directly on minority class performance and precision-recall trade-offs .",
+      "citations": [
+        "1",
+        "3",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It focuses on the minority class performance without being inflated by the large number of true negatives.",
+          "reason": "The source explicitly states that PR-AUC focuses on minority class performance and avoids inflation from true negatives, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9922,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Often better than ROC-AUC for rare-event problems.",
+          "reason": "The passage states that PR-AUC is superior to ROC-AUC specifically for scenarios involving rare events, which aligns with the claim regarding severe class imbalance.",
+          "combined": false,
+          "decider_p": 0.9794,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "AUC-PR (Area Under Precision-Recall curve) is robust to imbalance ; AUC-ROC can be optimistic.",
+          "reason": "The source explicitly states that AUC-PR is robust to imbalance while AUC-ROC can be optimistic, directly supporting the claim.",
+          "combined": false,
+          "decider_p": 0.9964,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Precision-Recall AUC (PR-AUC):** While standard ROC-AUC can remain overly optimistic under severe imbalance because of a massive true negative rate, PR-AUC focuses directly on minority class performance and precision-recall trade-offs [1, 3, 5].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Business-Driven Metrics: Ultimately, statistical metrics are often supplemented or replaced by domain-specific measures such as fraud prevented, revenue uplift, cost saved, or risk minimized .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ultimately, the best metric is often not a statistical one.\n\nExamples: [...] \n- Revenue uplift\n- Cost saved\n- Fraud prevented\n- Time reduced\n- Risk minimized",
+          "reason": "The passage explicitly states that business-driven metrics like those listed are ultimately preferred over statistical ones.",
+          "combined": false,
+          "decider_p": 0.9812,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Business-Driven Metrics:** Ultimately, statistical metrics are often supplemented or replaced by domain-specific measures such as fraud prevented, revenue uplift, cost saved, or risk minimized [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Resampling Techniques: Rebalancing the training data through oversampling (e.g., duplicating minority class examples or using methods like SMOTE) or undersampling forces the model to pay more attention to underrepresented cases, though they must be carefully validated to avoid overfitting or distorting data properties .",
+      "citations": [
+        "5",
+        "8",
+        "18"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Resampling techniques (oversampling, undersampling, SMOTE) help rebalance training data but require careful validation to avoid overfitting.",
+          "reason": "The source explicitly states that resampling techniques rebalance training data while requiring careful validation to avoid overfitting, matching the claim's core assertion.",
+          "combined": false,
+          "decider_p": 0.9819,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "However, resampling can distort data properties, introduce redundancy, and increase resource consumption",
+          "reason": "The source confirms that resampling techniques can distort data properties, which partially supports the claim, but does not mention the specific methods like oversampling/undersampling or the advice to validate them to avoid overfitting.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "18",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Oversampling increases the number of minority class examples by duplicating existing observations. This helps the model pay more attention to underrepresented cases.",
+          "reason": "The passage explicitly confirms that oversampling involves duplicating minority class examples to make the model focus on underrepresented cases.",
+          "combined": false,
+          "decider_p": 0.9666,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Resampling Techniques:** Rebalancing the training data through oversampling (e.g., duplicating minority class examples or using methods like SMOTE) or undersampling forces the model to pay more attention to underrepresented cases, though they must be carefully validated to avoid overfitting or distorting data properties [5, 8, 18].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Cost-Sensitive Learning: Adjusting the algorithm to heavily penalize misclassifications of the minority class, allowing the model to adapt to unequal error costs without requiring complete data retraining .",
+      "citations": [
+        "8",
+        "10",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "To mitigate these issues, various techniques have been proposed, such as resampling strategies and cost-sensitive learning.",
+          "reason": "The text confirms cost-sensitive learning is used to address issues like accuracy favoring majority classes, but does not explicitly mention 'heavy penalties' or 'without requiring complete data retraining'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "One of such techniques is based on cost sensitive learning. Here, a high cost is assigned to misclassification of the minority class while trying to minimize the overall cost.",
+          "reason": "The passage explicitly describes cost-sensitive learning as assigning high costs to minority class misclassifications to adjust the algorithm.",
+          "combined": false,
+          "decider_p": 0.9518,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Cost-sensitive learning and threshold tuning allow you to tailor your model's behavior to business priorities without retraining from scratch.",
+          "reason": "The source confirms cost-sensitive learning allows tailoring behavior without full retraining, but does not explicitly mention 'heavily penalizing misclassifications of the minority class'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Cost-Sensitive Learning:** Adjusting the algorithm to heavily penalize misclassifications of the minority class, allowing the model to adapt to unequal error costs without requiring complete data retraining [8, 10, 11].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Stratified Sampling: Utilizing stratified splits during cross-validation ensures that the rare class ratio is properly preserved across training and testing subsets .",
+      "citations": [
+        "5",
+        "12"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Use stratified sampling during cross-validation to preserve class ratios.",
+          "reason": "The source explicitly states that using stratified sampling during cross-validation preserves class ratios, which matches the claim about preserving rare class ratios.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "12",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Always use stratified split.",
+          "reason": "The passage explicitly states that stratified splitting is the correct method for dividing data, which implies preserving class ratios as claimed.",
+          "combined": false,
+          "decider_p": 0.9934,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Stratified Sampling:** Utilizing stratified splits during cross-validation ensures that the rare class ratio is properly preserved across training and testing subsets [5, 12].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Threshold Tuning: Modifying the decision threshold rather than relying on default cutoffs to better align model behavior with business priorities and specific error-cost tradeoffs .",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Cost-sensitive learning and threshold tuning allow you to tailor your model's behavior to business priorities without retraining from scratch.",
+          "reason": "The passage explicitly states that threshold tuning allows tailoring model behavior to business priorities.",
+          "combined": false,
+          "decider_p": 0.997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Threshold Tuning:** Modifying the decision threshold rather than relying on default cutoffs to better align model behavior with business priorities and specific error-cost tradeoffs [11].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

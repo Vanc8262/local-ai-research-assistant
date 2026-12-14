@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.909,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "The original implementation of MCP utilizes a large language model (LLM) to decompose tasks and subsequently issue instructions to the servers .",
+      "after": "The original implementation of MCP utilizes a large language model (LLM) to decompose tasks and subsequently issue instructions to the servers [3].",
+      "reason": "The source explicitly states that the original MCP implementation utilizes an LLM for decomposing tasks and issuing instructions to servers."
+    }
+  ]
+}

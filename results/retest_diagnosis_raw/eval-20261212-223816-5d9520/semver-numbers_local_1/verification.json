@@ -1,0 +1,105 @@
+{
+  "summary": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria.",
+          "reason": "The passage contains the exact sentence from the claim.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The major version should be incremented when incompatible API changes are made .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Major version X ( X.y.z | X > 0) MUST be incremented if any backwards incompatible changes are introduced to the public API.",
+          "reason": "The source explicitly states that the major version must be incremented when backwards incompatible changes are introduced to the public API.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The major version should be incremented when incompatible API changes are made [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The minor version should be incremented when functionality is added in a backwards compatible manner .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MINOR version when you add functionality in a backwards compatible manner",
+          "reason": "The source explicitly states that the minor version should be incremented when adding backwards compatible functionality.",
+          "combined": false,
+          "decider_p": 0.9951,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The minor version should be incremented when functionality is added in a backwards compatible manner [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The patch version should be incremented for bug fixes that do not affect the API .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Bug fixes not affecting the API increment the patch version, backwards compatible API additions/changes increment the minor version, and backwards incompatible API changes increment the major version.",
+          "reason": "The source explicitly states that bug fixes that do not affect the API should increment the patch version.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The patch version should be incremented for bug fixes that do not affect the API [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

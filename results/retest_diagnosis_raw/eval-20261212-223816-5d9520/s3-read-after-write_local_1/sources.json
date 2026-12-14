@@ -1,0 +1,146 @@
+[
+ {
+  "title": "How does bucket versioning affect S3's read-after-write consistency guarantee?",
+  "url": "https://stackoverflow.com/questions/40368530/how-does-bucket-versioning-affect-s3s-read-after-write-consistency-guarantee",
+  "snippet": "While S3 supports \"read-after-first write\" consistency for newly created objects, I wanted to understand how bucket versioning might affect the consistency guarantees—specifically, when accessing a document using a key and a version. Here's my current understanding of the consistency guarantees offered by S3 gathered from official AWS documentation: put (new) then get = strong (with one caveat; see below) put (overwrite) then get = eventual put then list = eventual delete = eventual Obviously wh",
+  "full_content": "While S3 supports \"read-after-first write\" consistency for newly created objects, I wanted to understand how bucket versioning might affect the consistency guarantees—specifically, when accessing a document using a key and a version. Here's my current understanding of the consistency guarantees offered by S3 gathered from official AWS documentation: put (new) then get = strong (with one caveat; see below) put (overwrite) then get = eventual put then list = eventual delete = eventual Obviously when overwriting an existing object (regardless) of bucket versioning, when I access the object by key alone, I'll get an eventually consistent result. But if I access the object by key and version, what happens? Is there any AWS documentation that point to defined behavior? My question is highly related to this question but with one exception: the concept of negative caching from the following caveat. The AWS docs state (emphasis mine): Amazon S3 provides read-after-write consistency for PUTS of new objects in your S3 bucket in all regions with one caveat. The caveat is that if you make a HEAD or GET request to the key name (to find if the object exists) before creating the object, Amazon S3 provides eventual consistency for read-after-write. When I request an object from S3 located at key@version which doesn't exist, I then create/put that object, and immediately following I issue a request for that same key@version , what is the behavior?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How does bucket versioning affect S3's read-after-write consistency guarantee?",
+   "source": "https://stackoverflow.com/questions/40368530/how-does-bucket-versioning-affect-s3s-read-after-write-consistency-guarantee",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "An Evaluation of Amazon's Grid Computing Services: EC2, S3, and SQS",
+  "url": "http://nrs.harvard.edu/urn-3:HUL.InstRepos:24829568",
+  "snippet": "Amazon.com’s Elastic Compute Cloud (EC2), Simple Storage Service (S3) and Simple Queue Service (SQS) offer enterprise-class computing, storage and coordination facilities to any organization or individual in the world with a valid credit card. This paper details our experience working with these commodity grid computing services between November 2006 and May 2007, including an analysis of the overall system’s API and ease-of-use; an analysis of EC2’s management and security facilities; an end-to",
+  "full_content": "Amazon.com’s Elastic Compute Cloud (EC2), Simple Storage Service (S3) and Simple Queue Service (SQS) offer enterprise-class computing, storage and coordination facilities to any organization or individual in the world with a valid credit card. This paper details our experience working with these commodity grid computing services between November 2006 and May 2007, including an analysis of the overall system’s API and ease-of-use; an analysis of EC2’s management and security facilities; an end-to-end performance analysis of S3’s throughput and latency as observed from Amazon’s EC2 cluster and other locations on the Internet; and an analysis of the SQS operation and performance. We conclude with a report of our experience moving a large-scale re-search application from dedicated hardware to the Amazon offering. We find that this collection of Amazon Web Services (AWS) has great promise but are hobbled by service consistency problems, the lack of a Service Level Agreement (SLA), and a problematic Web Services Licensing Agreement (WSLA).\n...\nAn Evaluation of Amazon's Grid Computing Services: EC2, S3, and SQS Skip to main content DASH An Evaluation of Amazon's Grid Computing Services: EC2, S3, and SQS Open/View files tr-08-07.pdf (1.17 MB) Show more Date 2007 Author(s) Garfinkel, Simson Share your DASH Story The Harvard community has made this article openly available. Please share how this access benefits you. Citation Garfinkel, Simson L. 2007. An Evaluation of Amazon's Grid Computing Services: EC2, S3, and SQS. Harvard Computer Science Group Technical Report TR-08-07. Abstract Amazon.com’s Elastic Compute Cloud (EC2), Simple Storage Service (S3) and Simple Queue Service (SQS) offer enterprise-class computing, storage and coord\n...\n’s management and security facilities; an end-to-end performance analysis of S3’s throughput and latency as observed from Amazon’s EC2 cluster and other locations on the Internet; and an analysis of the SQS operation and performance. We conclude with a report of our experience moving a large-scale re-search application from dedicated hardware to the Amazon offering. We find that this collection of Amazon Web Services (AWS) has great promise but are hobbled by service consistency problems, the lack of a Service Level Agreement (SLA), and a problematic Web Services Licensing Agreement (WSLA). Show more Terms of Use This article is made available under the terms and conditions applicable to Oth\n...\nther locations on the Internet; and an analysis of the SQS operation and performance. We conclude with a report of our experience moving a large-scale re-search application from dedicated hardware to the Amazon offering. We find that this collection of Amazon Web Services (AWS) has great promise but are hobbled by service consistency problems, the lack of a Service Level Agreement (SLA), and a problematic Web Services Licensing Agreement (WSLA). Show more Terms of Use This article is made available under the terms and conditions applicable to Other Posted Material (LAA), as set forth at Terms of Service URI http://nrs.harvard.edu/urn-3:HUL.InstRepos:24829568 Collection FAS Scholarly Articles",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "An Evaluation of Amazon's Grid Computing Services: EC2, S3, and SQS",
+   "source": "http://nrs.harvard.edu/urn-3:HUL.InstRepos:24829568",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "yashsheth46/MobileCloudCache",
+  "url": "https://github.com/yashsheth46/MobileCloudCache",
+  "snippet": "Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded\n...\noud computing to the mobile environment. The code provides an intermediate brokering facility to aggregate files from multiplemobile devices and upload them in a single transaction. It also smartly schedules these uploads as per the urgency of the file, likely to be accessed and also based on a user le",
+  "full_content": "Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded\n...\noud computing to the mobile environment. The code provides an intermediate brokering facility to aggregate files from multiplemobile devices and upload them in a single transaction. It also smartly schedules these uploads as per the urgency of the file, likely to be accessed and also based on a user level billing model. The code is completely written in java, along with the front-end Android app. About Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded Resources Readme Activity Stars 0 stars Watchers 3 watching Forks 1 fork Report repository Releases P\n...\n brokering facility to aggregate files from multiplemobile devices and upload them in a single transaction. It also smartly schedules these uploads as per the urgency of the file, likely to be accessed and also based on a user level billing model. The code is completely written in java, along with the front-end Android app. About Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded Resources Readme Activity Stars 0 stars Watchers 3 watching Forks 1 fork Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - yashsheth46/MobileCloudCache: Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date Source Code Source Code",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "yashsheth46/MobileCloudCache",
+   "source": "https://github.com/yashsheth46/MobileCloudCache",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3",
+  "url": "https://doi.org/10.1145/3477132.3483540",
+  "snippet": "This paper reports our experience applying lightweight formal methods to validate the correctness of ShardStore, a new key-value storage node implementation for the Amazon S3 cloud object storage service. By \"lightweight formal methods\" we mean a pragmatic approach to verifying the correctness of a production storage node that is under ongoing feature development by a full-time engineering team. We do not aim to achieve full formal verification, but instead emphasize automation, usability, and t",
+  "full_content": "This paper reports our experience applying lightweight formal methods to validate the correctness of ShardStore, a new key-value storage node implementation for the Amazon S3 cloud object storage service. By \"lightweight formal methods\" we mean a pragmatic approach to verifying the correctness of a production storage node that is under ongoing feature development by a full-time engineering team. We do not aim to achieve full formal verification, but instead emphasize automation, usability, and the ability to continually ensure correctness as both software and its specification evolve over time. Our approach decomposes correctness into independent properties, each checked by the most appropriate tool, and develops executable reference models as specifications to be checked against the implementation. Our work has prevented 16 issues from reaching production, including subtle crash consistency and concurrency problems, and has been extended by non-formal-methods experts to check new features and properties as ShardStore has evolved.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3",
+   "source": "https://doi.org/10.1145/3477132.3483540",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "s3fs-fuse/s3fs-fuse",
+  "url": "https://github.com/s3fs-fuse/s3fs-fuse",
+  "snippet": "FUSE-based file system backed by Amazon S3\n...\nT_ACCESS_KEY > /etc/passwd-s3fs chmod 600 /etc/passwd-s3fs Note2: You may also need to make sure netfs service is start on boot Limitations Generally S3 cannot offer the same performance or semantics as a local file system. More specifically: random writes or appends to files require rewriting the entire object, optimized with multi-part upload copy metadata operations such as listing directories have poor performance due to network latency non-AWS ",
+  "full_content": "FUSE-based file system backed by Amazon S3\n...\nT_ACCESS_KEY > /etc/passwd-s3fs chmod 600 /etc/passwd-s3fs Note2: You may also need to make sure netfs service is start on boot Limitations Generally S3 cannot offer the same performance or semantics as a local file system. More specifically: random writes or appends to files require rewriting the entire object, optimized with multi-part upload copy metadata operations such as listing directories have poor performance due to network latency non-AWS providers may have eventual consistency so reads can temporarily yield stale data (AWS offers read-after-write consistency since Dec 2020 ) no atomic renames of files or directories no coordination between multiple clients mounting the same bucket\n...\ns can temporarily yield stale data (AWS offers read-after-write consistency since Dec 2020 ) no atomic renames of files or directories no coordination between multiple clients mounting the same bucket no hard links inotify detects only local modifications, not external ones by other clients or tools References CSI for S3 - Kubernetes CSI driver docker-s3fs-client - Docker image containing s3fs goofys - similar to s3fs but has better performance and less POSIX compatibility s3backer - mount an S3 bucket as a single file S3Proxy - combine with s3fs to mount Backblaze B2, EMC Atmos, Microsoft Azure, and OpenStack Swift buckets s3ql - similar to s3fs but uses its own object format YAS3FS - simil\n...\nGitHub - s3fs-fuse/s3fs-fuse: FUSE-based file system backed by Amazon S3 · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 2,597 Commits 2,597 Commits Folders and files Name Name Last commit message Last commit date .github .github doc doc src src test test .clang-tidy .clang-tidy .gitattributes .gitattributes .gitignore .gitignore .mailmap .mailmap AUTHORS AUTHORS COMPILATION.md COMPI",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "s3fs-fuse/s3fs-fuse",
+   "source": "https://github.com/s3fs-fuse/s3fs-fuse",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Optimizing ETL and ELT Processes in a Web Application with Amazon S3 and Athena Architecture",
+  "url": "https://nbn-resolving.org/urn:nbn:de:hbz:6-11928558315",
+  "snippet": "This experimental study investigated how regularization techniques can be used to measure and mitigate Catastrophic Forgetting (CF) in large language models and neural networks. The methods compared were EWC, Online EWC, Rotation EWC and Synaptic Intelligence (SI), against a baseline without regularization. Earlier research has mostly used small, imbalanced datasets, and application to language models remains underexplored. In the first experiment, a distilBERT model was trained incrementally on",
+  "full_content": "This experimental study investigated how regularization techniques can be used to measure and mitigate Catastrophic Forgetting (CF) in large language models and neural networks. The methods compared were EWC, Online EWC, Rotation EWC and Synaptic Intelligence (SI), against a baseline without regularization. Earlier research has mostly used small, imbalanced datasets, and application to language models remains underexplored. In the first experiment, a distilBERT model was trained incrementally on five GLUE tasks; in the second, a neural network was trained on three Tiny Imagenet tasks. Performance was measured with Omega-base, Omega-new, Omega-all, average accuracy and average forgetting. Average accuracy was 0.74–0.85 on GLUE and 0.30–0.35 on Tiny Imagenet, while forgetting rose from 0.14–0.21 to 0.79–0.88. The study concluded that regularization alone is not enough to eliminate CF. Future studies should explore hybrid techniques and adopt the Omega metrics.\n...\nMaking sure you're not a bot! Making sure you're not a bot! Loading... You are seeing this because the administrator of this website has set up Anubis to protect the server against the scourge of AI companies aggressively scraping websites. This can and does cause downtime for the websites, which makes their resources inaccessible for everyone. Anubis is a compromise. Anubis uses a Proof-of-Work scheme in the vein of Hashcash, a proposed proof-of-work scheme for reducing email spam. The idea is that at individual scales the additional load is ignorable, but at mass scraper levels it adds up and makes scraping much more expensive. Ultimately, this is a placeholder solution so that more time can be spent on fingerprinting and identifying headless browsers (EG: via how they do font rendering) so that the challenge proof of work page doesn't need to be presented to users that are much more likely to be legitimate. Please note that Anubis requires the use of modern JavaScript features that plugins like JShelter will disable. Please disable JShelter or other such plugins for this domain.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Optimizing ETL and ELT Processes in a Web Application with Amazon S3 and Athena Architecture",
+   "source": "https://nbn-resolving.org/urn:nbn:de:hbz:6-11928558315",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "tpyo/amazon-s3-php-class",
+  "url": "https://github.com/tpyo/amazon-s3-php-class",
+  "snippet": "A standalone Amazon S3 (REST) client for PHP 5/CURL\n...\nGitHub - tpyo/amazon-s3-php-class: A standalone Amazon S3 (REST) client for PHP 5/CURL · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit His",
+  "full_content": "A standalone Amazon S3 (REST) client for PHP 5/CURL\n...\nGitHub - tpyo/amazon-s3-php-class: A standalone Amazon S3 (REST) client for PHP 5/CURL · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 132 Commits 132 Commits Folders and files Name Name Last commit message Last commit date .gitignore .gitignore README.md README.md S3.php S3.php composer.json composer.json example-cloudfront.php example-cloudfront.php example-form.php example-form.ph\n...\n Last commit message Last commit date .gitignore .gitignore README.md README.md S3.php S3.php composer.json composer.json example-cloudfront.php example-cloudfront.php example-form.php example-form.php example-wrapper.php example-wrapper.php example.php example.php View all files Repository files navigation Amazon S3 PHP Class Usage OO method (e,g; $s3->getObject(...)): $ s3 = new S3 ( $ awsAccessKey , $ awsSecretKey ); Statically (e,g; S3::getObject(...)): S3 :: setAuth ( $ awsAccessKey , $ awsSecretKey ); Object Operations Uploading objects Put an object from a file: S3 :: putObject ( S3 :: inputFile ( $ file , false ), $ bucketName , $ uploadName , S3 :: ACL_PUBLIC_READ ) Put an object fr\n...\nucket , $ srcName , $ bucketName , $ saveName , $ metaHeaders = array (), $ requestHeaders = array ()) Delete an object: S3 :: deleteObject ( $ bucketName , $ uploadName ) Bucket Operations Get a list of buckets: S3 ::listBuckets() // Simple bucket list S3 :: listBuckets ( true ) // Detailed bucket list Create a bucket: S3 :: putBucket ( $ bucketName ) Get the contents of a bucket: S3 :: getBucket ( $ bucketName ) Delete an empty bucket: S3 :: deleteBucket ( $ bucketName ) About A standalone Amazon S3 (REST) client for PHP 5/CURL Topics amazon-s3 aws aws-s3 libcurl s3 Resources Readme Activity Stars 1.0k stars Watchers 78 watching Forks 477 forks Report repository Releases Packages Used by C",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "tpyo/amazon-s3-php-class",
+   "source": "https://github.com/tpyo/amazon-s3-php-class",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "SFTP Proxy pro AWS S3",
+  "url": "http://hdl.handle.net/10467/90006",
+  "snippet": "Pokrok v technológii, najmä v oblasti cloud computingu, tlačí čoraz viac používateľov k využívaniu svojich služieb. Používatelia používajú svoje úložné servery už mnoho rokov. Prechod na úložisko typu cloud nemusí nutne znamenať, že používatelia musia prestať používať svojich obľúbených klientov SFTP alebo prepísať časť kódovej základne, ktorá s ňou komunikuje. Táto práca sa zaoberá vytvorením služby okolo úložiska S3 Amazon Web Service, ktoré funguje ako server SFTP. Týmto spôsobom môžu klienti",
+  "full_content": "Pokrok v technológii, najmä v oblasti cloud computingu, tlačí čoraz viac používateľov k využívaniu svojich služieb. Používatelia používajú svoje úložné servery už mnoho rokov. Prechod na úložisko typu cloud nemusí nutne znamenať, že používatelia musia prestať používať svojich obľúbených klientov SFTP alebo prepísať časť kódovej základne, ktorá s ňou komunikuje. Táto práca sa zaoberá vytvorením služby okolo úložiska S3 Amazon Web Service, ktoré funguje ako server SFTP. Týmto spôsobom môžu klienti/procesy pokračovať v prístupe k súborom uloženým v S3 pomocou existujúceho protokolu SFTP s existujúcimi metódami autentifikácie SFTP, takže prechod do cloudu nie je zrejmý.\n...\nDSpace",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SFTP Proxy pro AWS S3",
+   "source": "http://hdl.handle.net/10467/90006",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

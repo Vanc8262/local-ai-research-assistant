@@ -1,0 +1,171 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The \"Lost in the Middle\" phenomenon is described as a U-shaped performance curve where large language models (LLMs) retrieve information well from the beginning and end of a context but fail in the middle , .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The \"Lost in the Middle\" phenomenon -- a U-shaped performance curve where LLMs retrieve well from the beginning and end of a context but fail in the middle -- is widely attributed to learned Softmax artifacts or the distance-decay of positional encodings like RoPE.",
+          "reason": "The source explicitly defines the 'Lost in the Middle' phenomenon using the exact U-shaped performance curve description provided in the claim.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The performance of Large Language Models (LLMs) often degrades when crucial information is in the middle of a long context, a \"lost-in-the-middle\" phenomenon that mirrors the primacy and recency effects in human memory.",
+          "reason": "The source describes the degradation in the middle and the mirroring of primacy and recency effects, but does not explicitly use the term \"U-shaped performance curve.\"",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The \"Lost in the Middle\" phenomenon is described as a U-shaped performance curve where large language models (LLMs) retrieve information well from the beginning and end of a context but fail in the middle [1], [2].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "This U-shaped performance curve is a characteristic of the \"Lost in the Middle\" phenomenon , .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The \"Lost in the Middle\" phenomenon -- a U-shaped performance curve where LLMs retrieve well from the beginning and end of a context but fail in the middle -- is widely attributed to learned Softmax artifacts or the distance-decay of positional encodings like RoPE.",
+          "reason": "The source explicitly defines the 'Lost in the Middle' phenomenon as a U-shaped performance curve.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Consistent with this view, we show that this U-shaped performance curve emerges when LLMs (GPT-2 and Llama variants) are trained from scratch on two simple human memory paradigms simulating long-term and short-term memory demands.",
+          "reason": "the decider doubts it (p 0.07, confidence 0.65); The source states that the U-shaped performance curve emerges in the context of studying memory demands, which is the focus of the 'Lost in the Middle' phenomenon.",
+          "combined": false,
+          "decider_p": 0.0666,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This U-shaped performance curve is a characteristic of the \"Lost in the Middle\" phenomenon [1], [2].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "The recency effect is consistent with short-term memory demand in the training data, while the primacy effect is induced by the uniform long-term memory demand .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our analysis reveals that while the recency effect directly aligns with short-term memory demand in the training data, the primacy effect is induced by the uniform long-term memory demand and is additionally influenced by the model's autoregressive properties and the formation of attention sinks.",
+          "reason": "The passage explicitly states that the recency effect aligns with short-term memory demand and the primacy effect is induced by uniform long-term memory demand.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The recency effect is consistent with short-term memory demand in the training data, while the primacy effect is induced by the uniform long-term memory demand [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The \"Lost in the Middle\" problem refers to the dramatic decline in accuracy when correct information is located in the middle of a long context , .",
+      "citations": [
+        "3",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The \"lost in the middle\" problem challenges most LLMs, referring to the dramatic decline in accuracy when correct information is located in the middle.",
+          "reason": "The source explicitly defines the 'lost in the middle' problem as the dramatic decline in accuracy when correct information is located in the middle.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "LLMs have demonstrated remarkable proficiency in understanding tasks but continue to struggle with long-context comprehension , particularly with content located in the middle of extensive inputs. This limitation, known as the Lost-in-the-Middle (LITM) problem, hinders models from fully processing and utilizing information across lengthy contexts.",
+          "reason": "The source describes the problem as a struggle to process and utilize information in the middle of long contexts, but does not explicitly use the phrase 'dramatic decline in accuracy'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The \"Lost in the Middle\" problem refers to the dramatic decline in accuracy when correct information is located in the middle of a long context [3], [5].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "While some evaluations have not consistently observed a distinct U-shaped curve, they have revealed a clear pattern of performance across models , .",
+      "citations": [
+        "4",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "While a distinct U-shaped curve was not consistently observed, our analysis reveals a clear pattern of performance across models, which we further correlate with perplexity scores.",
+          "reason": "The source explicitly states that a distinct U-shaped curve was not consistently observed but that a clear pattern of performance across models was revealed.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "While a distinct U-shaped curve was not consistently observed, our analysis reveals a clear pattern of performance across models, which we further correlate with perplexity scores.",
+          "reason": "The source explicitly states that a distinct U-shaped curve was not consistently observed but that a clear pattern of performance across models was revealed.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While some evaluations have not consistently observed a distinct U-shaped curve, they have revealed a clear pattern of performance across models [4], [7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

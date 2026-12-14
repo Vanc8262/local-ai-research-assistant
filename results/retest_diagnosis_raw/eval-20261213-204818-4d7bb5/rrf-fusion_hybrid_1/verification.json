@@ -1,0 +1,547 @@
+{
+  "summary": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 12,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 27,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Reciprocal Rank Fusion (RRF) merges the ranked result lists from keyword search (such as sparse BM25 retrieval) and vector search (dense semantic retrieval) by relying exclusively on the position of documents rather than their raw relevance scores .",
+      "citations": [
+        "3",
+        "9",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The fusion mechanism, Reciprocal Rank Fusion (RRF), operates on ranks not scores, which solves the score-incompatibility problem that makes naïve weighted averaging fail in production RAG pipelines.",
+          "reason": "The passage explicitly states that RRF operates on ranks not scores, confirming it relies exclusively on position rather than raw relevance scores.",
+          "combined": false,
+          "decider_p": 0.9811,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "RRF uses those positions, rather than BM25 or vector similarity scores, to create a score-agnostic combined list.",
+          "reason": "The source explicitly states that RRF relies on document positions instead of raw relevance scores like BM25 or vector similarity.",
+          "combined": false,
+          "decider_p": 0.9962,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It uses only ranks, so it needs no score normalization or tuning.",
+          "reason": "The passage explicitly states that RRF relies exclusively on ranks rather than raw scores.",
+          "combined": false,
+          "decider_p": 0.9893,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Reciprocal Rank Fusion (RRF) merges the ranked result lists from keyword search (such as sparse BM25 retrieval) and vector search (dense semantic retrieval) by relying exclusively on the position of documents rather than their raw relevance scores [3, 9, 11].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "A primary challenge in hybrid retrieval is that keyword search scores (like unbounded BM25 term frequencies) and vector search scores (like cosine similarity bounded between 0 and 1) operate on fundamentally incompatible scales .",
+      "citations": [
+        "8",
+        "11",
+        "20"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A BM25 score and a cosine similarity live on different scales with different distributions.",
+          "reason": "The source explicitly states that keyword and vector scores operate on fundamentally incompatible scales, which matches the claim.",
+          "combined": false,
+          "decider_p": 0.9956,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "BM25 scores are unbounded, while cosine similarities fall between -1 and 1, so the two lists cannot be added directly.",
+          "reason": "the decider doubts it (p 0.36, confidence 0.06); The passage explicitly states that BM25 scores are unbounded and cosine similarities are bounded, making direct addition impossible due to incompatible scales.",
+          "combined": false,
+          "decider_p": 0.3596,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "20",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Hybrid search runs a keyword query and a vector query, then has to merge two result lists. The scores cannot simply be added. Azure's documentation lists BM25 scores as having no upper limit, while its cosine vector scores sit between 0.333 and 1.00.",
+          "reason": "The passage explicitly states that keyword and vector search scores operate on incompatible scales because one is unbounded while the other is bounded.",
+          "combined": false,
+          "decider_p": 0.9768,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A primary challenge in hybrid retrieval is that keyword search scores (like unbounded BM25 term frequencies) and vector search scores (like cosine similarity bounded between 0 and 1) operate on fundamentally incompatible scales [8, 11, 20].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "RRF solves this mismatch entirely by ignoring raw similarity scores and evaluating only the ordered rank positions of documents within each list .",
+      "citations": [
+        "3",
+        "8",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "RRF sidesteps this entirely by operating only on rank positions — no normalization required.",
+          "reason": "The passage explicitly states that RRF operates solely on rank positions and ignores raw scores, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9554,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "RRF ignores scores and uses only positions.",
+          "reason": "The passage explicitly states that RRF ignores raw scores and relies solely on the ordered rank positions of documents.",
+          "combined": false,
+          "decider_p": 0.9942,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reciprocal Rank Fusion (RRF) is a rank aggregation algorithm that ignores scores entirely and works only on the position of each document in each ranked list.",
+          "reason": "The passage explicitly states that RRF ignores scores and evaluates only document positions.",
+          "combined": false,
+          "decider_p": 0.9862,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "RRF solves this mismatch entirely by ignoring raw similarity scores and evaluating only the ordered rank positions of documents within each list [3, 8, 10].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "For any document $d$, RRF calculates a combined score by summing the reciprocal of its rank across all individual retrieval lists ($N$) :",
+      "citations": [
+        "1",
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The RRF score for a document d is calculated by summing the reciprocal of its rank in each list, adjusted by a constant k : R R F _ S c o r e ( d ) = ∑ i = 1 N 1 k + r a n k i ( d )",
+          "reason": "the model's quote is not in the source: The passage explicitly states the formula for calculating the RRF score as the sum of the reciprocal of the rank across all lists.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "RRF works on a simple principle: a document's fused score is the sum of 1 / (k + rank) across each retrieval system, where rank is the document's position in that system's result list and k is a constant (typically 60) that dampens the influence of high-ranking positions.",
+          "reason": "The passage explicitly states that the fused score is calculated by summing the reciprocal of the rank plus a constant across all retrieval systems.",
+          "combined": false,
+          "decider_p": 0.8881,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It calculates a unified score for each document by summing the reciprocal of its rank position across all input lists, mathematically expressed as score = Σ (1 / (k + rank)) .",
+          "reason": "The source confirms the summation of reciprocals but explicitly adds a constant 'k' to the rank, which contradicts the claim that it sums the reciprocal of the rank alone.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For any document $d$, RRF calculates a combined score by summing the reciprocal of its rank across all individual retrieval lists ($N$) [1, 2, 7]:",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "$\\text{rank}_i(d)$ is the position (typically 1-indexed) of document $d$ in the $i$-th retrieval list .",
+      "citations": [
+        "1",
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "rank_i(d) is the rank of document d in result list i. Ranks typically start at 1 for the top result.",
+          "reason": "the model's quote is not in the source: The source explicitly defines rank_i(d) as the rank of document d in list i and states that ranks typically start at 1.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "and rank(result(q), d) is the 1-indexed rank of document d in result list q",
+          "reason": "The source explicitly defines rank(result(q), d) as the 1-indexed rank of document d in result list q.",
+          "combined": false,
+          "decider_p": 0.9677,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "rank_i(d) : The position (1-indexed) of document d in the i-th ranked list.",
+          "reason": "The source explicitly defines rank_i(d) as the 1-indexed position of document d in the i-th ranked list.",
+          "combined": false,
+          "decider_p": 0.9779,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "$\\text{rank}_i(d)$ is the position (typically 1-indexed) of document $d$ in the $i$-th retrieval list [1, 3, 7].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "$k$ is a smoothing constant (commonly set to a default value of 60 based on empirical studies by Cormack, Clarke, and Büttcher) .",
+      "citations": [
+        "1",
+        "2",
+        "11",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "k k k is a constant used to mitigate the impact of high ranks (e.g., ranks 1 vs 2) versus lower ranks (e.g., ranks 50 vs 51). A common value for k k k is 60, based on empirical studies, but it can be tuned.",
+          "reason": "The text explicitly states that k is a constant where a common value is 60 based on empirical studies.",
+          "combined": false,
+          "decider_p": 0.8144,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "k is a constant (typically 60)",
+          "reason": "The source states the typical value is 60 but does not attribute this specific default value to empirical studies by Cormack, Clarke, and Büttcher.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Gives each document the sum of 1 / (k + rank) over the lists it appears in, with k = 60 as in the 2009 paper by Cormack, Clarke, and Büttcher.",
+          "reason": "The source explicitly states that k=60 is used based on the 2009 paper by Cormack, Clarke, and Büttcher.",
+          "combined": false,
+          "decider_p": 0.9693,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each document gets one over k plus its rank from each list, and the sums are sorted. It comes from a 2009 SIGIR paper by Cormack, Clarke and Büttcher, who fixed k at 60 in a pilot and found the choice was not critical.",
+          "reason": "The passage explicitly states that the authors fixed k at 60 in a pilot study.",
+          "combined": false,
+          "decider_p": 0.9788,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "$k$ is a smoothing constant (commonly set to a default value of 60 based on empirical studies by Cormack, Clarke, and Büttcher) [1, 2, 11, 14].",
+      "verdict": "supported",
+      "support": "3 of 4"
+    },
+    {
+      "text": "Absence from a List: If a document appears in one list (e.g., keyword search) but is completely absent from another (e.g., vector search), its contribution from the missing list is treated as zero (or effectively infinite rank) .",
+      "citations": [
+        "1",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If a document does not appear in list i i i , its contribution from that list is effectively zero (its rank is infinite).",
+          "reason": "The source explicitly states that a document absent from a list contributes zero because its rank is treated as infinite.",
+          "combined": false,
+          "decider_p": 0.994,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Two details are load-bearing. The FULL OUTER JOIN is what allows a document to appear in one arm but not the other, and COALESCE(..., 0) is the 'contributes nothing when absent' rule from the formula made literal.",
+          "reason": "The text explicitly states that COALESCE handles the absence by contributing zero, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9751,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Absence from a List:** If a document appears in one list (e.g., keyword search) but is completely absent from another (e.g., vector search), its contribution from the missing list is treated as zero (or effectively infinite rank) [1, 16].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Consensus Boosting: When a document appears in both result lists, it accumulates contributions from both sources .",
+      "citations": [
+        "5",
+        "17"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A document appearing in both lists gets both contributions added, which is how agreement between the retrievers rises to the top.",
+          "reason": "The text explicitly states that documents found in both result lists receive combined contributions, directly supporting the claim about consensus boosting.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Consensus Boosting: The property of RRF where documents appearing in multiple lists receive higher combined scores, surfacing broadly relevant results.",
+          "reason": "The source explicitly defines Consensus Boosting as the mechanism where documents in multiple lists get higher combined scores.",
+          "combined": false,
+          "decider_p": 0.9938,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Consensus Boosting:** When a document appears in both result lists, it accumulates contributions from both sources [5, 17].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Because RRF sums these reciprocal values, documents that achieve strong consensus across both keyword and vector search naturally rise to the top of the final merged ranking, effectively balancing lexical precision with semantic relevance .",
+      "citations": [
+        "7",
+        "11",
+        "17"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It promotes documents that rank consistently well across all methods, improving overall recall and precision.",
+          "reason": "The source confirms RRF balances performance by promoting consistent high rankings, but does not explicitly mention 'lexical precision' as claimed.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Hybrid search runs keyword (BM25) and vector retrieval for the same query and fuses the two ranked lists, often with Reciprocal Rank Fusion, into one.",
+          "reason": "The source confirms that Hybrid Search uses Reciprocal Rank Fusion to merge keyword and vector search results into a single ranking.",
+          "combined": false,
+          "decider_p": 0.9898,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Consensus Boosting : The property of RRF where documents appearing in multiple lists receive higher combined scores, surfacing broadly relevant results.",
+          "reason": "The source explicitly describes this 'consensus boosting' property as the mechanism where documents appearing in multiple lists (balancing lexical and semantic sources) receive higher scores, which aligns with the claim.",
+          "combined": false,
+          "decider_p": 0.9641,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because RRF sums these reciprocal values, documents that achieve strong consensus across both keyword and vector search naturally rise to the top of the final merged ranking, effectively balancing lexical precision with semantic relevance [7, 11, 17].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "The constant $k$ (typically 60) acts as a smoothing parameter that dampens the exaggerated influence of top-ranked positions .",
+      "citations": [
+        "2",
+        "6",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "where rank is the document's position in that system's result list and k is a constant (typically 60) that dampens the influence of high-ranking positions.",
+          "reason": "The source explicitly states that k is typically 60 and acts to dampen the influence of high-ranking positions.",
+          "combined": false,
+          "decider_p": 0.983,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "where k is a constant (typically 60) that stabilizes the impact of high ranks",
+          "reason": "The source explicitly states that the constant k typically set to 60 serves to stabilize the impact of high ranks, which aligns with the claim of dampening their exaggerated influence.",
+          "combined": false,
+          "decider_p": 0.9891,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source states that k dampens the influence of low ranks to prevent them from dominating the sum, whereas the claim incorrectly asserts that k dampens the influence of top-ranked positions.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The constant $k$ (typically 60) acts as a smoothing parameter that dampens the exaggerated influence of top-ranked positions [2, 6, 7].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Without $k$, the mathematical gap between rank 1 and rank 2 would disproportionately dominate the final score .",
+      "citations": [
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Without it, the difference between rank 1 and rank 2 would dominate the combined score.",
+          "reason": "The passage explicitly states that without the k constant, the difference between rank 1 and rank 2 would dominate the combined score.",
+          "combined": false,
+          "decider_p": 0.9874,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Without $k$, the mathematical gap between rank 1 and rank 2 would disproportionately dominate the final score [10].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Increasing $k$ flattens the scoring curve, making the fusion less sensitive to minor shifts in top positions and giving lower-ranked or uniquely overlapping results a fair opportunity to contribute .",
+      "citations": [
+        "1",
+        "4",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Increasing k k k reduces the influence of rank differences, making the fusion less sensitive to the top positions.",
+          "reason": "The passage explicitly states that increasing k makes the fusion less sensitive to top positions, which aligns with the claim about flattening the curve and reducing sensitivity.",
+          "combined": false,
+          "decider_p": 0.9242,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "large k flattens the curve.",
+          "reason": "The passage explicitly states that increasing k flattens the scoring curve.",
+          "combined": false,
+          "decider_p": 0.9448,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Without it, the difference between rank 1 and rank 2 would dominate the combined score. With k at 60, rank 1 contributes 1/61 or about 0.0164, and rank 2 contributes 1/62 or about 0.0161. The gap is small. At rank 61, the contribution drops to 1/121 or about 0.0083. The function decays smoothly, giving lower-ranked results a fair opportunity to contribute when they appear in both lists.",
+          "reason": "The passage explicitly states that increasing k smooths the decay so that lower-ranked results have a fair opportunity to contribute, directly supporting the claim.",
+          "combined": false,
+          "decider_p": 0.997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Increasing $k$ flattens the scoring curve, making the fusion less sensitive to minor shifts in top positions and giving lower-ranked or uniquely overlapping results a fair opportunity to contribute [1, 4, 10].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    }
+  ]
+}

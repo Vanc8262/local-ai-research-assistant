@@ -1,0 +1,338 @@
+{
+ "result": {
+  "research_id": "68586378-da8d-463f-9d91-b4312dd3452f",
+  "summary": "A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria [6].\n\nThe version should be increased as follows:\n*   The major version should be incremented when incompatible API changes are made [2].\n*   The minor version should be incremented when functionality is added in a backwards compatible manner [2].\n*   The patch version should be incremented for bug fixes that do not affect the API [2].",
+  "findings": [
+   {
+    "phase": "Iteration 1",
+    "content": "Searched with 2 questions, found 5 results.",
+    "question": "In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?",
+    "documents": []
+   },
+   {
+    "phase": "Iteration 2",
+    "content": "Searched with 1 questions, found 4 results.",
+    "question": "In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?",
+    "documents": []
+   },
+   {
+    "phase": "Iteration 3",
+    "content": "Searched with 1 questions, found 2 results.",
+    "question": "In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?",
+    "documents": []
+   },
+   {
+    "phase": "Final synthesis",
+    "content": "A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria [6].\n\nThe version should be increased as follows:\n*   The major version should be incremented when incompatible API changes are made [2].\n*   The minor version should be incremented when functionality is added in a backwards compatible manner [2].\n*   The patch version should be incremented for bug fixes that do not affect the API [2].",
+    "question": "In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?",
+    "search_results": [
+     {
+      "title": "lulessa/semver-cmp",
+      "url": "https://github.com/lulessa/semver-cmp",
+      "snippet": "Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ ",
+      "full_content": "Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cm\n...\n 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cmp.js semver-cmp.js View all files Repository files navigation semver-cmp Compare Semantic Versioning strings in major.minor.patch-pre.release format compliant with SemVer 2.0.0 spec ( http://semver.org/spec/v2.0.0.html ) Usage Copy the semver-cmp.js file into your project and require it (CommonJS-only for now). All comparison methods compare versions left to right (first argument against second). Methods available: gte , lt , cmp , cmppre , split Basic Usage semverCmp = require ( \"semver-cmp\" ) \n...\nVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. About Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Langu",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "lulessa/semver-cmp",
+       "source": "https://github.com/lulessa/semver-cmp",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "1"
+     },
+     {
+      "title": "searsam1/Semantic-Versioning-2.0.0",
+      "url": "https://github.com/searsam1/Semantic-Versioning-2.0.0",
+      "snippet": "MAJOR.MINOR.PATCH\n...\nGitHub - searsam1/Semantic-Versioning-2.0.0: MAJOR.MINOR.PATCH · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last co",
+      "full_content": "MAJOR.MINOR.PATCH\n...\nGitHub - searsam1/Semantic-Versioning-2.0.0: MAJOR.MINOR.PATCH · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date README.md README.md View all files Repository files navigation \"The problem is that close isn’t good enough. Without compliance to some sort of formal specification, version numbers are essent\n...\nit date README.md README.md View all files Repository files navigation \"The problem is that close isn’t good enough. Without compliance to some sort of formal specification, version numbers are essentially useless for dependency management.\" Semantic-Versioning-2.0.0 MAJOR.MINOR.PATCH FROM semver.org Semantic Versioning Specification (SemVer) The Semantic Versioning specification was originally authored by Tom Preston-Werner , inventor of Gravatar and cofounder of GitHub . Semantic Versioning 2.0.0 Summary Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes MINOR version when you add functionality in a backwards compatible manner PATC\n...\nurce software. For this system to work, you first need to declare a public API. This may consist of documentation or be enforced by the code itself. Regardless, it is important that this API be clear and precise. Once you identify your public API, you communicate changes to it with specific increments to your version number. Consider a version format of X.Y.Z (Major.Minor.Patch). Bug fixes not affecting the API increment the patch version, backwards compatible API additions/changes increment the minor version, and backwards incompatible API changes increment the major version. We call this system “Semantic Versioning.” Under this scheme, version numbers and the way they change convey meaning",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "searsam1/Semantic-Versioning-2.0.0",
+       "source": "https://github.com/searsam1/Semantic-Versioning-2.0.0",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "2"
+     },
+     {
+      "title": "Semantic Versioning versus Breaking Changes: A Study of the Maven Repository",
+      "url": "https://doi.org/10.1109/scam.2014.30",
+      "snippet": "For users of software libraries or public programming interfaces (APIs), backward compatibility is a desirable trait. Without compatibility, library users will face increased risk and cost when upgrading their dependencies. In this study, we investigate semantic versioning, a versioning scheme which provides strict rules on major versus minor and patch releases. We analyze seven years of library release history in Maven Central, and contrast version identifiers with actual incompatibilities. We ",
+      "full_content": "For users of software libraries or public programming interfaces (APIs), backward compatibility is a desirable trait. Without compatibility, library users will face increased risk and cost when upgrading their dependencies. In this study, we investigate semantic versioning, a versioning scheme which provides strict rules on major versus minor and patch releases. We analyze seven years of library release history in Maven Central, and contrast version identifiers with actual incompatibilities. We find that around one third of all releases introduce at least one breaking change, and that this figure is the same for minor and major releases, indicating that version numbers do not provide developers with information in stability of interfaces. Additionally, we find that the adherence to semantic versioning principles has only marginally increased over time. We also investigate the use of deprecation tags and find out that methods get deleted without applying deprecated tags, and methods with deprecated tags are never deleted. We conclude the paper by arguing that the adherence to semantic versioning principles should increase because it provides users of an interface with a way to determine the amount of rework that is expected when upgrading to a new version.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Semantic Versioning versus Breaking Changes: A Study of the Maven Repository",
+       "source": "https://doi.org/10.1109/scam.2014.30",
+       "engine": "openalex",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "3"
+     },
+     {
+      "title": "coderaiser/minor",
+      "url": "https://github.com/coderaiser/minor",
+      "snippet": "Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions ",
+      "full_content": "Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 26 Commits 26 Commits Folders and files Name Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json pa\n...\n Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json package.json View all files Repository files navigation Minor [ ][LicenseURL] [ ][BuildStatusURL] [BuildStatusURL]: https://travis-ci.org/coderaiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ co\n...\neraiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ console . log ( minor ( 'major' , '1.0.0' ) ) ; /* 2.0.0 */ License MIT About Semantic versioning tool. Apply major, minor and patch to version. Resources Readme MIT license Activity Stars 6 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "coderaiser/minor",
+       "source": "https://github.com/coderaiser/minor",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "4"
+     },
+     {
+      "title": "sedzisz/semantic-version-action",
+      "url": "https://github.com/sedzisz/semantic-version-action",
+      "snippet": "Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags ma",
+      "full_content": "Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags matching v*.*.* (e.g., v1.2.3 ) or *.*.* (e.g., 1.2.3 ) Uses the latest semantic version tag as the base If no valid tags exist, starts from v0.0.0 Increments the appropriate version component (MAJOR, MINOR, or PATCH) based on detected changes Detection Modes label – Reads first PR label (e.g., feature , bug ) commit – Extracts from commit message: [fe\n...\nGitHub - sedzisz/semantic-version-action: Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Use this GitHub action with your project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folde\n...\nur project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last commit message Last commit date .github .github .idea .idea CHANGELOG.md CHANGELOG.md Dockerfile Dockerfile LICENSE LICENSE README.md README.md action.yml action.yml entrypoint.py entrypoint.py qodana.yaml qodana.yaml View all files Repository files navigation Semantic Version GitHub Action Automatically calculate the next semantic version ( MAJOR.MINOR.PATCH ) based on commit messages, branch names, or pull-request labels. Features Detects change type from commit mes",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "sedzisz/semantic-version-action",
+       "source": "https://github.com/sedzisz/semantic-version-action",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "5"
+     },
+     {
+      "title": "Toward a Standard for the Semantic Versioning of Descriptive Models",
+      "url": "https://doi.org/10.1002/iis2.70165",
+      "snippet": "In model‐based systems engineering (MBSE), descriptive models serve as the authoritative source of information about a system, replacing documents as a primary medium of capturing and communicating that information. These descriptive models possess a combination of the characteristics of documents, software, and data. These characteristics strongly influence how these models should be version‐controlled, and how users federate and use those models to obtain the information that they would otherw",
+      "full_content": "In model‐based systems engineering (MBSE), descriptive models serve as the authoritative source of information about a system, replacing documents as a primary medium of capturing and communicating that information. These descriptive models possess a combination of the characteristics of documents, software, and data. These characteristics strongly influence how these models should be version‐controlled, and how users federate and use those models to obtain the information that they would otherwise have had to obtain from documents. In the software domain, semantic versioning is a widespread practice to communicate to users the extent and potential impact of changes that were made to a software product. A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria. A similar approach is needed for shared descriptive models to signal the degree of risk of requiring substantial rework to use an updated model and to communicate the extent of information that has been changed in the model. This paper describes the context of semantic versioning of descriptive models and the key considerations for semantic versioning from both the model authors' and the model users' perspectives. The similarities and differences with respect to semantic versioning in the software domain are described. The paper then elaborates on the criteria for incrementing major, minor, and patch version numbers in a proposed semantic versioning standard for models, along with rationale for assigning those criteria to their respective version number increments. The goal is to propose a semantic versioning standard for descriptive models to serve as a starting point for the development and adoption of a voluntary consensus standard for the MBSE community to improve model reuse and MBSE maturity.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Toward a Standard for the Semantic Versioning of Descriptive Models",
+       "source": "https://doi.org/10.1002/iis2.70165",
+       "engine": "openalex",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "6"
+     },
+     {
+      "title": "magnesci/semantic-error-csharp-python",
+      "url": "https://github.com/magnesci/semantic-error-csharp-python",
+      "snippet": "A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched account",
+      "full_content": "A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date cs cs py py LICENSE LICENSE README.md README.md View all files Repository files navigation semantic-error-csharp-python A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. About A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "magnesci/semantic-error-csharp-python",
+       "source": "https://github.com/magnesci/semantic-error-csharp-python",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "7"
+     },
+     {
+      "title": "Recommended Practice for Patch Management of Control Systems",
+      "url": "https://doi.org/10.2172/944885",
+      "snippet": "A key component in protecting a nation’s critical infrastructure and key resources is the security of control systems. The term industrial control system refers to supervisory control and data acquisition, process control, distributed control, and any other systems that control, monitor, and manage the nation’s critical infrastructure. Critical Infrastructure and Key Resources (CIKR) consists of electric power generators, transmission systems, transportation systems, dam and water systems, commu",
+      "full_content": "A key component in protecting a nation’s critical infrastructure and key resources is the security of control systems. The term industrial control system refers to supervisory control and data acquisition, process control, distributed control, and any other systems that control, monitor, and manage the nation’s critical infrastructure. Critical Infrastructure and Key Resources (CIKR) consists of electric power generators, transmission systems, transportation systems, dam and water systems, communication systems, chemical and petroleum systems, and other critical systems that cannot tolerate sudden interruptions in service. Simply stated, a control system gathers information and then performs a function based on its established parameters and the information it receives. The patch management of industrial control systems software used in CIKR is inconsistent at best and nonexistent at worst. Patches are important to resolve security vulnerabilities and functional issues. This report recommends patch management practices for consideration and deployment by industrial control systems owners.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Recommended Practice for Patch Management of Control Systems",
+       "source": "https://doi.org/10.2172/944885",
+       "engine": "openalex",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "8"
+     }
+    ],
+    "documents": [
+     "page_content='Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cm\n...\n 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cmp.js semver-cmp.js View all files Repository files navigation semver-cmp Compare Semantic Versioning strings in major.minor.patch-pre.release format compliant with SemVer 2.0.0 spec ( http://semver.org/spec/v2.0.0.html ) Usage Copy the semver-cmp.js file into your project and require it (CommonJS-only for now). All comparison methods compare versions left to right (first argument against second). Methods available: gte , lt , cmp , cmppre , split Basic Usage semverCmp = require ( \"semver-cmp\" ) \n...\nVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. About Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Langu' metadata={'source': 'source_1', 'title': 'lulessa/semver-cmp', 'index': 1}",
+     "page_content='MAJOR.MINOR.PATCH\n...\nGitHub - searsam1/Semantic-Versioning-2.0.0: MAJOR.MINOR.PATCH · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date README.md README.md View all files Repository files navigation \"The problem is that close isn’t good enough. Without compliance to some sort of formal specification, version numbers are essent\n...\nit date README.md README.md View all files Repository files navigation \"The problem is that close isn’t good enough. Without compliance to some sort of formal specification, version numbers are essentially useless for dependency management.\" Semantic-Versioning-2.0.0 MAJOR.MINOR.PATCH FROM semver.org Semantic Versioning Specification (SemVer) The Semantic Versioning specification was originally authored by Tom Preston-Werner , inventor of Gravatar and cofounder of GitHub . Semantic Versioning 2.0.0 Summary Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes MINOR version when you add functionality in a backwards compatible manner PATC\n...\nurce software. For this system to work, you first need to declare a public API. This may consist of documentation or be enforced by the code itself. Regardless, it is important that this API be clear and precise. Once you identify your public API, you communicate changes to it with specific increments to your version number. Consider a version format of X.Y.Z (Major.Minor.Patch). Bug fixes not affecting the API increment the patch version, backwards compatible API additions/changes increment the minor version, and backwards incompatible API changes increment the major version. We call this system “Semantic Versioning.” Under this scheme, version numbers and the way they change convey meaning' metadata={'source': 'source_2', 'title': 'searsam1/Semantic-Versioning-2.0.0', 'index': 2}",
+     "page_content='For users of software libraries or public programming interfaces (APIs), backward compatibility is a desirable trait. Without compatibility, library users will face increased risk and cost when upgrading their dependencies. In this study, we investigate semantic versioning, a versioning scheme which provides strict rules on major versus minor and patch releases. We analyze seven years of library release history in Maven Central, and contrast version identifiers with actual incompatibilities. We find that around one third of all releases introduce at least one breaking change, and that this figure is the same for minor and major releases, indicating that version numbers do not provide developers with information in stability of interfaces. Additionally, we find that the adherence to semantic versioning principles has only marginally increased over time. We also investigate the use of deprecation tags and find out that methods get deleted without applying deprecated tags, and methods with deprecated tags are never deleted. We conclude the paper by arguing that the adherence to semantic versioning principles should increase because it provides users of an interface with a way to determine the amount of rework that is expected when upgrading to a new version.' metadata={'source': 'source_3', 'title': 'Semantic Versioning versus Breaking Changes: A Study of the Maven Repository', 'index': 3}",
+     "page_content='Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 26 Commits 26 Commits Folders and files Name Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json pa\n...\n Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json package.json View all files Repository files navigation Minor [ ][LicenseURL] [ ][BuildStatusURL] [BuildStatusURL]: https://travis-ci.org/coderaiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ co\n...\neraiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ console . log ( minor ( 'major' , '1.0.0' ) ) ; /* 2.0.0 */ License MIT About Semantic versioning tool. Apply major, minor and patch to version. Resources Readme MIT license Activity Stars 6 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.' metadata={'source': 'source_4', 'title': 'coderaiser/minor', 'index': 4}",
+     "page_content='Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags matching v*.*.* (e.g., v1.2.3 ) or *.*.* (e.g., 1.2.3 ) Uses the latest semantic version tag as the base If no valid tags exist, starts from v0.0.0 Increments the appropriate version component (MAJOR, MINOR, or PATCH) based on detected changes Detection Modes label – Reads first PR label (e.g., feature , bug ) commit – Extracts from commit message: [fe\n...\nGitHub - sedzisz/semantic-version-action: Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Use this GitHub action with your project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folde\n...\nur project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last commit message Last commit date .github .github .idea .idea CHANGELOG.md CHANGELOG.md Dockerfile Dockerfile LICENSE LICENSE README.md README.md action.yml action.yml entrypoint.py entrypoint.py qodana.yaml qodana.yaml View all files Repository files navigation Semantic Version GitHub Action Automatically calculate the next semantic version ( MAJOR.MINOR.PATCH ) based on commit messages, branch names, or pull-request labels. Features Detects change type from commit mes' metadata={'source': 'source_5', 'title': 'sedzisz/semantic-version-action', 'index': 5}",
+     "page_content='In model‐based systems engineering (MBSE), descriptive models serve as the authoritative source of information about a system, replacing documents as a primary medium of capturing and communicating that information. These descriptive models possess a combination of the characteristics of documents, software, and data. These characteristics strongly influence how these models should be version‐controlled, and how users federate and use those models to obtain the information that they would otherwise have had to obtain from documents. In the software domain, semantic versioning is a widespread practice to communicate to users the extent and potential impact of changes that were made to a software product. A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria. A similar approach is needed for shared descriptive models to signal the degree of risk of requiring substantial rework to use an updated model and to communicate the extent of information that has been changed in the model. This paper describes the context of semantic versioning of descriptive models and the key considerations for semantic versioning from both the model authors' and the model users' perspectives. The similarities and differences with respect to semantic versioning in the software domain are described. The paper then elaborates on the criteria for incrementing major, minor, and patch version numbers in a proposed semantic versioning standard for models, along with rationale for assigning those criteria to their respective version number increments. The goal is to propose a semantic versioning standard for descriptive models to serve as a starting point for the development and adoption of a voluntary consensus standard for the MBSE community to improve model reuse and MBSE maturity.' metadata={'source': 'source_6', 'title': 'Toward a Standard for the Semantic Versioning of Descriptive Models', 'index': 6}",
+     "page_content='A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date cs cs py py LICENSE LICENSE README.md README.md View all files Repository files navigation semantic-error-csharp-python A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. About A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.' metadata={'source': 'source_7', 'title': 'magnesci/semantic-error-csharp-python', 'index': 7}",
+     "page_content='A key component in protecting a nation’s critical infrastructure and key resources is the security of control systems. The term industrial control system refers to supervisory control and data acquisition, process control, distributed control, and any other systems that control, monitor, and manage the nation’s critical infrastructure. Critical Infrastructure and Key Resources (CIKR) consists of electric power generators, transmission systems, transportation systems, dam and water systems, communication systems, chemical and petroleum systems, and other critical systems that cannot tolerate sudden interruptions in service. Simply stated, a control system gathers information and then performs a function based on its established parameters and the information it receives. The patch management of industrial control systems software used in CIKR is inconsistent at best and nonexistent at worst. Patches are important to resolve security vulnerabilities and functional issues. This report recommends patch management practices for consideration and deployment by industrial control systems owners.' metadata={'source': 'source_8', 'title': 'Recommended Practice for Patch Management of Control Systems', 'index': 8}"
+    ]
+   }
+  ],
+  "iterations": 3,
+  "questions": {},
+  "formatted_findings": "A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria [6].\n\nThe version should be increased as follows:\n*   The major version should be incremented when incompatible API changes are made [2].\n*   The minor version should be incremented when functionality is added in a backwards compatible manner [2].\n*   The patch version should be incremented for bug fixes that do not affect the API [2].\n\n\n\n## SEARCH QUESTIONS BY ITERATION\n\n\n #### Iteration 1:\n1. In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n2. Semantic Versioning MAJOR MINOR PATCH meaning and when to increment each\n\n #### Iteration 2:\n1. What are the official definitions and increment rules for MAJOR, MINOR, and PATCH versions in Semantic Versioning (SemVer)?\n\n #### Iteration 3:\n1. What are the precise definitions and mandatory conditions for incrementing the MAJOR, MINOR, and PATCH components of a version string according to the official Semantic Versioning 2.0.0 specification?\n\n\n\n## DETAILED FINDINGS\n\n\n### Iteration 1\n\n\n### SEARCH QUESTION:\nIn semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n\n\n\nSearched with 2 questions, found 5 results.\n\n________________________________________________________________________________\n\n\n### Iteration 2\n\n\n### SEARCH QUESTION:\nIn semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n\n\n\nSearched with 1 questions, found 4 results.\n\n________________________________________________________________________________\n\n\n### Iteration 3\n\n\n### SEARCH QUESTION:\nIn semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n\n\n\nSearched with 1 questions, found 2 results.\n\n________________________________________________________________________________\n\n\n### Final synthesis\n\n\n### SEARCH QUESTION:\nIn semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n\n\n\nA semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria [6].\n\nThe version should be increased as follows:\n*   The major version should be incremented when incompatible API changes are made [2].\n*   The minor version should be incremented when functionality is added in a backwards compatible manner [2].\n*   The patch version should be incremented for bug fixes that do not affect the API [2].\n\n________________________________________________________________________________\n\n",
+  "sources": [
+   {
+    "title": "lulessa/semver-cmp",
+    "url": "https://github.com/lulessa/semver-cmp",
+    "snippet": "Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ ",
+    "full_content": "Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cm\n...\n 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cmp.js semver-cmp.js View all files Repository files navigation semver-cmp Compare Semantic Versioning strings in major.minor.patch-pre.release format compliant with SemVer 2.0.0 spec ( http://semver.org/spec/v2.0.0.html ) Usage Copy the semver-cmp.js file into your project and require it (CommonJS-only for now). All comparison methods compare versions left to right (first argument against second). Methods available: gte , lt , cmp , cmppre , split Basic Usage semverCmp = require ( \"semver-cmp\" ) \n...\nVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. About Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Langu",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "lulessa/semver-cmp",
+     "source": "https://github.com/lulessa/semver-cmp",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "1"
+   },
+   {
+    "title": "searsam1/Semantic-Versioning-2.0.0",
+    "url": "https://github.com/searsam1/Semantic-Versioning-2.0.0",
+    "snippet": "MAJOR.MINOR.PATCH\n...\nGitHub - searsam1/Semantic-Versioning-2.0.0: MAJOR.MINOR.PATCH · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last co",
+    "full_content": "MAJOR.MINOR.PATCH\n...\nGitHub - searsam1/Semantic-Versioning-2.0.0: MAJOR.MINOR.PATCH · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date README.md README.md View all files Repository files navigation \"The problem is that close isn’t good enough. Without compliance to some sort of formal specification, version numbers are essent\n...\nit date README.md README.md View all files Repository files navigation \"The problem is that close isn’t good enough. Without compliance to some sort of formal specification, version numbers are essentially useless for dependency management.\" Semantic-Versioning-2.0.0 MAJOR.MINOR.PATCH FROM semver.org Semantic Versioning Specification (SemVer) The Semantic Versioning specification was originally authored by Tom Preston-Werner , inventor of Gravatar and cofounder of GitHub . Semantic Versioning 2.0.0 Summary Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes MINOR version when you add functionality in a backwards compatible manner PATC\n...\nurce software. For this system to work, you first need to declare a public API. This may consist of documentation or be enforced by the code itself. Regardless, it is important that this API be clear and precise. Once you identify your public API, you communicate changes to it with specific increments to your version number. Consider a version format of X.Y.Z (Major.Minor.Patch). Bug fixes not affecting the API increment the patch version, backwards compatible API additions/changes increment the minor version, and backwards incompatible API changes increment the major version. We call this system “Semantic Versioning.” Under this scheme, version numbers and the way they change convey meaning",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "searsam1/Semantic-Versioning-2.0.0",
+     "source": "https://github.com/searsam1/Semantic-Versioning-2.0.0",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "2"
+   },
+   {
+    "title": "Semantic Versioning versus Breaking Changes: A Study of the Maven Repository",
+    "url": "https://doi.org/10.1109/scam.2014.30",
+    "snippet": "For users of software libraries or public programming interfaces (APIs), backward compatibility is a desirable trait. Without compatibility, library users will face increased risk and cost when upgrading their dependencies. In this study, we investigate semantic versioning, a versioning scheme which provides strict rules on major versus minor and patch releases. We analyze seven years of library release history in Maven Central, and contrast version identifiers with actual incompatibilities. We ",
+    "full_content": "For users of software libraries or public programming interfaces (APIs), backward compatibility is a desirable trait. Without compatibility, library users will face increased risk and cost when upgrading their dependencies. In this study, we investigate semantic versioning, a versioning scheme which provides strict rules on major versus minor and patch releases. We analyze seven years of library release history in Maven Central, and contrast version identifiers with actual incompatibilities. We find that around one third of all releases introduce at least one breaking change, and that this figure is the same for minor and major releases, indicating that version numbers do not provide developers with information in stability of interfaces. Additionally, we find that the adherence to semantic versioning principles has only marginally increased over time. We also investigate the use of deprecation tags and find out that methods get deleted without applying deprecated tags, and methods with deprecated tags are never deleted. We conclude the paper by arguing that the adherence to semantic versioning principles should increase because it provides users of an interface with a way to determine the amount of rework that is expected when upgrading to a new version.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Semantic Versioning versus Breaking Changes: A Study of the Maven Repository",
+     "source": "https://doi.org/10.1109/scam.2014.30",
+     "engine": "openalex",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "3"
+   },
+   {
+    "title": "coderaiser/minor",
+    "url": "https://github.com/coderaiser/minor",
+    "snippet": "Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions ",
+    "full_content": "Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 26 Commits 26 Commits Folders and files Name Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json pa\n...\n Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json package.json View all files Repository files navigation Minor [ ][LicenseURL] [ ][BuildStatusURL] [BuildStatusURL]: https://travis-ci.org/coderaiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ co\n...\neraiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ console . log ( minor ( 'major' , '1.0.0' ) ) ; /* 2.0.0 */ License MIT About Semantic versioning tool. Apply major, minor and patch to version. Resources Readme MIT license Activity Stars 6 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "coderaiser/minor",
+     "source": "https://github.com/coderaiser/minor",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "4"
+   },
+   {
+    "title": "sedzisz/semantic-version-action",
+    "url": "https://github.com/sedzisz/semantic-version-action",
+    "snippet": "Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags ma",
+    "full_content": "Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags matching v*.*.* (e.g., v1.2.3 ) or *.*.* (e.g., 1.2.3 ) Uses the latest semantic version tag as the base If no valid tags exist, starts from v0.0.0 Increments the appropriate version component (MAJOR, MINOR, or PATCH) based on detected changes Detection Modes label – Reads first PR label (e.g., feature , bug ) commit – Extracts from commit message: [fe\n...\nGitHub - sedzisz/semantic-version-action: Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Use this GitHub action with your project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folde\n...\nur project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last commit message Last commit date .github .github .idea .idea CHANGELOG.md CHANGELOG.md Dockerfile Dockerfile LICENSE LICENSE README.md README.md action.yml action.yml entrypoint.py entrypoint.py qodana.yaml qodana.yaml View all files Repository files navigation Semantic Version GitHub Action Automatically calculate the next semantic version ( MAJOR.MINOR.PATCH ) based on commit messages, branch names, or pull-request labels. Features Detects change type from commit mes",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "sedzisz/semantic-version-action",
+     "source": "https://github.com/sedzisz/semantic-version-action",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "5"
+   },
+   {
+    "title": "Toward a Standard for the Semantic Versioning of Descriptive Models",
+    "url": "https://doi.org/10.1002/iis2.70165",
+    "snippet": "In model‐based systems engineering (MBSE), descriptive models serve as the authoritative source of information about a system, replacing documents as a primary medium of capturing and communicating that information. These descriptive models possess a combination of the characteristics of documents, software, and data. These characteristics strongly influence how these models should be version‐controlled, and how users federate and use those models to obtain the information that they would otherw",
+    "full_content": "In model‐based systems engineering (MBSE), descriptive models serve as the authoritative source of information about a system, replacing documents as a primary medium of capturing and communicating that information. These descriptive models possess a combination of the characteristics of documents, software, and data. These characteristics strongly influence how these models should be version‐controlled, and how users federate and use those models to obtain the information that they would otherwise have had to obtain from documents. In the software domain, semantic versioning is a widespread practice to communicate to users the extent and potential impact of changes that were made to a software product. A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria. A similar approach is needed for shared descriptive models to signal the degree of risk of requiring substantial rework to use an updated model and to communicate the extent of information that has been changed in the model. This paper describes the context of semantic versioning of descriptive models and the key considerations for semantic versioning from both the model authors' and the model users' perspectives. The similarities and differences with respect to semantic versioning in the software domain are described. The paper then elaborates on the criteria for incrementing major, minor, and patch version numbers in a proposed semantic versioning standard for models, along with rationale for assigning those criteria to their respective version number increments. The goal is to propose a semantic versioning standard for descriptive models to serve as a starting point for the development and adoption of a voluntary consensus standard for the MBSE community to improve model reuse and MBSE maturity.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Toward a Standard for the Semantic Versioning of Descriptive Models",
+     "source": "https://doi.org/10.1002/iis2.70165",
+     "engine": "openalex",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "6"
+   },
+   {
+    "title": "magnesci/semantic-error-csharp-python",
+    "url": "https://github.com/magnesci/semantic-error-csharp-python",
+    "snippet": "A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched account",
+    "full_content": "A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date cs cs py py LICENSE LICENSE README.md README.md View all files Repository files navigation semantic-error-csharp-python A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. About A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "magnesci/semantic-error-csharp-python",
+     "source": "https://github.com/magnesci/semantic-error-csharp-python",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "7"
+   },
+   {
+    "title": "Recommended Practice for Patch Management of Control Systems",
+    "url": "https://doi.org/10.2172/944885",
+    "snippet": "A key component in protecting a nation’s critical infrastructure and key resources is the security of control systems. The term industrial control system refers to supervisory control and data acquisition, process control, distributed control, and any other systems that control, monitor, and manage the nation’s critical infrastructure. Critical Infrastructure and Key Resources (CIKR) consists of electric power generators, transmission systems, transportation systems, dam and water systems, commu",
+    "full_content": "A key component in protecting a nation’s critical infrastructure and key resources is the security of control systems. The term industrial control system refers to supervisory control and data acquisition, process control, distributed control, and any other systems that control, monitor, and manage the nation’s critical infrastructure. Critical Infrastructure and Key Resources (CIKR) consists of electric power generators, transmission systems, transportation systems, dam and water systems, communication systems, chemical and petroleum systems, and other critical systems that cannot tolerate sudden interruptions in service. Simply stated, a control system gathers information and then performs a function based on its established parameters and the information it receives. The patch management of industrial control systems software used in CIKR is inconsistent at best and nonexistent at worst. Patches are important to resolve security vulnerabilities and functional issues. This report recommends patch management practices for consideration and deployment by industrial control systems owners.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Recommended Practice for Patch Management of Control Systems",
+     "source": "https://doi.org/10.2172/944885",
+     "engine": "openalex",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "8"
+   }
+  ]
+ },
+ "error": null,
+ "elapsed_s": 101.2
+}

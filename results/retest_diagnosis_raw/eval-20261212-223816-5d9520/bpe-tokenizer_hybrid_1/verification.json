@@ -1,0 +1,567 @@
+{
+  "summary": {
+    "claims": 15,
+    "uncited": 0,
+    "supported": 15,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Byte-Pair Encoding (BPE) builds the vocabulary of a tokenizer for language models through an iterative training process that acts as a greedy compressor .",
+      "citations": [
+        "4",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-Pair Encoding (BPE) is a data-compression algorithm adapted for NLP that iteratively merges the most frequent adjacent token pairs in a corpus to build a subword vocabulary of a fixed target size.",
+          "reason": "The passage describes BPE as a data-compression algorithm that iteratively builds a vocabulary.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Greedy BPE therefore takes, at every step, the merge that shortens the training corpus the most. It is a greedy compressor, not an optimizer of anything about language, and the next merge depends on all the previous ones.",
+          "reason": "The passage explicitly states that BPE is a greedy compressor and describes the iterative merging process.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Byte-Pair Encoding (BPE) builds the vocabulary of a tokenizer for language models through an iterative training process that acts as a greedy compressor [4, 13].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Rather than using optimizers or gradients, the algorithm learns a sequence of merge rules to construct subwords and words from a foundational base vocabulary .",
+      "citations": [
+        "4",
+        "18"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "This greedy selection picks the single most compressive merge at each step — the pair that, if fused, eliminates the most individual tokens from the corpus representation. Repeat equations – for KKK steps. Each step appends one rule to the merge list and adds one new token to the vocabulary.",
+          "reason": "the decider doubts it (p 0.72, confidence 0.15); The source describes BPE as a data-driven process that uses greedy frequency counting to generate a sequence of merge rules.",
+          "combined": false,
+          "decider_p": 0.7213,
+          "decider_error": ""
+        },
+        {
+          "index": "18",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Here, there are no gradients or optimizers as it is simply an encoding process where the tokenizer learns to create merges and learn new merge rules.",
+          "reason": "The passage explicitly states that the tokenizer does not use gradients or optimizers and instead learns merge rules.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Rather than using optimizers or gradients, the algorithm learns a sequence of merge rules to construct subwords and words from a foundational base vocabulary [4, 18].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Initialization: The training process begins with a base vocabulary .",
+      "citations": [
+        "1",
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "Training algorithm BPE training starts by computing the unique set of words used in the corpus (after the normalization and pre-tokenization steps are completed), then building the vocabulary by taking all the symbols used to write those words.",
+          "reason": "The source states that the training process starts by computing unique symbols, which is then used to build the base vocabulary.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "1. Initialize the vocabulary with the base character set found in the corpus.",
+          "reason": "The source explicitly states that the BPE training process begins by initializing the vocabulary with the base character set.",
+          "combined": false,
+          "decider_p": 0.9962,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Initialization : Start with a base vocabulary of all 256 possible byte values",
+          "reason": "The source explicitly states that the initialization step begins with a base vocabulary of all 256 possible byte values.",
+          "combined": false,
+          "decider_p": 0.9916,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Initialization:** The training process begins with a base vocabulary [1, 3, 7].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "In modern byte-level BPE implementations (such as those used by GPT-2 and major subsequent language models), this initial vocabulary consists of all 256 possible raw UTF-8 byte values .",
+      "citations": [
+        "8",
+        "20"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Start with a vocabulary of all 256 possible bytes.",
+          "reason": "The source explicitly states that the process begins with a vocabulary consisting of all 256 possible bytes.",
+          "combined": false,
+          "decider_p": 0.9681,
+          "decider_error": ""
+        },
+        {
+          "index": "20",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Every major LLM tokenizer today uses byte-level BPE, meaning the starting vocabulary is the 256 possible byte values rather than a language-specific character set.",
+          "reason": "The passage explicitly states that modern LLM tokenizers use byte-level BPE with a starting vocabulary of 256 possible byte values.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In modern byte-level BPE implementations (such as those used by GPT-2 and major subsequent language models), this initial vocabulary consists of all 256 possible raw UTF-8 byte values [8, 20].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "In other simplified conceptual or character-level descriptions, it may start with the unique individual characters and symbols present in the training corpus, often alongside special word-end markers (like `</w>`) to prevent merges from crossing word boundaries .",
+      "citations": [
+        "3",
+        "16",
+        "17"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "1. Initialize the vocabulary with the base character set found in the corpus.\n2. Split every word in the corpus into a character sequence, appending the end-of-word marker.",
+          "reason": "The source describes initializing the vocabulary with the base character set and appending the end-of-word marker during the initial splitting phase.",
+          "combined": false,
+          "decider_p": 0.9963,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Process: List every unique character found in your dataset ( e.g., a-z, punctuation, spaces ). For each word, split it into its constituent characters. Append a special end-of-word marker (eg “</w>” or “ ”) to each word. This marker helps the algorithm distinguish between words and prevents merges across word boundaries.",
+          "reason": "The source describes the initial process of BPE starting with unique characters and using word-end markers to prevent merges across word boundaries.",
+          "combined": false,
+          "decider_p": 0.9913,
+          "decider_error": ""
+        },
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Algorithm Initialise the vocabulary with the frequency of word occurences in the corpus. Represent each word in the corpus as a concatenation. Use the special token </w> to identify the word end. Split each word into characters and count the character occurence.",
+          "reason": "The source describes the initialization process where words are represented as concatenations and then split into individual characters using the </w> token.",
+          "combined": false,
+          "decider_p": 0.9859,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In other simplified conceptual or character-level descriptions, it may start with the unique individual characters and symbols present in the training corpus, often alongside special word-end markers (like `</w>`) to prevent merges from crossing word boundaries [3, 16, 17].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Corpus Representation and Pre-tokenization: The training text corpus is preprocessed, often split using regular expressions on whitespace and punctuation so that merges never cross word boundaries .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To encode new text, the tokenizer first does pre-tokenization — it splits on whitespace and punctuation using a regex so merges never cross word boundaries (that's why a leading space is usually glued onto the next token).",
+          "reason": "The passage explicitly describes pre-tokenization using regex on whitespace and punctuation to ensure merges do not cross word boundaries.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Corpus Representation and Pre-tokenization:** The training text corpus is preprocessed, often split using regular expressions on whitespace and punctuation so that merges never cross word boundaries [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Each word or document in the corpus is represented as a sequence of these base symbols or byte IDs .",
+      "citations": [
+        "8",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Start with a vocabulary of all 256 possible bytes. Convert each training document to UTF-8 byte IDs, count adjacent token pairs, and repeatedly merge the most frequent pair into a new token.",
+          "reason": "the decider doubts it (p 0.59, confidence 0.03); The passages state that documents are initially converted into sequences of UTF-8 byte IDs.",
+          "combined": false,
+          "decider_p": 0.5936,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BPE’s subword approach ensures that any word, no matter how rare, can be represented as a sequence of known subwords.",
+          "reason": "The source states that BPE represents words as a sequence of known subwords.",
+          "combined": false,
+          "decider_p": 0.9803,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Each word or document in the corpus is represented as a sequence of these base symbols or byte IDs [8, 16].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Counting Adjacent Pairs: The algorithm scans the entire corpus to tally the frequency of every adjacent pair of symbols, weighted by how often each word or sequence occurs .",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Count the frequency of every pair of adjacent symbols, weighted by how often each word occurs.",
+          "reason": "The source explicitly states that the frequency of every adjacent pair is counted and weighted by word occurrence.",
+          "combined": false,
+          "decider_p": 0.9381,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This intentionally simple trainer scans the current corpus on every iteration, taking O(MN) worst-case pair-counting and replacement work under ordinary hash-table assumptions.",
+          "reason": "The passage explicitly states that the trainer scans the corpus on every iteration to perform pair-counting.",
+          "combined": false,
+          "decider_p": 0.8998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Counting Adjacent Pairs:** The algorithm scans the entire corpus to tally the frequency of every adjacent pair of symbols, weighted by how often each word or sequence occurs [3, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Selecting and Merging the Winner: BPE identifies the single most frequent adjacent pair in the corpus .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Pick the winner Find the single most frequent pair Merge it",
+          "reason": "The source explicitly states that the BPE training loop involves picking the winner, which is defined as the single most frequent pair.",
+          "combined": false,
+          "decider_p": 0.8017,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Count the frequency of every pair of adjacent symbols, weighted by how often each word occurs. Pick the most frequent pair, merge it into a new symbol and record the merge rule.",
+          "reason": "The source explicitly states that the algorithm counts the frequency of all adjacent pairs and then picks the most frequent one to merge.",
+          "combined": false,
+          "decider_p": 0.8909,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Selecting and Merging the Winner:** BPE identifies the single most frequent adjacent pair in the corpus [2, 3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "It greedily selects the pair whose fusion compresses the corpus the most (i.e., eliminates the highest number of individual token representations) .",
+      "citations": [
+        "4",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This greedy selection picks the single most compressive merge at each step — the pair that, if fused, eliminates the most individual tokens from the corpus representation.",
+          "reason": "The source explicitly states that the greedy selection picks the most compressive merge, which eliminates the most individual tokens.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Greedy BPE therefore takes, at every step, the merge that shortens the training corpus the most.",
+          "reason": "The source states that the greedy algorithm selects the merge that shortens the corpus the most, which corresponds to eliminating the highest number of symbols.",
+          "combined": false,
+          "decider_p": 0.9972,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It greedily selects the pair whose fusion compresses the corpus the most (i.e., eliminates the highest number of individual token representations) [4, 13].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Updating the Vocabulary and Corpus: The winning pair is merged to create a brand-new, single token (such as combining `\"l\"` + `\"o\"` into `\"lo\"`, or `\"low\"` + `\"er\"` into `\"lower\"`), which is then added to the vocabulary .",
+      "citations": [
+        "1",
+        "2",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Thus, the first merge rule learned by the tokenizer is `(\"u\", \"g\") -> \"ug\"`, which means that `\"ug\"` will be added to the vocabulary, and the pair should be merged in all the words of the corpus.",
+          "reason": "The passage describes the process of merging the most frequent pair into a new token and adding it to the vocabulary.",
+          "combined": false,
+          "decider_p": 0.9829,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Count pairsTally every adjacent symbol pair in the corpusPick the winnerFind the single most frequent pairMerge itAdd that pair as one new token in the vocabulary",
+          "reason": "The source explicitly describes the process of finding the most frequent pair, merging it, and adding it as a new token to the vocabulary.",
+          "combined": false,
+          "decider_p": 0.9952,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Merge (l,o)→lo\nMerge (lo,w)→low",
+          "reason": "the model's quote is not in the source: The example demonstrates the winning pair being merged into a new token and added to the vocabulary.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Updating the Vocabulary and Corpus:** The winning pair is merged to create a brand-new, single token (such as combining `\"l\"` + `\"o\"` into `\"lo\"`, or `\"low\"` + `\"er\"` into `\"lower\"`), which is then added to the vocabulary [1, 2, 4].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Every occurrence of that pair in the corpus text is replaced with the new token ID .",
+      "citations": [
+        "1",
+        "2",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Thus, the first merge rule learned by the tokenizer is `(\"u\", \"g\") -> \"ug\"`, which means that \"ug\" will be added to the vocabulary, and the pair should be merged in all the words of the corpus.",
+          "reason": "The passage explicitly states that the learned pair should be merged in all words of the corpus.",
+          "combined": false,
+          "decider_p": 0.8841,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source states that every occurrence of the pair is replaced by the 'new token' (the merged unit) during training, not the 'new token ID'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Replace and record replace “th” with a new token ID that is not already in use, e.g., 256 the new text is: <256>e cat in <256>e hat",
+          "reason": "the decider doubts it (p 0.59, confidence 0.02); The concrete example demonstrates that all occurrences of the pair 'th' were replaced by the new token ID 256.",
+          "combined": false,
+          "decider_p": 0.5888,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Every occurrence of that pair in the corpus text is replaced with the new token ID [1, 2, 6].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Recording Merge Rules: Each newly learned merge operation and its resulting token is recorded in an ordered list or lookup table (often saved in a merges file) .",
+      "citations": [
+        "4",
+        "5",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each step appends one rule to the merge list and adds one new token to the vocabulary.",
+          "reason": "The source confirms that merge rules are recorded in an ordered list and that each step adds a new rule and token.",
+          "combined": false,
+          "decider_p": 0.9751,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Merges File ( merges.txt ) t h th e the </w> ... Each line represents a merge operation applied during training.",
+          "reason": "The source confirms that merge operations are recorded in a merges file, with each line representing a merge operation applied during training.",
+          "combined": false,
+          "decider_p": 0.9858,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "# Save BPE merges as a list of dictionaries with open ( bpe_merges_path , \"w\" , encoding = \"utf-8\" ) as file :\nself. bpe_merges = {} # Dictionary of BPE merges: {(token_id1, token_id2): merged_token_id}",
+          "reason": "the model's quote is not in the source: The code explicitly shows that BPE merges are saved to a file and stored in a dictionary lookup table.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Recording Merge Rules:** Each newly learned merge operation and its resulting token is recorded in an ordered list or lookup table (often saved in a merges file) [4, 5, 6].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Repetition: Steps 3 through 6 are repeated iteratively—recounting pairs, finding the most frequent ones, and adding new tokens—until the vocabulary reaches a pre-defined hyperparameter target size (`vocab_size`) or no more frequent pairs remain .",
+      "citations": [
+        "3",
+        "6",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "3. Count the frequency of every pair of adjacent symbols, weighted by how often each word occurs.\n4. Pick the most frequent pair, merge it into a new symbol and record the merge rule.\n5. Repeat steps 3 and 4 until the vocabulary reaches the desired size.",
+          "reason": "The source explicitly details the iterative process of counting pairs, picking the most frequent ones, and repeating the steps until the target vocabulary size is reached.",
+          "combined": false,
+          "decider_p": 0.9679,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "# BPE steps 1-3: Repeatedly find and replace frequent pairs for new_id in range ( len ( self . vocab ), vocab_size ): pair_id = self . find_freq_pair ( token_ids , mode = \"most\" ) if pair_id is None : break",
+          "reason": "The code snippet shows the iterative process of finding the most frequent pair and stopping when the vocabulary size is reached or no more pairs are found.",
+          "combined": false,
+          "decider_p": 0.834,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "while len(vocab) < target_vocab_size:\n    pair_counts = count_adjacent_pairs(corpus)\n    best_pair = argmax(pair_counts)\n    corpus = replace_pair_with_new_token(corpus, best_pair)\n    vocab.add(best_pair)\n    merges.append(best_pair)",
+          "reason": "The source supports the iterative process and the target vocabulary size stopping condition, but does not explicitly mention stopping when no more frequent pairs remain.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Repetition:** Steps 3 through 6 are repeated iteratively—recounting pairs, finding the most frequent ones, and adding new tokens—until the vocabulary reaches a pre-defined hyperparameter target size (`vocab_size`) or no more frequent pairs remain [3, 6, 9].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Through this iterative accumulation of frequent pairs, BPE automatically discovers common morphological patterns, roots, prefixes, and suffixes (such as `ing`, `est`, or `ly`) as well as frequent full words, striking a balance between character-level and word-level representations .",
+      "citations": [
+        "15",
+        "22"
+      ],
+      "checks": [
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Find the most frequent pair → merge it into a new subword token. Repeat until you’ve created the desired number of tokens (or no pair repeats enough). This produces tokens that are not full words nor single characters, but subwords — e.g., old , -est , ing , s , etc. The algorithm automatically discovers frequent roots/suffixes (like est in finest , lowest ) and preserves frequent full words (like the , and ) as single tokens.",
+          "reason": "The source explicitly describes the iterative process of merging frequent pairs and confirms that BPE automatically discovers morphological patterns and preserves full words.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": ""
+        },
+        {
+          "index": "22",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This adaptive granularity means that the vocabulary implicitly captures morphological and orthographic regularities without any explicit linguistic analysis: common prefixes like \"un-\" or \"re-\", suffixes like \"-ing\" or \"-tion,\" and root morphemes tend to emerge as distinct tokens because they co-occur frequently across many different words.",
+          "reason": "The source explains that BPE captures morphological regularities like prefixes and suffixes because they co-occur frequently.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Through this iterative accumulation of frequent pairs, BPE automatically discovers common morphological patterns, roots, prefixes, and suffixes (such as `ing`, `est`, or `ly`) as well as frequent full words, striking a balance between character-level and word-level representations [15, 22].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

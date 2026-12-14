@@ -1,0 +1,592 @@
+{
+  "summary": {
+    "statements": 14,
+    "cited": 14,
+    "uncited": 0,
+    "supported": 12,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.143,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "To Ollama, a model is not just a single file, but rather a small OCI-style JSON manifest paired with content-addressed blobs stored locally under `~/.ollama/models` , .",
+      "raw": "To Ollama, a model is not just a single file, but rather a small OCI-style JSON manifest paired with content-addressed blobs stored locally under `~/.ollama/models` [1], [6].",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Manifest and Blobs: A registry entry (such as a model name and tag) resolves to a manifest that lists various layers by their SHA-256 digests , .",
+      "raw": "**The Manifest and Blobs:** A registry entry (such as a model name and tag) resolves to a manifest that lists various layers by their SHA-256 digests [1], [6].",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These layers are content-addressed and deduped so that models sharing weights do not duplicate files on disk , .",
+      "raw": "These layers are content-addressed and deduped so that models sharing weights do not duplicate files on disk [1], [6].",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The layers include a configuration blob, small metadata blobs (handling things like prompts, parameters, system messages, templates, licenses, and adapters), and a large weights blob , .",
+      "raw": "The layers include a configuration blob, small metadata blobs (handling things like prompts, parameters, system messages, templates, licenses, and adapters), and a large weights blob [1], [6].",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Modelfile: A model is built or customized using a plain-text recipe called a Modelfile (similar in design to a Dockerfile) , .",
+      "raw": "**The Modelfile:** A model is built or customized using a plain-text recipe called a **Modelfile** (similar in design to a Dockerfile) [3], [6].",
+      "citations": [
+        "3",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Compiled using the `ollama create` command, a Modelfile uses instructions like `FROM` to designate base weights (from the Ollama library, a local GGUF file, or a Safetensors folder/directory), alongside `PARAMETER`, `SYSTEM`, `MESSAGE`, and `TEMPLATE` instructions to configure runtime behaviors, context lengths, and system prompts , , .",
+      "raw": "Compiled using the `ollama create` command, a Modelfile uses instructions like `FROM` to designate base weights (from the Ollama library, a local GGUF file, or a Safetensors folder/directory), alongside `PARAMETER`, `SYSTEM`, `MESSAGE`, and `TEMPLATE` instructions to configure runtime behaviors, context lengths, and system prompts [3], [4], [14].",
+      "citations": [
+        "3",
+        "4",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ollama uses the GGUF (GPT-Generated Unified Format) file format as its standard container for model weights , .",
+      "raw": "Ollama uses the **GGUF** (GPT-Generated Unified Format) file format as its standard container for model weights [2], [12].",
+      "citations": [
+        "2",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "GGUF is a single-file binary format designed for efficient inference that embeds typed key/value KV metadata, tensor descriptors, and raw quantized tensor bytes (such as Q4_0 or Q4_K_M) directly within the file , , , .",
+      "raw": "GGUF is a single-file binary format designed for efficient inference that embeds typed key/value KV metadata, tensor descriptors, and raw quantized tensor bytes (such as Q4_0 or Q4_K_M) directly within the file [1], [5], [12], [22].",
+      "citations": [
+        "1",
+        "5",
+        "12",
+        "22"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While Ollama natively handles GGUF weights, it can also transparently import and convert other formats like Safetensors internally during the `ollama create` process via a Modelfile , .",
+      "raw": "While Ollama natively handles GGUF weights, it can also transparently import and convert other formats like Safetensors internally during the `ollama create` process via a Modelfile [16], [18].",
+      "citations": [
+        "16",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On Apple Silicon, Ollama also supports Apple's MLX format through its MLX-based engine , .",
+      "raw": "On Apple Silicon, Ollama also supports Apple's MLX format through its MLX-based engine [21], [27].",
+      "citations": [
+        "21",
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Inference Engine: Ollama primarily runs models through a backend derived from llama.cpp (which directly utilizes the GGML/GGUF tensor framework and can interact natively with Go or C++ layers) .",
+      "raw": "**Inference Engine:** Ollama primarily runs models through a backend derived from **llama.cpp** (which directly utilizes the GGML/GGUF tensor framework and can interact natively with Go or C++ layers) [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, Ollama features an MLX-based engine specifically for handling MLX-format models on Apple Silicon hardware , .",
+      "raw": "Additionally, Ollama features an MLX-based engine specifically for handling MLX-format models on Apple Silicon hardware [21], [27].",
+      "citations": [
+        "21",
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Port: Ollama runs as a background server daemon that listens by default on port 11434 (`127.0.0.1:11434`) , , , .",
+      "raw": "**Port:** Ollama runs as a background server daemon that listens by default on **port 11434** (`127.0.0.1:11434`) [4], [5], [13], [24].",
+      "citations": [
+        "4",
+        "5",
+        "13",
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This server exposes both its native REST API and an OpenAI-compatible interface, which can be modified via the `OLLAMA_HOST` environment variable if network-wide exposure is needed , , , .",
+      "raw": "This server exposes both its native REST API and an OpenAI-compatible interface, which can be modified via the `OLLAMA_HOST` environment variable if network-wide exposure is needed [5], [7], [13], [25].",
+      "citations": [
+        "5",
+        "7",
+        "13",
+        "25"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "To Ollama, a model is not just a single file, but rather a small OCI-style JSON manifest paired with content-addressed blobs stored locally under `~/.ollama/models` , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.869; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.869294,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To Ollama, a model is not just a single file, but rather a small OCI-style JSON manifest paired with content-addressed blobs stored locally under `~/.ollama/models` , .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.035 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.035133,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Manifest and Blobs: A registry entry (such as a model name and tag) resolves to a manifest that lists various layers by their SHA-256 digests , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.837; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.83741,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Manifest and Blobs: A registry entry (such as a model name and tag) resolves to a manifest that lists various layers by their SHA-256 digests , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.846; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.845768,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These layers are content-addressed and deduped so that models sharing weights do not duplicate files on disk , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945689,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These layers are content-addressed and deduped so that models sharing weights do not duplicate files on disk , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.914428,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The layers include a configuration blob, small metadata blobs (handling things like prompts, parameters, system messages, templates, licenses, and adapters), and a large weights blob , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.202 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.201674,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The layers include a configuration blob, small metadata blobs (handling things like prompts, parameters, system messages, templates, licenses, and adapters), and a large weights blob , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.468; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.467772,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Modelfile: A model is built or customized using a plain-text recipe called a Modelfile (similar in design to a Dockerfile) , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.899; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.899322,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Modelfile: A model is built or customized using a plain-text recipe called a Modelfile (similar in design to a Dockerfile) , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.913; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.913272,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Compiled using the `ollama create` command, a Modelfile uses instructions like `FROM` to designate base weights (from the Ollama library, a local GGUF file, or a Safetensors folder/directory), alongside `PARAMETER`, `SYSTEM`, `MESSAGE`, and `TEMPLATE` instructions to configure runtime behaviors, context lengths, and system prompts , , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.835; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.835044,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Compiled using the `ollama create` command, a Modelfile uses instructions like `FROM` to designate base weights (from the Ollama library, a local GGUF file, or a Safetensors folder/directory), alongside `PARAMETER`, `SYSTEM`, `MESSAGE`, and `TEMPLATE` instructions to configure runtime behaviors, context lengths, and system prompts , , .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.030 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.029576,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Compiled using the `ollama create` command, a Modelfile uses instructions like `FROM` to designate base weights (from the Ollama library, a local GGUF file, or a Safetensors folder/directory), alongside `PARAMETER`, `SYSTEM`, `MESSAGE`, and `TEMPLATE` instructions to configure runtime behaviors, context lengths, and system prompts , , .",
+      "index": "14",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.123 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.122981,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ollama uses the GGUF (GPT-Generated Unified Format) file format as its standard container for model weights , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.666; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.666485,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ollama uses the GGUF (GPT-Generated Unified Format) file format as its standard container for model weights , .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.866; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.86564,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GGUF is a single-file binary format designed for efficient inference that embeds typed key/value KV metadata, tensor descriptors, and raw quantized tensor bytes (such as Q4_0 or Q4_K_M) directly within the file , , , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.013 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.012959,
+      "missing": [
+        "Q4_0",
+        "Q4_K_M"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GGUF is a single-file binary format designed for efficient inference that embeds typed key/value KV metadata, tensor descriptors, and raw quantized tensor bytes (such as Q4_0 or Q4_K_M) directly within the file , , , .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.073 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.073364,
+      "missing": [
+        "Q4_K_M"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GGUF is a single-file binary format designed for efficient inference that embeds typed key/value KV metadata, tensor descriptors, and raw quantized tensor bytes (such as Q4_0 or Q4_K_M) directly within the file , , , .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.030 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.030009,
+      "missing": [
+        "Q4_0",
+        "Q4_K_M"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GGUF is a single-file binary format designed for efficient inference that embeds typed key/value KV metadata, tensor descriptors, and raw quantized tensor bytes (such as Q4_0 or Q4_K_M) directly within the file , , , .",
+      "index": "22",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.093 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.092696,
+      "missing": [
+        "Q4_0"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While Ollama natively handles GGUF weights, it can also transparently import and convert other formats like Safetensors internally during the `ollama create` process via a Modelfile , .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.768; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.768019,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While Ollama natively handles GGUF weights, it can also transparently import and convert other formats like Safetensors internally during the `ollama create` process via a Modelfile , .",
+      "index": "18",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.043 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.043331,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On Apple Silicon, Ollama also supports Apple's MLX format through its MLX-based engine , .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933219,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On Apple Silicon, Ollama also supports Apple's MLX format through its MLX-based engine , .",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932531,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Inference Engine: Ollama primarily runs models through a backend derived from llama.cpp (which directly utilizes the GGML/GGUF tensor framework and can interact natively with Go or C++ layers) .",
+      "index": "26",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.067 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.066938,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, Ollama features an MLX-based engine specifically for handling MLX-format models on Apple Silicon hardware , .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960729,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, Ollama features an MLX-based engine specifically for handling MLX-format models on Apple Silicon hardware , .",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954898,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Port: Ollama runs as a background server daemon that listens by default on port 11434 (`127.0.0.1:11434`) , , , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925549,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Port: Ollama runs as a background server daemon that listens by default on port 11434 (`127.0.0.1:11434`) , , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.374; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.373979,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Port: Ollama runs as a background server daemon that listens by default on port 11434 (`127.0.0.1:11434`) , , , .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.902643,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Port: Ollama runs as a background server daemon that listens by default on port 11434 (`127.0.0.1:11434`) , , , .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922968,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This server exposes both its native REST API and an OpenAI-compatible interface, which can be modified via the `OLLAMA_HOST` environment variable if network-wide exposure is needed , , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.782; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.782388,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This server exposes both its native REST API and an OpenAI-compatible interface, which can be modified via the `OLLAMA_HOST` environment variable if network-wide exposure is needed , , , .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.020 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.020492,
+      "missing": [
+        "OLLAMA_HOST"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This server exposes both its native REST API and an OpenAI-compatible interface, which can be modified via the `OLLAMA_HOST` environment variable if network-wide exposure is needed , , , .",
+      "index": "13",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.193 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.193444,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This server exposes both its native REST API and an OpenAI-compatible interface, which can be modified via the `OLLAMA_HOST` environment variable if network-wide exposure is needed , , , .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.313; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.313418,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

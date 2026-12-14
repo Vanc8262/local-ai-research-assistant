@@ -1,0 +1,433 @@
+{
+  "summary": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Byte-Pair Encoding (BPE) builds a vocabulary of subwords through an iterative process where high-frequency pairs of bytes or tokens are replaced by new symbols not present in the initial dataset .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It replaces the highest-frequency pair of bytes with a new byte that was not contained in the initial dataset.",
+          "reason": "The passage explicitly states that the original algorithm replaces high-frequency pairs with new bytes not present in the initial dataset.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Byte-Pair Encoding (BPE) builds a vocabulary of subwords through an iterative process where high-frequency pairs of bytes or tokens are replaced by new symbols not present in the initial dataset [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This modified version shifts focus from maximal text compression to encoding plaintext into natural numbers known as tokens, which match varying amounts of source text .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The modified version builds \"tokens\" (units of recognition) that match varying amounts of source text",
+          "reason": "The source explicitly states that the modified version builds tokens matching varying amounts of source text.",
+          "combined": false,
+          "decider_p": 0.9925,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This modified version shifts focus from maximal text compression to encoding plaintext into natural numbers known as tokens, which match varying amounts of source text [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "All unique tokens found in a corpus are listed in a token vocabulary, which may also include special tokens relative to the use case .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "All the unique tokens found in a corpus are listed in a token vocabulary. The token vocabulary can also include some other special tokens, relative to the use case.",
+          "reason": "The passage explicitly states that all unique tokens are listed in the vocabulary and mentions the inclusion of special tokens.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "All unique tokens found in a corpus are listed in a token vocabulary, which may also include special tokens relative to the use case [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The original algorithm replaces the highest-frequency pair of bytes with a new byte, requiring a lookup table to rebuild the initial dataset .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It replaces the highest-frequency pair of bytes with a new byte that was not contained in the initial dataset. A lookup table of the replacements is required to rebuild the initial dataset.",
+          "reason": "The source explicitly states that the original algorithm replaces the highest-frequency byte pair with a new byte and requires a lookup table for reconstruction.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The original algorithm replaces the highest-frequency pair of bytes with a new byte, requiring a lookup table to rebuild the initial dataset [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In contrast to this, WordPiece does not choose the most frequent symbol pair but selects the one that maximizes the likelihood of the training data once added to the vocabulary .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In contrast to BPE, WordPiece does not choose the most frequent symbol pair, but the one that maximizes the likelihood of the training data once added to the vocabulary.",
+          "reason": "The passage explicitly states the claim comparing WordPiece to BPE.",
+          "combined": false,
+          "decider_p": 0.9974,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In contrast to this, WordPiece does not choose the most frequent symbol pair but selects the one that maximizes the likelihood of the training data once added to the vocabulary [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "BPE appears to be a greedy algorithm at face value, but the underlying optimization problem it seeks to solve has not yet been laid down .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BPE appears to be a greedy algorithm at face value, but the underlying optimization problem that BPE seeks to solve has not yet been laid down.",
+          "reason": "The source text explicitly states the claim regarding BPE appearing greedy while lacking a defined underlying optimization problem.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "BPE appears to be a greedy algorithm at face value, but the underlying optimization problem it seeks to solve has not yet been laid down [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Via submodular functions, the iterative greedy version of BPE is proven to be an approximation of an optimal merge sequence .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Via submodular functions , we prove that the iterative greedy version is a 1{{sigma(mu^star)}}(1-e^{-{sigma(mu^star)}})-approximation of an optimal merge sequence",
+          "reason": "The source explicitly states that via submodular functions, the iterative greedy version of BPE is proven to be an approximation of an optimal merge sequence.",
+          "combined": false,
+          "decider_p": 0.9936,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Via submodular functions, the iterative greedy version of BPE is proven to be an approximation of an optimal merge sequence [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Empirically, the lower bound of this approximation is approximately 0.37 .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Empirically the lower bound of the approximation is approx 0.37.",
+          "reason": "The passage explicitly states that the empirical lower bound of the approximation is approximately 0.37.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Empirically, the lower bound of this approximation is approximately 0.37 [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "For text-to-SQL generation, a novel stopping criterion prevents overfitting the BPE encoding to the training set due to small datasets .",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "As the datasets for this task are rather small compared to MT, we present a novel stopping criterion that prevents overfitting the BPE encoding to the training set.",
+          "reason": "The passage explicitly states that a novel stopping criterion was introduced specifically to prevent overfitting due to small datasets.",
+          "combined": false,
+          "decider_p": 0.9779,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For text-to-SQL generation, a novel stopping criterion prevents overfitting the BPE encoding to the training set due to small datasets [11].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Additionally, AST BPE uses the Abstract Syntax Tree of the SQL statement to guide BPE merges, producing encodings that generalize better .",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Additionally, we present AST BPE , which is a version of BPE that uses the Abstract Syntax Tree (AST) of the SQL statement to guide BPE merges and therefore produce BPE encodings that generalize better.",
+          "reason": "The passage explicitly states that AST BPE uses the SQL statement's Abstract Syntax Tree to guide merges and produces encodings that generalize better.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Additionally, AST BPE uses the Abstract Syntax Tree of the SQL statement to guide BPE merges, producing encodings that generalize better [11].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In symbolic music, the BPE training process is highly dependent on instrumentation, and supertokens succeed in capturing abstract musical content .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our findings show that the BPE training process is highly dependent on the instrumentation and that BPE \"supertokens\" succeed in capturing abstract musical content.",
+          "reason": "The passage explicitly states both parts of the claim as confirmed findings.",
+          "combined": false,
+          "decider_p": 0.9972,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In symbolic music, the BPE training process is highly dependent on instrumentation, and supertokens succeed in capturing abstract musical content [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "For monophonic tunes, BPE enhances performance only within a specific range of BPE merges .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In a musical phrase segmentation task, BPE notably improves performance in a polyphonic setting, but enhances performance in monophonic tunes only within a specific range of BPE merges.",
+          "reason": "The source explicitly states that BPE improves monophonic performance only within a specific range of merges.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For monophonic tunes, BPE enhances performance only within a specific range of BPE merges [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "To address limitations in standard BPE, several modifications exist .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To overcome this barrier, we propose BoundlessBPE, a modified BPE algorithm that relaxes the pretoken boundary constraint.",
+          "reason": "The passage explicitly states that BoundlessBPE is a modification of BPE designed to address the limitations caused by pre-tokenization.",
+          "combined": false,
+          "decider_p": 0.9589,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To address limitations in standard BPE, several modifications exist [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "BoundlessBPE relaxes the pretoken boundary constraint, allowing the selective merging of two complete pretokens into a larger unit termed a superword .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To overcome this barrier, we propose BoundlessBPE, a modified BPE algorithm that relaxes the pretoken boundary constraint. Our approach selectively merges two complete pretokens into a larger unit we term a superword.",
+          "reason": "The source explicitly states that BoundlessBPE relaxes the pretoken boundary constraint and defines the resulting merged unit as a superword.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "BoundlessBPE relaxes the pretoken boundary constraint, allowing the selective merging of two complete pretokens into a larger unit termed a superword [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Picky BPE carries out vocabulary refinement during tokenizer training to eliminate under-trained tokens and improve vocabulary efficiency without compromising text compression .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We introduce Picky BPE , a modified BPE algorithm that carries out vocabulary refinement during tokenizer training. Our method improves vocabulary efficiency, eliminates under-trained tokens, and does not compromise text compression.",
+          "reason": "The source explicitly states that Picky BPE performs vocabulary refinement to improve efficiency and eliminate under-trained tokens without compromising compression.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Picky BPE carries out vocabulary refinement during tokenizer training to eliminate under-trained tokens and improve vocabulary efficiency without compromising text compression [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "To handle growing text efficiently, exact incremental tokenizers keep the tokenization up to date so a long prompt does not need retokenization each time it grows .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Exact incremental tokenizers keep the tokenization of a growing text up to date, so a long prompt or agent trace is not retokenized each time it grows.",
+          "reason": "The source explicitly states that exact incremental tokenizers maintain up-to-date tokenization for growing text, preventing re-tokenization of long prompts.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To handle growing text efficiently, exact incremental tokenizers keep the tokenization up to date so a long prompt does not need retokenization each time it grows [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "An algorithm for incremental BPE processes each input byte in worst-case O(log^2 t) time, incrementally maintaining tokenization results for every prefix of the input text .",
+      "citations": [
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The algorithm processes each input byte in worst-case O(log^2 t) time, leading to an overall complexity of O(n log^2 t), where n is the input length and t is the maximum token length. The algorithm incrementally maintains BPE tokenization results for every prefix of the input text",
+          "reason": "The passage explicitly states the worst-case time complexity per byte and confirms the maintenance of results for every prefix.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "An algorithm for incremental BPE processes each input byte in worst-case O(log^2 t) time, incrementally maintaining tokenization results for every prefix of the input text [10].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Finally, LLBPE represents the token sequence as an array-based linked list so that each merge reduces to a constant-time pointer update .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We develop LLBPE that represents the token sequence as an array-based linked list so that each merge reduces to a constant- time pointer update.",
+          "reason": "The source explicitly states that LLBPE uses an array-based linked list representation where merges reduce to constant-time pointer updates.",
+          "combined": false,
+          "decider_p": 0.9964,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Finally, LLBPE represents the token sequence as an array-based linked list so that each merge reduces to a constant-time pointer update [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

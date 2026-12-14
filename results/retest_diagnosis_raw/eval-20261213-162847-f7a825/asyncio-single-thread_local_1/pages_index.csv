@@ -1,0 +1,3 @@
+index,bytes,first_200_chars
+1,4947,asyncio and free-threaded Python asyncio and free-threaded Python asyncio uses an event loop as a scheduler to enable highly efficient concurrency by switching between tasks to allow non-blocking I/O 
+3,2492,"I admit it: I like Python's asyncio - Michal Charemza Python's asyncio gets a fair bit of bad press. Some of it I agree with, but there is one aspect of asyncio I like: the API needed for a lot of com"

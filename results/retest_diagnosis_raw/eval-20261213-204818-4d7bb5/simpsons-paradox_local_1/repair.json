@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 22,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 1,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.909,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "In Freedman's Statistics (chapter 2), the author uses Berkeley's admission statistics to illustrate Simpson's paradox: the difference in overall admission rate per gender could be explained by different application rates to different majors between males and females -- \"The men were applying to the easy majors, the women to the harder ones\" .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage explicitly confirms that Freedman uses Berkeley's data in Chapter 2 to illustrate Simpson's paradox with the specific explanation about application rates to different majors."
+    },
+    {
+      "action": "removed",
+      "before": "The original percentages of 45% and 30% seem much easier for some to understand and interpret .",
+      "after": "",
+      "reason": "The provided text discusses Simpson's paradox, admission rates, and weighted averages but does not mention specific percentages of 45% and 30% nor claims they are easier to understand."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+index,bytes,first_200_chars
+1,25803,"Python Cyclic Garbage Collector | Metin Senturk posted on the topic | LinkedIn Agree & Join LinkedIn By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement , Privacy Policy , "
+2,11012,Python 中的垃圾回收机制是如何工作的？ | Python优质外文翻译 | Python 技术论坛 Python 社区 动态 AI作品 话题列表 社区 Wiki 优质外文 招聘求职 Python 实战教程 社区文档 登录 注册 微信登录 Python 中的垃圾回收机制是如何工作的？ 5 0 0 英文原文 / 翻译 / 13 / 0 / 创建于 8年前 我将在这篇文章中讨论一下在CPython中
+3,0,
+4,23944,Design of CPython’s Garbage Collector - Python Developer's Guide Hide navigation sidebar Hide table of contents sidebar Python Developer's Guide Getting Started Where to Get Help Lifecycle of a Pull R
+5,7137,How Does Python Manage Memory? Skip to content Loading Upcoming Events View all Latest Forum Questions View all DR Set Academic year from date picker to textbox Dharam Rai · 1d ago 10 How To become a 
+6,11669,"Garbage Collection Internals | PYTHON Tutorial | Spark Code Hub Garbage Collection Internals in Python: Unveiling Memory Management Memory management is a cornerstone of efficient programming, and Pyt"
+7,4341,"Python Garbage Collection Explained — Reference Counting, Cycle Detection, and the gc Module Skip to content Practice Garbage Collection & Reference Counting interview questions Python garbage collect"
+8,11816,Python del vs Garbage Collection: Key Differences Explained All guides The difference between del and garbage collection in Python confuses many developers because both appear to free memory. In CPyth
+9,6166,Garbage collector – CPython wiki | Factory CPython is primarily reference-counted . The cycle collector documented on this page exists only to break reference cycles that pure refcounting cannot recla
+10,236,Benjamin Peterson: Garbage Collection in Python - PyCon 2014 - YouTube About Press Copyright Contact us Creators Advertise Developers Terms Privacy Policy & Safety How YouTube works Test new features 

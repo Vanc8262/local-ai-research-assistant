@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Gradient boosting machines, a tutorial",
+  "url": "https://doi.org/10.3389/fnbot.2013.00021",
+  "snippet": "Gradient boosting machines are a family of powerful machine-learning techniques that have shown considerable success in a wide range of practical applications. They are highly customizable to the particular needs of the application, like being learned with respect to different loss functions. This article gives a tutorial introduction into the methodology of gradient boosting methods with a strong focus on machine learning aspects of modeling. A theoretical information is complemented with descr",
+  "full_content": "Gradient boosting machines are a family of powerful machine-learning techniques that have shown considerable success in a wide range of practical applications. They are highly customizable to the particular needs of the application, like being learned with respect to different loss functions. This article gives a tutorial introduction into the methodology of gradient boosting methods with a strong focus on machine learning aspects of modeling. A theoretical information is complemented with descriptive examples and illustrations which cover all the stages of the gradient boosting model design. Considerations on handling the model complexity are discussed. Three practical examples of gradient boosting applications are presented and comprehensively analyzed.\n...\ne is already learnt, one can take full advantage of parallelization to obtain the predictions. Despite the parallelization of the function evaluation, the learning procedure is essentially sequential and has problems with parallelization by design. This is not a unique problem of GBMs, but unlike many other ensemble techniques like random forests, this makes them on average slower to learn. This issue can be partially alleviated using the mini-batch learning and other tricks to improve the computation costs of gradient-based learning (Cotter et al., 2011 ), however, the learning algorithm still relies on the previously learned fits, by design. A different approach to parallelization of the G\n...\napproach relies on combining a large number of relatively weak simple models to obtain a stronger ensemble prediction. The most prominent examples of such machine-learning ensemble techniques are random forests (Breiman, 2001 ) and neural network ensembles (Hansen and Salamon, 1990 ), which have found many successful applications in different domains (Liu et al., 2004 ; Shu and Burn, 2004 ; Fanelli et al., 2012 ; Qi, 2012 ). The common ensemble techniques like random forests rely on simple averaging of models in the ensemble. The family of boosting methods is based on a different, constructive strategy of ensemble formation. The main idea of boosting is to add new models to the ensemble sequ\n...\npervised manner, which means that the data with the desired target variables has to be prepared beforehand. The most frequent approach to data-driven modeling is to build only a single strong predictive model. A different approach would be to build a bucket, or an ensemble of models for some particular learning task. One can consider building a set of “strong” models like neural networks, which can be further combined altogether to produce a better prediction. However, in practice, the ensemble approach relies on combining a large number of relatively weak simple models to obtain a stronger ensemble prediction. The most prominent examples of such machine-learning ensemble techniques are rand",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Gradient boosting machines, a tutorial",
+   "source": "https://doi.org/10.3389/fnbot.2013.00021",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "surajsingh241205/Gradient-Boosting-Regression",
+  "url": "https://github.com/surajsingh241205/Gradient-Boosting-Regression",
+  "snippet": "Gradient Boosting is an ensemble learning algorithm that builds models sequentially, where each new model corrects the errors of the previous model.\n...\nGitHub - surajsingh241205/Gradient-Boosting-Regression: Gradient Boosting is an ensemble learning algorithm that builds models sequentially, where each new model corrects the errors of the previous model. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Re",
+  "full_content": "Gradient Boosting is an ensemble learning algorithm that builds models sequentially, where each new model corrects the errors of the previous model.\n...\nGitHub - surajsingh241205/Gradient-Boosting-Regression: Gradient Boosting is an ensemble learning algorithm that builds models sequentially, where each new model corrects the errors of the previous model. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date .ipynb_checkpoints .ipynb_checkpoints .virtual_docum\n...\nags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date .ipynb_checkpoints .ipynb_checkpoints .virtual_documents .virtual_documents Gradient-Boosting-Regression.ipynb Gradient-Boosting-Regression.ipynb readme.md readme.md View all files Repository files navigation Gradient Boosting Regression This project demonstrates the implementation of Gradient Boosting Regression using scikit-learn on a synthetic dataset. Gradient Boosting is an ensemble learning algorithm that builds models sequentially, where each new model corrects the errors of the previous model. 📌 Algorithm Used GradientBoostingRegressor (s\n...\naset. Gradient Boosting is an ensemble learning algorithm that builds models sequentially, where each new model corrects the errors of the previous model. 📌 Algorithm Used GradientBoostingRegressor (sklearn) Train Test Split R2 Score Evaluation Data Visualization using Matplotlib ⚙️ Installation pip install numpy pandas scikit-learn matplotlib 📊 Output Model training R2 Score Actual vs Predicted graph 🚀 Author Suraj Singh Machine Learning Series – Regression Algorithms About Gradient Boosting is an ensemble learning algorithm that builds models sequentially, where each new model corrects the errors of the previous model. Resources Readme Activity Stars 1 star Watchers 0 watching Forks 0 fork",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "surajsingh241205/Gradient-Boosting-Regression",
+   "source": "https://github.com/surajsingh241205/Gradient-Boosting-Regression",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Mizaguu/Gradient-boosting",
+  "url": "https://github.com/Mizaguu/Gradient-boosting",
+  "snippet": "Builds models sequentially, minimizing errors by using gradient descent on the loss function.\n...\n2 Commits Folders and files Name Name Last commit message Last commit date README.md README.md gradient_boosting.ipynb gradient_boosting.ipynb View all files Repository files navigation Gradient Boosting is a powerful ensemble technique that, like AdaBoost, builds models one after another. However, it uses a different approach to correct previous mistakes: Residual Learning: Instead of changing the ",
+  "full_content": "Builds models sequentially, minimizing errors by using gradient descent on the loss function.\n...\n2 Commits Folders and files Name Name Last commit message Last commit date README.md README.md gradient_boosting.ipynb gradient_boosting.ipynb View all files Repository files navigation Gradient Boosting is a powerful ensemble technique that, like AdaBoost, builds models one after another. However, it uses a different approach to correct previous mistakes: Residual Learning: Instead of changing the weights of misclassified data points, it fits the new model to the residual errors (the difference between the predicted and actual values) of the previous model. Gradient Descent: It uses a gradient descent algorithm to minimize the \"loss\" (the error). Each new tree \"steps\" in the direction that \n...\n between the predicted and actual values) of the previous model. Gradient Descent: It uses a gradient descent algorithm to minimize the \"loss\" (the error). Each new tree \"steps\" in the direction that reduces the loss the most. +1 Sequential Improvement: Each new tree is added to the ensemble to compensate for the shortcomings of all previous trees combined. Shrinkage (Learning Rate): To prevent overfitting, each tree's contribution is scaled by a learning rate (alpha), ensuring the model learns slowly and generalizes better About Builds models sequentially, minimizing errors by using gradient descent on the loss function. Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 fo\n...\nent algorithm to minimize the \"loss\" (the error). Each new tree \"steps\" in the direction that reduces the loss the most. +1 Sequential Improvement: Each new tree is added to the ensemble to compensate for the shortcomings of all previous trees combined. Shrinkage (Learning Rate): To prevent overfitting, each tree's contribution is scaled by a learning rate (alpha), ensuring the model learns slowly and generalizes better About Builds models sequentially, minimizing errors by using gradient descent on the loss function. Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Mizaguu/Gradient-boosting",
+   "source": "https://github.com/Mizaguu/Gradient-boosting",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "A comparative analysis of gradient boosting algorithms",
+  "url": "https://doi.org/10.1007/s10462-020-09896-5",
+  "snippet": "\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "full_content": "\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "A comparative analysis of gradient boosting algorithms",
+   "source": "https://doi.org/10.1007/s10462-020-09896-5",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Interpretable machine learning with an ensemble of gradient boosting machines",
+  "url": "https://doi.org/10.1016/j.knosys.2021.106993",
+  "snippet": "\n...\nRedirecting",
+  "full_content": "\n...\nRedirecting",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Interpretable machine learning with an ensemble of gradient boosting machines",
+   "source": "https://doi.org/10.1016/j.knosys.2021.106993",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "SusanSagwa/Energy-Consumption-Prediction-In-Smart-Buildings-Using-Ensemble-Learning",
+  "url": "https://github.com/SusanSagwa/Energy-Consumption-Prediction-In-Smart-Buildings-Using-Ensemble-Learning",
+  "snippet": "Building energy consumption prediction plays an irreplaceable role in energy planning and conservation as it is an important part of a building's lifecycle management process, since it allows organizations to make decisions about what investments need to be made in order to reduce energy consumption. Data-driven approaches, such as artificial neural networks, support vector regression, support vector machine, KNN, gradient boosting regression, and extreme learning machine are the most advanced m",
+  "full_content": "Building energy consumption prediction plays an irreplaceable role in energy planning and conservation as it is an important part of a building's lifecycle management process, since it allows organizations to make decisions about what investments need to be made in order to reduce energy consumption. Data-driven approaches, such as artificial neural networks, support vector regression, support vector machine, KNN, gradient boosting regression, and extreme learning machine are the most advanced methods for building energy prediction. However, owing to the high nonlinearity between inputs and outputs of building energy consumption prediction models, these approaches require improvement regarding the accuracy of predictions, robustness (i.e., the ability to produce accurate results in situations where there is a high degree of uncertainty or variability), and generalization ability (i.e., the ability to accurately predict outcomes when presented with new data). To counter these shortcomings, an ensemble learning method is proposed, which will use both SVR and SVM. It combines these individual models together to improve the stability and predictive power of the model through learning several simple models and combining their output to produce the final decision.\n...\nGitHub - SusanSagwa/Energy-Consumption-Prediction-In-Smart-Buildings-Using-Ensemble-Learning: Building energy consumption prediction plays an irreplaceable role in energy planning and conservation as it is an important part of a building's lifecycle management process, since it allows organizations to make decisions about what investments need to be made in order to reduce energy consumption. Data-driven approaches, such as artificial neural networks, support vector regression, support vector machine, KNN, gradient boosting regression, and extreme learning machine are the most advanced methods for building energy prediction. However, owing to the high nonlinearity between inputs and outputs \n...\nchine, KNN, gradient boosting regression, and extreme learning machine are the most advanced methods for building energy prediction. However, owing to the high nonlinearity between inputs and outputs of building energy consumption prediction models, these approaches require improvement regarding the accuracy of predictions, robustness (i.e., the ability to produce accurate results in situations where there is a high degree of uncertainty or variability), and generalization ability (i.e., the ability to accurately predict outcomes when presented with new data). To counter these shortcomings, an ensemble learning method is proposed, which will use both SVR and SVM. It combines these individual\n...\noject-eda.ipynb predictive system.py predictive system.py requirements.txt requirements.txt View all files Repository files navigation Energy-Consumption-Prediction-In-Smart-Buildings-Using-Ensemble-Learning Building energy consumption prediction plays an irreplaceable role in energy planning and conservation as it is an important part of a building's lifecycle management process, since it allows organizations to make decisions about what investments need to be made in order to reduce energy consumption. Data-driven approaches, such as artificial neural networks, support vector regression, support vector machine, KNN, gradient boosting regression, and extreme learning machine are the most ad",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SusanSagwa/Energy-Consumption-Prediction-In-Smart-Buildings-Using-Ensemble-Learning",
+   "source": "https://github.com/SusanSagwa/Energy-Consumption-Prediction-In-Smart-Buildings-Using-Ensemble-Learning",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Flight Delay Prediction Based on Gradient Boosting Ensemble Techniques",
+  "url": "https://doi.org/10.1109/icosst57195.2022.10016828",
+  "snippet": "In recent years, the volume of airline transportation has increased with the rapid development of aviation. With an increased demand for flights, aviation is confronted with the issue of flight delays, which becomes a series of issues that must be addressed efficiently. Correct flight delay prediction can improve airport operations efficiency and passenger travel comfort. The current study uses Gradient boosting ensemble models to build a machine learning flight delay prediction model. The Airli",
+  "full_content": "In recent years, the volume of airline transportation has increased with the rapid development of aviation. With an increased demand for flights, aviation is confronted with the issue of flight delays, which becomes a series of issues that must be addressed efficiently. Correct flight delay prediction can improve airport operations efficiency and passenger travel comfort. The current study uses Gradient boosting ensemble models to build a machine learning flight delay prediction model. The Airline dataset was subjected to three different gradient boosting techniques: CatBoost, LightGBM, XGBoost, and Decision tree. to validate the performance and efficiency of the proposed method, a comparative analysis between the top performed Boosting techniques with other Ensemble Techniques is performed. CatBoost improves prediction accuracy while maintaining stability, according to the comparison results on the given dataset.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Flight Delay Prediction Based on Gradient Boosting Ensemble Techniques",
+   "source": "https://doi.org/10.1109/icosst57195.2022.10016828",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "A Gradient-Based Boosting Algorithm for Regression Problems",
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2000/hash/8d9fc2308c8f28d2a7d2f6f48801c705-Abstract.html",
+  "snippet": "In adaptive boosting, several weak learners trained sequentially are combined to boost the overall algorithm performance. Re(cid:173) cently adaptive boosting methods for classification problems have been derived as gradient descent algorithms. This formulation jus(cid:173) tifies key elements and parameters in the methods, all chosen to optimize a single common objective function. We propose an anal(cid:173) ogous formulation for adaptive boosting of regression problems, utilizing a novel objec",
+  "full_content": "In adaptive boosting, several weak learners trained sequentially are combined to boost the overall algorithm performance. Re(cid:173) cently adaptive boosting methods for classification problems have been derived as gradient descent algorithms. This formulation jus(cid:173) tifies key elements and parameters in the methods, all chosen to optimize a single common objective function. We propose an anal(cid:173) ogous formulation for adaptive boosting of regression problems, utilizing a novel objective function that leads to a simple boosting algorithm. We prove that this method reduces training error, and compare its performance to other regression methods. The aim of boosting algorithms is to \"boost\" the small advantage that a hypothesis produced by a weak learner can achieve over random guessing, by using the weak learning procedure several times on a sequence of carefully constructed distribu(cid:173) tions. Boosting methods, notably AdaBoost (Freund & Schapire, 1997), are sim(cid:173) ple yet powerful algorithms that are easy to implement and yield excellent results in practice. Two crucial elements of boosting algorithms are the way in which a new distribution is constructed for the learning procedure to produce the next hy(cid:173) pothesis in the sequence, and the way in which hypotheses are combined to pro(cid:173) duce a highly accurate output. Both of these involve a set of parameters, whose values appeared to be determined in an ad hoc maImer. Recently boosting algo(cid:173) rithms have been derived as gradient descent algorithms (Breiman, 1997; Schapire & Singer, 1998; Friedman et al., 1999; Mason et al., 1999). These formulations justify the parameter values as all serving to optimize a single common objective function. These optimization formulations of boosting originally developed for classification problems have recently been applied to regression problems. However, key prop(cid:173) erties of these regression boosting methods deviate significantly from the classifica(cid:173) tion boosting approach. We propose a new boosting algorithm for regression prob(cid:173) lems, also derived from a central objective function, which retains these properties. In this paper, we describe the original boosting algorithm and summarize boosting methods for regression. We present our method and provide a simple proof that elucidates conditions under which convergence on training error can be guaran(cid:173) teed. We propose a probabilistic framework that clarifies the relationship between various optimization-based boosting methods. Finally, we summarize empirical comparisons between our method and others on some standard problems. 1 A Brief Summary of Boosting Methods Adaptive boosting methods are simple modular algorithms that operate as follows. Let 9 : X -t Y be the function to be learned, where the label set Y is finite, typ(cid:173) ically binary-valued. The algorithm uses a learning procedure, which has access to n training examples, {(Xl, Y1), ... , (xn, Yn)}, drawn randomly from X x Yac(cid:173) cording to distribution D; it outputs a hypothesis I : X -t Y, whose error is the expected value of a loss function on I(x) , g(x), where X is chosen according to D. Given f, cl > 0 and access to random examples, a strong learning procedure outputs with probability 1 - cl a hypothesis with error at most f, with running time polyno(cid:173) mial in 1/ f, 1/ cl and the number of examples. A weak learning procedure satisfies the same conditions, but where f need only be better than random guessing. Schapire (1990) showed that any weak learning procedure, denoted WeakLeam, can be efficiently transformed (\"boosted\") into a strong learning procedure. The AdaBoost algorithm achieves this by calling WeakLeam multiple times, in a se(cid:173) quence of T stages, each time presenting it with a different distribution over a fixed training set and finally combining all of the hypotheses. The algorithm maintains a weight w: for each training  ...[cut 2498 chars]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "A Gradient-Based Boosting Algorithm for Regression Problems",
+   "source": "https://proceedings.neurips.cc/paper_files/paper/2000/hash/8d9fc2308c8f28d2a7d2f6f48801c705-Abstract.html",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

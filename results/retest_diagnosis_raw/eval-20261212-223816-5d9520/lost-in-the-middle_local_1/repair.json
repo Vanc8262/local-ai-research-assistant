@@ -1,0 +1,36 @@
+{
+  "before": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.833,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "after": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Regarding the structural reasons for this pattern, one study claims that the U-shape is an inherent geometric property of the causal decoder with residual connections and is already present at initialization, before any training or positional encoding takes effect .",
+      "after": "",
+      "reason": "its rewrite failed too: the model's quote is not in the source: The source explicitly states that the U-shape is an inherent geometric property of the causal decoder with residual connections and is present at initialization."
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "summary": {
+    "statements": 4,
+    "cited": 4,
+    "uncited": 0,
+    "supported": 3,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.667,
+    "errors_through": 0.25,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Amazon S3 provides \"read-after-first write\" consistency for newly created objects .",
+      "raw": "Amazon S3 provides \"read-after-first write\" consistency for newly created objects [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Regarding overwritten objects, if you access an object by key alone, the result you receive is eventually consistent .",
+      "raw": "Regarding overwritten objects, if you access an object by key alone, the result you receive is eventually consistent [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "One caveat regarding consistency is that if a request is made to a key name before the object is created, Amazon S3 provides eventual consistency for read-after-write .",
+      "raw": "One caveat regarding consistency is that if a request is made to a key name before the object is created, Amazon S3 provides eventual consistency for read-after-write [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Some sources state that AWS offers read-after-write consistency since December 2020 .",
+      "raw": "Some sources state that AWS offers read-after-write consistency since December 2020 [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Amazon S3 provides \"read-after-first write\" consistency for newly created objects .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.900472,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Regarding overwritten objects, if you access an object by key alone, the result you receive is eventually consistent .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.915; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.915242,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "One caveat regarding consistency is that if a request is made to a key name before the object is created, Amazon S3 provides eventual consistency for read-after-write .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968247,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Some sources state that AWS offers read-after-write consistency since December 2020 .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "remark about sources",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": null,
+      "missing": null,
+      "quote_unmatched": false
+    }
+  ]
+}

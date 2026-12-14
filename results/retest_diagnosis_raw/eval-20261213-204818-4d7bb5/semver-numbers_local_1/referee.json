@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "statements": 2,
+    "cited": 2,
+    "uncited": 0,
+    "supported": 2,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The provided sources do not contain information explaining what the three numbers of a semantic version such as 2.4.1 mean or when each should be increased .",
+      "raw": "The provided sources do not contain information explaining what the three numbers of a semantic version such as 2.4.1 mean or when each should be increased [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sources reference version 2.4.1 as the threshold below which the software extension is vulnerable .",
+      "raw": "Sources reference version 2.4.1 as the threshold below which the software extension is vulnerable [2][4].",
+      "citations": [
+        "2",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The provided sources do not contain information explaining what the three numbers of a semantic version such as 2.4.1 mean or when each should be increased .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.625; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.624901,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sources reference version 2.4.1 as the threshold below which the software extension is vulnerable .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.902668,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sources reference version 2.4.1 as the threshold below which the software extension is vulnerable .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.927; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.926754,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

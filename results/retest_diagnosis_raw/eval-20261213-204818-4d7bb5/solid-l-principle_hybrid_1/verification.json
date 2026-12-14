@@ -1,0 +1,420 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The 'L' in the SOLID object-oriented design principles stands for the Liskov Substitution Principle (LSP) .",
+      "citations": [
+        "5",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "## 3. L – Liskov Substitution Principle (LSP)",
+          "reason": "The source explicitly states that the letter L in SOLID stands for the Liskov Substitution Principle.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "\"L\" represents the Liskov Substitution Principle (LSP) which was coined by Barbara Liskov in 1987.",
+          "reason": "The source explicitly states that the 'L' in SOLID stands for the Liskov Substitution Principle.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The 'L' in the SOLID object-oriented design principles stands for the **Liskov Substitution Principle (LSP)** [5, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Practically, the Liskov Substitution Principle requires that objects of a superclass (or base class) must be replaceable with objects of its subclasses (derived types) without breaking the application or altering the correctness and behavior of the program .",
+      "citations": [
+        "2",
+        "5",
+        "7",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The principle defines that objects of a superclass shall be replaceable with objects of its subclasses without breaking the application.",
+          "reason": "The source explicitly states the practical definition of the Liskov Substitution Principle matching the claim.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "\"Objects of a superclass should be replaceable with objects of its subclasses without altering the correctness of the program.\",\n\"If a class S is a subclass of class T, then objects of type T should be replaceable with objects of type S without breaking the application.\"",
+          "reason": "The source defines LSP as replacing subclasses with superclasses (contradicting the claim) but also includes the partial definition matching the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The principle defines that objects of a superclass shall be replaceable with objects of its subclasses without breaking the application.",
+          "reason": "The passage explicitly states that objects of a superclass must be replaceable with objects of its subclasses without breaking the application, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It is only when derived types are completely substitutable for their base types that functions which use those base types can be reused with impunity, and the derived types can be changed with impunity.",
+          "reason": "The passage confirms that substitutability ensures correct function reuse and behavioral consistency.",
+          "combined": false,
+          "decider_p": 0.9844,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Practically, the Liskov Substitution Principle requires that objects of a superclass (or base class) must be replaceable with objects of its subclasses (derived types) without breaking the application or altering the correctness and behavior of the program [2, 5, 7, 8].",
+      "verdict": "supported",
+      "support": "3 of 4"
+    },
+    {
+      "text": "In simple terms, a client consuming a superclass or interface should not need to know or care about the underlying concrete implementation .",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In simple words, a client consuming the superclass/interface shouldn't care about the underneath concrete implementation.",
+          "reason": "The passage explicitly states the claim using nearly identical wording.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The provided text discusses the Liskov Substitution Principle regarding substituting subclasses for superclasses but does not contain the specific claim about clients not needing to know concrete implementations.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In simple terms, a client consuming a superclass or interface should not need to know or care about the underlying concrete implementation [3, 7].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "To achieve this, subclasses must uphold the behaviors, properties, and expectations of their parent class rather than violating them :",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "this principle emphasizes that subclasses must uphold the behaviors and properties of their parent class",
+          "reason": "The passage explicitly states that the Liskov Substitution Principle requires subclasses to uphold the behaviors and properties of their parent class.",
+          "combined": false,
+          "decider_p": 0.9793,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The provided text defines the Liskov Substitution Principle regarding replacing superclasses with subclasses but does not contain the specific claim about subclasses upholding behaviors, properties, and expectations.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To achieve this, subclasses must uphold the behaviors, properties, and expectations of their parent class rather than violating them [4, 5]:",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Subclasses must behave in the same general way as the superclass .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "That requires the objects of your subclasses to behave in the same way as the objects of your superclass.",
+          "reason": "The passage explicitly states that the Liskov Substitution Principle requires subclasses to behave in the same way as their superclasses.",
+          "combined": false,
+          "decider_p": 0.9973,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Subclasses must behave in the same general way as the superclass [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Overridden methods in a subclass must accept the same input parameter values (or less restrictive validation rules) without enforcing stricter ones that could trigger unexpected exceptions .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An overridden method of a subclass needs to accept the same input parameter values as the method of the superclass. That means you can implement less restrictive validation rules, but you are not allowed to enforce stricter ones in your subclass. Otherwise, any code that calls this method on an object of the superclass might cause an exception , if it gets called with an object of the subclass.",
+          "reason": "The passage explicitly states that overridden methods must accept the same input parameter values and cannot enforce stricter validation rules that would trigger exceptions.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Overridden methods in a subclass must accept the same input parameter values (or less restrictive validation rules) without enforcing stricter ones that could trigger unexpected exceptions [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Formally, as defined by Barbara Liskov and Jeannette Wing, if $\\Phi(x)$ is a property provable about objects $x$ of type $T$, then $\\Phi(y)$ should be true for objects $y$ of type $S$, where $S$ is a subtype of $T$ .",
+      "citations": [
+        "2",
+        "3",
+        "6",
+        "7",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Let Φ(x) be a property provable about objects x of type T. Then Φ(y) should be true for objects y of type S where S is a subtype of T.",
+          "reason": "The passage explicitly provides the formal definition matching the claim, attributing it to Barbara Liskov and Jeannette Wing.",
+          "combined": false,
+          "decider_p": 0.9866,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Barbara Liskov and Jeannette Wing described the principle succinctly in a 1994 paper as follows:\n\nLet Φ(x) be a property provable about objects x of type T. Then Φ(y) should be true for objects y of type S where S is a subtype of T.",
+          "reason": "The passage explicitly quotes Barbara Liskov and Jeannette Wing stating the formal definition provided in the claim.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Subtype Requirement: Let Φ(x) be a property provable about objects x of type T. Then Φ(y) should be true for objects y of type S where S is a subtype of T.",
+          "reason": "the model's quote is not in the source: The passage explicitly quotes Liskov and Wing's 1994 definition matching the claim verbatim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A few years later, she published a paper with Jeanette Wing in which they defined the principle as:\n\nLet Φ(x) be a property provable about objects x of type T. Then Φ(y) should be true for objects y of type S where S is a subtype of T.",
+          "reason": "The passage explicitly states that Barbara Liskov and Jeanette Wing defined the principle using the exact mathematical notation found in the claim.",
+          "combined": false,
+          "decider_p": 0.9949,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "\"Let Φ(x) be a property provable about objects x of type T. Then Φ(y) should be true for objects y of type S where S is a subtype of T.\"",
+          "reason": "The source explicitly quotes Barbara Liskov defining the principle using the exact mathematical notation and phrasing found in the claim.",
+          "combined": false,
+          "decider_p": 0.9922,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Formally, as defined by Barbara Liskov and Jeannette Wing, if $\\Phi(x)$ is a property provable about objects $x$ of type $T$, then $\\Phi(y)$ should be true for objects $y$ of type $S$, where $S$ is a subtype of $T$ [2, 3, 6, 7, 9].",
+      "verdict": "supported",
+      "support": "4 of 5"
+    },
+    {
+      "text": "The principle was first introduced by computer scientist Barbara Liskov in a 1987 conference keynote address titled \"Data abstraction and hierarchy\" .",
+      "citations": [
+        "2",
+        "3",
+        "4",
+        "6",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The Liskov Substitution principle was introduced by Barbara Liskov in her conference keynote \"Data abstraction\" in 1987.",
+          "reason": "the decider doubts it (p 0.33, confidence 0.08); The passage explicitly states that the principle was introduced by Barbara Liskov in a 1987 conference keynote titled 'Data abstraction'.",
+          "combined": false,
+          "decider_p": 0.3338,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The principle was initially introduced by Barbara Liskov in a 1987 conference keynote address titled Data abstraction and hierarchy.",
+          "reason": "The passage explicitly states that Barbara Liskov introduced the principle in the specified 1987 address with the exact title provided.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Introduced by computer scientist Barbara Liskov in 1987, this principle emphasizes that subclasses must uphold the behaviors and properties of their parent class",
+          "reason": "The source confirms the year and author but does not mention the specific title 'Data abstraction and hierarchy'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Liskov substitution principle (LSP) is a particular definition of a subtyping relation, called strong behavioral subtyping, that was initially introduced by Barbara Liskov in a 1987 conference keynote address titled Data abstraction and hierarchy.",
+          "reason": "The passage explicitly states that the principle was introduced by Barbara Liskov in the specified 1987 address with the exact title provided.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Barbara initially introduced the Liskov Substitution Principle at a conference in 1987 during her Data abstraction and hierarchy keynote address.",
+          "reason": "The passage explicitly states that Barbara Liskov introduced the principle in a 1987 keynote titled 'Data abstraction and hierarchy'.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The principle was first introduced by computer scientist **Barbara Liskov** in a 1987 conference keynote address titled \"Data abstraction and hierarchy\" [2, 3, 4, 6, 9].",
+      "verdict": "supported",
+      "support": "3 of 5"
+    },
+    {
+      "text": "It was later formally defined in greater detail in a 1994 paper co-authored by Barbara Liskov and Jeannette Wing .",
+      "citations": [
+        "2",
+        "3",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [
+            "1994"
+          ],
+          "quote": "A few years later, she published a paper with Jeanette Wing in which they defined the principle as:\n\n> Let Φ(x) be a property provable about objects x of type T . Then Φ(y) should be true for objects y of type S where S is a subtype of T .",
+          "reason": "source does not mention 1994; The passage confirms the principle was formally defined in a paper co-authored by Barbara Liskov and Jeannette Wing a few years after 1987, which aligns with the 1994 timeframe mentioned in the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Barbara Liskov and Jeannette Wing described the principle succinctly in a 1994 paper as follows:",
+          "reason": "The passage explicitly states that the principle was described in a 1994 paper co-authored by both individuals.",
+          "combined": false,
+          "decider_p": 0.9816,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Barbara Liskov and Jeannette Wing described the principle succinctly in a 1994 paper",
+          "reason": "The passage explicitly states that Liskov and Wing formally described the principle in a 1994 paper.",
+          "combined": false,
+          "decider_p": 0.9741,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It was later formally defined in greater detail in a 1994 paper co-authored by Barbara Liskov and Jeannette Wing [2, 3, 6].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    }
+  ]
+}

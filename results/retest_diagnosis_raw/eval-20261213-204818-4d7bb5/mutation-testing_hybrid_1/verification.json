@@ -1,0 +1,626 @@
+{
+  "summary": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 17,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 31,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Mutation testing evaluates the quality and effectiveness of a test suite by introducing deliberate, small faults (such as changing operators, swapping values, or removing statements) into the source code to create modified versions known as mutants , , , .",
+      "citations": [
+        "1",
+        "4",
+        "8",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Mutation score is a metric from mutation testing that shows what percentage of deliberately inserted faults, called mutants, a test suite detects.",
+          "reason": "The source defines mutation testing but does not explicitly state that it evaluates the 'quality and effectiveness' of a test suite.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Mutation testing is a technique for measuring the quality of a test suite by deliberately introducing small faults into the source code, called mutants",
+          "reason": "The passage explicitly defines mutation testing as evaluating test suite quality by introducing small faults into source code to create mutants.",
+          "combined": false,
+          "decider_p": 0.903,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Mutation testing measures the quality of a test suite by injecting deliberate faults into source code — changing operators, removing statements, negating conditions — and checking whether existing tests detect each modification.",
+          "reason": "The passage explicitly states that mutation testing evaluates test suite quality by introducing specific faults like changing operators, removing statements, and negating conditions.",
+          "combined": false,
+          "decider_p": 0.8789,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Mutation testing tools make small, intentional changes to your source code and run your existing tests against the modified code.",
+          "reason": "The passage confirms that mutation testing introduces deliberate, small faults via small intentional changes to evaluate test suite effectiveness.",
+          "combined": false,
+          "decider_p": 0.976,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Mutation testing evaluates the quality and effectiveness of a test suite by introducing deliberate, small faults (such as changing operators, swapping values, or removing statements) into the source code to create modified versions known as **mutants** [1], [4], [8], [10].",
+      "verdict": "supported",
+      "support": "3 of 4"
+    },
+    {
+      "text": "The test suite is then executed against each mutant to see how it responds , .",
+      "citations": [
+        "4",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "A mutation testing tool automates four steps.\nGenerate. The tool parses your source and applies mutation operators\nRun. For each mutant",
+          "reason": "the decider doubts it (p 0.35, confidence 0.07); The text describes the process of generating mutants and running tests against them, matching the claim's intent.",
+          "combined": false,
+          "decider_p": 0.3453,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The test suite is then executed against each mutant.",
+          "reason": "The passage explicitly states the exact phrase describing the execution of the test suite against mutants.",
+          "combined": false,
+          "decider_p": 0.9797,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The test suite is then executed against each mutant to see how it responds [4], [8].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Killed Mutants: If a test fails in response to the introduced fault, the mutant is \"killed\" , .",
+      "citations": [
+        "4",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A mutant is killed if at least one test fails, and it survives if all tests pass.",
+          "reason": "The passage explicitly states the condition under which a mutant is considered 'killed'.",
+          "combined": false,
+          "decider_p": 0.9855,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If the tests produce at least one failure when run against the mutant, the mutant is considered killed — the test suite detected the fault.",
+          "reason": "The passage explicitly defines a 'killed' mutant as one where the test suite produces at least one failure when run against the injected fault.",
+          "combined": false,
+          "decider_p": 0.9954,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Killed Mutants:** If a test fails in response to the introduced fault, the mutant is \"killed\" [4], [8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This indicates that the test suite possesses strong assertion sensitivity and can successfully detect behavioral changes or subtle code flaws , .",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A high score means your tests are highly sensitive to code modifications.",
+          "reason": "The passage explicitly states that a high mutation score indicates that tests are highly sensitive to code modifications, which supports the claim about strong assertion sensitivity.",
+          "combined": false,
+          "decider_p": 0.9809,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The mutation score, which is the percentage of injected mutations that the test suite kills, is a direct measure of assertion sensitivity that code coverage cannot provide.",
+          "reason": "The passage explicitly defines the mutation score as a direct measure of assertion sensitivity.",
+          "combined": false,
+          "decider_p": 0.9309,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This indicates that the test suite possesses strong assertion sensitivity and can successfully detect behavioral changes or subtle code flaws [2], [8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Survived Mutants: If every test in the suite still passes despite the introduced fault, the mutant \"survives\" , .",
+      "citations": [
+        "4",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If every test passes anyway, the mutant \"survived,\" meaning a real bug just like it would go undetected.",
+          "reason": "The source explicitly states that a mutant 'survives' if every test passes despite the introduced fault.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If the tests pass against the mutant, the mutant survived — the test suite did not detect the injected fault.",
+          "reason": "The passage explicitly defines a surviving mutant as one where all tests pass after a fault is introduced.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Survived Mutants:** If every test in the suite still passes despite the introduced fault, the mutant \"survives\" [4], [8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "A surviving mutant acts as a warning signal or a blind spot, revealing that a real bug of that shape would slip past the assertions into production , .",
+      "citations": [
+        "4",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If every test passes, a real bug of the same shape would ship unnoticed.",
+          "reason": "The passage explicitly states that if all tests pass for a surviving mutant, an equivalent real bug would slip through, which matches the claim's core assertion.",
+          "combined": false,
+          "decider_p": 0.9262,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It means a real bug of exactly this type could be introduced into your codebase and your entire test suite would wave it through to production.",
+          "reason": "The passage explicitly states that a surviving mutant acts as a warning signal because it implies a real bug of that specific type would slip through the test suite to production.",
+          "combined": false,
+          "decider_p": 0.9819,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A surviving mutant acts as a warning signal or a blind spot, revealing that a real bug of that shape would slip past the assertions into production [4], [16].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Equivalent Mutants: These are mutants whose modifications do not alter the program's actual behavior (behaving exactly like the original code) and thus cannot be killed , .",
+      "citations": [
+        "2",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Equivalent mutants are excluded from the calculation because they do not alter program outcomes and cannot be killed.",
+          "reason": "The source explicitly states that equivalent mutants do not alter program behavior and therefore cannot be killed, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Equivalent Mutants: Mutants that behave exactly like the original program and cannot be detected.",
+          "reason": "The source explicitly defines equivalent mutants as those behaving exactly like the original program which cannot be detected by test cases.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Equivalent Mutants:** These are mutants whose modifications do not alter the program's actual behavior (behaving exactly like the original code) and thus cannot be killed [2], [13].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "They are typically excluded from calculations , .",
+      "citations": [
+        "2",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Equivalent mutants are excluded from the calculation because they do not alter program outcomes and cannot be killed.",
+          "reason": "The source explicitly states that equivalent mutants are excluded from the mutation score calculation.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The provided text does not contain information about what entities are excluded from calculations.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "They are typically excluded from calculations [2], [13].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "The primary quantitative metric used to judge test suite quality is the mutation score , .",
+      "citations": [
+        "2",
+        "29"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The primary metric of mutation testing is the mutation score",
+          "reason": "The text explicitly identifies the mutation score as the main metric for evaluating test suite quality.",
+          "combined": false,
+          "decider_p": 0.993,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "29",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The mutation score, a ratio of killed mutants to the total number of mutants, serves as a quantitative measure of the test suite's strength.",
+          "reason": "The passage explicitly defines the mutation score as the primary quantitative metric for assessing test suite quality.",
+          "combined": false,
+          "decider_p": 0.9743,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The primary quantitative metric used to judge test suite quality is the **mutation score** [2], [29].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "It measures the percentage of generated faults that the test suite successfully detects , .",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Mutation score is a metric from mutation testing that shows what percentage of deliberately inserted faults, called mutants, a test suite detects.",
+          "reason": "The passage explicitly defines mutation score as the percentage of inserted faults (mutants) detected by a test suite, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9941,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The mutation score, the percentage of mutants killed out of all mutants generated, becomes a much harder and more honest measure of test quality than a coverage percentage ever can be",
+          "reason": "The source explicitly defines the metric as the percentage of generated mutants (faults) that are killed (detected).",
+          "combined": false,
+          "decider_p": 0.9791,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It measures the percentage of generated faults that the test suite successfully detects [1], [3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "$$\\text{Mutation Score} = \\left(\\frac{\\text{Killed Mutants}}{\\text{Total Mutants} - \\text{Equivalent Mutants}}\\right) \\times 100$$",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Mutation Score = (Killed Mutants ÷ Total Mutants – Equivalent Mutants) × 100",
+          "reason": "The passage explicitly states the formula for calculating the mutation score matching the claim.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "$$\\text{Mutation Score} = \\left(\\frac{\\text{Killed Mutants}}{\\text{Total Mutants} - \\text{Equivalent Mutants}}\\right) \\times 100$$ [11]",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "(Note: Some variations or tools may also incorporate timeout mutants into the numerator if they cause tests to hang, such as through infinite loops) , .*",
+      "citations": [
+        "17",
+        "22"
+      ],
+      "checks": [
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MSI = (killed mutants + timeout mutants) / total mutants × 100",
+          "reason": "The source explicitly defines the MSI formula to include timeout mutants in the numerator alongside killed mutants.",
+          "combined": false,
+          "decider_p": 0.8915,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "22",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Detected mutants are the killed mutants plus those that made the tests time out, e.g. through an infinite loop.",
+          "reason": "The source explicitly states that detected mutants include those causing timeouts via infinite loops, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9888,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "(Note: Some variations or tools may also incorporate timeout mutants into the numerator if they cause tests to hang, such as through infinite loops) [17], [22].*",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "High Mutation Score: A high score indicates that the test suite is highly sensitive to modifications .",
+      "citations": [
+        "2",
+        "23",
+        "29"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A high score means your tests are highly sensitive to code modifications.",
+          "reason": "The passage explicitly states that a high mutation score indicates high sensitivity to code modifications.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "23",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source states that the 'biggest value' of mutation testing is understanding why mutations survive rather than simply achieving a high score.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "29",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A high score indicates a robust test suite.",
+          "reason": "The passage explicitly states that a high mutation score indicates a robust (sensitive) test suite.",
+          "combined": false,
+          "decider_p": 0.9276,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "High Mutation Score: A high score indicates that the test suite is highly sensitive to modifications [2][23][29].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Low Mutation Score: A low score highlights significant gaps in the test assertions .",
+      "citations": [
+        "21"
+      ],
+      "checks": [
+        {
+          "index": "21",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Surviving mutants reveal weak or missing test assertions.",
+          "reason": "The passage explicitly states that surviving mutants (which correspond to a low mutation score) indicate weak or missing test assertions.",
+          "combined": false,
+          "decider_p": 0.9774,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Low Mutation Score:** A low score highlights significant gaps in the test assertions [21].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Critically, sources note that a test suite can achieve high code coverage (e.g., 100% line coverage) yet still yield a low mutation score , .",
+      "citations": [
+        "8",
+        "24"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A suite with 85% line coverage that fails to detect 40% of injected mutations reveals that a large portion of its assertions execute the code without verifying that it produces correct results.",
+          "reason": "The passage explicitly states that high code coverage can coexist with a low mutation score, providing a specific example where 85% coverage fails to detect 40% of mutations.",
+          "combined": false,
+          "decider_p": 0.9889,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "24",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A low mutation score - even with 100% code coverage - is an alarm that your tests are superficial",
+          "reason": "The passage explicitly states that having 100% code coverage while having a low mutation score indicates superficial tests.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Critically, sources note that a test suite can achieve high code coverage (e.g., 100% line coverage) yet still yield a low mutation score [8], [24].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This exposes a false sense of security—meaning tests execute the code lines, but fail to assert whether the code actually produces correct results , .",
+      "citations": [
+        "8",
+        "24"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A suite with 85% line coverage that fails to detect 40% of injected mutations reveals that a large portion of its assertions execute the code without verifying that it produces correct results.",
+          "reason": "The source explicitly states that high code coverage combined with undetected mutations indicates assertions execute code without verifying correct results, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9934,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "24",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source discusses mutation scores and detecting faults but does not contain the specific phrasing about tests executing code lines while failing to assert correct results.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This exposes a false sense of security—meaning tests execute the code lines, but fail to assert whether the code actually produces correct results [8], [24].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Thus, rather than just measuring whether code is touched or executed (like traditional code coverage), mutation testing judges a test suite by its ability to notice when code is broken , .",
+      "citations": [
+        "3",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A test suite can execute 100% of a codebase's lines and still miss basic logic error",
+          "reason": "The passage explicitly contrasts measuring code execution with detecting defects, supporting the claim that mutation testing judges suites by their ability to notice broken code rather than just executed code.",
+          "combined": false,
+          "decider_p": 0.9887,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Rather than tracking code paths, it deliberately introduces small bugs into your production code and checks whether your tests notice.",
+          "reason": "The passage explicitly contrasts mutation testing with traditional methods by stating it checks if tests notice when code is broken, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Thus, rather than just measuring whether code is touched or executed (like traditional code coverage), mutation testing judges a test suite by its ability to notice when code is broken [3], [16].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

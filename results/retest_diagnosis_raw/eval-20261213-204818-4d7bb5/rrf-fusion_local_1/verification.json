@@ -1,0 +1,249 @@
+{
+  "summary": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Standard Reciprocal Rank Fusion (RRF) merges ranked result lists by assigning uniform weights to all retrievers regardless of query characteristics .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reciprocal Rank Fusion (RRF) is the dominant method for combining multiple retrieval systems, yet standard RRF assigns uniform weights to all retrievers regardless of query characteristics.",
+          "reason": "The source explicitly states that standard RRF assigns uniform weights to all retrievers regardless of query characteristics.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Standard Reciprocal Rank Fusion (RRF) merges ranked result lists by assigning uniform weights to all retrievers regardless of query characteristics [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In some implementations, RRF uses a smoothing constant, such as 60, to stabilize scores during the fusion process .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These three ranked lists are merged through Reciprocal Rank Fusion with signal weights of 0.50 for vector search, 0.35 for BM25, and 0.15 for the knowledge graph, using a smoothing constant of 60 to stabilize scores.",
+          "reason": "The passage explicitly states that a smoothing constant of 60 is used in the RRF fusion process.",
+          "combined": false,
+          "decider_p": 0.9951,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In some implementations, RRF uses a smoothing constant, such as 60, to stabilize scores during the fusion process [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Despite its dominance, standard RRF applies the same fusion behavior across all queries, which limits its ability to adapt to context or model interactions among channel signals .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Static rank-fusion methods such as Reciprocal Rank Fusion (RRF) and Weighted Interleaving use the same fusion behavior across queries, limiting their ability to adapt to context or model interactions among channel signals.",
+          "reason": "The passage explicitly states that RRF uses the same fusion behavior across queries, which limits its adaptability to context or model interactions.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Despite its dominance, standard RRF applies the same fusion behavior across all queries, which limits its ability to adapt to context or model interactions among channel signals [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "While standard RRF often achieves high absolute relevance scores, such as an nDCG@10 of 0.828 in scientific literature contexts, other fusion methods like projection-based vector fusion can achieve faster latency while delivering lower absolute scores .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "RRF fusion achieves the best relevance ( nDCG@10 = 0.828)... Our projection fusion variant reaches nDCG@10 = 0.678 on expert queries while being 33% faster (847 ms vs. 1271 ms)",
+          "reason": "The passage explicitly states that RRF achieves an nDCG@10 of 0.828 while the projection-based fusion method achieves a lower score of 0.678 but is 33% faster.",
+          "combined": false,
+          "decider_p": 0.9902,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While standard RRF often achieves high absolute relevance scores, such as an nDCG@10 of 0.828 in scientific literature contexts, other fusion methods like projection-based vector fusion can achieve faster latency while delivering lower absolute scores [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "To address these limitations, adaptive approaches derive per-query retriever weights by scoring a small pilot set of top-ranked documents with a cross-encoder .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We propose Adaptive RRF, a lightweight extension that derives per-query retriever weights by scoring a small pilot set of top-ranked documents with a cross-encoder.",
+          "reason": "The passage explicitly states that the proposed method derives per-query retriever weights by scoring a small pilot set of top-ranked documents with a cross-encoder.",
+          "combined": false,
+          "decider_p": 0.9947,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To address these limitations, adaptive approaches derive per-query retriever weights by scoring a small pilot set of top-ranked documents with a cross-encoder [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "By evaluating as few as 10 documents per retriever, these extensions estimate retriever quality for each query and compute weighted fusion scores accordingly .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "By scoring as few as 10 documents per retriever (30 total cross-encoder inferences), Adaptive RRF estimates retriever quality for each query and computes weighted fusion scores accordingly.",
+          "reason": "The passage explicitly states that the method uses as few as 10 documents per retriever to estimate quality and compute weighted fusion scores.",
+          "combined": false,
+          "decider_p": 0.9904,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "By evaluating as few as 10 documents per retriever, these extensions estimate retriever quality for each query and compute weighted fusion scores accordingly [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In e-commerce scenarios, static rank-fusion methods are reformulated into channel-aware learning-to-rank problems that incorporate channel-specific scores and recent aggregate query-item behavior .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The model incorporates channel-specific scores together with recent aggregate query-item behavior to capture near-term population demand.",
+          "reason": "The passage explicitly states that the proposed method incorporates both channel-specific scores and recent aggregate query-item behavior.",
+          "combined": false,
+          "decider_p": 0.9818,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In e-commerce scenarios, static rank-fusion methods are reformulated into channel-aware learning-to-rank problems that incorporate channel-specific scores and recent aggregate query-item behavior [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Educational applications sometimes apply metadata constraints before retrieval and then combine sparse and dense search with reciprocal rank fusion .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We present CHSR-RRF, a curriculum-gated hybrid retrieval framework that applies metadata constraints before retrieval, then combines sparse and dense search with reciprocal rank fusion and deterministic reranking.",
+          "reason": "The source explicitly states that the framework applies metadata constraints before retrieval and combines sparse and dense search with reciprocal rank fusion.",
+          "combined": false,
+          "decider_p": 0.9671,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Educational applications sometimes apply metadata constraints before retrieval and then combine sparse and dense search with reciprocal rank fusion [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A hybrid mathematics platform merges two separate outputs from theory and practice searches using Reciprocal Rank Fusion to ensure both document types appear in the final context .",
+      "citations": [
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "слияние двух выдач через Reciprocal Rank Fusion (κ = 60)... поэтому в контексте гарантированно оказываются материалы обоих типов",
+          "reason": "The source explicitly states that merging the two separate outputs via Reciprocal Rank Fusion ensures both document types appear in the final context.",
+          "combined": false,
+          "decider_p": 0.9792,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A hybrid mathematics platform merges two separate outputs from theory and practice searches using Reciprocal Rank Fusion to ensure both document types appear in the final context [10].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Enterprise document search systems merge three distinct ranked lists—vector search, full text search, and knowledge graph expansion—through Reciprocal Rank Fusion with assigned signal weights .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Rather than relying on a single retrieval signal, DocuSearch pulls together three complementary sources of evidence: semantic search over a Qdrant vector store using BGE-Large embeddings, BM25 full text search over an SQLite FTS5 index, and Knowledge Graph neighbour expansion from a structured edge table. These three ranked lists are merged through Reciprocal Rank Fusion with signal weights of 0.50 for vector search, 0.35 for BM25, and 0.15 for the knowledge graph",
+          "reason": "The source explicitly confirms that three specific retrieval methods are merged via Reciprocal Rank Fusion with the exact weights mentioned in the claim.",
+          "combined": false,
+          "decider_p": 0.9945,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Enterprise document search systems merge three distinct ranked lists—vector search, full text search, and knowledge graph expansion—through Reciprocal Rank Fusion with assigned signal weights [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

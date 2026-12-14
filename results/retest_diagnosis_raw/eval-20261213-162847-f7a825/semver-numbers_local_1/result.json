@@ -1,0 +1,338 @@
+{
+ "result": {
+  "research_id": "376ca1bc-685e-4217-90e6-02a803e6fe9c",
+  "summary": "The Semantic Versioning format is MAJOR.MINOR.PATCH [1].\nThe MAJOR version should be incremented when incompatible API changes are made [1].\nThe MINOR version should be incremented when functionality is added in a backwards compatible manner [1].\nThe PATCH version should be incremented when backwards compatible bug fixes are made [1].",
+  "findings": [
+   {
+    "phase": "Iteration 1",
+    "content": "Searched with 2 questions, found 7 results.",
+    "question": "In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?",
+    "documents": []
+   },
+   {
+    "phase": "Iteration 2",
+    "content": "Searched with 1 questions, found 3 results.",
+    "question": "In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?",
+    "documents": []
+   },
+   {
+    "phase": "Iteration 3",
+    "content": "Searched with 1 questions, found 6 results.",
+    "question": "In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?",
+    "documents": []
+   },
+   {
+    "phase": "Final synthesis",
+    "content": "The Semantic Versioning format is MAJOR.MINOR.PATCH [1].\nThe MAJOR version should be incremented when incompatible API changes are made [1].\nThe MINOR version should be incremented when functionality is added in a backwards compatible manner [1].\nThe PATCH version should be incremented when backwards compatible bug fixes are made [1].",
+    "question": "In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?",
+    "search_results": [
+     {
+      "title": "Semantic Versioning - DEV Community",
+      "url": "https://dev.to/kosign/semantic-versioning-24fk",
+      "snippet": "Semantic Versioning MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and …\n...\nSemantic Versioning - DEV Community Add reaction Like Unicorn Exploding Head Raised Hands Fire Jump to Comments Save Boost Pick as gem Copy link Copied to Clipboard Share to X Share to LinkedIn Share to Facebook Share to Mastodon Share Post via... Report Abuse Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you ",
+      "full_content": "Semantic Versioning MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and …\n...\nSemantic Versioning - DEV Community Add reaction Like Unicorn Exploding Head Raised Hands Fire Jump to Comments Save Boost Pick as gem Copy link Copied to Clipboard Share to X Share to LinkedIn Share to Facebook Share to Mastodon Share Post via... Report Abuse Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and PATCH version when you make backwards compatible bug fixes. Additional labels for pre-release and build metadata are available as extensions to the MAJOR.MINOR.PATCH format. https://semver.org Submit Preview Dismiss KOSIGN Follow If You Had to Build a Website Today, What Would You Build — and Why? # discuss # programming Do Hackathons Still Make Sense in the AI Era? # hackathon # ai # discuss # community How do you know a post actually worked — the quick spike, or someone finding it weeks later? # discuss # writing # beginners We're a place where coders share, stay up-to-date and grow their careers. Log in Create account",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Semantic Versioning - DEV Community",
+       "source": "https://dev.to/kosign/semantic-versioning-24fk",
+       "engine": "searxng",
+       "layer": "bonus"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "1"
+     },
+     {
+      "title": "Semantic Versioning for CSS - Software Engineering Stack Exchange",
+      "url": "http://programmers.stackexchange.com/a/431023",
+      "snippet": "I maintain a CSS framework that is versioning with semantic versioning. What changes to a CSS framework are considered major, minor, and patches? Specific…",
+      "full_content": "I maintain a CSS framework that is versioning with semantic versioning. What changes to a CSS framework are considered major, minor, and patches? Specific…",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Semantic Versioning for CSS - Software Engineering Stack Exchange",
+       "source": "http://programmers.stackexchange.com/a/431023",
+       "engine": "searxng",
+       "layer": "bonus"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "2"
+     },
+     {
+      "title": "lulessa/semver-cmp",
+      "url": "https://github.com/lulessa/semver-cmp",
+      "snippet": "Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ ",
+      "full_content": "Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cm\n...\n 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cmp.js semver-cmp.js View all files Repository files navigation semver-cmp Compare Semantic Versioning strings in major.minor.patch-pre.release format compliant with SemVer 2.0.0 spec ( http://semver.org/spec/v2.0.0.html ) Usage Copy the semver-cmp.js file into your project and require it (CommonJS-only for now). All comparison methods compare versions left to right (first argument against second). Methods available: gte , lt , cmp , cmppre , split Basic Usage semverCmp = require ( \"semver-cmp\" ) \n...\nVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. About Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Langu",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "lulessa/semver-cmp",
+       "source": "https://github.com/lulessa/semver-cmp",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "3"
+     },
+     {
+      "title": "coderaiser/minor",
+      "url": "https://github.com/coderaiser/minor",
+      "snippet": "Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions ",
+      "full_content": "Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 26 Commits 26 Commits Folders and files Name Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json pa\n...\n Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json package.json View all files Repository files navigation Minor [ ][LicenseURL] [ ][BuildStatusURL] [BuildStatusURL]: https://travis-ci.org/coderaiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ co\n...\neraiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ console . log ( minor ( 'major' , '1.0.0' ) ) ; /* 2.0.0 */ License MIT About Semantic versioning tool. Apply major, minor and patch to version. Resources Readme MIT license Activity Stars 6 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "coderaiser/minor",
+       "source": "https://github.com/coderaiser/minor",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "4"
+     },
+     {
+      "title": "sedzisz/semantic-version-action",
+      "url": "https://github.com/sedzisz/semantic-version-action",
+      "snippet": "Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags ma",
+      "full_content": "Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags matching v*.*.* (e.g., v1.2.3 ) or *.*.* (e.g., 1.2.3 ) Uses the latest semantic version tag as the base If no valid tags exist, starts from v0.0.0 Increments the appropriate version component (MAJOR, MINOR, or PATCH) based on detected changes Detection Modes label – Reads first PR label (e.g., feature , bug ) commit – Extracts from commit message: [fe\n...\nGitHub - sedzisz/semantic-version-action: Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Use this GitHub action with your project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folde\n...\nur project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last commit message Last commit date .github .github .idea .idea CHANGELOG.md CHANGELOG.md Dockerfile Dockerfile LICENSE LICENSE README.md README.md action.yml action.yml entrypoint.py entrypoint.py qodana.yaml qodana.yaml View all files Repository files navigation Semantic Version GitHub Action Automatically calculate the next semantic version ( MAJOR.MINOR.PATCH ) based on commit messages, branch names, or pull-request labels. Features Detects change type from commit mes",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "sedzisz/semantic-version-action",
+       "source": "https://github.com/sedzisz/semantic-version-action",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "5"
+     },
+     {
+      "title": "magnesci/semantic-error-csharp-python",
+      "url": "https://github.com/magnesci/semantic-error-csharp-python",
+      "snippet": "A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched account",
+      "full_content": "A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date cs cs py py LICENSE LICENSE README.md README.md View all files Repository files navigation semantic-error-csharp-python A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. About A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "magnesci/semantic-error-csharp-python",
+       "source": "https://github.com/magnesci/semantic-error-csharp-python",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "6"
+     },
+     {
+      "title": "Semantic system",
+      "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Semantic_system",
+      "snippet": "...\n...\nplies a jump of one disjunction (of 4 kleismas ) instead of one comma (of 3 kleismas ). Semantic system tuning Number Note Ratio Cents Interval 0 C 1/1 0 Unison 1 C+ 81/80 21,506 Pramana shruti, syntonic comma 2 C++ 128/125 41,059 Diesis, small quartertone 3 Db− 25/24 70,672 5-limit Lagu 4 Db 135/128 92,179 Major limma, 1st shruti 5 Db+ 16/15 111,731 Diatonic semitone, apotome 6 Db++ 27/25 133,238 Zarlino semitone 7 D−− 800/729 160,897 High neutral 2nd, Dlotkot 8 D− 10/9 182,404 Minor wh",
+      "full_content": "...\n...\nplies a jump of one disjunction (of 4 kleismas ) instead of one comma (of 3 kleismas ). Semantic system tuning Number Note Ratio Cents Interval 0 C 1/1 0 Unison 1 C+ 81/80 21,506 Pramana shruti, syntonic comma 2 C++ 128/125 41,059 Diesis, small quartertone 3 Db− 25/24 70,672 5-limit Lagu 4 Db 135/128 92,179 Major limma, 1st shruti 5 Db+ 16/15 111,731 Diatonic semitone, apotome 6 Db++ 27/25 133,238 Zarlino semitone 7 D−− 800/729 160,897 High neutral 2nd, Dlotkot 8 D− 10/9 182,404 Minor whole tone 9 D 9/8 203,910 Major whole tone, 9th harmonic 10 D+ 256/225 223,463 Double apotome 11 D++ 144/125 244,969 Low semifourth 12 Eb− 75/64 274,582 Low minor third 13 Eb 32/27 294,135 3-limit minor third \n...\nso used in tempered scales by certain European microtonal composers during the 19th century. In traditional music, quarter tones result above all from more or less equal divisions of minor thirds , fourths or fifths , rather than of semitones themselves. Contrary to what can often be read, there are no quarter tones amongst the Indian shrutis . Their extension in the Semantic scale does however include a significant number of quarter tones , resulting mostly from the product of a comma and a disjunction, i.e. 7 kleismas . Since disjunctions are 12 in number, there are thus 24 of this type, with ratios most commonly of 250/243 in 5-limit tuning , or of 36/25 in 7-limit tuning . Schisma The 5-\n...\n that in the Todi (morning) raga , the harmonic path taken to reach the minor second is that of ratio 256/243, whilst in the harmonic context of the Marva raga (evening), it is 135/128. The Todi harmony is extremely minor, whilst the Marva raga has an extremely major harmony, yet their difference in pitch is, by the standards of current musical practice, insignificant. Two different notes of the same schisma are considered by Indians as one same shruti , and are played with one same key on each version of the Semantic keyboard . For this reason, in 5-limit tuning , many notes on the Semantic have an undefined ratio between two different possible expressions. For its current interval selectio",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Semantic system",
+       "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Semantic_system",
+       "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+       "layer": "offline"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "7"
+     },
+     {
+      "title": "UMBEL",
+      "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/UMBEL",
+      "snippet": "\n...\n these entity classes. See also Cyc DBpedia Notes ^ \"New, Major Upgrade of UMBEL Released: version 1.50\" . UMBEL Web site. 11 May 2016. ^ Bergman, Michael K. (7 May 2019). \"UMBEL to Be Retired by End of 2019\" . AI3:::Adaptive Information . ^ See the [1] release announcement. ^ See http://umbel.org/resources/news/new-major-upgrade-of-umbel-released-version-1.50/ ^ \"UMBEL (Upper Mapping and Binding Exchange Layer)\" . UMBEL Web Site . Retrieved 8 February 2016 . ^ Sah, M; Wade, V (2012). \"A no",
+      "full_content": "\n...\n these entity classes. See also Cyc DBpedia Notes ^ \"New, Major Upgrade of UMBEL Released: version 1.50\" . UMBEL Web site. 11 May 2016. ^ Bergman, Michael K. (7 May 2019). \"UMBEL to Be Retired by End of 2019\" . AI3:::Adaptive Information . ^ See the [1] release announcement. ^ See http://umbel.org/resources/news/new-major-upgrade-of-umbel-released-version-1.50/ ^ \"UMBEL (Upper Mapping and Binding Exchange Layer)\" . UMBEL Web Site . Retrieved 8 February 2016 . ^ Sah, M; Wade, V (2012). \"A novel concept-based search for the web of data using UMBEL and a fuzzy retrieval model\" . The Semantic Web: Research and Applications . Berlin Heidelberg: Springer (published 27 May 2012). pp. 103– 118. ^ Sa\n...\nUMBEL For the part of a plant, see Umbel . UMBEL Developer Structured Dynamics Release 16 July 2008 Stable release UMBEL 1.50 / 10 May 2016 [ 1 ] Written in OWL 2 SKOS Type Ontology Semantic Web Linked Data Artificial intelligence License Creative Commons Attribution 3.0 UMBEL ( U pper M apping and B inding E xchange L ayer) is a logically organized knowledge graph of 34,000 concepts and entity types that can be used in information science for relating information from disparate sources to one another. It was retired at the end of 2019. [ 2 ] UMBEL was first released in July 2008. Version 1.00 was released in February 2011. [ 3 ] Its current release is version 1.50. [ 4 ] The grounding of th\n...\nnother. It was retired at the end of 2019. [ 2 ] UMBEL was first released in July 2008. Version 1.00 was released in February 2011. [ 3 ] Its current release is version 1.50. [ 4 ] The grounding of this information occurs by common reference to the permanent URIs for the UMBEL concepts; the connections within the UMBEL upper ontology enable concepts from sources at different levels of abstraction or specificity to be logically related. Since UMBEL is an open-source extract of the OpenCyc knowledge base , it can also take advantage of the reasoning capabilities within Cyc . UMBEL has two means to promote the semantic interoperability of information:. [ 5 ] It is: An ontology of about 35,000 r",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "UMBEL",
+       "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/UMBEL",
+       "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+       "layer": "offline"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "8"
+     }
+    ],
+    "documents": [
+     "page_content='Semantic Versioning MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and …\n...\nSemantic Versioning - DEV Community Add reaction Like Unicorn Exploding Head Raised Hands Fire Jump to Comments Save Boost Pick as gem Copy link Copied to Clipboard Share to X Share to LinkedIn Share to Facebook Share to Mastodon Share Post via... Report Abuse Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and PATCH version when you make backwards compatible bug fixes. Additional labels for pre-release and build metadata are available as extensions to the MAJOR.MINOR.PATCH format. https://semver.org Submit Preview Dismiss KOSIGN Follow If You Had to Build a Website Today, What Would You Build — and Why? # discuss # programming Do Hackathons Still Make Sense in the AI Era? # hackathon # ai # discuss # community How do you know a post actually worked — the quick spike, or someone finding it weeks later? # discuss # writing # beginners We're a place where coders share, stay up-to-date and grow their careers. Log in Create account' metadata={'source': 'source_1', 'title': 'Semantic Versioning - DEV Community', 'index': 1}",
+     "page_content='I maintain a CSS framework that is versioning with semantic versioning. What changes to a CSS framework are considered major, minor, and patches? Specific…' metadata={'source': 'source_2', 'title': 'Semantic Versioning for CSS - Software Engineering Stack Exchange', 'index': 2}",
+     "page_content='Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cm\n...\n 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cmp.js semver-cmp.js View all files Repository files navigation semver-cmp Compare Semantic Versioning strings in major.minor.patch-pre.release format compliant with SemVer 2.0.0 spec ( http://semver.org/spec/v2.0.0.html ) Usage Copy the semver-cmp.js file into your project and require it (CommonJS-only for now). All comparison methods compare versions left to right (first argument against second). Methods available: gte , lt , cmp , cmppre , split Basic Usage semverCmp = require ( \"semver-cmp\" ) \n...\nVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. About Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Langu' metadata={'source': 'source_3', 'title': 'lulessa/semver-cmp', 'index': 3}",
+     "page_content='Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 26 Commits 26 Commits Folders and files Name Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json pa\n...\n Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json package.json View all files Repository files navigation Minor [ ][LicenseURL] [ ][BuildStatusURL] [BuildStatusURL]: https://travis-ci.org/coderaiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ co\n...\neraiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ console . log ( minor ( 'major' , '1.0.0' ) ) ; /* 2.0.0 */ License MIT About Semantic versioning tool. Apply major, minor and patch to version. Resources Readme MIT license Activity Stars 6 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.' metadata={'source': 'source_4', 'title': 'coderaiser/minor', 'index': 4}",
+     "page_content='Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags matching v*.*.* (e.g., v1.2.3 ) or *.*.* (e.g., 1.2.3 ) Uses the latest semantic version tag as the base If no valid tags exist, starts from v0.0.0 Increments the appropriate version component (MAJOR, MINOR, or PATCH) based on detected changes Detection Modes label – Reads first PR label (e.g., feature , bug ) commit – Extracts from commit message: [fe\n...\nGitHub - sedzisz/semantic-version-action: Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Use this GitHub action with your project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folde\n...\nur project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last commit message Last commit date .github .github .idea .idea CHANGELOG.md CHANGELOG.md Dockerfile Dockerfile LICENSE LICENSE README.md README.md action.yml action.yml entrypoint.py entrypoint.py qodana.yaml qodana.yaml View all files Repository files navigation Semantic Version GitHub Action Automatically calculate the next semantic version ( MAJOR.MINOR.PATCH ) based on commit messages, branch names, or pull-request labels. Features Detects change type from commit mes' metadata={'source': 'source_5', 'title': 'sedzisz/semantic-version-action', 'index': 5}",
+     "page_content='A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date cs cs py py LICENSE LICENSE README.md README.md View all files Repository files navigation semantic-error-csharp-python A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. About A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.' metadata={'source': 'source_6', 'title': 'magnesci/semantic-error-csharp-python', 'index': 6}",
+     "page_content='...\n...\nplies a jump of one disjunction (of 4 kleismas ) instead of one comma (of 3 kleismas ). Semantic system tuning Number Note Ratio Cents Interval 0 C 1/1 0 Unison 1 C+ 81/80 21,506 Pramana shruti, syntonic comma 2 C++ 128/125 41,059 Diesis, small quartertone 3 Db− 25/24 70,672 5-limit Lagu 4 Db 135/128 92,179 Major limma, 1st shruti 5 Db+ 16/15 111,731 Diatonic semitone, apotome 6 Db++ 27/25 133,238 Zarlino semitone 7 D−− 800/729 160,897 High neutral 2nd, Dlotkot 8 D− 10/9 182,404 Minor whole tone 9 D 9/8 203,910 Major whole tone, 9th harmonic 10 D+ 256/225 223,463 Double apotome 11 D++ 144/125 244,969 Low semifourth 12 Eb− 75/64 274,582 Low minor third 13 Eb 32/27 294,135 3-limit minor third \n...\nso used in tempered scales by certain European microtonal composers during the 19th century. In traditional music, quarter tones result above all from more or less equal divisions of minor thirds , fourths or fifths , rather than of semitones themselves. Contrary to what can often be read, there are no quarter tones amongst the Indian shrutis . Their extension in the Semantic scale does however include a significant number of quarter tones , resulting mostly from the product of a comma and a disjunction, i.e. 7 kleismas . Since disjunctions are 12 in number, there are thus 24 of this type, with ratios most commonly of 250/243 in 5-limit tuning , or of 36/25 in 7-limit tuning . Schisma The 5-\n...\n that in the Todi (morning) raga , the harmonic path taken to reach the minor second is that of ratio 256/243, whilst in the harmonic context of the Marva raga (evening), it is 135/128. The Todi harmony is extremely minor, whilst the Marva raga has an extremely major harmony, yet their difference in pitch is, by the standards of current musical practice, insignificant. Two different notes of the same schisma are considered by Indians as one same shruti , and are played with one same key on each version of the Semantic keyboard . For this reason, in 5-limit tuning , many notes on the Semantic have an undefined ratio between two different possible expressions. For its current interval selectio' metadata={'source': 'source_7', 'title': 'Semantic system', 'index': 7}",
+     "page_content='\n...\n these entity classes. See also Cyc DBpedia Notes ^ \"New, Major Upgrade of UMBEL Released: version 1.50\" . UMBEL Web site. 11 May 2016. ^ Bergman, Michael K. (7 May 2019). \"UMBEL to Be Retired by End of 2019\" . AI3:::Adaptive Information . ^ See the [1] release announcement. ^ See http://umbel.org/resources/news/new-major-upgrade-of-umbel-released-version-1.50/ ^ \"UMBEL (Upper Mapping and Binding Exchange Layer)\" . UMBEL Web Site . Retrieved 8 February 2016 . ^ Sah, M; Wade, V (2012). \"A novel concept-based search for the web of data using UMBEL and a fuzzy retrieval model\" . The Semantic Web: Research and Applications . Berlin Heidelberg: Springer (published 27 May 2012). pp. 103– 118. ^ Sa\n...\nUMBEL For the part of a plant, see Umbel . UMBEL Developer Structured Dynamics Release 16 July 2008 Stable release UMBEL 1.50 / 10 May 2016 [ 1 ] Written in OWL 2 SKOS Type Ontology Semantic Web Linked Data Artificial intelligence License Creative Commons Attribution 3.0 UMBEL ( U pper M apping and B inding E xchange L ayer) is a logically organized knowledge graph of 34,000 concepts and entity types that can be used in information science for relating information from disparate sources to one another. It was retired at the end of 2019. [ 2 ] UMBEL was first released in July 2008. Version 1.00 was released in February 2011. [ 3 ] Its current release is version 1.50. [ 4 ] The grounding of th\n...\nnother. It was retired at the end of 2019. [ 2 ] UMBEL was first released in July 2008. Version 1.00 was released in February 2011. [ 3 ] Its current release is version 1.50. [ 4 ] The grounding of this information occurs by common reference to the permanent URIs for the UMBEL concepts; the connections within the UMBEL upper ontology enable concepts from sources at different levels of abstraction or specificity to be logically related. Since UMBEL is an open-source extract of the OpenCyc knowledge base , it can also take advantage of the reasoning capabilities within Cyc . UMBEL has two means to promote the semantic interoperability of information:. [ 5 ] It is: An ontology of about 35,000 r' metadata={'source': 'source_8', 'title': 'UMBEL', 'index': 8}"
+    ]
+   }
+  ],
+  "iterations": 3,
+  "questions": {},
+  "formatted_findings": "The Semantic Versioning format is MAJOR.MINOR.PATCH [1].\nThe MAJOR version should be incremented when incompatible API changes are made [1].\nThe MINOR version should be incremented when functionality is added in a backwards compatible manner [1].\nThe PATCH version should be incremented when backwards compatible bug fixes are made [1].\n\n\n\n## SEARCH QUESTIONS BY ITERATION\n\n\n #### Iteration 1:\n1. In semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n2. semantic versioning major minor patch meaning and when to increment each number\n\n #### Iteration 2:\n1. What are the standard definitions and rules for incrementing the MAJOR, MINOR, and PATCH numbers in Semantic Versioning (SemVer 2.0.0)?\n\n #### Iteration 3:\n1. What are the specific software development best practices and detailed criteria for determining if a new feature or change constitutes a \"Major\" (incompatible API change) versus a \"Minor\" (backwards-compatible functionality addition) release in Semantic Versioning?\n\n\n\n## DETAILED FINDINGS\n\n\n### Iteration 1\n\n\n### SEARCH QUESTION:\nIn semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n\n\n\nSearched with 2 questions, found 7 results.\n\n________________________________________________________________________________\n\n\n### Iteration 2\n\n\n### SEARCH QUESTION:\nIn semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n\n\n\nSearched with 1 questions, found 3 results.\n\n________________________________________________________________________________\n\n\n### Iteration 3\n\n\n### SEARCH QUESTION:\nIn semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n\n\n\nSearched with 1 questions, found 6 results.\n\n________________________________________________________________________________\n\n\n### Final synthesis\n\n\n### SEARCH QUESTION:\nIn semantic versioning, what do the three numbers of a version such as 2.4.1 mean, and when should each be increased?\n\n\n\nThe Semantic Versioning format is MAJOR.MINOR.PATCH [1].\nThe MAJOR version should be incremented when incompatible API changes are made [1].\nThe MINOR version should be incremented when functionality is added in a backwards compatible manner [1].\nThe PATCH version should be incremented when backwards compatible bug fixes are made [1].\n\n________________________________________________________________________________\n\n",
+  "sources": [
+   {
+    "title": "Semantic Versioning - DEV Community",
+    "url": "https://dev.to/kosign/semantic-versioning-24fk",
+    "snippet": "Semantic Versioning MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and …\n...\nSemantic Versioning - DEV Community Add reaction Like Unicorn Exploding Head Raised Hands Fire Jump to Comments Save Boost Pick as gem Copy link Copied to Clipboard Share to X Share to LinkedIn Share to Facebook Share to Mastodon Share Post via... Report Abuse Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you ",
+    "full_content": "Semantic Versioning MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and …\n...\nSemantic Versioning - DEV Community Add reaction Like Unicorn Exploding Head Raised Hands Fire Jump to Comments Save Boost Pick as gem Copy link Copied to Clipboard Share to X Share to LinkedIn Share to Facebook Share to Mastodon Share Post via... Report Abuse Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and PATCH version when you make backwards compatible bug fixes. Additional labels for pre-release and build metadata are available as extensions to the MAJOR.MINOR.PATCH format. https://semver.org Submit Preview Dismiss KOSIGN Follow If You Had to Build a Website Today, What Would You Build — and Why? # discuss # programming Do Hackathons Still Make Sense in the AI Era? # hackathon # ai # discuss # community How do you know a post actually worked — the quick spike, or someone finding it weeks later? # discuss # writing # beginners We're a place where coders share, stay up-to-date and grow their careers. Log in Create account",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Semantic Versioning - DEV Community",
+     "source": "https://dev.to/kosign/semantic-versioning-24fk",
+     "engine": "searxng",
+     "layer": "bonus"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "1"
+   },
+   {
+    "title": "Semantic Versioning for CSS - Software Engineering Stack Exchange",
+    "url": "http://programmers.stackexchange.com/a/431023",
+    "snippet": "I maintain a CSS framework that is versioning with semantic versioning. What changes to a CSS framework are considered major, minor, and patches? Specific…",
+    "full_content": "I maintain a CSS framework that is versioning with semantic versioning. What changes to a CSS framework are considered major, minor, and patches? Specific…",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Semantic Versioning for CSS - Software Engineering Stack Exchange",
+     "source": "http://programmers.stackexchange.com/a/431023",
+     "engine": "searxng",
+     "layer": "bonus"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "2"
+   },
+   {
+    "title": "lulessa/semver-cmp",
+    "url": "https://github.com/lulessa/semver-cmp",
+    "snippet": "Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ ",
+    "full_content": "Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec.\n...\nGitHub - lulessa/semver-cmp: Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cm\n...\n 10 Commits Folders and files Name Name Last commit message Last commit date test test .gitignore .gitignore README.md README.md package.json package.json semver-cmp.coffee semver-cmp.coffee semver-cmp.js semver-cmp.js View all files Repository files navigation semver-cmp Compare Semantic Versioning strings in major.minor.patch-pre.release format compliant with SemVer 2.0.0 spec ( http://semver.org/spec/v2.0.0.html ) Usage Copy the semver-cmp.js file into your project and require it (CommonJS-only for now). All comparison methods compare versions left to right (first argument against second). Methods available: gte , lt , cmp , cmppre , split Basic Usage semverCmp = require ( \"semver-cmp\" ) \n...\nVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. About Compare Semantic Versioning strings in major.minor.patch-pre.release format per SemVer 2.0.0 spec. Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Langu",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "lulessa/semver-cmp",
+     "source": "https://github.com/lulessa/semver-cmp",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "3"
+   },
+   {
+    "title": "coderaiser/minor",
+    "url": "https://github.com/coderaiser/minor",
+    "snippet": "Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions ",
+    "full_content": "Semantic versioning tool. Apply major, minor and patch to version.\n...\nGitHub - coderaiser/minor: Semantic versioning tool. Apply major, minor and patch to version. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 26 Commits 26 Commits Folders and files Name Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json pa\n...\n Name Last commit message Last commit date lib lib test test .gitignore .gitignore .npmignore .npmignore .travis.yml .travis.yml ChangeLog ChangeLog LICENSE LICENSE README.md README.md package.json package.json View all files Repository files navigation Minor [ ][LicenseURL] [ ][BuildStatusURL] [BuildStatusURL]: https://travis-ci.org/coderaiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ co\n...\neraiser/minor \"Build Status\"\" [LicenseURL]: https://tldrlegal.com/license/mit-license \"MIT License\" Semantic versioning tool. Apply major, minor and patch to version. Install npm i minor --save How to use? var minor = require ( 'minor' ) , console . log ( minor ( 'patch' , '1.0.0' ) ) ; /* 1.0.1*/ console . log ( minor ( 'minor' , '1.0.0' ) ) ; /* 1.1.0 */ console . log ( minor ( 'major' , '1.0.0' ) ) ; /* 2.0.0 */ License MIT About Semantic versioning tool. Apply major, minor and patch to version. Resources Readme MIT license Activity Stars 6 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "coderaiser/minor",
+     "source": "https://github.com/coderaiser/minor",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "4"
+   },
+   {
+    "title": "sedzisz/semantic-version-action",
+    "url": "https://github.com/sedzisz/semantic-version-action",
+    "snippet": "Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags ma",
+    "full_content": "Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows.\n...\nnputs: type – Detection mode: label , commit , or branch (default: label ) map – JSON mapping of tokens to bump types (required) Outputs: version – e.g. v1.4.2 release_needed – true or false release_id – e.g. 1.4.2 Versioning Logic The action automatically determines the current version by scanning Git tags in the repository: Searches for tags matching v*.*.* (e.g., v1.2.3 ) or *.*.* (e.g., 1.2.3 ) Uses the latest semantic version tag as the base If no valid tags exist, starts from v0.0.0 Increments the appropriate version component (MAJOR, MINOR, or PATCH) based on detected changes Detection Modes label – Reads first PR label (e.g., feature , bug ) commit – Extracts from commit message: [fe\n...\nGitHub - sedzisz/semantic-version-action: Reusable GitHub Action that generates semantic versions (MAJOR.MINOR.PATCH) from code changes, enabling consistent and automated release workflows. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Use this GitHub action with your project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folde\n...\nur project Add this Action to an existing workflow or create a new one View on Marketplace master Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last commit message Last commit date .github .github .idea .idea CHANGELOG.md CHANGELOG.md Dockerfile Dockerfile LICENSE LICENSE README.md README.md action.yml action.yml entrypoint.py entrypoint.py qodana.yaml qodana.yaml View all files Repository files navigation Semantic Version GitHub Action Automatically calculate the next semantic version ( MAJOR.MINOR.PATCH ) based on commit messages, branch names, or pull-request labels. Features Detects change type from commit mes",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "sedzisz/semantic-version-action",
+     "source": "https://github.com/sedzisz/semantic-version-action",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "5"
+   },
+   {
+    "title": "magnesci/semantic-error-csharp-python",
+    "url": "https://github.com/magnesci/semantic-error-csharp-python",
+    "snippet": "A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched account",
+    "full_content": "A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.\n...\nGitHub - magnesci/semantic-error-csharp-python: A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date cs cs py py LICENSE LICENSE README.md README.md View all files Repository files navigation semantic-error-csharp-python A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. About A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1. Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "magnesci/semantic-error-csharp-python",
+     "source": "https://github.com/magnesci/semantic-error-csharp-python",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "6"
+   },
+   {
+    "title": "Semantic system",
+    "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Semantic_system",
+    "snippet": "...\n...\nplies a jump of one disjunction (of 4 kleismas ) instead of one comma (of 3 kleismas ). Semantic system tuning Number Note Ratio Cents Interval 0 C 1/1 0 Unison 1 C+ 81/80 21,506 Pramana shruti, syntonic comma 2 C++ 128/125 41,059 Diesis, small quartertone 3 Db− 25/24 70,672 5-limit Lagu 4 Db 135/128 92,179 Major limma, 1st shruti 5 Db+ 16/15 111,731 Diatonic semitone, apotome 6 Db++ 27/25 133,238 Zarlino semitone 7 D−− 800/729 160,897 High neutral 2nd, Dlotkot 8 D− 10/9 182,404 Minor wh",
+    "full_content": "...\n...\nplies a jump of one disjunction (of 4 kleismas ) instead of one comma (of 3 kleismas ). Semantic system tuning Number Note Ratio Cents Interval 0 C 1/1 0 Unison 1 C+ 81/80 21,506 Pramana shruti, syntonic comma 2 C++ 128/125 41,059 Diesis, small quartertone 3 Db− 25/24 70,672 5-limit Lagu 4 Db 135/128 92,179 Major limma, 1st shruti 5 Db+ 16/15 111,731 Diatonic semitone, apotome 6 Db++ 27/25 133,238 Zarlino semitone 7 D−− 800/729 160,897 High neutral 2nd, Dlotkot 8 D− 10/9 182,404 Minor whole tone 9 D 9/8 203,910 Major whole tone, 9th harmonic 10 D+ 256/225 223,463 Double apotome 11 D++ 144/125 244,969 Low semifourth 12 Eb− 75/64 274,582 Low minor third 13 Eb 32/27 294,135 3-limit minor third \n...\nso used in tempered scales by certain European microtonal composers during the 19th century. In traditional music, quarter tones result above all from more or less equal divisions of minor thirds , fourths or fifths , rather than of semitones themselves. Contrary to what can often be read, there are no quarter tones amongst the Indian shrutis . Their extension in the Semantic scale does however include a significant number of quarter tones , resulting mostly from the product of a comma and a disjunction, i.e. 7 kleismas . Since disjunctions are 12 in number, there are thus 24 of this type, with ratios most commonly of 250/243 in 5-limit tuning , or of 36/25 in 7-limit tuning . Schisma The 5-\n...\n that in the Todi (morning) raga , the harmonic path taken to reach the minor second is that of ratio 256/243, whilst in the harmonic context of the Marva raga (evening), it is 135/128. The Todi harmony is extremely minor, whilst the Marva raga has an extremely major harmony, yet their difference in pitch is, by the standards of current musical practice, insignificant. Two different notes of the same schisma are considered by Indians as one same shruti , and are played with one same key on each version of the Semantic keyboard . For this reason, in 5-limit tuning , many notes on the Semantic have an undefined ratio between two different possible expressions. For its current interval selectio",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Semantic system",
+     "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Semantic_system",
+     "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+     "layer": "offline"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "7"
+   },
+   {
+    "title": "UMBEL",
+    "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/UMBEL",
+    "snippet": "\n...\n these entity classes. See also Cyc DBpedia Notes ^ \"New, Major Upgrade of UMBEL Released: version 1.50\" . UMBEL Web site. 11 May 2016. ^ Bergman, Michael K. (7 May 2019). \"UMBEL to Be Retired by End of 2019\" . AI3:::Adaptive Information . ^ See the [1] release announcement. ^ See http://umbel.org/resources/news/new-major-upgrade-of-umbel-released-version-1.50/ ^ \"UMBEL (Upper Mapping and Binding Exchange Layer)\" . UMBEL Web Site . Retrieved 8 February 2016 . ^ Sah, M; Wade, V (2012). \"A no",
+    "full_content": "\n...\n these entity classes. See also Cyc DBpedia Notes ^ \"New, Major Upgrade of UMBEL Released: version 1.50\" . UMBEL Web site. 11 May 2016. ^ Bergman, Michael K. (7 May 2019). \"UMBEL to Be Retired by End of 2019\" . AI3:::Adaptive Information . ^ See the [1] release announcement. ^ See http://umbel.org/resources/news/new-major-upgrade-of-umbel-released-version-1.50/ ^ \"UMBEL (Upper Mapping and Binding Exchange Layer)\" . UMBEL Web Site . Retrieved 8 February 2016 . ^ Sah, M; Wade, V (2012). \"A novel concept-based search for the web of data using UMBEL and a fuzzy retrieval model\" . The Semantic Web: Research and Applications . Berlin Heidelberg: Springer (published 27 May 2012). pp. 103– 118. ^ Sa\n...\nUMBEL For the part of a plant, see Umbel . UMBEL Developer Structured Dynamics Release 16 July 2008 Stable release UMBEL 1.50 / 10 May 2016 [ 1 ] Written in OWL 2 SKOS Type Ontology Semantic Web Linked Data Artificial intelligence License Creative Commons Attribution 3.0 UMBEL ( U pper M apping and B inding E xchange L ayer) is a logically organized knowledge graph of 34,000 concepts and entity types that can be used in information science for relating information from disparate sources to one another. It was retired at the end of 2019. [ 2 ] UMBEL was first released in July 2008. Version 1.00 was released in February 2011. [ 3 ] Its current release is version 1.50. [ 4 ] The grounding of th\n...\nnother. It was retired at the end of 2019. [ 2 ] UMBEL was first released in July 2008. Version 1.00 was released in February 2011. [ 3 ] Its current release is version 1.50. [ 4 ] The grounding of this information occurs by common reference to the permanent URIs for the UMBEL concepts; the connections within the UMBEL upper ontology enable concepts from sources at different levels of abstraction or specificity to be logically related. Since UMBEL is an open-source extract of the OpenCyc knowledge base , it can also take advantage of the reasoning capabilities within Cyc . UMBEL has two means to promote the semantic interoperability of information:. [ 5 ] It is: An ontology of about 35,000 r",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "UMBEL",
+     "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/UMBEL",
+     "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+     "layer": "offline"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "8"
+   }
+  ]
+ },
+ "error": null,
+ "elapsed_s": 83.8
+}

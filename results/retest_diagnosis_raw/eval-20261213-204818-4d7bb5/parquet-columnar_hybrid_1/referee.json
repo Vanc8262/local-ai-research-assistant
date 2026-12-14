@@ -1,0 +1,603 @@
+{
+  "summary": {
+    "statements": 13,
+    "cited": 13,
+    "uncited": 0,
+    "supported": 12,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.077,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Row-Based Storage: CSV is a row-based format, meaning data is stored sequentially line by line .",
+      "raw": "Row-Based Storage:** CSV is a row-based format, meaning data is stored sequentially line by line [1, 8, 11].",
+      "citations": [
+        "1",
+        "8",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When an analytical query requests only a few specific columns from a wide table, a CSV reader is forced to parse and scan every byte of every row and column, wasting CPU cycles and memory on unneeded data .",
+      "raw": "When an analytical query requests only a few specific columns from a wide table, a CSV reader is forced to parse and scan every byte of every row and column, wasting CPU cycles and memory on unneeded data [3, 11, 13].",
+      "citations": [
+        "3",
+        "11",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, Apache Parquet uses a columnar storage structure that organizes data column by column .",
+      "raw": "In contrast, Apache Parquet uses a columnar storage structure that organizes data column by column [1, 4, 11].",
+      "citations": [
+        "1",
+        "4",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This allows analytical query engines to perform column pruning\u2014reading only the specific columns requested by the query and completely skipping the rest .",
+      "raw": "This allows analytical query engines to perform **column pruning**\u2014reading only the specific columns requested by the query and completely skipping the rest [5, 10, 13].",
+      "citations": [
+        "5",
+        "10",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Reduced Disk I/O: Because Parquet allows query engines to fetch only the necessary columns rather than scanning entire datasets or full files, it drastically reduces disk I/O operations and memory usage .",
+      "raw": "**Reduced Disk I/O:** Because Parquet allows query engines to fetch only the necessary columns rather than scanning entire datasets or full files, it drastically reduces disk I/O operations and memory usage [2, 3, 11].",
+      "citations": [
+        "2",
+        "3",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Advanced Compression: CSV files are plain text formats that typically lack built-in compression (unless compressed externally) .",
+      "raw": "**Advanced Compression:** CSV files are plain text formats that typically lack built-in compression (unless compressed externally) [1, 17].",
+      "citations": [
+        "1",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Parquet stores homogeneous data types together by column, enabling much more efficient compression algorithms (such as Snappy, Zstd, dictionary encoding, and run-length encoding) .",
+      "raw": "Parquet stores homogeneous data types together by column, enabling much more efficient compression algorithms (such as Snappy, Zstd, dictionary encoding, and run-length encoding) [1, 2, 9].",
+      "citations": [
+        "1",
+        "2",
+        "9"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This results in file sizes that are often 2 to 10 times smaller than equivalent CSV files, meaning less data needs to be transferred from disk .",
+      "raw": "This results in file sizes that are often 2 to 10 times smaller than equivalent CSV files, meaning less data needs to be transferred from disk [1, 7, 18].",
+      "citations": [
+        "1",
+        "7",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Predicate Pushdown and Metadata: Parquet files embed structural metadata and statistics (such as min/max values per row group) directly in the file footer .",
+      "raw": "**Predicate Pushdown and Metadata:** Parquet files embed structural metadata and statistics (such as min/max values per row group) directly in the file footer [5, 7, 12].",
+      "citations": [
+        "5",
+        "7",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This metadata enables predicate pushdown, allowing query engines to skip entire row groups or time-partitioned files that do not match the query's filter conditions before reading a single byte of actual data .",
+      "raw": "This metadata enables **predicate pushdown**, allowing query engines to skip entire row groups or time-partitioned files that do not match the query's filter conditions before reading a single byte of actual data [5, 7, 12].",
+      "citations": [
+        "5",
+        "7",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, operations like `count(*)` can often be answered instantly using row-group metadata rather than scanning the rows .",
+      "raw": "Additionally, operations like `count(*)` can often be answered instantly using row-group metadata rather than scanning the rows [5, 21].",
+      "citations": [
+        "5",
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Vectorized Execution: Modern analytical query engines can leverage Parquet's structured, typed columnar layout to perform vectorized processing, executing operations on entire columns simultaneously rather than iterating row by row .",
+      "raw": "**Vectorized Execution:** Modern analytical query engines can leverage Parquet's structured, typed columnar layout to perform vectorized processing, executing operations on entire columns simultaneously rather than iterating row by row [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While CSV files remain useful for small datasets, human readability, and simple data interchange , these combined optimizations make Parquet 10 to 100 times faster for analytical workloads .",
+      "raw": "While CSV files remain useful for small datasets, human readability, and simple data interchange [1, 12, 21], these combined optimizations make Parquet 10 to 100 times faster for analytical workloads [1, 18].",
+      "citations": [
+        "1",
+        "12",
+        "21",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Row-Based Storage: CSV is a row-based format, meaning data is stored sequentially line by line .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.690; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.690282,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Row-Based Storage: CSV is a row-based format, meaning data is stored sequentially line by line .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.785; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.784774,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Row-Based Storage: CSV is a row-based format, meaning data is stored sequentially line by line .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.835; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.834556,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When an analytical query requests only a few specific columns from a wide table, a CSV reader is forced to parse and scan every byte of every row and column, wasting CPU cycles and memory on unneeded data .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.835; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.834654,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When an analytical query requests only a few specific columns from a wide table, a CSV reader is forced to parse and scan every byte of every row and column, wasting CPU cycles and memory on unneeded data .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.823; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.822573,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When an analytical query requests only a few specific columns from a wide table, a CSV reader is forced to parse and scan every byte of every row and column, wasting CPU cycles and memory on unneeded data .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.694; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.694166,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Apache Parquet uses a columnar storage structure that organizes data column by column .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931982,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Apache Parquet uses a columnar storage structure that organizes data column by column .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.913; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.912797,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Apache Parquet uses a columnar storage structure that organizes data column by column .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.825; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.824598,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This allows analytical query engines to perform column pruning\u2014reading only the specific columns requested by the query and completely skipping the rest .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931025,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This allows analytical query engines to perform column pruning\u2014reading only the specific columns requested by the query and completely skipping the rest .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929623,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This allows analytical query engines to perform column pruning\u2014reading only the specific columns requested by the query and completely skipping the rest .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946295,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reduced Disk I/O: Because Parquet allows query engines to fetch only the necessary columns rather than scanning entire datasets or full files, it drastically reduces disk I/O operations and memory usage .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.831; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.830579,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reduced Disk I/O: Because Parquet allows query engines to fetch only the necessary columns rather than scanning entire datasets or full files, it drastically reduces disk I/O operations and memory usage .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.864215,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reduced Disk I/O: Because Parquet allows query engines to fetch only the necessary columns rather than scanning entire datasets or full files, it drastically reduces disk I/O operations and memory usage .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.904744,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced Compression: CSV files are plain text formats that typically lack built-in compression (unless compressed externally) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.805; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.804906,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced Compression: CSV files are plain text formats that typically lack built-in compression (unless compressed externally) .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.767; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.767452,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Parquet stores homogeneous data types together by column, enabling much more efficient compression algorithms (such as Snappy, Zstd, dictionary encoding, and run-length encoding) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.046 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.046425,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Parquet stores homogeneous data types together by column, enabling much more efficient compression algorithms (such as Snappy, Zstd, dictionary encoding, and run-length encoding) .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.070 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.069903,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Parquet stores homogeneous data types together by column, enabling much more efficient compression algorithms (such as Snappy, Zstd, dictionary encoding, and run-length encoding) .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.061 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.061137,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This results in file sizes that are often 2 to 10 times smaller than equivalent CSV files, meaning less data needs to be transferred from disk .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936073,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This results in file sizes that are often 2 to 10 times smaller than equivalent CSV files, meaning less data needs to be transferred from disk .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 2",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.339356,
+      "missing": [
+        "2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This results in file sizes that are often 2 to 10 times smaller than equivalent CSV files, meaning less data needs to be transferred from disk .",
+      "index": "18",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.125 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.125099,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Predicate Pushdown and Metadata: Parquet files embed structural metadata and statistics (such as min/max values per row group) directly in the file footer .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.901; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.900731,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Predicate Pushdown and Metadata: Parquet files embed structural metadata and statistics (such as min/max values per row group) directly in the file footer .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.901726,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Predicate Pushdown and Metadata: Parquet files embed structural metadata and statistics (such as min/max values per row group) directly in the file footer .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.026 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.026046,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This metadata enables predicate pushdown, allowing query engines to skip entire row groups or time-partitioned files that do not match the query's filter conditions before reading a single byte of actual data .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.907; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.907279,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This metadata enables predicate pushdown, allowing query engines to skip entire row groups or time-partitioned files that do not match the query's filter conditions before reading a single byte of actual data .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.818; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.818436,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This metadata enables predicate pushdown, allowing query engines to skip entire row groups or time-partitioned files that do not match the query's filter conditions before reading a single byte of actual data .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.242; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.242277,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, operations like `count(*)` can often be answered instantly using row-group metadata rather than scanning the rows .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947858,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, operations like `count(*)` can often be answered instantly using row-group metadata rather than scanning the rows .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952117,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vectorized Execution: Modern analytical query engines can leverage Parquet's structured, typed columnar layout to perform vectorized processing, executing operations on entire columns simultaneously rather than iterating row by row .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951196,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While CSV files remain useful for small datasets, human readability, and simple data interchange , these combined optimizations make Parquet 10 to 100 times faster for analytical workloads .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.840; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.840087,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While CSV files remain useful for small datasets, human readability, and simple data interchange , these combined optimizations make Parquet 10 to 100 times faster for analytical workloads .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.090 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.089502,
+      "missing": [
+        "10",
+        "100"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While CSV files remain useful for small datasets, human readability, and simple data interchange , these combined optimizations make Parquet 10 to 100 times faster for analytical workloads .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.813; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.813213,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While CSV files remain useful for small datasets, human readability, and simple data interchange , these combined optimizations make Parquet 10 to 100 times faster for analytical workloads .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.502; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.502439,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

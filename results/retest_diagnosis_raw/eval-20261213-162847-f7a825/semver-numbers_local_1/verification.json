@@ -1,0 +1,111 @@
+{
+  "summary": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 4,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The Semantic Versioning format is MAJOR.MINOR.PATCH .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and PATCH version when you make backwards compatible bug fixes.",
+          "reason": "The passages explicitly define the Semantic Versioning format using the pattern MAJOR.MINOR.PATCH.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Semantic Versioning format is MAJOR.MINOR.PATCH [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The MAJOR version should be incremented when incompatible API changes are made .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and PATCH version when you make backwards compatible bug fixes.",
+          "reason": "The source explicitly states to increment the MAJOR version when incompatible API changes are made.",
+          "combined": false,
+          "decider_p": 1.0,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The MAJOR version should be incremented when incompatible API changes are made [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The MINOR version should be incremented when functionality is added in a backwards compatible manner .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and PATCH version when you make backwards compatible bug fixes.",
+          "reason": "The source states that the MINOR version is incremented when functionality is added in a backwards compatible manner.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The MINOR version should be incremented when functionality is added in a backwards compatible manner [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The PATCH version should be incremented when backwards compatible bug fixes are made .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Given a version number MAJOR.MINOR.PATCH, increment the: MAJOR version when you make incompatible API changes, MINOR version when you add functionality in a backwards compatible manner, and PATCH version when you make backwards compatible bug fixes.",
+          "reason": "The source explicitly states that the PATCH version should be incremented when backward compatible bug fixes are made.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The PATCH version should be incremented when backwards compatible bug fixes are made [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

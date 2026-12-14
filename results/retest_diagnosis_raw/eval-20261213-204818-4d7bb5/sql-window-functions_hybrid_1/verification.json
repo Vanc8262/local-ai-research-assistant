@@ -1,0 +1,464 @@
+{
+  "summary": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 25,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The fundamental difference between `GROUP BY` aggregation and SQL window functions lies in row preservation versus data reduction , .",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Fewer rows than you started with means GROUP BY . The same rows with more context means a window.",
+          "reason": "The passage explicitly states that GROUP BY reduces rows while window functions preserve them, directly supporting the claim about row preservation versus data reduction.",
+          "combined": false,
+          "decider_p": 0.9934,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Data Reduction vs. Data Preservation\n- GROUP BY: Aggregates data by reducing the number of rows, ideal for summarizing datasets.\n- Window Functions: Retains all rows, making it suitable for detailed row-level analyses.",
+          "reason": "The source explicitly contrasts GROUP BY as reducing rows and window functions as preserving rows in a dedicated section.",
+          "combined": false,
+          "decider_p": 0.9978,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The fundamental difference between `GROUP BY` aggregation and SQL window functions lies in **row preservation versus data reduction** [1], [3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "`GROUP BY` Aggregation: This approach collapses and squashes multiple input rows into a single summary row per group , , .",
+      "citations": [
+        "1",
+        "4",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "GROUP BY collapses rows.",
+          "reason": "The source explicitly states that 'GROUP BY collapses rows' while noting that window functions keep them.",
+          "combined": false,
+          "decider_p": 0.9929,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source explicitly states that window functions do not combine rows into a single row, contradicting the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "GROUP BY collapses rows to provide a single summary result per group",
+          "reason": "The passage explicitly states that GROUP BY collapses rows to provide a single summary result per group.",
+          "combined": false,
+          "decider_p": 0.9943,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**`GROUP BY` Aggregation:** This approach collapses and squashes multiple input rows into a single summary row per group [1], [4], [8].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Window Functions: In contrast, window functions compute aggregate, ranking, or value calculations over a set of rows (defined by the `OVER` and `PARTITION BY` clauses) without merging or reducing the input rows , , .",
+      "citations": [
+        "4",
+        "5",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "rows are not combined into a single row; rather, each row maintains its individuality.",
+          "reason": "The source explicitly states that window functions do not merge or reduce input rows, supporting the claim's assertion about maintaining individuality.",
+          "combined": false,
+          "decider_p": 0.9749,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A SQL window function calculates a value for each row from a set of rows related to that row, without merging those rows into one the way GROUP BY does.",
+          "reason": "The passage explicitly states that window functions compute values over a set of rows without merging them, which aligns with the claim.",
+          "combined": false,
+          "decider_p": 0.9978,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Rows returned\nSame as the input",
+          "reason": "the decider doubts it (p 0.78, confidence 0.24); The source explicitly states that window functions return the same number of rows as the input, matching the claim.",
+          "combined": false,
+          "decider_p": 0.7818,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Window Functions:** In contrast, window functions compute aggregate, ranking, or value calculations over a set of rows (defined by the `OVER` and `PARTITION BY` clauses) without merging or reducing the input rows [4], [5], [9].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Every original detail row survives, and the calculation result is simply appended as a new column alongside each row , , .",
+      "citations": [
+        "1",
+        "5",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A window function calculates the same aggregate but returns every original row with the group value attached alongside it.",
+          "reason": "The passage explicitly states that window functions retain every original row while attaching the calculated group value as a new column, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9901,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Use a window function when every row must stay in the result with a rank, a running total, a group total, or a neighboring row's value beside it.",
+          "reason": "The source explicitly states that window functions are used when 'every row must stay in the result' alongside calculated values like ranks or totals, which matches the claim about original details surviving with appended calculations.",
+          "combined": false,
+          "decider_p": 0.9591,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In contrast, we use a Window Function with PARTITION BY branch to calculate the same total profit but include it as a new column alongside all original detailed rows.",
+          "reason": "The passage explicitly states that window functions keep the original detailed rows and append the calculated aggregate as a new column.",
+          "combined": false,
+          "decider_p": 0.9887,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Every original detail row survives, and the calculation result is simply appended as a new column alongside each row [1], [5], [8].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "This allows you to work with aggregate and non-aggregate values simultaneously .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Since rows are not squashed together while using window functions, you can work with aggregate and non-aggregate values simultaneously.",
+          "reason": "The passage explicitly states that window functions allow working with both aggregate and non-aggregate values simultaneously.",
+          "combined": false,
+          "decider_p": 0.9972,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This allows you to work with aggregate and non-aggregate values simultaneously [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Because of these structural differences, `GROUP BY` answers high-level summary questions (e.g., \"What is the total revenue by region?\"), whereas window functions answer summary-plus-detail questions (e.g., \"Show me every transaction alongside its region's total revenue\") .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In other words, GROUP BY answers a summary question, while a window function answers a summary-plus-detail question.",
+          "reason": "The passage explicitly states that GROUP BY handles summary questions while window functions handle summary-plus-detail questions.",
+          "combined": false,
+          "decider_p": 0.9919,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because of these structural differences, `GROUP BY` answers high-level summary questions (e.g., \"What is the total revenue by region?\"), whereas window functions answer summary-plus-detail questions (e.g., \"Show me every transaction alongside its region's total revenue\") [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "While `GROUP BY` is ideal for high-level dashboard summaries, quarterly reports, and grouped financial metrics , window functions are uniquely suited for complex row-level analytics and calculations that cannot be achieved cleanly in a single pass with `GROUP BY` , , .",
+      "citations": [
+        "3",
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "While `GROUP BY` is ideal for high-level dashboard summaries, quarterly reports, and grouped financial metrics , window functions are uniquely suited for complex row-level analytics and calculations that cannot be achieved cleanly in a single pass with `GROUP BY` , , .",
+          "reason": "the model's quote is not in the source: The passages explicitly confirm that GROUP BY is ideal for those specific summary contexts while window functions are suited for detailed row-level analyses.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The test: if you need the detail and the summary on the same row, it is a window function. If you only want the summary, GROUP BY is simpler and faster.",
+          "reason": "The source explicitly states that window functions are used when detail rows must be retained alongside group summaries, whereas GROUP BY collapses rows, supporting the claim about their unique suitability for complex row-level analytics.",
+          "combined": false,
+          "decider_p": 0.9653,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| GROUP BY | Best for collapsed summaries such as totals, counts, and averages by category |\n| Window Function | Best for row-level analytics with totals, rankings, and comparisons alongside each row |",
+          "reason": "The source explicitly contrasts GROUP BY for summaries with window functions for row-level analytics containing totals, rankings, and comparisons.",
+          "combined": false,
+          "decider_p": 0.9485,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While `GROUP BY` is ideal for high-level dashboard summaries, quarterly reports, and grouped financial metrics [3], window functions are uniquely suited for complex row-level analytics and calculations that cannot be achieved cleanly in a single pass with `GROUP BY` [1], [2], [3].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Running Totals and Moving Averages: Calculating cumulative metrics over a sorted set of rows , , .",
+      "citations": [
+        "1",
+        "3",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Only windows can do running totals, ranking, \"each row against its group average\", and \"the previous row's value\".",
+          "reason": "The passage explicitly states that window functions are required for calculating running totals.",
+          "combined": false,
+          "decider_p": 0.8565,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Window Functions: Enables detailed trend analyses, running totals, and more sophisticated insights.",
+          "reason": "the decider doubts it (p 0.46, confidence 0.01); The passage explicitly states that window functions enable running totals.",
+          "combined": false,
+          "decider_p": 0.4569,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "SQL window functions rank rows, keep running totals and moving averages,",
+          "reason": "The passage explicitly states that SQL window functions are used to keep running totals and moving averages.",
+          "combined": false,
+          "decider_p": 0.9746,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Running Totals and Moving Averages:** Calculating cumulative metrics over a sorted set of rows [1], [3], [5].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Ranking and Row Numbering: Assigning positions or rankings within a partition using functions like `ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()` (often used in \"Top N per group\" queries) , .",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Standard syntaxes are SUM, AVG, COUNT, MAX, and MIN. | Common syntaxes are ROW_NUMBER, RANK, LAG, LEAD, and SUM with PARTITION BY. |",
+          "reason": "The table explicitly lists ROW_NUMBER and RANK as common syntaxes for window functions.",
+          "combined": false,
+          "decider_p": 0.9562,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ranking functions (ROW_NUMBER, RANK, DENSE_RANK, NTILE, PERCENT_RANK, CUME_DIST) number or position rows.",
+          "reason": "The text explicitly states that these functions number or position rows within partitions.",
+          "combined": false,
+          "decider_p": 0.9878,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Ranking and Row Numbering:** Assigning positions or rankings within a partition using functions like `ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()` (often used in \"Top N per group\" queries) [4], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Neighbor Comparisons: Looking at the previous or next row's value utilizing analytical functions like `LAG` and `LEAD` (e.g., calculating month-over-month revenue changes) , , .",
+      "citations": [
+        "1",
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Only windows can do running totals, ranking, \"each row against its group average\", and \"the previous row's value\".",
+          "reason": "The passage explicitly lists 'the previous row's value' as a capability unique to window functions, directly supporting the claim about using LAG/LEAD for neighbor comparisons.",
+          "combined": false,
+          "decider_p": 0.8782,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Common syntaxes are ROW_NUMBER, RANK, LAG, LEAD, and SUM with PARTITION BY.",
+          "reason": "The passage explicitly lists LAG and LEAD as common syntaxes for window functions.",
+          "combined": false,
+          "decider_p": 0.9818,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "SQL window functions rank rows, keep running totals and moving averages, and compare a row with its neighbors.",
+          "reason": "The passage explicitly states that SQL window functions are used to compare a row with its neighbors.",
+          "combined": false,
+          "decider_p": 0.9866,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Neighbor Comparisons:** Looking at the previous or next row's value utilizing analytical functions like `LAG` and `LEAD` (e.g., calculating month-over-month revenue changes) [1], [4], [5].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Group-to-Row Comparisons: Comparing an individual row's value directly against its group's average, total, or percentage share without requiring complex self-joins (e.g., determining an individual transaction's percentage of its branch's total profit) , , .",
+      "citations": [
+        "1",
+        "2",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Only windows can do running totals, ranking, \"each row against its group average\", and \"the previous row's value\".",
+          "reason": "The source explicitly states that window functions are required for comparing an individual row against its group average, matching the claim exactly.",
+          "combined": false,
+          "decider_p": 0.9594,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "A window function when you need the same totals but also want to keep each transaction visible.",
+          "reason": "the decider doubts it (p 0.73, confidence 0.16); The text confirms that window functions allow comparing individual row values against group totals without collapsing the dataset, matching the claim.",
+          "combined": false,
+          "decider_p": 0.7276,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In contrast, we use a Window Function with PARTITION BY branch to calculate the same total profit but include it as a new column alongside all original detailed rows. This latter approach is crucial for calculations like determining the percentage of profit for each individual transaction against its branch's total profit.",
+          "reason": "The passage explicitly describes using window functions to compare individual rows against group aggregates without collapsing them, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9956,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Group-to-Row Comparisons:** Comparing an individual row's value directly against its group's average, total, or percentage share without requiring complex self-joins (e.g., determining an individual transaction's percentage of its branch's total profit) [1], [2], [8].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    }
+  ]
+}

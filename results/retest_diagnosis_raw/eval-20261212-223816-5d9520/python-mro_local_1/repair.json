@@ -1,0 +1,36 @@
+{
+  "before": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.833,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "after": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Python utilizes algorithms, such as C3 linearization, to explain the method-resolution-order and ordered inheritance .",
+      "after": "",
+      "reason": "The passages describe a CLI tool that explains C3 linearization, not that Python itself utilizes these algorithms."
+    }
+  ]
+}

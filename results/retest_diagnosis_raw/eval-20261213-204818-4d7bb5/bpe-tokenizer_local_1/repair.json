@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 1,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.9,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "In terms of selection criteria, standard BPE relies on the frequency of symbol pairs to choose which pairs are added to the vocabulary .",
+      "after": "",
+      "reason": "The source states that WordPiece relies on frequency while BPE does not, contradicting the claim."
+    },
+    {
+      "action": "removed",
+      "before": "The vocabulary building process can be adapted for specific domains or constraints.",
+      "after": "",
+      "reason": "the decider doubts it (p 0.48, confidence 0.00); The passage explicitly states that the BPE algorithm was adapted for a specific domain (text-to-SQL), which supports the claim that the process can be adapted for specific domains."
+    }
+  ]
+}

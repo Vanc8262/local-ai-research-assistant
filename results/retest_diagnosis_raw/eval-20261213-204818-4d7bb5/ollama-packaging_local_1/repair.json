@@ -1,0 +1,70 @@
+{
+  "before": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 3,
+    "partial": 0,
+    "unsupported": 6,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.333,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Ollama serves models using the GGUF file format, which is self-contained and holds tensors, tokenizers, and all metadata needed to load and run the model in a single file .",
+      "after": "Ollama serves models using the GGUF file format, which is self-contained and holds tensors, tokenizers, and all metadata needed to load and run the model in a single file [1].",
+      "reason": "The source explicitly states that GGUF is self-contained and holds tensors, tokenizer, and metadata in a single file."
+    },
+    {
+      "action": "cited",
+      "before": "This format focuses on quantization, the act of reducing precision in the model weights, which can lead to reduced memory usage and increased speed .",
+      "after": "This format focuses on quantization, the act of reducing precision in the model weights, which can lead to reduced memory usage and increased speed [1].",
+      "reason": "The passage explicitly states that GGUF focuses on quantization to reduce memory usage and increase speed."
+    },
+    {
+      "action": "cited",
+      "before": "GGUF supports various data types including float32, float16, bfloat16, and quantized integer types ranging from 2-bit to 8-bit .",
+      "after": "GGUF supports various data types including float32, float16, bfloat16, and quantized integer types ranging from 2-bit to 8-bit [1].",
+      "reason": "The passage explicitly lists all the data types mentioned in the claim."
+    },
+    {
+      "action": "cited",
+      "before": "It also supports mixed-precision K-quants such as Q4_K, Q5_K, and Q6_K which use a block-based scheme with separate scale and minimum values per super-block .",
+      "after": "It also supports mixed-precision K-quants such as Q4_K, Q5_K, and Q6_K which use a block-based scheme with separate scale and minimum values per super-block [1].",
+      "reason": "The passage explicitly confirms the claim regarding specific K-quant variants using a block-based scheme with separate scale and minimum values."
+    },
+    {
+      "action": "cited",
+      "before": "The format superseded previous formats used by the project such as GGML and is typically produced by converting models developed with a different machine-learning library such as PyTorch .",
+      "after": "The format superseded previous formats used by the project such as GGML and is typically produced by converting models developed with a different machine-learning library such as PyTorch [1].",
+      "reason": "The source explicitly states that GGUF superseded GGML and is produced by converting models from libraries like PyTorch."
+    },
+    {
+      "action": "cited",
+      "before": "The system allows models larger than available memory to be served through operating-system paging because tensor data are aligned so that weights can be accessed directly through pointers without loading the entire file into RAM .",
+      "after": "The system allows models larger than available memory to be served through operating-system paging because tensor data are aligned so that weights can be accessed directly through pointers without loading the entire file into RAM [1].",
+      "reason": "The passage explicitly states that GGUF aligns tensor data to allow direct pointer access for serving models larger than available memory via OS paging."
+    }
+  ]
+}

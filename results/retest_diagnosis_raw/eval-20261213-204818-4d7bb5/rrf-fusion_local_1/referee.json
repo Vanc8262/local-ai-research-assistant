@@ -1,0 +1,236 @@
+{
+  "summary": {
+    "statements": 10,
+    "cited": 10,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.333,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Standard Reciprocal Rank Fusion (RRF) merges ranked result lists by assigning uniform weights to all retrievers regardless of query characteristics .",
+      "raw": "Standard Reciprocal Rank Fusion (RRF) merges ranked result lists by assigning uniform weights to all retrievers regardless of query characteristics [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In some implementations, RRF uses a smoothing constant, such as 60, to stabilize scores during the fusion process .",
+      "raw": "In some implementations, RRF uses a smoothing constant, such as 60, to stabilize scores during the fusion process [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Despite its dominance, standard RRF applies the same fusion behavior across all queries, which limits its ability to adapt to context or model interactions among channel signals .",
+      "raw": "Despite its dominance, standard RRF applies the same fusion behavior across all queries, which limits its ability to adapt to context or model interactions among channel signals [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While standard RRF often achieves high absolute relevance scores, such as an nDCG@10 of 0.828 in scientific literature contexts, other fusion methods like projection-based vector fusion can achieve faster latency while delivering lower absolute scores .",
+      "raw": "While standard RRF often achieves high absolute relevance scores, such as an nDCG@10 of 0.828 in scientific literature contexts, other fusion methods like projection-based vector fusion can achieve faster latency while delivering lower absolute scores [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To address these limitations, adaptive approaches derive per-query retriever weights by scoring a small pilot set of top-ranked documents with a cross-encoder .",
+      "raw": "To address these limitations, adaptive approaches derive per-query retriever weights by scoring a small pilot set of top-ranked documents with a cross-encoder [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By evaluating as few as 10 documents per retriever, these extensions estimate retriever quality for each query and compute weighted fusion scores accordingly .",
+      "raw": "By evaluating as few as 10 documents per retriever, these extensions estimate retriever quality for each query and compute weighted fusion scores accordingly [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In e-commerce scenarios, static rank-fusion methods are reformulated into channel-aware learning-to-rank problems that incorporate channel-specific scores and recent aggregate query-item behavior .",
+      "raw": "In e-commerce scenarios, static rank-fusion methods are reformulated into channel-aware learning-to-rank problems that incorporate channel-specific scores and recent aggregate query-item behavior [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Educational applications sometimes apply metadata constraints before retrieval and then combine sparse and dense search with reciprocal rank fusion .",
+      "raw": "Educational applications sometimes apply metadata constraints before retrieval and then combine sparse and dense search with reciprocal rank fusion [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A hybrid mathematics platform merges two separate outputs from theory and practice searches using Reciprocal Rank Fusion to ensure both document types appear in the final context .",
+      "raw": "A hybrid mathematics platform merges two separate outputs from theory and practice searches using Reciprocal Rank Fusion to ensure both document types appear in the final context [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Enterprise document search systems merge three distinct ranked lists\u2014vector search, full text search, and knowledge graph expansion\u2014through Reciprocal Rank Fusion with assigned signal weights .",
+      "raw": "Enterprise document search systems merge three distinct ranked lists\u2014vector search, full text search, and knowledge graph expansion\u2014through Reciprocal Rank Fusion with assigned signal weights [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Standard Reciprocal Rank Fusion (RRF) merges ranked result lists by assigning uniform weights to all retrievers regardless of query characteristics .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929105,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In some implementations, RRF uses a smoothing constant, such as 60, to stabilize scores during the fusion process .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974718,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Despite its dominance, standard RRF applies the same fusion behavior across all queries, which limits its ability to adapt to context or model interactions among channel signals .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.864086,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While standard RRF often achieves high absolute relevance scores, such as an nDCG@10 of 0.828 in scientific literature contexts, other fusion methods like projection-based vector fusion can achieve faster latency while delivering lower absolute scores .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.605; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.604718,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To address these limitations, adaptive approaches derive per-query retriever weights by scoring a small pilot set of top-ranked documents with a cross-encoder .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.872842,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By evaluating as few as 10 documents per retriever, these extensions estimate retriever quality for each query and compute weighted fusion scores accordingly .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.675; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.674545,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In e-commerce scenarios, static rank-fusion methods are reformulated into channel-aware learning-to-rank problems that incorporate channel-specific scores and recent aggregate query-item behavior .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.816; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.815679,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Educational applications sometimes apply metadata constraints before retrieval and then combine sparse and dense search with reciprocal rank fusion .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.576; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.57648,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A hybrid mathematics platform merges two separate outputs from theory and practice searches using Reciprocal Rank Fusion to ensure both document types appear in the final context .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920847,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Enterprise document search systems merge three distinct ranked lists\u2014vector search, full text search, and knowledge graph expansion\u2014through Reciprocal Rank Fusion with assigned signal weights .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961782,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "summary": {
+    "claims": 15,
+    "uncited": 0,
+    "supported": 15,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 15,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Two essential garbage collection techniques exist: tracing and reference counting .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Two essential garbage collection techniques exist: tracing and reference counting.",
+          "reason": "The abstract explicitly states that there are two essential garbage collection techniques: tracing and reference counting.",
+          "combined": false,
+          "decider_p": 0.9973,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Two essential garbage collection techniques exist: tracing and reference counting [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This combination allows for the detection of cycles on partially reference-counted heaps .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "collect cycles in partially reference counted heaps",
+          "reason": "The abstract explicitly states that the proposed algorithm collects cycles in partially reference counted heaps.",
+          "combined": false,
+          "decider_p": 0.9122,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This combination allows for the detection of cycles on partially reference-counted heaps [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A final algorithm influenced by Jython's JyNI integration can identify these cycles while keeping the impact on integrated technologies and their existing garbage collector low .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The final algorithm has been influenced by Jython's GC integrations for JyNI, but still stands on its own.",
+          "reason": "The passage explicitly states that the final algorithm was influenced by Jython's JyNI integrations.",
+          "combined": false,
+          "decider_p": 0.8191,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A final algorithm influenced by Jython's JyNI integration can identify these cycles while keeping the impact on integrated technologies and their existing garbage collector low [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The implementations verified using sophisticated tests show that a fully incremental version of the algorithm compensates for much of the overhead created by integrating both approaches .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The results reveal, that the fully-incremental version of the algorithm seems to behave quite well and is able to compensate a lot of the introduced overhead, of fully integrating both garbage collection mechanisms.",
+          "reason": "The passage explicitly states that the fully-incremental version compensates for much of the overhead from integrating both approaches.",
+          "combined": false,
+          "decider_p": 0.9957,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The implementations verified using sophisticated tests show that a fully incremental version of the algorithm compensates for much of the overhead created by integrating both approaches [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Additionally, research indicates that removing CPython's Global Interpreter Lock exposes native code to concurrency absent from ordinary C types .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Removing CPython's Global Interpreter Lock (GIL) exposes native code to concurrency absent from ordinary C types.",
+          "reason": "The passage explicitly states the exact claim as a direct assertion in its abstract.",
+          "combined": false,
+          "decider_p": 0.9942,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Additionally, research indicates that removing CPython's Global Interpreter Lock exposes native code to concurrency absent from ordinary C types [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In the Pyrona project, a cyclic garbage collector has been designed and implemented for regions .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In this thesis, we design and implement a cyclic garbage collector for regions.",
+          "reason": "The text explicitly states that a cyclic garbage collector was designed and implemented for regions in the Pyrona project.",
+          "combined": false,
+          "decider_p": 0.852,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In the Pyrona project, a cyclic garbage collector has been designed and implemented for regions [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This collector collects entire region trees and can release the Global Interpreter Lock during the garbage identification phase .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In this thesis, we design and implement a cyclic garbage collector for regions. It collects entire region trees and can release the Global Interpreter Lock during the garbage identification phase.",
+          "reason": "The passage explicitly states that the implemented garbage collector collects entire region trees and releases the GIL during the identification phase.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This collector collects entire region trees and can release the Global Interpreter Lock during the garbage identification phase [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Furthermore, a thread-safe mechanism manages weak references pointing to shared deeply immutable objects to handle concurrent deallocations and callbacks without crashes or deadlocks .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Weak references handle concurrent deallocations and callbacks without crashes or deadlocks.",
+          "reason": "The passage explicitly states that weak references manage concurrent deallocations and callbacks without causing crashes or deadlocks, which matches the claim.",
+          "combined": false,
+          "decider_p": 0.9555,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Furthermore, a thread-safe mechanism manages weak references pointing to shared deeply immutable objects to handle concurrent deallocations and callbacks without crashes or deadlocks [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A Home Assistant integration manages CPython's garbage collector to keep event-loop pauses small on large instances .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A Home Assistant integration that manages CPython's garbage collector to keep event-loop pauses small on large instances.",
+          "reason": "The passage explicitly states the purpose of the integration matches the claim.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A Home Assistant integration manages CPython's garbage collector to keep event-loop pauses small on large instances [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This integration uses `gc.freeze()` to move current long-lived objects into a permanent set the collector skips, so subsequent gen-2 sweeps only scan what has been allocated since .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "gc.freeze() moves the current long-lived objects into a permanent set the collector skips, so subsequent gen-2 sweeps only scan what has been allocated since — dramatically shrinking the pause.",
+          "reason": "The passage explicitly confirms that gc.freeze() creates a permanent set skipped by the collector, limiting subsequent gen-2 scans to newly allocated objects.",
+          "combined": false,
+          "decider_p": 0.9956,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This integration uses `gc.freeze()` to move current long-lived objects into a permanent set the collector skips, so subsequent gen-2 sweeps only scan what has been allocated since [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Daily maintenance optionally runs `unfreeze()`, `collect()`, and `freeze()` to reclaim anything frozen earlier that has since become garbage .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Daily maintenance (optional) — once a day, unfreeze() + collect() + freeze() : a full reset that reclaims anything frozen earlier that has since become garbage",
+          "reason": "The source explicitly states that the optional daily maintenance performs these three functions to reclaim frozen garbage.",
+          "combined": false,
+          "decider_p": 0.997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Daily maintenance optionally runs `unfreeze()`, `collect()`, and `freeze()` to reclaim anything frozen earlier that has since become garbage [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Research by Muhammad Mehdi checked QSBR point placement and native memory experiments for free-threaded CPython .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Research by Muhammad Mehdi: checked QSBR point placement and native memory experiments for free-threaded CPython.",
+          "reason": "The repository description explicitly states the research claims made about checking QSBR point placement and native memory experiments.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Research by Muhammad Mehdi checked QSBR point placement and native memory experiments for free-threaded CPython [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "One long native Python call can delay reclaiming arrays retired by other threads, which can increase a service's memory footprint even when the busy thread does not use those arrays .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "One long native Python call can delay reclaiming arrays retired by other threads. That can increase a service's memory footprint even when the busy thread does not use those arrays.",
+          "reason": "The passage explicitly states the claim regarding delayed array reclamation and increased memory footprint.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "One long native Python call can delay reclaiming arrays retired by other threads, which can increase a service's memory footprint even when the busy thread does not use those arrays [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "An artificial benchmark tool stresses the CPython garbage collector under controlled conditions to measure runtime, peak RSS, GC pause distribution, and uncollected-garbage object count .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Python GC benchmark and stress test tool — stresses the CPython garbage collector under controlled conditions and measures runtime, peak RSS, GC pause distribution, and uncollected-garbage object count.",
+          "reason": "The quoted text matches the claim exactly regarding the tool's function and measured metrics.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "An artificial benchmark tool stresses the CPython garbage collector under controlled conditions to measure runtime, peak RSS, GC pause distribution, and uncollected-garbage object count [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The study identified 144 distinct bugs across free-threaded and conventional-GIL builds, including 95 previously unreported in public sources .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The study identifies 144 distinct bugs across free-threaded and conventional-GIL builds, including 95 previously unreported in public sources.",
+          "reason": "The passage explicitly states the exact number of bugs found and the count of previously unreported ones matching the claim.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The study identified 144 distinct bugs across free-threaded and conventional-GIL builds, including 95 previously unreported in public sources [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

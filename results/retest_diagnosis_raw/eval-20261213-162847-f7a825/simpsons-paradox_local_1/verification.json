@@ -1,0 +1,204 @@
+{
+  "summary": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Simpson's Paradox is a phenomenon in data analysis .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson’s Paradox is one of the most fascinating and dangerous phenomena in data analysis.",
+          "reason": "The source explicitly states that Simpson's Paradox is a phenomenon in data analysis.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Simpson's Paradox is a phenomenon in data analysis [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It is a statistical effect where a trend that appears in different groups of data reverses or disappears when those groups are combined .",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It occurs when a trend appears in different groups of data but disappears or reverses when these groups are combined.",
+          "reason": "The passage provides a direct definition of Simpson's Paradox matching the claim.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson’s Paradox is a statistical effect in which a trend that shows up across every subgroup of data reverses or vanishes once those subgroups are combined into a single total.",
+          "reason": "The passage provides a definition of Simpson's Paradox that aligns perfectly with the claim.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson's Paradox is an example of the Reversal Paradox, where an association appears in several different groups of data but disappears, or even reverses in sign, when these groups are combined.",
+          "reason": "The passage explicitly defines the paradox as a phenomenon where associations disappear or reverse sign when groups are combined.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It is a statistical effect where a trend that appears in different groups of data reverses or disappears when those groups are combined [1, 2, 3].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "This paradox can lead to completely wrong conclusions if an observer does not look beyond surface-level statistics .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This paradox can lead to completely wrong conclusions if we don’t look beyond surface-level statistics.",
+          "reason": "The source explicitly warns that Simpson's Paradox can lead to completely wrong conclusions if the observer does not look beyond surface-level statistics.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This paradox can lead to completely wrong conclusions if an observer does not look beyond surface-level statistics [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Specifically, it is a statistical effect in which a trend that shows up across every subgroup of data vanishes or reverses when those subgroups are combined into a single total .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson’s Paradox is a statistical effect in which a trend that shows up across every subgroup of data reverses or vanishes once those subgroups are combined into a single total.",
+          "reason": "The source provides a definition of Simpson's Paradox that matches the claim exactly.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Specifically, it is a statistical effect in which a trend that shows up across every subgroup of data vanishes or reverses when those subgroups are combined into a single total [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The paradox sometimes occurs because a hidden third variable, such as age or group size, is skewing the pooled numbers .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It often appears because a hidden third variable, such as age or group size, is skewing the pooled numbers.",
+          "reason": "The source explicitly states that a hidden third variable, such as age or group size, is the reason the paradox often appears.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The paradox sometimes occurs because a hidden third variable, such as age or group size, is skewing the pooled numbers [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The classic real-world dataset used to illustrate this concept comes from UC Berkeley’s 1973 graduate admissions data .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates, but when examined by department, women actually had equal or higher admission rates than men.",
+          "reason": "The source explicitly states that the classic example comes from UC Berkeley’s 1973 graduate admissions data.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The classic real-world dataset used to illustrate this concept comes from UC Berkeley’s 1973 graduate admissions data [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In this example, women appeared to be discriminated against in the overall admission rates, yet when the data was examined by department, women actually had equal or higher admission rates than men .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates, but when examined by department, women actually had equal or higher admission rates than men.",
+          "reason": "The source provides the exact example and details matching the claim regarding UC Berkeley's 1973 graduate admissions data.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In this example, women appeared to be discriminated against in the overall admission rates, yet when the data was examined by department, women actually had equal or higher admission rates than men [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

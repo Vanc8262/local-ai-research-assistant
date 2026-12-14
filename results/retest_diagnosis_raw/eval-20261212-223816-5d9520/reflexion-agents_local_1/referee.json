@@ -1,0 +1,157 @@
+{
+  "summary": {
+    "statements": 5,
+    "cited": 5,
+    "uncited": 0,
+    "supported": 5,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.2,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Reflexion provides an LLM agent with the capacity to learn from its own errors .",
+      "raw": "Reflexion provides an LLM agent with the capacity to learn from its own errors [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This capability is achieved through self-reflection and self-improvement , .",
+      "raw": "This capability is achieved through self-reflection and self-improvement [1], [2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework allows the agent to learn from its mistakes without requiring gradient updates or fine-tuning .",
+      "raw": "The framework allows the agent to learn from its mistakes without requiring gradient updates or fine-tuning [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The agent receives the question, the submitted answer, the failed reasoning or trajectory, and binary feedback indicating whether the answer is incorrect .",
+      "raw": "The agent receives the question, the submitted answer, the failed reasoning or trajectory, and binary feedback indicating whether the answer is incorrect [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This process utilizes self-evaluation and iterative refinement , .",
+      "raw": "This process utilizes self-evaluation and iterative refinement [1], [2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Reflexion provides an LLM agent with the capacity to learn from its own errors .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957142,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This capability is achieved through self-reflection and self-improvement , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.727; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.726834,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This capability is achieved through self-reflection and self-improvement , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.782; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.78247,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework allows the agent to learn from its mistakes without requiring gradient updates or fine-tuning .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966509,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The agent receives the question, the submitted answer, the failed reasoning or trajectory, and binary feedback indicating whether the answer is incorrect .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.749; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.74903,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This process utilizes self-evaluation and iterative refinement , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.806; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.805918,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This process utilizes self-evaluation and iterative refinement , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.860; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.859864,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

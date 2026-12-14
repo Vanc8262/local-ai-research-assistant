@@ -1,0 +1,473 @@
+{
+  "summary": {
+    "statements": 12,
+    "cited": 12,
+    "uncited": 0,
+    "supported": 12,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The Ragas framework evaluates a Retrieval-Augmented Generation (RAG) pipeline by focusing on four primary, load-bearing metrics divided across the generation and retrieval layers .",
+      "raw": "The Ragas framework evaluates a Retrieval-Augmented Generation (RAG) pipeline by focusing on four primary, load-bearing metrics divided across the generation and retrieval layers [1, 8, 16].",
+      "citations": [
+        "1",
+        "8",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it checks: It assesses whether the generated answer is factually grounded in the retrieved context, effectively measuring for hallucinations .",
+      "raw": "**What it checks:** It assesses whether the generated answer is factually grounded in the retrieved context, effectively measuring for hallucinations [2, 15, 16].",
+      "citations": [
+        "2",
+        "15",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "How it works: An LLM judge breaks the generated answer down into individual atomic claims and checks whether each claim can be inferred from or is supported by the retrieved context .",
+      "raw": "**How it works:** An LLM judge breaks the generated answer down into individual atomic claims and checks whether each claim can be inferred from or is supported by the retrieved context [3, 9].",
+      "citations": [
+        "3",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The resulting score is the fraction of supported claims out of the total claims made .",
+      "raw": "The resulting score is the fraction of supported claims out of the total claims made [3, 9].",
+      "citations": [
+        "3",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it checks: It evaluates whether the generated answer directly addresses the user's prompt or question intent, penalizing off-topic, evasive, incomplete, or redundant responses .",
+      "raw": "**What it checks:** It evaluates whether the generated answer directly addresses the user's prompt or question intent, penalizing off-topic, evasive, incomplete, or redundant responses [2, 10, 15].",
+      "citations": [
+        "2",
+        "10",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "How it works: It measures how pertinent the response is to the given input .",
+      "raw": "**How it works:** It measures how pertinent the response is to the given input [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For instance, some methods evaluate this by checking the mean cosine similarity between the original user input and a set of artificial questions reverse-generated from the response .",
+      "raw": "For instance, some methods evaluate this by checking the mean cosine similarity between the original user input and a set of artificial questions reverse-generated from the response [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it checks: It evaluates the signal-to-noise ratio of the retrieval pipeline by assessing whether the most useful and relevant chunks are ranked near the top (i.e., high ranking quality with minimal noise near the top) .",
+      "raw": "**What it checks:** It evaluates the signal-to-noise ratio of the retrieval pipeline by assessing whether the most useful and relevant chunks are ranked near the top (i.e., high ranking quality with minimal noise near the top) [1, 10, 11].",
+      "citations": [
+        "1",
+        "10",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "How it works: Each retrieved context is judged for its usefulness or relevance to the question (often evaluated against a reference answer or via the generated response), and higher scores are awarded when relevant items are prioritized at higher ranks .",
+      "raw": "**How it works:** Each retrieved context is judged for its usefulness or relevance to the question (often evaluated against a reference answer or via the generated response), and higher scores are awarded when relevant items are prioritized at higher ranks [1, 3, 11].",
+      "citations": [
+        "1",
+        "3",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it checks: It determines whether the retrieval component successfully fetched all the necessary information and documents required to answer the question, thereby identifying retrieval gaps .",
+      "raw": "**What it checks:** It determines whether the retrieval component successfully fetched all the necessary information and documents required to answer the question, thereby identifying retrieval gaps [3, 10, 15].",
+      "citations": [
+        "3",
+        "10",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "How it works: Because it measures whether anything was missed, it requires a ground-truth reference answer .",
+      "raw": "**How it works:** Because it measures whether anything was missed, it requires a ground-truth reference answer [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The reference answer is split into individual claims, and each claim is checked against the retrieved context to see how much of the reference is covered .",
+      "raw": "The reference answer is split into individual claims, and each claim is checked against the retrieved context to see how much of the reference is covered [1, 3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The Ragas framework evaluates a Retrieval-Augmented Generation (RAG) pipeline by focusing on four primary, load-bearing metrics divided across the generation and retrieval layers .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.547; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.546807,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Ragas framework evaluates a Retrieval-Augmented Generation (RAG) pipeline by focusing on four primary, load-bearing metrics divided across the generation and retrieval layers .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.91754,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Ragas framework evaluates a Retrieval-Augmented Generation (RAG) pipeline by focusing on four primary, load-bearing metrics divided across the generation and retrieval layers .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.663; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.663024,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It assesses whether the generated answer is factually grounded in the retrieved context, effectively measuring for hallucinations .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945213,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It assesses whether the generated answer is factually grounded in the retrieved context, effectively measuring for hallucinations .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.901; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.901185,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It assesses whether the generated answer is factually grounded in the retrieved context, effectively measuring for hallucinations .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935276,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How it works: An LLM judge breaks the generated answer down into individual atomic claims and checks whether each claim can be inferred from or is supported by the retrieved context .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.712; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.711988,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How it works: An LLM judge breaks the generated answer down into individual atomic claims and checks whether each claim can be inferred from or is supported by the retrieved context .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94187,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The resulting score is the fraction of supported claims out of the total claims made .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931025,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The resulting score is the fraction of supported claims out of the total claims made .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955394,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It evaluates whether the generated answer directly addresses the user's prompt or question intent, penalizing off-topic, evasive, incomplete, or redundant responses .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.137 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.136723,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It evaluates whether the generated answer directly addresses the user's prompt or question intent, penalizing off-topic, evasive, incomplete, or redundant responses .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.463; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.463135,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It evaluates whether the generated answer directly addresses the user's prompt or question intent, penalizing off-topic, evasive, incomplete, or redundant responses .",
+      "index": "15",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.083 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.08309,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How it works: It measures how pertinent the response is to the given input .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.709; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.708837,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For instance, some methods evaluate this by checking the mean cosine similarity between the original user input and a set of artificial questions reverse-generated from the response .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929075,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It evaluates the signal-to-noise ratio of the retrieval pipeline by assessing whether the most useful and relevant chunks are ranked near the top (i.e., high ranking quality with minimal noise near the top) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.364; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.36383,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It evaluates the signal-to-noise ratio of the retrieval pipeline by assessing whether the most useful and relevant chunks are ranked near the top (i.e., high ranking quality with minimal noise near the top) .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.900283,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It evaluates the signal-to-noise ratio of the retrieval pipeline by assessing whether the most useful and relevant chunks are ranked near the top (i.e., high ranking quality with minimal noise near the top) .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.759; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.758676,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How it works: Each retrieved context is judged for its usefulness or relevance to the question (often evaluated against a reference answer or via the generated response), and higher scores are awarded when relevant items are prioritized at higher ranks .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.769; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.769414,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How it works: Each retrieved context is judged for its usefulness or relevance to the question (often evaluated against a reference answer or via the generated response), and higher scores are awarded when relevant items are prioritized at higher ranks .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.650; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.650184,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How it works: Each retrieved context is judged for its usefulness or relevance to the question (often evaluated against a reference answer or via the generated response), and higher scores are awarded when relevant items are prioritized at higher ranks .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.570; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.570219,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It determines whether the retrieval component successfully fetched all the necessary information and documents required to answer the question, thereby identifying retrieval gaps .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.655; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.654623,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It determines whether the retrieval component successfully fetched all the necessary information and documents required to answer the question, thereby identifying retrieval gaps .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.825; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.825137,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it checks: It determines whether the retrieval component successfully fetched all the necessary information and documents required to answer the question, thereby identifying retrieval gaps .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.691; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.691351,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How it works: Because it measures whether anything was missed, it requires a ground-truth reference answer .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920653,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The reference answer is split into individual claims, and each claim is checked against the retrieved context to see how much of the reference is covered .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.866; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.86602,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The reference answer is split into individual claims, and each claim is checked against the retrieved context to see how much of the reference is covered .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.872733,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,741 @@
+{
+  "summary": {
+    "statements": 16,
+    "cited": 16,
+    "uncited": 0,
+    "supported": 16,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.5,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "In Semantic Versioning (SemVer), a version number is structured as `MAJOR.MINOR.PATCH` (such as `2.4.1`) .",
+      "raw": "In Semantic Versioning (SemVer), a version number is structured as **`MAJOR.MINOR.PATCH`** (such as `2.4.1`) [1, 8].",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each part is a non-negative integer that increases numerically to communicate the nature of the changes made in that release .",
+      "raw": "Each part is a non-negative integer that increases numerically [2, 3] to communicate the nature of the changes made in that release [4, 11].",
+      "citations": [
+        "2",
+        "3",
+        "4",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Meaning: It indicates incompatible changes to the public API (breaking changes) .",
+      "raw": "**Meaning:** It indicates incompatible changes to the public API (breaking changes) [1, 2, 3].",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This includes removing functions, changing method signatures, renaming exports, or altering behavior in a way that will break existing code written against older versions .",
+      "raw": "This includes removing functions, changing method signatures, renaming exports, or altering behavior in a way that will break existing code written against older versions [5, 10, 15].",
+      "citations": [
+        "5",
+        "10",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When to increase: You must increment the major version when you introduce backward-incompatible changes .",
+      "raw": "**When to increase:** You must increment the major version when you introduce backward-incompatible changes [4, 6].",
+      "citations": [
+        "4",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When the major version is incremented, both the minor and patch versions must be reset to `0` .",
+      "raw": "When the major version is incremented, both the minor and patch versions must be reset to `0` [4, 6].",
+      "citations": [
+        "4",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Impact: Upgrading requires caution and manual migration, as old code may no longer work .",
+      "raw": "**Impact:** Upgrading requires caution and manual migration, as old code may no longer work [13, 15].",
+      "citations": [
+        "13",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Meaning: It indicates the addition of new functionality (such as new features, optional parameters, or new exports) in a backward-compatible manner .",
+      "raw": "**Meaning:** It indicates the addition of new functionality (such as new features, optional parameters, or new exports) in a backward-compatible manner [1, 2, 3, 10].",
+      "citations": [
+        "1",
+        "2",
+        "3",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Existing code will continue to work exactly as before without being disrupted . marking public API functionality as deprecated also requires a minor version increment .",
+      "raw": "Existing code will continue to work exactly as before without being disrupted [13, 14]. marking public API functionality as deprecated also requires a minor version increment [6].",
+      "citations": [
+        "13",
+        "14",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When to increase: You increment the minor version when you introduce new, backward-compatible features or improvements to the public API .",
+      "raw": "**When to increase:** You increment the minor version when you introduce new, backward-compatible features or improvements to the public API [4, 6, 9].",
+      "citations": [
+        "4",
+        "6",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "(Note that when a minor version is incremented, the patch version resets to `0` ).",
+      "raw": "(Note that when a minor version is incremented, the patch version resets to `0` [5, 6, 12]).",
+      "citations": [
+        "5",
+        "6",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Impact: Upgrading is generally low risk and safe, giving users access to new optional features while keeping old calls intact .",
+      "raw": "**Impact:** Upgrading is generally low risk and safe, giving users access to new optional features while keeping old calls intact [12, 13].",
+      "citations": [
+        "12",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Meaning: It represents backward-compatible bug fixes and security patches .",
+      "raw": "**Meaning:** It represents backward-compatible bug fixes and security patches [1, 2, 3, 9].",
+      "citations": [
+        "1",
+        "2",
+        "3",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These changes correct incorrect behavior or fix internal issues without altering the observable public API surface or adding new functionality .",
+      "raw": "These changes correct incorrect behavior or fix internal issues without altering the observable public API surface or adding new functionality [5, 10, 12].",
+      "citations": [
+        "5",
+        "10",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When to increase: You increment the patch version when you make backward-compatible bug fixes .",
+      "raw": "**When to increase:** You increment the patch version when you make backward-compatible bug fixes [1, 2, 3].",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Impact: This is the smallest and safest change .",
+      "raw": "**Impact:** This is the smallest and safest change [13, 14].",
+      "citations": [
+        "13",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "In Semantic Versioning (SemVer), a version number is structured as `MAJOR.MINOR.PATCH` (such as `2.4.1`) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963819,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In Semantic Versioning (SemVer), a version number is structured as `MAJOR.MINOR.PATCH` (such as `2.4.1`) .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 2.4.1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973722,
+      "missing": [
+        "2.4.1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each part is a non-negative integer that increases numerically to communicate the nature of the changes made in that release .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932078,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each part is a non-negative integer that increases numerically to communicate the nature of the changes made in that release .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937472,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each part is a non-negative integer that increases numerically to communicate the nature of the changes made in that release .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925732,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each part is a non-negative integer that increases numerically to communicate the nature of the changes made in that release .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.762; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.762494,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It indicates incompatible changes to the public API (breaking changes) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.808; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.808266,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It indicates incompatible changes to the public API (breaking changes) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.826; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.826249,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It indicates incompatible changes to the public API (breaking changes) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.827; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.827141,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This includes removing functions, changing method signatures, renaming exports, or altering behavior in a way that will break existing code written against older versions .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.474; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.473595,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This includes removing functions, changing method signatures, renaming exports, or altering behavior in a way that will break existing code written against older versions .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921361,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This includes removing functions, changing method signatures, renaming exports, or altering behavior in a way that will break existing code written against older versions .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.772; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.772072,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When to increase: You must increment the major version when you introduce backward-incompatible changes .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974485,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When to increase: You must increment the major version when you introduce backward-incompatible changes .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973807,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When the major version is incremented, both the minor and patch versions must be reset to `0` .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.984; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.983618,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When the major version is incremented, both the minor and patch versions must be reset to `0` .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978777,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Impact: Upgrading requires caution and manual migration, as old code may no longer work .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.866; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.865955,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Impact: Upgrading requires caution and manual migration, as old code may no longer work .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.824; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.82387,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It indicates the addition of new functionality (such as new features, optional parameters, or new exports) in a backward-compatible manner .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.434; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.433922,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It indicates the addition of new functionality (such as new features, optional parameters, or new exports) in a backward-compatible manner .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.608; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.60792,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It indicates the addition of new functionality (such as new features, optional parameters, or new exports) in a backward-compatible manner .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.582; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.581576,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It indicates the addition of new functionality (such as new features, optional parameters, or new exports) in a backward-compatible manner .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.843; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.842572,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Existing code will continue to work exactly as before without being disrupted . marking public API functionality as deprecated also requires a minor version increment .",
+      "index": "13",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.072 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.072067,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Existing code will continue to work exactly as before without being disrupted . marking public API functionality as deprecated also requires a minor version increment .",
+      "index": "14",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.075 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.075471,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Existing code will continue to work exactly as before without being disrupted . marking public API functionality as deprecated also requires a minor version increment .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.686; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.685513,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When to increase: You increment the minor version when you introduce new, backward-compatible features or improvements to the public API .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936252,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When to increase: You increment the minor version when you introduce new, backward-compatible features or improvements to the public API .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946046,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When to increase: You increment the minor version when you introduce new, backward-compatible features or improvements to the public API .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.309; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.308641,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "(Note that when a minor version is incremented, the patch version resets to `0` ).",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.878; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.878034,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "(Note that when a minor version is incremented, the patch version resets to `0` ).",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959449,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "(Note that when a minor version is incremented, the patch version resets to `0` ).",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921743,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Impact: Upgrading is generally low risk and safe, giving users access to new optional features while keeping old calls intact .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.375; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.374681,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Impact: Upgrading is generally low risk and safe, giving users access to new optional features while keeping old calls intact .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.670; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.669912,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It represents backward-compatible bug fixes and security patches .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.100 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.100441,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It represents backward-compatible bug fixes and security patches .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.331; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.330514,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It represents backward-compatible bug fixes and security patches .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.210 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.209549,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Meaning: It represents backward-compatible bug fixes and security patches .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.693; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.693314,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These changes correct incorrect behavior or fix internal issues without altering the observable public API surface or adding new functionality .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.495; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.495261,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These changes correct incorrect behavior or fix internal issues without altering the observable public API surface or adding new functionality .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.699; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.698817,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These changes correct incorrect behavior or fix internal issues without altering the observable public API surface or adding new functionality .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.662; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.66168,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When to increase: You increment the patch version when you make backward-compatible bug fixes .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969263,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When to increase: You increment the patch version when you make backward-compatible bug fixes .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964199,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When to increase: You increment the patch version when you make backward-compatible bug fixes .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951654,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Impact: This is the smallest and safest change .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.846; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.846078,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Impact: This is the smallest and safest change .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.702; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.701793,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,627 @@
+{
+  "summary": {
+    "claims": 16,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 31,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "MLX is an open-source machine learning and array framework developed specifically by Apple for Apple Silicon chips (M-series processors) .",
+      "citations": [
+        "1",
+        "2",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX is Apple's open-source machine learning framework designed specifically for Apple Silicon chips.",
+          "reason": "The source explicitly states that MLX is an open-source framework developed by Apple specifically for Apple Silicon.",
+          "combined": false,
+          "decider_p": 0.9841,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "MLX is an open-source array framework built from the ground up specifically for Apple Silicon hardware.",
+          "reason": "the decider doubts it (p 0.79, confidence 0.25); The passage explicitly states that MLX was built specifically for Apple Silicon hardware and identifies it as an open-source array framework.",
+          "combined": false,
+          "decider_p": 0.7863,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX is Apple's open-source array framework, built around unified memory with zero-copy CPU/GPU access",
+          "reason": "The source explicitly identifies MLX as Apple's open-source framework designed for their architecture.",
+          "combined": false,
+          "decider_p": 0.9538,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "MLX is an open-source machine learning and array framework developed specifically by Apple for Apple Silicon chips (M-series processors) [1, 2, 5].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Designed with a familiar, NumPy- and PyTorch-style API, it features a clean Python surface area backed by a high-performance C++ core .",
+      "citations": [
+        "2",
+        "7",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Combining a clean, familiar NumPy and PyTorch-style API with Unified Memory Architecture (UMA) zero-copy execution , lazy evaluation , dynamic Metal kernel compilation , and native 4-bit group quantization , MLX enables software engineers to run 70B parameter models, multi-modal vision-language transformers, and transcription pipelines entirely on a single Mac workstation at production speeds.",
+          "reason": "the decider doubts it (p 0.54, confidence 0.01); The source explicitly states that MLX features a clean, familiar NumPy- and PyTorch-style API and enables running large models at production speeds.",
+          "combined": false,
+          "decider_p": 0.544,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It keeps the Python surface area small and pushes heavy computation onto a C++ core with graph optimizations, kernel fusion, and automatic differentiation [...] In other words, GGUF is just the model, and you can execute a GGUF-packed model in a variety of ways. However, MLX-type models require the entire MLX-based runtime to actually execute them. MLX isn't just limited to text generation either, and can be used for Whisper, Stable Diffusion, and so much more.",
+          "reason": "The source confirms the framework has a clean Python interface backed by a C++ core with specific optimizations, matching the claim's description.",
+          "combined": false,
+          "decider_p": 0.9163,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The API closely follows NumPy and is both familiar and flexible.",
+          "reason": "The passage explicitly states that the API follows NumPy and describes it as familiar and flexible, matching the claim.",
+          "combined": false,
+          "decider_p": 0.8016,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Designed with a familiar, NumPy- and PyTorch-style API, it features a clean Python surface area backed by a high-performance C++ core [2, 7, 8].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "MLX provides higher-level neural network packages, optimizers, and function transformations for automatic differentiation and graph optimization .",
+      "citations": [
+        "7",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Not only that, but you also get a higher-level neural network and optimizer modules, with minimal overhead compared to bigger, more general-purpose frameworks.",
+          "reason": "The passage explicitly states that MLX provides higher-level neural network and optimizer modules alongside its core features.",
+          "combined": false,
+          "decider_p": 0.8838,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX also has higher level neural net and optimizer packages along with function transformations for automatic differentiation and graph optimization.",
+          "reason": "The passage explicitly states that MLX includes these specific packages and features.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "MLX provides higher-level neural network packages, optimizers, and function transformations for automatic differentiation and graph optimization [7, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Beyond large language models (LLMs)—which are supported via toolkits like `mlx-lm`—the framework can run various machine learning tasks, including multi-modal vision-language transformers, transcription pipelines (such as Whisper), and image generation (such as Stable Diffusion) .",
+      "citations": [
+        "2",
+        "7",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Combining a clean, familiar NumPy and PyTorch-style API with Unified Memory Architecture (UMA) zero-copy execution , lazy evaluation , dynamic Metal kernel compilation , and native 4-bit group quantization , MLX enables software engineers to run 70B parameter models, multi-modal vision-language transformers, and transcription pipelines entirely on a single Mac workstation at production speeds.",
+          "reason": "The passage explicitly states that MLX enables running these specific tasks, directly supporting the claim.",
+          "combined": false,
+          "decider_p": 0.8582,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX isn't just limited to text generation either, and can be used for Whisper, Stable Diffusion, and so much more.",
+          "reason": "The passage explicitly states that MLX supports tasks like Whisper and Stable Diffusion in addition to text generation.",
+          "combined": false,
+          "decider_p": 0.9917,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source describes MLX-LM as a toolkit specifically for running, serving, and fine-tuning LLMs, but does not mention its ability to run other machine learning tasks like vision-language transformers, transcription pipelines, or image generation.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Beyond large language models (LLMs)—which are supported via toolkits like `mlx-lm`—the framework can run various machine learning tasks, including multi-modal vision-language transformers, transcription pipelines (such as Whisper), and image generation (such as Stable Diffusion) [2, 7, 10].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "It serves as a high-performance backend for applications like LM Studio and Ollama on Macs .",
+      "citations": [
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX is now the high-performance backend underneath both LM Studio and recent Ollama on Macs.",
+          "reason": "The text explicitly states that MLX serves as the high-performance backend for both applications on Macs.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It includes quantisation and LoRA fine-tuning, and underpins the MLX model builds that apps like LM Studio and Ollama can now use on a Mac.",
+          "reason": "The source explicitly states that MLX-LM underpins the builds used by LM Studio and Ollama on Mac.",
+          "combined": false,
+          "decider_p": 0.9857,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It serves as a high-performance backend for applications like LM Studio and Ollama on Macs [5, 10].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The primary feature of Apple Silicon Macs that makes them well-suited for running LLMs locally through MLX is the Unified Memory Architecture (UMA) .",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It exploits the unified memory architecture of M-series processors to run large language models efficiently without copying data between CPU and GPU.",
+          "reason": "The source explicitly states that MLX utilizes the unified memory architecture of Apple Silicon to run LLMs efficiently.",
+          "combined": false,
+          "decider_p": 0.9932,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The primary feature of Apple Silicon Macs that makes them well-suited for running LLMs locally through MLX is the Unified Memory Architecture (UMA)",
+          "reason": "the model's quote is not in the source: The source explicitly states that by utilizing Apple Silicon's Unified Memory Architecture (UMA) for zero-copy data sharing, MLX enables running large models locally at workstation speeds.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Apple Silicon's Unified Memory Architecture allows local LLM inference by sharing high-speed RAM across the CPU, GPU, and Neural Engine, enabling models up to 671B parameters without discrete GPUs.",
+          "reason": "The text explicitly states that UMA enables local LLM inference on Apple Silicon.",
+          "combined": false,
+          "decider_p": 0.9916,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The primary feature of Apple Silicon Macs that makes them well-suited for running LLMs locally through MLX is the **Unified Memory Architecture (UMA)** [1, 2, 3].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "On traditional computer architectures, the CPU and GPU have separate memory pools, requiring data to be explicitly copied back and forth (such as moving tensors from system RAM into VRAM) .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "On any other architecture, when the GPU wants to process a tensor, you copy it from system RAM into VRAM first.",
+          "reason": "The text explicitly states that traditional architectures require copying data between separate CPU and GPU memory pools.",
+          "combined": false,
+          "decider_p": 0.9946,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "On traditional computer architectures, the CPU and GPU have separate memory pools, requiring data to be explicitly copied back and forth (such as moving tensors from system RAM into VRAM) [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In contrast, Apple Silicon chips share a single pool of high-speed system RAM across the CPU, GPU, and Neural Engine on the exact same physical memory bus .",
+      "citations": [
+        "2",
+        "3",
+        "7",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "On Apple Silicon M-series chips (M1/M2/M3/M4 Pro, Max, and Ultra), the CPU, GPU, and Neural Engine share the exact same physical memory bus.",
+          "reason": "The source explicitly confirms that the CPU, GPU, and Neural Engine share the exact same physical memory bus on Apple Silicon chips.",
+          "combined": false,
+          "decider_p": 0.9951,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Apple Silicon platforms bypass this capacity ceiling through a Unified Memory Architecture (UMA), where the CPU, GPU, and Apple Neural Engine (ANE) share a single pool of high-speed LPDDR5/LPDDR5X memory.",
+          "reason": "The source confirms the shared memory architecture but specifies LPDDR5/LPDDR5X instead of the claim's generic 'high-speed system RAM'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Instead, the CPU, GPU, and dedicated accelerators all share the same pool of high-bandwidth memory, connected over a wide on-package fabric.",
+          "reason": "The passage confirms that Apple Silicon components share a single memory pool via a unified architecture, effectively supporting the claim about sharing RAM across CPU, GPU, and Neural Engine.",
+          "combined": false,
+          "decider_p": 0.8871,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Apple Silicon doesn't have separate CPU and GPU memory. It has one pool of RAM that both can see.",
+          "reason": "The passage explicitly confirms that Apple Silicon uses a single shared pool of memory accessible by both the CPU and GPU.",
+          "combined": false,
+          "decider_p": 0.9963,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In contrast, Apple Silicon chips share a single pool of high-speed system RAM across the CPU, GPU, and Neural Engine on the exact same physical memory bus [2, 3, 7, 9].",
+      "verdict": "supported",
+      "support": "3 of 4"
+    },
+    {
+      "text": "Zero-Copy Data Execution: Arrays and tensors (`mx.array`) live in a single unified address space .",
+      "citations": [
+        "2",
+        "4",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An array created in MLX (`mx.array`) lives in this unified pool.",
+          "reason": "The text explicitly states that arrays live in the unified memory pool shared by CPU, GPU, and Neural Engine.",
+          "combined": false,
+          "decider_p": 0.9927,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Unified memory model. MLX arrays live in memory that the CPU and GPU both see.",
+          "reason": "The passage explicitly states that MLX arrays exist in a unified memory space visible to both CPU and GPU.",
+          "combined": false,
+          "decider_p": 0.9897,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX was built for Apple Silicon from day one. Tensors live in a single address space. The CPU and GPU operate on the same memory without copying.",
+          "reason": "The text explicitly states that tensors reside in a single address space where the CPU and GPU operate on the same memory without copying.",
+          "combined": false,
+          "decider_p": 0.9925,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Zero-Copy Data Execution:** Arrays and tensors (`mx.array`) live in a single unified address space [2, 4, 9].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The CPU can prepare input tokens and the GPU can immediately execute tensor operations on the exact same physical memory address with zero data duplication, zero intermediate staging buffers, and zero PCIe bus latency .",
+      "citations": [
+        "2",
+        "3",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "On Apple Silicon M-series chips (M1/M2/M3/M4 Pro, Max, and Ultra), the CPU, GPU, and Neural Engine share the exact same physical memory bus. An array created in MLX ( mx.array ) lives in this unified pool. The CPU can prepare input token embeddings, and the GPU can immediately execute tensor matrix multiplications on the exact same physical memory address with zero memory copies and zero PCIe bus latency.",
+          "reason": "The passage explicitly confirms the claim regarding shared physical memory, immediate execution on the same address, and the absence of copies or PCIe latency on specified Apple Silicon chips.",
+          "combined": false,
+          "decider_p": 0.9946,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Zero-Copy Tensor Operations: Tensors live in unified memory without intermediate CPU-to-GPU staging buffers.",
+          "reason": "The source confirms the lack of staging buffers and unified memory but does not explicitly mention zero PCIe bus latency or immediate execution on the exact same physical memory address.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The CPU, GPU and Neural Engine all share one pool of memory on the same package. On Apple Silicon the CPU, GPU and Neural Engine sit on one package and share the same unified memory, so model weights never have to be copied between them.",
+          "reason": "The source confirms shared memory eliminating copying and PCI-E latency, but does not explicitly confirm that the CPU prepares tokens while the GPU executes operations simultaneously on the exact same address.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The CPU can prepare input tokens and the GPU can immediately execute tensor operations on the exact same physical memory address with zero data duplication, zero intermediate staging buffers, and zero PCIe bus latency [2, 3, 4].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Because LLM inference is heavily memory-bandwidth-bound, eliminating these unnecessary memory copies translates directly into faster token generation speeds .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For LLM inference — which is almost entirely memory-bandwidth-bound at low batch sizes — getting rid of those phantom copies translates directly into tokens per second.",
+          "reason": "The source explicitly states that eliminating unnecessary memory copies in memory-bandwidth-bound LLM inference directly increases token generation speeds.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because LLM inference is heavily memory-bandwidth-bound, eliminating these unnecessary memory copies translates directly into faster token generation speeds [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "users are constrained only by total system memory rather than a discrete GPU's limited VRAM capacity .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "As well, you don't have to juggle separate CPU tensors and GPU tensors or worry about accidentally blowing up VRAM, as you're only constrained by total system memory rather than the limited VRAM capacity of your GPU.",
+          "reason": "The source explicitly states that with MLX, users are constrained by total system memory instead of discrete GPU VRAM capacity.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "users are constrained only by total system memory rather than a discrete GPU's limited VRAM capacity [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This allows users to run massive models (such as 70B parameter models or larger) locally on a single workstation .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX enables running 70B parameter LLMs and multi-modal models locally at workstation speeds without cloud GPU dependencies.",
+          "reason": "The source explicitly states that MLX allows running large models like 70B parameters locally on a single workstation.",
+          "combined": false,
+          "decider_p": 0.9958,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "a single desktop machine can host 70B parameter models in 8-bit precision or 671B Mixture-of-Experts (MoE) architectures in 4-bit quantization without discrete multi-GPU interconnects.",
+          "reason": "The passage explicitly states that a single desktop machine can host 70B parameter models locally.",
+          "combined": false,
+          "decider_p": 0.9942,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This allows users to run massive models (such as 70B parameter models or larger) locally on a single workstation [2, 3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Efficient Sparse Computations: In architectures like Mixture-of-Experts (MoE), which dynamically route tokens to subset expert weights, MLX's unified memory indexing allows it to access non-contiguous parameter blocks with zero CPU-GPU serialization penalty .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Because MoE architectures dynamically route tokens to a subset of expert weights on every forward pass, MLX's zero-copy unified memory indexing accesses non-contiguous parameter blocks with zero CPU-GPU serialization penalty.",
+          "reason": "The source explicitly states that MLX's unified memory indexing allows accessing non-contiguous parameter blocks with zero CPU-GPU serialization penalty in MoE architectures.",
+          "combined": false,
+          "decider_p": 0.997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Efficient Sparse Computations:** In architectures like Mixture-of-Experts (MoE), which dynamically route tokens to subset expert weights, MLX's unified memory indexing allows it to access non-contiguous parameter blocks with zero CPU-GPU serialization penalty [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Lazy Evaluation and Kernel Fusion: MLX uses lazy evaluation to build dynamic directed acyclic graphs (DAGs) that only compute when a result is actually needed .",
+      "citations": [
+        "2",
+        "3",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Lazy Evaluation by Default: In MLX, mathematical operations do not compute results immediately. Instead, they construct a lightweight Directed Acyclic Graph (DAG) of pending transformations. Computations are evaluated only when explicitly requested (via mx.eval() ), printed, or serialized to disk.",
+          "reason": "The source explicitly states that MLX uses lazy evaluation to build a DAG and only computes when explicitly requested.",
+          "combined": false,
+          "decider_p": 0.9942,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Lazy Evaluation and Kernel Fusion: Computations are represented as dynamic directed acyclic graphs (DAGs) and evaluated only when materialized",
+          "reason": "The source explicitly states that MLX represents computations as dynamic DAGs and evaluates them only when materialized.",
+          "combined": false,
+          "decider_p": 0.8667,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Lazy evaluation. Operations build a computation graph that only runs when you actually need the result. That lets MLX fuse work together and schedule the GPU efficiently rather than firing one kernel at a time.",
+          "reason": "The passage explicitly states that MLX uses lazy evaluation to build a computation graph that executes only when results are needed, enabling kernel fusion.",
+          "combined": false,
+          "decider_p": 0.9877,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Lazy Evaluation and Kernel Fusion:** MLX uses lazy evaluation to build dynamic directed acyclic graphs (DAGs) that only compute when a result is actually needed [2, 3, 4].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "This allows the runtime to fuse consecutive elementwise operations, attention kernels, and rotary position embeddings (RoPE) into single Metal shader dispatches .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Lazy Evaluation and Kernel Fusion: Computations are represented as dynamic directed acyclic graphs (DAGs) and evaluated only when materialized, allowing the runtime to fuse consecutive elementwise operations, RoPE (Rotary Position Embedding) rotations, and attention kernels into single Metal shader dispatches.",
+          "reason": "The passage explicitly states that the runtime can fuse these specific operations into single Metal shader dispatches.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This allows the runtime to fuse consecutive elementwise operations, attention kernels, and rotary position embeddings (RoPE) into single Metal shader dispatches [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

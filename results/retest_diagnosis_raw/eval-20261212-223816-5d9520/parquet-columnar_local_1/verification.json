@@ -1,0 +1,127 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Columnar formats allow subsequent analyses to exploit column pruning and vectorized scans, which reduces query time compared to re-parsing row-oriented text formats .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our results show that after a one-time conversion, subsequent analyses can exploit column pruning and vectorized scans to reduce query time compared with re-parsing pcap or re-extracting row-oriented text formats, while maintaining storage costs competitive with compressed pcap and CSV baselines.",
+          "reason": "The passage explicitly states that subsequent analyses using columnar formats can exploit column pruning and vectorized scans to reduce query time compared to re-parsing row-oriented formats.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Columnar formats allow subsequent analyses to exploit column pruning and vectorized scans, which reduces query time compared to re-parsing row-oriented text formats [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The design choices of columnar formats impact I/O overhead, CPU usage, and analytics queries .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We then detail the internal row vs. columnar approaches of Avro vs. Parquet/ORC, exploring how these design choices impact I/O overhead, CPU usage, and analytics queries.",
+          "reason": "The source explicitly states that the design choices of columnar formats impact I/O overhead, CPU usage, and analytics queries.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The design choices of columnar formats impact I/O overhead, CPU usage, and analytics queries [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Inefficient decompression in data lakes can make scans CPU-bound, thereby increasing query time and cost .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Inefficient decompression makes scans CPU-bound and thus increases query time and cost.",
+          "reason": "The source explicitly states that inefficient decompression leads to CPU-bound scans, increasing query time and cost.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Inefficient decompression in data lakes can make scans CPU-bound, thereby increasing query time and cost [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Benchmarking studies have evaluated the performance of various data formats, including CSV and Parquet, using tools such as PySpark and Pandas .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Benchmark de arquiteturas de Big Data. Análise de desempenho, CPU e RAM em formatos de Texto, Linha, Coluna e Memória (CSV, Parquet, Avro, Arrow e etc) utilizando PySpark e Pandas com +4 milhões de registros reais",
+          "reason": "The source explicitly states that a benchmark was conducted on CSV and Parquet formats using PySpark and Pandas.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Benchmarking studies have evaluated the performance of various data formats, including CSV and Parquet, using tools such as PySpark and Pandas [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When comparing SQL query performance on CSV and Parquet datasets, it is necessary to note that `read_csv` and `read_parquet` have different parsing costs, meaning the comparison is not an apples-to-apples comparison of only the internal query operators .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Caveats read_csv and read_parquet have different parsing costs; this is not an apples-to-apples comparison of only the internal query operators.",
+          "reason": "The source explicitly states that the different parsing costs of read_csv and read_parquet prevent an apples-to-apples comparison of internal query operators.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When comparing SQL query performance on CSV and Parquet datasets, it is necessary to note that `read_csv` and `read_parquet` have different parsing costs, meaning the comparison is not an apples-to-apples comparison of only the internal query operators [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

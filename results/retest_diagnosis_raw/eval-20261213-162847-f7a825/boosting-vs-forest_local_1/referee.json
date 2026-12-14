@@ -1,0 +1,323 @@
+{
+  "summary": {
+    "statements": 14,
+    "cited": 14,
+    "uncited": 0,
+    "supported": 12,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.5,
+    "errors_through": 0.143,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Gradient boosting (GB) builds an ensemble model sequentially by adding weak prediction models, which are typically simple decision trees, to form a strong predictor .",
+      "raw": "Gradient boosting (GB) builds an ensemble model sequentially by adding weak prediction models, which are typically simple decision trees, to form a strong predictor [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This process is an ensemble learning technique where models are added sequentially to form a strong predictor .",
+      "raw": "This process is an ensemble learning technique where models are added sequentially to form a strong predictor [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each new model is trained to fix the mistakes made by the previous models .",
+      "raw": "Each new model is trained to fix the mistakes made by the previous models [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The model is constructed step by step, which is called additive modeling .",
+      "raw": "The model is constructed step by step, which is called additive modeling [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The first model starts with an initial prediction, which for regression is the mean of the target values .",
+      "raw": "The first model starts with an initial prediction, which for regression is the mean of the target values [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Residual computations are performed, where residuals represent what the first model failed to learn .",
+      "raw": "Residual computations are performed, where residuals represent what the first model failed to learn [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A shallow decision tree is trained on the residuals .",
+      "raw": "A shallow decision tree is trained on the residuals [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The overall model is updated .",
+      "raw": "The overall model is updated [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each successive tree learns to predict the residual errors that were made by the current ensemble .",
+      "raw": "Each successive tree learns to predict the residual errors that were made by the current ensemble [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Gradient boosting manages the bias and variance tradeoff by using simple models, called weak learners, that have low variance, and combining many of them sequentially to reduce bias .",
+      "raw": "Gradient boosting manages the bias and variance tradeoff by using simple models, called weak learners, that have low variance, and combining many of them sequentially to reduce bias [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Gradient boosting is a machine learning technique based on boosting in a functional space, where the target is pseudo-residuals instead of residuals in traditional boosting .",
+      "raw": "Gradient boosting is a machine learning technique based on boosting in a functional space, where the target is pseudo-residuals instead of residuals in traditional boosting [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each subsequent function ($F_{m+1}$) attempts to correct the errors of its predecessor ($F_m$) .",
+      "raw": "Each subsequent function ($F_{m+1}$) attempts to correct the errors of its predecessor ($F_m$) [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A random forest is mentioned as an implementation where a classifier is built from scratch, including a custom decision tree and evaluation using Out-of-Bag (OOB) and test error rates .",
+      "raw": "A random forest is mentioned as an implementation where a classifier is built from scratch, including a custom decision tree and evaluation using Out-of-Bag (OOB) and test error rates [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The sources do not provide a detailed description of how random forest constructs its ensemble compared to gradient boosting, but one source notes that using a random forest allows the creation of class weights, which has been useful in unbalanced data sets .",
+      "raw": "The sources do not provide a detailed description of how random forest constructs its ensemble compared to gradient boosting, but one source notes that using a random forest allows the creation of class weights, which has been useful in unbalanced data sets [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Gradient boosting (GB) builds an ensemble model sequentially by adding weak prediction models, which are typically simple decision trees, to form a strong predictor .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954515,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This process is an ensemble learning technique where models are added sequentially to form a strong predictor .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.906214,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each new model is trained to fix the mistakes made by the previous models .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934368,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The model is constructed step by step, which is called additive modeling .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969635,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The first model starts with an initial prediction, which for regression is the mean of the target values .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931902,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Residual computations are performed, where residuals represent what the first model failed to learn .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.801; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.801061,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A shallow decision tree is trained on the residuals .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955988,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The overall model is updated .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.769; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.769314,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each successive tree learns to predict the residual errors that were made by the current ensemble .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933824,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient boosting manages the bias and variance tradeoff by using simple models, called weak learners, that have low variance, and combining many of them sequentially to reduce bias .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950035,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient boosting is a machine learning technique based on boosting in a functional space, where the target is pseudo-residuals instead of residuals in traditional boosting .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.927; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.926992,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each subsequent function ($F_{m+1}$) attempts to correct the errors of its predecessor ($F_m$) .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack F_, F_m",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918067,
+      "missing": [
+        "F_",
+        "F_m"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A random forest is mentioned as an implementation where a classifier is built from scratch, including a custom decision tree and evaluation using Out-of-Bag (OOB) and test error rates .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920052,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The sources do not provide a detailed description of how random forest constructs its ensemble compared to gradient boosting, but one source notes that using a random forest allows the creation of class weights, which has been useful in unbalanced data sets .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "remark about sources",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": null,
+      "missing": null,
+      "quote_unmatched": false
+    }
+  ]
+}

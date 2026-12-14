@@ -1,0 +1,710 @@
+{
+  "summary": {
+    "statements": 17,
+    "cited": 17,
+    "uncited": 0,
+    "supported": 16,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.059,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Python\u2019s `asyncio` library runs many concurrent tasks on a single thread by utilizing a core scheduling mechanism known as the event loop combined with cooperative multitasking and non-blocking I/O multiplexing .",
+      "raw": "Python\u2019s `asyncio` library runs many concurrent tasks on a single thread by utilizing a core scheduling mechanism known as the **event loop** combined with **cooperative multitasking** and **non-blocking I/O multiplexing** [1, 2, 3].",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Rather than relying on preemptive multithreading\u2014where the operating system abruptly interrupts threads to switch contexts\u2014`asyncio` coordinates execution through several key principles:",
+      "raw": "Rather than relying on preemptive multithreading\u2014where the operating system abruptly interrupts threads to switch contexts\u2014`asyncio` coordinates execution through several key principles: [4]",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "At the heart of `asyncio` is the event loop, which operates entirely within a single thread .",
+      "raw": "At the heart of `asyncio` is the event loop, which operates entirely within a single thread [1, 2, 12].",
+      "citations": [
+        "1",
+        "2",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It maintains an internal queue of tasks ready for execution and manages callbacks, network I/O, and subprocesses .",
+      "raw": "It maintains an internal queue of tasks ready for execution and manages callbacks, network I/O, and subprocesses [2, 4, 12].",
+      "citations": [
+        "2",
+        "4",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because everything runs on one thread, `asyncio` completely avoids Python's Global Interpreter Lock (GIL), sidestepping thread contention and the memory overhead associated with allocating an operating system thread for every concurrent operation .",
+      "raw": "Because everything runs on one thread, `asyncio` completely avoids Python's Global Interpreter Lock (GIL), sidestepping thread contention and the memory overhead associated with allocating an operating system thread for every concurrent operation [2, 7, 10].",
+      "citations": [
+        "2",
+        "7",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Concurrency in `asyncio` is achieved because tasks take turns executing within that single thread .",
+      "raw": "Concurrency in `asyncio` is achieved because tasks take turns executing within that single thread [8, 9].",
+      "citations": [
+        "8",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The event loop runs a task until it hits an `await` expression .",
+      "raw": "The event loop runs a task until it hits an `await` expression [5, 12].",
+      "citations": [
+        "5",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Voluntary Yielding: Every `await` acts as a yield point where a coroutine voluntarily suspends its execution and returns control back to the event loop .",
+      "raw": "**Voluntary Yielding:** Every `await` acts as a yield point where a coroutine voluntarily suspends its execution and returns control back to the event loop [1, 3, 10].",
+      "citations": [
+        "1",
+        "3",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Juggling Tasks: While one coroutine is paused\u2014typically waiting for an I/O operation like a network request or database query to finish\u2014the event loop immediately switches to another ready task .",
+      "raw": "**Juggling Tasks:** While one coroutine is paused\u2014typically waiting for an I/O operation like a network request or database query to finish\u2014the event loop immediately switches to another ready task [5, 7, 12].",
+      "citations": [
+        "5",
+        "7",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State Machines: Each coroutine functions essentially as a tiny state machine driven forward by the loop, resuming precisely where it left off once its awaited result is ready .",
+      "raw": "**State Machines:** Each coroutine functions essentially as a tiny state machine driven forward by the loop, resuming precisely where it left off once its awaited result is ready [10, 11].",
+      "citations": [
+        "10",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To avoid wasting time waiting for operations to complete, the event loop leverages low-level operating system monitoring tools (such as `select`, `epoll`, or `kqueue`) .",
+      "raw": "To avoid wasting time waiting for operations to complete, the event loop leverages low-level operating system monitoring tools (such as `select`, `epoll`, or `kqueue`) [4, 6, 11].",
+      "citations": [
+        "4",
+        "6",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a coroutine awaits an I/O operation, the underlying file descriptor or socket is registered with the OS's polling mechanism .",
+      "raw": "When a coroutine awaits an I/O operation, the underlying file descriptor or socket is registered with the OS's polling mechanism [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While the task waits, the single thread is free to run other code instead of sitting idle .",
+      "raw": "While the task waits, the single thread is free to run other code instead of sitting idle [5, 7].",
+      "citations": [
+        "5",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Once the OS signals that the I/O is ready (e.g., data has arrived on a network socket), the selector delivers the event, and the event loop schedules the suspended coroutine to resume execution .",
+      "raw": "Once the OS signals that the I/O is ready (e.g., data has arrived on a network socket), the selector delivers the event, and the event loop schedules the suspended coroutine to resume execution [10, 11].",
+      "citations": [
+        "10",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because `asyncio` relies entirely on cooperative multitasking within a single thread, synchronous blocking operations will freeze the entire application .",
+      "raw": "Because `asyncio` relies entirely on cooperative multitasking within a single thread, **synchronous blocking operations will freeze the entire application** [3, 10, 13].",
+      "citations": [
+        "3",
+        "10",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If a coroutine performs a heavy CPU-bound loop or a blocking synchronous call (like `time.sleep()` or legacy blocking libraries), it fails to yield control, stalling every other task on the event loop for the duration of the call .",
+      "raw": "If a coroutine performs a heavy CPU-bound loop or a blocking synchronous call (like `time.sleep()` or legacy blocking libraries), it fails to yield control, stalling every other task on the event loop for the duration of the call [3, 10, 13].",
+      "citations": [
+        "3",
+        "10",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To maintain concurrency, blocking tasks must be offloaded to separate worker threads using utilities like `run_in_executor()` .",
+      "raw": "To maintain concurrency, blocking tasks must be offloaded to separate worker threads using utilities like `run_in_executor()` [3, 6, 13].",
+      "citations": [
+        "3",
+        "6",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Python\u2019s `asyncio` library runs many concurrent tasks on a single thread by utilizing a core scheduling mechanism known as the event loop combined with cooperative multitasking and non-blocking I/O multiplexing .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.036 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.035924,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python\u2019s `asyncio` library runs many concurrent tasks on a single thread by utilizing a core scheduling mechanism known as the event loop combined with cooperative multitasking and non-blocking I/O multiplexing .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.016 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.016481,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python\u2019s `asyncio` library runs many concurrent tasks on a single thread by utilizing a core scheduling mechanism known as the event loop combined with cooperative multitasking and non-blocking I/O multiplexing .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.041 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.040863,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than relying on preemptive multithreading\u2014where the operating system abruptly interrupts threads to switch contexts\u2014`asyncio` coordinates execution through several key principles:",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.796; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.79586,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At the heart of `asyncio` is the event loop, which operates entirely within a single thread .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949854,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At the heart of `asyncio` is the event loop, which operates entirely within a single thread .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970294,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At the heart of `asyncio` is the event loop, which operates entirely within a single thread .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972198,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It maintains an internal queue of tasks ready for execution and manages callbacks, network I/O, and subprocesses .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953306,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It maintains an internal queue of tasks ready for execution and manages callbacks, network I/O, and subprocesses .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.107 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.107402,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It maintains an internal queue of tasks ready for execution and manages callbacks, network I/O, and subprocesses .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.085 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.08537,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because everything runs on one thread, `asyncio` completely avoids Python's Global Interpreter Lock (GIL), sidestepping thread contention and the memory overhead associated with allocating an operating system thread for every concurrent operation .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.125 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.12462,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because everything runs on one thread, `asyncio` completely avoids Python's Global Interpreter Lock (GIL), sidestepping thread contention and the memory overhead associated with allocating an operating system thread for every concurrent operation .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.423; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.422698,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because everything runs on one thread, `asyncio` completely avoids Python's Global Interpreter Lock (GIL), sidestepping thread contention and the memory overhead associated with allocating an operating system thread for every concurrent operation .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.618; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.618229,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Concurrency in `asyncio` is achieved because tasks take turns executing within that single thread .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.914155,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Concurrency in `asyncio` is achieved because tasks take turns executing within that single thread .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972229,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The event loop runs a task until it hits an `await` expression .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.877; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.877015,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The event loop runs a task until it hits an `await` expression .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936569,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Voluntary Yielding: Every `await` acts as a yield point where a coroutine voluntarily suspends its execution and returns control back to the event loop .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971246,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Voluntary Yielding: Every `await` acts as a yield point where a coroutine voluntarily suspends its execution and returns control back to the event loop .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959237,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Voluntary Yielding: Every `await` acts as a yield point where a coroutine voluntarily suspends its execution and returns control back to the event loop .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966588,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Juggling Tasks: While one coroutine is paused\u2014typically waiting for an I/O operation like a network request or database query to finish\u2014the event loop immediately switches to another ready task .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.902408,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Juggling Tasks: While one coroutine is paused\u2014typically waiting for an I/O operation like a network request or database query to finish\u2014the event loop immediately switches to another ready task .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917047,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Juggling Tasks: While one coroutine is paused\u2014typically waiting for an I/O operation like a network request or database query to finish\u2014the event loop immediately switches to another ready task .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938167,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State Machines: Each coroutine functions essentially as a tiny state machine driven forward by the loop, resuming precisely where it left off once its awaited result is ready .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950373,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State Machines: Each coroutine functions essentially as a tiny state machine driven forward by the loop, resuming precisely where it left off once its awaited result is ready .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.032 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.032271,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To avoid wasting time waiting for operations to complete, the event loop leverages low-level operating system monitoring tools (such as `select`, `epoll`, or `kqueue`) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939526,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To avoid wasting time waiting for operations to complete, the event loop leverages low-level operating system monitoring tools (such as `select`, `epoll`, or `kqueue`) .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.488; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.488428,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To avoid wasting time waiting for operations to complete, the event loop leverages low-level operating system monitoring tools (such as `select`, `epoll`, or `kqueue`) .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.608; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.60763,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a coroutine awaits an I/O operation, the underlying file descriptor or socket is registered with the OS's polling mechanism .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954452,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the task waits, the single thread is free to run other code instead of sitting idle .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946561,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the task waits, the single thread is free to run other code instead of sitting idle .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946807,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once the OS signals that the I/O is ready (e.g., data has arrived on a network socket), the selector delivers the event, and the event loop schedules the suspended coroutine to resume execution .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935975,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once the OS signals that the I/O is ready (e.g., data has arrived on a network socket), the selector delivers the event, and the event loop schedules the suspended coroutine to resume execution .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.874; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.873664,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because `asyncio` relies entirely on cooperative multitasking within a single thread, synchronous blocking operations will freeze the entire application .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.806; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.806402,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because `asyncio` relies entirely on cooperative multitasking within a single thread, synchronous blocking operations will freeze the entire application .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967377,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because `asyncio` relies entirely on cooperative multitasking within a single thread, synchronous blocking operations will freeze the entire application .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.863552,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If a coroutine performs a heavy CPU-bound loop or a blocking synchronous call (like `time.sleep()` or legacy blocking libraries), it fails to yield control, stalling every other task on the event loop for the duration of the call .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.844; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.843766,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If a coroutine performs a heavy CPU-bound loop or a blocking synchronous call (like `time.sleep()` or legacy blocking libraries), it fails to yield control, stalling every other task on the event loop for the duration of the call .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964252,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If a coroutine performs a heavy CPU-bound loop or a blocking synchronous call (like `time.sleep()` or legacy blocking libraries), it fails to yield control, stalling every other task on the event loop for the duration of the call .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.798; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.798068,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To maintain concurrency, blocking tasks must be offloaded to separate worker threads using utilities like `run_in_executor()` .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90318,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To maintain concurrency, blocking tasks must be offloaded to separate worker threads using utilities like `run_in_executor()` .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.139 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.138668,
+      "missing": [
+        "run_in_executor"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To maintain concurrency, blocking tasks must be offloaded to separate worker threads using utilities like `run_in_executor()` .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.849; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.849305,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

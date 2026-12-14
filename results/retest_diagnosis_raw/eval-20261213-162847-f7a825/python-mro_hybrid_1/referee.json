@@ -1,0 +1,611 @@
+{
+  "summary": {
+    "statements": 13,
+    "cited": 13,
+    "uncited": 0,
+    "supported": 13,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Python uses an algorithm known as C3 linearization (also called the Method Resolution Order or MRO) to determine the exact order in which base classes and their methods are searched when a class inherits from multiple parents .",
+      "raw": "Python uses an algorithm known as **C3 linearization** (also called the Method Resolution Order or MRO) to determine the exact order in which base classes and their methods are searched when a class inherits from multiple parents [2, 3, 5].",
+      "citations": [
+        "2",
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If a class inherits from multiple parent classes, Python respects the order in which those parents are listed in the class declaration (from left to right) .",
+      "raw": "If a class inherits from multiple parent classes, Python respects the order in which those parents are listed in the class declaration (from left to right) [2, 3, 5, 20].",
+      "citations": [
+        "2",
+        "3",
+        "5",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For example, in a class definition like `class D(B, C):`, Python will search class `D` first, followed by `B` (the first parent listed), and then `C` (the second parent listed) .",
+      "raw": "For example, in a class definition like `class D(B, C):`, Python will search class `D` first, followed by `B` (the first parent listed), and then `C` (the second parent listed) [2, 4, 5].",
+      "citations": [
+        "2",
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A child class is always checked before any of its parent classes . local classes are always visited before their superclasses",
+      "raw": "A child class is always checked before any of its parent classes [3, 5, 20]. local classes are always visited before their superclasses [3]",
+      "citations": [
+        "3",
+        "5",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python enforces monotonicity, which means that the relative ordering of classes in the MRO must remain consistent across the hierarchy .",
+      "raw": "Python enforces **monotonicity**, which means that the relative ordering of classes in the MRO must remain consistent across the hierarchy [2, 3, 19].",
+      "citations": [
+        "2",
+        "3",
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, if class `A` appears before class `B` in a parent's MRO, `A` must also appear before `B` in any subclass's MRO .",
+      "raw": "Specifically, if class `A` appears before class `B` in a parent's MRO, `A` must also appear before `B` in any subclass's MRO [3, 19].",
+      "citations": [
+        "3",
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If the creation of a subclass would violate this consistency, Python refuses to create the class and raises an exception .",
+      "raw": "If the creation of a subclass would violate this consistency, Python refuses to create the class and raises an exception [8, 9, 18].",
+      "citations": [
+        "8",
+        "9",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In scenarios involving multiple paths to a shared ancestor (known as the \"diamond problem\"), C3 linearization ensures that the shared ancestor is not evaluated prematurely .",
+      "raw": "In scenarios involving multiple paths to a shared ancestor (known as the \"diamond problem\"), C3 linearization ensures that the shared ancestor is not evaluated prematurely [1, 3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead, the shared ancestor sinks to the end of the search order\u2014appearing only once right before the built-in `object` class\u2014so that all referencing classes are fully processed first .",
+      "raw": "Instead, the shared ancestor sinks to the end of the search order\u2014appearing only once right before the built-in `object` class\u2014so that all referencing classes are fully processed first [1, 3, 5].",
+      "citations": [
+        "1",
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It takes the head (first element) of each parent's MRO list .",
+      "raw": "It takes the head (first element) of each parent's MRO list [8, 9, 10].",
+      "citations": [
+        "8",
+        "9",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A head is selected as valid only if it does not appear in the *tail* (anywhere after the first element) of any other list .",
+      "raw": "A head is selected as valid only if it does not appear in the *tail* (anywhere after the first element) of any other list [8, 9, 10].",
+      "citations": [
+        "8",
+        "9",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Once a valid head is found, it is added to the MRO of the child class, removed from all lists in the merge, and the process repeats until all classes are successfully ordered .",
+      "raw": "Once a valid head is found, it is added to the MRO of the child class, removed from all lists in the merge, and the process repeats until all classes are successfully ordered [8, 9, 10].",
+      "citations": [
+        "8",
+        "9",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "You can inspect the resulting search path of any class at runtime by accessing its `.__mro__` attribute or by calling its `.mro()` method .",
+      "raw": "You can inspect the resulting search path of any class at runtime by accessing its `.__mro__` attribute or by calling its `.mro()` method [4, 5].",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Python uses an algorithm known as C3 linearization (also called the Method Resolution Order or MRO) to determine the exact order in which base classes and their methods are searched when a class inherits from multiple parents .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932679,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python uses an algorithm known as C3 linearization (also called the Method Resolution Order or MRO) to determine the exact order in which base classes and their methods are searched when a class inherits from multiple parents .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.911; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910971,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python uses an algorithm known as C3 linearization (also called the Method Resolution Order or MRO) to determine the exact order in which base classes and their methods are searched when a class inherits from multiple parents .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.926053,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If a class inherits from multiple parent classes, Python respects the order in which those parents are listed in the class declaration (from left to right) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977739,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If a class inherits from multiple parent classes, Python respects the order in which those parents are listed in the class declaration (from left to right) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969115,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If a class inherits from multiple parent classes, Python respects the order in which those parents are listed in the class declaration (from left to right) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969623,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If a class inherits from multiple parent classes, Python respects the order in which those parents are listed in the class declaration (from left to right) .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978158,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, in a class definition like `class D(B, C):`, Python will search class `D` first, followed by `B` (the first parent listed), and then `C` (the second parent listed) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.371; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.370892,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, in a class definition like `class D(B, C):`, Python will search class `D` first, followed by `B` (the first parent listed), and then `C` (the second parent listed) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.440; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.440376,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, in a class definition like `class D(B, C):`, Python will search class `D` first, followed by `B` (the first parent listed), and then `C` (the second parent listed) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.588; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.588365,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A child class is always checked before any of its parent classes . local classes are always visited before their superclasses",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.817; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.817012,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A child class is always checked before any of its parent classes . local classes are always visited before their superclasses",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.474; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.474339,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A child class is always checked before any of its parent classes . local classes are always visited before their superclasses",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.610; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.610153,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python enforces monotonicity, which means that the relative ordering of classes in the MRO must remain consistent across the hierarchy .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95582,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python enforces monotonicity, which means that the relative ordering of classes in the MRO must remain consistent across the hierarchy .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971549,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python enforces monotonicity, which means that the relative ordering of classes in the MRO must remain consistent across the hierarchy .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947953,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, if class `A` appears before class `B` in a parent's MRO, `A` must also appear before `B` in any subclass's MRO .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95793,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, if class `A` appears before class `B` in a parent's MRO, `A` must also appear before `B` in any subclass's MRO .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.891; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.891186,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the creation of a subclass would violate this consistency, Python refuses to create the class and raises an exception .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973863,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the creation of a subclass would violate this consistency, Python refuses to create the class and raises an exception .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952077,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the creation of a subclass would violate this consistency, Python refuses to create the class and raises an exception .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950628,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In scenarios involving multiple paths to a shared ancestor (known as the \"diamond problem\"), C3 linearization ensures that the shared ancestor is not evaluated prematurely .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946747,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In scenarios involving multiple paths to a shared ancestor (known as the \"diamond problem\"), C3 linearization ensures that the shared ancestor is not evaluated prematurely .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941853,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead, the shared ancestor sinks to the end of the search order\u2014appearing only once right before the built-in `object` class\u2014so that all referencing classes are fully processed first .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.852; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.852219,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead, the shared ancestor sinks to the end of the search order\u2014appearing only once right before the built-in `object` class\u2014so that all referencing classes are fully processed first .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.899963,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead, the shared ancestor sinks to the end of the search order\u2014appearing only once right before the built-in `object` class\u2014so that all referencing classes are fully processed first .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.420; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.419918,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It takes the head (first element) of each parent's MRO list .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954471,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It takes the head (first element) of each parent's MRO list .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.839; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.838925,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It takes the head (first element) of each parent's MRO list .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.881; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.880683,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A head is selected as valid only if it does not appear in the *tail* (anywhere after the first element) of any other list .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90237,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A head is selected as valid only if it does not appear in the *tail* (anywhere after the first element) of any other list .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920534,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A head is selected as valid only if it does not appear in the *tail* (anywhere after the first element) of any other list .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.915998,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once a valid head is found, it is added to the MRO of the child class, removed from all lists in the merge, and the process repeats until all classes are successfully ordered .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.863981,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once a valid head is found, it is added to the MRO of the child class, removed from all lists in the merge, and the process repeats until all classes are successfully ordered .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.677; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.676861,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once a valid head is found, it is added to the MRO of the child class, removed from all lists in the merge, and the process repeats until all classes are successfully ordered .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.640; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.639677,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "You can inspect the resulting search path of any class at runtime by accessing its `.__mro__` attribute or by calling its `.mro()` method .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956607,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "You can inspect the resulting search path of any class at runtime by accessing its `.__mro__` attribute or by calling its `.mro()` method .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965611,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

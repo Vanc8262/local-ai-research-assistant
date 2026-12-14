@@ -1,0 +1,58 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 8,
+    "partial": 4,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.667,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 8,
+    "uncited": 0,
+    "supported": 8,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 8,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The skip rate for sorted Parquet was approximately 94% under those conditions .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage explicitly states the skip rate for sorted Parquet under the described conditions is approximately 94%."
+    },
+    {
+      "action": "removed",
+      "before": "An experimental embedded SQL engine demonstrates side-by-side timing against DuckDB for files including both CSV and Parquet .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.45, confidence 0.01); The passage explicitly confirms that the demo generates a CSV file and displays side-by-side timing results against DuckDB."
+    },
+    {
+      "action": "removed",
+      "before": "A simplified columnar file format enables selective column reads where reading 3/6 columns is approximately 2x faster than a full read compared to parsing the same column from the original CSV file .",
+      "after": "",
+      "reason": "The source confirms the specific performance metric but does not explicitly mention 'parsing the same column from the original CSV file' within that exact phrase, though it is implied as the baseline for comparison in the project description."
+    },
+    {
+      "action": "removed",
+      "before": "Tools to perform SQL analytics on large volumes of CSV data exist but face challenges regarding efficiency and tool selection for ad hoc queries .",
+      "after": "",
+      "reason": "The passage identifies the existence of tools for SQL analytics on large CSV data but does not explicitly state that these tools face challenges regarding efficiency and tool selection."
+    }
+  ]
+}

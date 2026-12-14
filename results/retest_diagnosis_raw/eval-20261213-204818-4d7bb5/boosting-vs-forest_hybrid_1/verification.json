@@ -1,0 +1,777 @@
+{
+  "summary": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 21,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 4,
+    "decider_errors": 0,
+    "decider_calls": 34,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Gradient Boosting builds an ensemble of decision trees sequentially, rather than all at once , .",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "How Gradient Boosting Builds Its Ensemble\nGradient Boosting builds trees sequentially.",
+          "reason": "The source explicitly states that Gradient Boosting builds trees sequentially.",
+          "combined": false,
+          "decider_p": 0.9952,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Gradient Boosting builds trees sequentially, with each new tree improving the current ensemble by following the loss function's gradient.",
+          "reason": "The source explicitly states that Gradient Boosting builds trees sequentially rather than all at once.",
+          "combined": false,
+          "decider_p": 0.9958,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Gradient Boosting builds an ensemble of decision trees **sequentially**, rather than all at once [1], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The process works through additive corrections stage by stage :",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ensemble strategy\nBoosting / additive corrections",
+          "reason": "The text explicitly states that the ensemble strategy for Gradient Boosting involves 'additive corrections'.",
+          "combined": false,
+          "decider_p": 0.9893,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The process works through additive corrections stage by stage [5]:",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Initial Prediction: The algorithm starts with an initial baseline prediction for the model .",
+      "citations": [
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Step 1: Start with an initial prediction\n\nThe algorithm begins with an initial model.",
+          "reason": "The source explicitly states that the algorithm begins with an initial model, which serves as the initial baseline prediction.",
+          "combined": false,
+          "decider_p": 0.9591,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Initial Prediction:** The algorithm starts with an initial baseline prediction for the model [10].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Targeting Residuals: Each new tree is trained specifically on the negative gradient of the loss function (which represents the pseudo-residuals or errors) with respect to the current model's predictions .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each new tree is fit to the negative gradient of the loss function with respect to the current model's predictions -- essentially, each tree corrects the residual errors of all previous trees.",
+          "reason": "The passage explicitly states that each new tree is fitted to the negative gradient of the loss function relative to current predictions, which corresponds to the claim about targeting residuals.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Targeting Residuals:** Each new tree is trained specifically on the negative gradient of the loss function (which represents the pseudo-residuals or errors) with respect to the current model's predictions [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Essentially, each successive tree is built to correct the specific mistakes or residual errors left behind by the preceding ensemble , , .",
+      "citations": [
+        "1",
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "essentially, each tree corrects the residual errors of all previous trees.",
+          "reason": "The source explicitly states that each new tree in Gradient Boosting corrects the residual errors left by previous trees.",
+          "combined": false,
+          "decider_p": 0.9485,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "gradient boosting trains hundreds of shallow trees sequentially, each one correcting the specific mistakes its predecessors left behind.",
+          "reason": "The passage explicitly states that gradient boosting trains trees sequentially to correct the mistakes of preceding ones.",
+          "combined": false,
+          "decider_p": 0.9934,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each tree is trained specifically to correct the errors of the ensemble so far.",
+          "reason": "The passage explicitly states that each subsequent tree corrects the errors of the previous ensemble.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Essentially, each successive tree is built to correct the specific mistakes or residual errors left behind by the preceding ensemble [1], [3], [7].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Ensemble Update: The new tree ($h_m(x)$) is scaled by a learning rate ($\\eta$, also known as shrinkage) and added to the cumulative model update :",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The ensemble update at step m is: \\hat{f}_m(x) = \\hat{f}_{m-1}(x) + \\eta \\cdot h_m(x) where \\eta is the learning rate (shrinkage) and h_m(x) is the new tree fit to the pseudo-residuals.",
+          "reason": "The passage explicitly states the mathematical formula for the ensemble update, identifying the scaling factor as the learning rate (shrinkage) and the term added as the new tree.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Ensemble Update:** The new tree ($h_m(x)$) is scaled by a learning rate ($\\eta$, also known as shrinkage) and added to the cumulative model update [1]:",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Flexibility: Because this framework relies on differentiable loss functions, it can be adapted to optimize various objectives, such as squared error for regression, log-loss for classification, or absolute error for robust regression .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This framework is extremely flexible: by changing \\ell , you can optimize for squared error (regression), log-loss (classification), absolute error (robust regression), or any differentiable loss.",
+          "reason": "The passage explicitly states that the framework's flexibility comes from its ability to use different loss functions like those mentioned in the claim.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Flexibility:** Because this framework relies on differentiable loss functions, it can be adapted to optimize various objectives, such as squared error for regression, log-loss for classification, or absolute error for robust regression [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Gradient boosting typically employs shallow trees (depth 3 to 6) combined with a small learning rate to prevent rapid overfitting .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Shrinkage and tree depth: Gradient Boosting uses shallow trees (depth 3--6) combined with a small learning rate (0.01--0.1). Deep trees with a high learning rate overfit rapidly.",
+          "reason": "The passage explicitly states that Gradient Boosting uses shallow trees with depth 3-6 and a small learning rate to prevent rapid overfitting.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Gradient boosting typically employs shallow trees (depth 3 to 6) combined with a small learning rate to prevent rapid overfitting [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "While both methods construct powerful ensembles using decision trees , they differ fundamentally in their training strategies, tree depths, and statistical tendencies :",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Both are powerful tree-based ensemble methods, but they differ in training strategy, error correction, tuning, robustness, and operational trade-offs.",
+          "reason": "The passage explicitly confirms that while both methods use decision trees for powerful ensembles, they differ fundamentally in training strategies and other aspects.",
+          "combined": false,
+          "decider_p": 0.8698,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While both methods construct powerful ensembles using decision trees [5], they differ fundamentally in their training strategies, tree depths, and statistical tendencies [5]:",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "*Random Forest* uses bagging (Bootstrap Aggregating) and averaging , .",
+      "citations": [
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Dimension | Random Forest | Gradient Boosting |\n|---|---|---|\n| Ensemble strategy | Bagging / averaging | Boosting / additive corrections |",
+          "reason": "The source explicitly states in the table that the ensemble strategy for Random Forest is 'Bagging / averaging'.",
+          "combined": false,
+          "decider_p": 0.9974,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Learning approach\nBagging",
+          "reason": "The text explicitly states in the comparison table that Random Forest's learning approach is Bagging.",
+          "combined": false,
+          "decider_p": 0.9797,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Random Forest* uses **bagging** (Bootstrap Aggregating) and averaging [5], [10].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "It trains numerous decision trees independently and in parallel, combining their outputs via averaging (for regression) or a majority vote/voting (for classification) , , .",
+      "citations": [
+        "5",
+        "8",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Random Forest trains many decision trees independently and combines their predictions.",
+          "reason": "The passage explicitly states that Random Forest trains trees independently and combines their predictions via averaging or voting.",
+          "combined": false,
+          "decider_p": 0.9006,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Random forests build an ensemble of decision trees, where each tree is trained on a different subset of the data and the final prediction is made by averaging the predictions of all the trees. In contrast, gradient boosting builds an ensemble of decision trees, but in a sequential manner, where each tree is trained to correct the errors made by the previous tree.",
+          "reason": "The source describes Random Forests as independent and parallel with averaging, but attributes 'majority vote' to Gradient Boosting instead of Classification generally, contradicting the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source explicitly states that Gradient Boosting builds trees sequentially rather than independently and in parallel.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It trains numerous decision trees independently and in parallel, combining their outputs via averaging (for regression) or a majority vote/voting (for classification) [5], [8], [10].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "*Gradient Boosting* uses boosting , .",
+      "citations": [
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Gradient Boosting builds trees sequentially, with each new tree improving the current ensemble by following the loss function's gradient.",
+          "reason": "The source explicitly states that Gradient Boosting improves the ensemble by following the gradient.",
+          "combined": false,
+          "decider_p": 0.979,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Feature | Random Forest | Gradient Boosting \n|---|---|---\n| Learning approach | Bagging | Boosting |",
+          "reason": "The source explicitly states in the comparison table that the learning approach for Gradient Boosting is 'Boosting'. ",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Gradient Boosting* uses **boosting** [5], [10].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "It builds trees sequentially, where each new tree depends on the previous stages and is explicitly trained to fix prior errors , .",
+      "citations": [
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Gradient Boosting builds trees sequentially, with each new tree improving the current ensemble by following the loss function's gradient.",
+          "reason": "The source confirms sequential building and error improvement but does not explicitly state that trees are 'explicitly trained to fix prior errors'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Gradient Boosting builds trees sequentially, with each new tree contributing to improving the existing ensemble.",
+          "reason": "The passage explicitly states that Gradient Boosting builds trees sequentially and that new trees contribute to improving the existing ensemble, which aligns with the claim about fixing prior errors.",
+          "combined": false,
+          "decider_p": 0.9665,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It builds trees sequentially, where each new tree depends on the previous stages and is explicitly trained to fix prior errors [5], [10].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "The final prediction is formulated as an additive weighted sum of all tree outputs , .",
+      "citations": [
+        "4",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The final prediction is a weighted sum of all the tree predictions.",
+          "reason": "The source states this regarding Gradient-boosted decision trees but does not confirm it applies to Random Forests.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Gradient boosting, on the other hand, uses a weighted sum of the predictions made by the individual trees, where the weights are learned through the training process.",
+          "reason": "The source states gradient boosting uses a weighted sum, but does not confirm this method applies to the specific 'final prediction' formulation mentioned in the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4+8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[4] The final prediction is a weighted sum of all the tree predictions. | [8] Gradient boosting, on the other hand, uses a weighted sum of the predictions made by the individual trees",
+          "reason": "Sources 4 and 8 explicitly state that the final prediction in gradient boosting is a weighted sum of individual tree outputs, directly supporting the claim.",
+          "combined": true,
+          "decider_p": 0.9961,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The final prediction is formulated as an additive weighted sum of all tree outputs [4], [8].",
+      "verdict": "supported",
+      "support": "0 of 2 (together)"
+    },
+    {
+      "text": "*Random Forest* trees are often grown much deeper , .",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Random forest trees may need to be much deeper than their gradient-boosting counterpart.",
+          "reason": "The text explicitly states that Random Forest trees often require greater depth compared to gradient-boosting counterparts.",
+          "combined": false,
+          "decider_p": 0.9867,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Typical tree size\nOften deeper trees",
+          "reason": "The source explicitly states that Random Forest typically uses deeper trees in its comparison table.",
+          "combined": false,
+          "decider_p": 0.8522,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Random Forest* trees are often grown much deeper [4], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "*Gradient Boosting* relies heavily on shallow trees (typically depths of 3 to 6) paired with a low learning rate .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Shrinkage and tree depth: Gradient Boosting uses shallow trees (depth 3--6) combined with a small learning rate (0.01--0.1).",
+          "reason": "The passage explicitly states that Gradient Boosting uses shallow trees with depths of 3 to 6 paired with a small learning rate.",
+          "combined": false,
+          "decider_p": 0.9979,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Gradient Boosting* relies heavily on shallow trees (typically depths of 3 to 6) paired with a low learning rate [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "*Random Forest* primarily focuses on reducing variance by averaging diverse trees, making it less prone to overfitting and relatively easy to tune , , , , .",
+      "citations": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Where Random Forest trains hundreds of deep trees independently and averages them to reduce variance",
+          "reason": "The passage explicitly states that Random Forest reduces variance by averaging independent trees.",
+          "combined": false,
+          "decider_p": 0.8707,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Random forest bagging minimizes the variance and overfitting, while GBDT boosting reduces the bias and underfitting.",
+          "reason": "The source confirms that Random Forest reduces variance and overfitting but does not mention that it is 'relatively easy to tune'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Main statistical tendency\nReduce variance",
+          "reason": "The source explicitly states in the comparison table that the main statistical tendency of Random Forest is to reduce variance.",
+          "combined": false,
+          "decider_p": 0.9684,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "- Tuning: Gradient boosting requires more careful tuning of the model hyperparameters, while random forests is relatively easy to use and does not require as much tuning.",
+          "reason": "The source confirms the tuning aspect but does not explicitly mention variance reduction as the primary focus.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Main objective\nReduce variance through averaging",
+          "reason": "The source explicitly states that the main objective of Random Forest is to reduce variance through averaging.",
+          "combined": false,
+          "decider_p": 0.9598,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Random Forest* primarily focuses on **reducing variance** by averaging diverse trees, making it less prone to overfitting and relatively easy to tune [3], [4], [5], [6], [10].",
+      "verdict": "supported",
+      "support": "3 of 5"
+    },
+    {
+      "text": "*Gradient Boosting* primarily targets reducing bias and underfitting by fitting the ensemble closer to the data stage by stage , , .",
+      "citations": [
+        "4",
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Random forest bagging minimizes the variance and overfitting, while GBDT boosting reduces the bias and underfitting.",
+          "reason": "The source explicitly states that GBDT boosting reduces bias and underfitting.",
+          "combined": false,
+          "decider_p": 0.9874,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Main statistical tendency | Reduce underfitting / improve fit; variance can also change",
+          "reason": "the model's quote is not in the source: The source explicitly states in the comparison table that Gradient Boosting's main statistical tendency is to reduce underfitting and improve fit.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Main objective | Reduce variance through averaging | Optimize prediction errors",
+          "reason": "The source states that Gradient Boosting optimizes prediction errors, which implies correcting both bias and variance, rather than primarily targeting only bias and underfitting.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Gradient Boosting* primarily targets **reducing bias and underfitting** by fitting the ensemble closer to the data stage by stage [4], [5], [10].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "However, because of its sequential error-amplification nature, early trees can overfit influential points, and adding too many trees with a high learning rate or deep structures can severely increase variance and hurt performance , .",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The sequential nature means gradient boosting is more sensitive to noise and outliers than Random Forest, because early trees can overfit influential points that are then amplified by subsequent trees.",
+          "reason": "The passage explicitly confirms that early trees can overfit influential points which are then amplified due to the sequential nature of the method.",
+          "combined": false,
+          "decider_p": 0.9866,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "But too many stages, overly deep trees, or a high learning rate can fit noise and increase variance.",
+          "reason": "The source explicitly states that excessive stages, deep trees, or high learning rates in Gradient Boosting can increase variance, which aligns with the claim.",
+          "combined": false,
+          "decider_p": 0.9855,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "However, because of its sequential error-amplification nature, early trees can overfit influential points, and adding too many trees with a high learning rate or deep structures can severely increase variance and hurt performance [1], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "*Random Forest* models are faster to train, easily parallelized across independent trees, and require less careful hyperparameter tuning , , .",
+      "citations": [
+        "6",
+        "9",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Gradient boosting requires more careful tuning of the model hyperparameters, while random forests is relatively easy to use and does not require as much tuning.",
+          "reason": "The passage confirms that Random Forests require less careful tuning compared to Gradient Boosting.",
+          "combined": false,
+          "decider_p": 0.9474,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "| Faster to train and more scalable | Slower to train and requires more careful parameter tuning |",
+          "reason": "the decider doubts it (p 0.60, confidence 0.03); The source explicitly states in the comparison table that Random Forest is faster to train and requires less careful parameter tuning compared to Gradient Boosting.",
+          "combined": false,
+          "decider_p": 0.5997,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "| Training | Can be parallelized across trees | Trees depend on previous stages |\n| Model combination | Averaging or voting | Additive combination |\n| Overfitting control | Tree depth, number of trees, etc. | Learning rate, depth, regularization, etc.",
+          "reason": "The source confirms Random Forest trees are mostly independent and can be parallelized, unlike Gradient Boosting, but does not explicitly mention the reduced need for hyperparameter tuning.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Random Forest* models are faster to train, easily parallelized across independent trees, and require less careful hyperparameter tuning [6], [9], [10].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "*Gradient Boosting* is slower to train sequentially, can create more complex models, is more sensitive to noise and outliers, and demands much more careful tuning of hyperparameters like tree depth and learning rate , , , .",
+      "citations": [
+        "1",
+        "6",
+        "9",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The sequential nature means gradient boosting is more sensitive to noise and outliers than Random Forest",
+          "reason": "The passage explicitly states that the sequential nature of gradient boosting makes it more sensitive to noise and outliers compared to Random Forest.",
+          "combined": false,
+          "decider_p": 0.9689,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Training process: Gradient boosting trains weak learners sequentially, while random forests trains a large number of decision trees in parallel.\nModel complexity: Gradient boosting can create more complex models due to its sequential training process, while random forests tends to create simpler models due to its parallel training process.\nOverfitting: Gradient boosting is more prone to overfitting due to its ability to create complex models, while random forests is less prone to overfitting due to its ensemble of decision trees.\nTuning: Gradient boosting requires more careful tuning of the model hyperparameters, while random forests is relatively easy to use and does not require as much tuning.",
+          "reason": "the decider doubts it (p 0.74, confidence 0.17); The passages confirm that Gradient Boosting trains sequentially, creates more complex models, is more prone to overfitting (sensitive to noise/outliers), and requires careful tuning.",
+          "combined": false,
+          "decider_p": 0.7366,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "| Faster to train and more scalable | Slower to train and requires more careful parameter tuning |\n|---|---|",
+          "reason": "the decider doubts it (p 0.58, confidence 0.02); The table explicitly states that Gradient Boosting is slower to train and requires more careful parameter tuning compared to Random Forest.",
+          "combined": false,
+          "decider_p": 0.5833,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Despite its advantages, Gradient Boosting also has limitations.\n\n1. Training can be slow Because trees are constructed sequentially, training cannot be parallelized across boosting stages in the same way as independent Random Forest trees.\n\n2. Sensitive to hyperparameters Learning rate, tree depth and number of estimators can significantly affect performance.\n\n3. Overfitting Using overly complex trees or too many boosting stages can cause the model to overfit.\n\n4. Requires careful tuning Finding the right combination of hyperparameters may require experimentation",
+          "reason": "the decider doubts it (p 0.23, confidence 0.22); The text confirms GB is slow due to sequential training, sensitive to specific hyperparameters (learning rate, depth), prone to overfitting if complex, and requires careful tuning.",
+          "combined": false,
+          "decider_p": 0.2329,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Gradient Boosting* is slower to train sequentially, can create more complex models, is more sensitive to noise and outliers, and demands much more careful tuning of hyperparameters like tree depth and learning rate [1], [6], [9], [10].",
+      "verdict": "supported",
+      "support": "1 of 4"
+    }
+  ]
+}

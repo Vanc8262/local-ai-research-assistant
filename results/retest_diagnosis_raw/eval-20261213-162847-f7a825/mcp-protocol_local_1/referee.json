@@ -1,0 +1,322 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 11,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.2,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The Model Context Protocol (MCP) is a standardized framework for integrating large language models (LLMs) with dynamic external systems .",
+      "raw": "The Model Context Protocol (MCP) is a standardized framework for integrating large language models (LLMs) with dynamic external systems [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is an open standard and open-source framework introduced by Anthropic in November 2024 .",
+      "raw": "It is an open standard and open-source framework introduced by Anthropic in November 2024 [2, 7].",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "MCP was created to standardize how artificial intelligence systems integrate and share data with external tools, systems, and data sources .",
+      "raw": "MCP was created to standardize how artificial intelligence systems integrate and share data with external tools, systems, and data sources [2, 7].",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This protocol provides a standardized interface for handling contextual prompts, executing functions, and reading files .",
+      "raw": "This protocol provides a standardized interface for handling contextual prompts, executing functions, and reading files [2, 7].",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The introduction of MCP was designed to standardize the tool ecosystem that emerged when foundation model providers introduced tool calling .",
+      "raw": "The introduction of MCP was designed to standardize the tool ecosystem that emerged when foundation model providers introduced tool calling [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "MCP aims to address the challenge of legacy systems and information silos .",
+      "raw": "MCP aims to address the challenge of legacy systems and information silos [6, 7].",
+      "citations": [
+        "6",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Regarding how its clients and servers interact, the protocol incorporates a client-server model .",
+      "raw": "Regarding how its clients and servers interact, the protocol incorporates a client-server model [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The original implementation of MCP utilizes a large language model (LLM) to decompose tasks and subsequently issue instructions to the servers .",
+      "raw": "The original implementation of MCP utilizes a large language model (LLM) to decompose tasks and subsequently issue instructions to the servers [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In this original setup, the agents, servers, and models are stateless and lack access to a global context .",
+      "raw": "In this original setup, the agents, servers, and models are stateless and lack access to a global context [3, 7].",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A Context-Aware MCP (CA-MCP) enhances this architecture by offloading execution logic to specialized MCP servers that read from and write to a shared context memory .",
+      "raw": "A Context-Aware MCP (CA-MCP) enhances this architecture by offloading execution logic to specialized MCP servers that read from and write to a shared context memory [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In this design, context management acts as the central mechanism by tracking shared variables and intermediate states to maintain continuity across task executions .",
+      "raw": "In this design, context management acts as the central mechanism by tracking shared variables and intermediate states to maintain continuity across task executions [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The Model Context Protocol (MCP) is a standardized framework for integrating large language models (LLMs) with dynamic external systems .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976168,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is an open standard and open-source framework introduced by Anthropic in November 2024 .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977338,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is an open standard and open-source framework introduced by Anthropic in November 2024 .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975527,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MCP was created to standardize how artificial intelligence systems integrate and share data with external tools, systems, and data sources .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978148,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MCP was created to standardize how artificial intelligence systems integrate and share data with external tools, systems, and data sources .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969105,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This protocol provides a standardized interface for handling contextual prompts, executing functions, and reading files .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956222,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This protocol provides a standardized interface for handling contextual prompts, executing functions, and reading files .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96494,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The introduction of MCP was designed to standardize the tool ecosystem that emerged when foundation model providers introduced tool calling .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970532,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MCP aims to address the challenge of legacy systems and information silos .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.028 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.028141,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MCP aims to address the challenge of legacy systems and information silos .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977795,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Regarding how its clients and servers interact, the protocol incorporates a client-server model .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.982; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.982175,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The original implementation of MCP utilizes a large language model (LLM) to decompose tasks and subsequently issue instructions to the servers .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974856,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In this original setup, the agents, servers, and models are stateless and lack access to a global context .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972392,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In this original setup, the agents, servers, and models are stateless and lack access to a global context .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.008 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.008224,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A Context-Aware MCP (CA-MCP) enhances this architecture by offloading execution logic to specialized MCP servers that read from and write to a shared context memory .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947436,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In this design, context management acts as the central mechanism by tracking shared variables and intermediate states to maintain continuity across task executions .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972201,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

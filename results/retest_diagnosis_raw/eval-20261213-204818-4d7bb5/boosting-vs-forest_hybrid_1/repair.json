@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.952,
+    "dangling_citations": 0,
+    "doubted": 4,
+    "decider_errors": 0,
+    "decider_calls": 33,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 21,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 4,
+    "decider_errors": 0,
+    "decider_calls": 34,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Flexibility: Because this framework relies on differentiable loss functions, it can be adapted to optimize various objectives, such as squared error for regression, log-loss for classification, or absolute error for robust regression .",
+      "after": "**Flexibility:** Because this framework relies on differentiable loss functions, it can be adapted to optimize various objectives, such as squared error for regression, log-loss for classification, or absolute error for robust regression [2].",
+      "reason": "The passage explicitly states that the framework's flexibility comes from its ability to use different loss functions like those mentioned in the claim."
+    }
+  ]
+}

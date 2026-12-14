@@ -1,0 +1,362 @@
+[
+ {
+  "title": "flyaflya/simpsonParadox",
+  "url": "https://github.com/flyaflya/simpsonParadox",
+  "snippet": "\n...\ndon’t look beyond surface-level statistics. The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates, but when examined by department, women actually had equal or higher admission rates than men. In this tutorial, we’ll explore Simpson’s Paradox using the beloved Palmer Station penguin dataset, examining the relationship between bill length and bill depth across different penguin species. # Se",
+  "full_content": "\n...\ndon’t look beyond surface-level statistics. The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates, but when examined by department, women actually had equal or higher admission rates than men. In this tutorial, we’ll explore Simpson’s Paradox using the beloved Palmer Station penguin dataset, examining the relationship between bill length and bill depth across different penguin species. # Set CRAN mirror for package installation options( repos = c( CRAN = \" https://cran.rstudio.com/ \" )) # Install required packages if not already installed if ( ! require( patchwork , quietly = TRUE )) { insta\n...\nommonmark README_files/ figure-commonmark README.md README.md README.qmd README.qmd rchunkinQuarto.qmd rchunkinQuarto.qmd View all files Repository files navigation Understanding Simpson’s Paradox Introduction to Simpson’s Paradox Simpson’s Paradox is one of the most fascinating and dangerous phenomena in data analysis. It occurs when a trend appears in different groups of data but disappears or reverses when these groups are combined. This paradox can lead to completely wrong conclusions if we don’t look beyond surface-level statistics. The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates,\n...\nGitHub - flyaflya/simpsonParadox · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 8 Commits 8 Commits Folders and files Name Name Last commit message Last commit date README_files/ figure-commonmark README_files/ figure-commonmark README.md README.md README.qmd README.qmd rchunkinQuarto.qmd rchunkinQuarto.qmd View all files Repository files navigation Understanding Simpson’s Paradox Int",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "flyaflya/simpsonParadox",
+   "source": "https://github.com/flyaflya/simpsonParadox",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Highest Voted 'simpsons-paradox' Questions",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/tagged/simpsons-paradox",
+  "snippet": "...\n...\nHighest Voted 'simpsons-paradox' Questions - Cross Validated Questions tagged [simpsons-paradox] Simpson's Paradox is an example of the Reversal Paradox, where an association appears in several different groups of data but disappears, or even reverses in sign, when these groups are combined. 75 questions 40 votes 5 answers How to resolve Simpson's paradox? Simpson's paradox is a classic puzzle discussed in introductory statistics courses worldwide. However, my course was content to simpl",
+  "full_content": "...\n...\nHighest Voted 'simpsons-paradox' Questions - Cross Validated Questions tagged [simpsons-paradox] Simpson's Paradox is an example of the Reversal Paradox, where an association appears in several different groups of data but disappears, or even reverses in sign, when these groups are combined. 75 questions 40 votes 5 answers How to resolve Simpson's paradox? Simpson's paradox is a classic puzzle discussed in introductory statistics courses worldwide. However, my course was content to simply note that a problem existed and did not provide a solution. I would like to know how to resolve the paradox. That… simpsons-paradox asked Dec 02 '13 at 01:39 Potato 1,155 28 votes 3 answers Basic Simpson's \n...\n Odds Ratios paradox? Pooled OR inconsistent with subgroup ORs I have two groups (A and B) that each produce ORs of 1.44 and 1.50. However, if I combine the frequencies for the two groups to create a pooled dataset, I get an OR of 1.40. I get that it's not going to be a nice simple weighted mean or anything,… odds-ratio paradox simpsons-paradox collapsible asked Apr 18 '24 at 13:07 S Robidoux 342 9 votes 2 answers Does Simpson's Paradox cover all instances of reversal from a hidden variable? The following is a question about the many visualizations offered as 'proof by picture' of the existence of Simpson's paradox, and possibly a question about terminology. Simpson's Paradox is a fairly sim\n...\nhat a problem existed and did not provide a solution. I would like to know how to resolve the paradox. That… simpsons-paradox asked Dec 02 '13 at 01:39 Potato 1,155 28 votes 3 answers Basic Simpson's paradox I have a question about something that my statistics teacher said about the following problem: There are two hospitals named Mercy and Hope in your town. You must choose one of these in which to undergo an operation. You decide to base your decision… self-study confounding simpsons-paradox asked Jan 28 '12 at 21:13 swiecki 383 3 6 26 votes 3 answers Understanding Simpson's paradox: Andrew Gelman's example with regressing income on sex and height Andrew Gelman in one of his recent blog po",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Highest Voted 'simpsons-paradox' Questions",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/tagged/simpsons-paradox",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Simpson's paradox in Freedman, Pisani and Purves book",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/652195/simpson-s-paradox-in-freedman-pisani-and-purves-book",
+  "snippet": "...\n...\ncdot933}{4526} + \\cdots + \\frac{7\\cdot714}{4526} \\approx 43 $$ I am having a tough time interpreting the last pair of calculations \"weighted average admission rate for men/women\". They state: The weighted averages control for the confounding factor -- choice of major. These averages suggest that if anything, the admissions process is biased against the men. How exactly do the weighted averages of 39% and 43% mean in this context? What is the right way to interpret these numbers? The orig",
+  "full_content": "...\n...\ncdot933}{4526} + \\cdots + \\frac{7\\cdot714}{4526} \\approx 43 $$ I am having a tough time interpreting the last pair of calculations \"weighted average admission rate for men/women\". They state: The weighted averages control for the confounding factor -- choice of major. These averages suggest that if anything, the admissions process is biased against the men. How exactly do the weighted averages of 39% and 43% mean in this context? What is the right way to interpret these numbers? The original percentages of 45% and 30% seem much easier for me to understand and interpret. confounding weighted-mean observational-study paradox simpsons-paradox edited Aug 02 '24 at 17:48 Michael Hardy 14,352 aske\n...\n08-simpsons-paradox-berkeley.html is one of many commentaries. – Nick Cox Aug 02 '24 at 09:39 1 Answers 1 7 This is explained on same page (p. 19): Technical note. Table 2 is hard to read because it compares 12 admission rates. A statistician might summarize table 2 by computing one overall admissions rate for men and another for women, but adjusting for the sex differences in application rates. An ordinary average ignores the differences in size among the departments. Instead a weighted average of the admission rates could be used, the weights being the total number of applicants (male and female) to each department; see table 3. In other words, the weighting is done by the number of applic\n...\nSimpson's paradox in Freedman, Pisani and Purves book - Cross Validated Simpson's paradox in Freedman, Pisani and Purves book Asked Aug 02 '24 at 05:33 Active Aug 03 '24 at 05:10 Viewed 513 times 4 In this book, there is an example of sex bias in graduate admissions. Major Men Women # applicants % admitted # applicants % admitted A 825 62 108 82 B 560 63 25 68 C 325 37 593 34 D 417 33 375 35 E 191 28 393 24 F 373 6 341 7 Total 2691 45 1835 30 The total # applicants is just the sum of the entries above. The Total % admitted, 45 for men, is $$ \\frac{62\\cdot825 }{2691} + \\cdots + \\frac{6\\cdot373}{2691}$$ Likewise, for women. The authors then make the argument that a statistician would do the fo",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's paradox in Freedman, Pisani and Purves book",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/652195/simpson-s-paradox-in-freedman-pisani-and-purves-book",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Intuition needed when using weighted average to explain Simpson's paradox",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/310990/intuition-needed-when-using-weighted-average-to-explain-simpson-s-paradox",
+  "snippet": "...\n...\nIntuition needed when using weighted average to explain Simpson's paradox - Cross Validated Intuition needed when using weighted average to explain Simpson's paradox Asked Oct 31 '17 at 13:19 Active Nov 01 '17 at 08:05 Viewed 1,790 times 3 In Freedman's Statistics (chapter 2), the author uses Berkeley's admission statistics (that 44% men and 35% women were admitted to graduate programs in general) to illustrate Simpson's paradox: the difference in overall admission rate per gender could ",
+  "full_content": "...\n...\nIntuition needed when using weighted average to explain Simpson's paradox - Cross Validated Intuition needed when using weighted average to explain Simpson's paradox Asked Oct 31 '17 at 13:19 Active Nov 01 '17 at 08:05 Viewed 1,790 times 3 In Freedman's Statistics (chapter 2), the author uses Berkeley's admission statistics (that 44% men and 35% women were admitted to graduate programs in general) to illustrate Simpson's paradox: the difference in overall admission rate per gender could be explained by different application rates to different majors between males and females -- \"The men were applying to the easy majors, the women to the harder ones\", as stated by the author. To remedy this, \n...\ns will be the male's weighted average admission rate, and vice versa for women. However, it's still not intuitive to me yet (both mathematically and conceptually) why these equations would give a more \"balanced\" admission rates for each gender. For example, when one calculates the overall admission rate for each gender the \"old\" way, doesn't one already weighted this average with the (male) application volume? Granted, the new volume use the overall (not just male) application volume per major as the weights, but I still don't know why this method would solve this paradox. If anyone could help explain to me these formulas, or point me to concepts I need to learn to understand these formulas,\n...\nhich is sum(rate*raw figure for each group)/total raw figure. However, what I still don't understand is the \"new\" formula given by the author. Perhaps this requires further derivation to factor in gender but I don't know how to do so. – khanhnguyendata Oct 31 '17 at 14:53 1 @seismatica, I updated my answer. I reproduced figures using Excel. Admitte men: 45%; admitted women: 30%; admitted total 39%. The trick is not to average over 45% and 30%, as you would get 37% (Simpson's Paradox is here) as the sample sizes of men and women are different. Likewise one should not average Percent Admitted by Major, across men and women, since the men's and women's samples for majors are very different. – a",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Intuition needed when using weighted average to explain Simpson's paradox",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/310990/intuition-needed-when-using-weighted-average-to-explain-simpson-s-paradox",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "What Is Simpson's Paradox: Meaning, Simple Explanation With Exam…",
+  "url": "https://www.scienceabc.com/eyeopeners/what-is-simpsons-paradox.html",
+  "snippet": "Simpson’s Paradox points to a reversal of trends when a dataset is divided into subgroups or vice-versa. It’s your brother’s birthday in a few days and i…\n...\noung people and old people. Their analysis shows that more young people and more old people prefer the restaurant ‘The Bistro’, even though its rating online is only a 4.2. Why is that so? Is the whole rating system a façade, or is this some kind of sorcery? In reality, you’re just stuck in Simpson’s Paradox. Can Statistics Be Misleading? ",
+  "full_content": "Simpson’s Paradox points to a reversal of trends when a dataset is divided into subgroups or vice-versa. It’s your brother’s birthday in a few days and i…\n...\noung people and old people. Their analysis shows that more young people and more old people prefer the restaurant ‘The Bistro’, even though its rating online is only a 4.2. Why is that so? Is the whole rating system a façade, or is this some kind of sorcery? In reality, you’re just stuck in Simpson’s Paradox. Can Statistics Be Misleading? The importance of data analyses and statistics is increasing with every passing day. Be it weather prediction, the dropping sales of a company, or even predicting the future relations of a country with its neighbors, everything on the globe is being looked at and confirmed by examining vast datasets. This is clearly the most objective way of doing things. T\n...\ning the future relations of a country with its neighbors, everything on the globe is being looked at and confirmed by examining vast datasets. This is clearly the most objective way of doing things. The question is, is your data helping you reach perfect conclusions, or is there any implicit bias? Unfortunately, sometimes you might derive the wrong conclusions due to Simpson’s Paradox. According to Simpson’s Paradox, a conclusion drawn from a particular dataset can be reversed when that same dataset is further divided into subgroups. In the aforementioned situation, when the same data was divided into two groups of young people and old people, the trend concerning the popularity of restauran\n...\nWhat Is Simpson's Paradox: Meaning, Simple Explanation With Examples Home » Eye Openers Table of Contents (click to expand) Can Statistics Be Misleading? How Did Simpson’s Paradox Come Into Being? The Curious Case Of UC Berkeley Simpson’s Paradox And The COVID-19 Crisis Conclusion Simpson’s Paradox is a statistical effect in which a trend that shows up across every subgroup of data reverses or vanishes once those subgroups are combined into a single total. It often appears because a hidden third variable, such as age or group size, is skewing the pooled numbers. It’s your brother’s birthday in a few days and it is your responsibility to choose the best restaurant for the party. After conduct",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What Is Simpson's Paradox: Meaning, Simple Explanation With Exam…",
+   "source": "https://www.scienceabc.com/eyeopeners/what-is-simpsons-paradox.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Simpson's paradox in psychological science: a practical guide",
+  "url": "https://doi.org/10.3389/fpsyg.2013.00513",
+  "snippet": "The direction of an association at the population-level may be reversed within the subgroups comprising that population-a striking observation called Simpson's paradox. When facing this pattern, psychologists often view it as anomalous. Here, we argue that Simpson's paradox is more common than conventionally thought, and typically results in incorrect interpretations-potentially with harmful consequences. We support this claim by reviewing results from cognitive neuroscience, behavior genetics, ",
+  "full_content": "The direction of an association at the population-level may be reversed within the subgroups comprising that population-a striking observation called Simpson's paradox. When facing this pattern, psychologists often view it as anomalous. Here, we argue that Simpson's paradox is more common than conventionally thought, and typically results in incorrect interpretations-potentially with harmful consequences. We support this claim by reviewing results from cognitive neuroscience, behavior genetics, clinical psychology, personality psychology, educational psychology, intelligence research, and simulation studies. We show that Simpson's paradox is most likely to occur when inferences are drawn across different levels of explanation (e.g., from populations to subgroups, or subgroups to individuals). We propose a set of statistical markers indicative of the paradox, and offer psychometric solutions for dealing with the paradox when encountered-including a toolbox in R for detecting Simpson's paradox. We show that explicit modeling of situations in which the paradox might occur not only prevents incorrect interpretations of data, but also results in a deeper understanding of what data tell us about the world.\n...\nrecognizing it. When SP goes unnoticed, incorrect inferences may be drawn, and as a result, decisions about resource allocations (including time and money) may be misguided. Interpretations may be wrong not only in degree but also in kind, suggesting benefits where there may be adverse consequences. It is therefore worthwhile to understand when SP is likely to occur, how to recognize it, and how to deal with it upon detection. First, we describe a number of clear-cut examples of SP in different settings; thereafter we argue the paradox may also present itself in forms not usually recognized. Simpson's paradox in empirical data Most canonical examples of SP are cases where partitioning into s\n...\ntection and solution of cases of SP for bivariate continuous data (Kievit and Epskamp, 2012 ), and was specifically developed to be easy to use for psychologists. The package has several benefits compared to the above examples. Firstly, it is written in, R, a language specifically tailored for a wide variety of statistical analyses 10 . This makes it uniquely suitable for automating analyses in large datasets and integration into normal analysis pipelines, something that is be unfeasible with online applets. It specializes in the detection of cases of Simpson's paradox for bivariate continuous data with categorical grouping variables (also known as Robinson's paradox), a very common inferenc\n...\nline applets. It specializes in the detection of cases of Simpson's paradox for bivariate continuous data with categorical grouping variables (also known as Robinson's paradox), a very common inference type for psychologists. Finally, its code is open source and can be extended and improved upon depending on the nature of the data being studied. The function allows researchers to automate a search for unexpected relationships in their data. Here, we briefly describe how the function works, and apply it to two simple examples. Imagine a dataset with some bivariate relationship of interest between two continuous variables X and Y. After finding, say a positive correlation, we want to check whe",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's paradox in psychological science: a practical guide",
+   "source": "https://doi.org/10.3389/fpsyg.2013.00513",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Simpson's Paradox and Causality",
+  "url": "https://philarchive.org/rec/BANSPA",
+  "snippet": "There are three questions associated with Simpson’s Paradox (SP): (i) Why is SP paradoxical? (ii) What conditions generate SP?, and (iii) What should be done about SP? By developing a logic-based account of SP, it is argued that (i) and (ii) must be divorced from (iii). This account shows that (i) and (ii) have nothing to do with causality, which plays a role only in addressing (iii). A counterexample is also presented against the causal account. Finally, the causal and logic-based approaches ar",
+  "full_content": "There are three questions associated with Simpson’s Paradox (SP): (i) Why is SP paradoxical? (ii) What conditions generate SP?, and (iii) What should be done about SP? By developing a logic-based account of SP, it is argued that (i) and (ii) must be divorced from (iii). This account shows that (i) and (ii) have nothing to do with causality, which plays a role only in addressing (iii). A counterexample is also presented against the causal account. Finally, the causal and logic-based approaches are compared by means of an experiment to show that SP is not basically causal.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's Paradox and Causality",
+   "source": "https://philarchive.org/rec/BANSPA",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Simpson's Paradox, Lord's Paradox, and Suppression Effects are the same phenomenon – the reversal paradox",
+  "url": "https://doi.org/10.1186/1742-7622-5-2",
+  "snippet": "This article discusses three statistical paradoxes that pervade epidemiological research: Simpson's paradox, Lord's paradox, and suppression. These paradoxes have important implications for the interpretation of evidence from observational studies. This article uses hypothetical scenarios to illustrate how the three paradoxes are different manifestations of one phenomenon--the reversal paradox--depending on whether the outcome and explanatory variables are categorical, continuous or a combinatio",
+  "full_content": "This article discusses three statistical paradoxes that pervade epidemiological research: Simpson's paradox, Lord's paradox, and suppression. These paradoxes have important implications for the interpretation of evidence from observational studies. This article uses hypothetical scenarios to illustrate how the three paradoxes are different manifestations of one phenomenon--the reversal paradox--depending on whether the outcome and explanatory variables are categorical, continuous or a combination of both; this renders the issues and remedies for any one to be similar for all three. Although the three statistical paradoxes occur in different types of variables, they share the same characteristic: the association between two variables can be reversed, diminished, or enhanced when another variable is statistically controlled for. Understanding the concepts and theory behind these paradoxes provides insights into some controversial or contradictory research findings. These paradoxes show that prior knowledge and underlying causal theory play an important role in the statistical modelling of epidemiological data, where incorrect use of statistical models might produce consistent, replicable, yet erroneous results.\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's Paradox, Lord's Paradox, and Suppression Effects are the same phenomenon – the reversal paradox",
+   "source": "https://doi.org/10.1186/1742-7622-5-2",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Simpson's paradox",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Simpson's_paradox",
+  "snippet": "...\n...\nrving the tables. [ 25 ] Judea Pearl has shown that, in order for the partitioned data to represent the correct causal relationships between any two variables, X {\\displaystyle X} and Y {\\displaystyle Y} , the partitioning variables must satisfy a graphical condition called \"back-door criterion\": [ 26 ] [ 27 ] They must block all spurious paths between X {\\displaystyle X} and Y {\\displaystyle Y} No variable can be affected by X {\\displaystyle X} This criterion provides an algorithmic sol",
+  "full_content": "...\n...\nrving the tables. [ 25 ] Judea Pearl has shown that, in order for the partitioned data to represent the correct causal relationships between any two variables, X {\\displaystyle X} and Y {\\displaystyle Y} , the partitioning variables must satisfy a graphical condition called \"back-door criterion\": [ 26 ] [ 27 ] They must block all spurious paths between X {\\displaystyle X} and Y {\\displaystyle Y} No variable can be affected by X {\\displaystyle X} This criterion provides an algorithmic solution to Simpson's second paradox, and explains why the correct interpretation cannot be determined by data alone; two different graphs, both compatible with the data, may dictate two different back-door crit\n...\nSimpson's paradox Simpson's paradox is a phenomenon in probability and statistics in which a trend appears in several groups of data but disappears or reverses when the groups are combined. This result is often encountered in social-science and medical-science statistics, [ 1 ] [ 2 ] [ 3 ] and is particularly problematic when frequency data are unduly given causal interpretations. [ 4 ] The paradox can be resolved when confounding variables and causal relations are appropriately addressed in the statistical modeling [ 4 ] [ 5 ] (e.g., through cluster analysis ). [ 6 ] Simpson's paradox has been used to illustrate the kind of misleading results that the misuse of statistics can generate. [ 7 \n...\nmics, where a dataset suggests overall demand is positively correlated with price (that is, higher prices lead to more demand), in contradiction of expectation. Analysis reveals time to be the confounding variable: plotting both price and demand against time reveals the expected negative correlation over various periods, which then reverses to become positive if the influence of time is ignored by simply plotting demand against price. Psychology Psychological interest in Simpson's paradox seeks to explain why people deem sign reversal to be impossible at first. The question is where people get this strong intuition from, and how it is encoded in the mind . Simpson's paradox demonstrates that",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's paradox",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Simpson's_paradox",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Finding Non-Redundant Simpson's Paradox in Multidimensional Data",
+  "url": "https://doi.org/10.14778/3819518.3819564",
+  "snippet": "Simpson's paradox has broad impact across many scientific domains. Existing detection methods overlook a key issue: many detected paradoxes may be redundant, arising from equivalent data subsets, identical subpopulation partitions, or correlated outcome variables, thereby obscure insights and increase computational cost. In this paper, we present a framework for finding non-redundant Simpson's paradoxes by formalizing three sources of redundancy—sibling child, separator, and statistic equivalenc",
+  "full_content": "Simpson's paradox has broad impact across many scientific domains. Existing detection methods overlook a key issue: many detected paradoxes may be redundant, arising from equivalent data subsets, identical subpopulation partitions, or correlated outcome variables, thereby obscure insights and increase computational cost. In this paper, we present a framework for finding non-redundant Simpson's paradoxes by formalizing three sources of redundancy—sibling child, separator, and statistic equivalence—and showing that pair-wise redundancy forms an equivalence relation. We further propose a concise representation that groups redundant paradoxes and develop efficient algorithms combining depth-first population materialization with redundancy-aware discovery. Experiments on real and synthetic datasets show that redundancy is prevalent (over 40% in some cases), while our methods scale to millions of records, achieve up to 6.72× speedup over brute-force approaches and identify robust paradoxes, enabling efficient discovery, compact summarization, and clear interpretation in multidimensional data.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Finding Non-Redundant Simpson's Paradox in Multidimensional Data",
+   "source": "https://doi.org/10.14778/3819518.3819564",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "Simpson's Paradox with new sample",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/109641/simpson-s-paradox-with-new-sample",
+  "snippet": "...a\n...\nes. One added bonus from the raw data is the detection of the lying rates across students pertaining to a specific question which the truth is known. ( Think: Do you attend University A? Their answer can be verified ) After adding in new observations to the previous year's data, we discovered: The rate of lying for all campuses, individually, increased from last year; but The rate of lying, overall, decreased. Seems like a classic case of Simpson's Paradox. However, I am having difficul",
+  "full_content": "...a\n...\nes. One added bonus from the raw data is the detection of the lying rates across students pertaining to a specific question which the truth is known. ( Think: Do you attend University A? Their answer can be verified ) After adding in new observations to the previous year's data, we discovered: The rate of lying for all campuses, individually, increased from last year; but The rate of lying, overall, decreased. Seems like a classic case of Simpson's Paradox. However, I am having difficulty interpreting it as the times I saw Simpson's Paradox used was either the same cohort at the same time between 2x2 table of before/after ( link ), or same cohort across time ( link ). Is this set-up differen\n...\nSimpson's Paradox with new sample - Cross Validated Simpson's Paradox with new sample Asked Jul 28 '14 at 03:58 Active Jul 28 '14 at 03:58 Viewed 139 times 2 Suppose you constructing model whose training data is cumulative in nature; meaning each year you can add new observations with all prior observations being kept the same. (e.g. training set is non-decreasing) As a close analogy, let's rephrase the objective of the true model in terms of studying college student's behavior across six campuses. One added bonus from the raw data is the detection of the lying rates across students pertaining to a specific question which the truth is known. ( Think: Do you attend University A? Their answer \n...\nreting it as the times I saw Simpson's Paradox used was either the same cohort at the same time between 2x2 table of before/after ( link ), or same cohort across time ( link ). Is this set-up different as new samples are added each year? I tried to construct simulated data using only three \"campuses\" to show an example: Original Group (\"Last Year Training Set\") \\begin{array}{c|rr|r} \\text{Campus} & \\text{Lied} & \\text{Total} & \\%\\\\ \\hline \\text{A} & 3 & 154 & 1.9 \\\\ \\text{B} & 155 & 783 & 19.8\\\\ \\text{C} & 109 & 624 & 17.5 \\\\ \\hline \\text{Total} & 267 & 1561 & 17.1 \\\\ \\end{array} Final Group (Original + Newly Added = \"This Year Training Set\") \\begin{array}{c|rr|r} \\text{Campus} & \\text{Lied}",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's Paradox with new sample",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/109641/simpson-s-paradox-with-new-sample",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "Simpson's paradox: How interpret results?",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/648717/simpson-s-paradox-how-interpret-results",
+  "snippet": "...How\n...\n negative (VIF 1.38). This occur both when variables are either standardised or not. Now I am in a conundrum because I have to discuss the effect of these variables on frog and I don't know how should I interpret these opposite results. How should I handle this situation? generalized-linear-model interpretation simpsons-paradox edited Jun 06 '24 at 18:07 Jeremy Miles 21,599 asked Jun 05 '24 at 22:24 Marco Lassandro 91 4 2 Answers 2 10 When interpreting coefficients, it's essential to ",
+  "full_content": "...How\n...\n negative (VIF 1.38). This occur both when variables are either standardised or not. Now I am in a conundrum because I have to discuss the effect of these variables on frog and I don't know how should I interpret these opposite results. How should I handle this situation? generalized-linear-model interpretation simpsons-paradox edited Jun 06 '24 at 18:07 Jeremy Miles 21,599 asked Jun 05 '24 at 22:24 Marco Lassandro 91 4 2 Answers 2 10 When interpreting coefficients, it's essential to consider what else is kept constant by inclusion in the model. For example, say we are modeling house prices. You would expect that more rooms will raise the price. You would also think that more area is associa\n...\nSimpson's paradox: How interpret results? - Cross Validated Simpson's paradox: How interpret results? Asked Jun 05 '24 at 22:24 Active Jun 06 '24 at 20:11 Viewed 822 times 6 I am building GLMs to investigate the effect of environmental variables on frog occupancy and abundance (negative binomial). I am having an issue of reversal of estimates which, from what I found on the web, appear to be caused by the Simpson's paradox. The two variables which are affected by it are bio6 (mean minimum temperature of the coldest month) and annual rain. Bio6 has negative estimate when modelled by itself but positive estimate when modelled with other parameters. Annual rain has the same phenomenon but in th\n...\naily lows in July. Here, the coefficient gives the effect of a slightly warmer summer (higher lows). But you are holding the mean temperature of the wettest quarter fixed (which includes summer), so the only way that can happen is if the maxes are lower. Otherwise, the mean temp would creep up. If frogs hate extreme heat, then lower highs could improve abundance. edited Jun 06 '24 at 20:11 dimitriy answered Jun 05 '24 at 23:27 dimitriy 40,146 7 I second @dimitriy's answer. Let me elaborate a bit and add a few other notes. First, Simpson's paradox has come to refer to a situation in which the sign on the relationship between an explanatory and an outcome flips between negative and positive wh",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's paradox: How interpret results?",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/648717/simpson-s-paradox-how-interpret-results",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "A Geographical Perspective on Simpson's Paradox",
+  "url": "https://doi.org/10.5311/josis.2023.26.212",
+  "snippet": "The concept of scale is inherent to, and consequential for, the modeling of geographical processes. However, scale also causes huge problems because the results of many types of spatial analysis appear to be dependent on the scale of the units for which data are reported (measurement scale). Consequently, when the same spatial models are calibrated at different scales of aggregations, the results are often vastly different (the well-known Modifiable Areal Unit Problem or MAUP). With the advent o",
+  "full_content": "The concept of scale is inherent to, and consequential for, the modeling of geographical processes. However, scale also causes huge problems because the results of many types of spatial analysis appear to be dependent on the scale of the units for which data are reported (measurement scale). Consequently, when the same spatial models are calibrated at different scales of aggregations, the results are often vastly different (the well-known Modifiable Areal Unit Problem or MAUP). With the advent of local models and the fundamental difference in their scale of application compared to global models, this issue is further exacerbated in unexpected ways. For example, a global model and local model calibrated using data measured at the same aggregation scale can also result in different and sometimes contradictory inferences (the classic Simpson's Paradox). Here we provide a geographical perspective on why and how contrasting inferences might result from the calibration of a local and global model using the same data. Further, we examine the viability of such an occurrence using a synthetic experiment and two empirical examples. Finally, we discuss how such a perspective might inform the analyst’s conundrum: when the respective inferences run counter to one another, do we believe the local or global model results?\n...\nto global models, this issue is further exacerbated in unexpected ways. For example, a global model and local model calibrated using data measured at the same aggregation scale can also result in different and sometimes contradictory inferences (the classic Simpson's Paradox). Here we provide a geographical perspective on why and how contrasting inferences might result from the calibration of a local and global model using the same data. Further, we examine the viability of such an occurrence using a synthetic experiment and two empirical examples. Finally, we discuss how such a perspective might inform the analyst’s conundrum: when the respective inferences run counter to one another, do we\n...\nA Geographical Perspective on Simpson's Paradox | Journal of Spatial Information Science A Geographical Perspective on Simpson's Paradox Authors Mehak Sachdeva Arizona State University A. Stewart Fotheringham Arizona State University DOI: https://doi.org/10.5311/JOSIS.2023.26.212 Keywords: local models, global models, Simpson's paradox, process scale, multiscale geographically weighted regression, MGWR Abstract The concept of scale is inherent to, and consequential for, the modeling of geographical processes. However, scale also causes huge problems because the results of many types of spatial analysis appear to be dependent on the scale of the units for which data are reported (measurement \n...\ncal processes. However, scale also causes huge problems because the results of many types of spatial analysis appear to be dependent on the scale of the units for which data are reported (measurement scale). Consequently, when the same spatial models are calibrated at different scales of aggregations, the results are often vastly different (the well-known Modifiable Areal Unit Problem or MAUP). With the advent of local models and the fundamental difference in their scale of application compared to global models, this issue is further exacerbated in unexpected ways. For example, a global model and local model calibrated using data measured at the same aggregation scale can also result in diff",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "A Geographical Perspective on Simpson's Paradox",
+   "source": "https://doi.org/10.5311/josis.2023.26.212",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "Simpson’s gender-equality paradox",
+  "url": "https://doi.org/10.1073/pnas.2422247122",
+  "snippet": "Several cross-country examinations have found larger gender differences in Western countries. More recently, it has been argued, from an evolutionary standpoint, that equality may paradoxically increase gender differences, because it provides more freedom for men and women to pursue innate preferences. However, this paradox has primarily been examined with this cross-country methodology, opening up for other cultural differences to drive the results. For instance, measures developed in Protestan",
+  "full_content": "Several cross-country examinations have found larger gender differences in Western countries. More recently, it has been argued, from an evolutionary standpoint, that equality may paradoxically increase gender differences, because it provides more freedom for men and women to pursue innate preferences. However, this paradox has primarily been examined with this cross-country methodology, opening up for other cultural differences to drive the results. For instance, measures developed in Protestant and Germanic-speaking countries, may not work the same in other cultural clusters of countries, and may not have the same statistical qualities there (e.g., in terms of reliability). Here, we reanalyze the results from multiple studies on the gender-equality paradox with country-level data available. We find that gender differences covary more strongly with cultural regions and data quality than gender equality, and that any variable higher in the West appears to achieve similar correlations as gender equality. Also, controlling for cultural regions consistently and strongly attenuates the association with gender equality, including to become statistically nonsignificant, or to switch direction. In other words, the baseline associations differ between and within cultural clusters (a Simpson's paradox), suggesting there is no simple causal relation between gender equality and expressed gender differences. Similarly, controlling for data quality indicators strongly attenuates the paradox. Finally, we show that, with and without controls, there is no consistent paradoxical association across many of the largest cross-cultural studies on gender differences, including newly analyzed data. The same is true for other country development variables considered in the gender-equality paradox literature.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson’s gender-equality paradox",
+   "source": "https://doi.org/10.1073/pnas.2422247122",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ },
+ {
+  "title": "Simpson's Bias in NLP Training",
+  "url": "https://huggingface.co/papers/2103.11795",
+  "snippet": "In most machine learning tasks, we evaluate a model M on a given data population S by measuring a population-level metric F(S;M). Examples of such evaluation metric F include precision/recall for (binary) recognition, the F1 score for multi-class classification, and the BLEU metric for language generation. On the other hand, the model M is trained by optimizing a sample-level loss G(S_t;M) at each learning step t, where S_t is a subset of S (a.k.a. the mini-batch). Popular choices of G include c",
+  "full_content": "In most machine learning tasks, we evaluate a model M on a given data population S by measuring a population-level metric F(S;M). Examples of such evaluation metric F include precision/recall for (binary) recognition, the F1 score for multi-class classification, and the BLEU metric for language generation. On the other hand, the model M is trained by optimizing a sample-level loss G(S_t;M) at each learning step t, where S_t is a subset of S (a.k.a. the mini-batch). Popular choices of G include cross-entropy loss, the Dice loss, and sentence-level BLEU scores. A fundamental assumption behind this paradigm is that the mean value of the sample-level loss G, if averaged over all possible samples, should effectively represent the population-level metric F of the task, such as, that E[ G(S_t;M) ] approx F(S;M). In this paper, we systematically investigate the above assumption in several NLP tasks. We show, both theoretically and experimentally, that some popular designs of the sample-level loss G may be inconsistent with the true population-level metric F of the task, so that models trained to optimize the former can be substantially sub-optimal to the latter, a phenomenon we call it, Simpson's bias, due to its deep connections with the classic paradox known as Simpson's reversal paradox in statistics and social sciences.\n...\nPaper page - Simpson's Bias in NLP Training Papers arxiv:2103.11795 Copy markdown Simpson's Bias in NLP Training Published on Mar 13, 2021 Upvote - Authors: Fei Yuan , Longtu Zhang , Huang Bojun , Yaobo Liang Abstract Investigation reveals that some popular sample-level loss functions may not effectively represent true population-level metrics, leading to sub-optimal model performance. Generated by Qwen/Qwen2.5-Coder-32B-Instruct In most machine learning tasks, we evaluate a model M on a given data population S by measuring a population-level metric F(S;M). Examples of such evaluation metric F include precision/recall for (binary) recognition , the F1 score for multi-class classification, an\n...\n . A fundamental assumption behind this paradigm is that the mean value of the sample-level loss G, if averaged over all possible samples, should effectively represent the population-level metric F of the task, such as, that E[ G(S_t;M) ] approx F(S;M). In this paper, we systematically investigate the above assumption in several NLP tasks. We show, both theoretically and experimentally, that some popular designs of the sample-level loss G may be inconsistent with the true population-level metric F of the task, so that models trained to optimize the former can be substantially sub-optimal to the latter, a phenomenon we call it, Simpson's bias , due to its deep connections with the classic par\n...\n F of the task, so that models trained to optimize the former can be substantially sub-optimal to the latter, a phenomenon we call it, Simpson's bias , due to its deep connections with the classic paradox known as Simpson's reversal paradox in statistics and social sciences. View arXiv page View PDF Add to collection Community Edit Preview Upload images, audio, and videos by dragging in the text input, pasting, or clicking here . Tap or paste here to upload images Comment · Sign up or log in to comment Upvote - Get this paper in your agent: hf papers read 2103.11795 Don't have the latest CLI? curl -LsSf https://hf.co/cli/install.sh | bash Models citing this paper 0 No model linking this pape",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's Bias in NLP Training",
+   "source": "https://huggingface.co/papers/2103.11795",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "15"
+ },
+ {
+  "title": "Ice Cream Doesn't Cause Drowning: Benchmarking LLMs Against Statistical Pitfalls in Causal Inference",
+  "url": "https://huggingface.co/papers/2505.13770",
+  "snippet": "Reliable causal inference is essential for making decisions in high-stakes areas like medicine, economics, and public policy. However, it remains unclear whether large language models (LLMs) can handle rigorous and trustworthy statistical causal inference. Current benchmarks usually involve simplified tasks. For example, these tasks might only ask LLMs to identify semantic causal relationships or draw conclusions directly from raw data. As a result, models may overlook important statistical pitf",
+  "full_content": "Reliable causal inference is essential for making decisions in high-stakes areas like medicine, economics, and public policy. However, it remains unclear whether large language models (LLMs) can handle rigorous and trustworthy statistical causal inference. Current benchmarks usually involve simplified tasks. For example, these tasks might only ask LLMs to identify semantic causal relationships or draw conclusions directly from raw data. As a result, models may overlook important statistical pitfalls, such as Simpson's paradox or selection bias. This oversight limits the applicability of LLMs in the real world. To address these limitations, we propose CausalPitfalls, a comprehensive benchmark designed to rigorously evaluate the capability of LLMs in overcoming common causal inference pitfalls. Our benchmark features structured challenges across multiple difficulty levels, each paired with grading rubrics. This approach allows us to quantitatively measure both causal reasoning capabilities and the reliability of LLMs' responses. We evaluate models using two protocols: (1) direct prompting, which assesses intrinsic causal reasoning, and (2) code-assisted prompting, where models generate executable code for explicit statistical analysis. Additionally, we validate the effectiveness of this judge by comparing its scoring with assessments from human experts. Our results reveal significant limitations in current LLMs when performing statistical causal inference. The CausalPitfalls benchmark provides essential guidance and quantitative metrics to advance the development of trustworthy causal reasoning systems.\n...\n might only ask LLMs to identify semantic causal relationships or draw conclusions directly from raw data. As a result, models may overlook important statistical pitfalls, such as Simpson's paradox or selection bias . This oversight limits the applicability of LLMs in the real world. To address these limitations, we propose CausalPitfalls, a comprehensive benchmark designed to rigorously evaluate the capability of LLMs in overcoming common causal inference pitfalls. Our benchmark features structured challenges across multiple difficulty levels, each paired with grading rubrics. This approach allows us to quantitatively measure both causal reasoning capabilities and the reliability of LLMs' r\n...\nnecessitating specialized benchmarks to evaluate and improve their reliability in high-stakes decision-making contexts. Generated by Qwen/Qwen2.5-Coder-32B-Instruct Reliable causal inference is essential for making decisions in high-stakes areas like medicine, economics, and public policy. However, it remains unclear whether large language models (LLMs) can handle rigorous and trustworthy statistical causal inference . Current benchmarks usually involve simplified tasks. For example, these tasks might only ask LLMs to identify semantic causal relationships or draw conclusions directly from raw data. As a result, models may overlook important statistical pitfalls, such as Simpson's paradox or\n...\nPaper page - Ice Cream Doesn't Cause Drowning: Benchmarking LLMs Against Statistical Pitfalls in Causal Inference Papers arxiv:2505.13770 Copy markdown Ice Cream Doesn't Cause Drowning: Benchmarking LLMs Against Statistical Pitfalls in Causal Inference Published on Mar 4 Upvote 2 Authors: Jin Du , Li Chen , Xun Xian , An Luo , Fangqiao Tian , Ganghua Wang , Charles Doss , Xiaotong Shen , Jie Ding Abstract Large language models demonstrate significant limitations in statistical causal inference, necessitating specialized benchmarks to evaluate and improve their reliability in high-stakes decision-making contexts. Generated by Qwen/Qwen2.5-Coder-32B-Instruct Reliable causal inference is essent",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Ice Cream Doesn't Cause Drowning: Benchmarking LLMs Against Statistical Pitfalls in Causal Inference",
+   "source": "https://huggingface.co/papers/2505.13770",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "16"
+ },
+ {
+  "title": "Archipelago Capitalism: Tax Havens, Offshore Money, and the State, 1950s–1970s",
+  "url": "https://doi.org/10.1093/ahr/122.5.1431",
+  "snippet": "This article traces the emergence of an archipelago-like landscape of distinct legal and economic spaces throughout the long midcentury. Consisting of tax havens, offshore financial markets, flags of convenience, and economic free zones, this archipelago allowed free-market capitalism to flourish on the sidelines of a world increasingly dominated by more sizable and interventionist nation-states. It argues that certain characteristics of the rise of free-market capitalism since the 1970s and 198",
+  "full_content": "This article traces the emergence of an archipelago-like landscape of distinct legal and economic spaces throughout the long midcentury. Consisting of tax havens, offshore financial markets, flags of convenience, and economic free zones, this archipelago allowed free-market capitalism to flourish on the sidelines of a world increasingly dominated by more sizable and interventionist nation-states. It argues that certain characteristics of the rise of free-market capitalism since the 1970s and 1980s were previously practiced in the offshore archipelago, only to move back to Europe and North America with the rise of neoliberalism.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Archipelago Capitalism: Tax Havens, Offshore Money, and the State, 1950s–1970s",
+   "source": "https://doi.org/10.1093/ahr/122.5.1431",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "17"
+ },
+ {
+  "title": "THE MANAGEMENT OF INTERCOLLEGIATE ATHLETICS AT UC BERKELEY: Turning Points and Consequences*",
+  "url": "https://www.escholarship.org/uc/item/26f307t1.pdf;origin=repeccitec",
+  "snippet": "the request of the Advisory Committee to the Athletic Study Center as a result of their concern over poor graduation rates in football as released by the NCAA in 2012. The paper received extensive review by the members of that committee as well as several other knowledgeable faculty and senior administrators before it was forwarded to the University Athletics Board in late May, 2013. It is based on a larger project being conducted with the Regional Oral History Office at the Bancroft Library. Th",
+  "full_content": "the request of the Advisory Committee to the Athletic Study Center as a result of their concern over poor graduation rates in football as released by the NCAA in 2012. The paper received extensive review by the members of that committee as well as several other knowledgeable faculty and senior administrators before it was forwarded to the University Athletics Board in late May, 2013. It is based on a larger project being conducted with the Regional Oral History Office at the Bancroft Library. The purpose of the research is to explore the history of the management of Intercollegiate Athletics at UC Berkeley from the 1960s to the present. The project began in 2009 and will include, when completed, approximately 70 oral history interviews of individuals who played key roles in the management of intercollegiate athletics over that period of time -Chancellors, Athletic Directors, senior administrators, Faculty Athletic Representatives, other key faculty members, directors of the Recreational Sports Program, alumni/donors, administrators in the Athletic Study Center and others. The interviews were conducted by John Cummins, Associate Chancellor -Chief of Staff, Emeritus who worked under Chancellors Heyman, Tien, Berdahl and Birgeneau from 1984 -2008. Intercollegiate Athletics reported to him from 2004 -2006.A publication of the results is underway and will be co-authored by Cummins and Kirsten Hextrum, a PhD student in the Graduate School of Education, a member and two-time national champion of Cal Women's Crew from 2003 -2007, and a tutor/adviser in the Athletic Study Center since 2009. This paper addresses administrative and management issues that typically concern those responsible for the conduct of a Division I-A intercollegiate athletics program. It assumes that such a program will continue for many years to come and that it provides important benefits for the Cal community. Its focus is principally with the market driven, multi-billion dollar phenomenon of the big-time sports of Men's football and basketball, their development over time and their intersection with the academic world. The Olympic or non-revenue sports at UC Berkeley more closely resemble the amateur intercollegiate ideal with high graduation rates and successful programs. Even these sports programs, however, are gradually being pulled into the more highly commercialized model.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "THE MANAGEMENT OF INTERCOLLEGIATE ATHLETICS AT UC BERKELEY: Turning Points and Consequences*",
+   "source": "https://www.escholarship.org/uc/item/26f307t1.pdf;origin=repeccitec",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "18"
+ },
+ {
+  "title": "UC Santa Barbara Gauchos baseball",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/UC_Santa_Barbara_Gauchos_baseball",
+  "snippet": "\n...\ner, and John Vince are the first known players and were listed on the 1923 team. [ 4 ] Santa Barbara State Teachers College, as one of the precursors to the present day UC Santa Barbara, played in the Southern California Intercollegiate Athletic Conference as far back as the 1932–33 season. [ 5 ] It is likely to have had even earlier teams in the SCIAC as records show Santa Barbara joined the conference in 1931. [ 6 ] Santa Barbara's first reliable team of record can be traced back to 1947,",
+  "full_content": "\n...\ner, and John Vince are the first known players and were listed on the 1923 team. [ 4 ] Santa Barbara State Teachers College, as one of the precursors to the present day UC Santa Barbara, played in the Southern California Intercollegiate Athletic Conference as far back as the 1932–33 season. [ 5 ] It is likely to have had even earlier teams in the SCIAC as records show Santa Barbara joined the conference in 1931. [ 6 ] Santa Barbara's first reliable team of record can be traced back to 1947, then led by Spud Harder . Wearing multiple hats, Harder served as Santa Barbara's athletic director , head football coach, and head baseball coach. [ 7 ] The team played in the California Collegiate Athle\n...\n led by Spud Harder . Wearing multiple hats, Harder served as Santa Barbara's athletic director , head football coach, and head baseball coach. [ 7 ] The team played in the California Collegiate Athletic Association from at least 1947 until 1958 when it left to compete in the California Intercollegiate Baseball Association . Roy Engle, a dual sport head coach in football and baseball [ 8 ] in the mold of Spud Harder, took over the program in 1952 and led the Gauchos to their first ever post-season berth. The Gauchos lost both games they played against the Fresno State Bulldogs baseball team by a combined score of 28-6. Conference volatility Rene Rochelle took over the program in 1954 and coa\n...\non berth. The Gauchos lost both games they played against the Fresno State Bulldogs baseball team by a combined score of 28-6. Conference volatility Rene Rochelle took over the program in 1954 and coached the team through the CCAA to CIBA transition. He spent 6 seasons as head coach before Dave Gorrie took the lead for the 1960 season. Gorrie was at the helm for over 700 games in Gaucho blue and gold, and provided a bit of stability to the team as it bounced from conference to conference in the 1960s and 1970s. Throughout his 18 seasons as head coach, saw six league status changes. He endured through a rough start to his tenure, with the team compiling a 32–95 record in conference play his f",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "UC Santa Barbara Gauchos baseball",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/UC_Santa_Barbara_Gauchos_baseball",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "19"
+ },
+ {
+  "title": "Uncertain Evidence in Probabilistic Models and Stochastic Simulators",
+  "url": "https://huggingface.co/papers/2210.12236",
+  "snippet": "We consider the problem of performing Bayesian inference in probabilistic models where observations are accompanied by uncertainty, referred to as \"uncertain evidence.\" We explore how to interpret uncertain evidence, and by extension the importance of proper interpretation as it pertains to inference about latent variables. We consider a recently-proposed method \"distributional evidence\" as well as revisit two older methods: Jeffrey's rule and virtual evidence. We devise guidelines on how to acc",
+  "full_content": "We consider the problem of performing Bayesian inference in probabilistic models where observations are accompanied by uncertainty, referred to as \"uncertain evidence.\" We explore how to interpret uncertain evidence, and by extension the importance of proper interpretation as it pertains to inference about latent variables. We consider a recently-proposed method \"distributional evidence\" as well as revisit two older methods: Jeffrey's rule and virtual evidence. We devise guidelines on how to account for uncertain evidence and we provide new insights, particularly regarding consistency. To showcase the impact of different interpretations of the same uncertain evidence, we carry out experiments in which one interpretation is defined as \"correct.\" We then compare inference results from each different interpretation illustrating the importance of careful consideration of uncertain evidence.\n...\nf consistent inference. Generated by Qwen/Qwen2.5-Coder-32B-Instruct We consider the problem of performing Bayesian inference in probabilistic models where observations are accompanied by uncertainty, referred to as \" uncertain evidence .\" We explore how to interpret uncertain evidence , and by extension the importance of proper interpretation as it pertains to inference about latent variables. We consider a recently-proposed method \"distributional evidence\" as well as revisit two older methods: Jeffrey's rule and virtual evidence. We devise guidelines on how to account for uncertain evidence and we provide new insights, particularly regarding consistency. To showcase the impact of different\n...\n Jeffrey's rule and virtual evidence. We devise guidelines on how to account for uncertain evidence and we provide new insights, particularly regarding consistency. To showcase the impact of different interpretations of the same uncertain evidence , we carry out experiments in which one interpretation is defined as \"correct.\" We then compare inference results from each different interpretation illustrating the importance of careful consideration of uncertain evidence . View arXiv page View PDF Add to collection Community Edit Preview Upload images, audio, and videos by dragging in the text input, pasting, or clicking here . Tap or paste here to upload images Comment · Sign up or log in to co\n...\nPaper page - Uncertain Evidence in Probabilistic Models and Stochastic Simulators Papers arxiv:2210.12236 Copy markdown Uncertain Evidence in Probabilistic Models and Stochastic Simulators Published on Oct 21, 2022 Upvote 1 Authors: Andreas Munk , Alexander Mead , Frank Wood Abstract The paper examines the interpretation of uncertain evidence in Bayesian inference, comparing different methods including distributional evidence, Jeffrey's rule, and virtual evidence, and highlights the importance of consistent inference. Generated by Qwen/Qwen2.5-Coder-32B-Instruct We consider the problem of performing Bayesian inference in probabilistic models where observations are accompanied by uncertainty,",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Uncertain Evidence in Probabilistic Models and Stochastic Simulators",
+   "source": "https://huggingface.co/papers/2210.12236",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "20"
+ }
+]

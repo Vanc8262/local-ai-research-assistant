@@ -1,0 +1,556 @@
+{
+  "summary": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 17,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "In Semantic Versioning (SemVer), a version number like 2.4.1 is structured as MAJOR.MINOR.PATCH, where each part is a separate integer .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each position is compared as a separate integer.",
+          "reason": "The source explicitly states that each position in the version number is treated as a separate integer.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In Semantic Versioning (SemVer), a version number like **2.4.1** is structured as **MAJOR.MINOR.PATCH**, where each part is a separate integer [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "These three numbers communicate the nature of the changes made in a release and help users estimate the risk of upgrading .",
+      "citations": [
+        "3",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The short rule is: increment MAJOR for incompatible API changes, MINOR for backward-compatible functionality, and PATCH for backward-compatible bug fixes.\nThat rule helps users estimate upgrade risk, but it does not prove that an upgrade is safe for every project or environment.",
+          "reason": "The source explicitly states that the rule helps users estimate upgrade risk and defines what each number signifies.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "This structure communicates the nature of changes—breaking updates, backward-compatible enhancements, or bug fixes—without requiring stakeholders to parse individual release notes.",
+          "reason": "the decider doubts it (p 0.28, confidence 0.15); The source explicitly states that the three-part structure communicates the nature of changes (breaking, enhancement, or bug fixes).",
+          "combined": false,
+          "decider_p": 0.2759,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "These three numbers communicate the nature of the changes made in a release and help users estimate the risk of upgrading [3, 10].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "What it means: It indicates incompatible changes to the public API (breaking changes) .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MAJOR You make an incompatible change to the public interface Existing code may stop working",
+          "reason": "The source explicitly defines a MAJOR version increment as an incompatible change to the public interface.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Bump MAJOR for incompatible API changes…",
+          "reason": "The source explicitly states that bumping the MAJOR version indicates incompatible API changes.",
+          "combined": false,
+          "decider_p": 0.9948,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**What it means:** It indicates incompatible changes to the public API (breaking changes) [1, 2].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Examples include removing a feature or function, altering a function signature, dropping support for a platform, or making any modification that causes existing consumer code to stop working or fail without modification .",
+      "citations": [
+        "1",
+        "5",
+        "9",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Breaking: removing a function, renaming a parameter, adding a required argument, changing a return type, making validation stricter, changing a default value that alters behaviour.",
+          "reason": "The source lists several examples of breaking changes, including removing a function and changing a return type, which aligns with the claim.",
+          "combined": false,
+          "decider_p": 0.9591,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MAJOR increments when you make incompatible API changes. Removing a function, renaming a parameter, changing return types, dropping support for a Node.js version — anything that could break existing consumer code.",
+          "reason": "The source lists removing functions, altering parameters/return types, and dropping platform support as examples of incompatible API changes.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This could include: Removing a feature or API. Changing the signature of a function/method (e.g., adding/removing parameters). Altering the behavior of an existing feature in a non-trivial way. Updating a dependency to a new MAJOR version (if your users rely on that dependency).",
+          "reason": "The source lists removing features and changing function signatures as examples of breaking changes.",
+          "combined": false,
+          "decider_p": 0.9594,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MAJOR – increase when a change is breaking . Existing code that compiled or ran against the previous version will fail or behave incorrectly without modification.",
+          "reason": "The source defines a MAJOR version increment as a breaking change where existing code fails without modification, and provides examples of removing functions or changing signatures.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Examples include removing a feature or function, altering a function signature, dropping support for a platform, or making any modification that causes existing consumer code to stop working or fail without modification [1, 5, 9, 10].",
+      "verdict": "supported",
+      "support": "4 of 4"
+    },
+    {
+      "text": "When to increase: Increase the MAJOR version when you introduce a breaking change to the software's public interface .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MAJOR | You make an incompatible change to the public interface | Existing code may stop working",
+          "reason": "The source explicitly states that the MAJOR version is incremented when an incompatible change is made to the public interface.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**When to increase:** Increase the MAJOR version when you introduce a breaking change to the software's public interface [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Effect on users: Existing code may break or require rewrites before upgrading .",
+      "citations": [
+        "1",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MAJOR\tYou make an incompatible change to the public interface\tExisting code may stop working",
+          "reason": "The source states that a major version increment results in existing code potentially stopping working.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MAJOR: Breaking Changes # A MAJOR version increment signals backwards-incompatible changes —changes that will break existing code that relies on your software.",
+          "reason": "The source explicitly states that a MAJOR version increment signals backwards-incompatible changes that will break existing code.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Effect on users:** Existing code may break or require rewrites before upgrading [1, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "(Note: Per SemVer rules, when the MAJOR number is incremented, all numbers to its right—MINOR and PATCH—reset to zero) .",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When you increment a number, every number to its right resets to zero: after 2.4.7 , a breaking change produces 3.0.0 , not 3.4.7 .",
+          "reason": "The source explicitly states that when a number is incremented, all numbers to its right reset to zero, using 2.4.7 to 3.0.0 as an example.",
+          "combined": false,
+          "decider_p": 0.9861,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MAJOR: any backward-incompatible change to the public API. Reset MINOR and PATCH to 0.",
+          "reason": "The source explicitly states that a major version change requires resetting MINOR and PATCH to zero.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "(Note: Per SemVer rules, when the MAJOR number is incremented, all numbers to its right—MINOR and PATCH—reset to zero) [1, 6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "What it means: It indicates that new functionality or features have been added in a backward-compatible manner .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MINOR | You add functionality in a backwards-compatible way | Existing code keeps working; new options available",
+          "reason": "The source explicitly defines a MINOR increment as adding functionality in a backwards-compatible way.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MINOR: new functionality, backward-compatible",
+          "reason": "The source explicitly states that a MINOR version bump indicates new, backward-compatible functionality.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**What it means:** It indicates that new functionality or features have been added in a backward-compatible manner [1, 2].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Existing code continues to work without disruption, while new options or APIs become available .",
+      "citations": [
+        "1",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MINOR You add functionality in a backwards-compatible way Existing code keeps working; new options available",
+          "reason": "The source states that a MINOR version increment allows existing code to keep working while providing new options.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MINOR – Incremented when new functionality is added in a backward‑compatible way. Existing code continues to work, but new APIs become available.",
+          "reason": "The passage explicitly states that MINOR increments allow existing code to continue working while introducing new APIs.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Existing code continues to work without disruption, while new options or APIs become available [1, 10].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This can also include marking a public API element as deprecated .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MINOR: new backward-compatible functionality, or marking something in the public API as deprecated.",
+          "reason": "The source explicitly states that marking a public API element as deprecated falls under the MINOR version change.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This can also include marking a public API element as deprecated [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When to increase: Increase the MINOR version when you add new features or capabilities without breaking backward compatibility .",
+      "citations": [
+        "1",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Part | Increment when… | Effect on existing users |\n|---|---|---|\n| MINOR | You add functionality in a backwards-compatible way | Existing code keeps working; new options available |",
+          "reason": "The source explicitly states that the MINOR version is incremented when functionality is added in a backwards-compatible way.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MINOR (2.3.0 → 2.4.0)\n“when you add functionality in a backward compatible manner”\nNew capabilities; existing use keeps working",
+          "reason": "The source explicitly states that the MINOR version is incremented when adding functionality in a backward compatible manner.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**When to increase:** Increase the MINOR version when you add new features or capabilities without breaking backward compatibility [1, 13].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Effect on users: Existing code keeps working safely, and new capabilities become available .",
+      "citations": [
+        "1",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MINOR\nYou add functionality in a backwards-compatible way\nExisting code keeps working; new options available",
+          "reason": "The source states that a MINOR version increment results in existing code keeping working and new options becoming available.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Increment | When, per the specification | What users can expect |\n| MINOR (2.3.0 → 2.4.0) | “when you add functionality in a backward compatible manner” | New capabilities; existing use keeps working |",
+          "reason": "The source states that a MINOR version increment results in new capabilities while existing use continues to work.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Effect on users:** Existing code keeps working safely, and new capabilities become available [1, 13].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "(When the MINOR version is incremented, the PATCH number resets to zero) .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MINOR: new backward-compatible functionality, or marking something in the public API as deprecated. Reset PATCH to 0.",
+          "reason": "The source explicitly states that when MINOR is incremented, PATCH is reset to 0.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "(When the MINOR version is incremented, the PATCH number resets to zero) [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "What it means: It indicates backward-compatible bug fixes .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Part | Increment when… | Effect on existing users |\n| PATCH | You make a backwards-compatible bug fix | Existing code keeps working, and works better |",
+          "reason": "The source explicitly defines a PATCH increment as being used when a backwards-compatible bug fix is made.",
+          "combined": false,
+          "decider_p": 0.9911,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "PATCH: backward-compatible bug fixes",
+          "reason": "The source explicitly defines PATCH releases as backward-compatible bug fixes.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**What it means:** It indicates backward-compatible bug fixes [1, 2].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "A patch version only corrects or fixes existing functionality and internal behavior without introducing new features, behavior, or API surface changes .",
+      "citations": [
+        "5",
+        "7",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "PATCH increments when you make backward-compatible bug fixes. No new features, no API surface changes. Just corrections to existing behavior.",
+          "reason": "The source explicitly states that patch increments are for bug fixes and involve no new features or API surface changes.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A patch neither improves existing functionality nor adds new functionality. It only corrects/fixes existing functionality.",
+          "reason": "The source explicitly states that a patch only corrects or fixes existing functionality and does not add new features.",
+          "combined": false,
+          "decider_p": 0.996,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "PATCH – Incremented for backward‑compatible bug fixes. No new behavior is introduced.",
+          "reason": "The source explicitly states that patch versions are for bug fixes and do not introduce new behavior.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A patch version only corrects or fixes existing functionality and internal behavior without introducing new features, behavior, or API surface changes [5, 7, 10].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "When to increase: Increase the PATCH version when you make backwards-compatible bug fixes or corrections to existing behavior .",
+      "citations": [
+        "1",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| PATCH | You make a backwards-compatible bug fix | Existing code keeps working, and works better |",
+          "reason": "The source explicitly states that the PATCH version is incremented when a backwards-compatible bug fix is made.",
+          "combined": false,
+          "decider_p": 0.9946,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Abstract Semantic versioning rules to update a software at a version MAJOR.MINOR.PATCH recommend incrementing MAJOR version when you make incompatible API changes incrementing MINOR version when you add functionality in a backwards compatible manner incrementing PATCH version when you make backwards compatible bug fixes.",
+          "reason": "The source explicitly states that the PATCH version should be incremented when making backwards compatible bug fixes.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**When to increase:** Increase the PATCH version when you make backwards-compatible bug fixes or corrections to existing behavior [1, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Effect on users: Existing code keeps working and functions better because defects have been removed safely .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "PATCH You make a backwards-compatible bug fix\nExisting code keeps working, and works better",
+          "reason": "The source states that a PATCH increment results in existing code keeping working and working better.",
+          "combined": false,
+          "decider_p": 0.9928,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Effect on users:** Existing code keeps working and functions better because defects have been removed safely [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

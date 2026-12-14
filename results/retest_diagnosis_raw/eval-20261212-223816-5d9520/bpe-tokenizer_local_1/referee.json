@@ -1,0 +1,217 @@
+{
+  "summary": {
+    "statements": 6,
+    "cited": 6,
+    "uncited": 0,
+    "supported": 6,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.25,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Byte-Pair Encoding (BPE) is an algorithm utilized in Natural Language Processing to construct a vocabulary of subwords .",
+      "raw": "Byte-Pair Encoding (BPE) is an algorithm utilized in Natural Language Processing to construct a vocabulary of subwords [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "BPE is a popular algorithm for tokenizing data in NLP , .",
+      "raw": "BPE is a popular algorithm for tokenizing data in NLP [2], [3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Although BPE is used for tokenization, it was initially devised as a compression method , .",
+      "raw": "Although BPE is used for tokenization, it was initially devised as a compression method [2], [3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The algorithm appears to be a greedy algorithm , .",
+      "raw": "The algorithm appears to be a greedy algorithm [2], [3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "BPE and similar schemes split text once and build a static vocabulary , .",
+      "raw": "BPE and similar schemes split text once and build a static vocabulary [4], [5].",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "BPE can be formalized as a combinatorial optimization problem , .",
+      "raw": "BPE can be formalized as a combinatorial optimization problem [2], [3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Byte-Pair Encoding (BPE) is an algorithm utilized in Natural Language Processing to construct a vocabulary of subwords .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969805,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BPE is a popular algorithm for tokenizing data in NLP , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.753; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.752965,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BPE is a popular algorithm for tokenizing data in NLP , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.882; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.881933,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Although BPE is used for tokenization, it was initially devised as a compression method , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.902435,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Although BPE is used for tokenization, it was initially devised as a compression method , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917856,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The algorithm appears to be a greedy algorithm , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.892; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.892397,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The algorithm appears to be a greedy algorithm , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908297,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BPE and similar schemes split text once and build a static vocabulary , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940319,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BPE and similar schemes split text once and build a static vocabulary , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936931,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BPE can be formalized as a combinatorial optimization problem , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960732,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BPE can be formalized as a combinatorial optimization problem , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95459,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

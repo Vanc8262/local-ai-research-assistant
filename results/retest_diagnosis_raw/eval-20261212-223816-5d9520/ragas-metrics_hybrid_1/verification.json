@@ -1,0 +1,577 @@
+{
+  "summary": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 4,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The Ragas (Retrieval Augmented Generation Assessment) framework evaluates a RAG pipeline using four primary core metrics, dividing them between the generation side and the retrieval side .",
+      "citations": [
+        "1",
+        "6",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It measures four core metrics: faithfulness (does the answer stay within the retrieved context?), answer relevancy (does the answer address the question?), context precision (are the most relevant chunks ranked first?), and context recall (did retrieval find all the information needed to answer fully?).",
+          "reason": "The source lists the four core metrics used by Ragas, but it does not explicitly state that these metrics are divided between the generation side and the retrieval side.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The load-bearing four are faithfulness and response relevancy on the generation side, and context precision and context recall on the retrieval side; the remaining metrics probe entity-level recall and robustness to retrieval noise.",
+          "reason": "The passage explicitly identifies the four core metrics and divides them between the generation and retrieval sides.",
+          "combined": false,
+          "decider_p": 0.9855,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "1. metrics to evaluate retrieval: offers `context_relevancy` and `context_recall` which give you the measure of the performance of your retrieval system. 2. metrics to evaluate generation: offers `faithfulness` which measures hallucinations and `answer_relevancy` which measures how to the point the answers are to the question.",
+          "reason": "the decider doubts it (p 0.43, confidence 0.01); The source lists four specific metrics and divides them into retrieval and generation categories.",
+          "combined": false,
+          "decider_p": 0.4334,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Ragas (Retrieval Augmented Generation Assessment) framework evaluates a RAG pipeline using four primary core metrics, dividing them between the generation side and the retrieval side [1, 6, 14].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "What it checks: Measures the factual grounding and consistency of the generated answer against the retrieved context .",
+      "citations": [
+        "2",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Faithfulness is a RAGAS metric that measures the factual consistency between the generated answer and the retrieved context.",
+          "reason": "The source explicitly defines Faithfulness as a metric that measures factual consistency between the generated answer and the retrieved context.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Faithfulness : Measures how factually consistent the generated answer is with the retrieved context.",
+          "reason": "The source explicitly defines the Faithfulness metric as measuring factual consistency between the generated answer and the retrieved context.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**What it checks:** Measures the factual grounding and consistency of the generated answer against the retrieved context [2, 11].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "It detects hallucinations by verifying whether all claims made in the answer can be inferred from or are supported by the provided context .",
+      "citations": [
+        "1",
+        "2",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "faithfulness (does the answer stay within the retrieved context?)",
+          "reason": "The faithfulness metric is defined as checking if the answer stays within the retrieved context, which is the mechanism used to detect hallucinations.",
+          "combined": false,
+          "decider_p": 0.8329,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Faithfulness (or Factual Consistency ) evaluates whether the facts presented in the generated answer are fully supported by the provided context. It identifies and counts unsupported statements (hallucinations).",
+          "reason": "The source explicitly states that Faithfulness evaluates support from the context and identifies unsupported statements (hallucinations).",
+          "combined": false,
+          "decider_p": 0.9953,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Faithfulness detects hallucinations by checking if answer is grounded in context",
+          "reason": "The source explicitly states that Faithfulness detects hallucinations by checking if the answer is grounded in the context.",
+          "combined": false,
+          "decider_p": 0.9956,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It detects hallucinations by verifying whether all claims made in the answer can be inferred from or are supported by the provided context [1, 2, 9].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Mechanism: An LLM breaks down the generated answer into individual atomic statements and judges whether each statement is entailed by the retrieved context .",
+      "citations": [
+        "2",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Mechanism : An LLM extracts all atomic statements from the answer, then judges whether each is entailed by the context.",
+          "reason": "The source explicitly states that the mechanism involves an LLM extracting atomic statements and judging their entailment by the context.",
+          "combined": false,
+          "decider_p": 0.9905,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Per the Ragas docs, faithfulness breaks the answer into individual statements, then checks each against the retrieved context.",
+          "reason": "The passage explicitly states that the faithfulness metric breaks the answer into individual statements and checks them against the retrieved context.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Mechanism:** An LLM breaks down the generated answer into individual atomic statements and judges whether each statement is entailed by the retrieved context [2, 5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The score is calculated as the ratio of supported claims to the total number of claims made .",
+      "citations": [
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The score is supported claims divided by total claims.",
+          "reason": "The source explicitly states that the score for faithfulness is calculated as supported claims divided by total claims.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Faithfulness What it measures : What fraction of claims in the generated answer are grounded in the retrieved contexts? Formula : Faithfulness = (grounded claims) / (total claims in answer)",
+          "reason": "The definition of Faithfulness explicitly states that the score is the ratio of grounded claims to the total claims in the answer.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The score is calculated as the ratio of supported claims to the total number of claims made [5, 10].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "What it checks: Evaluates how well the generated answer addresses the user's original query or prompt intent, ensuring the response remains on-topic and to the point .",
+      "citations": [
+        "1",
+        "3",
+        "11",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It measures four core metrics: faithfulness (does the answer stay within the retrieved context?), answer relevancy (does the answer address the question?), context precision (are the most relevant chunks ranked first?), and context recall (did retrieval find all the information needed to answer fully?).",
+          "reason": "the decider doubts it (p 0.72, confidence 0.14); The passage defines 'answer relevancy' as checking if the answer addresses the question, which aligns with the claim's description of ensuring the response is on-topic and addresses the prompt intent.",
+          "combined": false,
+          "decider_p": 0.7177,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Metric | What it checks | Inputs | Where to look when low |\n|---|---|---|---|\n| Answer Relevancy | Does the answer address the question's intent? | `user_input`, `response` | Prompt and output format |",
+          "reason": "The source defines Answer Relevancy as checking if the answer addresses the question's intent.",
+          "combined": false,
+          "decider_p": 0.9785,
+          "decider_error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Answer Relevancy: Evaluates how well the generated answer addresses the original query, ensuring responses remain on-topic . This is particularly important for maintaining the utility of RAG responses for end users.",
+          "reason": "The source defines Answer Relevancy as evaluating how well the generated answer addresses the original query and ensures responses remain on-topic.",
+          "combined": false,
+          "decider_p": 0.9795,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Scores how well generated answers address the original query using semantic matching and entailment.",
+          "reason": "The source defines Answer Relevance Assessment as scoring how well generated answers address the original query.",
+          "combined": false,
+          "decider_p": 0.9811,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**What it checks:** Evaluates how well the generated answer addresses the user's original query or prompt intent, ensuring the response remains on-topic and to the point [1, 3, 11, 13].",
+      "verdict": "supported",
+      "support": "3 of 4"
+    },
+    {
+      "text": "Interpretation: A low score indicates that the output is incomplete, contains redundant information, is off-topic, or is unfocused .",
+      "citations": [
+        "9",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "EN: Answer Relevancy – Measures how pertinent the generated answer is to the given prompt. Low scores mean the answer is incomplete or contains redundant information.",
+          "reason": "The source supports that low scores indicate the answer is incomplete or contains redundant information, but does not mention 'off-topic' or 'unfocused'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Answer relevancy Does the answer address the question?\nOff-topic or unfocused generation",
+          "reason": "The source only supports the claim that a low score suggests 'off-topic or unfocused generation,' but does not mention 'incomplete' or 'redundant information'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "9+15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[9] EN: Answer Relevancy – Measures how pertinent the generated answer is to the given prompt. Low scores mean the answer is incomplete or contains redundant information. | [15] Answer relevancy Does the answer address the question? Off-topic or unfocused generation",
+          "reason": "Both sources define low scores for Answer Relevancy as indicating issues like being incomplete, redundant, off-topic, or unfocused.",
+          "combined": true,
+          "decider_p": 0.9835,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Interpretation:** A low score indicates that the output is incomplete, contains redundant information, is off-topic, or is unfocused [9, 15].",
+      "verdict": "supported",
+      "support": "0 of 2 (together)"
+    },
+    {
+      "text": "What it checks: Evaluates the quality and precision of the retrieval component .",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Context Precision\nAre the useful contexts ranked near\nthe top?\n`retrieved_contexts`, `reference` (or `response`)\nRetrieval ranking and noise",
+          "reason": "The source defines Context Precision as checking if useful contexts are ranked near the top, which evaluates retrieval quality and precision.",
+          "combined": false,
+          "decider_p": 0.9902,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Context Precision\nRetrieval Quality\nPrecision of retrieved context",
+          "reason": "The source lists 'Context Precision' and 'Context Recall' as metrics under 'Retrieval Quality'.",
+          "combined": false,
+          "decider_p": 0.9536,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**What it checks:** Evaluates the quality and precision of the retrieval component [3, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Specifically, it measures whether the most useful and relevant chunks are ranked near the top of the retrieved results, helping to identify retrieval noise and irrelevant content .",
+      "citations": [
+        "1",
+        "3",
+        "9",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "context precision (are the most relevant chunks ranked first?)",
+          "reason": "The source supports the measurement of relevant chunks being ranked first, but does not explicitly state that this helps identify retrieval noise or irrelevant content.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Context Precision | Are the useful contexts ranked near the top? | `retrieved_contexts`, `reference` (or `response`) | Retrieval ranking and noise",
+          "reason": "The source defines Context Precision as measuring whether useful contexts are ranked near the top and identifies 'Retrieval ranking and noise' as the area to look when the score is low.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "EN: Context Precision – Measures whether all relevant items retrieved are ranked higher than irrelevant ones. This evaluates your retrieval pipeline’s ranking quality.",
+          "reason": "The source defines Context Precision as measuring whether relevant items are ranked higher than irrelevant ones, which directly addresses the claim about ranking quality and identifying noise.",
+          "combined": false,
+          "decider_p": 0.9073,
+          "decider_error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Context Precision : Assesses how much of the retrieved context is actually relevant to the question, helping identify noise in retrieval",
+          "reason": "The source supports the identification of retrieval noise and irrelevant content but does not mention measuring whether relevant chunks are ranked near the top.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Specifically, it measures whether the most useful and relevant chunks are ranked near the top of the retrieved results, helping to identify retrieval noise and irrelevant content [1, 3, 9, 11].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "Mechanism: An LLM-as-judge assesses each retrieved chunk against the query or reference answer to determine its relevance, with higher scores given when useful contexts are prioritized at higher ranks .",
+      "citations": [
+        "4",
+        "9",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each retrieved context is judged useful or not, and the score is higher when useful contexts are ranked higher (mean precision@k).",
+          "reason": "The source describes Context Precision, which involves judging retrieved contexts and assigning higher scores when useful contexts are ranked higher.",
+          "combined": false,
+          "decider_p": 0.9973,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Context Precision – Measures whether all relevant items retrieved are ranked higher than irrelevant ones. This evaluates your retrieval pipeline’s ranking quality.",
+          "reason": "The source defines Context Precision as measuring whether relevant items are ranked higher than irrelevant ones, which aligns with the claim about prioritizing useful contexts at higher ranks.",
+          "combined": false,
+          "decider_p": 0.9382,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Computation : Uses LLM-as-judge to classify each retrieved chunk as relevant/irrelevant to the query\nWhat it measures : Of the top-K retrieved contexts, what fraction are actually relevant to answering the query?",
+          "reason": "The source describes Context Precision@K, which uses an LLM-as-judge to classify chunks and measures relevance based on their position in the top-K.",
+          "combined": false,
+          "decider_p": 0.9682,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Mechanism:** An LLM-as-judge assesses each retrieved chunk against the query or reference answer to determine its relevance, with higher scores given when useful contexts are prioritized at higher ranks [4, 9, 10].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "What it checks: Measures whether the retrieval system successfully fetched *all* the necessary information and documents required to answer the query completely (comparing retrieval against a reference/ground-truth answer) .",
+      "citations": [
+        "1",
+        "3",
+        "5",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It measures four core metrics: faithfulness (does the answer stay within the retrieved context?), answer relevancy (does the answer address the question?), context precision (are the most relevant chunks ranked first?), and context recall (did retrieval find all the information needed to answer fully?). You do not need human annotators for every run — though a ground truth set is required to compute recall and answer correctness.",
+          "reason": "The source explicitly states that context recall measures if retrieval found all the information needed to answer fully and requires a ground truth set.",
+          "combined": false,
+          "decider_p": 0.8571,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Context Recall\nDid retrieval bring everything the reference answer needs?\n`retrieved_contexts`, `reference` (required)\nChunking and missed documents",
+          "reason": "The source defines Context Recall as checking if retrieval brought everything the reference answer needs, which matches the claim's description of fetching all necessary information.",
+          "combined": false,
+          "decider_p": 0.9735,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Context recall Did retrieval find everything needed to give the right answer? user_input , retrieved_contexts , reference Yes",
+          "reason": "The passage explicitly defines Context recall as the metric that checks if the retrieval system found everything needed to give the right answer.",
+          "combined": false,
+          "decider_p": 0.9832,
+          "decider_error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Context Recall : Measures how much of the necessary information to answer the question is contained in the retrieved context [2]. This helps ensure comprehensive information retrieval.",
+          "reason": "the decider doubts it (p 0.17, confidence 0.34); The definition of Context Recall directly matches the claim's focus on ensuring all necessary information is retrieved.",
+          "combined": false,
+          "decider_p": 0.1715,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**What it checks:** Measures whether the retrieval system successfully fetched *all* the necessary information and documents required to answer the query completely (comparing retrieval against a reference/ground-truth answer) [1, 3, 5, 11].",
+      "verdict": "supported",
+      "support": "3 of 4"
+    },
+    {
+      "text": "Mechanism: The reference answer is decomposed into atomic claims, and the framework checks how many of those required points are present within the retrieved context .",
+      "citations": [
+        "4",
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "4. Context Recall\nThe reference answer is split into claims, and each claim is checked against the retrieved context.",
+          "reason": "The source states that the reference answer is split into claims and each claim is checked against the retrieved context.",
+          "combined": false,
+          "decider_p": 0.8411,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Faithfulness: claims supported, divided by claims made Per the Ragas docs , faithfulness breaks the answer into individual statements, then checks each against the retrieved context.",
+          "reason": "The passages explain that metrics like Faithfulness break the answer into individual statements (atomic claims) and then check them against the retrieved context.",
+          "combined": false,
+          "decider_p": 0.9465,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Computation : Decomposes ground truth into atomic statements, checks each against retrieved contexts",
+          "reason": "The passage describes the computation for Context Recall@K, which involves decomposing ground truth into atomic statements and checking them against retrieved contexts.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Mechanism:** The reference answer is decomposed into atomic claims, and the framework checks how many of those required points are present within the retrieved context [4, 5, 10].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "A low score indicates that critical documents or information were missed .",
+      "citations": [
+        "3",
+        "10",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Context Recall | Did retrieval bring everything the reference answer needs? | `retrieved_contexts`, `reference` (required) | Chunking and missed documents",
+          "reason": "the decider doubts it (p 0.73, confidence 0.16); The source identifies 'Chunking and missed documents' as the area to look at when the Context Recall score is low.",
+          "combined": false,
+          "decider_p": 0.7325,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Interpretation : High recall = comprehensive retrieval; low recall = missing critical information",
+          "reason": "The source explicitly states that low Context Recall indicates missing critical information.",
+          "combined": false,
+          "decider_p": 0.9826,
+          "decider_error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Context recall | Did retrieval include needed information? | Missed documents or weak query formulation",
+          "reason": "The source states that a low score in Context recall suggests missed documents or weak query formulation.",
+          "combined": false,
+          "decider_p": 0.887,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A low score indicates that critical documents or information were missed [3, 10, 15].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    }
+  ]
+}

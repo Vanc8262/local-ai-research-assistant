@@ -1,0 +1,594 @@
+{
+  "summary": {
+    "claims": 25,
+    "uncited": 0,
+    "supported": 25,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 25,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "In imbalanced datasets like fraud or disease detection, one class appears far less often than the other .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In imbalanced datasets like fraud or disease detection, one class appears far less often.",
+          "reason": "The source text explicitly states that in these specific scenarios, one class occurs much less frequently than the other.",
+          "combined": false,
+          "decider_p": 0.9937,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In imbalanced datasets like fraud or disease detection, one class appears far less often than the other [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Models may predict only the majority class, achieving high accuracy while missing critical minority cases .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Models may predict only the majority class, achieving high accuracy while missing critical minority cases.",
+          "reason": "The passage explicitly states that models can achieve high accuracy by predicting only the majority class, thereby missing critical minority cases.",
+          "combined": false,
+          "decider_p": 0.9965,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Models may predict only the majority class, achieving high accuracy while missing critical minority cases [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This makes accuracy misleading—alternative metrics and resampling are key to fair evaluation .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This makes accuracy misleading—alternative metrics and resampling are key to fair evaluation.",
+          "reason": "The source explicitly states the claim as a direct conclusion regarding model evaluation in imbalanced datasets.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This makes accuracy misleading—alternative metrics and resampling are key to fair evaluation [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "For example, a classifier may achieve 95% accuracy by always predicting the majority class, while completely failing to identify the minority class .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For example, a classifier may achieve 95% accuracy by always predicting the majority class, while completely failing to identify the minority class",
+          "reason": "The passage explicitly states the claim with the specific figure of 95% accuracy.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For example, a classifier may achieve 95% accuracy by always predicting the majority class, while completely failing to identify the minority class [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Class imbalance poses a significant challenge in classification, where existing methods such as SMOTE often generate low-quality synthetic samples in regions with noise or class overlap .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Class imbalance poses a significant challenge in classification, where existing methods such as SMOTE often generate low-quality synthetic samples in regions with noise or class overlap.",
+          "reason": "The abstract explicitly states that SMOTE generates low-quality synthetic samples in regions with noise or class overlap.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Class imbalance poses a significant challenge in classification, where existing methods such as SMOTE often generate low-quality synthetic samples in regions with noise or class overlap [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When ADASYN was applied, XGBoost demonstrated a remarkable ability to maintain performance, whereas Random Forest performed poorly under severe imbalance .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When ADASYN was applied, XGBoost demonstrated a remarkable ability to maintain and enhance its performance as churn rates decreased. ... In contrast, Random Forest struggled under extreme imbalance.",
+          "reason": "The text explicitly states that XGBoost maintained performance while Random Forest struggled when ADASYN was used under severe imbalance.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When ADASYN was applied, XGBoost demonstrated a remarkable ability to maintain performance, whereas Random Forest performed poorly under severe imbalance [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "GNUS produced inconsistent results .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "and GNUS produced inconsistent results.",
+          "reason": "The text explicitly states that GNUS produced inconsistent results while evaluating upsampling methods.",
+          "combined": false,
+          "decider_p": 0.9973,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "GNUS produced inconsistent results [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Decision Threshold Calibration emerged as the most consistently effective technique across various datasets .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our results indicate that all three strategies generally outperform the baseline, with Decision Threshold Calibration emerging as the most consistently effective technique.",
+          "reason": "The passage explicitly states that Decision Threshold Calibration was the most consistently effective technique among the studied strategies.",
+          "combined": false,
+          "decider_p": 0.9694,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Decision Threshold Calibration emerged as the most consistently effective technique across various datasets [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "However, substantial variability exists in the best-performing method across datasets, highlighting the importance of testing multiple approaches for specific problems .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "However, we observed substantial variability in the best-performing method across datasets, highlighting the importance of testing multiple approaches for specific problems.",
+          "reason": "The source explicitly states the claim regarding variability in best-performing methods and the need to test multiple approaches.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "However, substantial variability exists in the best-performing method across datasets, highlighting the importance of testing multiple approaches for specific problems [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "ROC AUC is insensitive to changes in class composition, which can make it misleadingly high as a metric choice for very unbalanced classes .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For datasets with severe class imbalance, such as DS4 with only 1% churners, PR AUC is often a more reliable metric than ROC AUC.",
+          "reason": "The passage explicitly states that ROC AUC is less reliable than PR AUC for severe class imbalance, supporting the claim that it can be misleading in such scenarios.",
+          "combined": false,
+          "decider_p": 0.8956,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "ROC AUC is insensitive to changes in class composition, which can make it misleadingly high as a metric choice for very unbalanced classes [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Area under the precision-recall curve might be a better choice than ROC AUC for data with very unbalanced classes .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "AUC is not a good metric for data with very unbalanced classes. Area under the precision-recall curve might be a better choice.",
+          "reason": "The passage explicitly states that ROC AUC is misleading for unbalanced data and suggests PR-AUC as a better alternative.",
+          "combined": false,
+          "decider_p": 0.9974,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Area under the precision-recall curve might be a better choice than ROC AUC for data with very unbalanced classes [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "SMOTE emerged as the most effective upsampling method, particularly when used with XGBoost .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "SMOTE emerged as the most effective upsampling method, particularly when used with XGBoost",
+          "reason": "The source explicitly states that SMOTE was the most effective upsampling method specifically when paired with XGBoost.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "SMOTE emerged as the most effective upsampling method, particularly when used with XGBoost [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "ADASYN showed moderate effectiveness with XGBoost but underperformed with Random Forest .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "ADASYN showed moderate effectiveness with XGBoost but underperformed with Random Forest",
+          "reason": "The text explicitly states that ADASYN had moderate effectiveness with XGBoost but underperformed with Random Forest.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "ADASYN showed moderate effectiveness with XGBoost but underperformed with Random Forest [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "QC-SMOTE achieves the strongest average AUC-ROC and Macro F1 among the compared oversampling methods .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Experiments on 30 imbalanced datasets using repeated stratified cross-validation show that QC-SMOTE achieves the strongest average AUC-ROC and Macro F1 among the compared oversampling methods",
+          "reason": "The source explicitly states that QC-SMOTE achieves the strongest average AUC-ROC and Macro F1 among the compared oversampling methods.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "QC-SMOTE achieves the strongest average AUC-ROC and Macro F1 among the compared oversampling methods [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Cleansed iHHO-SMOTe establishes itself as a formidable contender in addressing imbalanced datasets by focusing on noise reduction and outlier handling .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These findings collectively establish Cleansed iHHO-SMOTe as a formidable contender in addressing imbalanced datasets, focusing on noise reduction and outlier handling for improved classification models.",
+          "reason": "The passage explicitly states that these findings establish the method as a formidable contender while focusing on noise reduction and outlier handling.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Cleansed iHHO-SMOTe establishes itself as a formidable contender in addressing imbalanced datasets by focusing on noise reduction and outlier handling [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The identified outliers from the minority classes are then removed, creating a refined dataset for subsequent oversampling using the hybrid approach called iHHO-SMOTe .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The identified outliers from the minority classes are then removed, creating a refined dataset for subsequent oversampling using the hybrid approach called iHHO-SMOTe.",
+          "reason": "The passage explicitly states that outliers from minority classes were removed to create a refined dataset for the iHHO-SMOTe oversampling approach.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The identified outliers from the minority classes are then removed, creating a refined dataset for subsequent oversampling using the hybrid approach called iHHO-SMOTe [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Experiments show that QC-SMOTE achieves the strongest average AUC-ROC and Macro F1 among the compared oversampling methods .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Experiments on 30 imbalanced datasets using repeated stratified cross-validation show that QC-SMOTE achieves the strongest average AUC-ROC and Macro F1 among the compared oversampling methods",
+          "reason": "The passage explicitly states that experiments confirm QC-SMOTE achieves the strongest average AUC-ROC and Macro F1 among the compared methods.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Experiments show that QC-SMOTE achieves the strongest average AUC-ROC and Macro F1 among the compared oversampling methods [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Rigorous statistical analyses confirmed that the observed improvements in F1 score, PR-AUC, Kappa, and MCC were statistically significant .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Moreover, rigorous statistical analyses employing the Friedman test and Nemenyi post hoc comparisons confirmed that the observed improvements in F1 score, PR-AUC, Kappa, and MCC were statistically significant ( p < 0.05)",
+          "reason": "The passage explicitly states that statistical tests confirmed the significance of improvements in all four metrics mentioned in the claim.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Rigorous statistical analyses confirmed that the observed improvements in F1 score, PR-AUC, Kappa, and MCC were statistically significant [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Performance was primarily assessed using the F1-score, although studies also tracked results on additional metrics including F2-score, precision, recall, Brier-score, PR-AUC, and AUC .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Performance was primarily assessed using the F1-score , although our study also tracked results on additional 9 metrics including F2-score , precision , recall , Brier-score , PR-AUC , and AUC .",
+          "reason": "The passage explicitly lists F1-score as the primary metric and confirms the tracking of the other specified metrics.",
+          "combined": false,
+          "decider_p": 0.8795,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Performance was primarily assessed using the F1-score, although studies also tracked results on additional metrics including F2-score, precision, recall, Brier-score, PR-AUC, and AUC [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Metrics such as F1 score, ROC AUC, PR AUC, Matthews Correlation Coefficient (MCC), and Cohen's Kappa were employed to evaluate classifier performance under different imbalance scenarios .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Employing metrics such as F1 score, ROC AUC, PR AUC, Matthews Correlation Coefficient (MCC), and Cohen's Kappa, this research provides a comprehensive evaluation of classifier performance under different imbalance scenarios",
+          "reason": "The passage explicitly lists the exact same set of metrics used for evaluation under varying imbalance scenarios as stated in the claim.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Metrics such as F1 score, ROC AUC, PR AUC, Matthews Correlation Coefficient (MCC), and Cohen's Kappa were employed to evaluate classifier performance under different imbalance scenarios [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The impact of imbalance on evaluation metrics is model-dependent, and both metrics must be interpreted carefully when dealing with extreme class imbalance .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These findings suggest that the impact of imbalance on evaluation metrics is model-dependent, and both metrics must be interpreted carefully when dealing with extreme class imbalance.",
+          "reason": "The passage explicitly contains the exact wording of the claim within its summary of findings.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The impact of imbalance on evaluation metrics is model-dependent, and both metrics must be interpreted carefully when dealing with extreme class imbalance [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Every criticism at the following threads applies equally to all of these metrics including accuracy, precision, recall, sensitivity, specificity, and the F1 score .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Don't use accuracy, precision, recall, sensitivity, specificity, or the F1 score. Every criticism at the following threads applies equally to all of these",
+          "reason": "The source explicitly states that criticisms apply equally to all listed metrics.",
+          "combined": false,
+          "decider_p": 0.9934,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Every criticism at the following threads applies equally to all of these metrics including accuracy, precision, recall, sensitivity, specificity, and the F1 score [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Don't use accuracy, precision, recall, sensitivity, specificity, or the F1 score .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Don't use accuracy, precision, recall, sensitivity, specificity, or the F1 score.",
+          "reason": "The source explicitly advises against using these specific metrics.",
+          "combined": false,
+          "decider_p": 0.9955,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Don't use accuracy, precision, recall, sensitivity, specificity, or the F1 score [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Maximizing ROC-AUC also maximizes PR-recall .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "maximize roc-auc instead which also maximizes pr-recall",
+          "reason": "The text explicitly states that maximizing ROC-AUC also maximizes PR-recall.",
+          "combined": false,
+          "decider_p": 0.8018,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Maximizing ROC-AUC also maximizes PR-recall [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "One possible reason you can get high AUROC with wh.",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "One possible reason you can get high AUROC with wh",
+          "reason": "The text explicitly states that having imbalanced data (favoring the negative class) combined with high recall and low precision is one reason to achieve a high AUROC despite mediocre predictive performance.",
+          "combined": false,
+          "decider_p": 0.991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "One possible reason you can get high AUROC with wh[7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

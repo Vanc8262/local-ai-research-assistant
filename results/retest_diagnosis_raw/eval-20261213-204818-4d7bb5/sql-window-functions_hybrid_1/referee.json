@@ -1,0 +1,471 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.091,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The fundamental difference between `GROUP BY` aggregation and SQL window functions lies in row preservation versus data reduction , .",
+      "raw": "The fundamental difference between `GROUP BY` aggregation and SQL window functions lies in **row preservation versus data reduction** [1], [3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "`GROUP BY` Aggregation: This approach collapses and squashes multiple input rows into a single summary row per group , , .",
+      "raw": "**`GROUP BY` Aggregation:** This approach collapses and squashes multiple input rows into a single summary row per group [1], [4], [8].",
+      "citations": [
+        "1",
+        "4",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Window Functions: In contrast, window functions compute aggregate, ranking, or value calculations over a set of rows (defined by the `OVER` and `PARTITION BY` clauses) without merging or reducing the input rows , , .",
+      "raw": "**Window Functions:** In contrast, window functions compute aggregate, ranking, or value calculations over a set of rows (defined by the `OVER` and `PARTITION BY` clauses) without merging or reducing the input rows [4], [5], [9].",
+      "citations": [
+        "4",
+        "5",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Every original detail row survives, and the calculation result is simply appended as a new column alongside each row , , .",
+      "raw": "Every original detail row survives, and the calculation result is simply appended as a new column alongside each row [1], [5], [8].",
+      "citations": [
+        "1",
+        "5",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This allows you to work with aggregate and non-aggregate values simultaneously .",
+      "raw": "This allows you to work with aggregate and non-aggregate values simultaneously [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because of these structural differences, `GROUP BY` answers high-level summary questions (e.g., \"What is the total revenue by region?\"), whereas window functions answer summary-plus-detail questions (e.g., \"Show me every transaction alongside its region's total revenue\") .",
+      "raw": "Because of these structural differences, `GROUP BY` answers high-level summary questions (e.g., \"What is the total revenue by region?\"), whereas window functions answer summary-plus-detail questions (e.g., \"Show me every transaction alongside its region's total revenue\") [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While `GROUP BY` is ideal for high-level dashboard summaries, quarterly reports, and grouped financial metrics , window functions are uniquely suited for complex row-level analytics and calculations that cannot be achieved cleanly in a single pass with `GROUP BY` , , .",
+      "raw": "While `GROUP BY` is ideal for high-level dashboard summaries, quarterly reports, and grouped financial metrics [3], window functions are uniquely suited for complex row-level analytics and calculations that cannot be achieved cleanly in a single pass with `GROUP BY` [1], [2], [3].",
+      "citations": [
+        "3",
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Running Totals and Moving Averages: Calculating cumulative metrics over a sorted set of rows , , .",
+      "raw": "**Running Totals and Moving Averages:** Calculating cumulative metrics over a sorted set of rows [1], [3], [5].",
+      "citations": [
+        "1",
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ranking and Row Numbering: Assigning positions or rankings within a partition using functions like `ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()` (often used in \"Top N per group\" queries) , .",
+      "raw": "**Ranking and Row Numbering:** Assigning positions or rankings within a partition using functions like `ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()` (often used in \"Top N per group\" queries) [4], [5].",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Neighbor Comparisons: Looking at the previous or next row's value utilizing analytical functions like `LAG` and `LEAD` (e.g., calculating month-over-month revenue changes) , , .",
+      "raw": "**Neighbor Comparisons:** Looking at the previous or next row's value utilizing analytical functions like `LAG` and `LEAD` (e.g., calculating month-over-month revenue changes) [1], [4], [5].",
+      "citations": [
+        "1",
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Group-to-Row Comparisons: Comparing an individual row's value directly against its group's average, total, or percentage share without requiring complex self-joins (e.g., determining an individual transaction's percentage of its branch's total profit) , , .",
+      "raw": "**Group-to-Row Comparisons:** Comparing an individual row's value directly against its group's average, total, or percentage share without requiring complex self-joins (e.g., determining an individual transaction's percentage of its branch's total profit) [1], [2], [8].",
+      "citations": [
+        "1",
+        "2",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The fundamental difference between `GROUP BY` aggregation and SQL window functions lies in row preservation versus data reduction , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923254,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The fundamental difference between `GROUP BY` aggregation and SQL window functions lies in row preservation versus data reduction , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952658,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "`GROUP BY` Aggregation: This approach collapses and squashes multiple input rows into a single summary row per group , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.799; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.79852,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "`GROUP BY` Aggregation: This approach collapses and squashes multiple input rows into a single summary row per group , , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.815; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.814741,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "`GROUP BY` Aggregation: This approach collapses and squashes multiple input rows into a single summary row per group , , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.752; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.751874,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Window Functions: In contrast, window functions compute aggregate, ranking, or value calculations over a set of rows (defined by the `OVER` and `PARTITION BY` clauses) without merging or reducing the input rows , , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.706; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.705575,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Window Functions: In contrast, window functions compute aggregate, ranking, or value calculations over a set of rows (defined by the `OVER` and `PARTITION BY` clauses) without merging or reducing the input rows , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.772; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.772489,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Window Functions: In contrast, window functions compute aggregate, ranking, or value calculations over a set of rows (defined by the `OVER` and `PARTITION BY` clauses) without merging or reducing the input rows , , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.897; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.896782,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Every original detail row survives, and the calculation result is simply appended as a new column alongside each row , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.755; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.754989,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Every original detail row survives, and the calculation result is simply appended as a new column alongside each row , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.378; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.377868,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Every original detail row survives, and the calculation result is simply appended as a new column alongside each row , , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.901868,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This allows you to work with aggregate and non-aggregate values simultaneously .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954537,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because of these structural differences, `GROUP BY` answers high-level summary questions (e.g., \"What is the total revenue by region?\"), whereas window functions answer summary-plus-detail questions (e.g., \"Show me every transaction alongside its region's total revenue\") .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack What is the total revenue by region, Show me every transaction alongside its region's total revenue",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939105,
+      "missing": [
+        "What is the total revenue by region",
+        "Show me every transaction alongside its region's total revenue"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While `GROUP BY` is ideal for high-level dashboard summaries, quarterly reports, and grouped financial metrics , window functions are uniquely suited for complex row-level analytics and calculations that cannot be achieved cleanly in a single pass with `GROUP BY` , , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922978,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While `GROUP BY` is ideal for high-level dashboard summaries, quarterly reports, and grouped financial metrics , window functions are uniquely suited for complex row-level analytics and calculations that cannot be achieved cleanly in a single pass with `GROUP BY` , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.397; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.396739,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While `GROUP BY` is ideal for high-level dashboard summaries, quarterly reports, and grouped financial metrics , window functions are uniquely suited for complex row-level analytics and calculations that cannot be achieved cleanly in a single pass with `GROUP BY` , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.523; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.522742,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Running Totals and Moving Averages: Calculating cumulative metrics over a sorted set of rows , , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.124 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.124267,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Running Totals and Moving Averages: Calculating cumulative metrics over a sorted set of rows , , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.369; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.368765,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Running Totals and Moving Averages: Calculating cumulative metrics over a sorted set of rows , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.733; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.732503,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ranking and Row Numbering: Assigning positions or rankings within a partition using functions like `ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()` (often used in \"Top N per group\" queries) , .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.173 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.173234,
+      "missing": [
+        "Top N per group",
+        "DENSE_RANK"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ranking and Row Numbering: Assigning positions or rankings within a partition using functions like `ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()` (often used in \"Top N per group\" queries) , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.556; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.555895,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Neighbor Comparisons: Looking at the previous or next row's value utilizing analytical functions like `LAG` and `LEAD` (e.g., calculating month-over-month revenue changes) , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.771; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.770625,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Neighbor Comparisons: Looking at the previous or next row's value utilizing analytical functions like `LAG` and `LEAD` (e.g., calculating month-over-month revenue changes) , , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.328; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.328292,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Neighbor Comparisons: Looking at the previous or next row's value utilizing analytical functions like `LAG` and `LEAD` (e.g., calculating month-over-month revenue changes) , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.347; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.347043,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Group-to-Row Comparisons: Comparing an individual row's value directly against its group's average, total, or percentage share without requiring complex self-joins (e.g., determining an individual transaction's percentage of its branch's total profit) , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.485; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.485459,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Group-to-Row Comparisons: Comparing an individual row's value directly against its group's average, total, or percentage share without requiring complex self-joins (e.g., determining an individual transaction's percentage of its branch's total profit) , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.387; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.387059,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Group-to-Row Comparisons: Comparing an individual row's value directly against its group's average, total, or percentage share without requiring complex self-joins (e.g., determining an individual transaction's percentage of its branch's total profit) , , .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.130 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.129514,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

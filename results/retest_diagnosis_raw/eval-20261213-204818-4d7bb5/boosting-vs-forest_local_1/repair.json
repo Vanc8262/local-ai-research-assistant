@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 3,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.786,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "This approach differs from Random Forest primarily in how the models are combined and trained.",
+      "after": "",
+      "reason": "The provided text discusses Gradient Boosting and Random Forest differences regarding model combination and training style (additive vs bagging), but the specific passages are fragmented and do not explicitly state the claim comparing the two approaches."
+    },
+    {
+      "action": "removed",
+      "before": "Bagging involves taking random samples of features and samples, fitting the model on each, and averaging the predictions .",
+      "after": "",
+      "reason": "The source distinguishes between Bagged Boosted Trees and Boosted Bagged Trees, describing the latter (used by XGBoost/LightGBM) as fitting trees sequentially on residuals rather than independently on random samples."
+    },
+    {
+      "action": "removed",
+      "before": "While XGBoost and LightGBM are often compared for their performance in specific domains like phishing detection or flight delay prediction, the fundamental mechanism of building an ensemble remains the sequential correction of residuals via gradient descent principles .",
+      "after": "",
+      "reason": "its rewrite failed too: The passage explicitly states that gradient descent is NOT used in XGBoost, which contradicts the implication in the claim that compares their performance mechanisms in a way supported by the text.; The source discusses the comparison of these models but does not explicitly mention that they are compared 'for their performance in specific domains like phishing detection' in the provided text."
+    }
+  ]
+}

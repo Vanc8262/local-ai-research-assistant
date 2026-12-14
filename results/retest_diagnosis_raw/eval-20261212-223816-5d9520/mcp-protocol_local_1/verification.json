@@ -1,0 +1,271 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The Model Context Protocol (MCP) is an open standard and framework introduced by Anthropic in November 2024 .",
+      "citations": [
+        "1",
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol (MCP), introduced by Anthropic in November 2024, defines a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services.",
+          "reason": "The source confirms the introduction by Anthropic in November 2024 and that it defines a standardized interface, but it does not explicitly state that it is an 'open standard' or a 'framework'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [
+            "2024"
+          ],
+          "quote": "The Model Context Protocol (MCP) is an open standard and framework, introduced by Anthropic, that standardises how AI models, especially Large Language Models (LLMs), connect to and share information with external tools, data, and systems, acting like a \"USB for AI\" to enable seamless, simplified integration for richer context and more powerful automation, moving beyond isolated models.",
+          "reason": "The source confirms the protocol is an open standard and framework introduced by Anthropic, but it does not mention the specific date of November 2024.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "In late 2024, Anthropic introduced the Model Context Protocol (MCP) to standardize this tool ecosystem.",
+          "reason": "The source confirms Anthropic introduced MCP in late 2024, but does not specify the month of November.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "1+2+7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[2] The Model Context Protocol (MCP) is an open standard and framework, introduced by Anthropic, that standardises how AI models, especially Large Language Models (LLMs), connect to and share information with external tools, data, and systems, acting like a \"USB for AI\" to enable seamless, simplified integration for richer context and more powerful automation, moving beyond isolated models. | [1] The Model Context Protocol (MCP), introduced by Anthropic in November 2024, defines a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services.",
+          "reason": "The sources confirm MCP is an open standard and framework, introduced by Anthropic in November 2024.",
+          "combined": true,
+          "decider_p": 0.9896,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Model Context Protocol (MCP) is an open standard and framework introduced by Anthropic in November 2024 [1, 2, 7].",
+      "verdict": "supported",
+      "support": "0 of 3 (together)"
+    },
+    {
+      "text": "It functions as a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services .",
+      "citations": [
+        "1",
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol (MCP), introduced by Anthropic in November 2024, defines a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services.",
+          "reason": "The source explicitly states that the Model Context Protocol defines a standardized interface for connecting LLMs to external resources.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol (MCP) is an open standard and framework, introduced by Anthropic, that standardises how AI models, especially Large Language Models (LLMs), connect to and share information with external tools, data, and systems, acting like a \"USB for AI\" to enable seamless, simplified integration for richer context and more powerful automation, moving beyond isolated models.",
+          "reason": "The source states that the protocol standardizes how LLMs connect to and share information with external tools, data, and systems.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In late 2024, Anthropic introduced the Model Context Protocol (MCP) to standardize this tool ecosystem.",
+          "reason": "The source states that MCP was introduced to standardize the tool ecosystem, which functions as the interface for connecting LLMs to external tools.",
+          "combined": false,
+          "decider_p": 0.8949,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It functions as a standardized interface for connecting large language models (LLMs) to external tools, data sources, and services [1, 2, 7].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "MCP standardizes API calls to LLMs, data sources, and agentic tools to reduce development overhead and enable seamless integration between components of a generative AI application .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To reduce development overhead and enable seamless integration between potential components comprising any given generative AI application, the Model Context Protocol ( MCP ) (Anthropic, 2024) has recently been released and subsequently widely adopted. The MCP is an open protocol that standardizes API calls to large language models ( LLMs ), data sources, and agentic tools .",
+          "reason": "The passage explicitly states that MCP standardizes API calls to LLMs, data sources, and agentic tools to achieve the stated goals of reducing overhead and enabling integration.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "MCP standardizes API calls to LLMs, data sources, and agentic tools to reduce development overhead and enable seamless integration between components of a generative AI application [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The protocol defines a common language for LLM applications, which act as clients, to request data or actions from external services, which act as servers .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It defines a common language for LLM applications (clients) to request data or actions from external services (servers), overcoming the complexity of fragmented, custom integrations.",
+          "reason": "The source explicitly states that the protocol defines a common language for LLM applications (clients) to request data or actions from external services (servers).",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The protocol defines a common language for LLM applications, which act as clients, to request data or actions from external services, which act as servers [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "MCP proposes a standardized framework for integrating LLMs with dynamic external systems .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol (MCP), recently introduced by Anthropic, proposes a standardized framework for integrating large language models (LLMs) with dynamic external systems.",
+          "reason": "The source explicitly states that MCP proposes a standardized framework for integrating LLMs with dynamic external systems.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "MCP proposes a standardized framework for integrating LLMs with dynamic external systems [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The original MCP implementation relies on a Large Language Model (LLM) to decompose tasks and issue instructions to servers .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The original MCP implementation (Anthropic, 2024) relies on a Large Language Model (LLM) to decompose tasks and issue instructions to servers.",
+          "reason": "The source explicitly states that the original MCP implementation relies on an LLM for task decomposition and issuing instructions.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The original MCP implementation relies on a Large Language Model (LLM) to decompose tasks and issue instructions to servers [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Users can define automated workflows fully driven by LLMs by connecting multiple MCP servers, where each server is defined with a set of tools, resources, and prompts .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "By connecting multiple MCP servers, each defined with a set of tools, resources, and prompts, users are able to define automated workflows fully driven by LLMs.",
+          "reason": "The source explicitly states that connecting multiple MCP servers, each defined with tools, resources, and prompts, allows users to define automated workflows driven by LLMs.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Users can define automated workflows fully driven by LLMs by connecting multiple MCP servers, where each server is defined with a set of tools, resources, and prompts [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In the original design, the agents, models, and servers are stateless and do not have access to a global context .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In particular, the agents, models, and servers are stateless and do not have access to a global context.",
+          "reason": "The source explicitly states that in the original MCP implementation, the agents, models, and servers are stateless and lack global context.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In the original design, the agents, models, and servers are stateless and do not have access to a global context [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The protocol includes a client-server model and standardized messaging protocols .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This survey reviews the foundational architecture of MCP, including its client-server model, standardized messaging protocols, dynamic tool discovery, and security mechanisms, against the backdrop of current, fragmented API solutions.",
+          "reason": "The source explicitly lists the client-server model and standardized messaging protocols as part of the foundational architecture of MCP.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The protocol includes a client-server model and standardized messaging protocols [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

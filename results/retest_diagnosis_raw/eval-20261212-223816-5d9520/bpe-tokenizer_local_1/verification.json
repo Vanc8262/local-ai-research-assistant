@@ -1,0 +1,204 @@
+{
+  "summary": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Byte-Pair Encoding (BPE) is an algorithm utilized in Natural Language Processing to construct a vocabulary of subwords .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-Pair Encoding (BPE) is an algorithm commonly used in Natural Language Processing to build a vocabulary of subwords, which has been recently applied to symbolic music.",
+          "reason": "The source explicitly states that BPE is an algorithm used in Natural Language Processing to build a vocabulary of subwords.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Byte-Pair Encoding (BPE) is an algorithm utilized in Natural Language Processing to construct a vocabulary of subwords [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "BPE is a popular algorithm for tokenizing data in NLP , .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-Pair Encoding (BPE) is a popular algorithm used for tokenizing data in NLP, despite being devised initially as a compression method.",
+          "reason": "The source explicitly states that BPE is a popular algorithm used for tokenizing data in NLP.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-Pair Encoding ( BPE ) is a popular algorithm used for tokenizing data in NLP, despite being devised initially as a compression method.",
+          "reason": "The source explicitly states that BPE is a popular algorithm used for tokenizing data in NLP.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "BPE is a popular algorithm for tokenizing data in NLP [2], [3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Although BPE is used for tokenization, it was initially devised as a compression method , .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-Pair Encoding (BPE) is a popular algorithm used for tokenizing data in NLP, despite being devised initially as a compression method.",
+          "reason": "The source explicitly states that BPE was initially devised as a compression method despite its use in NLP tokenization.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-Pair Encoding ( BPE ) is a popular algorithm used for tokenizing data in NLP, despite being devised initially as a compression method.",
+          "reason": "The source explicitly states that BPE was devised initially as a compression method, even though it is now used for tokenization.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Although BPE is used for tokenization, it was initially devised as a compression method [2], [3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The algorithm appears to be a greedy algorithm , .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BPE appears to be a greedy algorithm at face value, but the underlying optimization problem that BPE seeks to solve has not yet been laid down.",
+          "reason": "The source explicitly states that BPE appears to be a greedy algorithm at face value.",
+          "combined": false,
+          "decider_p": 0.9839,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BPE appears to be a greedy algorithm at face value, but the underlying optimization problem that BPE seeks to solve has not yet been laid down.",
+          "reason": "The source explicitly states that BPE appears to be a greedy algorithm at face value.",
+          "combined": false,
+          "decider_p": 0.9839,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The algorithm appears to be a greedy algorithm [2], [3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "BPE and similar schemes split text once and build a static vocabulary , .",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte Pair Encoding (BPE) and similar schemes split text once, build a static vocabulary, and leave the model stuck with that choice.",
+          "reason": "The source directly states that BPE and similar schemes split text once and build a static vocabulary.",
+          "combined": false,
+          "decider_p": 0.9764,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte Pair Encoding (BPE) and similar schemes split text once, build a static vocabulary, and leave the model stuck with that choice.",
+          "reason": "The source explicitly states that BPE and similar schemes split text once and build a static vocabulary.",
+          "combined": false,
+          "decider_p": 0.9764,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "BPE and similar schemes split text once and build a static vocabulary [4], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "BPE can be formalized as a combinatorial optimization problem , .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We formalize BPE as a combinatorial optimization problem.",
+          "reason": "The source explicitly states that they formalize BPE as a combinatorial optimization problem.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BPE is formalized as a combinatorial optimization problem, proving an approximation ratio for its greedy algorithm and improving its implementation speed.",
+          "reason": "The abstract explicitly states that BPE is formalized as a combinatorial optimization problem.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "BPE can be formalized as a combinatorial optimization problem [2], [3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

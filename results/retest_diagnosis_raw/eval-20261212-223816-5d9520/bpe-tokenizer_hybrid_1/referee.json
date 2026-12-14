@@ -1,0 +1,614 @@
+{
+  "summary": {
+    "statements": 15,
+    "cited": 15,
+    "uncited": 0,
+    "supported": 14,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.067,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Byte-Pair Encoding (BPE) builds the vocabulary of a tokenizer for language models through an iterative training process that acts as a greedy compressor .",
+      "raw": "Byte-Pair Encoding (BPE) builds the vocabulary of a tokenizer for language models through an iterative training process that acts as a greedy compressor [4, 13].",
+      "citations": [
+        "4",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Rather than using optimizers or gradients, the algorithm learns a sequence of merge rules to construct subwords and words from a foundational base vocabulary .",
+      "raw": "Rather than using optimizers or gradients, the algorithm learns a sequence of merge rules to construct subwords and words from a foundational base vocabulary [4, 18].",
+      "citations": [
+        "4",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Initialization: The training process begins with a base vocabulary .",
+      "raw": "**Initialization:** The training process begins with a base vocabulary [1, 3, 7].",
+      "citations": [
+        "1",
+        "3",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In modern byte-level BPE implementations (such as those used by GPT-2 and major subsequent language models), this initial vocabulary consists of all 256 possible raw UTF-8 byte values .",
+      "raw": "In modern byte-level BPE implementations (such as those used by GPT-2 and major subsequent language models), this initial vocabulary consists of all 256 possible raw UTF-8 byte values [8, 20].",
+      "citations": [
+        "8",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In other simplified conceptual or character-level descriptions, it may start with the unique individual characters and symbols present in the training corpus, often alongside special word-end markers (like `</w>`) to prevent merges from crossing word boundaries .",
+      "raw": "In other simplified conceptual or character-level descriptions, it may start with the unique individual characters and symbols present in the training corpus, often alongside special word-end markers (like `</w>`) to prevent merges from crossing word boundaries [3, 16, 17].",
+      "citations": [
+        "3",
+        "16",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Corpus Representation and Pre-tokenization: The training text corpus is preprocessed, often split using regular expressions on whitespace and punctuation so that merges never cross word boundaries .",
+      "raw": "**Corpus Representation and Pre-tokenization:** The training text corpus is preprocessed, often split using regular expressions on whitespace and punctuation so that merges never cross word boundaries [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each word or document in the corpus is represented as a sequence of these base symbols or byte IDs .",
+      "raw": "Each word or document in the corpus is represented as a sequence of these base symbols or byte IDs [8, 16].",
+      "citations": [
+        "8",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Counting Adjacent Pairs: The algorithm scans the entire corpus to tally the frequency of every adjacent pair of symbols, weighted by how often each word or sequence occurs .",
+      "raw": "**Counting Adjacent Pairs:** The algorithm scans the entire corpus to tally the frequency of every adjacent pair of symbols, weighted by how often each word or sequence occurs [3, 8].",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Selecting and Merging the Winner: BPE identifies the single most frequent adjacent pair in the corpus .",
+      "raw": "**Selecting and Merging the Winner:** BPE identifies the single most frequent adjacent pair in the corpus [2, 3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It greedily selects the pair whose fusion compresses the corpus the most (i.e., eliminates the highest number of individual token representations) .",
+      "raw": "It greedily selects the pair whose fusion compresses the corpus the most (i.e., eliminates the highest number of individual token representations) [4, 13].",
+      "citations": [
+        "4",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Updating the Vocabulary and Corpus: The winning pair is merged to create a brand-new, single token (such as combining `\"l\"` + `\"o\"` into `\"lo\"`, or `\"low\"` + `\"er\"` into `\"lower\"`), which is then added to the vocabulary .",
+      "raw": "**Updating the Vocabulary and Corpus:** The winning pair is merged to create a brand-new, single token (such as combining `\"l\"` + `\"o\"` into `\"lo\"`, or `\"low\"` + `\"er\"` into `\"lower\"`), which is then added to the vocabulary [1, 2, 4].",
+      "citations": [
+        "1",
+        "2",
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Every occurrence of that pair in the corpus text is replaced with the new token ID .",
+      "raw": "Every occurrence of that pair in the corpus text is replaced with the new token ID [1, 2, 6].",
+      "citations": [
+        "1",
+        "2",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Recording Merge Rules: Each newly learned merge operation and its resulting token is recorded in an ordered list or lookup table (often saved in a merges file) .",
+      "raw": "**Recording Merge Rules:** Each newly learned merge operation and its resulting token is recorded in an ordered list or lookup table (often saved in a merges file) [4, 5, 6].",
+      "citations": [
+        "4",
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Repetition: Steps 3 through 6 are repeated iteratively\u2014recounting pairs, finding the most frequent ones, and adding new tokens\u2014until the vocabulary reaches a pre-defined hyperparameter target size (`vocab_size`) or no more frequent pairs remain .",
+      "raw": "**Repetition:** Steps 3 through 6 are repeated iteratively\u2014recounting pairs, finding the most frequent ones, and adding new tokens\u2014until the vocabulary reaches a pre-defined hyperparameter target size (`vocab_size`) or no more frequent pairs remain [3, 6, 9].",
+      "citations": [
+        "3",
+        "6",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Through this iterative accumulation of frequent pairs, BPE automatically discovers common morphological patterns, roots, prefixes, and suffixes (such as `ing`, `est`, or `ly`) as well as frequent full words, striking a balance between character-level and word-level representations .",
+      "raw": "Through this iterative accumulation of frequent pairs, BPE automatically discovers common morphological patterns, roots, prefixes, and suffixes (such as `ing`, `est`, or `ly`) as well as frequent full words, striking a balance between character-level and word-level representations [15, 22].",
+      "citations": [
+        "15",
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Byte-Pair Encoding (BPE) builds the vocabulary of a tokenizer for language models through an iterative training process that acts as a greedy compressor .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939507,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Byte-Pair Encoding (BPE) builds the vocabulary of a tokenizer for language models through an iterative training process that acts as a greedy compressor .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.919856,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than using optimizers or gradients, the algorithm learns a sequence of merge rules to construct subwords and words from a foundational base vocabulary .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.207 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.207016,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than using optimizers or gradients, the algorithm learns a sequence of merge rules to construct subwords and words from a foundational base vocabulary .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.470; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.469504,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Initialization: The training process begins with a base vocabulary .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93519,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Initialization: The training process begins with a base vocabulary .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.925; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925349,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Initialization: The training process begins with a base vocabulary .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920061,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In modern byte-level BPE implementations (such as those used by GPT-2 and major subsequent language models), this initial vocabulary consists of all 256 possible raw UTF-8 byte values .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack GPT-2",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.54629,
+      "missing": [
+        "GPT-2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In modern byte-level BPE implementations (such as those used by GPT-2 and major subsequent language models), this initial vocabulary consists of all 256 possible raw UTF-8 byte values .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.985; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.984938,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In other simplified conceptual or character-level descriptions, it may start with the unique individual characters and symbols present in the training corpus, often alongside special word-end markers (like `</w>`) to prevent merges from crossing word boundaries .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.828; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.827792,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In other simplified conceptual or character-level descriptions, it may start with the unique individual characters and symbols present in the training corpus, often alongside special word-end markers (like `</w>`) to prevent merges from crossing word boundaries .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.899; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.899263,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In other simplified conceptual or character-level descriptions, it may start with the unique individual characters and symbols present in the training corpus, often alongside special word-end markers (like `</w>`) to prevent merges from crossing word boundaries .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.382; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.382394,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Corpus Representation and Pre-tokenization: The training text corpus is preprocessed, often split using regular expressions on whitespace and punctuation so that merges never cross word boundaries .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939515,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each word or document in the corpus is represented as a sequence of these base symbols or byte IDs .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.696; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.696491,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each word or document in the corpus is represented as a sequence of these base symbols or byte IDs .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.573; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.573334,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Counting Adjacent Pairs: The algorithm scans the entire corpus to tally the frequency of every adjacent pair of symbols, weighted by how often each word or sequence occurs .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.781; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.780888,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Counting Adjacent Pairs: The algorithm scans the entire corpus to tally the frequency of every adjacent pair of symbols, weighted by how often each word or sequence occurs .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.186 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.185871,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Selecting and Merging the Winner: BPE identifies the single most frequent adjacent pair in the corpus .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958103,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Selecting and Merging the Winner: BPE identifies the single most frequent adjacent pair in the corpus .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958536,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It greedily selects the pair whose fusion compresses the corpus the most (i.e., eliminates the highest number of individual token representations) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97495,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It greedily selects the pair whose fusion compresses the corpus the most (i.e., eliminates the highest number of individual token representations) .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943791,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Updating the Vocabulary and Corpus: The winning pair is merged to create a brand-new, single token (such as combining `\"l\"` + `\"o\"` into `\"lo\"`, or `\"low\"` + `\"er\"` into `\"lower\"`), which is then added to the vocabulary .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack ` + `, `, or `",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.560745,
+      "missing": [
+        "` + `",
+        "`, or `"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Updating the Vocabulary and Corpus: The winning pair is merged to create a brand-new, single token (such as combining `\"l\"` + `\"o\"` into `\"lo\"`, or `\"low\"` + `\"er\"` into `\"lower\"`), which is then added to the vocabulary .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack ` + `",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.606955,
+      "missing": [
+        "` + `"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Updating the Vocabulary and Corpus: The winning pair is merged to create a brand-new, single token (such as combining `\"l\"` + `\"o\"` into `\"lo\"`, or `\"low\"` + `\"er\"` into `\"lower\"`), which is then added to the vocabulary .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack ` + `",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.73967,
+      "missing": [
+        "` + `"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Every occurrence of that pair in the corpus text is replaced with the new token ID .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.620; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.61974,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Every occurrence of that pair in the corpus text is replaced with the new token ID .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.883; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.88325,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Every occurrence of that pair in the corpus text is replaced with the new token ID .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.839; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.839065,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Recording Merge Rules: Each newly learned merge operation and its resulting token is recorded in an ordered list or lookup table (often saved in a merges file) .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.205 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.204524,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Recording Merge Rules: Each newly learned merge operation and its resulting token is recorded in an ordered list or lookup table (often saved in a merges file) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.606; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.606348,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Recording Merge Rules: Each newly learned merge operation and its resulting token is recorded in an ordered list or lookup table (often saved in a merges file) .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.706; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.705869,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Repetition: Steps 3 through 6 are repeated iteratively\u2014recounting pairs, finding the most frequent ones, and adding new tokens\u2014until the vocabulary reaches a pre-defined hyperparameter target size (`vocab_size`) or no more frequent pairs remain .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 6",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.794296,
+      "missing": [
+        "6"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Repetition: Steps 3 through 6 are repeated iteratively\u2014recounting pairs, finding the most frequent ones, and adding new tokens\u2014until the vocabulary reaches a pre-defined hyperparameter target size (`vocab_size`) or no more frequent pairs remain .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 6",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.230363,
+      "missing": [
+        "6"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Repetition: Steps 3 through 6 are repeated iteratively\u2014recounting pairs, finding the most frequent ones, and adding new tokens\u2014until the vocabulary reaches a pre-defined hyperparameter target size (`vocab_size`) or no more frequent pairs remain .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.597; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.597429,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Through this iterative accumulation of frequent pairs, BPE automatically discovers common morphological patterns, roots, prefixes, and suffixes (such as `ing`, `est`, or `ly`) as well as frequent full words, striking a balance between character-level and word-level representations .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.253; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.253103,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Through this iterative accumulation of frequent pairs, BPE automatically discovers common morphological patterns, roots, prefixes, and suffixes (such as `ing`, `est`, or `ly`) as well as frequent full words, striking a balance between character-level and word-level representations .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.862; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.862257,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

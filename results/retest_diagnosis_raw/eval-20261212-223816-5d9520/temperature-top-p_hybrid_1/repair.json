@@ -1,0 +1,36 @@
+{
+  "before": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.947,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "It retains only the smallest set of tokens—the \"nucleus\"—whose cumulative probabilities add up to the threshold $p$ (e.g., $p = 0.90$ for 90% of the mass) .",
+      "after": "It retains only the smallest set of tokens—the \"nucleus\"—whose cumulative probabilities add up to the threshold $p$ (e.g., $p = 0.90$ for 90% of the mass) [14].",
+      "reason": "The passage explicitly states that top_p selects the smallest subset of tokens whose probabilities sum to at least p."
+    }
+  ]
+}

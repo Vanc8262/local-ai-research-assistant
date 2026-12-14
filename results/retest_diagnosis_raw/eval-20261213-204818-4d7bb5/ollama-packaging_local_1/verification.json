@@ -1,0 +1,226 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Ollama serves models using the GGUF file format, which is self-contained and holds tensors, tokenizers, and all metadata needed to load and run the model in a single file .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The format is designed to be: Self-contained — a single file holds the tensors, the tokenizer and all metadata needed to load and run the model, eliminating the need for accompanying configuration files.",
+          "reason": "The source explicitly states that GGUF is self-contained and holds tensors, tokenizer, and metadata in a single file.",
+          "combined": false,
+          "decider_p": 0.9853,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Ollama serves models using the GGUF file format, which is self-contained and holds tensors, tokenizers, and all metadata needed to load and run the model in a single file [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This format focuses on quantization, the act of reducing precision in the model weights, which can lead to reduced memory usage and increased speed .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Design GGUF focuses on quantization, the act of reducing precision in the model weights. This can lead to reduced memory usage and increased speed, albeit at the cost of reduced model accuracy.",
+          "reason": "The passage explicitly states that GGUF focuses on quantization to reduce memory usage and increase speed.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This format focuses on quantization, the act of reducing precision in the model weights, which can lead to reduced memory usage and increased speed [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "GGUF supports various data types including float32, float16, bfloat16, and quantized integer types ranging from 2-bit to 8-bit .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "GGUF supports 2-bit to 8-bit quantized integer types, [ 9 ] common floating-point data formats such as float32 , float16 and bfloat16 , and 1.58-bit quantization .",
+          "reason": "The passage explicitly lists all the data types mentioned in the claim.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "GGUF supports various data types including float32, float16, bfloat16, and quantized integer types ranging from 2-bit to 8-bit [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It also supports mixed-precision K-quants such as Q4_K, Q5_K, and Q6_K which use a block-based scheme with separate scale and minimum values per super-block .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Several \"K-quant\" variants (such as Q4_K, Q5_K and Q6_K) use a block-based scheme with separate scale and minimum values per super-block",
+          "reason": "The passage explicitly confirms the claim regarding specific K-quant variants using a block-based scheme with separate scale and minimum values.",
+          "combined": false,
+          "decider_p": 0.9852,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It also supports mixed-precision K-quants such as Q4_K, Q5_K, and Q6_K which use a block-based scheme with separate scale and minimum values per super-block [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The format superseded previous formats used by the project such as GGML and is typically produced by converting models developed with a different machine-learning library such as PyTorch .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It superseded previous formats used by the project such as GGML and is typically produced by converting models developed with a different machine-learning library such as PyTorch .",
+          "reason": "The source explicitly states that GGUF superseded GGML and is produced by converting models from libraries like PyTorch.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The format superseded previous formats used by the project such as GGML and is typically produced by converting models developed with a different machine-learning library such as PyTorch [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Ollama runs as a software platform that enables easy deployment and interaction with many large language models locally .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama - a software platform that enables easy deployment and interaction with many large language models locally .",
+          "reason": "The passage explicitly defines Ollama with the exact wording used in the claim.",
+          "combined": false,
+          "decider_p": 0.997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Ollama runs as a software platform that enables easy deployment and interaction with many large language models locally [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Models served by Ollama can run on CPU or GPU depending on the configuration, with specific implementations like vLLM being used for high-throughput inference on GPUs .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Models served by Ollama (CPU) and vLLM (GPU) behind a LiteLLM gateway",
+          "reason": "The text explicitly states that the service models served by Ollama on CPU and vLLM on GPU.",
+          "combined": false,
+          "decider_p": 0.8836,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Models served by Ollama can run on CPU or GPU depending on the configuration, with specific implementations like vLLM being used for high-throughput inference on GPUs [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "While the specific default port is not explicitly stated in the provided text, related tools and interfaces often operate on localhost ports (e.g., http://localhost:7861 mentioned for a similar Python package) .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Then open your browser to http://localhost:7861",
+          "reason": "The passage explicitly mentions the localhost port 7861 for the web interface.",
+          "combined": false,
+          "decider_p": 0.9156,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While the specific default port is not explicitly stated in the provided text, related tools and interfaces often operate on localhost ports (e.g., http://localhost:7861 mentioned for a similar Python package) [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The system allows models larger than available memory to be served through operating-system paging because tensor data are aligned so that weights can be accessed directly through pointers without loading the entire file into RAM .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Memory-mappable — tensor data are aligned (by default to a 32-byte boundary) so that weights can be accessed directly through pointers without loading the entire file into RAM , allowing models larger than available memory to be served through operating-system paging.",
+          "reason": "The passage explicitly states that GGUF aligns tensor data to allow direct pointer access for serving models larger than available memory via OS paging.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The system allows models larger than available memory to be served through operating-system paging because tensor data are aligned so that weights can be accessed directly through pointers without loading the entire file into RAM [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

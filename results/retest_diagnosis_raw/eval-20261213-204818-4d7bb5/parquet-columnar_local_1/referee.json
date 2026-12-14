@@ -1,0 +1,194 @@
+{
+  "summary": {
+    "statements": 8,
+    "cited": 8,
+    "uncited": 0,
+    "supported": 8,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "File and record formats are often treated as interchangeable substrates for analytics, yet query cost is strongly shaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead .",
+      "raw": "File and record formats are often treated as interchangeable substrates for analytics, yet query cost is strongly shaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sorted Parquet with 8 MB row-groups and ZSTD compressed ~23 MB at approximately 1% selectivity versus 0.77 GB for CSV and 2.35 GB for NDJSON .",
+      "raw": "Sorted Parquet with 8 MB row-groups and ZSTD compressed ~23 MB at approximately 1% selectivity versus 0.77 GB for CSV and 2.35 GB for NDJSON [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In those same refreshed runs, sorted Parquet achieved a P95 latency of 2\u20133 ms versus 226\u2013239 ms for CSV .",
+      "raw": "In those same refreshed runs, sorted Parquet achieved a P95 latency of 2\u20133 ms versus 226\u2013239 ms for CSV [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traditional row-based storage requires reading all data from disk, parsing every row, and extracting only the desired field before discarding the rest .",
+      "raw": "Traditional row-based storage requires reading all data from disk, parsing every row, and extracting only the desired field before discarding the rest [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Columnar byte savings are only realized as latency savings when the analytical engine has a native scanner with predicate pushdown support .",
+      "raw": "Columnar byte savings are only realized as latency savings when the analytical engine has a native scanner with predicate pushdown support [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Loading benchmarks measure how faithfully a reader reproduces a file, not whether answers computed from it are right .",
+      "raw": "Loading benchmarks measure how faithfully a reader reproduces a file, not whether answers computed from it are right [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This study shows that a clean load is weak evidence of a correct answer .",
+      "raw": "This study shows that a clean load is weak evidence of a correct answer [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "File formats such as JSON, CSV, and binary formats are commonly ingested into the cloud .",
+      "raw": "File formats such as JSON, CSV, and binary formats are commonly ingested into the cloud [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "File and record formats are often treated as interchangeable substrates for analytics, yet query cost is strongly shaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.889; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.888877,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sorted Parquet with 8 MB row-groups and ZSTD compressed ~23 MB at approximately 1% selectivity versus 0.77 GB for CSV and 2.35 GB for NDJSON .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949028,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In those same refreshed runs, sorted Parquet achieved a P95 latency of 2\u20133 ms versus 226\u2013239 ms for CSV .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.979458,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditional row-based storage requires reading all data from disk, parsing every row, and extracting only the desired field before discarding the rest .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936619,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Columnar byte savings are only realized as latency savings when the analytical engine has a native scanner with predicate pushdown support .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95439,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Loading benchmarks measure how faithfully a reader reproduces a file, not whether answers computed from it are right .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.834; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.834461,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This study shows that a clean load is weak evidence of a correct answer .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950407,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "File formats such as JSON, CSV, and binary formats are commonly ingested into the cloud .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976433,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

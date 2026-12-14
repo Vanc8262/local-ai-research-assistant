@@ -1,0 +1,441 @@
+{
+  "summary": {
+    "statements": 14,
+    "cited": 14,
+    "uncited": 0,
+    "supported": 13,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.071,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "In imbalanced datasets, where one class significantly outnumbers others, accuracy can be misleading because a model may predict only the majority class, thus achieving high accuracy while failing to identify the minority class, which may be the class of interest .",
+      "raw": "In imbalanced datasets, where one class significantly outnumbers others, accuracy can be misleading because a model may predict only the majority class, thus achieving high accuracy while failing to identify the minority class, which may be the class of interest [1, 2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For instance, a classifier might achieve 95% accuracy by always predicting the majority class, even if it completely fails to identify the minority class .",
+      "raw": "For instance, a classifier might achieve 95% accuracy by always predicting the majority class, even if it completely fails to identify the minority class [1, 2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To address this, alternative evaluation metrics and resampling methods are utilized .",
+      "raw": "To address this, alternative evaluation metrics and resampling methods are utilized [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Commonly tracked metrics include the F1-score, Balanced Accuracy, and Geometric Mean (G-Me) .",
+      "raw": "Commonly tracked metrics include the F1-score, Balanced Accuracy, and Geometric Mean (G-Me) [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Other metrics considered are F2-score, precision, recall, Brier-score, PR-AUC, and AUC .",
+      "raw": "Other metrics considered are F2-score, precision, recall, Brier-score, PR-AUC, and AUC [1, 3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Precision/Recall-oriented measures, such as PR-AUC, are used to quantify model performance, as AUC may not be the best measure for datasets with very unbalanced classes .",
+      "raw": "Precision/Recall-oriented measures, such as PR-AUC, are used to quantify model performance, as AUC may not be the best measure for datasets with very unbalanced classes [7, 9].",
+      "citations": [
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The F1-score and recall are often interpreted together with AUC to understand model performance .",
+      "raw": "The F1-score and recall are often interpreted together with AUC to understand model performance [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Oversampling: Foundational techniques include the Synthetic Minority Over-sampling Technique (SMOTE) and its variants, such as Borderline SMOTE, K-Means SMOTE, and Safe-Level SMOTE .",
+      "raw": "**Oversampling:** Foundational techniques include the Synthetic Minority Over-sampling Technique (SMOTE) and its variants, such as Borderline SMOTE, K-Means SMOTE, and Safe-Level SMOTE [1, 2, 3].",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Undersampling: Techniques utilized include NearMiss and Tomek Links .",
+      "raw": "**Undersampling:** Techniques utilized include NearMiss and Tomek Links [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Hybrid and Ensemble Methods: Combinations such as SMOTE-ENN, SMOTE-Tomek, and SMOTE+OCSVM, as well as ensemble strategies like SMOTEBoost, RUSBoost, and Balanced Random Forest, are used .",
+      "raw": "**Hybrid and Ensemble Methods:** Combinations such as SMOTE-ENN, SMOTE-Tomek, and SMOTE+OCSVM, as well as ensemble strategies like SMOTEBoost, RUSBoost, and Balanced Random Forest, are used [2, 8].",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Advanced Methods: These extend beyond traditional techniques to include adaptive methods (MWMOTE, AMDO), deep generative models (generative adversarial networks and variational autoencoders) .",
+      "raw": "Advanced Methods: These extend beyond traditional techniques to include adaptive methods (MWMOTE, AMDO), deep generative models (generative adversarial networks and variational autoencoders) [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Class weights tuning is a strategy used to handle imbalance .",
+      "raw": "Class weights tuning is a strategy used to handle imbalance [3, 4].",
+      "citations": [
+        "3",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Decision Threshold Calibration is noted as a consistently effective technique for handling class imbalance .",
+      "raw": "Decision Threshold Calibration is noted as a consistently effective technique for handling class imbalance [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Cost-sensitive classification and generative augmentation programs have been used to improve the identification of infrequent failures .",
+      "raw": "Cost-sensitive classification and generative augmentation programs have been used to improve the identification of infrequent failures [9, 4].",
+      "citations": [
+        "9",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "In imbalanced datasets, where one class significantly outnumbers others, accuracy can be misleading because a model may predict only the majority class, thus achieving high accuracy while failing to identify the minority class, which may be the class of interest .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946713,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In imbalanced datasets, where one class significantly outnumbers others, accuracy can be misleading because a model may predict only the majority class, thus achieving high accuracy while failing to identify the minority class, which may be the class of interest .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.809; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.808757,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For instance, a classifier might achieve 95% accuracy by always predicting the majority class, even if it completely fails to identify the minority class .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953283,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For instance, a classifier might achieve 95% accuracy by always predicting the majority class, even if it completely fails to identify the minority class .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 95",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.766741,
+      "missing": [
+        "95"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To address this, alternative evaluation metrics and resampling methods are utilized .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94809,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Commonly tracked metrics include the F1-score, Balanced Accuracy, and Geometric Mean (G-Me) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.911; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910714,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Other metrics considered are F2-score, precision, recall, Brier-score, PR-AUC, and AUC .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.002 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.002448,
+      "missing": [
+        "F2-score"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Other metrics considered are F2-score, precision, recall, Brier-score, PR-AUC, and AUC .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971818,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision/Recall-oriented measures, such as PR-AUC, are used to quantify model performance, as AUC may not be the best measure for datasets with very unbalanced classes .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909295,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision/Recall-oriented measures, such as PR-AUC, are used to quantify model performance, as AUC may not be the best measure for datasets with very unbalanced classes .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.808; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.807934,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The F1-score and recall are often interpreted together with AUC to understand model performance .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.017 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.016955,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Oversampling: Foundational techniques include the Synthetic Minority Over-sampling Technique (SMOTE) and its variants, such as Borderline SMOTE, K-Means SMOTE, and Safe-Level SMOTE .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.007 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.006927,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Oversampling: Foundational techniques include the Synthetic Minority Over-sampling Technique (SMOTE) and its variants, such as Borderline SMOTE, K-Means SMOTE, and Safe-Level SMOTE .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Oversampling: Foundational techniques include the Synthetic Minority Over-sampling Technique (SMOTE) and its variants, such as Borderline SMOTE, K-Means SMOTE, and Safe-Level SMOTE .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.006 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.006226,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Undersampling: Techniques utilized include NearMiss and Tomek Links .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964144,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hybrid and Ensemble Methods: Combinations such as SMOTE-ENN, SMOTE-Tomek, and SMOTE+OCSVM, as well as ensemble strategies like SMOTEBoost, RUSBoost, and Balanced Random Forest, are used .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925894,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hybrid and Ensemble Methods: Combinations such as SMOTE-ENN, SMOTE-Tomek, and SMOTE+OCSVM, as well as ensemble strategies like SMOTEBoost, RUSBoost, and Balanced Random Forest, are used .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.004 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.003642,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced Methods: These extend beyond traditional techniques to include adaptive methods (MWMOTE, AMDO), deep generative models (generative adversarial networks and variational autoencoders) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.630; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.630108,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Class weights tuning is a strategy used to handle imbalance .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943339,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Class weights tuning is a strategy used to handle imbalance .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932617,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Decision Threshold Calibration is noted as a consistently effective technique for handling class imbalance .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.983; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.983291,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cost-sensitive classification and generative augmentation programs have been used to improve the identification of infrequent failures .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.339; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.338755,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cost-sensitive classification and generative augmentation programs have been used to improve the identification of infrequent failures .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.003 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.002509,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

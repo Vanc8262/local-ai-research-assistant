@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Beginning SOLID Principles and Design Patterns for ASP.NET Developers",
+  "url": "https://doi.org/10.1007/978-1-4842-1848-8",
+  "snippet": "This book teaches you all the essential knowledge required to learn and apply time-proven SOLID principles of object-oriented design and important design patterns in ASP.NET Core 1.0 (formerly ASP.NET\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "full_content": "This book teaches you all the essential knowledge required to learn and apply time-proven SOLID principles of object-oriented design and important design patterns in ASP.NET Core 1.0 (formerly ASP.NET\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Beginning SOLID Principles and Design Patterns for ASP.NET Developers",
+   "source": "https://doi.org/10.1007/978-1-4842-1848-8",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "bespoyasov/solidbook",
+  "url": "https://github.com/bespoyasov/solidbook",
+  "snippet": "Book about the SOLID principles and object-oriented software design.\n...\nGitHub - bespoyasov/solidbook: Book about the SOLID principles and object-oriented software design. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more ",
+  "full_content": "Book about the SOLID principles and object-oriented software design.\n...\nGitHub - bespoyasov/solidbook: Book about the SOLID principles and object-oriented software design. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1,001 Commits 1,001 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows components components context/ quiz context/ quiz docs docs layouts layouts localStorage localStorage model\n...\nх Эту книжку написали: Саша Беспоясов — разработчик в 0+X , соавтор Тяжеловато , бывший преподаватель в Нетологии ; Артём Самофалов — ведущий фронтенд-разработчик в Social Discovery Ventures , бывший преподаватель в LoftSchool . ...И контрибьюторы проекта ❤️ Лицензии Текст и иллюстрации книги распространяются под лицензией CC BY-NC-SA 4.0 . Вы можете дополнять, менять и использовать их в проектах на некоммерческой основе при сохранении лицензии и указании авторов. Исходный код проекта распространяется под лицензией MIT . About Book about the SOLID principles and object-oriented software design. solidbook.vercel.app Topics book dependency-injection di dip isp lsp ocp oop oop-principles solid \n...\nоры проекта ❤️ Лицензии Текст и иллюстрации книги распространяются под лицензией CC BY-NC-SA 4.0 . Вы можете дополнять, менять и использовать их в проектах на некоммерческой основе при сохранении лицензии и указании авторов. Исходный код проекта распространяется под лицензией MIT . About Book about the SOLID principles and object-oriented software design. solidbook.vercel.app Topics book dependency-injection di dip isp lsp ocp oop oop-principles solid srp ts tutorial tutorial-exercises typescript Resources Readme MIT, License licenses found Activity Stars 655 stars Watchers 10 watching Forks 57 forks Report repository Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "bespoyasov/solidbook",
+   "source": "https://github.com/bespoyasov/solidbook",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "SOLID",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/SOLID",
+  "snippet": "...\n...\nce: Loose coupling : Reduces dependencies between modules, making the code more flexible and easier to test. Flexibility: Enables changes to implementations without affecting clients. Maintainability : Makes code easier to understand and modify. [ 11 ] [ 4 ] See also Code reuse GRASP (object-oriented design) Inheritance (object-oriented programming) List of software development philosophies References ^ a b Metz, Sandi (May 2009). \"SOLID Object-Oriented Design\" . YouTube . Archived from ",
+  "full_content": "...\n...\nce: Loose coupling : Reduces dependencies between modules, making the code more flexible and easier to test. Flexibility: Enables changes to implementations without affecting clients. Maintainability : Makes code easier to understand and modify. [ 11 ] [ 4 ] See also Code reuse GRASP (object-oriented design) Inheritance (object-oriented programming) List of software development philosophies References ^ a b Metz, Sandi (May 2009). \"SOLID Object-Oriented Design\" . YouTube . Archived from the original on 2021-12-21 . Retrieved 2019-08-13 . Talk given at the 2009 Gotham Ruby Conference. ^ Martin, Robert C. \"Principles Of OOD\" . ButUncleBob.com . Archived from the original on Sep 10, 2014 . Retr\n...\ninal on 2021-12-21 . Retrieved 2019-08-13 . Talk given at the 2009 Gotham Ruby Conference. ^ Martin, Robert C. \"Principles Of OOD\" . ButUncleBob.com . Archived from the original on Sep 10, 2014 . Retrieved 2014-07-17 . . (Note the reference to \"the first five principles\", although the acronym is not used in this article.) Dates back to at least 2003. ^ a b Martin, Robert C. (13 Feb 2009). \"Getting a SOLID start\" . Uncle Bob Consulting LLC (Google Sites) . Archived from the original on Sep 17, 2013 . Retrieved 2013-08-19 . ^ a b c d Martin, Robert C. (2000). \"Design Principles and Design Patterns\" (PDF) . objectmentor.com . Archived from the original on 2015-09-06. ^ Martin, Robert (2018). Cl\n...\nSOLID This article is about software programming principles. For the fundamental state of matter, see Solid . For other uses, see Solid (disambiguation) . SOLID Principles Single responsibility Open–closed Liskov substitution Interface segregation Dependency inversion In object-oriented programming and functional programming , SOLID is a mnemonic acronym for five principles intended to make source code more understandable, flexible, and maintainable . Although the principles apply to object-oriented programming, they also form a core philosophy for methodologies such as agile software development and adaptive software development . [ 1 ] Software engineer and instructor Robert C. Martin [ 2 ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SOLID",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/SOLID",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "kavehjr/oop-expert-with-typescript",
+  "url": "https://github.com/kavehjr/oop-expert-with-typescript",
+  "snippet": "A complete guide for learning object oriented programming pillars, SOLID principles and design patterns with TypeScript!\n...\nGitHub - kavehjr/oop-expert-with-typescript: A complete guide for learning object oriented programming pillars, SOLID principles and design patterns with TypeScript! · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab ",
+  "full_content": "A complete guide for learning object oriented programming pillars, SOLID principles and design patterns with TypeScript!\n...\nGitHub - kavehjr/oop-expert-with-typescript: A complete guide for learning object oriented programming pillars, SOLID principles and design patterns with TypeScript! · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 111 Commits 111 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows Documentations Documentations Examples Exampl\n...\n menu Latest commit History 111 Commits 111 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows Documentations Documentations Examples Examples build build website website .gitignore .gitignore README.md README.md biome.json biome.json bun.lockb bun.lockb html-generator.ts html-generator.ts package.json package.json script.ts script.ts tsconfig.json tsconfig.json View all files Repository files navigation Loading About A complete guide for learning object oriented programming pillars, SOLID principles and design patterns with TypeScript! jafari.dev/oop-expert-with-typescript/ Topics design-pattern design-patterns object-orinted-progr\n...\ne.json bun.lockb bun.lockb html-generator.ts html-generator.ts package.json package.json script.ts script.ts tsconfig.json tsconfig.json View all files Repository files navigation Loading About A complete guide for learning object oriented programming pillars, SOLID principles and design patterns with TypeScript! jafari.dev/oop-expert-with-typescript/ Topics design-pattern design-patterns object-orinted-programming oop oop-principles software-architecture software-development software-engineering solid-principles typescript Resources Readme Activity Stars 639 stars Watchers 5 watching Forks 125 forks Report repository Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "kavehjr/oop-expert-with-typescript",
+   "source": "https://github.com/kavehjr/oop-expert-with-typescript",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Solid modeling",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Solid_modeling",
+  "snippet": "\n...\nes for design data reuse. Parametric feature based modeling is frequently combined with constructive binary solid geometry (CSG) to fully describe systems of complex objects in engineering. History of solid modelers The historical development of solid modelers has to be seen in context of the whole history of CAD , the key milestones being the development of the research system BUILD followed by its commercial spin-off Romulus which went on to influence the development of Parasolid , ACIS a",
+  "full_content": "\n...\nes for design data reuse. Parametric feature based modeling is frequently combined with constructive binary solid geometry (CSG) to fully describe systems of complex objects in engineering. History of solid modelers The historical development of solid modelers has to be seen in context of the whole history of CAD , the key milestones being the development of the research system BUILD followed by its commercial spin-off Romulus which went on to influence the development of Parasolid , ACIS and Solid Modeling Solutions . One of the first CAD developers in the Commonwealth of Independent States (CIS), ASCON began internal development of its own solid modeler in the 1990s. [ 9 ] In November 2012\n...\nSolid modeling Solid modeling (or solid modelling ) is a consistent set of principles for mathematical and computer modeling of three-dimensional shapes (solids) . Solid modeling is distinguished within the broader related areas of geometric modeling and computer graphics , such as 3D modeling , by its emphasis on physical fidelity. [ 1 ] Together, the principles of geometric and solid modeling form the foundation of 3D- computer-aided design , and in general, support the creation, exchange, visualization, animation, interrogation, and annotation of digital models of physical objects. Overview The use of solid modeling techniques allows for the automation process of several difficult enginee\n...\nnd from the GPM project which contributed, among other things, hybrid modeling techniques at the beginning of the 1980s. This is also when the Programming Language of Solid Modeling PLaSM was conceived at the University of Rome. Computer-aided design Main article: Computer-aided design The modeling of solids is only the minimum requirement of a CAD system's capabilities . Solid modelers have become commonplace in engineering departments in the last ten years due to faster computers and competitive software pricing. Solid modeling software creates a virtual 3D representation of components for machine design and analysis. [ 11 ] A typical graphical user interface includes programmable macros, ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Solid modeling",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Solid_modeling",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Object-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review",
+  "url": "https://doi.org/10.70882/josrar.2026.v3i5.322",
+  "snippet": "The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-Oriented Programming (OOP) design principles in distributed environments. This scoping discussion synthesizes empirical evidence from 47 peer-reviewed studies published between 2020 and 2026 to evaluate how core OOP principles - encapsulation, inheritance, polymorphism, abstraction, and SOLID guidelines - translate to microservices a",
+  "full_content": "The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-Oriented Programming (OOP) design principles in distributed environments. This scoping discussion synthesizes empirical evidence from 47 peer-reviewed studies published between 2020 and 2026 to evaluate how core OOP principles - encapsulation, inheritance, polymorphism, abstraction, and SOLID guidelines - translate to microservices and cloud-based architectures. We assessed 156 full-text articles, and included 47 studies meeting quality criteria. Findings indicate that OOP principles remain highly relevant for microservices design, particularly SOLID's Single Responsibility Principle (aligned with bounded contexts), Dependency Inversion (enabling loose coupling), and Interface Segregation (supporting API design). However, challenges emerge in distributed settings, including network-induced latency, service granularity trade-offs, and the tension between object encapsulation and cross-service data consistency. We identify five key patterns where OOP principles successfully integrate with microservices: Domain-Driven Design aggregates, Repository pattern for data access, Factory pattern for service instantiation, Strategy pattern for polymorphic behavior, and CQRS for separation of concerns. The review reveals significant gaps in empirical validation, with only 12% and 23% of studies including quantitative and qualitative performance metrics. We conclude that OOP principles provide valuable conceptual foundations for microservices architecture but require reinterpretation at system boundaries rather than direct application. Future research should prioritize empirical studies comparing OOP-based versus functional or procedural microservices implementations across scalability, maintainability, and operational efficiency dimensions.\n...\nObject-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review | Journal of Science Research and Reviews Object-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review Authors Sunday C. Agu Benson Idahosa University Author Chetachi A. Ngwoke Benson Idahosa University Author DOI: https://doi.org/10.70882/josrar.2026.v3i5.322 Keywords: Design Patterns, Microservices Architecture, Object-Oriented Design, SOLID Principles, Scoping Review Abstract The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-\n...\nrinciples, Scoping Review Abstract The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-Oriented Programming (OOP) design principles in distributed environments. This scoping discussion synthesizes empirical evidence from 47 peer-reviewed studies published between 2020 and 2026 to evaluate how core OOP principles - encapsulation, inheritance, polymorphism, abstraction, and SOLID guidelines - translate to microservices and cloud-based architectures. We assessed 156 full-text articles, and included 47 studies meeting quality criteria. Findings indicate that OOP principles remain high\n...\ng/10.1109/TSE.2024.3385835 Sadhana, P. (2023). Implementing Microservices Architecture with Object-Oriented Programming (OOP) and Design Patterns. International Journal for Multidisciplinary Research (IJFMR). 5(2), https://www.ijfmr.com/papers/2023/2/37229.pdf Sidath, W. & Indika, P. (2022). Taxonomical Classification and Systematic Review on Microservices. International Journal of Engineering Trends and Technology (IJETT). 70(3), pp 222-233. https://doi.org/10.14445/22315381/IJETT-V70I3P225 Abhishek, P. (2026). SOLID Principles in Cloud-Native Microservices — What Actually Works in Production? https://www.linkedin.com/posts/abhishekpandaofficial_azurearc ...[cut 37 chars]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Object-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review",
+   "source": "https://doi.org/10.70882/josrar.2026.v3i5.322",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "RUBBER IN SOLID # by @p01",
+  "url": "http://www.p01.org/256b_rubber/",
+  "snippet": "How does it work The twisting bar is rendered using <hr> elements whose border and color follow a curve. The borders are solid and sized fraction of in h…\n...\nRUBBER IN SOLID # by @p01 Rubber in solid # A crazy twister effect in 256bytes of DHTML Source code p01<i id=d><script>setInterval('for(x=_=\"in solid #\",E=Math,o=99,--O;o--;x+=\"<hr style=\\'width:0;margin:auto;border-right:\"+E.abs(q?p:P)+_+(9-q)*36+\";border-left:\"+E.abs(q?P:p)+_+(8+q)*36+\"\\'>\")q=0>(p=E.cos(O+=22))*(P=E.sin(O));d.innerHTML=x",
+  "full_content": "How does it work The twisting bar is rendered using <hr> elements whose border and color follow a curve. The borders are solid and sized fraction of in h…\n...\nRUBBER IN SOLID # by @p01 Rubber in solid # A crazy twister effect in 256bytes of DHTML Source code p01<i id=d><script>setInterval('for(x=_=\"in solid #\",E=Math,o=99,--O;o--;x+=\"<hr style=\\'width:0;margin:auto;border-right:\"+E.abs(q?p:P)+_+(9-q)*36+\";border-left:\"+E.abs(q?P:p)+_+(8+q)*36+\"\\'>\")q=0>(p=E.cos(O+=22))*(P=E.sin(O));d.innerHTML=x',O=9)</script> Yes, pulling this one was not easy. How does it work The twisting bar is rendered using <hr> elements whose border and color follow a curve. The borders are solid and sized fraction of in hence the subtitle of this intro. This calculation q=0>(p=E.cos(O+=22))*(P=E.sin(O)) hits three birds. It computes and stores the length of both visible sides of the twisting bar in p and P and check and stores which one goes left by compairing q=0>=p*P . With this three values the border-right and border-left of the <hr> element can style properly, setting the width to according to the visible sides of the bar and setting the color by casting q like this (9-q)*36 or (8+q)*36 . Combined with the subtitle of this intro, this gives the colors #288 and #324 . Hope this answers any questions you had about this effect. Feedback As usual you can this little production, Rubber in solid # on Pouet.net",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "RUBBER IN SOLID # by @p01",
+   "source": "http://www.p01.org/256b_rubber/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Solid modeling",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Solid_modeling",
+  "snippet": "\n...\nSolid modeling Solid modeling (or solid modelling ) is a consistent set of principles for mathematical and computer modeling of three-dimensional shapes (solids) . Solid modeling is distinguished within the broader related areas of geometric modeling and computer graphics , such as 3D modeling , by its emphasis on physical fidelity. [ 1 ] Together, the principles of geometric and solid modeling form the foundation of 3D- computer-aided design , and in general, support the creation, exchange",
+  "full_content": "\n...\nSolid modeling Solid modeling (or solid modelling ) is a consistent set of principles for mathematical and computer modeling of three-dimensional shapes (solids) . Solid modeling is distinguished within the broader related areas of geometric modeling and computer graphics , such as 3D modeling , by its emphasis on physical fidelity. [ 1 ] Together, the principles of geometric and solid modeling form the foundation of 3D- computer-aided design , and in general, support the creation, exchange, visualization, animation, interrogation, and annotation of digital models of physical objects. Overview The use of solid modeling techniques allows for the automation process of several difficult enginee\n...\ninal nodes are primitive leaves that represent closed regular sets. The semantics of CSG representations is clear. Each subtree represents a set resulting from applying the indicated transformations/regularized set operations on the set represented by the primitive leaves of the subtree. CSG representations are particularly useful for capturing design intent in the form of features corresponding to material addition or removal ( bosses , holes , pockets etc.). The attractive properties of CSG include conciseness, guaranteed validity of solids, computationally convenient Boolean algebraic properties, and natural control of a solid's shape in terms of high level parameters defining the solid's\n...\nes for design data reuse. Parametric feature based modeling is frequently combined with constructive binary solid geometry (CSG) to fully describe systems of complex objects in engineering. History of solid modelers The historical development of solid modelers has to be seen in context of the whole history of CAD , the key milestones being the development of the research system BUILD followed by its commercial spin-off Romulus which went on to influence the development of Parasolid , ACIS and Solid Modeling Solutions . One of the first CAD developers in the Commonwealth of Independent States (CIS), ASCON began internal development of its own solid modeler in the 1990s. [ 9 ] In November 2012",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Solid modeling",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Solid_modeling",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

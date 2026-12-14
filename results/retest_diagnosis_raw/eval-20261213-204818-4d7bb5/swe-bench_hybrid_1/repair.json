@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.929,
+    "dangling_citations": 0,
+    "doubted": 5,
+    "decider_errors": 0,
+    "decider_calls": 26,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 5,
+    "decider_errors": 0,
+    "decider_calls": 26,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The Human-Authored Solution as a Rubric: The pipeline splits the merged human pull request to construct the test environment and grading rubric .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The source explicitly states that the pipeline splits a merged human PR into the 'gold patch' (source changes) and the 'test patch', noting that 'The human PR provides both the answer key and the grader for free' and that SWE-bench 'reuses the maintainers' own tests as the rubric.'"
+    }
+  ]
+}

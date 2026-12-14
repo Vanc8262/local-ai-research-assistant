@@ -1,0 +1,552 @@
+{
+  "summary": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 12,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 30,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Byte-Pair Encoding (BPE) builds the vocabulary of a tokenizer for language models in a bottom-up, iterative fashion, starting from a small base set of symbols and progressively growing the vocabulary through a greedy merge process .",
+      "citations": [
+        "1",
+        "4",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Second, each chunk is broken into its smallest units, characters or bytes, and these units form the starting vocabulary. Third, the trainer counts every pair of adjacent units across the whole corpus, weighted by how often each chunk appears. Fourth, it merges the most frequent pair into a new symbol, adds that symbol to the vocabulary and records the merge rule. It then recounts and repeats until the vocabulary reaches the chosen size.",
+          "reason": "The source explains that BPE starts with base units and iteratively applies greedy merge rules (merging the most frequent pair) to grow the vocabulary.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-Pair Encoding (BPE) is a subword tokenization algorithm that builds a vocabulary bottom-up by greedily merging the most frequent adjacent symbol pairs to minimize sequence length within a fixed vocabulary size.",
+          "reason": "The source explicitly states BPE builds the vocabulary bottom-up by greedily merging symbol pairs.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BPE builds its vocabulary bottom-up by repeatedly merging the most frequent adjacent pair of units",
+          "reason": "The source states that BPE builds vocabulary iteratively and bottom-up by merging the most frequent adjacent pairs.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Byte-Pair Encoding (BPE) builds the vocabulary of a tokenizer for language models in a bottom-up, iterative fashion, starting from a small base set of symbols and progressively growing the vocabulary through a greedy merge process [1, 4, 9].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Traditionally, BPE starts with individual characters or subword units .",
+      "citations": [
+        "1",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It builds a vocabulary by starting from single characters or bytes and repeatedly merging the pair of adjacent symbols that appears most often in a training corpus, until the vocabulary reaches a target size, often somewhere between 30,000 and 200,000 entries.",
+          "reason": "The source explicitly states that BPE builds a vocabulary starting from 'single characters or bytes'.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Hugging Face explains that the algorithm starts with individual characters and iteratively merges whichever adjacent pair occurs most often, building longer subword units step by step [2].",
+          "reason": "The source explicitly states that the BPE algorithm begins with individual characters.",
+          "combined": false,
+          "decider_p": 0.9949,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Traditionally, BPE starts with individual characters or subword units [1, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "However, most modern language model tokenizers use Byte-level BPE (BBPE), which initializes the base vocabulary with the 256 possible byte values of UTF-8 text .",
+      "citations": [
+        "1",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-level BPE starts instead from the 256 possible byte values of UTF-8 text.\nMost current language model tokenizers work this way.",
+          "reason": "The source confirms that Byte-level BPE initializes its base vocabulary with 256 UTF-8 byte values and that most current language model tokenizers utilize this approach.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Every major LLM tokenizer today uses byte-level BPE, meaning the starting vocabulary is the 256 possible byte values rather than a language-specific character set.",
+          "reason": "The source explicitly states that every major LLM tokenizer uses byte-level BPE and initializes its vocabulary with the 256 possible byte values.",
+          "combined": false,
+          "decider_p": 0.9979,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "However, most modern language model tokenizers use **Byte-level BPE (BBPE)**, which initializes the base vocabulary with the 256 possible byte values of UTF-8 text [1, 11].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Starting from raw bytes ensures that every possible input string can be represented, eliminating out-of-vocabulary tokens because any unknown or rare word can always fall back to its constituent bytes .",
+      "citations": [
+        "1",
+        "9",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Every possible string is some sequence of bytes, so nothing is ever out of vocabulary, and the merges learn the common multi-byte sequences.",
+          "reason": "The source confirms that using byte sequences as a starting point means every possible string can be represented and no tokens are out-of-vocabulary.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The technical detail worth isolating here is the base vocabulary itself: byte-level BPE starts merging from a fixed set of 256 byte values rather than an open-ended character set, and that choice is what lets the merge process build a compact vocabulary while still letting rare words fall back to subwords instead of an unrecognized unit.",
+          "reason": "The source explains that the byte-level base vocabulary allows rare words to decompose into subwords instead of remaining unrecognized.",
+          "combined": false,
+          "decider_p": 0.9928,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Radford and OpenAI's 2019 GPT-2 paper switched the base unit to raw UTF-8 bytes, which guarantees every possible string, in any language, including emoji and malformed text, can always be represented, since any Unicode character can be decomposed into bytes, and every byte value is already in the base vocabulary. This single change is why modern tokenizers essentially never produce an unknown token, unlike older word-level and even early character-level",
+          "reason": "The passage explains that using raw bytes guarantees every string can be represented and prevents the creation of unknown tokens.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Starting from raw bytes ensures that every possible input string can be represented, eliminating out-of-vocabulary tokens because any unknown or rare word can always fall back to its constituent bytes [1, 9, 11].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The algorithm scans the training corpus to count the co-occurrence frequency of every adjacent pair of symbols, typically weighting each pair by how often the containing words or chunks appear in the text .",
+      "citations": [
+        "1",
+        "2",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Third, the trainer counts every pair of adjacent units across the whole corpus, weighted by how often each chunk appears.",
+          "reason": "The passage explicitly states that the training process counts every adjacent pair of units across the entire corpus, weighted by the frequency of the chunk they belong to.",
+          "combined": false,
+          "decider_p": 0.9955,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Count how often each pair of adjacent symbols occurs, weighting each word by how often it appears.",
+          "reason": "The source describes counting adjacent symbol pairs and weighting them based on the frequency of the associated words.",
+          "combined": false,
+          "decider_p": 0.9644,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Scoring mechanism penalizes pairs composed of highly frequent individual characters unless they appear together with disproportionate frequency, favoring merges that maximize the mutual information between subwords.",
+          "reason": "the decider doubts it (p 0.18, confidence 0.32); The algorithm uses a scoring mechanism that weights the co-occurrence frequency against individual character frequencies.",
+          "combined": false,
+          "decider_p": 0.1797,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The algorithm scans the training corpus to count the co-occurrence frequency of every adjacent pair of symbols, typically weighting each pair by how often the containing words or chunks appear in the text [1, 2, 4].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "BPE identifies the adjacent symbol pair that appears *most frequently* across the corpus and greedily merges them into a single, new composite symbol (token) .",
+      "citations": [
+        "1",
+        "2",
+        "4",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Fourth, it merges the most frequent pair into a new symbol, adds that symbol to the vocabulary and records the merge rule. It then recounts and repeats until the vocabulary reaches the chosen size.",
+          "reason": "The source explicitly describes BPE as repeatedly merging the most frequent adjacent symbols into a new symbol until a target vocabulary size is met.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Take the most frequent pair, add it to the vocabulary as one new symbol, and replace it everywhere it occurs.",
+          "reason": "Step 3 explicitly states that the most frequent pair is taken and added as a new symbol.",
+          "combined": false,
+          "decider_p": 0.9954,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-Pair Encoding (BPE) is a subword tokenization algorithm that builds a vocabulary bottom-up by greedily merging the most frequent adjacent symbol pairs to minimize sequence length within a fixed vocabulary size.",
+          "reason": "The passage explicitly states that BPE greedily merges the most frequent adjacent symbol pairs.",
+          "combined": false,
+          "decider_p": 0.9973,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Its core process can be divided into three key stages: first converting text into UTF-8 byte sequences; then counting the occurrence frequency of all adjacent byte pairs; finally gradually merging the highest frequency byte pairs using a greedy algorithm.",
+          "reason": "The source details that BPE counts the frequency of adjacent pairs and then merges the highest frequency pairs using a greedy algorithm.",
+          "combined": false,
+          "decider_p": 0.9903,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "BPE identifies the adjacent symbol pair that appears *most frequently* across the corpus and greedily merges them into a single, new composite symbol (token) [1, 2, 4, 8].",
+      "verdict": "supported",
+      "support": "4 of 4"
+    },
+    {
+      "text": "This new symbol is added to the vocabulary, and its merge rule is recorded .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Fourth, it merges the most frequent pair into a new symbol, adds that symbol to the vocabulary and records the merge rule.",
+          "reason": "The text describes the BPE process by stating that the most frequent pair is merged into a new symbol, which is added to the vocabulary, and its merge rule is recorded.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This new symbol is added to the vocabulary, and its merge rule is recorded [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The algorithm replaces instances of the merged pair across the corpus, recounts the frequencies of the new adjacent pairs, and repeats the process .",
+      "citations": [
+        "1",
+        "2",
+        "4",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Third, the trainer counts every pair of adjacent units across the whole corpus, weighted by how often each chunk appears.\nFourth, it merges the most frequent pair into a new symbol, adds that symbol to the vocabulary and records the merge rule.\nIt then recounts and repeats until the vocabulary reaches the chosen size.",
+          "reason": "The passage describes the iterative process of merging frequent pairs and subsequently recalculating the frequencies for the next iteration.",
+          "combined": false,
+          "decider_p": 0.9555,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Take the most frequent pair, add it to the vocabulary as one new symbol, and replace it everywhere it occurs.\nRepeat until the vocabulary reaches the target size.",
+          "reason": "The source describes taking the frequent pair, replacing it, and then repeating the process.",
+          "combined": false,
+          "decider_p": 0.9069,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "At iteration k, the algorithm computes the co-occurrence frequency of every adjacent symbol pair (u, v) across all tokenized words in C:\nEvery contiguous occurrence of the sequence (u, v) in the corpus representation is replaced with the merged symbol w*",
+          "reason": "the decider doubts it (p 0.30, confidence 0.12); The source describes calculating frequencies at each iteration and replacing the old pairs with the merged symbol in the corpus.",
+          "combined": false,
+          "decider_p": 0.3031,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This new token is added to the vocabulary, all occurrences of the pair in the text are replaced, and the process repeats.",
+          "reason": "The passage explains that after merging a pair, all occurrences are replaced and the process repeats, based on the most frequently occurring pairs.",
+          "combined": false,
+          "decider_p": 0.9691,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The algorithm replaces instances of the merged pair across the corpus, recounts the frequencies of the new adjacent pairs, and repeats the process [1, 2, 4, 10].",
+      "verdict": "supported",
+      "support": "3 of 4"
+    },
+    {
+      "text": "Each loop typically adds exactly one new token to the vocabulary (making the final vocabulary size equal to the starting alphabet plus the total number of merges, plus any special tokens) .",
+      "citations": [
+        "2",
+        "17"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each loop adds exactly one token, so the vocabulary size is the starting alphabet plus the number of merges (plus any special tokens).",
+          "reason": "The source explicitly confirms that each loop adds exactly one token and provides the formula for the final vocabulary size.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The vocabulary is the base symbols plus one new symbol per merge, so V = | base | + M (plus any special tokens).",
+          "reason": "The source explicitly states that the vocabulary size is the base symbols plus one new symbol for every merge M.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Each loop typically adds exactly one new token to the vocabulary (making the final vocabulary size equal to the starting alphabet plus the total number of merges, plus any special tokens) [2, 17].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The iterative process continues until the vocabulary reaches a predetermined target size (often ranging between 30,000 and 200,000 entries) or a specific merge count threshold is met .",
+      "citations": [
+        "1",
+        "8",
+        "12"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It builds a vocabulary by starting from single characters or bytes and repeatedly merging the pair of adjacent symbols that appears most often in a training corpus, until the vocabulary reaches a target size, often somewhere between 30,000 and 200,000 entries.",
+          "reason": "The source supports the target size (30,000–200,000 entries) and the iterative process, but does not mention a specific merge count threshold.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [
+            "000",
+            "200"
+          ],
+          "quote": "This process continues until reaching a preset vocabulary size or merge count threshold.",
+          "reason": "The source confirms the stopping criteria (preset size or merge count threshold) but does not mention the specific target size range of 30,000 to 200,000.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "12",
+          "verdict": "partial",
+          "missing_facts": [
+            "000",
+            "200"
+          ],
+          "quote": "It continues merging tokens until it has reached a given vocabulary size.\n... \nadd stop_early argument to the train method such that compression stops when no more pair appear more than once.",
+          "reason": "The source confirms the iterative process continues until a given vocabulary size is reached or a specific condition (like no more pairs appearing) is met, but it does not mention the specific range of 30,000 to 200,000 entries.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "1+8+12",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[1] It builds a vocabulary by starting from single characters or bytes and repeatedly merging the pair of adjacent symbols that appears most often in a training corpus, until the vocabulary reaches a target size, often somewhere between 30,000 and 200,000 entries. | [8] This process continues until reaching a preset vocabulary size or merge count threshold.",
+          "reason": "The claim accurately reflects that BPE iterations stop at either a size limit or a defined merge count threshold.",
+          "combined": true,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The iterative process continues until the vocabulary reaches a predetermined target size (often ranging between 30,000 and 200,000 entries) or a specific merge count threshold is met [1, 8, 12].",
+      "verdict": "supported",
+      "support": "0 of 3 (together)"
+    },
+    {
+      "text": "Through this iterative frequency-based merging, common words, frequent subwords (like \"ing\" or \"the\"), and common letter combinations naturally collapse into single, efficient tokens .",
+      "citations": [
+        "1",
+        "3",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The result is that common words and word pieces become single tokens, while rare words, names and typos are split into several smaller pieces that are still in the vocabulary.",
+          "reason": "The source confirms that the iterative merging process results in common words and word pieces (subwords) becoming single tokens.",
+          "combined": false,
+          "decider_p": 0.8464,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BPE builds a vocabulary by repeatedly merging the most frequent adjacent byte pairs in a training corpus, so common subwords become single tokens and rare words split into multiple tokens.",
+          "reason": "The source explicitly states that BPE repeatedly merges frequent adjacent pairs, resulting in common subwords becoming single tokens.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The result is a vocabulary that contains single-byte characters, but also multi-byte tokens for common letter combinations (\" ing\", \" the\"), common words (\" Hello\", \" world\"), and even parts of words that appear frequently across the training data.",
+          "reason": "The source explains that BPE merges common elements like words and subwords into single tokens.",
+          "combined": false,
+          "decider_p": 0.9965,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Through this iterative frequency-based merging, common words, frequent subwords (like \"ing\" or \"the\"), and common letter combinations naturally collapse into single, efficient tokens [1, 3, 13].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Meanwhile, rare words, names, and typos are systematically split into smaller, reusable pieces that still exist within the vocabulary .",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The result is that common words and word pieces become single tokens, while rare words, names and typos are split into several smaller pieces that are still in the vocabulary.",
+          "reason": "The passage explicitly states that rare words, names, and typos are split into smaller pieces that remain within the vocabulary.",
+          "combined": false,
+          "decider_p": 0.9922,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Words from smaller languages, rare names and long numbers fall back to shorter pieces, and in the worst case to single bytes.",
+          "reason": "The source states that rare names fall back to shorter pieces as the tokenization process occurs.",
+          "combined": false,
+          "decider_p": 0.8729,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Meanwhile, rare words, names, and typos are systematically split into smaller, reusable pieces that still exist within the vocabulary [1, 3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

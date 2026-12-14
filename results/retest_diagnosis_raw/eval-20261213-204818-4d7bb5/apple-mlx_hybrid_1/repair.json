@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 16,
+    "uncited": 0,
+    "supported": 15,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.938,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 31,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 16,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 31,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "Maximized Memory Capacity: Because VRAM and system RAM are the same pool, users are constrained only by total system memory rather than a discrete GPU's limited VRAM capacity .",
+      "after": "users are constrained only by total system memory rather than a discrete GPU's limited VRAM capacity [7].",
+      "reason": "the decider doubts it (p 0.68, confidence 0.10); The source explicitly states that with MLX's unified memory, users are constrained by total system memory instead of discrete GPU VRAM limits."
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "summary": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The Model Context Protocol (MCP) is a standardized framework for integrating large language models (LLMs) with dynamic external systems .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol (MCP), recently introduced by Anthropic, proposes a standardized framework for integrating large language models (LLMs) with dynamic external systems.",
+          "reason": "The source explicitly states that MCP proposes a standardized framework for integrating LLMs with dynamic external systems.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Model Context Protocol (MCP) is a standardized framework for integrating large language models (LLMs) with dynamic external systems [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It is an open standard and open-source framework introduced by Anthropic in November 2024 .",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol ( MCP ) is an open standard and open-source framework introduced by Anthropic in November 2024 to standardize the way artificial intelligence (AI) systems like large language models (LLMs) integrate and share data with external tools, systems, and data sources.",
+          "reason": "The passage explicitly states that the Model Context Protocol is an open standard and open-source framework introduced by Anthropic in November 2024.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol ( MCP ) is an open standard and open-source framework introduced by Anthropic in November 2024 to standardize the way artificial intelligence (AI) systems like large language models (LLMs) integrate and share data with external tools, systems, and data sources.",
+          "reason": "The passage explicitly states that the protocol is an open standard and open-source framework introduced by Anthropic in November 2024.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It is an open standard and open-source framework introduced by Anthropic in November 2024 [2, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "MCP was created to standardize how artificial intelligence systems integrate and share data with external tools, systems, and data sources .",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol ( MCP ) is an open standard and open-source framework introduced by Anthropic in November 2024 to standardize the way artificial intelligence (AI) systems like large language models (LLMs) integrate and share data with external tools, systems, and data sources.",
+          "reason": "The passage explicitly states that MCP was created to standardize how AI systems integrate and share data with external tools, systems, and data sources.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Model Context Protocol ( MCP ) is an open standard and open-source framework introduced by Anthropic in November 2024 to standardize the way artificial intelligence (AI) systems like large language models (LLMs) integrate and share data with external tools, systems, and data sources. [ 1 ]",
+          "reason": "The passages explicitly state that MCP was introduced to standardize the integration and sharing of data with external tools and systems.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "MCP was created to standardize how artificial intelligence systems integrate and share data with external tools, systems, and data sources [2, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This protocol provides a standardized interface for handling contextual prompts, executing functions, and reading files .",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MCP provides a standardized interface for reading files, executing functions, and handling contextual prompts. [ 2 ]",
+          "reason": "The source explicitly states that MCP offers a standardized interface for reading files, executing functions, and handling contextual prompts.",
+          "combined": false,
+          "decider_p": 0.9947,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MCP provides a standardized interface for reading files, executing functions, and handling contextual prompts.",
+          "reason": "The source directly states that MCP provides a standardized interface for reading files, executing functions, and handling contextual prompts.",
+          "combined": false,
+          "decider_p": 0.9942,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This protocol provides a standardized interface for handling contextual prompts, executing functions, and reading files [2, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The introduction of MCP was designed to standardize the tool ecosystem that emerged when foundation model providers introduced tool calling .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To address this, FM providers introduced tool calling-triggering a proliferation of frameworks with distinct tool interfaces. In late 2024, Anthropic introduced the Model Context Protocol (MCP) to standardize this tool ecosystem, which has become the de facto standard with over eight million weekly SDK downloads.",
+          "reason": "The passage explicitly states that MCP was introduced to standardize the tool ecosystem that resulted from tool calling.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The introduction of MCP was designed to standardize the tool ecosystem that emerged when foundation model providers introduced tool calling [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "MCP aims to address the challenge of legacy systems and information silos .",
+      "citations": [
+        "6",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source describes the functionality of providing a single SQL interface for multiple tools, but does not explicitly state its aim is to address \"legacy systems\" or \"information silos.\"",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It aims to address the challenge of information silos and legacy systems. [ 6]",
+          "reason": "The source explicitly states that MCP's purpose is to address the challenges of information silos and legacy systems.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "MCP aims to address the challenge of legacy systems and information silos [6, 7].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Regarding how its clients and servers interact, the protocol incorporates a client-server model .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This survey reviews the foundational architecture of MCP, including its client-server model, standardized messaging protocols, dynamic tool discovery, and security mechanisms, against the backdrop of current, fragmented API solutions.",
+          "reason": "The source explicitly states that the survey reviews the foundational architecture, including the client-server model of MCP.",
+          "combined": false,
+          "decider_p": 1.0,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Regarding how its clients and servers interact, the protocol incorporates a client-server model [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The original implementation of MCP utilizes a large language model (LLM) to decompose tasks and subsequently issue instructions to the servers .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The original MCP implementation (Anthropic, 2024) relies on a Large Language Model (LLM) to decompose tasks and issue instructions to servers.",
+          "reason": "The source explicitly states that the original MCP implementation utilizes an LLM for decomposing tasks and issuing instructions to servers.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The original implementation of MCP utilizes a large language model (LLM) to decompose tasks and subsequently issue instructions to the servers [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In this original setup, the agents, servers, and models are stateless and lack access to a global context .",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In particular, the agents, models, and servers are stateless and do not have access to a global context.",
+          "reason": "The source explicitly states that in the original MCP implementation, the agents, models, and servers are stateless and lack a global context.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passages describe a framework that allows AI systems to be contextually aware and access external data sources.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In this original setup, the agents, servers, and models are stateless and lack access to a global context [3, 7].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "A Context-Aware MCP (CA-MCP) enhances this architecture by offloading execution logic to specialized MCP servers that read from and write to a shared context memory .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Thus, in this work, we design and assess the performance of a Context-Aware MCP (CA-MCP) that offloads execution logic to specialized MCP servers that read from and write to a shared context memory, allowing them to coordinate more autonomously in real time.",
+          "reason": "The passage explicitly states that the CA-MCP offloads execution logic to specialized MCP servers that read from and write to a shared context memory.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A Context-Aware MCP (CA-MCP) enhances this architecture by offloading execution logic to specialized MCP servers that read from and write to a shared context memory [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In this design, context management acts as the central mechanism by tracking shared variables and intermediate states to maintain continuity across task executions .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In this design, context management serves as the central mechanism that maintains continuity across task executions by tracking intermediate states and shared variables, thereby enabling persistent collaboration among agents without repeated prompting.",
+          "reason": "The source explicitly states that context management is the central mechanism tracking shared variables and intermediate states to maintain continuity.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In this design, context management acts as the central mechanism by tracking shared variables and intermediate states to maintain continuity across task executions [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

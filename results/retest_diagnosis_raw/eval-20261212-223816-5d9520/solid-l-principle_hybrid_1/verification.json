@@ -1,0 +1,270 @@
+{
+  "summary": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The 'L' in the SOLID object-oriented design principles stands for the Liskov Substitution Principle (LSP) .",
+      "citations": [
+        "1",
+        "2",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The third letter is for the Liskov Substitution Principle , which was introduced by Barbara Liskov in 1987.",
+          "reason": "The source explicitly states that the third letter of the SOLID acronym is the Liskov Substitution Principle.",
+          "combined": false,
+          "decider_p": 0.9916,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Liskov Substitution Principle (LSP) is the third principle in the SOLID design principles for object-oriented programming.",
+          "reason": "The source identifies the Liskov Substitution Principle (LSP) as one of the SOLID design principles.",
+          "combined": false,
+          "decider_p": 0.9903,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Liskov Substitution Principle (LSP) is the “L” in the SOLID principles and is named after Barbara Liskov, who first introduced the concept in a 1987 conference keynote.",
+          "reason": "The source explicitly states that the Liskov Substitution Principle (LSP) is the 'L' in the SOLID principles.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The 'L' in the SOLID object-oriented design principles stands for the **Liskov Substitution Principle (LSP)** [1, 2, 8].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The principle requires that objects of a superclass (or base/parent class) must be replaceable with objects of a subclass (or derived class) without altering the correctness, behavior, or expected functionality of the program .",
+      "citations": [
+        "2",
+        "5",
+        "7",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Objects of a derived (sub) class must be substitutable for objects of the base (parent) class without affecting the correctness of the program.",
+          "reason": "The source explicitly states that derived classes must be substitutable for base classes without affecting the correctness of the program.",
+          "combined": false,
+          "decider_p": 0.9952,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This way, we ensure that each subclass adheres to its superclass’s contract, and objects of subclasses can be substituted for objects of their superclass without altering the behavior of the program.",
+          "reason": "The passage confirms that subclasses can be substituted for superclasses without changing the program's behavior.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Objects of a superclass should be replaceable with objects of its subclasses without altering the correctness of the program.",
+          "reason": "The source explicitly states that objects of a superclass must be replaceable with objects of its subclasses without altering the correctness of the program.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The principle states that objects of a superclass should be replaceable with objects of a subclass without affecting the correctness of the program.",
+          "reason": "The source directly states that replacement must not affect the correctness of the program.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The principle requires that objects of a superclass (or base/parent class) must be replaceable with objects of a subclass (or derived class) without altering the correctness, behavior, or expected functionality of the program [2, 5, 7, 8].",
+      "verdict": "supported",
+      "support": "4 of 4"
+    },
+    {
+      "text": "A subclass must be able to be used anywhere its parent class is expected, without the client code needing to know the difference .",
+      "citations": [
+        "6",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An object of a subclass must be able to be used anywhere an object of its parent class can be used.",
+          "reason": "The source directly states that a subclass object must be usable wherever a parent class object is expected.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "LSP ensures that a subclass can stand in for its parent class without the client (the code that uses the classes) needing to know the difference.",
+          "reason": "The passage directly states that LSP allows a subclass to replace its parent class without the client needing to know the difference.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A subclass must be able to be used anywhere its parent class is expected, without the client code needing to know the difference [6, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Subclasses must adhere to the superclass's contract , meeting the same preconditions and postconditions as the base class .",
+      "citations": [
+        "5",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "This way, we ensure that each subclass adheres to its superclass’s contract, and objects of subclasses can be substituted for objects of their superclass without altering the behavior of the program.",
+          "reason": "The source confirms that subclasses must adhere to the superclass's contract but does not mention preconditions or postconditions.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To solve the violation of Liskov's substitution principle, we must ensure that the subclasses meet the same preconditions and postconditions as the base class.",
+          "reason": "The source explicitly states that to solve the violation of the principle, subclasses must meet the same preconditions and postconditions as the base class.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Subclasses must adhere to the superclass's contract [5], meeting the same preconditions and postconditions as the base class [3].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "A derived class should not violate any capabilities or expected behaviors defined by the parent class (such as throwing unexpected exceptions or breaking existing logic) .",
+      "citations": [
+        "3",
+        "6",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The principle states that if a base class has certain behaviors and properties, its derived classes must be able to inherit and use those behaviors and properties without changing the correct functioning of the program.",
+          "reason": "The source states that derived classes must use parent behaviors without changing the correct functioning of the program.",
+          "combined": false,
+          "decider_p": 0.995,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In practice, ensure that your subclass does not violate any capability of the parent class.",
+          "reason": "The source directly advises that the subclass must not violate any capability of the parent class.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Objects of a superclass should be replaceable with objects of its subclasses without altering the correctness of the program.\nIf a class S is a subclass of class T, then objects of type T should be replaceable with objects of type S without breaking the application. [...] class Bird { public virtual void Fly() { } } class Ostrich : Bird { public override void Fly() { throw new NotImplementedException(); // Violates LSP } }",
+          "reason": "The Liskov Substitution Principle states that subclasses must be substitutable for their parent classes without breaking the program's correctness.",
+          "combined": false,
+          "decider_p": 0.9821,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A derived class should not violate any capabilities or expected behaviors defined by the parent class (such as throwing unexpected exceptions or breaking existing logic) [3, 6, 7].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The principle was first introduced and formulated by Barbara Liskov in a 1987 conference keynote .",
+      "citations": [
+        "1",
+        "3",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The third letter is for the Liskov Substitution Principle , which was introduced by Barbara Liskov in 1987.",
+          "reason": "The source confirms the principle, the author, and the year, but does not mention it was a conference keynote.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Barbara Liskov, a leading computer scientist, formulated the Liskov Substitution Principle (LSP) in 1987.",
+          "reason": "The source confirms that Barbara Liskov formulated the principle in 1987, but it does not mention that it was presented in a conference keynote.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Liskov Substitution Principle (LSP) is the “L” in the SOLID principles and is named after Barbara Liskov, who first introduced the concept in a 1987 conference keynote.",
+          "reason": "The source explicitly states that Barbara Liskov first introduced the concept in a 1987 conference keynote.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The principle was first introduced and formulated by **Barbara Liskov** in a 1987 conference keynote [1, 3, 8].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    }
+  ]
+}

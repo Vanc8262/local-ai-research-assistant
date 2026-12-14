@@ -1,0 +1,11 @@
+index,bytes,first_200_chars
+1,2876,MLX — Inference Engine | local-llm.net MLX is Apple’s open-source machine learning framework designed specifically for Apple Silicon chips. It exploits the unified memory architecture of M-series proc
+2,26392,Apple MLX Guide: Unified Memory AI on Apple Silicon | AiFetchly Blog Direct Answer Apple MLX is an open-source array framework developed by Apple Silicon machine learning researchers that unifies deep
+3,12552,Local LLM Inference on Apple Silicon | LLMs Blog Skip to main content Diagram showing Unified Memory Architecture comparison between Nvidia GPUs and Apple Silicon for local LLM inference Apple Silicon
+4,15285,How MLX Runs LLMs on Apple Silicon | TensorFoundry Skip to content MLX has gone from a research curiosity to the default way fast LLM inference happens on a Mac. The tipping point was Ollama switching
+5,14871,Running LLMs on Apple Silicon: MLX vs GGUF and Why Macs Punch Above Their Weight Artificial Intelligence Running LLMs on Apple Silicon: MLX vs GGUF and Why Macs Punch Above Their Weight Apple Silicon'
+6,0,
+7,13187,"Apple has a sleeper advantage when it comes to local LLMs Close Close Get XDA stories in your feed and support independent journalism. Add to Favorites By Adam Conway Published Dec 10, 2025, 6:00 PM E"
+8,5952,Apple shows how much faster the M5 runs local LLMs on MLX - 9to5Mac Skip to main content M5 MLX Apple shows how much faster the M5 runs local LLMs compared to the M4 Marcus Mendes | Nov 20 2025 - 1:05
+9,15522,Ollama Goes MLX: What Apple's Framework Changes for Local LLMs vs. Foundry Local | Sebastian Gingter Ollama Goes MLX: What Apple's Framework Really Changes for Local LLMs — and How It Stacks Up Agains
+10,1467,"MLX-LM — Local AI Skip to content Apple's MLX framework applied to language models: a toolkit for running, serving and fine-tuning LLMs natively on Apple Silicon, using the unified-memory architecture"

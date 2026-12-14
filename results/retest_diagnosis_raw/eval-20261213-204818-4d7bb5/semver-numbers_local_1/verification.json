@@ -1,0 +1,77 @@
+{
+  "summary": {
+    "claims": 2,
+    "uncited": 0,
+    "supported": 2,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The provided sources do not contain information explaining what the three numbers of a semantic version such as 2.4.1 mean or when each should be increased .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A program that tests several scenarios (S1–S6) to compare semantic error detection in C# 14 and Python 3.13.6 using mypy 2.4.1.",
+          "reason": "The passage mentions the specific version number 2.4.1 without providing any explanation for its components.",
+          "combined": false,
+          "decider_p": 0.9329,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The provided sources do not contain information explaining what the three numbers of a semantic version such as 2.4.1 mean or when each should be increased [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Sources reference version 2.4.1 as the threshold below which the software extension is vulnerable .",
+      "citations": [
+        "2",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Affected Versions\nVersion\tStatus\n1.0 – 2.4.0\tVulnerable\n2.4.1+\tPatched",
+          "reason": "The source explicitly defines versions below 2.4.1 as vulnerable and 2.4.1+ as patched.",
+          "combined": false,
+          "decider_p": 0.8045,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Affected Versions\nVersion\tStatus\n1.0 – 2.4.0\tVulnerable\n2.4.1+\tPatched",
+          "reason": "The source explicitly lists versions 1.0 through 2.4.0 as vulnerable and 2.4.1+ as patched, confirming 2.4.1 is the threshold.",
+          "combined": false,
+          "decider_p": 0.8045,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Sources reference version 2.4.1 as the threshold below which the software extension is vulnerable [2][4].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

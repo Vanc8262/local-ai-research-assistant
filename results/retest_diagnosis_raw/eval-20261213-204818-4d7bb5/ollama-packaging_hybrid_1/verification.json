@@ -1,0 +1,311 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Defining a Model: Models are defined and customized using a Modelfile, which reads similarly to a Dockerfile .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "You build your own model with a Modelfile. It reads like a Dockerfile for models.",
+          "reason": "The text explicitly states that a Modelfile is used to build models and reads similarly to a Dockerfile.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Defining a Model:** Models are defined and customized using a **Modelfile**, which reads similarly to a Dockerfile [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A Modelfile uses commands like `FROM` (to pick a base model), `PARAMETER` (to set runtime options like temperature or the context window `num_ctx`), and `SYSTEM` (to set the system message) .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "FROM picks the base model. Its weights blob is reused, not copied. PARAMETER sets runtime options. Temperature controls sampling, and num ctx sets the context window in tokens. SYSTEM sets the system message.",
+          "reason": "The transcript explicitly confirms that a Modelfile uses FROM to pick a base model, PARAMETER for runtime options like temperature and context window, and SYSTEM for the system message.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A Modelfile uses commands like `FROM` (to pick a base model), `PARAMETER` (to set runtime options like temperature or the context window `num_ctx`), and `SYSTEM` (to set the system message) [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Under the hood, Ollama organizes models using registries and manifests where layers are content-addressed blobs (such as a large GGUF weights layer and smaller layers for prompt templates, system messages, parameters, adapters, and licenses) .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A name like llama 3.2 resolves to a manifest, and the manifest lists layers, each a blob named by its SHA-256 digest. The big layer is the GGUF weights. Small layers hold the prompt template, system message, parameters, adapters and the license.",
+          "reason": "The transcript explicitly confirms that Ollama uses manifests listing content-addressed blobs (SHA-256 digests) for large weights and smaller layers containing specific metadata like prompts, systems, parameters, adapters, and licenses.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Under the hood, Ollama organizes models using registries and manifests where layers are content-addressed blobs (such as a large GGUF weights layer and smaller layers for prompt templates, system messages, parameters, adapters, and licenses) [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "You can build a new model configuration using the `ollama create` command .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Then ollama create writes those as new small layers, plus a new manifest.",
+          "reason": "The passage explicitly states that using 'ollama create' allows users to build their own model.",
+          "combined": false,
+          "decider_p": 0.9899,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "You can build a new model configuration using the `ollama create` command [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Weight Format: Ollama uses GGUF, the standard quantized weight format, and can also run any GGUF file directly from Hugging Face alongside its own model library .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Models and formats Both run GGUF , the standard quantized weight format, and both can pull models straight from Hugging Face . Ollama adds its own model library and a Modelfile for importing and customizing models (system prompt, parameters, adapters). You can run any GGUF from Hugging Face directly.",
+          "reason": "The passage explicitly confirms that Ollama uses GGUF, can run any GGUF file directly from Hugging Face, and includes its own model library.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Weight Format:** Ollama uses **GGUF**, the standard quantized weight format, and can also run any GGUF file directly from Hugging Face alongside its own model library [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Engine: Newer models run on Ollama's own engine, which calls the GGML tensor library directly from Go .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Newer models run on Ollama's own engine, which calls the ggml tensor library directly from Go.",
+          "reason": "The transcript explicitly states that newer models use Ollama's engine calling the ggml tensor library directly from Go.",
+          "combined": false,
+          "decider_p": 0.9964,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Engine:** Newer models run on Ollama's own engine, which calls the GGML tensor library directly from Go [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Additionally, Ollama relies on `llama.cpp`-based backends (and mentions MLX support on Apple Silicon) to run inference .",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama is a Go server that manages models and exposes a REST API, and it runs inference through `llama.cpp`-based backends (its release notes also mention MLX on Apple Silicon)",
+          "reason": "The passage explicitly states that Ollama runs inference through llama.cpp-based backends and mentions MLX support on Apple Silicon.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Ollama and llama.cpp The README lists the llama.cpp project under its supported backends.",
+          "reason": "The passage explicitly states that the Ollama README lists llama.cpp as a supported backend.",
+          "combined": false,
+          "decider_p": 0.8999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Additionally, Ollama relies on `llama.cpp`-based backends (and mentions MLX support on Apple Silicon) to run inference [3, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Port and Server: Ollama runs a background service/Go REST server that listens by default on port 11434 (typically bound to `127.0.0.1` unless reconfigured via `OLLAMA_HOST`) .",
+      "citations": [
+        "1",
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [
+            "127.0.0.1"
+          ],
+          "quote": "The server listens on localhost port one one four three four.",
+          "reason": "source does not mention 127.0.0.1; The transcript explicitly states that the Ollama server listens on port 11434.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When Ollama starts, it runs a background service on port 11434 , bound to 127.0.0.1 unless you change OLLAMA_HOST.",
+          "reason": "The source explicitly states the default port, binding address, and the environment variable used for reconfiguration.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Bind address | The FAQ says the server binds `127.0.0.1` port 11434. Set `OLLAMA_HOST` to expose it, for example `0.0.0.0:11434`. |",
+          "reason": "The source explicitly states the default bind address is 127.0.0.1 on port 11434 and mentions OLLAMA_HOST for reconfiguration.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Port and Server:** Ollama runs a background service/Go REST server that listens by default on **port 11434** (typically bound to `127.0.0.1` unless reconfigured via `OLLAMA_HOST`) [1, 3, 7].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Its REST API supports endpoints for tasks such as chat, generation, pulling, and creating models , and it offers OpenAI-compatible (and Anthropic-compatible) endpoints for client applications .",
+      "citations": [
+        "1",
+        "3",
+        "2",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Its REST API covers chat, generate, pull, create and more.",
+          "reason": "the decider doubts it (p 0.51, confidence 0.00); The passage explicitly confirms the API supports the listed tasks, though the specific mention of 'generation' corresponds to 'generate' in the text.",
+          "combined": false,
+          "decider_p": 0.5104,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The service has endpoints to pull models, list them and generate responses.\n\nWhen Ollama starts, it runs a background service on port `11434`, bound to `127.0.0.1` unless you change `OLLAMA_HOST`. The service has endpoints to pull models, list them and generate responses.",
+          "reason": "The text confirms endpoints for pulling and generating (implying chat), but does not explicitly mention 'creating' models or the specific 'chat' endpoint name in the summary paragraph where the claim is most relevant.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Local API OpenAI-compatible, port 11434\nOpenAI- and Anthropic-compatible, port 1234",
+          "reason": "The source confirms the tools offer OpenAI and Anthropic-compatible endpoints but does not mention specific endpoints for chat, generation, pulling, or creating models.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Native endpoints are /api/generate and /api/chat ; the OpenAI surface is under /v1 (chat/completions, completions, models, embeddings, responses) and /v1/messages speaks the Anthropic Messages API.",
+          "reason": "The source confirms the existence of specific native endpoints for chat and generation and OpenAI/Anthropic compatibility, but does not explicitly mention 'pulling' or 'creating' models in the provided text.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "1+3+2+4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[1] Its REST API covers chat, generate, pull, create and more. | [2] Ollama: http://localhost:11434/v1\nOpenAI-compatible, port 11434 | [2] it also offers Anthropic-compatible and Jev-compatible endpoints | [4] with OpenAI-compatible and Anthropic-compatible endpoints on top.",
+          "reason": "The sources collectively confirm the REST API endpoints for tasks (chat, generation, pulling, creating) and the availability of both OpenAI and Anthropic compatible endpoints.",
+          "combined": true,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Its REST API supports endpoints for tasks such as chat, generation, pulling, and creating models [1, 3], and it offers OpenAI-compatible (and Anthropic-compatible) endpoints for client applications [2, 4].",
+      "verdict": "supported",
+      "support": "0 of 4 (together)"
+    }
+  ]
+}

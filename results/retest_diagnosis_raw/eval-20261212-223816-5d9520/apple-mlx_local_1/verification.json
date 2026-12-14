@@ -1,0 +1,149 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Apple's MLX framework is an efficient machine learning framework specifically designed for Apple silicon .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX is an efficient machine learning framework specifically designed for Apple silicon (i.e. your laptop!) – @awnihannun",
+          "reason": "The source explicitly states that MLX is an efficient machine learning framework designed for Apple silicon.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Apple's MLX framework is an efficient machine learning framework specifically designed for Apple silicon [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It is also described as an array framework for machine learning research on Apple silicon, which was brought to you by Apple machine learning research , .",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX is an array framework for machine learning research on Apple silicon, brought to you by Apple machine learning research.",
+          "reason": "The source explicitly states that MLX is an array framework for machine learning research on Apple silicon, brought to you by Apple machine learning research.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MLX is an array framework for machine learning research on Apple silicon, brought to you by Apple machine learning research.",
+          "reason": "The source explicitly states that MLX is an array framework for machine learning research on Apple silicon, brought to you by Apple machine learning research.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It is also described as an array framework for machine learning research on Apple silicon, which was brought to you by Apple machine learning research [2], [7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Apple Silicon Macs are well suited for running LLMs locally because they possess a unified memory architecture , .",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Fine-tuning Large Language Models (LLMs) on Apple Silicon devices has gained increasing attention due to their unified memory architecture and integrated GPU capabilities.",
+          "reason": "The source explicitly states that LLMs on Apple Silicon have gained attention due to the unified memory architecture.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The growing adoption of Apple Silicon for machine learning development has created demand for efficient inference solutions that leverage its unique unified memory architecture.",
+          "reason": "The source states that the adoption of Apple Silicon for machine learning has created demand for efficient inference solutions that leverage its unified memory architecture.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Apple Silicon Macs are well suited for running LLMs locally because they possess a unified memory architecture [1], [3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "A notable difference of the unified memory model is that arrays in MLX live in shared memory .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Unified memory : A notable difference from MLX and other frameworks is the unified memory model . Arrays in MLX live in shared memory.",
+          "reason": "The source explicitly states that arrays in MLX live in shared memory as a notable difference of the unified memory model.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A notable difference of the unified memory model is that arrays in MLX live in shared memory [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This allows operations on MLX arrays to be performed on any of the supported device types without transferring data .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Operations on MLX arrays can be performed on any of the supported device types without transferring data.",
+          "reason": "The passage explicitly states that operations on MLX arrays can be performed on any supported device without data transfer.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This allows operations on MLX arrays to be performed on any of the supported device types without transferring data [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

@@ -1,0 +1,637 @@
+{
+  "summary": {
+    "statements": 16,
+    "cited": 16,
+    "uncited": 0,
+    "supported": 15,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.062,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Mutation testing judges the quality of a test suite by evaluating its sensitivity and fault-detection capability\u2014specifically, whether the tests would actually fail if the code contained a logic error or defect , , .",
+      "raw": "Mutation testing judges the quality of a test suite by evaluating its sensitivity and fault-detection capability\u2014specifically, whether the tests would actually fail if the code contained a logic error or defect [2], [5], [10].",
+      "citations": [
+        "2",
+        "5",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Rather than merely measuring code reachability (like traditional line or branch coverage, which only confirms whether tests execute a line of code), mutation testing measures assertion strength and verification depth , .",
+      "raw": "Rather than merely measuring code reachability (like traditional line or branch coverage, which only confirms whether tests execute a line of code), mutation testing measures **assertion strength** and verification depth [2], [18].",
+      "citations": [
+        "2",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Mutation testing systematically introduces small, deliberate, and synthetic changes (such as flipping a comparison operator from `>` to `>=`, swapping a `+` for a `-`, or negating a condition) into the source code , , .",
+      "raw": "Mutation testing systematically introduces small, deliberate, and synthetic changes (such as flipping a comparison operator from `>` to `>=`, swapping a `+` for a `-`, or negating a condition) into the source code [2], [10], [18].",
+      "citations": [
+        "2",
+        "10",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each altered version of the program is called a mutant , .",
+      "raw": "Each altered version of the program is called a **mutant** [10], [16].",
+      "citations": [
+        "10",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The test suite is then executed against each generated mutant , :",
+      "raw": "The test suite is then executed against each generated mutant [10], [17]:",
+      "citations": [
+        "10",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Killed Mutants: If at least one test in the suite fails when run against the modified code, the mutant is considered \"killed.\" This indicates that the test suite successfully detected the fault and properly verified the behavior , .",
+      "raw": "**Killed Mutants:** If at least one test in the suite fails when run against the modified code, the mutant is considered \"killed.\" This indicates that the test suite successfully detected the fault and properly verified the behavior [10], [17].",
+      "citations": [
+        "10",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Survived Mutants: If the entire test suite continues to pass despite the injected bug, the mutant \"survived.\" This exposes a coverage or assertion gap, revealing that the tests executed the code but failed to check or care about the outcome (e.g., tests missing assertions or using vacuous checks) , , .",
+      "raw": "**Survived Mutants:** If the entire test suite continues to pass despite the injected bug, the mutant \"survived.\" This exposes a coverage or assertion gap, revealing that the tests executed the code but failed to check or care about the outcome (e.g., tests missing assertions or using vacuous checks) [1], [2], [10].",
+      "citations": [
+        "1",
+        "2",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The primary metric used to judge the test suite is the mutation score, which represents the percentage of generated mutants that the test suite successfully kills , .",
+      "raw": "The primary metric used to judge the test suite is the **mutation score**, which represents the percentage of generated mutants that the test suite successfully kills [4], [18].",
+      "citations": [
+        "4",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is typically calculated using the following formula, which excludes equivalent mutants (mutants that do not behaviorally change the program) , :",
+      "raw": "It is typically calculated using the following formula, which excludes equivalent mutants (mutants that do not behaviorally change the program) [4], [9]:",
+      "citations": [
+        "4",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "High Scores: A high mutation score indicates that the test suite is highly sensitive to code modifications and capable of catching subtle logic errors, signifying a robust and rigorous test suite , , .",
+      "raw": "**High Scores:** A high mutation score indicates that the test suite is highly sensitive to code modifications and capable of catching subtle logic errors, signifying a robust and rigorous test suite [4], [9], [21].",
+      "citations": [
+        "4",
+        "9",
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Target thresholds for critical core modules typically aim around 80% , .",
+      "raw": "Target thresholds for critical core modules typically aim around 80% [4], [28].",
+      "citations": [
+        "4",
+        "28"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Low Scores: A low mutation score highlights weak tests or blind spots where bugs can hide undetected, showing that the suite verifies code execution rather than actual behavioral correctness , .",
+      "raw": "**Low Scores:** A low mutation score highlights weak tests or blind spots where bugs can hide undetected, showing that the suite verifies code execution rather than actual behavioral correctness [1], [22].",
+      "citations": [
+        "1",
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While mutation testing provides a much stricter and more honest measure of test quality than raw code coverage alone , , sources note that it should be interpreted critically rather than treated as an absolute or infallible standard:",
+      "raw": "While mutation testing provides a much stricter and more honest measure of test quality than raw code coverage alone [14], [26], sources note that it should be interpreted critically rather than treated as an absolute or infallible standard:",
+      "citations": [
+        "14",
+        "26"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Absolute Signal: The mutation score is best utilized as a comparative trend or indicator (such as tracking module improvements over time or highlighting weak test areas) rather than a absolute metric of software reliability or a vanity metric to blindly chase , , .",
+      "raw": "Absolute Signal:** The mutation score is best utilized as a comparative trend or indicator (such as tracking module improvements over time or highlighting weak test areas) rather than a absolute metric of software reliability or a vanity metric to blindly chase [16], [24], [25].",
+      "citations": [
+        "16",
+        "24",
+        "25"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "External Limitations: Factors such as flaky tests, equivalent mutants that survive due to functional identity with the original code, and varying mutation operators can influence the final score .",
+      "raw": "**External Limitations:** Factors such as flaky tests, equivalent mutants that survive due to functional identity with the original code, and varying mutation operators can influence the final score [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, high computational costs require teams to apply mutation testing selectively on high-risk or core business logic rather than across an entire codebase on every commit , , .",
+      "raw": "Furthermore, high computational costs require teams to apply mutation testing selectively on high-risk or core business logic rather than across an entire codebase on every commit [14], [28], [30].",
+      "citations": [
+        "14",
+        "28",
+        "30"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Mutation testing judges the quality of a test suite by evaluating its sensitivity and fault-detection capability\u2014specifically, whether the tests would actually fail if the code contained a logic error or defect , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.696; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.696027,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mutation testing judges the quality of a test suite by evaluating its sensitivity and fault-detection capability\u2014specifically, whether the tests would actually fail if the code contained a logic error or defect , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.899765,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mutation testing judges the quality of a test suite by evaluating its sensitivity and fault-detection capability\u2014specifically, whether the tests would actually fail if the code contained a logic error or defect , , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936614,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than merely measuring code reachability (like traditional line or branch coverage, which only confirms whether tests execute a line of code), mutation testing measures assertion strength and verification depth , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.108 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.108086,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than merely measuring code reachability (like traditional line or branch coverage, which only confirms whether tests execute a line of code), mutation testing measures assertion strength and verification depth , .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.445; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.44478,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mutation testing systematically introduces small, deliberate, and synthetic changes (such as flipping a comparison operator from `>` to `>=`, swapping a `+` for a `-`, or negating a condition) into the source code , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.356; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.356155,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mutation testing systematically introduces small, deliberate, and synthetic changes (such as flipping a comparison operator from `>` to `>=`, swapping a `+` for a `-`, or negating a condition) into the source code , , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.533; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.533078,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mutation testing systematically introduces small, deliberate, and synthetic changes (such as flipping a comparison operator from `>` to `>=`, swapping a `+` for a `-`, or negating a condition) into the source code , , .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952333,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each altered version of the program is called a mutant , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956425,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each altered version of the program is called a mutant , .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923893,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The test suite is then executed against each generated mutant , :",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927584,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The test suite is then executed against each generated mutant , :",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93104,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Killed Mutants: If at least one test in the suite fails when run against the modified code, the mutant is considered \"killed.\" This indicates that the test suite successfully detected the fault and properly verified the behavior , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.765; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.765193,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Killed Mutants: If at least one test in the suite fails when run against the modified code, the mutant is considered \"killed.\" This indicates that the test suite successfully detected the fault and properly verified the behavior , .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.891; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.891094,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Survived Mutants: If the entire test suite continues to pass despite the injected bug, the mutant \"survived.\" This exposes a coverage or assertion gap, revealing that the tests executed the code but failed to check or care about the outcome (e.g., tests missing assertions or using vacuous checks) , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.766; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.766018,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Survived Mutants: If the entire test suite continues to pass despite the injected bug, the mutant \"survived.\" This exposes a coverage or assertion gap, revealing that the tests executed the code but failed to check or care about the outcome (e.g., tests missing assertions or using vacuous checks) , , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack survived",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.752117,
+      "missing": [
+        "survived"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Survived Mutants: If the entire test suite continues to pass despite the injected bug, the mutant \"survived.\" This exposes a coverage or assertion gap, revealing that the tests executed the code but failed to check or care about the outcome (e.g., tests missing assertions or using vacuous checks) , , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.701; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.701132,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The primary metric used to judge the test suite is the mutation score, which represents the percentage of generated mutants that the test suite successfully kills , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960482,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The primary metric used to judge the test suite is the mutation score, which represents the percentage of generated mutants that the test suite successfully kills , .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.847; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.847055,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is typically calculated using the following formula, which excludes equivalent mutants (mutants that do not behaviorally change the program) , :",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93052,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is typically calculated using the following formula, which excludes equivalent mutants (mutants that do not behaviorally change the program) , :",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.767; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.766742,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High Scores: A high mutation score indicates that the test suite is highly sensitive to code modifications and capable of catching subtle logic errors, signifying a robust and rigorous test suite , , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.888; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.88794,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High Scores: A high mutation score indicates that the test suite is highly sensitive to code modifications and capable of catching subtle logic errors, signifying a robust and rigorous test suite , , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.852; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.852106,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High Scores: A high mutation score indicates that the test suite is highly sensitive to code modifications and capable of catching subtle logic errors, signifying a robust and rigorous test suite , , .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927736,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Target thresholds for critical core modules typically aim around 80% , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951347,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Target thresholds for critical core modules typically aim around 80% , .",
+      "index": "28",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.863; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.862764,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Low Scores: A low mutation score highlights weak tests or blind spots where bugs can hide undetected, showing that the suite verifies code execution rather than actual behavioral correctness , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.698; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.697941,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Low Scores: A low mutation score highlights weak tests or blind spots where bugs can hide undetected, showing that the suite verifies code execution rather than actual behavioral correctness , .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.892; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.891724,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While mutation testing provides a much stricter and more honest measure of test quality than raw code coverage alone , , sources note that it should be interpreted critically rather than treated as an absolute or infallible standard:",
+      "index": "14",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "remark about sources",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": null,
+      "missing": null,
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While mutation testing provides a much stricter and more honest measure of test quality than raw code coverage alone , , sources note that it should be interpreted critically rather than treated as an absolute or infallible standard:",
+      "index": "26",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "remark about sources",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": null,
+      "missing": null,
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Absolute Signal: The mutation score is best utilized as a comparative trend or indicator (such as tracking module improvements over time or highlighting weak test areas) rather than a absolute metric of software reliability or a vanity metric to blindly chase , , .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.485; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.485283,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Absolute Signal: The mutation score is best utilized as a comparative trend or indicator (such as tracking module improvements over time or highlighting weak test areas) rather than a absolute metric of software reliability or a vanity metric to blindly chase , , .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.295; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.295404,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Absolute Signal: The mutation score is best utilized as a comparative trend or indicator (such as tracking module improvements over time or highlighting weak test areas) rather than a absolute metric of software reliability or a vanity metric to blindly chase , , .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.565; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.565455,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "External Limitations: Factors such as flaky tests, equivalent mutants that survive due to functional identity with the original code, and varying mutation operators can influence the final score .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.745; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.745417,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, high computational costs require teams to apply mutation testing selectively on high-risk or core business logic rather than across an entire codebase on every commit , , .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950483,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, high computational costs require teams to apply mutation testing selectively on high-risk or core business logic rather than across an entire codebase on every commit , , .",
+      "index": "28",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921305,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, high computational costs require teams to apply mutation testing selectively on high-risk or core business logic rather than across an entire codebase on every commit , , .",
+      "index": "30",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.357; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.357072,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

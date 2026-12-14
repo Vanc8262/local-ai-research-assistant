@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.889,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 40,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 16,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 39,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "Per the specification, marking public API functionality as deprecated also requires a minor version increment .",
+      "after": "marking public API functionality as deprecated also requires a minor version increment [6].",
+      "reason": "the model's quote is not in the source: The passage explicitly states that deprecating public API functionality requires a minor version increment."
+    },
+    {
+      "action": "removed",
+      "before": "Upgrading is typically risk-free and can be automated safely since nothing else moves or breaks .",
+      "after": "",
+      "reason": "The source states that patch upgrades involve no changes that break existing code ('nothing else moves'), but does not confirm that all types of upgrades are typically risk-free or can always be automated safely.; The source explicitly states that upgrading to a MAJOR version involves breaking changes where 'nothing else moves or breaks' is false.; The claim asserts that upgrading is typically risk-free and can be automated safely regardless of type, which contradicts Source 13 stating that MAJOR upgrades require manual migration and carry high risk."
+    }
+  ]
+}

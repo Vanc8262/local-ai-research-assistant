@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 12,
+    "partial": 3,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.706,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 17,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "The Ragas framework uses a suite of metrics to evaluate both the retrieval and generation stages of a RAG pipeline .",
+      "after": "The Ragas framework uses a suite of metrics to evaluate both the retrieval and generation stages of a RAG pipeline [4].",
+      "reason": "The passage states that Ragas introduces a suite of metrics to evaluate dimensions including the retrieval system's ability and the quality of the generation."
+    },
+    {
+      "action": "cited",
+      "before": "Context Recall",
+      "after": "**Context Recall [3]**",
+      "reason": "The source lists Context recall as one of the four core RAG metrics."
+    },
+    {
+      "action": "cited",
+      "before": "Faithfulness: This is one generation metric that checks whether the LLM exploited passages faithfully .",
+      "after": "**Faithfulness:** This is one generation metric that checks whether the LLM exploited passages faithfully [1].",
+      "reason": "The source identifies faithfulness as a generation metric used to evaluate how well the answer utilized the provided context."
+    },
+    {
+      "action": "cited",
+      "before": "Answer Relevancy / Response Relevancy: These metrics are used to check the quality of the generation .",
+      "after": "**Answer Relevancy / Response Relevancy:** These metrics are used to check the quality of the generation [1].",
+      "reason": "The source lists response relevancy as one of the Ragas RAG metrics used to evaluate the generation."
+    },
+    {
+      "action": "cited",
+      "before": "Noise Sensitivity: This is also listed as a generation metric .",
+      "after": "**Noise Sensitivity:** This is also listed as a generation metric [6].",
+      "reason": "The passage explicitly lists NoiseSensitivity among the generation and evaluation metrics."
+    }
+  ]
+}

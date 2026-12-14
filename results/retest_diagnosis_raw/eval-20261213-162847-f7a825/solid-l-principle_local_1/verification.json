@@ -1,0 +1,88 @@
+{
+  "summary": {
+    "claims": 3,
+    "uncited": 0,
+    "supported": 3,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The provided sources do not specify what the 'L' in the SOLID object-oriented design principles requires .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Topics book dependency-injection di dip isp lsp ocp oop oop-principles solid srp ts tutorial tutorial-exercises typescript Resources Readme MIT, License licenses found Activity Stars 655 stars Watchers 10 watching Forks 57 forks Report repository Used by Contributors Languages",
+          "reason": "The passages only list SOLID principles and related topics without providing specific definitions for any individual letter, including 'L'.",
+          "combined": false,
+          "decider_p": 0.8943,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The provided sources do not specify what the 'L' in the SOLID object-oriented design principles requires [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "One source references a talk given at the 2009 Gotham Ruby Conference regarding \"SOLID Object-Oriented Design\" .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "^ a b Metz, Sandi (May 2009). \"SOLID Object-Oriented Design\" . YouTube . Archived from the original on 2021-12-21 . Retrieved 2019-08-13 . Talk given at the 2009 Gotham Ruby Conference.",
+          "reason": "The reference explicitly lists a talk titled 'SOLID Object-Oriented Design' given at the 2009 Gotham Ruby Conference.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "One source references a talk given at the 2009 Gotham Ruby Conference regarding \"SOLID Object-Oriented Design\" [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Martin is cited in the provided texts in connection with \"SOLID Object-Oriented Design\" .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "SOLID is an acronym popularized by Robert Martin used to describe five basic principles of good object-oriented design--Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation and Dependency Inversion.",
+          "reason": "The text explicitly states that SOLID is an acronym popularized by Robert Martin and describes it as principles of good object-oriented design.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Martin is cited in the provided texts in connection with \"SOLID Object-Oriented Design\" [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

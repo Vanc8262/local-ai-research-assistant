@@ -1,0 +1,146 @@
+[
+ {
+  "title": "flyaflya/simpsonParadox",
+  "url": "https://github.com/flyaflya/simpsonParadox",
+  "snippet": "\n...\ndon’t look beyond surface-level statistics. The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates, but when examined by department, women actually had equal or higher admission rates than men. In this tutorial, we’ll explore Simpson’s Paradox using the beloved Palmer Station penguin dataset, examining the relationship between bill length and bill depth across different penguin species. # Se",
+  "full_content": "\n...\ndon’t look beyond surface-level statistics. The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates, but when examined by department, women actually had equal or higher admission rates than men. In this tutorial, we’ll explore Simpson’s Paradox using the beloved Palmer Station penguin dataset, examining the relationship between bill length and bill depth across different penguin species. # Set CRAN mirror for package installation options( repos = c( CRAN = \" https://cran.rstudio.com/ \" )) # Install required packages if not already installed if ( ! require( patchwork , quietly = TRUE )) { insta\n...\nommonmark README_files/ figure-commonmark README.md README.md README.qmd README.qmd rchunkinQuarto.qmd rchunkinQuarto.qmd View all files Repository files navigation Understanding Simpson’s Paradox Introduction to Simpson’s Paradox Simpson’s Paradox is one of the most fascinating and dangerous phenomena in data analysis. It occurs when a trend appears in different groups of data but disappears or reverses when these groups are combined. This paradox can lead to completely wrong conclusions if we don’t look beyond surface-level statistics. The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates,\n...\nGitHub - flyaflya/simpsonParadox · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 8 Commits 8 Commits Folders and files Name Name Last commit message Last commit date README_files/ figure-commonmark README_files/ figure-commonmark README.md README.md README.qmd README.qmd rchunkinQuarto.qmd rchunkinQuarto.qmd View all files Repository files navigation Understanding Simpson’s Paradox Int",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "flyaflya/simpsonParadox",
+   "source": "https://github.com/flyaflya/simpsonParadox",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "What Is Simpson's Paradox: Meaning, Simple Explanation With Exam…",
+  "url": "https://www.scienceabc.com/eyeopeners/what-is-simpsons-paradox.html",
+  "snippet": "Simpson’s Paradox points to a reversal of trends when a dataset is divided into subgroups or vice-versa. It’s your brother’s birthday in a few days and i…\n...\noung people and old people. Their analysis shows that more young people and more old people prefer the restaurant ‘The Bistro’, even though its rating online is only a 4.2. Why is that so? Is the whole rating system a façade, or is this some kind of sorcery? In reality, you’re just stuck in Simpson’s Paradox. Can Statistics Be Misleading? ",
+  "full_content": "Simpson’s Paradox points to a reversal of trends when a dataset is divided into subgroups or vice-versa. It’s your brother’s birthday in a few days and i…\n...\noung people and old people. Their analysis shows that more young people and more old people prefer the restaurant ‘The Bistro’, even though its rating online is only a 4.2. Why is that so? Is the whole rating system a façade, or is this some kind of sorcery? In reality, you’re just stuck in Simpson’s Paradox. Can Statistics Be Misleading? The importance of data analyses and statistics is increasing with every passing day. Be it weather prediction, the dropping sales of a company, or even predicting the future relations of a country with its neighbors, everything on the globe is being looked at and confirmed by examining vast datasets. This is clearly the most objective way of doing things. T\n...\ning the future relations of a country with its neighbors, everything on the globe is being looked at and confirmed by examining vast datasets. This is clearly the most objective way of doing things. The question is, is your data helping you reach perfect conclusions, or is there any implicit bias? Unfortunately, sometimes you might derive the wrong conclusions due to Simpson’s Paradox. According to Simpson’s Paradox, a conclusion drawn from a particular dataset can be reversed when that same dataset is further divided into subgroups. In the aforementioned situation, when the same data was divided into two groups of young people and old people, the trend concerning the popularity of restauran\n...\nWhat Is Simpson's Paradox: Meaning, Simple Explanation With Examples Home » Eye Openers Table of Contents (click to expand) Can Statistics Be Misleading? How Did Simpson’s Paradox Come Into Being? The Curious Case Of UC Berkeley Simpson’s Paradox And The COVID-19 Crisis Conclusion Simpson’s Paradox is a statistical effect in which a trend that shows up across every subgroup of data reverses or vanishes once those subgroups are combined into a single total. It often appears because a hidden third variable, such as age or group size, is skewing the pooled numbers. It’s your brother’s birthday in a few days and it is your responsibility to choose the best restaurant for the party. After conduct",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What Is Simpson's Paradox: Meaning, Simple Explanation With Exam…",
+   "source": "https://www.scienceabc.com/eyeopeners/what-is-simpsons-paradox.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Highest Voted 'simpsons-paradox' Questions",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/tagged/simpsons-paradox",
+  "snippet": "...\n...\nHighest Voted 'simpsons-paradox' Questions - Cross Validated Questions tagged [simpsons-paradox] Simpson's Paradox is an example of the Reversal Paradox, where an association appears in several different groups of data but disappears, or even reverses in sign, when these groups are combined. 75 questions 40 votes 5 answers How to resolve Simpson's paradox? Simpson's paradox is a classic puzzle discussed in introductory statistics courses worldwide. However, my course was content to simpl",
+  "full_content": "...\n...\nHighest Voted 'simpsons-paradox' Questions - Cross Validated Questions tagged [simpsons-paradox] Simpson's Paradox is an example of the Reversal Paradox, where an association appears in several different groups of data but disappears, or even reverses in sign, when these groups are combined. 75 questions 40 votes 5 answers How to resolve Simpson's paradox? Simpson's paradox is a classic puzzle discussed in introductory statistics courses worldwide. However, my course was content to simply note that a problem existed and did not provide a solution. I would like to know how to resolve the paradox. That… simpsons-paradox asked Dec 02 '13 at 01:39 Potato 1,155 28 votes 3 answers Basic Simpson's \n...\n Odds Ratios paradox? Pooled OR inconsistent with subgroup ORs I have two groups (A and B) that each produce ORs of 1.44 and 1.50. However, if I combine the frequencies for the two groups to create a pooled dataset, I get an OR of 1.40. I get that it's not going to be a nice simple weighted mean or anything,… odds-ratio paradox simpsons-paradox collapsible asked Apr 18 '24 at 13:07 S Robidoux 342 9 votes 2 answers Does Simpson's Paradox cover all instances of reversal from a hidden variable? The following is a question about the many visualizations offered as 'proof by picture' of the existence of Simpson's paradox, and possibly a question about terminology. Simpson's Paradox is a fairly sim\n...\nhat a problem existed and did not provide a solution. I would like to know how to resolve the paradox. That… simpsons-paradox asked Dec 02 '13 at 01:39 Potato 1,155 28 votes 3 answers Basic Simpson's paradox I have a question about something that my statistics teacher said about the following problem: There are two hospitals named Mercy and Hope in your town. You must choose one of these in which to undergo an operation. You decide to base your decision… self-study confounding simpsons-paradox asked Jan 28 '12 at 21:13 swiecki 383 3 6 26 votes 3 answers Understanding Simpson's paradox: Andrew Gelman's example with regressing income on sex and height Andrew Gelman in one of his recent blog po",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Highest Voted 'simpsons-paradox' Questions",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/tagged/simpsons-paradox",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "A Geographical Perspective on Simpson's Paradox",
+  "url": "https://doi.org/10.5311/josis.2023.26.212",
+  "snippet": "The concept of scale is inherent to, and consequential for, the modeling of geographical processes. However, scale also causes huge problems because the results of many types of spatial analysis appear to be dependent on the scale of the units for which data are reported (measurement scale). Consequently, when the same spatial models are calibrated at different scales of aggregations, the results are often vastly different (the well-known Modifiable Areal Unit Problem or MAUP). With the advent o",
+  "full_content": "The concept of scale is inherent to, and consequential for, the modeling of geographical processes. However, scale also causes huge problems because the results of many types of spatial analysis appear to be dependent on the scale of the units for which data are reported (measurement scale). Consequently, when the same spatial models are calibrated at different scales of aggregations, the results are often vastly different (the well-known Modifiable Areal Unit Problem or MAUP). With the advent of local models and the fundamental difference in their scale of application compared to global models, this issue is further exacerbated in unexpected ways. For example, a global model and local model calibrated using data measured at the same aggregation scale can also result in different and sometimes contradictory inferences (the classic Simpson's Paradox). Here we provide a geographical perspective on why and how contrasting inferences might result from the calibration of a local and global model using the same data. Further, we examine the viability of such an occurrence using a synthetic experiment and two empirical examples. Finally, we discuss how such a perspective might inform the analyst’s conundrum: when the respective inferences run counter to one another, do we believe the local or global model results?\n...\nto global models, this issue is further exacerbated in unexpected ways. For example, a global model and local model calibrated using data measured at the same aggregation scale can also result in different and sometimes contradictory inferences (the classic Simpson's Paradox). Here we provide a geographical perspective on why and how contrasting inferences might result from the calibration of a local and global model using the same data. Further, we examine the viability of such an occurrence using a synthetic experiment and two empirical examples. Finally, we discuss how such a perspective might inform the analyst’s conundrum: when the respective inferences run counter to one another, do we\n...\nA Geographical Perspective on Simpson's Paradox | Journal of Spatial Information Science A Geographical Perspective on Simpson's Paradox Authors Mehak Sachdeva Arizona State University A. Stewart Fotheringham Arizona State University DOI: https://doi.org/10.5311/JOSIS.2023.26.212 Keywords: local models, global models, Simpson's paradox, process scale, multiscale geographically weighted regression, MGWR Abstract The concept of scale is inherent to, and consequential for, the modeling of geographical processes. However, scale also causes huge problems because the results of many types of spatial analysis appear to be dependent on the scale of the units for which data are reported (measurement \n...\ncal processes. However, scale also causes huge problems because the results of many types of spatial analysis appear to be dependent on the scale of the units for which data are reported (measurement scale). Consequently, when the same spatial models are calibrated at different scales of aggregations, the results are often vastly different (the well-known Modifiable Areal Unit Problem or MAUP). With the advent of local models and the fundamental difference in their scale of application compared to global models, this issue is further exacerbated in unexpected ways. For example, a global model and local model calibrated using data measured at the same aggregation scale can also result in diff",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "A Geographical Perspective on Simpson's Paradox",
+   "source": "https://doi.org/10.5311/josis.2023.26.212",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Simpson's Paradox with new sample",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/109641/simpson-s-paradox-with-new-sample",
+  "snippet": "...a\n...\nes. One added bonus from the raw data is the detection of the lying rates across students pertaining to a specific question which the truth is known. ( Think: Do you attend University A? Their answer can be verified ) After adding in new observations to the previous year's data, we discovered: The rate of lying for all campuses, individually, increased from last year; but The rate of lying, overall, decreased. Seems like a classic case of Simpson's Paradox. However, I am having difficul",
+  "full_content": "...a\n...\nes. One added bonus from the raw data is the detection of the lying rates across students pertaining to a specific question which the truth is known. ( Think: Do you attend University A? Their answer can be verified ) After adding in new observations to the previous year's data, we discovered: The rate of lying for all campuses, individually, increased from last year; but The rate of lying, overall, decreased. Seems like a classic case of Simpson's Paradox. However, I am having difficulty interpreting it as the times I saw Simpson's Paradox used was either the same cohort at the same time between 2x2 table of before/after ( link ), or same cohort across time ( link ). Is this set-up differen\n...\nSimpson's Paradox with new sample - Cross Validated Simpson's Paradox with new sample Asked Jul 28 '14 at 03:58 Active Jul 28 '14 at 03:58 Viewed 139 times 2 Suppose you constructing model whose training data is cumulative in nature; meaning each year you can add new observations with all prior observations being kept the same. (e.g. training set is non-decreasing) As a close analogy, let's rephrase the objective of the true model in terms of studying college student's behavior across six campuses. One added bonus from the raw data is the detection of the lying rates across students pertaining to a specific question which the truth is known. ( Think: Do you attend University A? Their answer \n...\nreting it as the times I saw Simpson's Paradox used was either the same cohort at the same time between 2x2 table of before/after ( link ), or same cohort across time ( link ). Is this set-up different as new samples are added each year? I tried to construct simulated data using only three \"campuses\" to show an example: Original Group (\"Last Year Training Set\") \\begin{array}{c|rr|r} \\text{Campus} & \\text{Lied} & \\text{Total} & \\%\\\\ \\hline \\text{A} & 3 & 154 & 1.9 \\\\ \\text{B} & 155 & 783 & 19.8\\\\ \\text{C} & 109 & 624 & 17.5 \\\\ \\hline \\text{Total} & 267 & 1561 & 17.1 \\\\ \\end{array} Final Group (Original + Newly Added = \"This Year Training Set\") \\begin{array}{c|rr|r} \\text{Campus} & \\text{Lied}",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's Paradox with new sample",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/109641/simpson-s-paradox-with-new-sample",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Finding Non-Redundant Simpson's Paradox in Multidimensional Data",
+  "url": "https://doi.org/10.14778/3819518.3819564",
+  "snippet": "Simpson's paradox has broad impact across many scientific domains. Existing detection methods overlook a key issue: many detected paradoxes may be redundant, arising from equivalent data subsets, identical subpopulation partitions, or correlated outcome variables, thereby obscure insights and increase computational cost. In this paper, we present a framework for finding non-redundant Simpson's paradoxes by formalizing three sources of redundancy—sibling child, separator, and statistic equivalenc",
+  "full_content": "Simpson's paradox has broad impact across many scientific domains. Existing detection methods overlook a key issue: many detected paradoxes may be redundant, arising from equivalent data subsets, identical subpopulation partitions, or correlated outcome variables, thereby obscure insights and increase computational cost. In this paper, we present a framework for finding non-redundant Simpson's paradoxes by formalizing three sources of redundancy—sibling child, separator, and statistic equivalence—and showing that pair-wise redundancy forms an equivalence relation. We further propose a concise representation that groups redundant paradoxes and develop efficient algorithms combining depth-first population materialization with redundancy-aware discovery. Experiments on real and synthetic datasets show that redundancy is prevalent (over 40% in some cases), while our methods scale to millions of records, achieve up to 6.72× speedup over brute-force approaches and identify robust paradoxes, enabling efficient discovery, compact summarization, and clear interpretation in multidimensional data.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Finding Non-Redundant Simpson's Paradox in Multidimensional Data",
+   "source": "https://doi.org/10.14778/3819518.3819564",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Is Simpson's Paradox always an example of confounding?",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/221753/is-simpson-s-paradox-always-an-example-of-confounding",
+  "snippet": "...\n...\n096 5 Here's a simple visual example of Simpson's Paradox where there is no confounding: Observing the relationship between the two variables Sex and Medical Cost, there would appear to be a strong causal relationship: However if you add a third variable, Age, in the causal diagram: it becomes clear that the relationship between Sex and Cost is not significant, rather there is a strong linear relationship between Age and Cost. Meanwhile, there clearly should be no causal relationship bet",
+  "full_content": "...\n...\n096 5 Here's a simple visual example of Simpson's Paradox where there is no confounding: Observing the relationship between the two variables Sex and Medical Cost, there would appear to be a strong causal relationship: However if you add a third variable, Age, in the causal diagram: it becomes clear that the relationship between Sex and Cost is not significant, rather there is a strong linear relationship between Age and Cost. Meanwhile, there clearly should be no causal relationship between Age and Sex in the diagram, hence Age is not a confounder. To be clear, in this example Sex would no longer be in a causal relationship with Cost, which would by definition mean confounding is not possib\n...\n and Sex in the diagram, hence Age is not a confounder. To be clear, in this example Sex would no longer be in a causal relationship with Cost, which would by definition mean confounding is not possible if there are only two variables in the path diagram. answered Sep 12 '21 at 17:27 RobertF 6,704 1 Are you sure this example works? In the diagram you drew age clearly is a confounder because it is correlated with BOTH sex (the males in the diagram are older than the females) and cost (older people have higher costs). If it were not actually correlated with sex then the male and female \"clouds\" in the chart would exactly overlap and there would be no Simpson's paradox. – Graham Wright Sep 13 '\n...\n the correlation between age and gender. Isn't that Simpson's paradox, at least in practice? – Graham Wright Sep 13 '21 at 11:59 @GrahamWright Correct - or at least it's more probable that age is linked to cost rather than sex if you model a linear regression on the data (the coefficient for sex should have p > .05 if you include age in the model). If in fact there was a causal relationship between Age and Sex that explained the age discrepancies in males & females, then yes we'd be still be seeing Simpson's Paradox, but this time with a confounder. – RobertF Sep 13 '21 at 15:00 Linked 25 Confounder - definition 9 Does Simpson's Paradox cover all instances of reversal from a hidden variable?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Is Simpson's Paradox always an example of confounding?",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/221753/is-simpson-s-paradox-always-an-example-of-confounding",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Simpson's Paradox vs. Berkson's paradox",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/445341/simpson-s-paradox-vs-berkson-s-paradox",
+  "snippet": "...\n...\n subset of the population but not the whole population. Here is an additional paper to further one's understanding of both paradoxes: Pearl, J. (2014), Understanding Simpson's Paradox, The American Statistician, 1.68, 8-13. The author notes that Simpson himself noticed that, depending on the story behind the data, the more sensible (Simpson's words), is sometimes compatible with the disaggregated analysis and sometimes with the aggregated analysis. He provides Simpson's classical example",
+  "full_content": "...\n...\n subset of the population but not the whole population. Here is an additional paper to further one's understanding of both paradoxes: Pearl, J. (2014), Understanding Simpson's Paradox, The American Statistician, 1.68, 8-13. The author notes that Simpson himself noticed that, depending on the story behind the data, the more sensible (Simpson's words), is sometimes compatible with the disaggregated analysis and sometimes with the aggregated analysis. He provides Simpson's classical examples for both. edited Jan 19 '20 at 19:47 Mickybo Yakari answered Jan 18 '20 at 12:26 Mickybo Yakari 1,412 1 I'm not saying you're wrong, but there's three answers with three different definitions and yours is t\n...\nth. edited Jan 19 '20 at 19:47 Mickybo Yakari answered Jan 18 '20 at 12:26 Mickybo Yakari 1,412 1 I'm not saying you're wrong, but there's three answers with three different definitions and yours is the accepted one. Could you add a reference? – Frans Rodenburg Jan 19 '20 at 09:54 @FransRodenburg I decided to undo the selection, as there seems to be different suggested subtleties between the paradoxes. I'll wait until a definitive answer arises. – Maverick Meerkat Jan 19 '20 at 13:26 3 Simpson's paradox occurs when conditioning on a variable reveals the true association and failing to condition on a variable reveals a false association. Berkson's paradox occurs when (inadvertently) condition\n...\nSimpson's Paradox vs. Berkson's paradox - Cross Validated Simpson's Paradox vs. Berkson's paradox Asked Jan 18 '20 at 10:23 Active Jul 16 '20 at 18:46 Viewed 5,124 times 15 Can someone explain what is the difference between the two? They seem to me to be identical. In both paradoxes you start from a narrow distribution and find out the correlation switches when you move to the full distribution. So what's the difference actually? Current Answers Review: Mickybo Yakari points that Berkson's Paradox relates to the (potentially wrongful) sampling of the data. While Simpson's paradox doesn't relate to sampling risks - but rather the analysis of the data (conditioning it on some variable or not).",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simpson's Paradox vs. Berkson's paradox",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/445341/simpson-s-paradox-vs-berkson-s-paradox",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

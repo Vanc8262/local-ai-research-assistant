@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.889,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 29,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 31,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "The foundational way CPython manages memory is through reference counting.",
+      "after": "The foundational way CPython manages memory is through reference counting [5].",
+      "reason": "The passage explicitly states that reference counting is the fundamental technique for memory management in Python."
+    },
+    {
+      "action": "cited",
+      "before": "Every object in Python maintains a count of how many references point to it .",
+      "after": "Every object in Python maintains a count of how many references point to it [5].",
+      "reason": "The passage explicitly states that every object in Python maintains a count of its references."
+    }
+  ]
+}

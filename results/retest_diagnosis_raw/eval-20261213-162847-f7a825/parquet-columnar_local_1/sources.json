@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Tools to perform SQL analytics on 350TB of csv data",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/9662/tools-to-perform-sql-analytics-on-350tb-of-csv-data",
+  "snippet": "...\n...\nTools to perform SQL analytics on 350TB of csv data - Data Science Stack Exchange Tools to perform SQL analytics on 350TB of csv data Asked Jan 07 '16 at 02:33 Active Feb 10 '16 at 12:06 Viewed 531 times 4 In short, what would be the best method/tricks/techniques/tools for performing ad hoc sql (style) queries on 350TB of csv data? Would there be other options, tool wise that would do it faster if we dropped the \"sql\" requirement? Is my best option Hive and as many servers I can't get my",
+  "full_content": "...\n...\nTools to perform SQL analytics on 350TB of csv data - Data Science Stack Exchange Tools to perform SQL analytics on 350TB of csv data Asked Jan 07 '16 at 02:33 Active Feb 10 '16 at 12:06 Viewed 531 times 4 In short, what would be the best method/tricks/techniques/tools for performing ad hoc sql (style) queries on 350TB of csv data? Would there be other options, tool wise that would do it faster if we dropped the \"sql\" requirement? Is my best option Hive and as many servers I can't get my hands on? Would spark be of any benefit since this size of dataset wouldn't come close to fitting into memory? I have other related questions /ideas but don't want to bog this down. Background The data is or\n...\ns #1 we might want to compare all attributes between X dates and compare those attributes to Y data that is from a different UTC range. 3)We might want to figure out a single particular attribute and trend that from the earliest time we saw that attribute for a different particular attribute. These are my best examples as provided to me but other types of queries could exist. If you do have a question of why don't we cut out the middle man of the conversions of the binary data to CSV data, we could theoretically. However, the program that converts the files is quite old and is very involved. bigdata dataset data-wrangling edited Jan 09 '16 at 23:15 Kevin Vasko asked Jan 07 '16 at 02:33 Kevin\n...\nuld theoretically. However, the program that converts the files is quite old and is very involved. bigdata dataset data-wrangling edited Jan 09 '16 at 23:15 Kevin Vasko asked Jan 07 '16 at 02:33 Kevin Vasko 301 1 5 Welcome to the site :) What do you mean by performing ad hoc sql (style) queries on csv data? Unless and until your data is in a relational data store, you can't do SQL style queries(obviously) – Dawny33 Jan 07 '16 at 06:29 So for example we want to be able to try and do some discovery queries using a SQL like language (aggregation with sum, avg, group by etc). Hive, Impala, Drill, Presto, Sparksql all are SQL on Hadoop type tools but don't implement the full SQL standard. Fro exa",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Tools to perform SQL analytics on 350TB of csv data",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/9662/tools-to-perform-sql-analytics-on-350tb-of-csv-data",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Loaded But Wrong: Silent Analytical Errors in CSV Files That Load Successfully in Pandas, DuckDB and Polars",
+  "url": "https://doi.org/10.14569/ijacsa.2026.0171176",
+  "snippet": "Analysts tend to trust a CSV file that loads without error, and loading benchmarks such as Pollock measure how faithfully a reader reproduces a file, not whether answers computed from it are right. This study shows that a clean load is weak evidence of a correct answer. It adds an answer layer to Pollock: fixed aggregate queries with answer keys from each file's clean reference, and outcome classes separating loud failures from warned and silent wrong answers. The readers pandas, DuckDB and Pola",
+  "full_content": "Analysts tend to trust a CSV file that loads without error, and loading benchmarks such as Pollock measure how faithfully a reader reproduces a file, not whether answers computed from it are right. This study shows that a clean load is weak evidence of a correct answer. It adds an answer layer to Pollock: fixed aggregate queries with answer keys from each file's clean reference, and outcome classes separating loud failures from warned and silent wrong answers. The readers pandas, DuckDB and Polars were run in default, tolerant and format-informed settings on 2,285 answerable polluted files and 100 real files (21,465 runs, repeated with identical results). On the synthetic files, 38.8 percent of runs answered a nine-query workload wrongly with no exception or warning. The rate was 13.6 percent under Pollock's survey-prevalence weights, and in 12.5 percent of runs the tool's typed totals were also wrong. On the real files the rate was 15.6 percent. Tolerant options turned 2,368 loud failures into silent wrong answers, whereas declaring the file format roughly doubled the correct real-file answers of pandas and Polars. A perfect loading score did not guarantee a correct answer: 417 synthetic runs that loaded perfectly answered wrongly, all in Polars and nearly all because a trimmed row shifted values across columns. Pollock's cell score separated correct from wrong synthetic answers well within pandas but not within DuckDB. The rates describe this benchmark and workload, not real-world prevalence. Loading benchmarks should report answer-level outcomes beside structural fidelity.\n...\nhether answers computed from it are right. This study shows that a clean load is weak evidence of a correct answer. It adds an answer layer to Pollock: fixed aggregate queries with answer keys from each file's clean reference, and outcome classes separating loud failures from warned and silent wrong answers. The readers pandas, DuckDB and Polars were run in default, tolerant and format-informed settings on 2,285 answerable polluted files and 100 real files (21,465 runs, repeated with identical results). On the synthetic files, 38.8 percent of runs answered a nine-query workload wrongly with no exception or warning. The rate was 13.6 percent under Pollock's survey-prevalence weights, and in 1\n...\nLoaded But Wrong: Silent Analytical Errors in CSV Files That Load Successfully in Pandas, DuckDB and Polars The Science and Information (SAI) Organization publishes open-access peer-reviewed journals in computer science and artificial intelligence. Contact Info Email info@thesai.org Website thesai.org Follow Us Contact Info Email info@thesai.org Follow Us Research Article | Open Access | Loaded But Wrong: Silent Analytical Errors in CSV Files That Load Successfully in Pandas, DuckDB and Polars Author 1: Mohammed Hassouna Author 2: Amala Rajan Author 3: Alain Tcheukam Siwe Author 4: Nur Siyam Author 5: Hussain Al-Aqrabi Author 6: Mohammad Al-Antary International Journal of Advanced Computer S\n...\nuthor 1: Mohammed Hassouna Author 2: Amala Rajan Author 3: Alain Tcheukam Siwe Author 4: Nur Siyam Author 5: Hussain Al-Aqrabi Author 6: Mohammad Al-Antary International Journal of Advanced Computer Science and Applications (IJACSA) · Vol. 17, No. 11 · Published 2026 DOI: 10.14569/IJACSA.2026.0171176 Download PDF Cite Call for Papers Abstract Analysts tend to trust a CSV file that loads without error, and loading benchmarks such as Pollock measure how faithfully a reader reproduces a file, not whether answers computed from it are right. This study shows that a clean load is weak evidence of a correct answer. It adds an answer layer to Pollock: fixed aggregate queries with answer keys from ea",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Loaded But Wrong: Silent Analytical Errors in CSV Files That Load Successfully in Pandas, DuckDB and Polars",
+   "source": "https://doi.org/10.14569/ijacsa.2026.0171176",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "EliasLahham/Advanced-YouTube-Analytics",
+  "url": "https://github.com/EliasLahham/Advanced-YouTube-Analytics",
+  "snippet": "Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis.\n...\nGitHub - EliasLahham/Advanced-YouTube-Analytics: Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab ",
+  "full_content": "Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis.\n...\nGitHub - EliasLahham/Advanced-YouTube-Analytics: Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 11 Commits 11 Commits Folders and files Name Name Last commit message Last commit date README.md README.md advancedYouTubeAnalytics.py advancedYouTubeAnalytics.py haarcas\n...\numbnail? Title Length Capital Letter % Question in Title Tags in Video? To run: Create a new project Place haarcascade_frontalface_default.xml in your project folder Replace the API key placeholder with your Google API key Need help getting a Google API key? Click here *Depending on your API privileges, you are most likely limited to 500~ videos per day Face Detection Code by shantnu , modified by Me About Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis. Topics metadata-analyzer video-analytics video-metadata youtube youtube-analytics youtube-thumbnail-analysis youtube-video-metadata yt-analytics Resources Readme Activity \n...\nns menu Latest commit History 11 Commits 11 Commits Folders and files Name Name Last commit message Last commit date README.md README.md advancedYouTubeAnalytics.py advancedYouTubeAnalytics.py haarcascade_frontalface_default.xml haarcascade_frontalface_default.xml View all files Repository files navigation Advanced YouTube Analytics This script will utilize YouTube's Data API v3 to gather metadata from search queries and videos from channels depending on user input. In addition to the metadata provided by the API, I've added a few more fields to fill out like checking for faces in thumbnails, title length, is the title a question, and title capital letter percentage. All metadata will be exp",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "EliasLahham/Advanced-YouTube-Analytics",
+   "source": "https://github.com/EliasLahham/Advanced-YouTube-Analytics",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "SouravRoy-ETL/slothdb",
+  "url": "https://github.com/SouravRoy-ETL/slothdb",
+  "snippet": "An experimental embedded SQL engine in C++20. Query Parquet, CSV, JSON, Arrow, Avro, SQLite, and Excel files directly with SQL, in-process. Early-stage.\n...\nlothdb; slothdb.demo() \" That generates a 100 000-row CSV, runs three queries, and prints the side-by-side with DuckDB shown above. No files to find, no setup. # Your own files, same API. pandas round-trip in two lines: import slothdb , pandas as pd db = slothdb . connect () df = db . sql ( \"SELECT region, SUM(revenue) AS rev FROM 'sales.par",
+  "full_content": "An experimental embedded SQL engine in C++20. Query Parquet, CSV, JSON, Arrow, Avro, SQLite, and Excel files directly with SQL, in-process. Early-stage.\n...\nlothdb; slothdb.demo() \" That generates a 100 000-row CSV, runs three queries, and prints the side-by-side with DuckDB shown above. No files to find, no setup. # Your own files, same API. pandas round-trip in two lines: import slothdb , pandas as pd db = slothdb . connect () df = db . sql ( \"SELECT region, SUM(revenue) AS rev FROM 'sales.parquet' GROUP BY region\" ). fetchdf () In Node/JS - npm install @slothdb/wasm : import { SlothDB } from '@slothdb/wasm' ; const db = await SlothDB . create ( ) ; const { columns , rows } = db . query ( \"SELECT 1 AS n\" ) ; In the shell - download or build from source; then slothdb analytics.slothdb for a persistent single-file DB. What's new in 0.2.6 Engine \n...\n gap). Full spec, router signals, refusal policy: docs/ASK.md . Try it in 60 seconds In your browser - no install, no account: slothdb.org/playground . Full SlothDB compiled to WebAssembly, with a pre-loaded 1,000-row demo CSV + matching Parquet to compare format performance. Files you add stay on your machine. In Python - CPython 3.8+ on Linux / macOS / Windows (see latest release for published wheel tags; falls back to source build if no wheel matches): pip install slothdb python -c \" import slothdb; slothdb.demo() \" That generates a 100 000-row CSV, runs three queries, and prints the side-by-side with DuckDB shown above. No files to find, no setup. # Your own files, same API. pandas round\n...\n both operands to the result type with typed fast paths (int to double, int to bigint, float to double). bench/ directory at the repo root. All 43 ClickBench queries verbatim from ClickHouse/ClickBench plus a 16-query mixed suite, behind a generic Python runner. Reproducible side-by-side timing against DuckDB. See bench/README.md . 408 tests, 131,537 assertions, green on Windows / Linux / macOS. What's new in 0.2.3 GZIP and ZSTD Parquet decode. miniz handles codec=2 with a hand-rolled RFC 1952 header peel (the gzip wrapper miniz refuses by default). Vendored libzstd 1.5.6, decompression-only subset, adds about 50 KB to the binary and unblocks codec=6 files written by Spark / pyarrow / parque",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SouravRoy-ETL/slothdb",
+   "source": "https://github.com/SouravRoy-ETL/slothdb",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Huseynteymurzade28/euspinolia",
+  "url": "https://github.com/Huseynteymurzade28/euspinolia",
+  "snippet": "Zig-accelerated CSV parsing and columnar storage, exposed to Python via ctypes\n...\nGitHub - Huseynteymurzade28/euspinolia: Zig-accelerated CSV parsing and columnar storage, exposed to Python via ctypes · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags",
+  "full_content": "Zig-accelerated CSV parsing and columnar storage, exposed to Python via ctypes\n...\nGitHub - Huseynteymurzade28/euspinolia: Zig-accelerated CSV parsing and columnar storage, exposed to Python via ctypes · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 59 Commits 59 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows assets assets bench bench docs docs euspinolia euspinolia src src tests tests .gitignore .gitign\n...\n of Zig, tests included, and 1,250 of Python. Documentation The full documentation is a site, huseynteymurzade28.github.io/euspinolia : API reference — every function, method, argument and exception Internals — the Zig side, module by module, and the ABI Benchmarks — the numbers above, what they measure and why they come out that way Development — building, testing, cross-compiling wheels, releasing Changelog License MIT . About Zig-accelerated CSV parsing and columnar storage, exposed to Python via ctypes Resources Readme MIT license Activity Stars 3 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\n Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows assets assets bench bench docs docs euspinolia euspinolia src src tests tests .gitignore .gitignore CHANGELOG.md CHANGELOG.md LICENSE LICENSE README.md README.md build.zig build.zig build.zig.zon build.zig.zon hatch_build.py hatch_build.py mkdocs.yml mkdocs.yml pyproject.toml pyproject.toml View all files Repository files navigation euspinolia A small, educational CSV/table library with its engine in Zig and a thin ctypes layer in Python. It parses a CSV into typed columns, reduces, filters, sorts and groups them, and writes them back out — faster than pandas for most of that, with no depe",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Huseynteymurzade28/euspinolia",
+   "source": "https://github.com/Huseynteymurzade28/euspinolia",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "JackyJoh/jackydb",
+  "url": "https://github.com/JackyJoh/jackydb",
+  "snippet": "Read-only columnar storage engine and SQL query executor for CSV data, written in Go.\n...\nGitHub - JackyJoh/jackydb: Read-only columnar storage engine and SQL query executor for CSV data, written in Go. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tag",
+  "full_content": "Read-only columnar storage engine and SQL query executor for CSV data, written in Go.\n...\nGitHub - JackyJoh/jackydb: Read-only columnar storage engine and SQL query executor for CSV data, written in Go. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 33 Commits 33 Commits Folders and files Name Name Last commit message Last commit date src src .gitignore .gitignore README.md README.md go.mod go.mod notes.txt notes.txt test.csv test.csv test.jdb test.jdb View all files Repos\n...\nrs and files Name Name Last commit message Last commit date src src .gitignore .gitignore README.md README.md go.mod go.mod notes.txt notes.txt test.csv test.csv test.jdb test.jdb View all files Repository files navigation JackyDB A read-only columnar storage engine and SQL query executor, written in Go. MVP Load a CSV, convert to a custom binary columnar format ( .jdb ) Execute a SQL subset against .jdb files: SELECT , WHERE , GROUP BY + aggregates, ORDER BY Benchmark against raw CSV and DuckDB .jdb file format CURRENTLY: magic : 5 version : 1 col_count : 2 row_count : 8 -------------------- offset : 8 has_nulls : 1 type : 1 name_len : 1 name : name_len (repeat per column) -----------------\n...\nroup types. write the global footer. how a read goes: 1. read the trailing magic + footer_len, seek back to the global footer. 2. row N is in group N / X. jump to that group's footer. 3. the footer gives every region's size (bitmap = ceil(rows/8), int = rows*width, offset map = (rows+1)*entry_size, blob = blob_len), so the group's data start is footer_offset - sum of sizes, and each column's start is derived forward from there. About Read-only columnar storage engine and SQL query executor for CSV data, written in Go. Resources Readme Activity Stars 2 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "JackyJoh/jackydb",
+   "source": "https://github.com/JackyJoh/jackydb",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "micha-decker/duckdb-csv-loader",
+  "url": "https://github.com/micha-decker/duckdb-csv-loader",
+  "snippet": "Chrome side panel: explore CSV cost data with DuckDB WASM (e.g. Cursor usage exports)\n...\nng the file anywhere. If you have similar CSV exports (from Cursor or elsewhere), it works the same. A Chrome extension (Manifest V3) that opens in the side panel . Upload a CSV and explore it with DuckDB running entirely in your browser via WebAssembly—no server, no account, no data leaves your machine. Features Side panel UI — Click the toolbar icon to open the panel alongside any tab. CSV upload — Drag-a",
+  "full_content": "Chrome side panel: explore CSV cost data with DuckDB WASM (e.g. Cursor usage exports)\n...\nng the file anywhere. If you have similar CSV exports (from Cursor or elsewhere), it works the same. A Chrome extension (Manifest V3) that opens in the side panel . Upload a CSV and explore it with DuckDB running entirely in your browser via WebAssembly—no server, no account, no data leaves your machine. Features Side panel UI — Click the toolbar icon to open the panel alongside any tab. CSV upload — Drag-and-drop or browse; data is loaded into an in-memory DuckDB table named csv_data . Summary cards Total records — Row count. Metric total — Sums the first “amount-like” column (e.g. tokens, totals) matched by name. Shown as a plain number (no $ ). Total cost (USD) — If your CSV has a column \n...\nGitHub - micha-decker/duckdb-csv-loader: Chrome side panel: explore CSV cost data with DuckDB WASM (e.g. Cursor usage exports) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date dist dist public public src src .gitignore .gitignore README.md README.md package-lock.json package-lock.json package.json packa\n...\nay boundaries. SQL editor — Run any SELECT (and other supported statements) against csv_data . Pre-filled query includes a readable date_day when dates look like Unix time or are temporal types. Run button or Ctrl / Cmd + Enter to execute. Results table — Scrollable table for query output; errors from DuckDB are shown inline. Privacy All processing happens locally in Chrome . The extension does not send your CSV or queries to any remote service. Requirements Google Chrome (or Chromium) 114+ (side panel API) — everyone needs this. Node.js 18+ and npm — only if you want to build the extension yourself from source. If you only use the pre-built dist folder, you do not need Node. Install the ext",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "micha-decker/duckdb-csv-loader",
+   "source": "https://github.com/micha-decker/duckdb-csv-loader",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "utkarshgupta28/Chatbot-Using-DuckDB",
+  "url": "https://github.com/utkarshgupta28/Chatbot-Using-DuckDB",
+  "snippet": "This project focuses on creating a lightweight, local chatbot that utilizes DuckDB as the query engine for structured data. The chatbot can answer questions based on a dataset (e.g., CSV or Parquet files) and leverages natural language processing (NLP) to convert user input into SQL queries.\n...\ns users to interact with a structured IMDb dataset using natural language queries. The chatbot translates the queries to SQL, executes them using DuckDB, and displays the results via a Streamlit interfac",
+  "full_content": "This project focuses on creating a lightweight, local chatbot that utilizes DuckDB as the query engine for structured data. The chatbot can answer questions based on a dataset (e.g., CSV or Parquet files) and leverages natural language processing (NLP) to convert user input into SQL queries.\n...\ns users to interact with a structured IMDb dataset using natural language queries. The chatbot translates the queries to SQL, executes them using DuckDB, and displays the results via a Streamlit interface. Features Translate natural language questions into SQL Execute queries using DuckDB (embedded, no server required) Cleaned and trimmed IMDb dataset for faster queries Streamlit interface for real-time chat Fallback text responses for invalid or failed queries Results FrontEnd Backend About This project focuses on creating a lightweight, local chatbot that utilizes DuckDB as the query engine for structured data. The chatbot can answer questions based on a dataset (e.g., CSV or Parquet files\n...\nGitHub - utkarshgupta28/Chatbot-Using-DuckDB: This project focuses on creating a lightweight, local chatbot that utilizes DuckDB as the query engine for structured data. The chatbot can answer questions based on a dataset (e.g., CSV or Parquet files) and leverages natural language processing (NLP) to convert user input into SQL queries. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 4\n...\nte queries using DuckDB (embedded, no server required) Cleaned and trimmed IMDb dataset for faster queries Streamlit interface for real-time chat Fallback text responses for invalid or failed queries Results FrontEnd Backend About This project focuses on creating a lightweight, local chatbot that utilizes DuckDB as the query engine for structured data. The chatbot can answer questions based on a dataset (e.g., CSV or Parquet files) and leverages natural language processing (NLP) to convert user input into SQL queries. Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "utkarshgupta28/Chatbot-Using-DuckDB",
+   "source": "https://github.com/utkarshgupta28/Chatbot-Using-DuckDB",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

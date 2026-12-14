@@ -1,0 +1,226 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "A window function or analytic function is defined as a function which uses values from one or multiple rows to return a value for each row .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In SQL , a window function or analytic function [ 1 ] is a function which uses values from one or multiple rows to return a value for each row.",
+          "reason": "The source explicitly defines a window function exactly as stated in the claim.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A window function or analytic function is defined as a function which uses values from one or multiple rows to return a value for each row [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This contrasts with an aggregate function, which returns a single value for multiple rows .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "(This contrasts with an aggregate function , which returns a single value for multiple rows.)",
+          "reason": "The passage explicitly states that window functions return a value for each row, contrasting this with aggregate functions which return a single value for multiple rows.",
+          "combined": false,
+          "decider_p": 0.9962,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This contrasts with an aggregate function, which returns a single value for multiple rows [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Window functions must have an OVER clause; any function without an OVER clause is not a window function, but rather an aggregate or single-row (scalar) function .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Window functions have an OVER clause; any function without an OVER clause is not a window function, but rather an aggregate or single-row (scalar) function.",
+          "reason": "The passage explicitly states that a window function requires an OVER clause and defines functions without it as aggregates or scalar functions.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Window functions must have an OVER clause; any function without an OVER clause is not a window function, but rather an aggregate or single-row (scalar) function [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "According to the documentation, window functions are evaluated after aggregation, specifically after the GROUP BY clause and non-window aggregate functions .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Window functions are evaluated after aggregation (after the GROUP BY clause and non-window aggregate functions, for example).",
+          "reason": "The passage explicitly states that window functions are evaluated after aggregation and the GROUP BY clause.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "According to the documentation, window functions are evaluated after aggregation, specifically after the GROUP BY clause and non-window aggregate functions [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When a PARTITION BY clause is omitted, such as with an empty OVER() clause, then the entire result set is treated as a single partition .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If the PARTITION BY clause is omitted (such as with an empty OVER() clause), then the entire result set is treated as a single partition.",
+          "reason": "The passage explicitly states that omitting the PARTITION BY clause treats the result set as a single partition.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When a PARTITION BY clause is omitted, such as with an empty OVER() clause, then the entire result set is treated as a single partition [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "If the PARTITION BY clause is included, it groups rows into partitions, and the function is applied to each partition separately .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The PARTITION BY clause groups rows into partitions, and the function is applied to each partition separately.",
+          "reason": "The source text explicitly states that the PARTITION BY clause groups rows into partitions and applies the function to each partition separately.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If the PARTITION BY clause is included, it groups rows into partitions, and the function is applied to each partition separately [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The syntax for a window function includes the function name followed by expressions and an OVER clause containing either a window name or a window definition .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "function_name ([ expression [, expression ... ]]) OVER window_name\nfunction_name ([ expression [, expression ... ]]) OVER ( window_definition )",
+          "reason": "The passage explicitly states that the syntax includes the function name followed by expressions and an OVER clause containing either a window name or a window definition.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The syntax for a window function includes the function name followed by expressions and an OVER clause containing either a window name or a window definition [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Window functions were incorporated into the SQL:2003 standard and had functionality expanded in later specifications .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "History Window functions were incorporated into the SQL:2003 standard and had functionality expanded in later specifications.",
+          "reason": "The source text explicitly states that window functions were included in the SQL:2003 standard and expanded in later versions.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Window functions were incorporated into the SQL:2003 standard and had functionality expanded in later specifications [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Most databases support at least some flavour of window functions, though most vendors only implement a subset of the standard .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Most databases support at least some flavour of window functions. However, when we take a closer look it becomes clear that most vendors only implement a subset of the standard.",
+          "reason": "The passage explicitly states that while many databases support some window functions, most vendors implement only a subset of the standard.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Most databases support at least some flavour of window functions, though most vendors only implement a subset of the standard [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

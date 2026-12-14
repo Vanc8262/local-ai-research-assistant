@@ -1,0 +1,248 @@
+{
+  "summary": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The circuit breaker pattern is a design pattern used to prevent cascading failures by guarding calls directed toward a target service .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We analyse different deployment setups for circuit breaker, a design pattern for preventing cascading failures by guarding calls towards a target service.",
+          "reason": "The source explicitly defines the circuit breaker pattern as a design pattern used to prevent cascading failures by guarding calls towards a target service.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The circuit breaker pattern is a design pattern used to prevent cascading failures by guarding calls directed toward a target service [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It helps prevent cascading failures in distributed systems by providing a robust mechanism to gracefully handle service degradation .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It helps you prevent cascading failures in distributed systems by providing a robust mechanism to gracefully handle service degradation.",
+          "reason": "The source explicitly states that the implementation helps prevent cascading failures and provides a mechanism to handle service degradation.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It helps prevent cascading failures in distributed systems by providing a robust mechanism to gracefully handle service degradation [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When a microservice experiences failures, the circuit breaker pattern detects these faults and transitions between three states: closed, open, and half-open .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When a microservice experiences failures, the circuit breaker pattern detects these faults and transitions between three states: closed, open, and half-open.",
+          "reason": "The source explicitly states that the circuit breaker pattern detects faults and transitions between the three specified states.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When a microservice experiences failures, the circuit breaker pattern detects these faults and transitions between three states: closed, open, and half-open [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The circuit breaker acts as a proxy or intermediary for calls to external systems or services .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It acts as a proxy or intermediary for calls to external systems or services.",
+          "reason": "The source explicitly states that the circuit breaker acts as a proxy or intermediary for calls to external systems or services.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The circuit breaker acts as a proxy or intermediary for calls to external systems or services [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "If a service experiences frequent failures, the circuit breaker \"trips\" or \"opens,\" pausing all requests to the problematic service for a predefined time .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If a service experiences frequent failures, the circuit breaker 'trips' or 'opens,' pausing all requests to the problematic service for a predefined time.",
+          "reason": "The source explicitly states that the circuit breaker trips or opens when a service experiences frequent failures, pausing requests for a predefined time.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If a service experiences frequent failures, the circuit breaker \"trips\" or \"opens,\" pausing all requests to the problematic service for a predefined time [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This transition occurs when the error percentage exceeds a certain threshold, causing the circuit-breaker to transition from closed to open .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The precise way that the circuit opening and closing occurs is as follows: assuming the volume across a circuit meets a certain threshold; and if the error percentage exceeds the threshold error percentage; then the circuit-breaker transitions from closed to open; while it is open, it short-circuits all requests made against that circuit-breaker.",
+          "reason": "The source explicitly states that if the error percentage exceeds the threshold, the circuit-breaker transitions from closed to open.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This transition occurs when the error percentage exceeds a certain threshold, causing the circuit-breaker to transition from closed to open [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "While the circuit is open, it short-circuits all requests made against that circuit-breaker .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "while it is open, it short-circuits all requests made against that circuit-breaker.",
+          "reason": "The source explicitly states that when the circuit is open, it short-circuits all requests.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While the circuit is open, it short-circuits all requests made against that circuit-breaker [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "By pausing requests to a failing service, this behavior prevents the system from making futile calls .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If a service experiences frequent failures, the circuit breaker 'trips' or 'opens,' pausing all requests to the problematic service for a predefined time. This behavior prevents the system from making futile calls to a failing service, conserves system resources, and can potentially aid the failing service in recovering.",
+          "reason": "The passage explicitly states that pausing requests to a failing service prevents the system from making futile calls.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "By pausing requests to a failing service, this behavior prevents the system from making futile calls [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This action prevents additional strain on the troubled service , conserves system resources , and can potentially aid the failing service in recovering .",
+      "citations": [
+        "5",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "During this period, requests are automatically redirected or fail fast, preventing additional strain on the troubled service.",
+          "reason": "The source supports preventing strain and aiding recovery but does not explicitly mention conserving system resources.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This behavior prevents the system from making futile calls to a failing service, conserves system resources, and can potentially aid the failing service in recovering.",
+          "reason": "The passage explicitly states that the circuit breaker behavior conserves resources and aids recovery.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This action prevents additional strain on the troubled service [5], conserves system resources [7], and can potentially aid the failing service in recovering [7].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "The pattern is used to detect and prevent cascading request failures due to issues such as timeouts, unavailability, or slow network connectivity .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It is used to detect and prevent cascading request failures due to slow network connectivity, timeouts, unavailability, or unexpected system difficulties.",
+          "reason": "The source explicitly states that the circuit breaker pattern is used to detect and prevent cascading request failures due to the listed issues.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The pattern is used to detect and prevent cascading request failures due to issues such as timeouts, unavailability, or slow network connectivity [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

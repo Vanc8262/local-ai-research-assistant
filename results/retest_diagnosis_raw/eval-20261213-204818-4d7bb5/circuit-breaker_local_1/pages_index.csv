@@ -1,0 +1,9 @@
+index,bytes,first_200_chars
+1,3426,Circuit breaker design pattern The Circuit Breaker is a design pattern commonly used in software development to improve system resilience and fault tolerance . Circuit breaker pattern can prevent casc
+2,4716,"CIRCUIT BREAKER IN SYSTEMS BASED ON MICROSERVICES ARCHITECTURE | Advanced Information Systems Article Sidebar PDF DOI: https://doi.org/10.20998/2522-9052.2018.4.13 Keywords: microservices, Circuit Bre"
+3,4529,"GitHub - diegohce/ballbreaker: High-performance, thread-safe Circuit Breaker pattern implementation for Go. Prevent cascading failures in distributed systems. Stop the snowball. · GitHub Skip to conte"
+4,1197,"GitHub - alfar-kaleel/SpringBootCircuitBreakerPattern: Although allocation fails to send the response, still Student service is capable enough to work without failure.Stop the Allocation service and c"
+5,12744,"Microservices Circuit Breaker Patterns in 2026: Implementing Resilient Service Communication with Hystrix, Resilience4j, and Custom Solutions | HostMyCode Back to blog Blog Microservices Circuit Break"
+6,3804,"[1609.05830] Circuit Breakers, Discovery, and API Gateways in Microservices Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Software Engineering arXiv:1609"
+7,1223,"Circuit breaker (disambiguation) Look up circuit breaker in Wiktionary, the free dictionary. A circuit breaker is an automatic electrical switch. Circuit breaker or circuit breakers may also refer to:"
+8,3261,"The Return of the Monolith: Re-Examining Architectural Trade-Offs Between Monolithic and Microservices Systems in 2026 | Zenodo Skip to main Published August 31, 2026 | Version v1 Preprint Open The Re"

@@ -1,0 +1,675 @@
+{
+  "summary": {
+    "claims": 15,
+    "uncited": 0,
+    "supported": 15,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 35,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The circuit breaker pattern stops a failing service from bringing down the services that call it by acting as a protective state machine wrapped around dependency calls .",
+      "citations": [
+        "3",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The circuit breaker pattern stops cascading failures by wrapping calls to a flaky dependency.",
+          "reason": "The passage explicitly states that the circuit breaker pattern stops cascading failures by wrapping calls to dependencies, which aligns with the claim.",
+          "combined": false,
+          "decider_p": 0.9879,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The circuit breaker pattern, popularized by Michael Nygard in his 2007 book Release It!, is a stability pattern that prevents cascading failures in distributed systems by monitoring the health of downstream service calls and short-circuiting requests when a dependency is unhealthy. It operates as a three-state state machine: Closed (normal operation, requests flow through and failures are counted), Open (the breaker has tripped, all requests are immediately rejected without calling the downstream service), and Half-Open (a limited number of probe requests are allowed through to test whether the downstream service has recovered).",
+          "reason": "The passages confirm the claim by describing the circuit breaker as a state machine that prevents failing services from bringing down callers through short-circuiting.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The circuit breaker pattern stops a failing service from bringing down the services that call it by acting as a protective state machine wrapped around dependency calls [3, 11].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Rather than allowing a domino effect where a single component's failure exhausts resources and spreads upstream, the circuit breaker isolates the problem through a structured mechanism :",
+      "citations": [
+        "2",
+        "6",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Rather than allowing a domino effect where a single component's failure exhausts resources and spreads upstream, the circuit breaker isolates the problem through a structured mechanism",
+          "reason": "the model's quote is not in the source: The source explicitly describes the domino effect of resource exhaustion and spreading failures, which the circuit breaker isolates.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Instead of allowing one dependency's failure to spread across the entire system, we try to limit its blast radius.",
+          "reason": "The source explicitly states that the circuit breaker prevents a single component's failure from spreading upstream by limiting its impact.",
+          "combined": false,
+          "decider_p": 0.9594,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Rather than allowing a domino effect where a single component's failure exhausts resources and spreads upstream, the circuit breaker isolates the problem through a structured mechanism: without a breaker, a client keeps calling a broken service and waits for each request to timeout. Those waits consume threads, memory, and connections until the failure spreads upstream and degrades the whole system. The circuit breaker design pattern breaks that chain: once failures cross a threshold, it refuses to make the call and returns an error or fallback immediately.",
+          "reason": "the model's quote is not in the source: The source explicitly describes how a circuit breaker prevents resource exhaustion and upstream failure spread, which matches the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Rather than allowing a domino effect where a single component's failure exhausts resources and spreads upstream, the circuit breaker isolates the problem through a structured mechanism [2, 6, 10]:",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "During normal operations (the *Closed* state), requests flow freely to the downstream dependency while the circuit breaker continuously monitors outcomes, tracking errors like timeouts, 5xx responses, transport failures, and latency breaches against a predefined failure threshold .",
+      "citations": [
+        "7",
+        "11",
+        "18"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The closed state represents normal operation. All requests flow to the downstream service. The circuit breaker continuously monitors:\n- Error rates\n- Timeout rates\n- Latency\n- Failure counts\nAs long as these metrics remain within acceptable thresholds, the breaker stays closed.",
+          "reason": "The passages explicitly describe the Closed state as normal operation where requests flow freely and list the specific metrics monitored (errors, timeouts, latency, failure counts) against thresholds.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Closed (normal operation, requests flow through and failures are counted)",
+          "reason": "The source confirms that requests flow through in the Closed state but does not mention continuous monitoring of specific error types like timeouts or 5xx responses.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "18",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "State model Closed: normal traffic with rolling error/timeout counters.",
+          "reason": "The passage explicitly confirms that in the Closed state, normal traffic flows while the system tracks rolling error and timeout counters.",
+          "combined": false,
+          "decider_p": 0.9715,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "During normal operations (the *Closed* state), requests flow freely to the downstream dependency while the circuit breaker continuously monitors outcomes, tracking errors like timeouts, 5xx responses, transport failures, and latency breaches against a predefined failure threshold [7, 11, 18].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Once failures cross the configured threshold, the circuit breaker \"trips\" and transitions to the *Open* state .",
+      "citations": [
+        "3",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When the failure rate in the window crosses a configured threshold (say 50%), the breaker trips and transitions to Open.",
+          "reason": "The passage explicitly states that crossing a configured failure threshold causes the breaker to trip and transition to the Open state.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If failures cross it, the breaker trips and moves to open.",
+          "reason": "The source explicitly states that when failures cross the threshold, the circuit breaker trips and transitions to the open state.",
+          "combined": false,
+          "decider_p": 0.9906,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Once failures cross the configured threshold, the circuit breaker \"trips\" and transitions to the *Open* state [3, 10].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Blocking Requests: The breaker temporarily stops sending any requests to the unhealthy service, instantly short-circuiting calls and rejecting them (or returning a fallback/default response) without attempting the actual network call .",
+      "citations": [
+        "3",
+        "14",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Open State (Failing Fast)\nThe breaker is tripped. Every incoming request fails immediately with an error or returns a fallback response. No calls are made to the downstream service.",
+          "reason": "The passages explicitly state that in the Open state, requests fail immediately or return a fallback response without making calls to the downstream service.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Open: The breaker is \"tripped.\" Any further calls to processPayment are immediately rejected with an exception (like CircuitBreakerOpenException or the underlying exception if configured) without even attempting to call the PaymentService.",
+          "reason": "The source explicitly states that when the circuit is open, calls are immediately rejected without attempting the network call to the service.",
+          "combined": false,
+          "decider_p": 0.9913,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If failures exceed a threshold, the breaker \"opens,\" immediately rejecting further requests without even attempting the call.",
+          "reason": "The source explicitly states that the breaker rejects requests immediately without attempting the call when it opens.",
+          "combined": false,
+          "decider_p": 0.9735,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Blocking Requests:** The breaker temporarily stops sending any requests to the unhealthy service, instantly short-circuiting calls and rejecting them (or returning a fallback/default response) without attempting the actual network call [3, 14, 15].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Resource Protection: By failing fast, the calling service avoids waiting on slow timeouts or piling up doomed requests .",
+      "citations": [
+        "2",
+        "3",
+        "15",
+        "22"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It Protects Resources\n\nThread pools, connection pools, and CPU cycles are finite.",
+          "reason": "the decider doubts it (p 0.53, confidence 0.00); The source explicitly states that the circuit breaker protects resources like thread pools and connection pools.",
+          "combined": false,
+          "decider_p": 0.5319,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Instead of waiting for timeouts and piling up threads, your service fails fast and returns an error or a fallback response immediately.",
+          "reason": "The passage explicitly states that the circuit breaker allows the service to fail fast rather than waiting on timeouts or piling up threads.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Resource Protection \n\nBy preventing the dispatch of doomed requests, the breaker conserves threads, connections, and memory in the calling service.",
+          "reason": "The source explicitly defines Resource Protection as conserving resources by preventing doomed requests, which aligns with avoiding slow timeouts and piling up requests.",
+          "combined": false,
+          "decider_p": 0.9822,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "22",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "By failing fast, the calling service avoids waiting on slow timeouts or piling up doomed requests.",
+          "reason": "the model's quote is not in the source: The passages explicitly state that failing fast prevents requests from occupying resources while waiting for timeouts on a failing dependency.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Resource Protection:** By failing fast, the calling service avoids waiting on slow timeouts or piling up doomed requests [2][3][15][22].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "This prevents finite system resources—such as thread pools, connection pools, memory, and CPU cycles—from being consumed and exhausted, keeping the caller responsive .",
+      "citations": [
+        "2",
+        "3",
+        "15",
+        "22"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Thread pools, connection pools , and CPU cycles are finite. If remote calls hang, they consume those resources. Once exhausted, your service becomes unresponsive even if it is otherwise healthy.",
+          "reason": "the decider doubts it (p 0.28, confidence 0.15); The passage explicitly states that circuit breakers protect finite resources like thread pools and CPU cycles from exhaustion which would otherwise make the service unresponsive.",
+          "combined": false,
+          "decider_p": 0.2765,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Instead of waiting for timeouts and piling up threads, your service fails fast and returns an error or a fallback response immediately.",
+          "reason": "The source explicitly states that the circuit breaker prevents resource exhaustion by stopping calls to a failing service, which aligns with the claim about preventing consumption and exhaustion of finite system resources.",
+          "combined": false,
+          "decider_p": 0.9944,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "By preventing the dispatch of doomed requests, the breaker conserves threads, connections, and memory in the calling service.",
+          "reason": "The passage explicitly states that the breaker conserves threads, connections, and memory, which directly supports the claim about preventing finite system resources from being consumed.",
+          "combined": false,
+          "decider_p": 0.9822,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "22",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In both cases, there are failures. But the second scenario prevents those failures from consuming resources indefinitely.",
+          "reason": "The passage explicitly states that the circuit breaker prevents resource exhaustion (threads, connections) which aligns with the claim about preventing finite system resources from being consumed.",
+          "combined": false,
+          "decider_p": 0.9456,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This prevents finite system resources—such as thread pools, connection pools, memory, and CPU cycles—from being consumed and exhausted, keeping the caller responsive [2, 3, 15, 22].",
+      "verdict": "supported",
+      "support": "3 of 4"
+    },
+    {
+      "text": "Giving Breathing Room: By cutting off traffic, the circuit breaker relieves pressure on the downstream service, granting it the space and time it needs to recover rather than continuously bombarding it with a flood of traffic .",
+      "citations": [
+        "1",
+        "3",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This relieves pressure on the failing service and protects the overall system.",
+          "reason": "The passage explicitly states that blocking calls relieves pressure on the downstream service, matching the claim's core assertion.",
+          "combined": false,
+          "decider_p": 0.9903,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Protects the failing service : You stop piling on requests, giving it room to recover",
+          "reason": "The source explicitly states that stopping requests gives the failing service room to recover.",
+          "combined": false,
+          "decider_p": 0.9958,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This gives PaymentService time to recover without being bombarded by requests.",
+          "reason": "The source explicitly states that opening the circuit breaker allows the downstream service time to recover while preventing a flood of traffic.",
+          "combined": false,
+          "decider_p": 0.9906,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Giving Breathing Room:** By cutting off traffic, the circuit breaker relieves pressure on the downstream service, granting it the space and time it needs to recover rather than continuously bombarding it with a flood of traffic [1, 3, 14].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "To prevent the circuit from remaining shut permanently, a cooldown timer eventually triggers a transition to the *Half-Open* state .",
+      "citations": [
+        "14",
+        "22"
+      ],
+      "checks": [
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "After a configured waitDurationInOpenState (e.g., 30 seconds), it transitions to the Half-Open state.",
+          "reason": "The source explicitly states that after the timeout period, the circuit breaker transitions to the Half-Open state to allow recovery attempts.",
+          "combined": false,
+          "decider_p": 0.9932,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "22",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "But the circuit should not remain open forever. If it did, the system would never discover that the dependency has recovered.\n\nAfter a configured period, the Circuit Breaker can transition to HALF-OPEN.",
+          "reason": "The source explicitly states that the circuit breaks will transition to the Half-Open state after a configured period to avoid remaining open forever.",
+          "combined": false,
+          "decider_p": 0.9969,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To prevent the circuit from remaining shut permanently, a cooldown timer eventually triggers a transition to the *Half-Open* state [14, 22].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Here, the breaker cautiously tests the waters by allowing a limited number of trial or probe requests through to check if the downstream service has actually recovered :",
+      "citations": [
+        "3",
+        "11",
+        "20"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Half-Open State (Testing Recovery) This is the probe state. The breaker lets a small number of test requests through to the downstream service.",
+          "reason": "The passage explicitly describes the Half-Open state as a 'probe state' where the breaker allows a 'small number of test requests' to verify recovery.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Half-Open (a limited number of probe requests are allowed through to test whether the downstream service has recovered)",
+          "reason": "The passage explicitly defines the Half-Open state as allowing a limited number of probe requests to test service recovery.",
+          "combined": false,
+          "decider_p": 0.9957,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "20",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Half-Open The breaker is cautiously testing the waters. It permits a small, limited number of trial requests through to the real dependency while blocking the rest.",
+          "reason": "The passage explicitly states that the breaker is 'cautiously testing the waters' by allowing a limited number of trial requests through.",
+          "combined": false,
+          "decider_p": 0.995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Here, the breaker cautiously tests the waters by allowing a limited number of trial or probe requests through to check if the downstream service has actually recovered [3, 11, 20]:",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "If the test requests succeed, the breaker assumes the dependency is healthy and transitions back to the *Closed* state, resuming normal traffic .",
+      "citations": [
+        "10",
+        "14",
+        "20"
+      ],
+      "checks": [
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Half-open comes next. The breaker lets a few trial requests through to test whether the dependency recovered. If they succeed, it returns to closed.",
+          "reason": "The passages explicitly state that if trial requests succeed during the half-open state, the circuit breaker transitions back to the closed state.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If these calls succeed, the breaker assumes the PaymentService has recovered and transitions back to Closed.",
+          "reason": "The passage explicitly states that successful test calls lead to the assumption of recovery and a transition to the Closed state.",
+          "combined": false,
+          "decider_p": 0.9784,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "20",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If those trial calls succeed , the dependency is judged healthy and the breaker returns to Closed , resuming normal traffic.",
+          "reason": "The passage explicitly states that successful trial calls cause the breaker to transition back to the Closed state and resume normal traffic.",
+          "combined": false,
+          "decider_p": 0.9972,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If the test requests succeed, the breaker assumes the dependency is healthy and transitions back to the *Closed* state, resuming normal traffic [10, 14, 20].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "If any test call fails, the breaker snaps back to the *Open* state and restarts the cooldown period, preventing a premature flood of traffic from slamming a still-broken service .",
+      "citations": [
+        "14",
+        "20"
+      ],
+      "checks": [
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If these calls succeed, the breaker assumes the PaymentService has recovered and transitions back to Closed . If any of these test calls fail, it immediately trips back to Open , restarting the waitDurationInOpenState timer.",
+          "reason": "The source explicitly confirms that failing test calls cause the breaker to return to the Open state and reset the timer.",
+          "combined": false,
+          "decider_p": 0.9836,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "20",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If any trial call fails , the breaker assumes the dependency is still broken, snaps back to Open , and restarts the cooldown timer. This prevents a flood of traffic from slamming a service that has not actually recovered.",
+          "reason": "The source explicitly states that if a trial call fails during the Half-Open state, the breaker reverts to Open and resets the cooldown to prevent traffic flooding.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If any test call fails, the breaker snaps back to the *Open* state and restarts the cooldown period, preventing a premature flood of traffic from slamming a still-broken service [14, 20].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "While highly effective at containing blast radius for distinct failures, critical perspectives note that the standard circuit breaker model can have limitations in complex environments .",
+      "citations": [
+        "2",
+        "29"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "critical perspectives note that the standard circuit breaker model can have limitations in complex environments",
+          "reason": "The provided text describes benefits and principles of circuit breakers but does not mention their limitations in complex environments.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "29",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "While highly effective at containing blast radius for distinct failures, critical perspectives note that the standard circuit breaker model can have limitations in complex environments",
+          "reason": "the model's quote is not in the source: The passages explicitly state that the circuit breaker is effective at limiting blast radius but has limitations regarding partial failures and complex environments where the binary model breaks down.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2+29",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[2] In large distributed systems, they observed that a single overloaded dependency could exhaust all available threads in upstream services. | [2] Their solution was to wrap calls in circuit breakers and bulkheads to contain blast radius. | [29] A service can be \"up\" but slow, \"healthy\" but broken for one shard, or \"recovered\" in health checks while still failing real user requests. | [29] That is the paradox: the breaker is designed to limit blast radius, but if the dependency is not really monolithic, a blunt breaker can expand the blast radius by treating a local issue as a global one.",
+          "reason": "The sources collectively support the claim by detailing how circuit breakers contain blast radius in standard scenarios while highlighting their limitations in complex environments involving partial failures and misleading health states.",
+          "combined": true,
+          "decider_p": 0.9976,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While highly effective at containing blast radius for distinct failures, critical perspectives note that the standard circuit breaker model can have limitations in complex environments [2, 29].",
+      "verdict": "supported",
+      "support": "0 of 2 (together)"
+    },
+    {
+      "text": "For instance, a blunt or global circuit breaker may struggle during \"partial failures\" (where only a specific shard, region, or path is degraded), potentially turning a localized gray failure into a broader outage by incorrectly cutting off access or treating a partial issue as monolithic .",
+      "citations": [
+        "29"
+      ],
+      "checks": [
+        {
+          "index": "29",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "if the dependency is not really monolithic, a blunt breaker can expand the blast radius by treating a local issue as a global one.",
+          "reason": "The source explicitly states that a coarse (blunt) breaker treats a local issue as a global one, causing a broader outage.",
+          "combined": false,
+          "decider_p": 0.9871,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For instance, a blunt or global circuit breaker may struggle during \"partial failures\" (where only a specific shard, region, or path is degraded), potentially turning a localized gray failure into a broader outage by incorrectly cutting off access or treating a partial issue as monolithic [29].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Consequently, production systems often pair circuit breakers with finer-grained strategies like bulkheads, per-path controls, and timeouts to achieve robust fault isolation .",
+      "citations": [
+        "12",
+        "18",
+        "29"
+      ],
+      "checks": [
+        {
+          "index": "12",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The pattern's benefits include enhanced system observability through failure metrics, reduced latency from avoided retries, and integration with complementary techniques like timeouts, retries, and bulkheads for comprehensive fault isolation, particularly in microservices architectures.",
+          "reason": "The source explicitly states that circuit breakers are integrated with complementary techniques like bulkheads and timeouts for comprehensive fault isolation.",
+          "combined": false,
+          "decider_p": 0.9749,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "18",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Pair with timeout budgets, bulkheads (isolated worker pools), and explicit fallback behavior for non-critical paths.",
+          "reason": "The passage explicitly recommends pairing circuit breakers with bulkheads and other strategies to manage failures.",
+          "combined": false,
+          "decider_p": 0.9897,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "29",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "That is why mature architectures often prefer finer-grained isolation, bulkheads, and per-path or per-tenant controls when the dependency fails in pieces.",
+          "reason": "The passage explicitly states that mature architectures pair these specific strategies (bulkheads, per-path controls) to handle scenarios where dependencies fail partially, supporting the claim about achieving robust fault isolation.",
+          "combined": false,
+          "decider_p": 0.9736,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Consequently, production systems often pair circuit breakers with finer-grained strategies like bulkheads, per-path controls, and timeouts to achieve robust fault isolation [12, 18, 29].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    }
+  ]
+}

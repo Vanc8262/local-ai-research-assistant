@@ -1,0 +1,497 @@
+{
+  "summary": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 23,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "When a class inherits from multiple base classes, Python uses an algorithm called C3 Linearization (also known as C3 superclass linearization) to determine the order in which to search for methods and attributes .",
+      "citations": [
+        "2",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "C3 Linearization is a method used in Python to figure out the order in which classes should be checked when looking for a method or attribute in a hierarchy of classes. It's especially helpful in situations where a class inherits from multiple other classes (known as multiple inheritance ).",
+          "reason": "The source explicitly states that C3 Linearization determines the order for checking methods/attributes in multiple inheritance hierarchies.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In modern Python (3.x), the C3 Linearization (also known as the \"C3 superclass linearization\") is used to determine method resolution.",
+          "reason": "The passage explicitly states that C3 Linearization is the algorithm used in modern Python to determine the order for searching methods and attributes in multiple inheritance hierarchies.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When a class inherits from multiple base classes, Python uses an algorithm called **C3 Linearization** (also known as C3 superclass linearization) to determine the order in which to search for methods and attributes [2, 5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This ordered sequence is known as the Method Resolution Order (MRO), which is stored in every class's `__mro__` attribute or can be accessed via the `.mro()` method .",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The C3 Algorithm: How Python Decides Which Method to Call\nC3 takes any valid inheritance graph and flattens it into a single ordered tuple — the Method Resolution Order, stored in every class's `__mro__` attribute.",
+          "reason": "The passage explicitly states that the Method Resolution Order is stored in every class's __mro__ attribute.",
+          "combined": false,
+          "decider_p": 0.9911,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "This ordered sequence is known as the Method Resolution Order (MRO), which is stored in every class's `__mro__` attribute or can be accessed via the `.mro()` method .",
+          "reason": "the model's quote is not in the source: The passage explicitly states that the Method Resolution Order is stored in the __mro__ attribute and accessible via the .mro() method.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This ordered sequence is known as the **Method Resolution Order (MRO)**, which is stored in every class's `__mro__` attribute or can be accessed via the `.mro()` method [1, 5].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Python decides which parent class to search first (and the subsequent search path) by adhering to a specific set of rules and constraints defined by the C3 algorithm:",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The C3 linearization algorithm works on three fundamental rules: Inheritance graph determines the structure of method resolution order You must visit the super class only after the method of the local classes are visited Monotonicity: If A comes before B in one class's MRO, A should come before B in all subclasses The algorithm also follows these constraints: Children precede their parents If a class inherits from multiple classes, they are kept in the order specified in the tuple of the base class",
+          "reason": "The passage explicitly lists the specific rules and constraints defined by the C3 algorithm that determine the search path.",
+          "combined": false,
+          "decider_p": 0.9942,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Python decides which parent class to search first (and the subsequent search path) by adhering to a specific set of rules and constraints defined by the C3 algorithm: [7]",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "If a class inherits from multiple parent classes, Python respects the exact order in which those parents are listed in the class declaration (from left to right) .",
+      "citations": [
+        "3",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If a class inherits from multiple parent classes, the MRO should preserve the order in which the parent classes are listed in the class declaration.",
+          "reason": "The source explicitly states that the C3 algorithm preserves the order of parent classes listed in the declaration.",
+          "combined": false,
+          "decider_p": 0.9675,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "if there are multiple parents, they are checked in the order you list them in the class definition.",
+          "reason": "The passage explicitly states that parents are checked in the order listed in the class definition.",
+          "combined": false,
+          "decider_p": 0.996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If a class inherits from multiple parent classes, Python respects the exact order in which those parents are listed in the class declaration (from left to right) [3, 14].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "For example, in `class D(B, C):`, class `B` is listed before `C`, meaning Python will search `B` before `C` .",
+      "citations": [
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Python picks B 's version because B is listed first in the class definition: class D(B, C) .",
+          "reason": "The source explicitly states that B is checked before C because it appears first in the class definition syntax.",
+          "combined": false,
+          "decider_p": 0.995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For example, in `class D(B, C):`, class `B` is listed before `C`, meaning Python will search `B` before `C` [13].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Furthermore, a class is always the first element in its own MRO .",
+      "citations": [
+        "3",
+        "17"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The MRO of a class must include the class itself as the first element, followed by its parent classes in a specific order.",
+          "reason": "The passage explicitly states that the MRO includes the class itself as the first element.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "First, children appear before their parents. The class itself is always first in its own MRO.",
+          "reason": "The text explicitly states that the class itself is always the first element in its own MRO.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Furthermore, a class is always the first element in its own MRO [3, 17].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The algorithm merges the linearizations of the parent classes alongside the list of parents themselves .",
+      "citations": [
+        "12",
+        "19"
+      ],
+      "checks": [
+        {
+          "index": "12",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Definition: C3 Linearization defines MRO of any class C as the sum of C plus the merge of the linearizations of the parents and the list of parents.",
+          "reason": "The source explicitly states that the MRO is defined as the sum of the class plus the merge of its parents' linearizations and the list of parents.",
+          "combined": false,
+          "decider_p": 0.8098,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "19",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "the linearization of C is the sum of C plus the merge of the linearizations of the parents and the list of the parents.",
+          "reason": "The passage explicitly states that the linearization of C is the sum of C plus the merge of the linearizations of the parents and the list of the parents.",
+          "combined": false,
+          "decider_p": 0.9601,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The algorithm merges the linearizations of the parent classes alongside the list of parents themselves [12, 19].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "It ensures that base classes are extended consistently across the hierarchy without conflicting instructions .",
+      "citations": [
+        "16",
+        "18"
+      ],
+      "checks": [
+        {
+          "index": "16",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passages describe the C3 algorithm's rules and an example but do not contain the specific sentence claiming that it 'ensures that base classes are extended consistently across the hierarchy without conflicting instructions'. ",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "18",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "C3 linearization works by merging the MRO of parent classes in a way that ensures consistent order and avoids method conflicts.",
+          "reason": "The passage explicitly states that the C3 algorithm merges parent MROs to ensure consistent order and avoid conflicts.",
+          "combined": false,
+          "decider_p": 0.9556,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It ensures that base classes are extended consistently across the hierarchy without conflicting instructions [16, 18].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Python guarantees that the MRO is monotonic .",
+      "citations": [
+        "12",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "12",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "To resolve the above problem and introduce monotonicity, a new MRO algorithm was introduced.",
+          "reason": "the decider doubts it (p 0.16, confidence 0.35); The passage states that the new C3 Linearization algorithm was introduced specifically to ensure the Method Resolution Order is monotonic.",
+          "combined": false,
+          "decider_p": 0.1649,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A key requirement from an MRO is monotonicity: if class`B` appears before class `C` in the linearization of class `A`, then `B` should appear before `C` in the linearization of any class derived from `A`.",
+          "reason": "The passage explicitly defines monotonicity as a key requirement for the MRO, implying that Python's implementation adheres to this property.",
+          "combined": false,
+          "decider_p": 0.9881,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Python guarantees that the MRO is monotonic [12, 15].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "This means that if class $A$ appears before class $B$ in a parent class's MRO, $A$ will also appear before $B$ in any child subclass's MRO .",
+      "citations": [
+        "7",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Monotonicity: If A comes before B in one class's MRO, A should come before B in all subclasses",
+          "reason": "The passage explicitly states the monotonicity rule which matches the claim about MRO ordering consistency.",
+          "combined": false,
+          "decider_p": 0.8813,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "if class`B` appears before class `C` in the linearization of class `A`, then `B` should appear before `C` in the linearization of any class derived from `A`.",
+          "reason": "The text explicitly states the monotonicity rule required by MRO, which matches the claim that the relative order of classes in a parent's MRO must be preserved in any child subclass.",
+          "combined": false,
+          "decider_p": 0.8543,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This means that if class $A$ appears before class $B$ in a parent class's MRO, $A$ will also appear before $B$ in any child subclass's MRO [7, 15].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This prevents sub-classing from unexpectedly altering the resolution order and causing bugs .",
+      "citations": [
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "otherwise, creating a subclass may change the resolution order and introduce nasty bugs.",
+          "reason": "The passage directly states that creating a subclass can change the resolution order and cause bugs, matching the claim.",
+          "combined": false,
+          "decider_p": 0.8529,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This prevents sub-classing from unexpectedly altering the resolution order and causing bugs [15].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "If multiple parent classes share a common ancestor (forming a \"diamond\" shape), the C3 algorithm ensures that the shared ancestor is visited only *after* all of its subclasses have been checked, and it appears only once at the end of the MRO list (just before `object`) .",
+      "citations": [
+        "6",
+        "7",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The shared ancestor sinks to the end — which is exactly what makes the diamond problem solvable.",
+          "reason": "The passage explicitly states that the shared ancestor moves to the end of the MRO list to solve the diamond inheritance problem.",
+          "combined": false,
+          "decider_p": 0.9413,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Notice that class A appears only once at the end, even though both B and C inherit from it. This is the C3 linearization algorithm preventing the diamond problem.",
+          "reason": "The passage explicitly confirms that the shared ancestor appears only once at the end of the MRO list in a diamond inheritance scenario using the C3 algorithm.",
+          "combined": false,
+          "decider_p": 0.9044,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The provided text explains that the C3 algorithm avoids repeating classes and ensures consistency, but it never states that a shared ancestor is visited after all its subclasses.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If multiple parent classes share a common ancestor (forming a \"diamond\" shape), the C3 algorithm ensures that the shared ancestor is visited only *after* all of its subclasses have been checked, and it appears only once at the end of the MRO list (just before `object`) [6, 7, 10].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "You can inspect this final search path at any time by calling `ClassName.__mro__` or `ClassName.mro()` .",
+      "citations": [
+        "1",
+        "13",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The provided text explains what __mro__ is but does not mention the ClassName.mro() method or the ability to inspect it at any time.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "You can see any class's MRO by calling the .__mro__ attribute or the mro() method.",
+          "reason": "The passage explicitly states that the MRO can be inspected using both the __mro__ attribute and the mro() method, matching the claim exactly.",
+          "combined": false,
+          "decider_p": 0.985,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "You can see the MRO for any class by using the .mro() method or the __mro__ attribute.",
+          "reason": "The source explicitly states that both ClassName.mro() and ClassName.__mro__ can be used to inspect the MRO.",
+          "combined": false,
+          "decider_p": 0.9852,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "You can inspect this final search path at any time by calling `ClassName.__mro__` or `ClassName.mro()` [1, 13, 14].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Python stops searching and uses the first match it finds as it traverses this sequence .",
+      "citations": [
+        "13",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It's like a search order: Python checks class D first, then B, then C, then A, then object . The first match wins.",
+          "reason": "The passage explicitly describes the MRO as a search order where the first match found during traversal wins.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The first place it finds the method, it stops and uses that one.",
+          "reason": "The passage explicitly states that Python stops searching after finding the first match in the sequence.",
+          "combined": false,
+          "decider_p": 0.9826,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Python stops searching and uses the first match it finds as it traverses this sequence [13, 14].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

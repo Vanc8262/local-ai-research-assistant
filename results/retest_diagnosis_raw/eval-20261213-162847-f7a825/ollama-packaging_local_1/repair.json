@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 6,
+    "uncited": 1,
+    "supported": 4,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.833,
+    "citation_accuracy": 0.8,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 4,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The model weight format used is GGUF .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.51, confidence 0.00); The provided passages describe GGUF as a format designed to handle model weights and quantization."
+    },
+    {
+      "action": "removed",
+      "before": "Specific details regarding the engine's port are not provided in the sources.",
+      "after": "",
+      "reason": "no likely source supports it"
+    }
+  ]
+}

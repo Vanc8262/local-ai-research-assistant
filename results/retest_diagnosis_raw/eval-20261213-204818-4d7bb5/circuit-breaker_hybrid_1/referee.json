@@ -1,0 +1,670 @@
+{
+  "summary": {
+    "statements": 15,
+    "cited": 15,
+    "uncited": 0,
+    "supported": 15,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The circuit breaker pattern stops a failing service from bringing down the services that call it by acting as a protective state machine wrapped around dependency calls .",
+      "raw": "The circuit breaker pattern stops a failing service from bringing down the services that call it by acting as a protective state machine wrapped around dependency calls [3, 11].",
+      "citations": [
+        "3",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Rather than allowing a domino effect where a single component's failure exhausts resources and spreads upstream, the circuit breaker isolates the problem through a structured mechanism :",
+      "raw": "Rather than allowing a domino effect where a single component's failure exhausts resources and spreads upstream, the circuit breaker isolates the problem through a structured mechanism [2, 6, 10]:",
+      "citations": [
+        "2",
+        "6",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During normal operations (the *Closed* state), requests flow freely to the downstream dependency while the circuit breaker continuously monitors outcomes, tracking errors like timeouts, 5xx responses, transport failures, and latency breaches against a predefined failure threshold .",
+      "raw": "During normal operations (the *Closed* state), requests flow freely to the downstream dependency while the circuit breaker continuously monitors outcomes, tracking errors like timeouts, 5xx responses, transport failures, and latency breaches against a predefined failure threshold [7, 11, 18].",
+      "citations": [
+        "7",
+        "11",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Once failures cross the configured threshold, the circuit breaker \"trips\" and transitions to the *Open* state .",
+      "raw": "Once failures cross the configured threshold, the circuit breaker \"trips\" and transitions to the *Open* state [3, 10].",
+      "citations": [
+        "3",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Blocking Requests: The breaker temporarily stops sending any requests to the unhealthy service, instantly short-circuiting calls and rejecting them (or returning a fallback/default response) without attempting the actual network call .",
+      "raw": "**Blocking Requests:** The breaker temporarily stops sending any requests to the unhealthy service, instantly short-circuiting calls and rejecting them (or returning a fallback/default response) without attempting the actual network call [3, 14, 15].",
+      "citations": [
+        "3",
+        "14",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Resource Protection: By failing fast, the calling service avoids waiting on slow timeouts or piling up doomed requests .",
+      "raw": "**Resource Protection:** By failing fast, the calling service avoids waiting on slow timeouts or piling up doomed requests [2][3][15][22].",
+      "citations": [
+        "2",
+        "3",
+        "15",
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This prevents finite system resources\u2014such as thread pools, connection pools, memory, and CPU cycles\u2014from being consumed and exhausted, keeping the caller responsive .",
+      "raw": "This prevents finite system resources\u2014such as thread pools, connection pools, memory, and CPU cycles\u2014from being consumed and exhausted, keeping the caller responsive [2, 3, 15, 22].",
+      "citations": [
+        "2",
+        "3",
+        "15",
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Giving Breathing Room: By cutting off traffic, the circuit breaker relieves pressure on the downstream service, granting it the space and time it needs to recover rather than continuously bombarding it with a flood of traffic .",
+      "raw": "**Giving Breathing Room:** By cutting off traffic, the circuit breaker relieves pressure on the downstream service, granting it the space and time it needs to recover rather than continuously bombarding it with a flood of traffic [1, 3, 14].",
+      "citations": [
+        "1",
+        "3",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To prevent the circuit from remaining shut permanently, a cooldown timer eventually triggers a transition to the *Half-Open* state .",
+      "raw": "To prevent the circuit from remaining shut permanently, a cooldown timer eventually triggers a transition to the *Half-Open* state [14, 22].",
+      "citations": [
+        "14",
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Here, the breaker cautiously tests the waters by allowing a limited number of trial or probe requests through to check if the downstream service has actually recovered :",
+      "raw": "Here, the breaker cautiously tests the waters by allowing a limited number of trial or probe requests through to check if the downstream service has actually recovered [3, 11, 20]:",
+      "citations": [
+        "3",
+        "11",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If the test requests succeed, the breaker assumes the dependency is healthy and transitions back to the *Closed* state, resuming normal traffic .",
+      "raw": "If the test requests succeed, the breaker assumes the dependency is healthy and transitions back to the *Closed* state, resuming normal traffic [10, 14, 20].",
+      "citations": [
+        "10",
+        "14",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If any test call fails, the breaker snaps back to the *Open* state and restarts the cooldown period, preventing a premature flood of traffic from slamming a still-broken service .",
+      "raw": "If any test call fails, the breaker snaps back to the *Open* state and restarts the cooldown period, preventing a premature flood of traffic from slamming a still-broken service [14, 20].",
+      "citations": [
+        "14",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While highly effective at containing blast radius for distinct failures, critical perspectives note that the standard circuit breaker model can have limitations in complex environments .",
+      "raw": "While highly effective at containing blast radius for distinct failures, critical perspectives note that the standard circuit breaker model can have limitations in complex environments [2, 29].",
+      "citations": [
+        "2",
+        "29"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For instance, a blunt or global circuit breaker may struggle during \"partial failures\" (where only a specific shard, region, or path is degraded), potentially turning a localized gray failure into a broader outage by incorrectly cutting off access or treating a partial issue as monolithic .",
+      "raw": "For instance, a blunt or global circuit breaker may struggle during \"partial failures\" (where only a specific shard, region, or path is degraded), potentially turning a localized gray failure into a broader outage by incorrectly cutting off access or treating a partial issue as monolithic [29].",
+      "citations": [
+        "29"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, production systems often pair circuit breakers with finer-grained strategies like bulkheads, per-path controls, and timeouts to achieve robust fault isolation .",
+      "raw": "Consequently, production systems often pair circuit breakers with finer-grained strategies like bulkheads, per-path controls, and timeouts to achieve robust fault isolation [12, 18, 29].",
+      "citations": [
+        "12",
+        "18",
+        "29"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The circuit breaker pattern stops a failing service from bringing down the services that call it by acting as a protective state machine wrapped around dependency calls .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.926443,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The circuit breaker pattern stops a failing service from bringing down the services that call it by acting as a protective state machine wrapped around dependency calls .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937185,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than allowing a domino effect where a single component's failure exhausts resources and spreads upstream, the circuit breaker isolates the problem through a structured mechanism :",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.873076,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than allowing a domino effect where a single component's failure exhausts resources and spreads upstream, the circuit breaker isolates the problem through a structured mechanism :",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.876; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.876258,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than allowing a domino effect where a single component's failure exhausts resources and spreads upstream, the circuit breaker isolates the problem through a structured mechanism :",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.907; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.906977,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During normal operations (the *Closed* state), requests flow freely to the downstream dependency while the circuit breaker continuously monitors outcomes, tracking errors like timeouts, 5xx responses, transport failures, and latency breaches against a predefined failure threshold .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.051 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.050558,
+      "missing": [
+        "5xx"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During normal operations (the *Closed* state), requests flow freely to the downstream dependency while the circuit breaker continuously monitors outcomes, tracking errors like timeouts, 5xx responses, transport failures, and latency breaches against a predefined failure threshold .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.186 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.185696,
+      "missing": [
+        "5xx"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During normal operations (the *Closed* state), requests flow freely to the downstream dependency while the circuit breaker continuously monitors outcomes, tracking errors like timeouts, 5xx responses, transport failures, and latency breaches against a predefined failure threshold .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905641,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once failures cross the configured threshold, the circuit breaker \"trips\" and transitions to the *Open* state .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948019,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once failures cross the configured threshold, the circuit breaker \"trips\" and transitions to the *Open* state .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969411,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Blocking Requests: The breaker temporarily stops sending any requests to the unhealthy service, instantly short-circuiting calls and rejecting them (or returning a fallback/default response) without attempting the actual network call .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.879; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.879491,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Blocking Requests: The breaker temporarily stops sending any requests to the unhealthy service, instantly short-circuiting calls and rejecting them (or returning a fallback/default response) without attempting the actual network call .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.854; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.853851,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Blocking Requests: The breaker temporarily stops sending any requests to the unhealthy service, instantly short-circuiting calls and rejecting them (or returning a fallback/default response) without attempting the actual network call .",
+      "index": "15",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.205 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.204851,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Resource Protection: By failing fast, the calling service avoids waiting on slow timeouts or piling up doomed requests .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90913,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Resource Protection: By failing fast, the calling service avoids waiting on slow timeouts or piling up doomed requests .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.91749,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Resource Protection: By failing fast, the calling service avoids waiting on slow timeouts or piling up doomed requests .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.901; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.900706,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Resource Protection: By failing fast, the calling service avoids waiting on slow timeouts or piling up doomed requests .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916798,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This prevents finite system resources\u2014such as thread pools, connection pools, memory, and CPU cycles\u2014from being consumed and exhausted, keeping the caller responsive .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.747; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.747179,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This prevents finite system resources\u2014such as thread pools, connection pools, memory, and CPU cycles\u2014from being consumed and exhausted, keeping the caller responsive .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.531; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.531318,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This prevents finite system resources\u2014such as thread pools, connection pools, memory, and CPU cycles\u2014from being consumed and exhausted, keeping the caller responsive .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.885; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.88465,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This prevents finite system resources\u2014such as thread pools, connection pools, memory, and CPU cycles\u2014from being consumed and exhausted, keeping the caller responsive .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.872; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.872021,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Giving Breathing Room: By cutting off traffic, the circuit breaker relieves pressure on the downstream service, granting it the space and time it needs to recover rather than continuously bombarding it with a flood of traffic .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925707,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Giving Breathing Room: By cutting off traffic, the circuit breaker relieves pressure on the downstream service, granting it the space and time it needs to recover rather than continuously bombarding it with a flood of traffic .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937494,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Giving Breathing Room: By cutting off traffic, the circuit breaker relieves pressure on the downstream service, granting it the space and time it needs to recover rather than continuously bombarding it with a flood of traffic .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951623,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To prevent the circuit from remaining shut permanently, a cooldown timer eventually triggers a transition to the *Half-Open* state .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93116,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To prevent the circuit from remaining shut permanently, a cooldown timer eventually triggers a transition to the *Half-Open* state .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94469,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Here, the breaker cautiously tests the waters by allowing a limited number of trial or probe requests through to check if the downstream service has actually recovered :",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920791,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Here, the breaker cautiously tests the waters by allowing a limited number of trial or probe requests through to check if the downstream service has actually recovered :",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933399,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Here, the breaker cautiously tests the waters by allowing a limited number of trial or probe requests through to check if the downstream service has actually recovered :",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958966,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the test requests succeed, the breaker assumes the dependency is healthy and transitions back to the *Closed* state, resuming normal traffic .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96669,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the test requests succeed, the breaker assumes the dependency is healthy and transitions back to the *Closed* state, resuming normal traffic .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975676,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the test requests succeed, the breaker assumes the dependency is healthy and transitions back to the *Closed* state, resuming normal traffic .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952843,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If any test call fails, the breaker snaps back to the *Open* state and restarts the cooldown period, preventing a premature flood of traffic from slamming a still-broken service .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941538,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If any test call fails, the breaker snaps back to the *Open* state and restarts the cooldown period, preventing a premature flood of traffic from slamming a still-broken service .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935521,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While highly effective at containing blast radius for distinct failures, critical perspectives note that the standard circuit breaker model can have limitations in complex environments .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.039 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.038961,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While highly effective at containing blast radius for distinct failures, critical perspectives note that the standard circuit breaker model can have limitations in complex environments .",
+      "index": "29",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.888; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.88848,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For instance, a blunt or global circuit breaker may struggle during \"partial failures\" (where only a specific shard, region, or path is degraded), potentially turning a localized gray failure into a broader outage by incorrectly cutting off access or treating a partial issue as monolithic .",
+      "index": "29",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947305,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, production systems often pair circuit breakers with finer-grained strategies like bulkheads, per-path controls, and timeouts to achieve robust fault isolation .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.143 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.142894,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, production systems often pair circuit breakers with finer-grained strategies like bulkheads, per-path controls, and timeouts to achieve robust fault isolation .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.682; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.682483,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, production systems often pair circuit breakers with finer-grained strategies like bulkheads, per-path controls, and timeouts to achieve robust fault isolation .",
+      "index": "29",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.907; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.906989,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

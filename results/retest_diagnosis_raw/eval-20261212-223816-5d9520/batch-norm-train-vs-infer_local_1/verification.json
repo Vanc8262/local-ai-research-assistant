@@ -1,0 +1,258 @@
+{
+  "summary": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Batch normalization (BN) centers and normalizes the feature maps , [2209.14778].",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A critically important, ubiquitous, and yet poorly understood ingredient in modern deep networks (DNs) is batch normalization (BN), which centers and normalizes the feature maps.",
+          "reason": "The source explicitly states that batch normalization centers and normalizes the feature maps.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Batch normalization (BN) centers and normalizes the feature maps [1], [2209.14778].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It normalizes the layer inputs and normalizes the features of an input image using the statistics of a batch of images .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "address the problem by normalizing layer inputs. Our method draws its strength from making normalization a part of the model architecture and performing the normalization for each training mini-batch.",
+          "reason": "The source confirms normalization of layer inputs using batch statistics but does not explicitly state that it normalizes the features of an input image.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Batch Normalization (BN) (Ioffe and Szegedy 2015) normalizes the features of an input image via statistics of a batch of images and hence BN will bring the noise to the gradient of training loss.",
+          "reason": "The source confirms normalization of features using batch statistics but does not explicitly mention normalizing layer inputs.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "2+3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[2] address the problem by normalizing layer inputs. | [3] Batch Normalization (BN) (Ioffe and Szegedy 2015) normalizes the features of an input image via statistics of a batch of images and hence BN will bring the noise to the gradient of training loss.",
+          "reason": "The sources confirm that normalization is applied to layer inputs and features using batch statistics.",
+          "combined": true,
+          "decider_p": 0.9965,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It normalizes the layer inputs [2] and normalizes the features of an input image using the statistics of a batch of images [3].",
+      "verdict": "supported",
+      "support": "0 of 2 (together)"
+    },
+    {
+      "text": "During training, BN uses mini-batch statistics to normalize the activations, which introduces a dependence between mini-batch elements .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Batch Normalization (BN) uses mini-batch statistics to normalize the activations during training, introducing dependence between mini-batch elements.",
+          "reason": "The source explicitly states that BN uses mini-batch statistics to normalize activations and introduces dependence between mini-batch elements.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "During training, BN uses mini-batch statistics to normalize the activations, which introduces a dependence between mini-batch elements [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The method performs the normalization for each training mini-batch .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our method draws its strength from making normalization a part of the model architecture and performing the normalization for each training mini-batch.",
+          "reason": "The source explicitly states that the method performs normalization for each training mini-batch.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The method performs the normalization for each training mini-batch [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "BN addresses the phenomenon of internal covariate shift by normalizing layer inputs .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We refer to this phenomenon as internal covariate shift , and address the problem by normalizing layer inputs.",
+          "reason": "The passage explicitly states that the phenomenon of internal covariate shift is addressed by normalizing layer inputs.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "BN addresses the phenomenon of internal covariate shift by normalizing layer inputs [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Theoretically, BN is an unsupervised learning technique that adapts the geometry of a deep neural network's (DN) spline partition to match the data, independent of the DN's weights or gradient-based learning .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We demonstrate that BN is an unsupervised learning technique that -- independent of the DN's weights or gradient-based learning -- adapts the geometry of a DN's spline partition to match the data.",
+          "reason": "The source explicitly states that BN is an unsupervised technique that adapts the geometry of a DN's spline partition independently of weights or gradient-based learning.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Theoretically, BN is an unsupervised learning technique that adapts the geometry of a deep neural network's (DN) spline partition to match the data, independent of the DN's weights or gradient-based learning [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This adaptation provides a \"smart initialization\" that boosts the performance of DN learning .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BN provides a \"smart initialization\" that boosts the performance of DN learning, because it adapts even a DN initialized with random weights to align its spline partition with the data.",
+          "reason": "The source explicitly states that BN provides a 'smart initialization' that boosts the performance of DN learning.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This adaptation provides a \"smart initialization\" that boosts the performance of DN learning [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Furthermore, the variation of BN statistics between mini-batches introduces a dropout-like random perturbation to the partition boundaries and the decision boundary for classification problems .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We also show that the variation of BN statistics between mini-batches introduces a dropout-like random perturbation to the partition boundaries and hence the decision boundary for classification problems.",
+          "reason": "The source explicitly states that the variation of BN statistics between mini-batches introduces a dropout-like random perturbation to the partition and decision boundaries for classification problems.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Furthermore, the variation of BN statistics between mini-batches introduces a dropout-like random perturbation to the partition boundaries and the decision boundary for classification problems [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "BN provides a \"smart initialization\" that boosts the performance of DN learning .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BN provides a \"smart initialization\" that boosts the performance of DN learning, because it adapts even a DN initialized with random weights to align its spline partition with the data.",
+          "reason": "The source explicitly states that BN provides a \"smart initialization\" that boosts DN learning performance.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "BN provides a \"smart initialization\" that boosts the performance of DN learning [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In the context of spiking neural networks (SNNs), a training-inference-decoupled re-parameterization technique can fold the trained MPBN into the firing threshold, ensuring that MPBN does not introduce any extra time burden during inference .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To eliminate the induced time cost of MPBN, we also propose a training-inference-decoupled re-parameterization technique to fold the trained MPBN into the firing threshold. With the re-parameterization technique, the MPBN will not introduce any extra time burden in the inference.",
+          "reason": "The source explicitly states that the re-parameterization technique folds MPBN into the firing threshold to eliminate time cost during inference.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In the context of spiking neural networks (SNNs), a training-inference-decoupled re-parameterization technique can fold the trained MPBN into the firing threshold, ensuring that MPBN does not introduce any extra time burden during inference [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

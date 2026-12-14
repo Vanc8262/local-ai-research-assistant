@@ -1,0 +1,426 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 8,
+    "not_supported": 3,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.273,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Byte-Pair Encoding (BPE) is a subword tokenization algorithm used to build a fixed-size, manageable vocabulary for language models .",
+      "raw": "Byte-Pair Encoding (BPE) is a subword tokenization algorithm used to build a fixed-size, manageable vocabulary for language models [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Originally a data-compression technique from 1994, BPE was adapted for neural machine translation and modern large language models (such as GPT-2, RoBERTa, and LLaMA) .",
+      "raw": "Originally a data-compression technique from 1994, BPE was adapted for neural machine translation and modern large language models (such as GPT-2, RoBERTa, and LLaMA) [1, 13].",
+      "citations": [
+        "1",
+        "13"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Initialization: BPE training begins by processing a training corpus (often after normalization and pre-tokenization steps) .",
+      "raw": "**Initialization:** BPE training begins by processing a training corpus (often after normalization and pre-tokenization steps) [4, 8].",
+      "citations": [
+        "4",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While classic BPE initializes the vocabulary with a set of all unique base characters or characters plus end-of-word markers , modern byte-level BPE implementations initialize the base vocabulary with all 256 individual byte values (0\u2013255), ensuring full coverage so that virtually any input or rare word can be represented without encountering unknown (`<UNK>`) tokens .",
+      "raw": "While classic BPE initializes the vocabulary with a set of all unique base characters or characters plus end-of-word markers [2, 8], modern byte-level BPE implementations initialize the base vocabulary with all 256 individual byte values (0\u2013255), ensuring full coverage so that virtually any input or rare word can be represented without encountering unknown (`<UNK>`) tokens [13].",
+      "citations": [
+        "2",
+        "8",
+        "13"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Frequency Counting: The tokenizer scans the training corpus to compute the co-occurrence frequencies of every adjacent pair of symbols (such as characters or bytes) .",
+      "raw": "**Frequency Counting:** The tokenizer scans the training corpus to compute the co-occurrence frequencies of every adjacent pair of symbols (such as characters or bytes) [2, 13].",
+      "citations": [
+        "2",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Greedy Merging: The algorithm selects the single most frequent adjacent symbol pair in the corpus and merges them into a brand-new, composite subword symbol .",
+      "raw": "**Greedy Merging:** The algorithm selects the single most frequent adjacent symbol pair in the corpus and merges them into a brand-new, composite subword symbol [2, 8].",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This new symbol is added to the vocabulary, and an ordered merge rule is recorded in a merge table .",
+      "raw": "This new symbol is added to the vocabulary, and an ordered merge rule is recorded in a merge table [1, 2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Corpus Update: All contiguous occurrences of the merged pair within the corpus representation are replaced with the new composite symbol, and pair-frequency counts are updated accordingly .",
+      "raw": "**Corpus Update:** All contiguous occurrences of the merged pair within the corpus representation are replaced with the new composite symbol, and pair-frequency counts are updated accordingly [1, 2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Iteration and Termination: Steps 2 through 4 are repeated iteratively\u2014gradually building longer subwords from shorter pieces\u2014until a stopping criterion is met .",
+      "raw": "**Iteration and Termination:** Steps 2 through 4 are repeated iteratively\u2014gradually building longer subwords from shorter pieces\u2014until a stopping criterion is met [1, 4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The most common stopping criterion is reaching a predefined target vocabulary size (or completing a set number of merge operations corresponding to `vocab_size - base_size`) .",
+      "raw": "The most common stopping criterion is reaching a predefined target vocabulary size (or completing a set number of merge operations corresponding to `vocab_size - base_size`) [1, 6, 13].",
+      "citations": [
+        "1",
+        "6",
+        "13"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The final output of BPE training consists of the saved vocabulary and an ordered list of merge rules (the merge table), which together form the trained tokenizer used during inference to encode and decode text .",
+      "raw": "The final output of BPE training consists of the saved vocabulary and an ordered list of merge rules (the merge table), which together form the trained tokenizer used during inference to encode and decode text [1, 15].",
+      "citations": [
+        "1",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Byte-Pair Encoding (BPE) is a subword tokenization algorithm used to build a fixed-size, manageable vocabulary for language models .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949289,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Originally a data-compression technique from 1994, BPE was adapted for neural machine translation and modern large language models (such as GPT-2, RoBERTa, and LLaMA) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.116 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.115867,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Originally a data-compression technique from 1994, BPE was adapted for neural machine translation and modern large language models (such as GPT-2, RoBERTa, and LLaMA) .",
+      "index": "13",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.077 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.076561,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Initialization: BPE training begins by processing a training corpus (often after normalization and pre-tokenization steps) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94761,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Initialization: BPE training begins by processing a training corpus (often after normalization and pre-tokenization steps) .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.297; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.297076,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic BPE initializes the vocabulary with a set of all unique base characters or characters plus end-of-word markers , modern byte-level BPE implementations initialize the base vocabulary with all 256 individual byte values (0\u2013255), ensuring full coverage so that virtually any input or rare word can be represented without encountering unknown (`<UNK>`) tokens .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 255",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.86081,
+      "missing": [
+        "255"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic BPE initializes the vocabulary with a set of all unique base characters or characters plus end-of-word markers , modern byte-level BPE implementations initialize the base vocabulary with all 256 individual byte values (0\u2013255), ensuring full coverage so that virtually any input or rare word can be represented without encountering unknown (`<UNK>`) tokens .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 255",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.811772,
+      "missing": [
+        "255"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic BPE initializes the vocabulary with a set of all unique base characters or characters plus end-of-word markers , modern byte-level BPE implementations initialize the base vocabulary with all 256 individual byte values (0\u2013255), ensuring full coverage so that virtually any input or rare word can be represented without encountering unknown (`<UNK>`) tokens .",
+      "index": "13",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.109 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.108609,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Frequency Counting: The tokenizer scans the training corpus to compute the co-occurrence frequencies of every adjacent pair of symbols (such as characters or bytes) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.835; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.835167,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Frequency Counting: The tokenizer scans the training corpus to compute the co-occurrence frequencies of every adjacent pair of symbols (such as characters or bytes) .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.843; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.842709,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Greedy Merging: The algorithm selects the single most frequent adjacent symbol pair in the corpus and merges them into a brand-new, composite subword symbol .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938747,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Greedy Merging: The algorithm selects the single most frequent adjacent symbol pair in the corpus and merges them into a brand-new, composite subword symbol .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.913; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.913239,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This new symbol is added to the vocabulary, and an ordered merge rule is recorded in a merge table .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.829; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.828985,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This new symbol is added to the vocabulary, and an ordered merge rule is recorded in a merge table .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939627,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Corpus Update: All contiguous occurrences of the merged pair within the corpus representation are replaced with the new composite symbol, and pair-frequency counts are updated accordingly .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.571; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.570882,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Corpus Update: All contiguous occurrences of the merged pair within the corpus representation are replaced with the new composite symbol, and pair-frequency counts are updated accordingly .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.079 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.079118,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Iteration and Termination: Steps 2 through 4 are repeated iteratively\u2014gradually building longer subwords from shorter pieces\u2014until a stopping criterion is met .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 4",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.647111,
+      "missing": [
+        "4"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Iteration and Termination: Steps 2 through 4 are repeated iteratively\u2014gradually building longer subwords from shorter pieces\u2014until a stopping criterion is met .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.725; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.725045,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The most common stopping criterion is reaching a predefined target vocabulary size (or completing a set number of merge operations corresponding to `vocab_size - base_size`) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack vocab_size, base_size",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.224464,
+      "missing": [
+        "vocab_size",
+        "base_size"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The most common stopping criterion is reaching a predefined target vocabulary size (or completing a set number of merge operations corresponding to `vocab_size - base_size`) .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack base_size",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90301,
+      "missing": [
+        "base_size"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The most common stopping criterion is reaching a predefined target vocabulary size (or completing a set number of merge operations corresponding to `vocab_size - base_size`) .",
+      "index": "13",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack base_size",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.865106,
+      "missing": [
+        "base_size"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The final output of BPE training consists of the saved vocabulary and an ordered list of merge rules (the merge table), which together form the trained tokenizer used during inference to encode and decode text .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.875; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.875148,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The final output of BPE training consists of the saved vocabulary and an ordered list of merge rules (the merge table), which together form the trained tokenizer used during inference to encode and decode text .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.837; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.837011,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

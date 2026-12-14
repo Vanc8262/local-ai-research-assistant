@@ -1,0 +1,186 @@
+{
+  "summary": {
+    "statements": 7,
+    "cited": 7,
+    "uncited": 0,
+    "supported": 7,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.333,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "A window function is defined as a function that utilizes values from one or multiple rows to return a value for each row, which is a contrast to an aggregate function, which returns a single value for multiple rows .",
+      "raw": "A window function is defined as a function that utilizes values from one or multiple rows to return a value for each row, which is a contrast to an aggregate function, which returns a single value for multiple rows [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Window functions include an `OVER` clause; any function that lacks an `OVER` clause is considered an aggregate or single-row (scalar) function .",
+      "raw": "Window functions include an `OVER` clause; any function that lacks an `OVER` clause is considered an aggregate or single-row (scalar) function [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Window functions are evaluated after aggregation, meaning they are evaluated after the `GROUP BY` clause and non-window aggregate functions .",
+      "raw": "Window functions are evaluated after aggregation, meaning they are evaluated after the `GROUP BY` clause and non-window aggregate functions [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Window functions allow access to data within the records that are positioned immediately before and immediately after the current record .",
+      "raw": "Window functions allow access to data within the records that are positioned immediately before and immediately after the current record [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Calculating the maximum value of a field while simultaneously selecting related fields that are tied to the latest timestamp within a partition defined by a field, such as `id` .",
+      "raw": "Calculating the maximum value of a field while simultaneously selecting related fields that are tied to the latest timestamp within a partition defined by a field, such as `id` [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Generating rankings for attendance, which has been used in systems to manage gym members and record their daily attendance , .",
+      "raw": "Generating rankings for attendance, which has been used in systems to manage gym members and record their daily attendance [3], [7].",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Performing a calculation across a set of table rows that are somehow related to the current row .",
+      "raw": "Performing a calculation across a set of table rows that are somehow related to the current row [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "A window function is defined as a function that utilizes values from one or multiple rows to return a value for each row, which is a contrast to an aggregate function, which returns a single value for multiple rows .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956739,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Window functions include an `OVER` clause; any function that lacks an `OVER` clause is considered an aggregate or single-row (scalar) function .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972974,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Window functions are evaluated after aggregation, meaning they are evaluated after the `GROUP BY` clause and non-window aggregate functions .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967333,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Window functions allow access to data within the records that are positioned immediately before and immediately after the current record .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92187,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Calculating the maximum value of a field while simultaneously selecting related fields that are tied to the latest timestamp within a partition defined by a field, such as `id` .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.743; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.743094,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Generating rankings for attendance, which has been used in systems to manage gym members and record their daily attendance , .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.016 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.01554,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Generating rankings for attendance, which has been used in systems to manage gym members and record their daily attendance , .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.524; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.524156,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Performing a calculation across a set of table rows that are somehow related to the current row .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.888; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.888149,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

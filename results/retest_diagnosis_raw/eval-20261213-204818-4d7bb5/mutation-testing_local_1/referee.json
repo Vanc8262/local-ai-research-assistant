@@ -1,0 +1,278 @@
+{
+  "summary": {
+    "statements": 12,
+    "cited": 12,
+    "uncited": 0,
+    "supported": 12,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The effectiveness of a test data adequacy criterion is defined as the probability that a test set satisfying the criterion will expose a fault .",
+      "raw": "The effectiveness of a test data adequacy criterion is defined as the probability that a test set satisfying the criterion will expose a fault [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In the context of mutation testing, the quality of test cases is analyzed by making mutants of the original code and then killing them .",
+      "raw": "In the context of mutation testing, the quality of test cases is analyzed by making mutants of the original code and then killing them [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For each generated test set, the proportion of mutants killed or def-use associations covered is measured to estimate effectiveness .",
+      "raw": "For each generated test set, the proportion of mutants killed or def-use associations covered is measured to estimate effectiveness [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Experiments comparing mutation testing with all-uses criteria showed mixed results regarding which method was more effective at various coverage levels .",
+      "raw": "Experiments comparing mutation testing with all-uses criteria showed mixed results regarding which method was more effective at various coverage levels [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Mutation testing was found to be much more expensive than all-uses .",
+      "raw": "Mutation testing was found to be much more expensive than all-uses [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The relationship between coverage and effectiveness for fixed-sized test sets was explored and found to be nonlinear and, in many cases, nonmonotonic .",
+      "raw": "The relationship between coverage and effectiveness for fixed-sized test sets was explored and found to be nonlinear and, in many cases, nonmonotonic [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Considering the quality of tests is important because a class may have a low test effort because the associated tests are of poor quality, and not because the class is easier to test .",
+      "raw": "Considering the quality of tests is important because a class may have a low test effort because the associated tests are of poor quality, and not because the class is easier to test [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "An approach to measure testability proposes normalizing the test effort with respect to the test quality, which is quantified in terms of code coverage and mutation score .",
+      "raw": "An approach to measure testability proposes normalizing the test effort with respect to the test quality, which is quantified in terms of code coverage and mutation score [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In an automated system for proving AI-written tests catch bugs, a mutation score is used as part of a quality gate to measure an existing suite .",
+      "raw": "In an automated system for proving AI-written tests catch bugs, a mutation score is used as part of a quality gate to measure an existing suite [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The process involves a judge .",
+      "raw": "The process involves a judge [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A read-only report containing numbers from the audit is generated for each feature, resulting in a decision to ACCEPT or ESCALATE .",
+      "raw": "A read-only report containing numbers from the audit is generated for each feature, resulting in a decision to ACCEPT or ESCALATE [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Agents with separate roles perform the work, where a specific agent must not design the test plan but rather execute the quality checks .",
+      "raw": "Agents with separate roles perform the work, where a specific agent must not design the test plan but rather execute the quality checks [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The effectiveness of a test data adequacy criterion is defined as the probability that a test set satisfying the criterion will expose a fault .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959662,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In the context of mutation testing, the quality of test cases is analyzed by making mutants of the original code and then killing them .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978406,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For each generated test set, the proportion of mutants killed or def-use associations covered is measured to estimate effectiveness .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969484,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Experiments comparing mutation testing with all-uses criteria showed mixed results regarding which method was more effective at various coverage levels .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.983; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.982885,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mutation testing was found to be much more expensive than all-uses .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.987; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.986809,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The relationship between coverage and effectiveness for fixed-sized test sets was explored and found to be nonlinear and, in many cases, nonmonotonic .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977879,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Considering the quality of tests is important because a class may have a low test effort because the associated tests are of poor quality, and not because the class is easier to test .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96306,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "An approach to measure testability proposes normalizing the test effort with respect to the test quality, which is quantified in terms of code coverage and mutation score .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974968,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In an automated system for proving AI-written tests catch bugs, a mutation score is used as part of a quality gate to measure an existing suite .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944962,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The process involves a judge .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97498,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A read-only report containing numbers from the audit is generated for each feature, resulting in a decision to ACCEPT or ESCALATE .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956736,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Agents with separate roles perform the work, where a specific agent must not design the test plan but rather execute the quality checks .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.919; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918903,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

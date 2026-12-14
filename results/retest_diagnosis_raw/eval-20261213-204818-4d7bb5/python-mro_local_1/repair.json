@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 4,
+    "uncited": 1,
+    "supported": 1,
+    "partial": 1,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 0.75,
+    "citation_accuracy": 0.333,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 2,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 2,
+    "uncited": 0,
+    "supported": 2,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The provided sources do not contain information regarding how Python decides which parent class to search first when a class inherits from several base classes.",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage discusses single inheritance and metaclass-defined MRO but does not explain the algorithm for resolving multiple inheritance order."
+    },
+    {
+      "action": "rewritten",
+      "before": "Source discusses method resolution order (MRO) in the context of a single base class and mentions that a metaclass can define `mro()` to provide a custom tuple for `__mro__`, but it does not explain the specific rules or algorithm used to determine the order when multiple base classes are involved .",
+      "after": "Source discusses method resolution order (MRO) in the context of a single base class and mentions that a metaclass can define `mro()` to provide a custom tuple for `__mro__` [1].",
+      "reason": "The provided text mentions that a metaclass can define mro() but does not state that the source fails to explain the rules for multiple base classes."
+    },
+    {
+      "action": "removed",
+      "before": "Consequently, no part of the question can be answered using the provided knowledge or sources.",
+      "after": "",
+      "reason": "no likely source supports it"
+    }
+  ]
+}

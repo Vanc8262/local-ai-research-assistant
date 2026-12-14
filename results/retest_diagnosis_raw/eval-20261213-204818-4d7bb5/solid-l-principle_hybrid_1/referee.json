@@ -1,0 +1,429 @@
+{
+  "summary": {
+    "statements": 9,
+    "cited": 9,
+    "uncited": 0,
+    "supported": 9,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The 'L' in the SOLID object-oriented design principles stands for the Liskov Substitution Principle (LSP) .",
+      "raw": "The 'L' in the SOLID object-oriented design principles stands for the **Liskov Substitution Principle (LSP)** [5, 9].",
+      "citations": [
+        "5",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Practically, the Liskov Substitution Principle requires that objects of a superclass (or base class) must be replaceable with objects of its subclasses (derived types) without breaking the application or altering the correctness and behavior of the program .",
+      "raw": "Practically, the Liskov Substitution Principle requires that objects of a superclass (or base class) must be replaceable with objects of its subclasses (derived types) without breaking the application or altering the correctness and behavior of the program [2, 5, 7, 8].",
+      "citations": [
+        "2",
+        "5",
+        "7",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In simple terms, a client consuming a superclass or interface should not need to know or care about the underlying concrete implementation .",
+      "raw": "In simple terms, a client consuming a superclass or interface should not need to know or care about the underlying concrete implementation [3, 7].",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To achieve this, subclasses must uphold the behaviors, properties, and expectations of their parent class rather than violating them :",
+      "raw": "To achieve this, subclasses must uphold the behaviors, properties, and expectations of their parent class rather than violating them [4, 5]:",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Subclasses must behave in the same general way as the superclass .",
+      "raw": "Subclasses must behave in the same general way as the superclass [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Overridden methods in a subclass must accept the same input parameter values (or less restrictive validation rules) without enforcing stricter ones that could trigger unexpected exceptions .",
+      "raw": "Overridden methods in a subclass must accept the same input parameter values (or less restrictive validation rules) without enforcing stricter ones that could trigger unexpected exceptions [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Formally, as defined by Barbara Liskov and Jeannette Wing, if $\\Phi(x)$ is a property provable about objects $x$ of type $T$, then $\\Phi(y)$ should be true for objects $y$ of type $S$, where $S$ is a subtype of $T$ .",
+      "raw": "Formally, as defined by Barbara Liskov and Jeannette Wing, if $\\Phi(x)$ is a property provable about objects $x$ of type $T$, then $\\Phi(y)$ should be true for objects $y$ of type $S$, where $S$ is a subtype of $T$ [2, 3, 6, 7, 9].",
+      "citations": [
+        "2",
+        "3",
+        "6",
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The principle was first introduced by computer scientist Barbara Liskov in a 1987 conference keynote address titled \"Data abstraction and hierarchy\" .",
+      "raw": "The principle was first introduced by computer scientist **Barbara Liskov** in a 1987 conference keynote address titled \"Data abstraction and hierarchy\" [2, 3, 4, 6, 9].",
+      "citations": [
+        "2",
+        "3",
+        "4",
+        "6",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It was later formally defined in greater detail in a 1994 paper co-authored by Barbara Liskov and Jeannette Wing .",
+      "raw": "It was later formally defined in greater detail in a 1994 paper co-authored by Barbara Liskov and Jeannette Wing [2, 3, 6].",
+      "citations": [
+        "2",
+        "3",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The 'L' in the SOLID object-oriented design principles stands for the Liskov Substitution Principle (LSP) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977455,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The 'L' in the SOLID object-oriented design principles stands for the Liskov Substitution Principle (LSP) .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970868,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Practically, the Liskov Substitution Principle requires that objects of a superclass (or base class) must be replaceable with objects of its subclasses (derived types) without breaking the application or altering the correctness and behavior of the program .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935943,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Practically, the Liskov Substitution Principle requires that objects of a superclass (or base class) must be replaceable with objects of its subclasses (derived types) without breaking the application or altering the correctness and behavior of the program .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.842; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.84235,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Practically, the Liskov Substitution Principle requires that objects of a superclass (or base class) must be replaceable with objects of its subclasses (derived types) without breaking the application or altering the correctness and behavior of the program .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.912; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.912168,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Practically, the Liskov Substitution Principle requires that objects of a superclass (or base class) must be replaceable with objects of its subclasses (derived types) without breaking the application or altering the correctness and behavior of the program .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930876,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In simple terms, a client consuming a superclass or interface should not need to know or care about the underlying concrete implementation .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970094,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In simple terms, a client consuming a superclass or interface should not need to know or care about the underlying concrete implementation .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.602; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.602139,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To achieve this, subclasses must uphold the behaviors, properties, and expectations of their parent class rather than violating them :",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.882; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.881516,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To achieve this, subclasses must uphold the behaviors, properties, and expectations of their parent class rather than violating them :",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.562; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.561601,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Subclasses must behave in the same general way as the superclass .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95732,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Overridden methods in a subclass must accept the same input parameter values (or less restrictive validation rules) without enforcing stricter ones that could trigger unexpected exceptions .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921298,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Formally, as defined by Barbara Liskov and Jeannette Wing, if $\\Phi(x)$ is a property provable about objects $x$ of type $T$, then $\\Phi(y)$ should be true for objects $y$ of type $S$, where $S$ is a subtype of $T$ .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961106,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Formally, as defined by Barbara Liskov and Jeannette Wing, if $\\Phi(x)$ is a property provable about objects $x$ of type $T$, then $\\Phi(y)$ should be true for objects $y$ of type $S$, where $S$ is a subtype of $T$ .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945975,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Formally, as defined by Barbara Liskov and Jeannette Wing, if $\\Phi(x)$ is a property provable about objects $x$ of type $T$, then $\\Phi(y)$ should be true for objects $y$ of type $S$, where $S$ is a subtype of $T$ .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905845,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Formally, as defined by Barbara Liskov and Jeannette Wing, if $\\Phi(x)$ is a property provable about objects $x$ of type $T$, then $\\Phi(y)$ should be true for objects $y$ of type $S$, where $S$ is a subtype of $T$ .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966854,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Formally, as defined by Barbara Liskov and Jeannette Wing, if $\\Phi(x)$ is a property provable about objects $x$ of type $T$, then $\\Phi(y)$ should be true for objects $y$ of type $S$, where $S$ is a subtype of $T$ .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.089 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.089016,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The principle was first introduced by computer scientist Barbara Liskov in a 1987 conference keynote address titled \"Data abstraction and hierarchy\" .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.077 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.077268,
+      "missing": [
+        "Data abstraction and hierarchy"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The principle was first introduced by computer scientist Barbara Liskov in a 1987 conference keynote address titled \"Data abstraction and hierarchy\" .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937209,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The principle was first introduced by computer scientist Barbara Liskov in a 1987 conference keynote address titled \"Data abstraction and hierarchy\" .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.022 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.021893,
+      "missing": [
+        "Data abstraction and hierarchy"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The principle was first introduced by computer scientist Barbara Liskov in a 1987 conference keynote address titled \"Data abstraction and hierarchy\" .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970107,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The principle was first introduced by computer scientist Barbara Liskov in a 1987 conference keynote address titled \"Data abstraction and hierarchy\" .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965052,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It was later formally defined in greater detail in a 1994 paper co-authored by Barbara Liskov and Jeannette Wing .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 1994",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.81515,
+      "missing": [
+        "1994"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It was later formally defined in greater detail in a 1994 paper co-authored by Barbara Liskov and Jeannette Wing .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965608,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It was later formally defined in greater detail in a 1994 paper co-authored by Barbara Liskov and Jeannette Wing .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966537,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

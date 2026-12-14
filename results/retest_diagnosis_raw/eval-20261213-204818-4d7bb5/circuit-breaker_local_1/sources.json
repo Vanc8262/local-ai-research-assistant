@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Circuit breaker design pattern",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Circuit_breaker_design_pattern",
+  "snippet": "...The\n...\nCircuit breaker design pattern The Circuit Breaker is a design pattern commonly used in software development to improve system resilience and fault tolerance . Circuit breaker pattern can prevent cascading failures particularly in distributed systems . [ 1 ] In distributed systems, the Circuit Breaker pattern can be used to monitor service health and can detect failures dynamically. Unlike timeout -based methods, which can lead to delayed error responses or the premature failure of he",
+  "full_content": "...The\n...\nCircuit breaker design pattern The Circuit Breaker is a design pattern commonly used in software development to improve system resilience and fault tolerance . Circuit breaker pattern can prevent cascading failures particularly in distributed systems . [ 1 ] In distributed systems, the Circuit Breaker pattern can be used to monitor service health and can detect failures dynamically. Unlike timeout -based methods, which can lead to delayed error responses or the premature failure of healthy requests, the Circuit Breaker pattern can proactively identify unresponsive services and can prevent repeated attempts. This approach can enhance the user experience . [ 2 ] The circuit breaker pattern can\n...\nsts, the Circuit Breaker pattern can proactively identify unresponsive services and can prevent repeated attempts. This approach can enhance the user experience . [ 2 ] The circuit breaker pattern can be used in conjunction with other patterns, such as retry, fallback, and timeout, to enhance fault tolerance in systems. [ 3 ] Challenges According to Marc Brooker, circuit breakers can misinterpret a partial failure as total system failure and inadvertently bring down the entire system. In particular, sharded systems and cell-based architectures are vulnerable to this issue. A workaround is that the server indicates to the client which specific part is overloaded and the client uses a correspo\n...\nhe operation. If the requests are successful, then the circuit breaker will go to the closed state. However, if the requests continue to fail, then it goes back to open state. References ^ Machine Learning in Microservices Productionizing Microservices Architecture for Machine Learning Solutions . Packt Publishing. 2023. ISBN 9781804612149 . ^ Richards, Mark. Microservices AntiPatterns and Pitfalls . O'Reilly. ^ Kubernetes Native Microservices with Quarkus and MicroProfile . Manning. 2022. ISBN 9781638357155 . ^ Understanding Distributed Systems . ISBN 9781838430214 . ^ \"Will circuit breakers solve my problems?\" . ^ Argakoesoemah, Mohamad Daffa; Candra, Muhammad Zuhri Catur (2024). Developme",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Circuit breaker design pattern",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Circuit_breaker_design_pattern",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "CIRCUIT BREAKER IN SYSTEMS BASED ON MICROSERVICES ARCHITECTURE",
+  "url": "https://doi.org/10.20998/2522-9052.2018.4.13",
+  "snippet": "The subject of the article is a review of Circuit Breaker pattern in systems based on microservices architecture. The purpose of the article is to analyze the advantages and disadvantages of Circuit Breaker for microservices. Results. The precise way that the circuit opening and closing occurs is as follows: assuming the volume across a circuit meets a certain threshold; and if the error percentage exceeds the threshold error percentage; then the circuit-breaker transitions from closed to open; ",
+  "full_content": "The subject of the article is a review of Circuit Breaker pattern in systems based on microservices architecture. The purpose of the article is to analyze the advantages and disadvantages of Circuit Breaker for microservices. Results. The precise way that the circuit opening and closing occurs is as follows: assuming the volume across a circuit meets a certain threshold; and if the error percentage exceeds the threshold error percentage; then the circuit-breaker transitions from closed to open; while it is open, it short-circuits all requests made against that circuit-breaker. After some amount of time, the next single request is let through (this is the half-open state). If the request fails, the circuit-breaker returns to the open state for the duration of the sleep window. If the request succeeds, the circuit-breaker transitions to closed and the logic in 1 takes over again. Conclusions. Circuit Breaker has been reviewed and explained. This pattern is emerging as essential for the reliability, ease of access, and flexibility of MSAs. Since microservices is in its early development, we can expect more patterns like this to appear in the future. It is interesting that it is structural, in the sense that they do not change the operations that services offer. Being of this nature, their implementations benefit from parametricity to achieve reusability. However, their adoption also makes MSAs more complicated, and they influence the communication structures that will be enacted in a system. This suggests that methods for the programming and verification of communications among services should keep patterns such as these into account.\n...\nt will be enacted in a system. This suggests that methods for the programming and verification of communications among services should keep patterns such as these into account. Article Details How to Cite Molchanov, H., & Zhmaiev, A. (2018). CIRCUIT BREAKER IN SYSTEMS BASED ON MICROSERVICES ARCHITECTURE. Advanced Information Systems , 2 (4), 74–77. https://doi.org/10.20998/2522-9052.2018.4.13 More Citation Formats ACM ACS APA ABNT Chicago Harvard IEEE MLA Turabian Vancouver Issue Vol. 2 No. 4 (2018): Advanced Information Systems Section Information systems research Author Biographies Heorhii Molchanov, National Technical University “Kharkiv Polytechnic Institute”, Kharkiv Senior Lecturer of \n...\nc.akka.io/docs (last accessed August 20, 2018). Netflix Hystrix (2018), available at: https://github.com/Netflix/Hystrix/wiki/How-it-Works (last accessed August 21, 2018). Martin Fowler. Circuit Breaker (2018), available at: https://martinfowler.com/bliki/CircuitBreaker.html (last accessed August 21, 2018). Michael T. Nygard (2007), Release It! , 326 p., ISBN: 978-0-9787-3921-8. Cloud design patterns by Microsoft (2018), available at: https://docs.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker (last accessed August 30, 2018). Sam, Newman (2015), Building Microservices, O'Reilly Media, Inc., 282 p. Matthias, K. and Kane, S.P. (2015), Docker: Up & Running, O'Reilly Media, Inc.\n...\nCIRCUIT BREAKER IN SYSTEMS BASED ON MICROSERVICES ARCHITECTURE | Advanced Information Systems Article Sidebar PDF DOI: https://doi.org/10.20998/2522-9052.2018.4.13 Keywords: microservices, Circuit Breaker, Hystrix, software, hardware Main Article Content Heorhii Molchanov National Technical University “Kharkiv Polytechnic Institute”, Kharkiv https://orcid.org/0000-0001-9299-461X Anatolii Zhmaiev National Technical University “Kharkiv Polytechnic Institute”, Kharkiv https://orcid.org/0000-0002-4776-2526 Abstract The subject of the article is a review of Circuit Breaker pattern in systems based on microservices architecture. The purpose of the article is to analyze the advantages and disadvant",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CIRCUIT BREAKER IN SYSTEMS BASED ON MICROSERVICES ARCHITECTURE",
+   "source": "https://doi.org/10.20998/2522-9052.2018.4.13",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "diegohce/ballbreaker",
+  "url": "https://github.com/diegohce/ballbreaker",
+  "snippet": "High-performance, thread-safe Circuit Breaker pattern implementation for Go. Prevent cascading failures in distributed systems. Stop the snowball.\n...\ntal Kombat.\" 🛡️ License This project is licensed under the Apache License 2.0 - see the LICENSE file for details. BallBreaker — Stop the snowball. About High-performance, thread-safe Circuit Breaker pattern implementation for Go. Prevent cascading failures in distributed systems. Stop the snowball. pkg.go.dev/github.com/diegohce/ballbreaker Topics",
+  "full_content": "High-performance, thread-safe Circuit Breaker pattern implementation for Go. Prevent cascading failures in distributed systems. Stop the snowball.\n...\ntal Kombat.\" 🛡️ License This project is licensed under the Apache License 2.0 - see the LICENSE file for details. BallBreaker — Stop the snowball. About High-performance, thread-safe Circuit Breaker pattern implementation for Go. Prevent cascading failures in distributed systems. Stop the snowball. pkg.go.dev/github.com/diegohce/ballbreaker Topics circuit-breaker circuit-breaker-go circuit-breaker-pattern circuitbreaker go golang microservices reliability resilience Resources Readme Apache-2.0 license Contributing Contributing Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\ns a high-performance, thread-safe Circuit Breaker pattern implementation for Go. It helps you prevent cascading failures in distributed systems by providing a robust mechanism to gracefully handle service degradation. ✨ Features 🔒 Thread-Safe : Built with concurrency in mind using sync.Mutex . 🚀 Performant : Zero-allocation state transitions during steady state. 🛠️ Configurable : Thresholds for failures, successes, and recovery timeouts. 📊 State Inspection : Real-time monitoring of the circuit status. 🔔 Hooks : Support for OnStateChange callbacks for logging and metrics. ✅ Tested : ~95% code coverage and verified with -race detector. ⚡ Performance BallBreaker is designed for high-concurrency\n...\nGitHub - diegohce/ballbreaker: High-performance, thread-safe Circuit Breaker pattern implementation for Go. Prevent cascading failures in distributed systems. Stop the snowball. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows assets assets .gitignore .gitignore CON",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "diegohce/ballbreaker",
+   "source": "https://github.com/diegohce/ballbreaker",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "alfar-kaleel/SpringBootCircuitBreakerPattern",
+  "url": "https://github.com/alfar-kaleel/SpringBootCircuitBreakerPattern",
+  "snippet": "Although allocation fails to send the response, still Student service is capable enough to work without failure.Stop the Allocation service and check the response from student service\n...\nGitHub - alfar-kaleel/SpringBootCircuitBreakerPattern: Although allocation fails to send the response, still Student service is capable enough to work without failure.Stop the Allocation service and check the response from student service · GitHub Skip to content You signed in with another tab or window. Reload",
+  "full_content": "Although allocation fails to send the response, still Student service is capable enough to work without failure.Stop the Allocation service and check the response from student service\n...\nGitHub - alfar-kaleel/SpringBootCircuitBreakerPattern: Although allocation fails to send the response, still Student service is capable enough to work without failure.Stop the Allocation service and check the response from student service · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date AllocationApplication AllocationApplication DiscoveryServiceApplication DiscoveryServiceApplication SpringApplication2 SpringApplication2 View all files About Although allocation fails to send the response, still Student service is capable enough to work without failure.Stop the Allocation service and check the response from student service Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "alfar-kaleel/SpringBootCircuitBreakerPattern",
+   "source": "https://github.com/alfar-kaleel/SpringBootCircuitBreakerPattern",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Microservices Circuit Breaker Patterns in 2026: Implementing Resilient ...",
+  "url": "https://www.hostmycode.com/blog/microservices-circuit-breaker-patterns-2026-hystrix-resilience4j-custom-solutions",
+  "snippet": "Master microservices circuit breaker patterns for 2026. Compare Hystrix, Resilience4j implementations with real code examples and architecture.\n...\n microservices? Start with 50% failure rate over 20 requests, then adjust based on your SLA requirements. Critical services might use 30% thresholds while less critical services can tolerate 70%. Monitor actual failure patterns for 1-2 weeks before optimizing thresholds. Should circuit breakers wrap database connections or individual queries? Wrap co",
+  "full_content": "Master microservices circuit breaker patterns for 2026. Compare Hystrix, Resilience4j implementations with real code examples and architecture.\n...\n microservices? Start with 50% failure rate over 20 requests, then adjust based on your SLA requirements. Critical services might use 30% thresholds while less critical services can tolerate 70%. Monitor actual failure patterns for 1-2 weeks before optimizing thresholds. Should circuit breakers wrap database connections or individual queries? Wrap connection pools rather than individual queries for better resource management. Query-level circuit breakers can create false positives from slow analytical queries while connection-level breakers protect against actual database outages and connection exhaustion. How do circuit breakers interact with load balancers and service discovery? Circuit br\n...\nMicroservices Circuit Breaker Patterns in 2026: Implementing Resilient Service Communication with Hystrix, Resilience4j, and Custom Solutions | HostMyCode Back to blog Blog Microservices Circuit Breaker Patterns in 2026: Implementing Resilient Service Communication with Hystrix, Resilience4j, and Custom Solutions Master microservices circuit breaker patterns for 2026. Compare Hystrix, Resilience4j implementations with real code examples and architecture. By Anurag Singh Updated on Apr 17, 2026 Category: Blog Share article Copy link Circuit Breaker Fundamentals for Distributed Systems Circuit breakers prevent cascading failures in microservice architectures by monitoring service calls and fai\n...\nategory: Blog Share article Copy link Circuit Breaker Fundamentals for Distributed Systems Circuit breakers prevent cascading failures in microservice architectures by monitoring service calls and failing fast when downstream dependencies become unavailable. The pattern mirrors electrical circuit breakers - when too many failures occur, the circuit opens, stopping further attempts and allowing the failing service time to recover. Modern circuit breaker implementations track three states: Closed (normal operation), Open (blocking calls after failure threshold), and Half-Open (allowing test calls to check recovery). This simple state machine protects entire service meshes from the domino effec",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Microservices Circuit Breaker Patterns in 2026: Implementing Resilient ...",
+   "source": "https://www.hostmycode.com/blog/microservices-circuit-breaker-patterns-2026-hystrix-resilience4j-custom-solutions",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Circuit Breakers, Discovery, and API Gateways in Microservices",
+  "url": "http://arxiv.org/abs/1609.05830",
+  "snippet": "We review some of the most widely used patterns for the programming of microservices: circuit breaker, service discovery, and API gateway. By systematically analysing different deployment strategies for these patterns, we reach new insight especially for the application of circuit breakers. We also evaluate the applicability of Jolie, a language for the programming of microservices, for these patterns and report on other standard frameworks offering similar solutions. Finally, considerations for",
+  "full_content": "We review some of the most widely used patterns for the programming of microservices: circuit breaker, service discovery, and API gateway. By systematically analysing different deployment strategies for these patterns, we reach new insight especially for the application of circuit breakers. We also evaluate the applicability of Jolie, a language for the programming of microservices, for these patterns and report on other standard frameworks offering similar solutions. Finally, considerations for future developments are presented.\n...\nFabrizio Montesi and 1 other authors View PDF HTML (experimental) Abstract: We review some of the most widely used patterns for the programming of microservices: circuit breaker, service discovery, and API gateway. By systematically analysing different deployment strategies for these patterns, we reach new insight especially for the application of circuit breakers. We also evaluate the applicability of Jolie, a language for the programming of microservices, for these patterns and report on other standard frameworks offering similar solutions. Finally, considerations for future developments are presented. Subjects: Software Engineering (cs.SE) ; Distributed, Parallel, and Cluster Computing (c\n...\n[1609.05830] Circuit Breakers, Discovery, and API Gateways in Microservices Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Software Engineering arXiv:1609.05830 (cs) [Submitted on 19 Sep 2016 ( v1 ), last revised 21 Sep 2016 (this version, v2)] Title: Circuit Breakers, Discovery, and API Gateways in Microservices Authors: Fabrizio Montesi , Janine Weber View a PDF of the paper titled Circuit Breakers, Discovery, and API Gateways in Microservices, by Fabrizio Montesi and 1 other authors View PDF HTML (experimental) Abstract: We review some of the most widely used patterns for the programming of microservices: circuit breaker, service discovery, an\n...\n standard frameworks offering similar solutions. Finally, considerations for future developments are presented. Subjects: Software Engineering (cs.SE) ; Distributed, Parallel, and Cluster Computing (cs.DC) Cite as: arXiv:1609.05830 [cs.SE] (or arXiv:1609.05830v2 [cs.SE] for this version) https://doi.org/10.48550/arXiv.1609.05830 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Fabrizio Montesi [ view email ] [v1] Mon, 19 Sep 2016 17:09:14 UTC (44 KB) [v2] Wed, 21 Sep 2016 10:36:43 UTC (42 KB) Full-text links: Access Paper: View a PDF of the paper titled Circuit Breakers, Discovery, and API Gateways in Microservices, by Fabrizio Montesi and 1 other authors View PDF H",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Circuit Breakers, Discovery, and API Gateways in Microservices",
+   "source": "http://arxiv.org/abs/1609.05830",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Circuit breaker (disambiguation)",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Circuit_breaker_(disambiguation)",
+  "snippet": "\n...\nCircuit breaker (disambiguation) Look up circuit breaker in Wiktionary, the free dictionary. A circuit breaker is an automatic electrical switch. Circuit breaker or circuit breakers may also refer to: Trading curb or circuit breaker, a stock market term Circuit breaker (property tax) , a refund of property taxes to low-income households in the United States Richie Hawtin (born 1970) alias Circuit Breaker, an electronic musician and DJ \"Circuit Breaker\", a song from Röyksopp's album The Unde",
+  "full_content": "\n...\nCircuit breaker (disambiguation) Look up circuit breaker in Wiktionary, the free dictionary. A circuit breaker is an automatic electrical switch. Circuit breaker or circuit breakers may also refer to: Trading curb or circuit breaker, a stock market term Circuit breaker (property tax) , a refund of property taxes to low-income households in the United States Richie Hawtin (born 1970) alias Circuit Breaker, an electronic musician and DJ \"Circuit Breaker\", a song from Röyksopp's album The Understanding Circuit breaker design pattern , a design pattern in programming Circuit Breakers (video game) , a 1998 racing video game Circuit Breaker, a gadget blog on The Verge , an American technology news and media network Circuit Breaker, a fictional character and antagonist appearing in the Transformers comic books published by Marvel Comics . Circuit Breaker (DC Comics) , a superhero in DC Comics Circuit Breaker , the name Singapore gave its partial lockdown during the COVID-19 pandemic , and subsequently adopted by other countries. This article is issued from Wikipedia . The text is available under Creative Commons Attribution-Share Alike 4.0 unless otherwise noted. Additional terms may apply for the media files.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Circuit breaker (disambiguation)",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Circuit_breaker_(disambiguation)",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "The Return of the Monolith: Re-Examining Architectural Trade-Offs Between Monolithic and Microservices Systems in 2026",
+  "url": "https://doi.org/10.5281/zenodo.22198428",
+  "snippet": "Between roughly 2014 and 2021, microservices architecture became the default recommendation for new software systems, promoted as a near-universal solution to scalability, team autonomy, and deployment speed. By 2025-2026, however, a visible corrective trend has emerged: several well-documented engineering organisations have consolidated distributed systems back into monolithic or modular-monolithic designs, reporting substantial reductions in cost, latency, and operational burden. This paper re",
+  "full_content": "Between roughly 2014 and 2021, microservices architecture became the default recommendation for new software systems, promoted as a near-universal solution to scalability, team autonomy, and deployment speed. By 2025-2026, however, a visible corrective trend has emerged: several well-documented engineering organisations have consolidated distributed systems back into monolithic or modular-monolithic designs, reporting substantial reductions in cost, latency, and operational burden. This paper reviews the publicly documented evidence behind this shift, distinguishes verifiable case studies from unverifiable secondary claims, and argues that the apparent \"return of the monolith\" is best understood not as a rejection of distributed systems but as a correction of premature and organisationally unjustified decomposition. We situate the debate within the broader software engineering literature on refactoring and system evolution, and we propose a three-part right-sizing framework based on measured scaling constraints, team structure, and platform capacity. The framework is operationalised with concrete metrics and thresholds, offering practitioners a decision aid for choosing between a modular monolith and microservices. We also discuss emerging considerations—green software, cloud lock-in, and AI/ML workloads—that are increasingly relevant in 2026.\n...\nsed with concrete metrics and thresholds, offering practitioners a decision aid for choosing between a modular monolith and microservices. We also discuss emerging considerations—green software, cloud lock-in, and AI/ML workloads—that are increasingly relevant in 2026. Files Baliyan_MonolithicArchitectureTradeoffs_2026.pdf Files (87.1 kB) Name Size Baliyan_MonolithicArchitectureTradeoffs_2026.pdf md5:18b07641bff4e4aa95bb59c0efb51769 87.1 kB Preview Download 63 Views 58 Downloads Show more details All versions This version Views Total views 63 63 Downloads Total downloads 58 58 Data volume Total data volume 5.4 MB 5.4 MB More info on how stats are collected.... Versions External resources Ind\n...\nThe Return of the Monolith: Re-Examining Architectural Trade-Offs Between Monolithic and Microservices Systems in 2026 | Zenodo Skip to main Published August 31, 2026 | Version v1 Preprint Open The Return of the Monolith: Re-Examining Architectural Trade-Offs Between Monolithic and Microservices Systems in 2026 Authors/Creators Baliyan, Anurag 1 Show affiliations 1. Independent Researcher Description Between roughly 2014 and 2021, microservices architecture became the default recommendation for new software systems, promoted as a near-universal solution to scalability, team autonomy, and deployment speed. By 2025-2026, however, a visible corrective trend has emerged: several well-documented \n...\nnew software systems, promoted as a near-universal solution to scalability, team autonomy, and deployment speed. By 2025-2026, however, a visible corrective trend has emerged: several well-documented engineering organisations have consolidated distributed systems back into monolithic or modular-monolithic designs, reporting substantial reductions in cost, latency, and operational burden. This paper reviews the publicly documented evidence behind this shift, distinguishes verifiable case studies from unverifiable secondary claims, and argues that the apparent \"return of the monolith\" is best understood not as a rejection of distributed systems but as a correction of premature and organisation",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The Return of the Monolith: Re-Examining Architectural Trade-Offs Between Monolithic and Microservices Systems in 2026",
+   "source": "https://doi.org/10.5281/zenodo.22198428",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

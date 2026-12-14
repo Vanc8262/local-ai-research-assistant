@@ -1,0 +1,171 @@
+{
+  "summary": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "GGUF is used in the popular llama.cpp and ollama frameworks .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "However, existing attacks cannot be applied to more complex quantization methods, such as the GGUF family used in the popular ollama and llama.cpp frameworks.",
+          "reason": "The source explicitly states that GGUF is used in the popular ollama and llama.cpp frameworks.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "GGUF is used in the popular llama.cpp and ollama frameworks [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The GGUF format supports storage types such as f32, f16, and q8\\_0 .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Storage types: f32 (503 MB), f16 (254 MB), q8_0 (138 MB). Biases, LayerNorms and the position table always stay F32. Parameters Command line command does goldfish convert DIR -o OUT.gguf [--dtype f32|f16|q8_0] [--name N] Hugging Face directory ( config.json , tokenizer.json , pytorch_model.bin or model.safetensors ) → GGUF. Default f16",
+          "reason": "The source explicitly lists f32, f16, and q8_0 as supported storage types and shows they can be used in the GGUF conversion command.",
+          "combined": false,
+          "decider_p": 1.0,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The GGUF format supports storage types such as f32, f16, and q8\\_0 [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "To serve models locally, a specific file, such as M.gguf, is required when using the Goldfish server .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "goldfish serve -m M.gguf [--host 127.0.0.1] [--port 8080] [--model-id ID] HTTP server Common to generate , ppl , serve : flag default meaning -m, --model (required) goldfish GGUF",
+          "reason": "The command line usage shows that the 'goldfish serve' function requires a model specified via the -m flag, using M.gguf as an example.",
+          "combined": false,
+          "decider_p": 0.9958,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To serve models locally, a specific file, such as M.gguf, is required when using the Goldfish server [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The Goldfish server can be run using the command `goldfish serve -m M.gguf` .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "goldfish serve -m M.gguf [--host 127.0.0.1] [--port 8080] [--model-id ID] HTTP server Common to generate , ppl , serve : flag default meaning -m, --model (required)",
+          "reason": "The source explicitly lists the command structure for running the Goldfish server.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Goldfish server can be run using the command `goldfish serve -m M.gguf` [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This server can be configured to run on a specific port, such as 8080, and can use a host address like 127.0.0.1 .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "goldfish serve -m M.gguf [--host 127.0.0.1] [--port 8080] [--model-id ID] HTTP server",
+          "reason": "The source explicitly lists the command-line flags for setting the host and port.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This server can be configured to run on a specific port, such as 8080, and can use a host address like 127.0.0.1 [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The GGUF format utilizes mixed-precision K-quants, which are commonly used for post-training quantization of open-weight language models to reach consumer hardware .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Post-training quantization to the GGUF format's mixed-precision K-quants is commonly how open-weight language models reach consumer hardware, yet its effect on fine-grained lexical competence is uncharacterized.",
+          "reason": "The passage explicitly states that post-training quantization to GGUF's mixed-precision K-quants is commonly how models reach consumer hardware.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The GGUF format utilizes mixed-precision K-quants, which are commonly used for post-training quantization of open-weight language models to reach consumer hardware [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In addition to GGUF, the conversion process from a Hugging Face directory to GGUF uses files like `config.json`, `tokenizer.json`, `pytorch_model.bin`, or `model.safetensors` .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Hugging Face directory ( config.json , tokenizer.json , pytorch_model.bin or model.safetensors ) → GGUF.",
+          "reason": "The source explicitly lists these files as inputs for the conversion process to GGUF.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In addition to GGUF, the conversion process from a Hugging Face directory to GGUF uses files like `config.json`, `tokenizer.json`, `pytorch_model.bin`, or `model.safetensors` [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

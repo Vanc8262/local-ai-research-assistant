@@ -1,0 +1,272 @@
+{
+  "summary": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Gradient Boosting builds an ensemble of decision trees sequentially, adding predictors one after another where each new predictor corrects the errors of its predecessor .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Just like AdaBoost, Gradient Boosting works by sequentially adding predictors to an ensemble, each one correcting its predecessor.",
+          "reason": "The passage explicitly states that Gradient Boosting adds predictors sequentially to an ensemble where each corrects its predecessor, which matches the claim.",
+          "combined": false,
+          "decider_p": 0.9964,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Gradient Boosting builds an ensemble of decision trees sequentially, adding predictors one after another where each new predictor corrects the errors of its predecessor [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Unlike AdaBoost, which tweaks instance weights at every iteration, Gradient Boosting fits the new predictor to the residual errors made by the previous predictor .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "However, instead of tweaking the instance weights at every iteration like AdaBoost does, this method tries to fit the new predictor to the residual errors made by the previous predictor.",
+          "reason": "The source explicitly contrasts AdaBoost's weight adjustment with Gradient Boosting's residual fitting approach.",
+          "combined": false,
+          "decider_p": 0.9973,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Unlike AdaBoost, which tweaks instance weights at every iteration, Gradient Boosting fits the new predictor to the residual errors made by the previous predictor [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This method constructs an additive model in a forward stage-wise fashion, allowing for the optimization of arbitrary differentiable loss functions .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "GB builds an additive model in a forward stage-wise fashion; it allows for the optimization of arbitrary differentiable loss functions.",
+          "reason": "The passage explicitly states that GB (Gradient Boosting) constructs an additive model in a forward stage-wise fashion and optimizes arbitrary differentiable loss functions, which matches the claim.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This method constructs an additive model in a forward stage-wise fashion, allowing for the optimization of arbitrary differentiable loss functions [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In each stage, a regression tree is fit on the negative gradient of the given loss function .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In each stage a regression tree is fit on the negative gradient of the given loss function.",
+          "reason": "The source text explicitly states this sentence as part of the description of Gradient Boosting from scikit-learn documentation.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In each stage, a regression tree is fit on the negative gradient of the given loss function [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The final prediction is a weighted sum of these sequential predictors .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The final prediction is a weighted sum of the sequential predictors.",
+          "reason": "The passage explicitly states the claim regarding the final prediction being a weighted sum of sequential predictors in the context of boosting.",
+          "combined": false,
+          "decider_p": 0.9929,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The final prediction is a weighted sum of these sequential predictors [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Random Forest is formed by bagging any kind of estimator, but when applied to decision trees with additional technicalities, it is called Random Forest .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Same way that you can do a bagging with any kind of estimator, but if you do it with a decision tree and add a couple technichalities more, you can call it Random Forest.",
+          "reason": "The source explicitly states that Random Forest is defined as bagging applied to decision trees with additional technicalities.",
+          "combined": false,
+          "decider_p": 0.985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Random Forest is formed by bagging any kind of estimator, but when applied to decision trees with additional technicalities, it is called Random Forest [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In contrast, boosting improves unstable learners like decision trees by fitting subsequent weak estimators on residuals sequentially .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "\"Boosting has been shown to improve the predictive performance of unstable learners such as decision trees, but not of stable learners like support vector machines (SVM).\"",
+          "reason": "The passage explicitly states that boosting improves unstable learners like decision trees.",
+          "combined": false,
+          "decider_p": 0.9756,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In contrast, boosting improves unstable learners like decision trees by fitting subsequent weak estimators on residuals sequentially [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "While boosting trains trees sequentially to correct mistakes, modern implementations like XGBoost and LightGBM allow individual decision trees to be trained in parallel because nodes in the same depth do not depend on each other .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "While trees are trained sequentially, each individual decision tree is trained in parallel by using highly creative techniques. Most importantly, nodes in the same depth do not depend in each other, so you can paralelize them.",
+          "reason": "The passage explicitly states that XGBoost trains trees sequentially but allows parallel training of individual trees within a single model because nodes at the same depth are independent.",
+          "combined": false,
+          "decider_p": 0.9082,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While boosting trains trees sequentially to correct mistakes, modern implementations like XGBoost and LightGBM allow individual decision trees to be trained in parallel because nodes in the same depth do not depend on each other [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Furthermore, some variations combine both methods, such as \"Boosted Bagged Trees,\" where a single random sample of samples and features might be used periodically during the boosting rounds before fitting a tree .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Boosted Bagged Trees: Fit a decision tree to your data For i in N boosting rounds: Get the residuals if i mod bag_frequency == 0 (i.e., bag every 5 rounds): Take a single random sample of x% of the samples and y% of the features; use this random sample going forward fit tree to the",
+          "reason": "The passage explicitly describes the 'Boosted Bagged Trees' method where a random sample of samples and features is taken periodically during boosting rounds.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Furthermore, some variations combine both methods, such as \"Boosted Bagged Trees,\" where a single random sample of samples and features might be used periodically during the boosting rounds before fitting a tree [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Sources indicate that Gradient Boosting allows for building predictive functions of great complexity by layering on complexity slowly, unlike fitting a complex model in one go which can lead to high variance .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The power of gradient boosting is that it allows us to build predictive functions of great complexity. The issue with building predictive functions of great complexity is in the bias variance tradeoff. Large complexity means very low bias, which unfortunately is wed to very high variance. If you fit a complex model in one go (like a deep decision tree for example) you have done nothing to deal with this variance explosion, and you will find that your test error is very poor.",
+          "reason": "The passage explicitly states that fitting a complex model in one go leads to high variance and poor test error, while gradient boosting allows building complex functions by layering on complexity slowly.",
+          "combined": false,
+          "decider_p": 0.984,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Sources indicate that Gradient Boosting allows for building predictive functions of great complexity by layering on complexity slowly, unlike fitting a complex model in one go which can lead to high variance [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "If subsample parameters are set (e.g., to 0.75), only that percentage of rows is used per tree building, and all following trees focus on correcting mistakes rather than being built parallelly on the remaining data .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "So, with this context, if subsample is set to 0.75, first tree gets built with 75% of the data and all the following trees will focus on correcting mistakes.",
+          "reason": "The passage confirms that only the specified percentage of rows is used per tree and subsequent trees focus on correcting mistakes.",
+          "combined": false,
+          "decider_p": 0.9281,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If subsample parameters are set (e.g., to 0.75), only that percentage of rows is used per tree building, and all following trees focus on correcting mistakes rather than being built parallelly on the remaining data [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

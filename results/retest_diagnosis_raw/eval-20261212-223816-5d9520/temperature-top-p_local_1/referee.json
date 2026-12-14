@@ -1,0 +1,322 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 11,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.25,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Large Language Models (LLMs) generate text by sampling the next token from a probability distribution over the vocabulary at each decoding step , , .",
+      "raw": "Large Language Models (LLMs) generate text by sampling the next token from a probability distribution over the vocabulary at each decoding step [2], [3], [4].",
+      "citations": [
+        "2",
+        "3",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Temperature is a crucial hyperparameter that controls the trade-off between exploration and exploitation during text generation .",
+      "raw": "Temperature is a crucial hyperparameter that controls the trade-off between exploration and exploitation during text generation [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sampling temperature directly controls the exploration\u2013exploitation trade-off by modulating policy entropy .",
+      "raw": "Sampling temperature directly controls the exploration\u2013exploitation trade-off by modulating policy entropy [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "High temperatures encourage diverse but noisy outputs .",
+      "raw": "High temperatures encourage diverse but noisy outputs [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, low temperatures produce focused outputs but may cause premature convergence .",
+      "raw": "Conversely, low temperatures produce focused outputs but may cause premature convergence [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Scaling logits by a large temperature can increase the entropy of scores .",
+      "raw": "Scaling logits by a large temperature can increase the entropy of scores [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Popular sampling methods, such as top-p (nucleus sampling), often struggle to balance quality and diversity , .",
+      "raw": "Popular sampling methods, such as top-p (nucleus sampling), often struggle to balance quality and diversity [2], [3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, these methods struggle to balance coherence and creativity when using higher temperatures .",
+      "raw": "Specifically, these methods struggle to balance coherence and creativity when using higher temperatures [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "High temperatures can lead to incoherent or repetitive outputs , , .",
+      "raw": "High temperatures can lead to incoherent or repetitive outputs [2], [3], [4].",
+      "citations": [
+        "2",
+        "3",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Some frameworks propose methods to adapt temperature control, such as Temperature Adaptive Meta Policy Optimization (TAMPO), which recasts temperature control as a learnable meta-policy .",
+      "raw": "Some frameworks propose methods to adapt temperature control, such as Temperature Adaptive Meta Policy Optimization (TAMPO), which recasts temperature control as a learnable meta-policy [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Another approach, Introspective LLM, is a hierarchical reinforcement learning framework that learns to control sampling temperature during generation .",
+      "raw": "Another approach, Introspective LLM, is a hierarchical reinforcement learning framework that learns to control sampling temperature during generation [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Large Language Models (LLMs) generate text by sampling the next token from a probability distribution over the vocabulary at each decoding step , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921255,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Large Language Models (LLMs) generate text by sampling the next token from a probability distribution over the vocabulary at each decoding step , , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940212,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Large Language Models (LLMs) generate text by sampling the next token from a probability distribution over the vocabulary at each decoding step , , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944684,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Temperature is a crucial hyperparameter that controls the trade-off between exploration and exploitation during text generation .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933014,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sampling temperature directly controls the exploration\u2013exploitation trade-off by modulating policy entropy .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949337,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High temperatures encourage diverse but noisy outputs .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970144,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, low temperatures produce focused outputs but may cause premature convergence .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936864,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scaling logits by a large temperature can increase the entropy of scores .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977167,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Popular sampling methods, such as top-p (nucleus sampling), often struggle to balance quality and diversity , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918025,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Popular sampling methods, such as top-p (nucleus sampling), often struggle to balance quality and diversity , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.898; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.898045,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, these methods struggle to balance coherence and creativity when using higher temperatures .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964888,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High temperatures can lead to incoherent or repetitive outputs , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96933,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High temperatures can lead to incoherent or repetitive outputs , , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973675,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High temperatures can lead to incoherent or repetitive outputs , , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.520; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.520397,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Some frameworks propose methods to adapt temperature control, such as Temperature Adaptive Meta Policy Optimization (TAMPO), which recasts temperature control as a learnable meta-policy .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929388,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Another approach, Introspective LLM, is a hierarchical reinforcement learning framework that learns to control sampling temperature during generation .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92554,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

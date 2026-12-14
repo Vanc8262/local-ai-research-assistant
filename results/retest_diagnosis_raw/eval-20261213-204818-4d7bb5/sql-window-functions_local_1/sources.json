@@ -1,0 +1,146 @@
+[
+ {
+  "title": "SQL (Hive): using window functions while aggregating with GROUP BY",
+  "url": "https://stackoverflow.com/questions/63619460/sql-hive-using-window-functions-while-aggregating-with-group-by",
+  "snippet": "I have the following table in Athena ( Hive / Presto ): CREATE EXTERNAL TABLE tmp ( id STRING, updated_at TIMESTAMP, location STRING, direction STRING ) LOCATION 's3://path'; I need to aggregate and count on the id field and at the same time select location and direction that are relative to the latest timestamp within the group (partition again is on id ). So far I came up with the following query leveraging window functions first and group by after: SELECT b.id, MAX(b.latest_location) AS \"late",
+  "full_content": "I have the following table in Athena ( Hive / Presto ): CREATE EXTERNAL TABLE tmp ( id STRING, updated_at TIMESTAMP, location STRING, direction STRING ) LOCATION 's3://path'; I need to aggregate and count on the id field and at the same time select location and direction that are relative to the latest timestamp within the group (partition again is on id ). So far I came up with the following query leveraging window functions first and group by after: SELECT b.id, MAX(b.latest_location) AS \"latest_location\", -- It seems it is not possible to use first_value() on GROUP BY MAX(b.latest_direction) AS \"latest_direction\", COUNT(*) AS \"total\" FROM ( SELECT a.id, first_value(a.location) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_location\", first_value(a.direction) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_direction\" FROM tmp a ) b GROUP BY b.id; I have first tried to do the group by aggregation and the window aggregation at the same time, but it seems that this is not allowed by the engine. Is it possible to write a more efficient query (maybe without the subquery)?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SQL (Hive): using window functions while aggregating with GROUP BY",
+   "source": "https://stackoverflow.com/questions/63619460/sql-hive-using-window-functions-while-aggregating-with-group-by",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Window function (SQL)",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Window_function_(SQL)",
+  "snippet": "\n...\n then the entire result set is treated as a single partition. [ 4 ] For this query, the average salary reported would be the average taken over all rows. Window functions are evaluated after aggregation (after the GROUP BY clause and non-window aggregate functions, for example). [ 1 ] Syntax According to the PostgreSQL documentation, a window function has the syntax of one of the following: [ 4 ] function_name ([ expression [, expression ... ]]) OVER window_name function_name ([ expression ",
+  "full_content": "\n...\n then the entire result set is treated as a single partition. [ 4 ] For this query, the average salary reported would be the average taken over all rows. Window functions are evaluated after aggregation (after the GROUP BY clause and non-window aggregate functions, for example). [ 1 ] Syntax According to the PostgreSQL documentation, a window function has the syntax of one of the following: [ 4 ] function_name ([ expression [, expression ... ]]) OVER window_name function_name ([ expression [, expression ... ]]) OVER ( window_definition ) function_name ( * ) OVER window_name function_name ( * ) OVER ( window_definition ) where window_definition has syntax: [ existing_window_name ] [ PARTITION\n...\nWindow function (SQL) For the term used in signal processing, see Window function . In SQL , a window function or analytic function [ 1 ] is a function which uses values from one or multiple rows to return a value for each row. (This contrasts with an aggregate function , which returns a single value for multiple rows.) Window functions have an OVER clause; any function without an OVER clause is not a window function, but rather an aggregate or single-row (scalar) function. [ 2 ] Example As an example, here is a query which uses a window function to compare the salary of each employee with the average salary of their department (example from the PostgreSQL documentation): [ 3 ] SELECT depnam\n...\n00 develop | 8 | 6000 | 5020.0000000000000000 develop | 10 | 5200 | 5020.0000000000000000 personnel | 5 | 3500 | 3700.0000000000000000 personnel | 2 | 3900 | 3700.0000000000000000 sales | 3 | 4800 | 4866.6666666666666667 sales | 1 | 5000 | 4866.6666666666666667 sales | 4 | 4800 | 4866.6666666666666667 (10 rows) The PARTITION BY clause groups rows into partitions, and the function is applied to each partition separately. If the PARTITION BY clause is omitted (such as with an empty OVER() clause), then the entire result set is treated as a single partition. [ 4 ] For this query, the average salary reported would be the average taken over all rows. Window functions are evaluated after aggregati",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Window function (SQL)",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Window_function_(SQL)",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Mehulsaini80/SQL-window-group-by-functions-",
+  "url": "https://github.com/Mehulsaini80/SQL-window-group-by-functions-",
+  "snippet": "\n...\nGitHub - Mehulsaini80/SQL-window-group-by-functions- · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date",
+  "full_content": "\n...\nGitHub - Mehulsaini80/SQL-window-group-by-functions- · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date Window functions group by.sql Window functions group by.sql window functions practice.sql window functions practice.sql View all files About No description, website, or topics provided. Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Mehulsaini80/SQL-window-group-by-functions-",
+   "source": "https://github.com/Mehulsaini80/SQL-window-group-by-functions-",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Window function (SQL)",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Window_function_(SQL)",
+  "snippet": "...\n...\n then the entire result set is treated as a single partition. [ 4 ] For this query, the average salary reported would be the average taken over all rows. Window functions are evaluated after aggregation (after the GROUP BY clause and non-window aggregate functions, for example). [ 1 ] Syntax According to the PostgreSQL documentation, a window function has the syntax of one of the following: [ 4 ] function_name ([ expression [, expression ... ]]) OVER window_name function_name ([ expressi",
+  "full_content": "...\n...\n then the entire result set is treated as a single partition. [ 4 ] For this query, the average salary reported would be the average taken over all rows. Window functions are evaluated after aggregation (after the GROUP BY clause and non-window aggregate functions, for example). [ 1 ] Syntax According to the PostgreSQL documentation, a window function has the syntax of one of the following: [ 4 ] function_name ([ expression [, expression ... ]]) OVER window_name function_name ([ expression [, expression ... ]]) OVER ( window_definition ) function_name ( * ) OVER window_name function_name ( * ) OVER ( window_definition ) where window_definition has syntax: [ existing_window_name ] [ PARTITION\n...\nl| Johnny| Michael| | Johnny| Michael| Nick| | Michael| Nick| Ophelia| | Nick| Ophelia| Zach| | Ophelia| Zach| (null)| History Window functions were incorporated into the SQL:2003 standard and had functionality expanded in later specifications. [ 11 ] Support for particular database implementations was added as follows: Oracle - version 8.1.6 in 2000. [ 12 ] [ 13 ] PostgreSQL - version 8.4 in 2009. [ 14 ] MySQL - version 8 in 2018. [ 15 ] [ 16 ] MariaDB - version 10.2 in 2016. [ 17 ] SQLite - release 3.25.0 in 2018. [ 18 ] See also Select (SQL) § Limiting result rows References ^ a b \"Analytic function concepts in Standard SQL | BigQuery\" . Google Cloud . Retrieved 2021-03-23 . ^ \"Window Fun\n...\nWindow function (SQL) For the term used in signal processing, see Window function . In SQL , a window function or analytic function [ 1 ] is a function which uses values from one or multiple rows to return a value for each row. (This contrasts with an aggregate function , which returns a single value for multiple rows.) Window functions have an OVER clause; any function without an OVER clause is not a window function, but rather an aggregate or single-row (scalar) function. [ 2 ] Example As an example, here is a query which uses a window function to compare the salary of each employee with the average salary of their department (example from the PostgreSQL documentation): [ 3 ] SELECT depnam",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Window function (SQL)",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Window_function_(SQL)",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "sulagnabanerjee14/Adani-Group-Stock-Analysis-Project",
+  "url": "https://github.com/sulagnabanerjee14/Adani-Group-Stock-Analysis-Project",
+  "snippet": "Addressed the imperative need for in-depth analysis of Adani Group stock prices to empower strategic investment decisions within the financial market, ensuring informed and effective portfolio management. Leveraged MySQL database management system alongside advanced SQL functionalities including Window Functions, Aggregated Functions.\n...\nGitHub - sulagnabanerjee14/Adani-Group-Stock-Analysis-Project: Addressed the imperative need for in-depth analysis of Adani Group stock prices to empower strat",
+  "full_content": "Addressed the imperative need for in-depth analysis of Adani Group stock prices to empower strategic investment decisions within the financial market, ensuring informed and effective portfolio management. Leveraged MySQL database management system alongside advanced SQL functionalities including Window Functions, Aggregated Functions.\n...\nGitHub - sulagnabanerjee14/Adani-Group-Stock-Analysis-Project: Addressed the imperative need for in-depth analysis of Adani Group stock prices to empower strategic investment decisions within the financial market, ensuring informed and effective portfolio management. Leveraged MySQL database management system alongside advanced SQL functionalities including Window Functions, Aggregated Functions. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags G\n...\nd files Name Name Last commit message Last commit date Adani Stock Analysis.sql Adani Stock Analysis.sql Adani_Stocks.csv Adani_Stocks.csv Adani_Stocks_Analysis.pptx Adani_Stocks_Analysis.pptx View all files About Addressed the imperative need for in-depth analysis of Adani Group stock prices to empower strategic investment decisions within the financial market, ensuring informed and effective portfolio management. Leveraged MySQL database management system alongside advanced SQL functionalities including Window Functions, Aggregated Functions. Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.\n...\nou signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date Adani Stock Analysis.sql Adani Stock Analysis.sql Adani_Stocks.csv Adani_Stocks.csv Adani_Stocks_Analysis.pptx Adani_Stocks_Analysis.pptx View all files About Addressed the imperative need for in-depth analysis of Adani Group stock prices to empower strategic investment decisions within the financial market, ensuring informed and effective portfolio manag",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "sulagnabanerjee14/Adani-Group-Stock-Analysis-Project",
+   "source": "https://github.com/sulagnabanerjee14/Adani-Group-Stock-Analysis-Project",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Select (SQL)",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Select_(SQL)",
+  "snippet": "...(\n...\nSelect (SQL) The SQL SELECT statement returns a result set of rows, from one or more tables . [ 1 ] [ 2 ] A SELECT statement retrieves zero or more rows from one or more database tables or database views . In most applications, SELECT is the most commonly used data manipulation language (DML) command. As SQL is a declarative programming language, SELECT queries specify a result set, but do not specify how to calculate it. The database translates the query into a \" query plan \" which may",
+  "full_content": "...(\n...\nSelect (SQL) The SQL SELECT statement returns a result set of rows, from one or more tables . [ 1 ] [ 2 ] A SELECT statement retrieves zero or more rows from one or more database tables or database views . In most applications, SELECT is the most commonly used data manipulation language (DML) command. As SQL is a declarative programming language, SELECT queries specify a result set, but do not specify how to calculate it. The database translates the query into a \" query plan \" which may vary between executions, database versions and database software. This functionality is called the \" query optimizer \" as it is responsible for finding the best possible execution plan for the query, within a\n...\nthe SELECT list is evaluated and returned as Vtable 7 the DISTINCT clause is evaluated; duplicate rows are removed and returned as Vtable 8 the ORDER BY clause is evaluated, ordering the rows and returning VCursor9. This is a cursor and not a table because ANSI defines a cursor as an ordered set of rows (not relational). Window function support by RDBMS vendors The implementation of window function features by vendors of relational databases and SQL engines differs wildly. Most databases support at least some flavour of window functions. However, when we take a closer look it becomes clear that most vendors only implement a subset of the standard. Let's take the powerful RANGE clause as an e\n...\n at least some flavour of window functions. However, when we take a closer look it becomes clear that most vendors only implement a subset of the standard. Let's take the powerful RANGE clause as an example. Only Oracle, DB2, Spark/Hive, and Google Big Query fully implement this feature. More recently, vendors have added new extensions to the standard, e.g. array aggregation functions. These are particularly useful in the context of running SQL against a distributed file system (Hadoop, Spark, Google BigQuery) where we have weaker data co-locality guarantees than on a distributed relational database (MPP). Rather than evenly distributing the data across all nodes, SQL engines running queries",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Select (SQL)",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Select_(SQL)",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "rushilnpatel/Online-Banking",
+  "url": "https://github.com/rushilnpatel/Online-Banking",
+  "snippet": "Developed Window based as well as Web based application in JAVA. In a group of 3 members created login, withdrawal, deposit, transactions, open an account, transfer money functionality. Created Sql queries to administrate data and enable easy retrieval of information.\n...\nrushilnpatel/Online-Banking · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on an",
+  "full_content": "Developed Window based as well as Web based application in JAVA. In a group of 3 members created login, withdrawal, deposit, transactions, open an account, transfer money functionality. Created Sql queries to administrate data and enable easy retrieval of information.\n...\nrushilnpatel/Online-Banking · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} This repository is empty. Care to check out the GitHub Channel on YouTube while you wait? You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "rushilnpatel/Online-Banking",
+   "source": "https://github.com/rushilnpatel/Online-Banking",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "SQL-like window functions in PANDAS: Row Numbering in Python Pandas Dataframe",
+  "url": "https://stackoverflow.com/questions/17775935/sql-like-window-functions-in-pandas-row-numbering-in-python-pandas-dataframe",
+  "snippet": "I come from a sql background and I use the following data processing step frequently: Partition the table of data by one or more fields For each partition, add a rownumber to each of its rows that ranks the row by one or more other fields, where the analyst specifies ascending or descending EX: df = pd.DataFrame({'key1' : ['a','a','a','b','a'], 'data1' : [1,2,2,3,3], 'data2' : [1,10,2,3,30]}) df data1 data2 key1 0 1 1 a 1 2 10 a 2 2 2 a 3 3 3 b 4 3 30 a I'm looking for how to do the PANDAS equiv",
+  "full_content": "I come from a sql background and I use the following data processing step frequently: Partition the table of data by one or more fields For each partition, add a rownumber to each of its rows that ranks the row by one or more other fields, where the analyst specifies ascending or descending EX: df = pd.DataFrame({'key1' : ['a','a','a','b','a'], 'data1' : [1,2,2,3,3], 'data2' : [1,10,2,3,30]}) df data1 data2 key1 0 1 1 a 1 2 10 a 2 2 2 a 3 3 3 b 4 3 30 a I'm looking for how to do the PANDAS equivalent to this sql window function: RN = ROW_NUMBER() OVER (PARTITION BY Key1 ORDER BY Data1 ASC, Data2 DESC) data1 data2 key1 RN 0 1 1 a 1 1 2 10 a 2 2 2 2 a 3 3 3 3 b 1 4 3 30 a 4 I've tried the following which I've gotten to work where there are no 'partitions': def row_number(frame,orderby_columns, orderby_direction,name): frame.sort_index(by = orderby_columns, ascending = orderby_direction, inplace = True) frame[name] = list(xrange(len(frame.index))) I tried to extend this idea to work with partitions (groups in pandas) but the following didn't work: df1 = df.groupby('key1').apply(lambda t: t.sort_index(by=['data1', 'data2'], ascending=[True, False], inplace = True)).reset_index() def nf(x): x['rn'] = list(xrange(len(x.index))) df1['rn1'] = df1.groupby('key1').apply(nf) But I just got a lot of NaNs when I do this. Ideally, there'd be a succinct way to replicate the window function capability of sql (i've figured out the window based aggregates...that's a one liner in pandas)...can",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SQL-like window functions in PANDAS: Row Numbering in Python Pandas Dataframe",
+   "source": "https://stackoverflow.com/questions/17775935/sql-like-window-functions-in-pandas-row-numbering-in-python-pandas-dataframe",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

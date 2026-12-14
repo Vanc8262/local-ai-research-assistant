@@ -1,0 +1,110 @@
+{
+  "summary": {
+    "statements": 4,
+    "cited": 4,
+    "uncited": 0,
+    "supported": 4,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.25,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria .",
+      "raw": "A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The major version should be incremented when incompatible API changes are made .",
+      "raw": "The major version should be incremented when incompatible API changes are made [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The minor version should be incremented when functionality is added in a backwards compatible manner .",
+      "raw": "The minor version should be incremented when functionality is added in a backwards compatible manner [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The patch version should be incremented for bug fixes that do not affect the API .",
+      "raw": "The patch version should be incremented for bug fixes that do not affect the API [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "A semantic version number consists of a major version number, a minor version number, and a patch version number, each of which may be incremented based on a set of standardized criteria .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958395,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The major version should be incremented when incompatible API changes are made .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976067,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The minor version should be incremented when functionality is added in a backwards compatible manner .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967381,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The patch version should be incremented for bug fixes that do not affect the API .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951497,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

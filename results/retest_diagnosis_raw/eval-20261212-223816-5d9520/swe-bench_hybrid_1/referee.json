@@ -1,0 +1,569 @@
+{
+  "summary": {
+    "statements": 14,
+    "cited": 14,
+    "uncited": 0,
+    "supported": 14,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "SWE-bench evaluates whether an autonomous coding agent or language model can resolve real-world software engineering issues within a complete, large-scale codebase .",
+      "raw": "SWE-bench evaluates whether an autonomous coding agent or language model can resolve real-world software engineering issues within a complete, large-scale codebase [3, 9, 16].",
+      "citations": [
+        "3",
+        "9",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The full repository codebase at the precise commit state right before the bug was filed or fixed .",
+      "raw": "The full repository codebase at the precise commit state right before the bug was filed or fixed [2, 5, 8].",
+      "citations": [
+        "2",
+        "5",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The original natural-language GitHub issue description, which may be a bug report, feature request, or question .",
+      "raw": "The original natural-language GitHub issue description, which may be a bug report, feature request, or question [2, 4, 16].",
+      "citations": [
+        "2",
+        "4",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Access to exploration and editing tools to read code, navigate files, and modify modules .",
+      "raw": "Access to exploration and editing tools to read code, navigate files, and modify modules [2, 4, 14].",
+      "citations": [
+        "2",
+        "4",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To complete a task, the agent must autonomously navigate the repository, identify the root cause of the problem across multiple files, and produce a code patch (a set of file edits/diffs) that fixes the issue .",
+      "raw": "To complete a task, the agent must autonomously navigate the repository, identify the root cause of the problem across multiple files, and produce a code patch (a set of file edits/diffs) that fixes the issue [4, 8, 14].",
+      "citations": [
+        "4",
+        "8",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The patch is then evaluated inside an isolated Docker container by running the project's automated test suite\u2014specifically testing whether the fix makes previously failing tests pass without introducing regressions in existing code .",
+      "raw": "The patch is then evaluated inside an isolated Docker container by running the project's automated test suite\u2014specifically testing whether the fix makes previously failing tests pass without introducing regressions in existing code [2, 4, 5].",
+      "citations": [
+        "2",
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The tasks are derived from real GitHub issues and their corresponding merged pull requests from popular open-source Python repositories .",
+      "raw": "The tasks are derived from real GitHub issues and their corresponding merged pull requests from popular open-source Python repositories [1, 3, 4].",
+      "citations": [
+        "1",
+        "3",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Source Repositories: The original benchmark contains 2,294 tasks drawn from 12 mature, heavily used Python codebases (such as Django, scikit-learn, SymPy, Sphinx, pytest, Flask, Requests, and Pylint) that span decades of real-world engineering decisions and complex interdependencies .",
+      "raw": "**The Source Repositories:** The original benchmark contains 2,294 tasks drawn from 12 mature, heavily used Python codebases (such as Django, scikit-learn, SymPy, Sphinx, pytest, Flask, Requests, and Pylint) that span decades of real-world engineering decisions and complex interdependencies [2, 3, 8].",
+      "citations": [
+        "2",
+        "3",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "(Additionally, curated variants like SWE-bench Verified provide smaller, human-reviewed subsets such as 500 tasks) .",
+      "raw": "(Additionally, curated variants like SWE-bench Verified provide smaller, human-reviewed subsets such as 500 tasks) [5, 14].",
+      "citations": [
+        "5",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Data Pipeline: The benchmark's construction pipeline works backward from real GitHub history :",
+      "raw": "**The Data Pipeline:** The benchmark's construction pipeline works backward from real GitHub history [1]:",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Researchers look for merged pull requests that successfully closed a GitHub issue and modified at least one test file .",
+      "raw": "Researchers look for merged pull requests that successfully closed a GitHub issue and modified at least one test file [1, 12].",
+      "citations": [
+        "1",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The merged pull request's diff is split: modifications to non-test source files serve as the \"gold patch\" (the human reference solution), while changes to test files provide the test rubric .",
+      "raw": "The merged pull request's diff is split: modifications to non-test source files serve as the \"gold patch\" (the human reference solution), while changes to test files provide the test rubric [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A validation filter checks out the base commit, applies the test patch, and confirms that the relevant tests fail before the fix and pass after the gold patch is applied .",
+      "raw": "A validation filter checks out the base commit, applies the test patch, and confirms that the relevant tests fail before the fix and pass after the gold patch is applied [1, 12].",
+      "citations": [
+        "1",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This ensures the task is genuinely solvable and that the maintainers' own tests accurately discriminate a correct fix .",
+      "raw": "This ensures the task is genuinely solvable and that the maintainers' own tests accurately discriminate a correct fix [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "SWE-bench evaluates whether an autonomous coding agent or language model can resolve real-world software engineering issues within a complete, large-scale codebase .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937774,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SWE-bench evaluates whether an autonomous coding agent or language model can resolve real-world software engineering issues within a complete, large-scale codebase .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.878; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.87767,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SWE-bench evaluates whether an autonomous coding agent or language model can resolve real-world software engineering issues within a complete, large-scale codebase .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942377,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The full repository codebase at the precise commit state right before the bug was filed or fixed .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.292; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.292418,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The full repository codebase at the precise commit state right before the bug was filed or fixed .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.704; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.70416,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The full repository codebase at the precise commit state right before the bug was filed or fixed .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.516; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.515518,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The original natural-language GitHub issue description, which may be a bug report, feature request, or question .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.894; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.893568,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The original natural-language GitHub issue description, which may be a bug report, feature request, or question .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.217 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.217094,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The original natural-language GitHub issue description, which may be a bug report, feature request, or question .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.230; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.229712,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Access to exploration and editing tools to read code, navigate files, and modify modules .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.731; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.731329,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Access to exploration and editing tools to read code, navigate files, and modify modules .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.422; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.421864,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Access to exploration and editing tools to read code, navigate files, and modify modules .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.776; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.776324,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To complete a task, the agent must autonomously navigate the repository, identify the root cause of the problem across multiple files, and produce a code patch (a set of file edits/diffs) that fixes the issue .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90909,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To complete a task, the agent must autonomously navigate the repository, identify the root cause of the problem across multiple files, and produce a code patch (a set of file edits/diffs) that fixes the issue .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.126 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.126096,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To complete a task, the agent must autonomously navigate the repository, identify the root cause of the problem across multiple files, and produce a code patch (a set of file edits/diffs) that fixes the issue .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.309; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.308962,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The patch is then evaluated inside an isolated Docker container by running the project's automated test suite\u2014specifically testing whether the fix makes previously failing tests pass without introducing regressions in existing code .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.631; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.631394,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The patch is then evaluated inside an isolated Docker container by running the project's automated test suite\u2014specifically testing whether the fix makes previously failing tests pass without introducing regressions in existing code .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920677,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The patch is then evaluated inside an isolated Docker container by running the project's automated test suite\u2014specifically testing whether the fix makes previously failing tests pass without introducing regressions in existing code .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923958,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The tasks are derived from real GitHub issues and their corresponding merged pull requests from popular open-source Python repositories .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972563,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The tasks are derived from real GitHub issues and their corresponding merged pull requests from popular open-source Python repositories .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968649,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The tasks are derived from real GitHub issues and their corresponding merged pull requests from popular open-source Python repositories .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965291,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Source Repositories: The original benchmark contains 2,294 tasks drawn from 12 mature, heavily used Python codebases (such as Django, scikit-learn, SymPy, Sphinx, pytest, Flask, Requests, and Pylint) that span decades of real-world engineering decisions and complex interdependencies .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.222; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.22182,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Source Repositories: The original benchmark contains 2,294 tasks drawn from 12 mature, heavily used Python codebases (such as Django, scikit-learn, SymPy, Sphinx, pytest, Flask, Requests, and Pylint) that span decades of real-world engineering decisions and complex interdependencies .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.034 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.033876,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Source Repositories: The original benchmark contains 2,294 tasks drawn from 12 mature, heavily used Python codebases (such as Django, scikit-learn, SymPy, Sphinx, pytest, Flask, Requests, and Pylint) that span decades of real-world engineering decisions and complex interdependencies .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.005 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.005231,
+      "missing": [
+        "2294"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "(Additionally, curated variants like SWE-bench Verified provide smaller, human-reviewed subsets such as 500 tasks) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.722; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.721573,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "(Additionally, curated variants like SWE-bench Verified provide smaller, human-reviewed subsets such as 500 tasks) .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965976,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Data Pipeline: The benchmark's construction pipeline works backward from real GitHub history :",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.902381,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Researchers look for merged pull requests that successfully closed a GitHub issue and modified at least one test file .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958837,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Researchers look for merged pull requests that successfully closed a GitHub issue and modified at least one test file .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940539,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The merged pull request's diff is split: modifications to non-test source files serve as the \"gold patch\" (the human reference solution), while changes to test files provide the test rubric .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932981,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A validation filter checks out the base commit, applies the test patch, and confirms that the relevant tests fail before the fix and pass after the gold patch is applied .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.813; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.812693,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A validation filter checks out the base commit, applies the test patch, and confirms that the relevant tests fail before the fix and pass after the gold patch is applied .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.094 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.094141,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This ensures the task is genuinely solvable and that the maintainers' own tests accurately discriminate a correct fix .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90573,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

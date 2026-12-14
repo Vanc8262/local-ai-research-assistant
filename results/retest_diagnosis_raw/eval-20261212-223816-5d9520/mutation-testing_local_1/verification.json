@@ -1,0 +1,215 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Mutation testing is a white box testing process that analyzes the quality of test cases by making mutants of the original code and then by killing them .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In the mutation testing process, the quality of test cases is analyzed by just making mutants of the original code and then by killing them.",
+          "reason": "The source confirms that mutation testing is a white box process and describes the mechanism of making and killing mutants to analyze test case quality.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Mutation testing is a white box testing process that analyzes the quality of test cases by making mutants of the original code and then by killing them [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults.",
+          "reason": "The passage explicitly states that mutation testing is a well-established technique for evaluating test suites in traditional software testing.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The process involves automatically generating code mutants, running the test suite against each one, and calculating a mutation score .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Test Mutator is a mutation testing library for Rust that automatically generates code mutants, runs your test suite against each one, and calculates a mutation score — the fraction of injected faults your tests actually catch.",
+          "reason": "The source explicitly states that the library automatically generates mutants, runs the test suite, and calculates a mutation score.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The process involves automatically generating code mutants, running the test suite against each one, and calculating a mutation score [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This mutation score is the fraction of injected faults that the tests actually catch .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Test Mutator is a mutation testing library for Rust that automatically generates code mutants, runs your test suite against each one, and calculates a mutation score — the fraction of injected faults your tests actually catch.",
+          "reason": "The source explicitly defines the mutation score as the fraction of injected faults that the tests catch.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This mutation score is the fraction of injected faults that the tests actually catch [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Mutation testing works by deliberately introducing bugs, such as changing `+` to `-`, or `>` to `>=`, and then checking whether the tests fail .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Mutation testing goes further: it deliberately introduces bugs (changing + to − , > to >= , true to false ) and checks whether your tests fail.",
+          "reason": "The source explicitly states that mutation testing introduces bugs and checks if tests fail.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Mutation testing works by deliberately introducing bugs, such as changing `+` to `-`, or `>` to `>=`, and then checking whether the tests fail [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A high mutation score means the testing process is effective .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A high mutation score means your η (testing, review, elimination) is effective.",
+          "reason": "The source explicitly states that a high mutation score indicates the effectiveness of the testing process.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A high mutation score means the testing process is effective [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A low score indicates that the competence is fragile .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A low score means your C (competence) is fragile — it depends on untested assumptions.",
+          "reason": "The source explicitly states that a low mutation score indicates fragile competence.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A low score indicates that the competence is fragile [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "If a test suite passes despite a mutant, the tests are considered inadequate because they would miss that exact bug in production .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If a test suite passes despite a mutant, your tests are inadequate — they would miss that exact bug in production.",
+          "reason": "The source explicitly states that if a test suite passes despite a mutant, the tests are inadequate and would miss the bug.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If a test suite passes despite a mutant, the tests are considered inadequate because they would miss that exact bug in production [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It reveals the difference between \"100% line coverage\" and \"100% fault detection\" .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It reveals the difference between \"100% line coverage\" and \"100% fault detection.\"",
+          "reason": "The source explicitly states that the tool reveals the difference between 100% line coverage and 100% fault detection.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It reveals the difference between \"100% line coverage\" and \"100% fault detection\" [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

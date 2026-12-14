@@ -1,0 +1,552 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 9,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.5,
+    "errors_through": 0.182,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Apple's MLX is an open-source, NumPy-like machine learning and array framework designed specifically for Apple Silicon chips .",
+      "raw": "Apple's MLX is an open-source, NumPy-like machine learning and array framework designed specifically for Apple Silicon chips [1, 3, 6].",
+      "citations": [
+        "1",
+        "3",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Rather than being a file format or a standalone application, MLX is a core framework featuring Python, C++, and Swift APIs that allows developers to run and build machine learning models natively on Apple hardware .",
+      "raw": "Rather than being a file format or a standalone application, MLX is a core framework featuring Python, C++, and Swift APIs that allows developers to run and build machine learning models natively on Apple hardware [1, 4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It uses a C++ core with graph optimizations, lazy evaluation (where computations are represented as dynamic directed acyclic graphs and evaluated only when materialized), and automatic differentiation .",
+      "raw": "It uses a C++ core with graph optimizations, lazy evaluation (where computations are represented as dynamic directed acyclic graphs and evaluated only when materialized), and automatic differentiation [4, 7, 10].",
+      "citations": [
+        "4",
+        "7",
+        "10"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For local Large Language Model (LLM) inference, MLX works alongside tools like `mlx-lm` (or inference servers like `vllm-mlx`) to process models natively using Safetensors-based, MLX-quantized formats (such as 4-bit and 8-bit quantized models) .",
+      "raw": "For local Large Language Model (LLM) inference, MLX works alongside tools like `mlx-lm` (or inference servers like `vllm-mlx`) to process models natively using Safetensors-based, MLX-quantized formats (such as 4-bit and 8-bit quantized models) [1, 3, 4, 6].",
+      "citations": [
+        "1",
+        "3",
+        "4",
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While its closest ecosystem counterpart for running local models is the `llama.cpp` and GGUF stack, MLX distinguishes itself by being tightly integrated with Apple's hardware ecosystem, Python, and Swift .",
+      "raw": "While its closest ecosystem counterpart for running local models is the `llama.cpp` and GGUF stack, MLX distinguishes itself by being tightly integrated with Apple's hardware ecosystem, Python, and Swift [1, 3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The defining feature that makes Apple Silicon Macs exceptionally well suited for running LLMs locally is their Unified Memory Architecture .",
+      "raw": "The defining feature that makes Apple Silicon Macs exceptionally well suited for running LLMs locally is their **Unified Memory Architecture** [3, 4, 7, 10].",
+      "citations": [
+        "3",
+        "4",
+        "7",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traditional computer setups rely on discrete hardware with separate memory pools\u2014system RAM and GPU VRAM\u2014which requires data to be continually copied, marshalled, or offloaded back and forth across a bus during processing .",
+      "raw": "Traditional computer setups rely on discrete hardware with separate memory pools\u2014system RAM and GPU VRAM\u2014which requires data to be continually copied, marshalled, or offloaded back and forth across a bus during processing [8, 9, 10].",
+      "citations": [
+        "8",
+        "9",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, Apple Silicon's unified memory provides a single, high-bandwidth pool of RAM shared directly across the CPU, GPU, and Neural Engine (as well as Neural Accelerators on newer chips) .",
+      "raw": "In contrast, Apple Silicon's unified memory provides a single, high-bandwidth pool of RAM shared directly across the CPU, GPU, and Neural Engine (as well as Neural Accelerators on newer chips) [1, 5, 7, 9].",
+      "citations": [
+        "1",
+        "5",
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Zero-Copy Operations: MLX exploits this shared memory pool so that tensors live natively in unified memory without intermediate CPU-to-GPU staging buffers or data-copying bottlenecks .",
+      "raw": "**Zero-Copy Operations:** MLX exploits this shared memory pool so that tensors live natively in unified memory without intermediate CPU-to-GPU staging buffers or data-copying bottlenecks [1, 7, 9].",
+      "citations": [
+        "1",
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Bypassing the VRAM Wall: Because VRAM is functionally the same as system RAM in this model\u2014and scalable up to hundreds of gigabytes on Ultra-series chips\u2014Macs can comfortably load massive models (such as dense models or large 671B Mixture-of-Experts architectures) that would otherwise out-of-memory (OOM) consumer GPUs restricted by smaller VRAM limits .",
+      "raw": "**Bypassing the VRAM Wall:** Because VRAM is functionally the same as system RAM in this model\u2014and scalable up to hundreds of gigabytes on Ultra-series chips\u2014Macs can comfortably load massive models (such as dense models or large 671B Mixture-of-Experts architectures) that would otherwise out-of-memory (OOM) consumer GPUs restricted by smaller VRAM limits [7, 8, 10].",
+      "citations": [
+        "7",
+        "8",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Efficient Fine-Tuning: The unified memory model allows users to execute local tasks like LoRA and QLoRA fine-tuning directly on consumer hardware (like MacBooks) for larger batch sizes than would otherwise be permitted by traditional GPU-memory-limited setups .",
+      "raw": "**Efficient Fine-Tuning:** The unified memory model allows users to execute local tasks like LoRA and QLoRA fine-tuning directly on consumer hardware (like MacBooks) for larger batch sizes than would otherwise be permitted by traditional GPU-memory-limited setups [3, 8].",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Apple's MLX is an open-source, NumPy-like machine learning and array framework designed specifically for Apple Silicon chips .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957091,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Apple's MLX is an open-source, NumPy-like machine learning and array framework designed specifically for Apple Silicon chips .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.634; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.634046,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Apple's MLX is an open-source, NumPy-like machine learning and array framework designed specifically for Apple Silicon chips .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.081 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.081278,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than being a file format or a standalone application, MLX is a core framework featuring Python, C++, and Swift APIs that allows developers to run and build machine learning models natively on Apple hardware .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.156 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.155638,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than being a file format or a standalone application, MLX is a core framework featuring Python, C++, and Swift APIs that allows developers to run and build machine learning models natively on Apple hardware .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.826; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.826382,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It uses a C++ core with graph optimizations, lazy evaluation (where computations are represented as dynamic directed acyclic graphs and evaluated only when materialized), and automatic differentiation .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.004 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.003772,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It uses a C++ core with graph optimizations, lazy evaluation (where computations are represented as dynamic directed acyclic graphs and evaluated only when materialized), and automatic differentiation .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.015 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.015229,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It uses a C++ core with graph optimizations, lazy evaluation (where computations are represented as dynamic directed acyclic graphs and evaluated only when materialized), and automatic differentiation .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.003 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.003021,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For local Large Language Model (LLM) inference, MLX works alongside tools like `mlx-lm` (or inference servers like `vllm-mlx`) to process models natively using Safetensors-based, MLX-quantized formats (such as 4-bit and 8-bit quantized models) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.029 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.028738,
+      "missing": [
+        "8-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For local Large Language Model (LLM) inference, MLX works alongside tools like `mlx-lm` (or inference servers like `vllm-mlx`) to process models natively using Safetensors-based, MLX-quantized formats (such as 4-bit and 8-bit quantized models) .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.005 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.00497,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For local Large Language Model (LLM) inference, MLX works alongside tools like `mlx-lm` (or inference servers like `vllm-mlx`) to process models natively using Safetensors-based, MLX-quantized formats (such as 4-bit and 8-bit quantized models) .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.009 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.009319,
+      "missing": [
+        "4-bit",
+        "8-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For local Large Language Model (LLM) inference, MLX works alongside tools like `mlx-lm` (or inference servers like `vllm-mlx`) to process models natively using Safetensors-based, MLX-quantized formats (such as 4-bit and 8-bit quantized models) .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.169 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.169344,
+      "missing": [
+        "4-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While its closest ecosystem counterpart for running local models is the `llama.cpp` and GGUF stack, MLX distinguishes itself by being tightly integrated with Apple's hardware ecosystem, Python, and Swift .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928595,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While its closest ecosystem counterpart for running local models is the `llama.cpp` and GGUF stack, MLX distinguishes itself by being tightly integrated with Apple's hardware ecosystem, Python, and Swift .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.032 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.031959,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The defining feature that makes Apple Silicon Macs exceptionally well suited for running LLMs locally is their Unified Memory Architecture .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97893,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The defining feature that makes Apple Silicon Macs exceptionally well suited for running LLMs locally is their Unified Memory Architecture .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964659,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The defining feature that makes Apple Silicon Macs exceptionally well suited for running LLMs locally is their Unified Memory Architecture .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971404,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The defining feature that makes Apple Silicon Macs exceptionally well suited for running LLMs locally is their Unified Memory Architecture .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.979495,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditional computer setups rely on discrete hardware with separate memory pools\u2014system RAM and GPU VRAM\u2014which requires data to be continually copied, marshalled, or offloaded back and forth across a bus during processing .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.821; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.821029,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditional computer setups rely on discrete hardware with separate memory pools\u2014system RAM and GPU VRAM\u2014which requires data to be continually copied, marshalled, or offloaded back and forth across a bus during processing .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.632; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.631913,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditional computer setups rely on discrete hardware with separate memory pools\u2014system RAM and GPU VRAM\u2014which requires data to be continually copied, marshalled, or offloaded back and forth across a bus during processing .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.816; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.816039,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Apple Silicon's unified memory provides a single, high-bandwidth pool of RAM shared directly across the CPU, GPU, and Neural Engine (as well as Neural Accelerators on newer chips) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.011 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.010882,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Apple Silicon's unified memory provides a single, high-bandwidth pool of RAM shared directly across the CPU, GPU, and Neural Engine (as well as Neural Accelerators on newer chips) .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.156 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.155735,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Apple Silicon's unified memory provides a single, high-bandwidth pool of RAM shared directly across the CPU, GPU, and Neural Engine (as well as Neural Accelerators on newer chips) .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.544; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.544405,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Apple Silicon's unified memory provides a single, high-bandwidth pool of RAM shared directly across the CPU, GPU, and Neural Engine (as well as Neural Accelerators on newer chips) .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.134 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.134138,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Zero-Copy Operations: MLX exploits this shared memory pool so that tensors live natively in unified memory without intermediate CPU-to-GPU staging buffers or data-copying bottlenecks .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933567,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Zero-Copy Operations: MLX exploits this shared memory pool so that tensors live natively in unified memory without intermediate CPU-to-GPU staging buffers or data-copying bottlenecks .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.863; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.862899,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Zero-Copy Operations: MLX exploits this shared memory pool so that tensors live natively in unified memory without intermediate CPU-to-GPU staging buffers or data-copying bottlenecks .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.861; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.861171,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Bypassing the VRAM Wall: Because VRAM is functionally the same as system RAM in this model\u2014and scalable up to hundreds of gigabytes on Ultra-series chips\u2014Macs can comfortably load massive models (such as dense models or large 671B Mixture-of-Experts architectures) that would otherwise out-of-memory (OOM) consumer GPUs restricted by smaller VRAM limits .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.627; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.626621,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Bypassing the VRAM Wall: Because VRAM is functionally the same as system RAM in this model\u2014and scalable up to hundreds of gigabytes on Ultra-series chips\u2014Macs can comfortably load massive models (such as dense models or large 671B Mixture-of-Experts architectures) that would otherwise out-of-memory (OOM) consumer GPUs restricted by smaller VRAM limits .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.178 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.177546,
+      "missing": [
+        "671B"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Bypassing the VRAM Wall: Because VRAM is functionally the same as system RAM in this model\u2014and scalable up to hundreds of gigabytes on Ultra-series chips\u2014Macs can comfortably load massive models (such as dense models or large 671B Mixture-of-Experts architectures) that would otherwise out-of-memory (OOM) consumer GPUs restricted by smaller VRAM limits .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.191 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.190689,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Efficient Fine-Tuning: The unified memory model allows users to execute local tasks like LoRA and QLoRA fine-tuning directly on consumer hardware (like MacBooks) for larger batch sizes than would otherwise be permitted by traditional GPU-memory-limited setups .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921605,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Efficient Fine-Tuning: The unified memory model allows users to execute local tasks like LoRA and QLoRA fine-tuning directly on consumer hardware (like MacBooks) for larger batch sizes than would otherwise be permitted by traditional GPU-memory-limited setups .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.542; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.542217,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

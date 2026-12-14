@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Tools to perform SQL analytics on 350TB of csv data",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/9662/tools-to-perform-sql-analytics-on-350tb-of-csv-data",
+  "snippet": "...\n...\nTools to perform SQL analytics on 350TB of csv data - Data Science Stack Exchange Tools to perform SQL analytics on 350TB of csv data Asked Jan 07 '16 at 02:33 Active Feb 10 '16 at 12:06 Viewed 531 times 4 In short, what would be the best method/tricks/techniques/tools for performing ad hoc sql (style) queries on 350TB of csv data? Would there be other options, tool wise that would do it faster if we dropped the \"sql\" requirement? Is my best option Hive and as many servers I can't get my",
+  "full_content": "...\n...\nTools to perform SQL analytics on 350TB of csv data - Data Science Stack Exchange Tools to perform SQL analytics on 350TB of csv data Asked Jan 07 '16 at 02:33 Active Feb 10 '16 at 12:06 Viewed 531 times 4 In short, what would be the best method/tricks/techniques/tools for performing ad hoc sql (style) queries on 350TB of csv data? Would there be other options, tool wise that would do it faster if we dropped the \"sql\" requirement? Is my best option Hive and as many servers I can't get my hands on? Would spark be of any benefit since this size of dataset wouldn't come close to fitting into memory? I have other related questions /ideas but don't want to bog this down. Background The data is or\n...\ns #1 we might want to compare all attributes between X dates and compare those attributes to Y data that is from a different UTC range. 3)We might want to figure out a single particular attribute and trend that from the earliest time we saw that attribute for a different particular attribute. These are my best examples as provided to me but other types of queries could exist. If you do have a question of why don't we cut out the middle man of the conversions of the binary data to CSV data, we could theoretically. However, the program that converts the files is quite old and is very involved. bigdata dataset data-wrangling edited Jan 09 '16 at 23:15 Kevin Vasko asked Jan 07 '16 at 02:33 Kevin\n...\nuld theoretically. However, the program that converts the files is quite old and is very involved. bigdata dataset data-wrangling edited Jan 09 '16 at 23:15 Kevin Vasko asked Jan 07 '16 at 02:33 Kevin Vasko 301 1 5 Welcome to the site :) What do you mean by performing ad hoc sql (style) queries on csv data? Unless and until your data is in a relational data store, you can't do SQL style queries(obviously) – Dawny33 Jan 07 '16 at 06:29 So for example we want to be able to try and do some discovery queries using a SQL like language (aggregation with sum, avg, group by etc). Hive, Impala, Drill, Presto, Sparksql all are SQL on Hadoop type tools but don't implement the full SQL standard. Fro exa",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Tools to perform SQL analytics on 350TB of csv data",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/9662/tools-to-perform-sql-analytics-on-350tb-of-csv-data",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Loaded But Wrong: Silent Analytical Errors in CSV Files That Load Successfully in Pandas, DuckDB and Polars",
+  "url": "https://doi.org/10.14569/ijacsa.2026.0171176",
+  "snippet": "Analysts tend to trust a CSV file that loads without error, and loading benchmarks such as Pollock measure how faithfully a reader reproduces a file, not whether answers computed from it are right. This study shows that a clean load is weak evidence of a correct answer. It adds an answer layer to Pollock: fixed aggregate queries with answer keys from each file's clean reference, and outcome classes separating loud failures from warned and silent wrong answers. The readers pandas, DuckDB and Pola",
+  "full_content": "Analysts tend to trust a CSV file that loads without error, and loading benchmarks such as Pollock measure how faithfully a reader reproduces a file, not whether answers computed from it are right. This study shows that a clean load is weak evidence of a correct answer. It adds an answer layer to Pollock: fixed aggregate queries with answer keys from each file's clean reference, and outcome classes separating loud failures from warned and silent wrong answers. The readers pandas, DuckDB and Polars were run in default, tolerant and format-informed settings on 2,285 answerable polluted files and 100 real files (21,465 runs, repeated with identical results). On the synthetic files, 38.8 percent of runs answered a nine-query workload wrongly with no exception or warning. The rate was 13.6 percent under Pollock's survey-prevalence weights, and in 12.5 percent of runs the tool's typed totals were also wrong. On the real files the rate was 15.6 percent. Tolerant options turned 2,368 loud failures into silent wrong answers, whereas declaring the file format roughly doubled the correct real-file answers of pandas and Polars. A perfect loading score did not guarantee a correct answer: 417 synthetic runs that loaded perfectly answered wrongly, all in Polars and nearly all because a trimmed row shifted values across columns. Pollock's cell score separated correct from wrong synthetic answers well within pandas but not within DuckDB. The rates describe this benchmark and workload, not real-world prevalence. Loading benchmarks should report answer-level outcomes beside structural fidelity.\n...\nhether answers computed from it are right. This study shows that a clean load is weak evidence of a correct answer. It adds an answer layer to Pollock: fixed aggregate queries with answer keys from each file's clean reference, and outcome classes separating loud failures from warned and silent wrong answers. The readers pandas, DuckDB and Polars were run in default, tolerant and format-informed settings on 2,285 answerable polluted files and 100 real files (21,465 runs, repeated with identical results). On the synthetic files, 38.8 percent of runs answered a nine-query workload wrongly with no exception or warning. The rate was 13.6 percent under Pollock's survey-prevalence weights, and in 1\n...\nLoaded But Wrong: Silent Analytical Errors in CSV Files That Load Successfully in Pandas, DuckDB and Polars The Science and Information (SAI) Organization publishes open-access peer-reviewed journals in computer science and artificial intelligence. Contact Info Email info@thesai.org Website thesai.org Follow Us Contact Info Email info@thesai.org Follow Us Research Article | Open Access | Loaded But Wrong: Silent Analytical Errors in CSV Files That Load Successfully in Pandas, DuckDB and Polars Author 1: Mohammed Hassouna Author 2: Amala Rajan Author 3: Alain Tcheukam Siwe Author 4: Nur Siyam Author 5: Hussain Al-Aqrabi Author 6: Mohammad Al-Antary International Journal of Advanced Computer S\n...\nuthor 1: Mohammed Hassouna Author 2: Amala Rajan Author 3: Alain Tcheukam Siwe Author 4: Nur Siyam Author 5: Hussain Al-Aqrabi Author 6: Mohammad Al-Antary International Journal of Advanced Computer Science and Applications (IJACSA) · Vol. 17, No. 11 · Published 2026 DOI: 10.14569/IJACSA.2026.0171176 Download PDF Cite Call for Papers Abstract Analysts tend to trust a CSV file that loads without error, and loading benchmarks such as Pollock measure how faithfully a reader reproduces a file, not whether answers computed from it are right. This study shows that a clean load is weak evidence of a correct answer. It adds an answer layer to Pollock: fixed aggregate queries with answer keys from ea",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Loaded But Wrong: Silent Analytical Errors in CSV Files That Load Successfully in Pandas, DuckDB and Polars",
+   "source": "https://doi.org/10.14569/ijacsa.2026.0171176",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "EliasLahham/Advanced-YouTube-Analytics",
+  "url": "https://github.com/EliasLahham/Advanced-YouTube-Analytics",
+  "snippet": "Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis.\n...\nGitHub - EliasLahham/Advanced-YouTube-Analytics: Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab ",
+  "full_content": "Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis.\n...\nGitHub - EliasLahham/Advanced-YouTube-Analytics: Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 11 Commits 11 Commits Folders and files Name Name Last commit message Last commit date README.md README.md advancedYouTubeAnalytics.py advancedYouTubeAnalytics.py haarcas\n...\numbnail? Title Length Capital Letter % Question in Title Tags in Video? To run: Create a new project Place haarcascade_frontalface_default.xml in your project folder Replace the API key placeholder with your Google API key Need help getting a Google API key? Click here *Depending on your API privileges, you are most likely limited to 500~ videos per day Face Detection Code by shantnu , modified by Me About Python Script that performs search queries on YouTube, collects metadata, and exports to a CSV file for data analysis. Topics metadata-analyzer video-analytics video-metadata youtube youtube-analytics youtube-thumbnail-analysis youtube-video-metadata yt-analytics Resources Readme Activity \n...\nns menu Latest commit History 11 Commits 11 Commits Folders and files Name Name Last commit message Last commit date README.md README.md advancedYouTubeAnalytics.py advancedYouTubeAnalytics.py haarcascade_frontalface_default.xml haarcascade_frontalface_default.xml View all files Repository files navigation Advanced YouTube Analytics This script will utilize YouTube's Data API v3 to gather metadata from search queries and videos from channels depending on user input. In addition to the metadata provided by the API, I've added a few more fields to fill out like checking for faces in thumbnails, title length, is the title a question, and title capital letter percentage. All metadata will be exp",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "EliasLahham/Advanced-YouTube-Analytics",
+   "source": "https://github.com/EliasLahham/Advanced-YouTube-Analytics",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "SouravRoy-ETL/slothdb",
+  "url": "https://github.com/SouravRoy-ETL/slothdb",
+  "snippet": "An experimental embedded SQL engine in C++20. Query Parquet, CSV, JSON, Arrow, Avro, SQLite, and Excel files directly with SQL, in-process. Early-stage.\n...\nlothdb; slothdb.demo() \" That generates a 100 000-row CSV, runs three queries, and prints the side-by-side with DuckDB shown above. No files to find, no setup. # Your own files, same API. pandas round-trip in two lines: import slothdb , pandas as pd db = slothdb . connect () df = db . sql ( \"SELECT region, SUM(revenue) AS rev FROM 'sales.par",
+  "full_content": "An experimental embedded SQL engine in C++20. Query Parquet, CSV, JSON, Arrow, Avro, SQLite, and Excel files directly with SQL, in-process. Early-stage.\n...\nlothdb; slothdb.demo() \" That generates a 100 000-row CSV, runs three queries, and prints the side-by-side with DuckDB shown above. No files to find, no setup. # Your own files, same API. pandas round-trip in two lines: import slothdb , pandas as pd db = slothdb . connect () df = db . sql ( \"SELECT region, SUM(revenue) AS rev FROM 'sales.parquet' GROUP BY region\" ). fetchdf () In Node/JS - npm install @slothdb/wasm : import { SlothDB } from '@slothdb/wasm' ; const db = await SlothDB . create ( ) ; const { columns , rows } = db . query ( \"SELECT 1 AS n\" ) ; In the shell - download or build from source; then slothdb analytics.slothdb for a persistent single-file DB. What's new in 0.2.6 Engine \n...\n gap). Full spec, router signals, refusal policy: docs/ASK.md . Try it in 60 seconds In your browser - no install, no account: slothdb.org/playground . Full SlothDB compiled to WebAssembly, with a pre-loaded 1,000-row demo CSV + matching Parquet to compare format performance. Files you add stay on your machine. In Python - CPython 3.8+ on Linux / macOS / Windows (see latest release for published wheel tags; falls back to source build if no wheel matches): pip install slothdb python -c \" import slothdb; slothdb.demo() \" That generates a 100 000-row CSV, runs three queries, and prints the side-by-side with DuckDB shown above. No files to find, no setup. # Your own files, same API. pandas round\n...\n both operands to the result type with typed fast paths (int to double, int to bigint, float to double). bench/ directory at the repo root. All 43 ClickBench queries verbatim from ClickHouse/ClickBench plus a 16-query mixed suite, behind a generic Python runner. Reproducible side-by-side timing against DuckDB. See bench/README.md . 408 tests, 131,537 assertions, green on Windows / Linux / macOS. What's new in 0.2.3 GZIP and ZSTD Parquet decode. miniz handles codec=2 with a hand-rolled RFC 1952 header peel (the gzip wrapper miniz refuses by default). Vendored libzstd 1.5.6, decompression-only subset, adds about 50 KB to the binary and unblocks codec=6 files written by Spark / pyarrow / parque",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SouravRoy-ETL/slothdb",
+   "source": "https://github.com/SouravRoy-ETL/slothdb",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Measuring Format Effects on Scan Efficiency:A Minimal, Reproducible Methodology",
+  "url": "https://ijisae.org/index.php/IJISAE/article/view/8485",
+  "snippet": "File and record formats are often treated as interchangeable substrates for analytics, yet query cost is strongly shaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead. This article presents a compact, reproducible methodology for measuring how format choice influences scan efficiency and tail latency on a single node. Using one dataset in multiple encodings (Parquet [3], ORC [8], CSV, NDJSON [5]), the method varies selectivity, column wi",
+  "full_content": "File and record formats are often treated as interchangeable substrates for analytics, yet query cost is strongly shaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead. This article presents a compact, reproducible methodology for measuring how format choice influences scan efficiency and tail latency on a single node. Using one dataset in multiple encodings (Parquet [3], ORC [8], CSV, NDJSON [5]), the method varies selectivity, column width, and stripe/row-group size and compression, reporting P50/P95 latency, bytes scanned, and row-group skip rate while detecting pushdown hits and misses. The contribution is a format-centric measurement recipe that others can re-run, extend, and compare across environments, with public artifacts [9] enabling full reproduction. In the refreshed runs (TPC-H SF1, 15 repetitions), sorted Parquet with 8 MB row-groups and ZSTD scanned ~23 MB at ≈1% selectivity versus 0.77 GB (CSV) and 2.35 GB (NDJSON), with P95 latency of 2–3 ms versus 226–239 ms; skip rate ≈94%. ORC (sorted, 8 MB stripes, ZSTD) scanned approximately 0.28 GB - fewer bytes than CSV — yet produced a P95 latency of approximately 850 ms, exceeding all other formats, including CSV. This result isolates a critical ecosystem constraint: columnar byte savings are only realized as latency savings when the analytical engine has a native scanner with predicate pushdown support.\n...\nMeasuring Format Effects on Scan Efficiency: A Minimal, Reproducible Methodology | International Journal of Intelligent Systems and Applications in Engineering Measuring Format Effects on Scan Efficiency: A Minimal, Reproducible Methodology Authors Ankit Joshi Keywords: Parquet, ORC, CSV, NDJSON, predicate pushdown, scan efficiency, columnar storage, DuckDB, reproducibility Abstract File and record formats are often treated as interchangeable substrates for analytics, yet query cost is strongly shaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead. This article presents a compact, reproducible methodology for measuring how format choi\n...\nshaped by format-level mechanisms such as predicate pushdown, column projection, statistics, and parse overhead. This article presents a compact, reproducible methodology for measuring how format choice influences scan efficiency and tail latency on a single node. Using one dataset in multiple encodings (Parquet [3], ORC [8], CSV, NDJSON [5]), the method varies selectivity, column width, and stripe/row-group size and compression, reporting P50/P95 latency, bytes scanned, and row-group skip rate while detecting pushdown hits and misses. The contribution is a format-centric measurement recipe that others can re-run, extend, and compare across environments, with public artifacts [9] enabling fu\n...\nwhile detecting pushdown hits and misses. The contribution is a format-centric measurement recipe that others can re-run, extend, and compare across environments, with public artifacts [9] enabling full reproduction. In the refreshed runs (TPC-H SF1, 15 repetitions), sorted Parquet with 8 MB row-groups and ZSTD scanned ~23 MB at ≈1% selectivity versus 0.77 GB (CSV) and 2.35 GB (NDJSON), with P95 latency of 2–3 ms versus 226–239 ms; skip rate ≈94%. ORC (sorted, 8 MB stripes, ZSTD) scanned approximately 0.28 GB - fewer bytes than CSV — yet produced a P95 latency of approximately 850 ms, exceeding all other formats, including CSV. This result isolates a critical ecosystem constraint: columnar b",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Measuring Format Effects on Scan Efficiency:A Minimal, Reproducible Methodology",
+   "source": "https://ijisae.org/index.php/IJISAE/article/view/8485",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "SabbellaLaharika/GPP-Task2-Build-a-Simple-Columnar-File-Format-from-Scratch",
+  "url": "https://github.com/SabbellaLaharika/GPP-Task2-Build-a-Simple-Columnar-File-Format-from-Scratch",
+  "snippet": "Lightweight columnar storage format implementing per-column compression, binary serialization, and efficient selective reads with Java-based CSV conversion tools\n...\nive reader compared to parsing the same column from the original CSV file My Results: ✅ Round-trip integrity: CSV → CLMN → CSV produces identical files ✅ Compression: 40-70% file size reduction achieved ✅ Performance: Reading 3/6 columns is ~2x faster than full read ✅ All deliverables completed and tested 💡 What is a Columnar File F",
+  "full_content": "Lightweight columnar storage format implementing per-column compression, binary serialization, and efficient selective reads with Java-based CSV conversion tools\n...\nive reader compared to parsing the same column from the original CSV file My Results: ✅ Round-trip integrity: CSV → CLMN → CSV produces identical files ✅ Compression: 40-70% file size reduction achieved ✅ Performance: Reading 3/6 columns is ~2x faster than full read ✅ All deliverables completed and tested 💡 What is a Columnar File Format? Traditional Row-Based Storage (CSV) Row 1: 1, Alice, 30, 75000.50, alice@example.com, New York Row 2: 2, Bob, 25, 65000.75, bob@example.com, Los Angeles Row 3: 3, Carol, 35, 85000.00, carol@example.com, Chicago Problem: To read just the \"name\" column, you must: Read all data from disk Parse every row Extract only the name field Discard the rest Result: Wast\n...\nign CLI Development Argument parsing and validation Progress reporting and logging User-friendly error messages Containerization Multi-stage Docker builds Volume mounts for data access Creating portable applications Data Engineering Concepts Columnar vs Row-Based Storage When to use each approach Performance trade-offs Analytical vs transactional workloads Compression Strategies Why homogeneous data compresses better Compression level trade-offs Storage vs CPU trade-offs Query Optimization Column pruning benefits I/O minimization techniques Predicate pushdown concepts Format Design Principles Self-describing formats Version compatibility Metadata organization 🐛 Troubleshooting Issue 1: \"Coul\n...\nled instructions, see Docker Deployment section below. 🎯 Task Overview Problem Statement The goal of this task is to develop a deep, hands-on understanding of how modern analytical file formats work by building a simplified columnar file format from the ground up. This project involves: Designing a binary layout for storing tabular data Implementing compression for efficient storage Enabling selective column reads (the key feature of columnar formats) Creating command-line tools for conversion and querying Why This Task Matters Modern data systems (Apache Spark, Google BigQuery, Snowflake) rely on columnar formats like Parquet and ORC for analytical workloads. By building one from scratch, y",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SabbellaLaharika/GPP-Task2-Build-a-Simple-Columnar-File-Format-from-Scratch",
+   "source": "https://github.com/SabbellaLaharika/GPP-Task2-Build-a-Simple-Columnar-File-Format-from-Scratch",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "FishStore: Faster Ingestion with Subset Hashing",
+  "url": "https://doi.org/10.1145/3299869.3319896",
+  "snippet": "The last decade has witnessed a huge increase in data being ingested into the cloud, in forms such as JSON, CSV, and binary formats. Traditionally, data is either ingested into storage in raw form, indexed ad-hoc using range indices, or cooked into analytics-friendly columnar formats. None of these solutions is able to handle modern requirements on storage: making the data available immediately for ad-hoc and streaming queries while ingesting at extremely high throughputs. This paper builds on r",
+  "full_content": "The last decade has witnessed a huge increase in data being ingested into the cloud, in forms such as JSON, CSV, and binary formats. Traditionally, data is either ingested into storage in raw form, indexed ad-hoc using range indices, or cooked into analytics-friendly columnar formats. None of these solutions is able to handle modern requirements on storage: making the data available immediately for ad-hoc and streaming queries while ingesting at extremely high throughputs. This paper builds on recent advances in parsing and indexing techniques to propose FishStore, a concurrent latch-free storage layer for data with flexible schema, based on multi-chain hash indexing of dynamically registered predicated subsets of data. We find predicated subset hashing to be a powerful primitive that supports a broad range of queries on ingested data and admits a high-performance concurrent implementation. Our detailed evaluation on real datasets and queries shows that FishStore can handle a wide range of workloads and can ingest and retrieve data at an order of magnitude lower cost than state-of-the-art alternatives.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "FishStore: Faster Ingestion with Subset Hashing",
+   "source": "https://doi.org/10.1145/3299869.3319896",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "JosephItopa/file-compresser-converter",
+  "url": "https://github.com/JosephItopa/file-compresser-converter",
+  "snippet": "CSV, Excel, and JSON to Parquet Converter - file formats and columnar storage.\n...\nGitHub - JosephItopa/file-compresser-converter: CSV, Excel, and JSON to Parquet Converter - file formats and columnar storage. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branc",
+  "full_content": "CSV, Excel, and JSON to Parquet Converter - file formats and columnar storage.\n...\nGitHub - JosephItopa/file-compresser-converter: CSV, Excel, and JSON to Parquet Converter - file formats and columnar storage. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date LICENSE LICENSE README.md README.md main.ipynb main.ipynb main.py main.py requirements.txt requirements.txt View all files Repository files navigation file-compresser-converter CSV, Excel, and JSON to Parquet Converter - file formats and columnar storage. About CSV, Excel, and JSON to Parquet Converter - file formats and columnar storage. Resources Readme GPL-3.0 license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "JosephItopa/file-compresser-converter",
+   "source": "https://github.com/JosephItopa/file-compresser-converter",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

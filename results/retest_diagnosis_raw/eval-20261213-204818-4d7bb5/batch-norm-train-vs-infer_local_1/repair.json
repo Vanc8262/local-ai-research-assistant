@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.9,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Batch normalization normalizes activations in intermediate layers of deep neural networks by constantly correcting them to be zero-mean and of unit standard deviation using mini-batch statistics during training .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.75, confidence 0.19); The passage explicitly defines batch normalization as a technique for normalizing activations in intermediate layers."
+    }
+  ]
+}

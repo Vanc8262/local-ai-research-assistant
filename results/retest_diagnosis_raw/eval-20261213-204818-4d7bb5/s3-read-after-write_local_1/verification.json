@@ -1,0 +1,180 @@
+{
+  "summary": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Amazon S3 delivers strong read-after-write consistency automatically for all applications, without changes to performance or availability .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Amazon S3 delivers strong read-after-write consistency automatically for all applications, without changes to performance or availability",
+          "reason": "The passage explicitly states the claim matches the text word-for-word.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Amazon S3 delivers strong read-after-write consistency automatically for all applications, without changes to performance or availability [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "After a successful write of a new object, or an overwrite or delete of an existing object, any subsequent read request immediately receives the latest version of the object .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "After a successful write of a new object, or an overwrite or delete of an existing object, any subsequent read request immediately receives the latest version of the object.",
+          "reason": "The source explicitly states that any subsequent read request immediately receives the latest version of the object after writes, overwrites, or deletes.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "After a successful write of a new object, or an overwrite or delete of an existing object, any subsequent read request immediately receives the latest version of the object [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "S3 also provides strong consistency for list operations, so after a write, you can immediately perform a listing of the objects in a bucket with any changes reflected .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "S3 also provides strong consistency for list operations, so after a write, you can immediately perform a listing of the objects in a bucket with any changes reflected.",
+          "reason": "The passage explicitly confirms that S3 provides strong consistency for list operations immediately after a write.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "S3 also provides strong consistency for list operations, so after a write, you can immediately perform a listing of the objects in a bucket with any changes reflected [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "For all existing and new objects, and in all regions, all S3 GET, PUT, and LIST operations return the latest version immediately following a write .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For all existing and new objects, and in all regions, all S3 GET , PUT , and LIST operations, as well as operations that change object tags , ACLs , or metadata, are now strongly consistent.",
+          "reason": "The passage explicitly states that these operations are strongly consistent, which implies immediate retrieval of the latest version.",
+          "combined": false,
+          "decider_p": 0.9803,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For all existing and new objects, and in all regions, all S3 GET, PUT, and LIST operations return the latest version immediately following a write [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Amazon S3 delivers strong read-after-write consistency automatically for all applications, without changes to performance or availability, without sacrificing regional isolation for applications, and at no additional cost .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Amazon S3 delivers strong read-after-write consistency automatically for all applications, without changes to performance or availability, without sacrificing regional isolation for applications, and at no additional cost.",
+          "reason": "The passage explicitly states the claim as a complete sentence.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Amazon S3 delivers strong read-after-write consistency automatically for all applications, without changes to performance or availability, without sacrificing regional isolation for applications, and at no additional cost [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "With strong consistency, S3 simplifies the migration of on-premises analytics workloads by removing the need to make changes to applications .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "With strong consistency, S3 simplifies the migration of on-premises analytics workloads by removing the need to make changes to applications.",
+          "reason": "The passage explicitly states that S3 strong consistency removes the need to change applications during migration.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "With strong consistency, S3 simplifies the migration of on-premises analytics workloads by removing the need to make changes to applications [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Strong consistency reduces costs by removing the need for extra infrastructure to provide strong consistency .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "With strong consistency, S3 simplifies the migration of on-premises analytics workloads by removing the need to make changes to applications, and reduces costs by removing the need for extra infrastructure to provide strong consistency.",
+          "reason": "The passage explicitly states that strong consistency reduces costs by eliminating the requirement for additional infrastructure.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Strong consistency reduces costs by removing the need for extra infrastructure to provide strong consistency [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

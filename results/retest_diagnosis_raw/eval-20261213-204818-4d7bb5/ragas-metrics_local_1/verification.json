@@ -1,0 +1,180 @@
+{
+  "summary": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The Ragas framework implements four core metrics to evaluate a RAG pipeline .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It implements the four core RAG metrics and wires the DeepEval suite into GitHub Actions so regressions are blocked before they merge.",
+          "reason": "The passage explicitly states that the framework implements the four core RAG metrics.",
+          "combined": false,
+          "decider_p": 0.9863,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Ragas framework implements four core metrics to evaluate a RAG pipeline [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "These metrics assess three specific dimensions: the ability of the retrieval system to identify relevant and focused context passages .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Evaluating RAG architectures is challenging due to several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages faithfully, and the quality of the generation itself.",
+          "reason": "The source explicitly lists the ability of the retrieval system to identify relevant and focused context passages as one of the specific dimensions evaluated by RAGAs metrics.",
+          "combined": false,
+          "decider_p": 0.995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "These metrics assess three specific dimensions: the ability of the retrieval system to identify relevant and focused context passages [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The dimension checks the ability of the LLM to exploit such passages faithfully .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "evaluating RAG architectures is challenging due to several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages faithfully, and the quality of the generation itself.",
+          "reason": "The source explicitly lists 'the ability of the LLM to exploit such passages faithfully' as one of the key dimensions for evaluating RAG architectures.",
+          "combined": false,
+          "decider_p": 0.9898,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The dimension checks the ability of the LLM to exploit such passages faithfully [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The third dimension evaluates the quality of the generation itself .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Evaluating RAG architectures is challenging due to several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages faithfully, and the quality of the generation itself.",
+          "reason": "The passage explicitly lists 'the quality of the generation itself' as one of the three dimensions considered for evaluating RAG architectures.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The third dimension evaluates the quality of the generation itself [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The framework allows for reference-free evaluation, meaning it does not rely on ground truth human annotations for these checks .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "With RAGAs, we introduce a suite of metrics that can evaluate these different dimensions without relying on ground truth human annotations.",
+          "reason": "The source explicitly states that the framework evaluates dimensions without relying on ground truth human annotations, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The framework allows for reference-free evaluation, meaning it does not rely on ground truth human annotations for these checks [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "One of the metrics, Faithfulness, specifically checks if the generated answer makes factual claims supported by the retrieved context, scoring cases like \"I don't know\" as correct because they make no factual claims to check .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Metric Score on refusal cases\nWhy Faithfulness 1.0 ✓ \"I don't know\" makes no factual claims to check",
+          "reason": "The source explicitly states that the Faithfulness metric scores 'I don't know' as correct (1.0) because it makes no factual claims to check.",
+          "combined": false,
+          "decider_p": 0.9927,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "One of the metrics, Faithfulness, specifically checks if the generated answer makes factual claims supported by the retrieved context, scoring cases like \"I don't know\" as correct because they make no factual claims to check [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A third metric, Context precision, evaluates how well the retrieved context matches the needs of the answer .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Context precision retrieval Are the retrieved chunk",
+          "reason": "The passage explicitly lists 'Context precision' as one of the four core metrics related to retrieval quality in the cited source.",
+          "combined": false,
+          "decider_p": 0.8138,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A third metric, Context precision, evaluates how well the retrieved context matches the needs of the answer [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

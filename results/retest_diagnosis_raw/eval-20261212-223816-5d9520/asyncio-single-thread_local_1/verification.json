@@ -1,0 +1,127 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Python's `asyncio` library achieves concurrency by allowing one single thread to manage multiple tasks or coroutines that multitask cooperatively .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "asyncio : one single thread can have multiple tasks/coroutines that multitask cooperatively to achieve concurrency.",
+          "reason": "The passage explicitly states that asyncio uses a single thread to manage multiple tasks/coroutines cooperatively for concurrency.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Python's `asyncio` library achieves concurrency by allowing one single thread to manage multiple tasks or coroutines that multitask cooperatively [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In this asynchronous programming model, tasks begin executing without waiting for a different task to finish, and at any given time, a single task is executed .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Asynchronous: Single-threaded: Tasks start executing without waiting for a different task to finish. At a given time a single task gets executed.",
+          "reason": "The source explicitly defines the asynchronous, single-threaded model using the exact phrasing of the claim.",
+          "combined": false,
+          "decider_p": 0.9932,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In this asynchronous programming model, tasks begin executing without waiting for a different task to finish, and at any given time, a single task is executed [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The event loop manages this process, and when one non-blocking I/O bound task is happening, the Python interpreter can be used by another coroutine .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "whenever one non blocking I/O bound task is happening, python interpreter can be used by another coroutine - and all of this is managed by asyncio's event loop.",
+          "reason": "The passage explicitly states that the event loop manages the use of the interpreter by other coroutines during non-blocking I/O.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The event loop manages this process, and when one non-blocking I/O bound task is happening, the Python interpreter can be used by another coroutine [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Event-driven architectures, including `asyncio`, handle tens of thousands of concurrent connections on a single thread by multiplexing I/O readiness via `epoll`, `kqueue`, or `io_uring` .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Event-driven architectures---Node.js, nginx, Redis, Tokio, asyncio---handle tens of thousands of concurrent connections on a single thread by multiplexing I/O readiness via epoll, kqueue, or io_uring.",
+          "reason": "The source directly states that event-driven architectures, including asyncio, handle tens of thousands of concurrent connections using the specified mechanisms.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Event-driven architectures, including `asyncio`, handle tens of thousands of concurrent connections on a single thread by multiplexing I/O readiness via `epoll`, `kqueue`, or `io_uring` [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "For this to function, the critical invariant is that callbacks must never block, because a single blocking callback will freeze every connection on the loop .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The critical invariant that makes this possible---callbacks must never block---is enforced entirely by developer convention. A single blocking callback freezes every connection on the loop.",
+          "reason": "The source explicitly states that the critical invariant is that callbacks must never block and that a single blocking callback freezes every connection on the loop.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For this to function, the critical invariant is that callbacks must never block, because a single blocking callback will freeze every connection on the loop [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

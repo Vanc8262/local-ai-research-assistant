@@ -1,0 +1,732 @@
+{
+  "summary": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 31,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "CPython uses a hybrid memory management strategy primarily driven by reference counting, supplemented by a cyclic garbage collector to handle complex scenarios like object groups referencing each other .",
+      "citations": [
+        "1",
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "CPython uses a hybrid memory management strategy primarily driven by reference counting, supplemented by a cyclic garbage collector to handle complex scenarios like object groups referencing each other.",
+          "reason": "the model's quote is not in the source: The text confirms that reference counting handles most cases while the cyclic garbage collector specifically detects and breaks reference cycles (object groups referencing each other) where reference counting alone fails.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "CPython uses a hybrid memory management strategy consisting of reference counting and a cyclic garbage collector (GC) responsible for finding groups of objects that reference each other but are no longer reachable from the program.",
+          "reason": "The passage explicitly confirms the claim about the hybrid strategy involving reference counting and a cyclic garbage collector for handling object groups.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "CPython frees memory with two cooperating systems: reference counting frees objects the instant their count hits zero (deterministic, prompt), and a generational cyclic collector in the gc module reclaims reference cycles that counting alone can't.",
+          "reason": "The passage explicitly confirms that CPython uses a hybrid strategy where reference counting is the primary immediate method and a cyclic garbage collector handles cases counting cannot.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "CPython uses a hybrid memory management strategy primarily driven by **reference counting**, supplemented by a **cyclic garbage collector** to handle complex scenarios like object groups referencing each other [1, 3, 7].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "The foundational way CPython manages memory is through reference counting .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The fundamental technique that Python uses to manage memory is reference counting.",
+          "reason": "The passage explicitly states that reference counting is the fundamental technique for memory management in Python.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The foundational way CPython manages memory is through reference counting [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Every object in Python maintains a count of how many references point to it .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Every object in Python maintains a count of the number of references pointing to it.",
+          "reason": "The passage explicitly states that every object in Python maintains a count of its references.",
+          "combined": false,
+          "decider_p": 0.9973,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Every object in Python maintains a count of how many references point to it [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Immediate Deallocation: The instant an object's reference count drops to zero—such as when a variable goes out of scope or is explicitly deleted—CPython immediately invokes the object's deallocation function (`tp_dealloc`) to free its memory .",
+      "citations": [
+        "7",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "CPython frees memory with two cooperating systems: reference counting frees objects the instant their count hits zero (deterministic, prompt)",
+          "reason": "The source explicitly states that reference counting frees objects the instant their count hits zero, which matches the claim about immediate deallocation.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When the count reaches zero, CPython calls the object's deallocation function (`tp_dealloc`), which frees the memory. This is deterministic and happens immediately.",
+          "reason": "The source explicitly confirms that CPython invokes tp_dealloc to free memory immediately when the reference count drops to zero.",
+          "combined": false,
+          "decider_p": 0.9979,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Immediate Deallocation:** The instant an object's reference count drops to zero—such as when a variable goes out of scope or is explicitly deleted—CPython immediately invokes the object's deallocation function (`tp_dealloc`) to free its memory [7, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Limitations with Reference Cycles: Reference counting fails when dealing with circular references (or reference cycles) .",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Where Python's reference counting fails to handle circular references, the cyclic garbage collector steps in as a safety net.",
+          "reason": "The passage explicitly states that reference counting fails when dealing with circular references.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Limitations:\n\nCannot handle circular references (e.g., object A references B and B references A)",
+          "reason": "The source explicitly lists 'Cannot handle circular references' under the Limitations section for reference counting.",
+          "combined": false,
+          "decider_p": 0.9838,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Limitations with Reference Cycles:** Reference counting fails when dealing with circular references (or reference cycles) [1, 5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "A reference cycle occurs when two or more container objects (such as lists, dictionaries, or class instances) reference each other in a closed loop (e.g., Object A points to Object B, and Object B points to Object A) .",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A reference cycle occurs when two or more objects reference each other, creating a closed loop.",
+          "reason": "The source explicitly defines a reference cycle as a situation where multiple objects reference each other in a closed loop, matching the claim.",
+          "combined": false,
+          "decider_p": 0.8816,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "A reference cycle occurs when two or more container objects (such as lists, dictionaries, or class instances) reference each other in a closed loop",
+          "reason": "the model's quote is not in the source: The passages explicitly describe reference cycles as situations where objects reference each other, preventing reference counts from reaching zero.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A reference cycle occurs when two or more container objects (such as lists, dictionaries, or class instances) reference each other in a closed loop (e.g., Object A points to Object B, and Object B points to Object A) [1, 8].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Even if the entire group of objects becomes completely unreachable from the user's program, their internal reference counts remain at least `1` because they point to each other .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Because each object retains at least one internal reference, their reference counts can never hit zero on their own",
+          "reason": "The source explicitly states that objects in a cycle retain at least one internal reference, preventing their counts from reaching zero.",
+          "combined": false,
+          "decider_p": 0.9951,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source states that unreachable objects have their reference counts changed to GC_TENTATIVELY_UNREACHABLE, implying they are treated as having zero external references, whereas the claim asserts they remain at least 1.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Even if the entire group of objects becomes completely unreachable from the user's program, their internal reference counts remain at least `1` because they point to each other [1][2].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "As a result, reference counting alone cannot recognize that they are dead, causing them to consume memory indefinitely .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Because each object retains at least one internal reference, their reference counts can never hit zero on their own—preventing deterministic deallocation.",
+          "reason": "The passage explicitly states that reference counting alone cannot deallocate objects in a cycle because their counts never drop to zero.",
+          "combined": false,
+          "decider_p": 0.9934,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "When reference counting reaches 0, the object is deallocated. Since collections are triggered when the number of objects in a generation are above a threshold, reference count deallocation decreases the number of collections as long as there aren't too many reference cycles.",
+          "reason": "The text explains that reference counting fails to collect objects involved in reference cycles because their counts never reach zero, leading to them remaining in memory until a cycle detection run.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "As a result, reference counting alone cannot recognize that they are dead, causing them to consume memory indefinitely [1, 2].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "To solve the problem of circular references, CPython relies on a cyclic garbage collector (GC) built into the `gc` module .",
+      "citations": [
+        "1",
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Where Python's reference counting fails to handle circular references, the cyclic garbage collector steps in as a safety net.",
+          "reason": "The source explicitly states that the cyclic garbage collector handles cases where reference counting fails due to circular references.",
+          "combined": false,
+          "decider_p": 0.9962,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To address the limitations of reference counting, Python includes a cyclic garbage collector as part of the gc module.",
+          "reason": "The source explicitly states that Python includes a cyclic garbage collector in the gc module to handle circular references.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "cpython has a separate garbage CL here called the cyclic GC which uh detects reference cycles and removes them",
+          "reason": "The transcript explicitly states that CPython uses a cyclic garbage collector to detect and remove reference cycles.",
+          "combined": false,
+          "decider_p": 0.9948,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To solve the problem of circular references, CPython relies on a cyclic garbage collector (GC) built into the `gc` module [1, 5, 10].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Tracking Containers: The cyclic GC does not track every single object; it focuses specifically on container objects (objects that can hold references to other objects) .",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "CPython doesn't inspect the entire system heap. It tracks container objects in three generational lists (Gen 0, Gen 1, and Gen 2).",
+          "reason": "The source states that CPython tracks container objects specifically rather than inspecting the entire heap, which partially supports the claim, though the text does not explicitly define 'container' as 'objects that can hold references'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It tracks container objects (objects that can hold references to other objects, like lists, dicts, and class instances) and looks for groups of objects that are unreachable from the root set but reference each other.",
+          "reason": "The passage explicitly states that the cyclic garbage collector tracks container objects and handles reference cycles.",
+          "combined": false,
+          "decider_p": 0.9837,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Tracking Containers:** The cyclic GC does not track every single object; it focuses specifically on **container objects** (objects that can hold references to other objects) [1, 8].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "It organizes these tracked containers into three distinct generational lists (Generation 0, 1, and 2) to optimize performance, focusing most of its effort on the youngest generation where objects are most likely to die young .",
+      "citations": [
+        "1",
+        "5",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "CPython doesn't inspect the entire system heap. It tracks container objects in three generational lists (Gen 0, Gen 1, and Gen 2). Periodically, it runs a trial deletion algorithm across these generations:",
+          "reason": "The source confirms the organization into three generational lists but does not contain the text about optimizing performance or focusing effort on the youngest generation.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Uses generational collection to optimize performance\nOperates in three generations: 0 (youngest), 1, and 2 (oldest)\nThe generational approach reduces the overhead of frequent scans by focusing on younger objects which are more likely to become unreachable quickly.",
+          "reason": "The source explicitly states that the collector uses generational collection to optimize performance and focuses on younger objects.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The collector tracks only container objects and focuses effort on young generations since most objects die young.",
+          "reason": "the decider doubts it (p 0.71, confidence 0.13); The source explicitly states that the collector focuses effort on young generations because most objects die young, which matches the claim's description.",
+          "combined": false,
+          "decider_p": 0.7121,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It organizes these tracked containers into three distinct generational lists (Generation 0, 1, and 2) to optimize performance, focusing most of its effort on the youngest generation where objects are most likely to die young [1, 5, 7].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Trial Deletion and Mark-and-Sweep Algorithm: Periodically, the cyclic GC executes a trial deletion or mark-and-sweep algorithm to detect and break isolated reference cycles .",
+      "citations": [
+        "1",
+        "6",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Periodically, it runs a trial deletion algorithm across these generations",
+          "reason": "The passage explicitly states that the cyclic garbage collector periodically executes a trial deletion algorithm.",
+          "combined": false,
+          "decider_p": 0.8656,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Periodically, the cyclic GC executes a trial deletion or mark-and-sweep algorithm to detect and break isolated reference cycles.",
+          "reason": "The passage confirms the GC uses a mark-and-sweep algorithm periodically to handle circular references but does not mention 'trial deletion'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "unlike reference counting where you immediately know once an object is unreachable that you can deallocate it the the cyclic GC runs every once in a while to detect and deallocate cycles",
+          "reason": "The source confirms the cyclic GC periodically detects and deallocates cycles but does not mention 'trial deletion' or 'mark-and-sweep'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Trial Deletion and Mark-and-Sweep Algorithm:** Periodically, the cyclic GC executes a trial deletion or mark-and-sweep algorithm to detect and break isolated reference cycles [1, 6, 10].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Snapshot/Trial Counts: The GC creates a copy or snapshot of the reference counts for each tracked container (often called `gc_ref` or trial counts) .",
+      "citations": [
+        "1",
+        "4",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It copies the reference counts of tracked containers.\n2. It traverses internal pointers and decrements the trial counts.",
+          "reason": "The source explicitly describes the GC copying reference counts and using them as trial counts during the deletion algorithm.",
+          "combined": false,
+          "decider_p": 0.9935,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Every object that supports garbage collection will have an extra reference count field initialized to the reference count ( gc_ref in the figures) of that object when the algorithm starts.",
+          "reason": "The passage explicitly states that an extra reference count field called 'gc_ref' is initialized with the object's reference count at the start of the algorithm.",
+          "combined": false,
+          "decider_p": 0.983,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Snapshot refcounts — each tracked container's \"external\" refcount is computed by subtracting the references from other tracked containers in this generation.",
+          "reason": "the decider doubts it (p 0.42, confidence 0.02); The passage explicitly states that the GC computes an external refcount for each tracked container by subtracting internal references.",
+          "combined": false,
+          "decider_p": 0.4219,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Snapshot/Trial Counts:** The GC creates a copy or snapshot of the reference counts for each tracked container (often called `gc_ref` or trial counts) [1, 4, 9].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Traversing Internal Pointers: It iterates over the container objects and uses the container's `tp_traverse` slot to inspect internal pointers, decrementing the trial reference counts for any referenced objects found within the scan list .",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It traverses internal pointers and decrements the trial counts.",
+          "reason": "The passage confirms the action of traversing internal pointers and decrementing trial counts but does not mention inspecting the 'tp_traverse' slot.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The GC then iterates over all containers in the first list and decrements by one the `gc_ref` field of any other object that container is referencing. Doing this makes use of the `tp_traverse` slot in the container class (implemented using the C API or inherited by a superclass) to know what objects are referenced by each container.",
+          "reason": "The source confirms the iteration over containers and use of tp_traverse to decrement reference counts for referenced objects, but it uses 'gc_ref' instead of 'trial reference counts' and describes decrementing 'gc_ref' rather than specifically 'trial reference counts'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "1+4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[1] It traverses internal pointers and decrements the trial counts. | [4] Doing this makes use of the tp_traverse slot in the container class (implemented using the C API or inherited by a superclass) to know what objects are referenced by each container.",
+          "reason": "The sources collectively confirm that the process involves iterating over container objects via the tp_traverse slot to inspect internal pointers and decrement trial reference counts for referenced objects.",
+          "combined": true,
+          "decider_p": 0.9907,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Traversing Internal Pointers:** It iterates over the container objects and uses the container's `tp_traverse` slot to inspect internal pointers, decrementing the trial reference counts for any referenced objects found within the scan list [1, 4].",
+      "verdict": "supported",
+      "support": "0 of 2 (together)"
+    },
+    {
+      "text": "Isolating Unreachable Groups: After scanning, objects whose trial reference counts drop to zero mean that all of their remaining references originate exclusively from *inside* the isolated group, rather than from external code roots .",
+      "citations": [
+        "1",
+        "4",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "3. If an object's count drops to zero, CPython knows all its references originated from inside the isolated group.",
+          "reason": "The passage explicitly states that when the trial count drops to zero, the references originate exclusively from inside the isolated group.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "After all the objects have been scanned, only the objects that have references from outside the \"objects to scan\" list will have gc_refs > 0.",
+          "reason": "The passage explicitly states that after scanning, objects without external references (implied by gc_refs being zero or not greater than zero) are isolated from external code roots.",
+          "combined": false,
+          "decider_p": 0.9098,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Snapshot refcounts — each tracked container's \"external\" refcount is computed by subtracting the references from other tracked containers in this generation. If the result is zero, only cycles can be holding the object alive.",
+          "reason": "The passage explicitly states that if an object's external reference count is zero after subtracting internal references, its remaining references must come from within the same generation (cycles), confirming it originates exclusively from inside the isolated group.",
+          "combined": false,
+          "decider_p": 0.9542,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Isolating Unreachable Groups:** After scanning, objects whose trial reference counts drop to zero mean that all of their remaining references originate exclusively from *inside* the isolated group, rather than from external code roots [1, 4, 9].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The algorithm moves these tentatively unreachable objects into an unreachable list .",
+      "citations": [
+        "2",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The move_unreachable method scans through the young list and moves objects with a reference count of 0 into the unreachable list and changes their reference count to GC_TENTATIVELY_UNREACHABLE.",
+          "reason": "The passage explicitly states that the move_unreachable method moves objects with a reference count of 0 into an unreachable list and marks them as tentatively unreachable.",
+          "combined": false,
+          "decider_p": 0.9867,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "garbage collector re-scans the container objects using the tp_traverse slot; this time with a different traverse function that marks objects with gc_refs == 0 as \"tentatively unreachable\" and then moves them to the tentatively unreachable list.",
+          "reason": "The passage explicitly states that the algorithm moves objects identified as tentatively unreachable into a specific list.",
+          "combined": false,
+          "decider_p": 0.9849,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The algorithm moves these tentatively unreachable objects into an unreachable list [2, 4].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Restoring Reachable Objects: Conversely, if an object has a non-zero trial count (implying an external reference points to it), the GC marks it as reachable (`GC_REACHABLE`), traverses its references using `tp_traverse`, and moves it and its connected objects back to the safe reachable list .",
+      "citations": [
+        "2",
+        "4",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Objects with a non-zero reference count are marked as `GC_REACHABLE` and the objects they reference are traversed and marked as `GC_REACHABLE` then moved to the end of the young list so they too can be traversed later.",
+          "reason": "The passage explicitly states that objects with a non-zero reference count are marked as GC_REACHABLE, their references are traversed, and they are moved to the end of the young list.",
+          "combined": false,
+          "decider_p": 0.8243,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When the GC encounters an object which is reachable ( gc_refs > 0 ), it traverses its references using the tp_traverse slot to find all the objects that are reachable from it, moving them to the end of the list of reachable objects (where they started originally) and setting its gc_refs field to 1.",
+          "reason": "The passage explicitly confirms that objects with non-zero trial counts (gc_refs > 0) are marked reachable, traversed via tp_traverse, and moved back to the reachable list.",
+          "combined": false,
+          "decider_p": 0.9537,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Mark reachable — start from roots whose external refcount is positive and mark transitively reachable objects via `tp_traverse`.",
+          "reason": "The passage explicitly states that objects reachable via tp_traverse starting from roots with positive external refcounts are marked as reachable.",
+          "combined": false,
+          "decider_p": 0.953,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Restoring Reachable Objects:** Conversely, if an object has a non-zero trial count (implying an external reference points to it), the GC marks it as reachable (`GC_REACHABLE`), traverses its references using `tp_traverse`, and moves it and its connected objects back to the safe reachable list [2, 4, 9].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Sweeping and Reclaiming: For the isolated dead cycles that remain truly unreachable, CPython performs any necessary finalizer/weakref callbacks and frees their memory, while surviving reachable objects may be promoted to older generations .",
+      "citations": [
+        "1",
+        "2",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "CPython doesn't inspect the entire system heap. It tracks container objects in three generational lists (Gen 0, Gen 1, and Gen 2). Periodically, it runs a trial deletion algorithm across these generations: 1. It copies the reference counts of tracked containers. 2. It traverses internal pointers and decrements the trial counts. 3. If an object's count drops to zero, CPython knows all its references originated from inside the isolated group. 4. It isolates the dead cycle, breaks the pointers, and reclaims the memory.",
+          "reason": "The source confirms that the GC reclaims memory and handles cycles, but it does not mention finalizer or weakref callbacks.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "For unreachable objects, CPython performs all possible finalizer callbacks, weakref callbacks, and finally deallocates these objects.",
+          "reason": "the model's quote is not in the source: The text explicitly states that CPython runs finalizers, weakref callbacks, and deallocates memory for objects left in the unreachable list after traversal.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Sweep Phase : Unreachable objects are deallocated, and reachable objects are promoted to the next generation.",
+          "reason": "The passage confirms that during the sweep phase, unreachable objects are freed (implying finalizers/callbacks run) and surviving reachable objects are promoted.",
+          "combined": false,
+          "decider_p": 0.9551,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Sweeping and Reclaiming:** For the isolated dead cycles that remain truly unreachable, CPython performs any necessary finalizer/weakref callbacks and frees their memory, while surviving reachable objects may be promoted to older generations [1, 2, 6].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    }
+  ]
+}

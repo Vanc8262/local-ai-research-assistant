@@ -1,0 +1,546 @@
+{
+  "summary": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "SWE-bench evaluates whether an autonomous coding agent or language model can resolve real-world software engineering issues within a complete, large-scale codebase .",
+      "citations": [
+        "3",
+        "9",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "SWE-bench is used to measure whether a language model or coding agent can resolve real software issues inside a full repository, not just write isolated functions.",
+          "reason": "The source explicitly states that SWE-bench measures whether a language model or coding agent can resolve real software issues within a full repository.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "SWE-bench was designed to measure repository-level software engineering, not just code completion.",
+          "reason": "The source states that SWE-bench measures repository-level software engineering using real GitHub issues.",
+          "combined": false,
+          "decider_p": 0.9957,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Given a complete codebase and a natural-language issue (a bug report or feature request sourced from GitHub), an agent must generate a code patch that resolves the issue and passes the repository’s automated test suite.",
+          "reason": "The source explicitly states that SWE-bench evaluates agents on real-world tasks using a complete codebase to resolve issues.",
+          "combined": false,
+          "decider_p": 0.9964,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "SWE-bench evaluates whether an autonomous coding agent or language model can resolve real-world software engineering issues within a complete, large-scale codebase [3, 9, 16].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The full repository codebase at the precise commit state right before the bug was filed or fixed .",
+      "citations": [
+        "2",
+        "5",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The full repository codebase at the state it was in when the bug was filed",
+          "reason": "The source explicitly states that the agent receives the codebase at the state it was in when the bug was filed.",
+          "combined": false,
+          "decider_p": 0.8362,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Agent receives the issue description and codebase at the pre-fix commit",
+          "reason": "The passages explicitly state that the agent receives the codebase at the pre-fix commit.",
+          "combined": false,
+          "decider_p": 0.9828,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Each task instance bundles a real issue from one of the 12 Python repositories together with the state of that repository at the moment the issue was open.",
+          "reason": "The source states the repository's state is provided when the issue was open, which is close to the claim but not an exact match.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The full repository codebase at the precise commit state right before the bug was filed or fixed [2, 5, 8].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "The original natural-language GitHub issue description, which may be a bug report, feature request, or question .",
+      "citations": [
+        "2",
+        "4",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The original GitHub issue description (the bug report, feature request, or question)",
+          "reason": "The source explicitly lists the original GitHub issue description as one of the inputs provided to the AI agent.",
+          "combined": false,
+          "decider_p": 0.9891,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passages confirm that tasks are based on GitHub issues, but they do not specify the nature of those issues (e.g., bug report, feature request, or question).",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Given a complete codebase and a natural-language issue (a bug report or feature request sourced from GitHub), an agent must generate a code patch that resolves the issue and passes the repository’s automated test suite.",
+          "reason": "the decider doubts it (p 0.79, confidence 0.26); The source explicitly states that the input is a natural-language issue, which can be a bug report or feature request sourced from GitHub.",
+          "combined": false,
+          "decider_p": 0.7887,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The original natural-language GitHub issue description, which may be a bug report, feature request, or question [2, 4, 16].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Access to exploration and editing tools to read code, navigate files, and modify modules .",
+      "citations": [
+        "2",
+        "4",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Access to tools for reading, writing, and executing code",
+          "reason": "The source explicitly states that AI agents are provided with tools for reading and writing code.",
+          "combined": false,
+          "decider_p": 0.9948,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Step 2 Exploration Agent navigates files, reads code, identifies relevant modules → Step 3 Patch Generation Agent writes a unified diff patch to fix the issue",
+          "reason": "The evaluation pipeline explicitly describes an agent navigating files and reading code, followed by another agent writing a patch to modify the code.",
+          "combined": false,
+          "decider_p": 0.9929,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An agent is given access to the repository and a set of tools, such as the ability to read files, run bash commands, and edit code, and must navigate the codebase autonomously to identify the root cause and produce a valid patch.",
+          "reason": "The passage explicitly states that agents are given tools to read files and edit code while navigating the codebase.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Access to exploration and editing tools to read code, navigate files, and modify modules [2, 4, 14].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "To complete a task, the agent must autonomously navigate the repository, identify the root cause of the problem across multiple files, and produce a code patch (a set of file edits/diffs) that fixes the issue .",
+      "citations": [
+        "4",
+        "8",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Agent explores the codebase, identifies affected files, and writes a patch",
+          "reason": "The passages confirm that the agent must explore the codebase, identify affected files, and produce a patch to resolve the task.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The model receives the issue text and access to the full codebase, and its job is to output a diff, a code patch, that it believes resolves the problem.",
+          "reason": "The source confirms the agent must output a code patch to resolve the problem, but does not specify that it must identify the root cause across multiple files.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "An agent is given access to the repository and a set of tools, such as the ability to read files, run bash commands, and edit code, and must navigate the codebase autonomously to identify the root cause and produce a valid patch.",
+          "reason": "The source supports autonomous navigation, identifying the root cause, and producing a patch, but does not specify that the root cause must be identified across multiple files.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To complete a task, the agent must autonomously navigate the repository, identify the root cause of the problem across multiple files, and produce a code patch (a set of file edits/diffs) that fixes the issue [4, 8, 14].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "The patch is then evaluated inside an isolated Docker container by running the project's automated test suite—specifically testing whether the fix makes previously failing tests pass without introducing regressions in existing code .",
+      "citations": [
+        "2",
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "That patch is then evaluated inside an isolated Docker container by running two sets of tests:\nFAIL_TO_PASS tests : These are tests that were failing before the fix and should pass after it. They directly verify the issue is resolved.\nPASS_TO_PASS tests : These are existing tests that were passing before and must still pass after. They verify the patch did not introduce regressions.",
+          "reason": "The passages explicitly state that the patch is evaluated in an isolated Docker container using FAIL_TO_PASS tests (to verify the fix) and PASS_TO_PASS tests (to check for regressions).",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Patch applied in Docker, full test suite runs (fail-to-pass + pass-to-pass)",
+          "reason": "The source explicitly states that the patch is applied in Docker and the test suite runs to check for both fixes (fail-to-pass) and regressions (pass-to-pass).",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Patch applied in Docker, full test suite runs (fail-to-pass + pass-to-pass) → 🏁 Step 5 Resolved? All new tests pass & no regressions → task",
+          "reason": "The passage explicitly states that the patch is applied in Docker and the test suite runs to check for both fixes (fail-to-pass) and regressions.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The patch is then evaluated inside an isolated Docker container by running the project's automated test suite—specifically testing whether the fix makes previously failing tests pass without introducing regressions in existing code [2, 4, 5].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The tasks are derived from real GitHub issues and their corresponding merged pull requests from popular open-source Python repositories .",
+      "citations": [
+        "1",
+        "3",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Every SWE-bench task is mined from the real history of popular open-source Python projects — repositories like django ,sympy , scikit-learn ,matplotlib , astropy , flask , requests , and others.\n\nWhere do SWE-bench tasks come from? They are mined from merged pull requests in popular open-source Python projects like Django, SymPy, and scikit-learn.",
+          "reason": "The passages explicitly state that tasks are mined from the real history of popular open-source Python projects and specifically from merged pull requests that closed issues.",
+          "combined": false,
+          "decider_p": 0.954,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Task source | Real GitHub issues and merged pull requests",
+          "reason": "The source explicitly states that the task source is real GitHub issues and merged pull requests.",
+          "combined": false,
+          "decider_p": 0.9605,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each task is a GitHub issue from a popular open-source Python project, paired with the human-written pull request that fixed it.",
+          "reason": "The source explicitly states that tasks are derived from GitHub issues and their corresponding pull requests.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The tasks are derived from real GitHub issues and their corresponding merged pull requests from popular open-source Python repositories [1, 3, 4].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The Source Repositories: The original benchmark contains 2,294 tasks drawn from 12 mature, heavily used Python codebases (such as Django, scikit-learn, SymPy, Sphinx, pytest, Flask, Requests, and Pylint) that span decades of real-world engineering decisions and complex interdependencies .",
+      "citations": [
+        "2",
+        "3",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The benchmark originally comprised 2,294 tasks drawn from 12 popular Python repositories including Django, scikit-learn, pytest, Sphinx, and sympy — codebases that span decades of real-world engineering decisions, complex interdependencies, and subtle edge cases.",
+          "reason": "The source confirms the number of tasks (2,294) and repositories (12), and the nature of the codebases, but does not list all the specific repositories mentioned in the claim (e.g., Flask, Requests, Pylint).",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "A Princeton-led research team introduced it in October 2023 with 2,294 tasks drawn from issues and pull requests in 12 popular Python repositories.",
+          "reason": "The source confirms the number of tasks and repositories but does not list the specific codebases or mention the span of decades of engineering decisions.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [
+            "294"
+          ],
+          "quote": "SWE-bench pulls its issues from 12 mature, heavily used Python libraries: Django, scikit-learn, SymPy, Matplotlib, Astropy, pytest, Sphinx, Flask, Requests, Seaborn, Xarray and Pylint.",
+          "reason": "The source confirms the number of repositories and the examples but does not mention the specific number of 2,294 tasks.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "2+3+8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[2] The benchmark originally comprised 2,294 tasks drawn from 12 popular Python repositories including Django, scikit-learn, pytest, Sphinx, and sympy — codebases that span decades of real-world engineering decisions, complex interdependencies, and subtle edge cases. | [8] SWE-bench pulls its issues from 12 mature, heavily used Python libraries: Django, scikit-learn, SymPy, Matplotlib, Astropy, pytest, Sphinx, Flask, Requests, Seaborn, Xarray and Pylint.",
+          "reason": "The sources confirm the number of tasks, the number of repositories, the specific examples of codebases, and the nature of the engineering challenges.",
+          "combined": true,
+          "decider_p": 0.8795,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**The Source Repositories:** The original benchmark contains 2,294 tasks drawn from 12 mature, heavily used Python codebases (such as Django, scikit-learn, SymPy, Sphinx, pytest, Flask, Requests, and Pylint) that span decades of real-world engineering decisions and complex interdependencies [2, 3, 8].",
+      "verdict": "supported",
+      "support": "0 of 3 (together)"
+    },
+    {
+      "text": "(Additionally, curated variants like SWE-bench Verified provide smaller, human-reviewed subsets such as 500 tasks) .",
+      "citations": [
+        "5",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "SWE-bench Verified Primary 500 Human-validated subset. 68.3% filtered for quality. The standard evaluation.",
+          "reason": "The source explicitly states that SWE-bench Verified is a human-validated subset consisting of 500 tasks.",
+          "combined": false,
+          "decider_p": 0.985,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "SWE-bench Verified is a curated subset of 500 instances from the original benchmark, reviewed and validated by human experts in collaboration with OpenAI, that ensures each task is well-formed and unambiguously solvable.",
+          "reason": "The source explicitly states that SWE-bench Verified is a curated, human-reviewed subset of 500 instances.",
+          "combined": false,
+          "decider_p": 0.9969,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "(Additionally, curated variants like SWE-bench Verified provide smaller, human-reviewed subsets such as 500 tasks) [5, 14].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The Data Pipeline: The benchmark's construction pipeline works backward from real GitHub history :",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The construction pipeline is the clever part, and understanding it is the fastest way to understand the whole benchmark. The pipeline works backward from merged pull requests that closed an issue and changed at least one test file :",
+          "reason": "The passages explicitly state that the construction pipeline works backward from merged pull requests, which are sourced from real GitHub history.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**The Data Pipeline:** The benchmark's construction pipeline works backward from real GitHub history [1]:",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Researchers look for merged pull requests that successfully closed a GitHub issue and modified at least one test file .",
+      "citations": [
+        "1",
+        "12"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The pipeline works backward from merged pull requests that closed an issue and changed at least one test file",
+          "reason": "The passages state that the data pipeline for SWE-bench is constructed by mining merged pull requests that closed an issue and modified at least one test file.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": ""
+        },
+        {
+          "index": "12",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To build the dataset, the authors collected merged pull requests that resolved an issue and changed test files, then kept only instances where at least one test went from failing to passing and the environment installed and ran cleanly.",
+          "reason": "The passage explicitly states that the dataset was built using merged pull requests that resolved an issue and changed test files.",
+          "combined": false,
+          "decider_p": 0.9717,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Researchers look for merged pull requests that successfully closed a GitHub issue and modified at least one test file [1, 12].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The merged pull request's diff is split: modifications to non-test source files serve as the \"gold patch\" (the human reference solution), while changes to test files provide the test rubric .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Take the merged PR's diff and split it into two parts. The changes to non-test source files become the gold patch (the reference human solution). The changes to test files become the test patch (the new or updated tests that the fix made pass).",
+          "reason": "The passages describe the process of splitting a merged PR's diff into a gold patch (non-test source changes) and a test patch (test file changes).",
+          "combined": false,
+          "decider_p": 0.9965,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The merged pull request's diff is split: modifications to non-test source files serve as the \"gold patch\" (the human reference solution), while changes to test files provide the test rubric [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A validation filter checks out the base commit, applies the test patch, and confirms that the relevant tests fail before the fix and pass after the gold patch is applied .",
+      "citations": [
+        "1",
+        "12"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Validate the task by checking out the base commit, applying the test patch, and confirming that the relevant tests fail before the fix and pass after the gold patch is applied.",
+          "reason": "The passage explicitly describes this validation process as a step in the data pipeline.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": ""
+        },
+        {
+          "index": "12",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "A SWE-bench task counts as resolved when the model's patch applies to the repository and two sets of tests pass: fail-to-pass tests, which failed before the original fix and pass after it, and pass-to-pass tests, which passed before the fix and must still pass.",
+          "reason": "The source confirms the requirement that tests must fail before the fix and pass after it, but it does not describe the procedural step of checking out the base commit.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A validation filter checks out the base commit, applies the test patch, and confirms that the relevant tests fail before the fix and pass after the gold patch is applied [1, 12].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "This ensures the task is genuinely solvable and that the maintainers' own tests accurately discriminate a correct fix .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A task only enters the dataset if it is genuinely solvable and the tests actually discriminate a correct fix.",
+          "reason": "The source explicitly states that tasks must be genuinely solvable and that the tests must discriminate a correct fix before entering the dataset.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This ensures the task is genuinely solvable and that the maintainers' own tests accurately discriminate a correct fix [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

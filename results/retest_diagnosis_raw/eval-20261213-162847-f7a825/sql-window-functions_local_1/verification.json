@@ -1,0 +1,192 @@
+{
+  "summary": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "A window function is defined as a function that utilizes values from one or multiple rows to return a value for each row, which is a contrast to an aggregate function, which returns a single value for multiple rows .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In SQL , a window function or analytic function [ 1 ] is a function which uses values from one or multiple rows to return a value for each row. (This contrasts with an aggregate function , which returns a single value for multiple rows.)",
+          "reason": "The source explicitly defines a window function and contrasts it with an aggregate function according to the claim.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A window function is defined as a function that utilizes values from one or multiple rows to return a value for each row, which is a contrast to an aggregate function, which returns a single value for multiple rows [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Window functions include an `OVER` clause; any function that lacks an `OVER` clause is considered an aggregate or single-row (scalar) function .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Window functions have an OVER clause; any function without an OVER clause is not a window function, but rather an aggregate or single-row (scalar) function.",
+          "reason": "The passage explicitly states that window functions require an OVER clause and defines functions lacking it as aggregate or scalar functions.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Window functions include an `OVER` clause; any function that lacks an `OVER` clause is considered an aggregate or single-row (scalar) function [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Window functions are evaluated after aggregation, meaning they are evaluated after the `GROUP BY` clause and non-window aggregate functions .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Window functions are evaluated after aggregation (after the GROUP BY clause and non-window aggregate functions, for example).",
+          "reason": "The source directly states that window functions are evaluated after aggregation, specifying the GROUP BY clause and non-window aggregate functions as examples.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Window functions are evaluated after aggregation, meaning they are evaluated after the `GROUP BY` clause and non-window aggregate functions [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Window functions allow access to data within the records that are positioned immediately before and immediately after the current record .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Example Window functions allow access to data in the records right before and after the current record.",
+          "reason": "The source explicitly provides examples demonstrating that window functions allow access to records immediately before and after the current row.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Window functions allow access to data within the records that are positioned immediately before and immediately after the current record [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Calculating the maximum value of a field while simultaneously selecting related fields that are tied to the latest timestamp within a partition defined by a field, such as `id` .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "I need to aggregate and count on the id field and at the same time select location and direction that are relative to the latest timestamp within the group (partition again is on id ). So far I came up with the following query leveraging window functions first and group by after: SELECT b.id, MAX(b.latest_location) AS \"latest_location\", -- It seems it is not possible to use first_value() on GROUP BY MAX(b.latest_direction) AS \"latest_direction\", COUNT(*) AS \"total\" FROM ( SELECT a.id, first_value(a.location) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_location\", first_value(a.direction) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_direction\" FROM tmp a ) b GROUP BY b.id;",
+          "reason": "The passages detail the necessity of selecting related fields tied to the latest timestamp within a partition while also performing aggregation (MAX and COUNT).",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Calculating the maximum value of a field while simultaneously selecting related fields that are tied to the latest timestamp within a partition defined by a field, such as `id` [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Generating rankings for attendance, which has been used in systems to manage gym members and record their daily attendance , .",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source discusses how to generate rankings using window functions in Pandas but does not mention gym attendance or membership management systems.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Generate attendance rankings using SQL window functions.",
+          "reason": "The source describes a system for gym members and attendance and explicitly lists generating attendance rankings as a feature.",
+          "combined": false,
+          "decider_p": 0.9805,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Generating rankings for attendance, which has been used in systems to manage gym members and record their daily attendance [3], [7].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Performing a calculation across a set of table rows that are somehow related to the current row .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "According to PostgreSQL v.9 documentation, an SQL window function \"performs a calculation across a set of table rows that are somehow related to the current row\", in a way similar to aggregate functions.",
+          "reason": "The source directly quotes the definition of an SQL window function from PostgreSQL v.9 documentation.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Performing a calculation across a set of table rows that are somehow related to the current row [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

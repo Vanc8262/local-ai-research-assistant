@@ -1,0 +1,338 @@
+{
+ "result": {
+  "research_id": "b8497d2f-d2ed-4fcd-9297-4d10ec94f727",
+  "summary": "SQL window functions are used to add a row number to each row within a partition, ranking the row by specified fields [4]. They can be used to select values that are relative to the latest timestamp within a group, such as selecting a `location` and `direction` based on the latest timestamp within a partition defined by an `id` [2]. Additionally, window functions can be utilized to generate attendance rankings [5].\n\nIn contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` [3, 6]. It has been observed that in some database engines, it is not possible to use window functions and `GROUP BY` aggregation simultaneously [2].",
+  "findings": [
+   {
+    "phase": "Iteration 1",
+    "content": "Searched with 2 questions, found 8 results.",
+    "question": "How do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?",
+    "documents": []
+   },
+   {
+    "phase": "Iteration 2",
+    "content": "Searched with 1 questions, found 4 results.",
+    "question": "How do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?",
+    "documents": []
+   },
+   {
+    "phase": "Iteration 3",
+    "content": "Searched with 1 questions, found 1 results.",
+    "question": "How do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?",
+    "documents": []
+   },
+   {
+    "phase": "Final synthesis",
+    "content": "SQL window functions are used to add a row number to each row within a partition, ranking the row by specified fields [4]. They can be used to select values that are relative to the latest timestamp within a group, such as selecting a `location` and `direction` based on the latest timestamp within a partition defined by an `id` [2]. Additionally, window functions can be utilized to generate attendance rankings [5].\n\nIn contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` [3, 6]. It has been observed that in some database engines, it is not possible to use window functions and `GROUP BY` aggregation simultaneously [2].",
+    "question": "How do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?",
+    "search_results": [
+     {
+      "title": "Mehulsaini80/SQL-window-group-by-functions-",
+      "url": "https://github.com/Mehulsaini80/SQL-window-group-by-functions-",
+      "snippet": "\n...\nGitHub - Mehulsaini80/SQL-window-group-by-functions- · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date",
+      "full_content": "\n...\nGitHub - Mehulsaini80/SQL-window-group-by-functions- · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date Window functions group by.sql Window functions group by.sql window functions practice.sql window functions practice.sql View all files About No description, website, or topics provided. Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Mehulsaini80/SQL-window-group-by-functions-",
+       "source": "https://github.com/Mehulsaini80/SQL-window-group-by-functions-",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "1"
+     },
+     {
+      "title": "SQL (Hive): using window functions while aggregating with GROUP BY",
+      "url": "https://stackoverflow.com/questions/63619460/sql-hive-using-window-functions-while-aggregating-with-group-by",
+      "snippet": "I have the following table in Athena ( Hive / Presto ): CREATE EXTERNAL TABLE tmp ( id STRING, updated_at TIMESTAMP, location STRING, direction STRING ) LOCATION 's3://path'; I need to aggregate and count on the id field and at the same time select location and direction that are relative to the latest timestamp within the group (partition again is on id ). So far I came up with the following query leveraging window functions first and group by after: SELECT b.id, MAX(b.latest_location) AS \"late",
+      "full_content": "I have the following table in Athena ( Hive / Presto ): CREATE EXTERNAL TABLE tmp ( id STRING, updated_at TIMESTAMP, location STRING, direction STRING ) LOCATION 's3://path'; I need to aggregate and count on the id field and at the same time select location and direction that are relative to the latest timestamp within the group (partition again is on id ). So far I came up with the following query leveraging window functions first and group by after: SELECT b.id, MAX(b.latest_location) AS \"latest_location\", -- It seems it is not possible to use first_value() on GROUP BY MAX(b.latest_direction) AS \"latest_direction\", COUNT(*) AS \"total\" FROM ( SELECT a.id, first_value(a.location) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_location\", first_value(a.direction) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_direction\" FROM tmp a ) b GROUP BY b.id; I have first tried to do the group by aggregation and the window aggregation at the same time, but it seems that this is not allowed by the engine. Is it possible to write a more efficient query (maybe without the subquery)?",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "SQL (Hive): using window functions while aggregating with GROUP BY",
+       "source": "https://stackoverflow.com/questions/63619460/sql-hive-using-window-functions-while-aggregating-with-group-by",
+       "engine": "stackexchange",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "2"
+     },
+     {
+      "title": "Group BY query utilizes indexes, but window function query doesn't",
+      "url": "https://stackoverflow.com/questions/69677819/group-by-query-utilizes-indexes-but-window-function-query-doesnt",
+      "snippet": "I use a COTS system by IBM called Maximo Asset Management . The system has a WORKORDER table with 350,000 rows. Maximo has a concept called relationships that can be used to pull in data from related records. How relationships work: For each individual WORKORDER record, the system uses the WHERE clause from the relationship to run a select query to pull in the related record ( screenshot ). Related Records: In this case, the related records are rows in a custom database view called WO TASK ROLLU",
+      "full_content": "I use a COTS system by IBM called Maximo Asset Management . The system has a WORKORDER table with 350,000 rows. Maximo has a concept called relationships that can be used to pull in data from related records. How relationships work: For each individual WORKORDER record, the system uses the WHERE clause from the relationship to run a select query to pull in the related record ( screenshot ). Related Records: In this case, the related records are rows in a custom database view called WO TASK ROLLUP_VW. In a related post, I explored different SQL rollup techniques that I could use in the view: Group by x, get other fields too . The options I explored performed similarly to each other when I ran them on the full WORKORDER table. However, in reality, Maximo is designed to only get one row at a time -- via individual select statements. As such, the queries are performing very differently when only selecting a single WORKORDER record. I’ve wrapped each query in an outer query with a WHERE clause that selects a specific work order. I’ve done this to mimic what Maximo does when it uses relationships. Query 1b: (GROUP BY; selective aggregates) Performance is very good , even when only selecting a single record, because indexes were used (only 37 milliseconds). select * from ( select wogroup as wonum, sum(actlabcost) as actlabcost_tasks_incl, sum(actmatcost) as actmatcost_tasks_incl, sum(acttoolcost) as acttoolcost_tasks_incl, sum(actservcost) as actservcost_tasks_incl, sum(actlabcost +",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Group BY query utilizes indexes, but window function query doesn't",
+       "source": "https://stackoverflow.com/questions/69677819/group-by-query-utilizes-indexes-but-window-function-query-doesnt",
+       "engine": "stackexchange",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "3"
+     },
+     {
+      "title": "SQL-like window functions in PANDAS: Row Numbering in Python Pandas Dataframe",
+      "url": "https://stackoverflow.com/questions/17775935/sql-like-window-functions-in-pandas-row-numbering-in-python-pandas-dataframe",
+      "snippet": "I come from a sql background and I use the following data processing step frequently: Partition the table of data by one or more fields For each partition, add a rownumber to each of its rows that ranks the row by one or more other fields, where the analyst specifies ascending or descending EX: df = pd.DataFrame({'key1' : ['a','a','a','b','a'], 'data1' : [1,2,2,3,3], 'data2' : [1,10,2,3,30]}) df data1 data2 key1 0 1 1 a 1 2 10 a 2 2 2 a 3 3 3 b 4 3 30 a I'm looking for how to do the PANDAS equiv",
+      "full_content": "I come from a sql background and I use the following data processing step frequently: Partition the table of data by one or more fields For each partition, add a rownumber to each of its rows that ranks the row by one or more other fields, where the analyst specifies ascending or descending EX: df = pd.DataFrame({'key1' : ['a','a','a','b','a'], 'data1' : [1,2,2,3,3], 'data2' : [1,10,2,3,30]}) df data1 data2 key1 0 1 1 a 1 2 10 a 2 2 2 a 3 3 3 b 4 3 30 a I'm looking for how to do the PANDAS equivalent to this sql window function: RN = ROW_NUMBER() OVER (PARTITION BY Key1 ORDER BY Data1 ASC, Data2 DESC) data1 data2 key1 RN 0 1 1 a 1 1 2 10 a 2 2 2 2 a 3 3 3 3 b 1 4 3 30 a 4 I've tried the following which I've gotten to work where there are no 'partitions': def row_number(frame,orderby_columns, orderby_direction,name): frame.sort_index(by = orderby_columns, ascending = orderby_direction, inplace = True) frame[name] = list(xrange(len(frame.index))) I tried to extend this idea to work with partitions (groups in pandas) but the following didn't work: df1 = df.groupby('key1').apply(lambda t: t.sort_index(by=['data1', 'data2'], ascending=[True, False], inplace = True)).reset_index() def nf(x): x['rn'] = list(xrange(len(x.index))) df1['rn1'] = df1.groupby('key1').apply(nf) But I just got a lot of NaNs when I do this. Ideally, there'd be a succinct way to replicate the window function capability of sql (i've figured out the window based aggregates...that's a one liner in pandas)...can",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "SQL-like window functions in PANDAS: Row Numbering in Python Pandas Dataframe",
+       "source": "https://stackoverflow.com/questions/17775935/sql-like-window-functions-in-pandas-row-numbering-in-python-pandas-dataframe",
+       "engine": "stackexchange",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "4"
+     },
+     {
+      "title": "segikwiyeanord-spec/group-assignment-27",
+      "url": "https://github.com/segikwiyeanord-spec/group-assignment-27",
+      "snippet": "The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members and attendance records. The system demonstrates important database programming concepts such as anonymous blocks, stored procedures, functions, and window functions to manage data and produce useful attendance reports.\n...\nGitHub - segikwiyeanord-spec/group-assignment-27: The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members",
+      "full_content": "The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members and attendance records. The system demonstrates important database programming concepts such as anonymous blocks, stored procedures, functions, and window functions to manage data and produce useful attendance reports.\n...\nGitHub - segikwiyeanord-spec/group-assignment-27: The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members and attendance records. The system demonstrates important database programming concepts such as anonymous blocks, stored procedures, functions, and window functions to manage data and produce useful attendance reports. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Op\n...\nanother tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 19 Commits 19 Commits Folders and files Name Name Last commit message Last commit date SCRIPTS SCRIPTS LICENSE LICENSE README.md README.md View all files Repository files navigation GYM Membership and Attendance Management System. Group Members 32606/2025 32996/2025 33053/2025 26165/2024 32564/2025 Project Description This project is a Gym Membership and Attendance Management System developed using Oracle SQL and PL/SQL . It is designed to manage gym me\n...\n2996/2025 33053/2025 26165/2024 32564/2025 Project Description This project is a Gym Membership and Attendance Management System developed using Oracle SQL and PL/SQL . It is designed to manage gym members and record their daily attendance efficiently. The system stores member information, tracks attendance records, and generates attendance reports. Features Manage gym member records. Record daily member attendance. Count member attendance using a PL/SQL function. Record attendance through a stored procedure. Use an anonymous block for attendance validation. Generate attendance rankings using SQL window functions. Technologies Used Oracle Database. Oracle SQL Developer. SQL &. PL/SQL. About ",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "segikwiyeanord-spec/group-assignment-27",
+       "source": "https://github.com/segikwiyeanord-spec/group-assignment-27",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "5"
+     },
+     {
+      "title": "Spotfire: How to write SQL in Data Functions?",
+      "url": "https://stackoverflow.com/questions/38356055/spotfire-how-to-write-sql-in-data-functions",
+      "snippet": "I have been trying to write a SQL in TERR in Data Function Window of Spotfire. I have 2 tables in Spotfire (Teradata and Xls). I have to join the both on common columns (left) and then perform an aggregation. I pulled the column that i needed from the xls into the teraData Table via Insert>>Columns option. Now the sql that I want to run is: \"SELECT prod,sub_prod,year,month,week,count(id)/avg(rate) cnt FROM ip1 group by prod,sub_prod,year,month,week\" When I just say op1 <- sqldf(\"SELECT prod,sub_",
+      "full_content": "I have been trying to write a SQL in TERR in Data Function Window of Spotfire. I have 2 tables in Spotfire (Teradata and Xls). I have to join the both on common columns (left) and then perform an aggregation. I pulled the column that i needed from the xls into the teraData Table via Insert>>Columns option. Now the sql that I want to run is: \"SELECT prod,sub_prod,year,month,week,count(id)/avg(rate) cnt FROM ip1 group by prod,sub_prod,year,month,week\" When I just say op1 <- sqldf(\"SELECT prod,sub_prod,year,month,week,count(id)/avg(rate) cnt FROM ip1 group by prod,sub_prod,year,month,week\") It throws an error. \"TIBCO Spotfire Statistics Services returned an error: 'Error in library(sqldf) : there is no package called 'sqldf''\" What am I doing wrong? Regards, Subro",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Spotfire: How to write SQL in Data Functions?",
+       "source": "https://stackoverflow.com/questions/38356055/spotfire-how-to-write-sql-in-data-functions",
+       "engine": "stackexchange",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "6"
+     },
+     {
+      "title": "ORA-00937: not a single-group group function PL/SQL issue",
+      "url": "https://stackoverflow.com/questions/24489543/ora-00937-not-a-single-group-group-function-pl-sql-issue",
+      "snippet": "Firstly, I know ORA-000937 is a common issue, with an obvious answer, but I am yet to find any results that could point to a possible solution. Quick Spec; National TB/HIV report, based on patient medical records/encounters/visits and drug's provided. This is only a tiny portion of the report, which loops all patient drugs, and calculates most of it's figures off date calculations, we do not store historic/aggregated data, everything is aggregated when requested. I mention this because I expect ",
+      "full_content": "Firstly, I know ORA-000937 is a common issue, with an obvious answer, but I am yet to find any results that could point to a possible solution. Quick Spec; National TB/HIV report, based on patient medical records/encounters/visits and drug's provided. This is only a tiny portion of the report, which loops all patient drugs, and calculates most of it's figures off date calculations, we do not store historic/aggregated data, everything is aggregated when requested. I mention this because I expect a few suggestions to move away from GTT's and to rather use MVIEW's - I hear you, but no, not a solution. Here is my problem, this is one of my queries populating a GTT, within a function, which stores aggregated results. I have structured my data collection in such away as to reduce server load as the medical table exceeds 12 million records. (Each patient has 3 per default). Here is the GTT CREATE GLOBAL TEMPORARY TABLE EKAPAII.TEMP_ART_VISIT_MEDS ( EPISODE_ID NUMBER, LAST_MEDS_DATE DATE ) ON COMMIT DELETE ROWS RESULT_CACHE (MODE DEFAULT) NOCACHE; CREATE UNIQUE INDEX EKAPAII.TEMP_ART_VISIT_MEDS_PK ON EKAPAII.TEMP_ART_VISIT_MEDS (EPISODE_ID); ALTER TABLE EKAPAII.TEMP_ART_VISIT_MEDS ADD ( CONSTRAINT TEMP_ART_VISIT_MEDS_PK PRIMARY KEY (EPISODE_ID) USING INDEX EKAPAII.TEMP_ART_VISIT_MEDS_PK ENABLE VALIDATE); And my simple insert query INSERT INTO temp_art_visit_meds (EPISODE_ID, LAST_MEDS_DATE) SELECT episode_id, encounter_date + number_of_days FROM ( SELECT enc_meds.episode_id, MAX (enc",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "ORA-00937: not a single-group group function PL/SQL issue",
+       "source": "https://stackoverflow.com/questions/24489543/ora-00937-not-a-single-group-group-function-pl-sql-issue",
+       "engine": "stackexchange",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "7"
+     },
+     {
+      "title": "chikaalex/sql-fundamentals-practice",
+      "url": "https://github.com/chikaalex/sql-fundamentals-practice",
+      "snippet": "SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN\n...\nGitHub - chikaalex/sql-fundamentals-practice: SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Bra",
+      "full_content": "SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN\n...\nGitHub - chikaalex/sql-fundamentals-practice: SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date screenshots screenshots README.md README.md sql_fundamentals_practice.sql sql_fundamentals_practice.sql View all files Reposit\n...\n Commits Folders and files Name Name Last commit message Last commit date screenshots screenshots README.md README.md sql_fundamentals_practice.sql sql_fundamentals_practice.sql View all files Repository files navigation SQL Fundamentals Practice This repository contains a collection of SQL practice exercises completed using Microsoft SQL Server Management Studio (SSMS). Topics Covered SELECT WHERE ORDER BY BETWEEN GROUP BY HAVING INNER JOIN LEFT JOIN CASE WHEN Database Structure The practice database contains three tables: customers orders logins The SQL script includes: Database creation Table creation Sample data insertion Query exercises and solutions Tools Used Microsoft SQL Server Mana\n...\ndatabase contains three tables: customers orders logins The SQL script includes: Database creation Table creation Sample data insertion Query exercises and solutions Tools Used Microsoft SQL Server Management Studio (SSMS) SQL Server Sample Outputs Customers Table GROUP BY Result INNER JOIN Result CASE WHEN Result Note This project was created to demonstrate core SQL skills commonly used in data analysis, data preparation, and AI/ML workflows. About SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN Resources Readme Activity Stars 1 star Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "chikaalex/sql-fundamentals-practice",
+       "source": "https://github.com/chikaalex/sql-fundamentals-practice",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "8"
+     }
+    ],
+    "documents": [
+     "page_content='\n...\nGitHub - Mehulsaini80/SQL-window-group-by-functions- · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date Window functions group by.sql Window functions group by.sql window functions practice.sql window functions practice.sql View all files About No description, website, or topics provided. Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.' metadata={'source': 'source_1', 'title': 'Mehulsaini80/SQL-window-group-by-functions-', 'index': 1}",
+     "page_content='I have the following table in Athena ( Hive / Presto ): CREATE EXTERNAL TABLE tmp ( id STRING, updated_at TIMESTAMP, location STRING, direction STRING ) LOCATION 's3://path'; I need to aggregate and count on the id field and at the same time select location and direction that are relative to the latest timestamp within the group (partition again is on id ). So far I came up with the following query leveraging window functions first and group by after: SELECT b.id, MAX(b.latest_location) AS \"latest_location\", -- It seems it is not possible to use first_value() on GROUP BY MAX(b.latest_direction) AS \"latest_direction\", COUNT(*) AS \"total\" FROM ( SELECT a.id, first_value(a.location) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_location\", first_value(a.direction) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_direction\" FROM tmp a ) b GROUP BY b.id; I have first tried to do the group by aggregation and the window aggregation at the same time, but it seems that this is not allowed by the engine. Is it possible to write a more efficient query (maybe without the subquery)?' metadata={'source': 'source_2', 'title': 'SQL (Hive): using window functions while aggregating with GROUP BY', 'index': 2}",
+     "page_content='I use a COTS system by IBM called Maximo Asset Management . The system has a WORKORDER table with 350,000 rows. Maximo has a concept called relationships that can be used to pull in data from related records. How relationships work: For each individual WORKORDER record, the system uses the WHERE clause from the relationship to run a select query to pull in the related record ( screenshot ). Related Records: In this case, the related records are rows in a custom database view called WO TASK ROLLUP_VW. In a related post, I explored different SQL rollup techniques that I could use in the view: Group by x, get other fields too . The options I explored performed similarly to each other when I ran them on the full WORKORDER table. However, in reality, Maximo is designed to only get one row at a time -- via individual select statements. As such, the queries are performing very differently when only selecting a single WORKORDER record. I’ve wrapped each query in an outer query with a WHERE clause that selects a specific work order. I’ve done this to mimic what Maximo does when it uses relationships. Query 1b: (GROUP BY; selective aggregates) Performance is very good , even when only selecting a single record, because indexes were used (only 37 milliseconds). select * from ( select wogroup as wonum, sum(actlabcost) as actlabcost_tasks_incl, sum(actmatcost) as actmatcost_tasks_incl, sum(acttoolcost) as acttoolcost_tasks_incl, sum(actservcost) as actservcost_tasks_incl, sum(actlabcost +' metadata={'source': 'source_3', 'title': \"Group BY query utilizes indexes, but window function query doesn't\", 'index': 3}",
+     "page_content='I come from a sql background and I use the following data processing step frequently: Partition the table of data by one or more fields For each partition, add a rownumber to each of its rows that ranks the row by one or more other fields, where the analyst specifies ascending or descending EX: df = pd.DataFrame({'key1' : ['a','a','a','b','a'], 'data1' : [1,2,2,3,3], 'data2' : [1,10,2,3,30]}) df data1 data2 key1 0 1 1 a 1 2 10 a 2 2 2 a 3 3 3 b 4 3 30 a I'm looking for how to do the PANDAS equivalent to this sql window function: RN = ROW_NUMBER() OVER (PARTITION BY Key1 ORDER BY Data1 ASC, Data2 DESC) data1 data2 key1 RN 0 1 1 a 1 1 2 10 a 2 2 2 2 a 3 3 3 3 b 1 4 3 30 a 4 I've tried the following which I've gotten to work where there are no 'partitions': def row_number(frame,orderby_columns, orderby_direction,name): frame.sort_index(by = orderby_columns, ascending = orderby_direction, inplace = True) frame[name] = list(xrange(len(frame.index))) I tried to extend this idea to work with partitions (groups in pandas) but the following didn't work: df1 = df.groupby('key1').apply(lambda t: t.sort_index(by=['data1', 'data2'], ascending=[True, False], inplace = True)).reset_index() def nf(x): x['rn'] = list(xrange(len(x.index))) df1['rn1'] = df1.groupby('key1').apply(nf) But I just got a lot of NaNs when I do this. Ideally, there'd be a succinct way to replicate the window function capability of sql (i've figured out the window based aggregates...that's a one liner in pandas)...can' metadata={'source': 'source_4', 'title': 'SQL-like window functions in PANDAS: Row Numbering in Python Pandas Dataframe', 'index': 4}",
+     "page_content='The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members and attendance records. The system demonstrates important database programming concepts such as anonymous blocks, stored procedures, functions, and window functions to manage data and produce useful attendance reports.\n...\nGitHub - segikwiyeanord-spec/group-assignment-27: The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members and attendance records. The system demonstrates important database programming concepts such as anonymous blocks, stored procedures, functions, and window functions to manage data and produce useful attendance reports. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Op\n...\nanother tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 19 Commits 19 Commits Folders and files Name Name Last commit message Last commit date SCRIPTS SCRIPTS LICENSE LICENSE README.md README.md View all files Repository files navigation GYM Membership and Attendance Management System. Group Members 32606/2025 32996/2025 33053/2025 26165/2024 32564/2025 Project Description This project is a Gym Membership and Attendance Management System developed using Oracle SQL and PL/SQL . It is designed to manage gym me\n...\n2996/2025 33053/2025 26165/2024 32564/2025 Project Description This project is a Gym Membership and Attendance Management System developed using Oracle SQL and PL/SQL . It is designed to manage gym members and record their daily attendance efficiently. The system stores member information, tracks attendance records, and generates attendance reports. Features Manage gym member records. Record daily member attendance. Count member attendance using a PL/SQL function. Record attendance through a stored procedure. Use an anonymous block for attendance validation. Generate attendance rankings using SQL window functions. Technologies Used Oracle Database. Oracle SQL Developer. SQL &. PL/SQL. About ' metadata={'source': 'source_5', 'title': 'segikwiyeanord-spec/group-assignment-27', 'index': 5}",
+     "page_content='I have been trying to write a SQL in TERR in Data Function Window of Spotfire. I have 2 tables in Spotfire (Teradata and Xls). I have to join the both on common columns (left) and then perform an aggregation. I pulled the column that i needed from the xls into the teraData Table via Insert>>Columns option. Now the sql that I want to run is: \"SELECT prod,sub_prod,year,month,week,count(id)/avg(rate) cnt FROM ip1 group by prod,sub_prod,year,month,week\" When I just say op1 <- sqldf(\"SELECT prod,sub_prod,year,month,week,count(id)/avg(rate) cnt FROM ip1 group by prod,sub_prod,year,month,week\") It throws an error. \"TIBCO Spotfire Statistics Services returned an error: 'Error in library(sqldf) : there is no package called 'sqldf''\" What am I doing wrong? Regards, Subro' metadata={'source': 'source_6', 'title': 'Spotfire: How to write SQL in Data Functions?', 'index': 6}",
+     "page_content='Firstly, I know ORA-000937 is a common issue, with an obvious answer, but I am yet to find any results that could point to a possible solution. Quick Spec; National TB/HIV report, based on patient medical records/encounters/visits and drug's provided. This is only a tiny portion of the report, which loops all patient drugs, and calculates most of it's figures off date calculations, we do not store historic/aggregated data, everything is aggregated when requested. I mention this because I expect a few suggestions to move away from GTT's and to rather use MVIEW's - I hear you, but no, not a solution. Here is my problem, this is one of my queries populating a GTT, within a function, which stores aggregated results. I have structured my data collection in such away as to reduce server load as the medical table exceeds 12 million records. (Each patient has 3 per default). Here is the GTT CREATE GLOBAL TEMPORARY TABLE EKAPAII.TEMP_ART_VISIT_MEDS ( EPISODE_ID NUMBER, LAST_MEDS_DATE DATE ) ON COMMIT DELETE ROWS RESULT_CACHE (MODE DEFAULT) NOCACHE; CREATE UNIQUE INDEX EKAPAII.TEMP_ART_VISIT_MEDS_PK ON EKAPAII.TEMP_ART_VISIT_MEDS (EPISODE_ID); ALTER TABLE EKAPAII.TEMP_ART_VISIT_MEDS ADD ( CONSTRAINT TEMP_ART_VISIT_MEDS_PK PRIMARY KEY (EPISODE_ID) USING INDEX EKAPAII.TEMP_ART_VISIT_MEDS_PK ENABLE VALIDATE); And my simple insert query INSERT INTO temp_art_visit_meds (EPISODE_ID, LAST_MEDS_DATE) SELECT episode_id, encounter_date + number_of_days FROM ( SELECT enc_meds.episode_id, MAX (enc' metadata={'source': 'source_7', 'title': 'ORA-00937: not a single-group group function PL/SQL issue', 'index': 7}",
+     "page_content='SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN\n...\nGitHub - chikaalex/sql-fundamentals-practice: SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date screenshots screenshots README.md README.md sql_fundamentals_practice.sql sql_fundamentals_practice.sql View all files Reposit\n...\n Commits Folders and files Name Name Last commit message Last commit date screenshots screenshots README.md README.md sql_fundamentals_practice.sql sql_fundamentals_practice.sql View all files Repository files navigation SQL Fundamentals Practice This repository contains a collection of SQL practice exercises completed using Microsoft SQL Server Management Studio (SSMS). Topics Covered SELECT WHERE ORDER BY BETWEEN GROUP BY HAVING INNER JOIN LEFT JOIN CASE WHEN Database Structure The practice database contains three tables: customers orders logins The SQL script includes: Database creation Table creation Sample data insertion Query exercises and solutions Tools Used Microsoft SQL Server Mana\n...\ndatabase contains three tables: customers orders logins The SQL script includes: Database creation Table creation Sample data insertion Query exercises and solutions Tools Used Microsoft SQL Server Management Studio (SSMS) SQL Server Sample Outputs Customers Table GROUP BY Result INNER JOIN Result CASE WHEN Result Note This project was created to demonstrate core SQL skills commonly used in data analysis, data preparation, and AI/ML workflows. About SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN Resources Readme Activity Stars 1 star Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.' metadata={'source': 'source_8', 'title': 'chikaalex/sql-fundamentals-practice', 'index': 8}"
+    ]
+   }
+  ],
+  "iterations": 3,
+  "questions": {},
+  "formatted_findings": "SQL window functions are used to add a row number to each row within a partition, ranking the row by specified fields [4]. They can be used to select values that are relative to the latest timestamp within a group, such as selecting a `location` and `direction` based on the latest timestamp within a partition defined by an `id` [2]. Additionally, window functions can be utilized to generate attendance rankings [5].\n\nIn contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` [3, 6]. It has been observed that in some database engines, it is not possible to use window functions and `GROUP BY` aggregation simultaneously [2].\n\n\n\n## SEARCH QUESTIONS BY ITERATION\n\n\n #### Iteration 1:\n1. How do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?\n2. What are the key differences between SQL window functions and GROUP BY aggregation, and what common analytical tasks are they used for?\n\n #### Iteration 2:\n1. What are the specific use cases where SQL window functions are mandatory and GROUP BY aggregation is insufficient?\n\n #### Iteration 3:\n1. What are the fundamental conceptual differences between SQL window functions and GROUP BY aggregation, and what are the specific analytical use cases where one is mandatory over the other?\n\n\n\n## DETAILED FINDINGS\n\n\n### Iteration 1\n\n\n### SEARCH QUESTION:\nHow do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?\n\n\n\nSearched with 2 questions, found 8 results.\n\n________________________________________________________________________________\n\n\n### Iteration 2\n\n\n### SEARCH QUESTION:\nHow do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?\n\n\n\nSearched with 1 questions, found 4 results.\n\n________________________________________________________________________________\n\n\n### Iteration 3\n\n\n### SEARCH QUESTION:\nHow do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?\n\n\n\nSearched with 1 questions, found 1 results.\n\n________________________________________________________________________________\n\n\n### Final synthesis\n\n\n### SEARCH QUESTION:\nHow do SQL window functions differ from GROUP BY aggregation, and what are they typically used for?\n\n\n\nSQL window functions are used to add a row number to each row within a partition, ranking the row by specified fields [4]. They can be used to select values that are relative to the latest timestamp within a group, such as selecting a `location` and `direction` based on the latest timestamp within a partition defined by an `id` [2]. Additionally, window functions can be utilized to generate attendance rankings [5].\n\nIn contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` [3, 6]. It has been observed that in some database engines, it is not possible to use window functions and `GROUP BY` aggregation simultaneously [2].\n\n________________________________________________________________________________\n\n",
+  "sources": [
+   {
+    "title": "Mehulsaini80/SQL-window-group-by-functions-",
+    "url": "https://github.com/Mehulsaini80/SQL-window-group-by-functions-",
+    "snippet": "\n...\nGitHub - Mehulsaini80/SQL-window-group-by-functions- · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date",
+    "full_content": "\n...\nGitHub - Mehulsaini80/SQL-window-group-by-functions- · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date Window functions group by.sql Window functions group by.sql window functions practice.sql window functions practice.sql View all files About No description, website, or topics provided. Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Mehulsaini80/SQL-window-group-by-functions-",
+     "source": "https://github.com/Mehulsaini80/SQL-window-group-by-functions-",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "1"
+   },
+   {
+    "title": "SQL (Hive): using window functions while aggregating with GROUP BY",
+    "url": "https://stackoverflow.com/questions/63619460/sql-hive-using-window-functions-while-aggregating-with-group-by",
+    "snippet": "I have the following table in Athena ( Hive / Presto ): CREATE EXTERNAL TABLE tmp ( id STRING, updated_at TIMESTAMP, location STRING, direction STRING ) LOCATION 's3://path'; I need to aggregate and count on the id field and at the same time select location and direction that are relative to the latest timestamp within the group (partition again is on id ). So far I came up with the following query leveraging window functions first and group by after: SELECT b.id, MAX(b.latest_location) AS \"late",
+    "full_content": "I have the following table in Athena ( Hive / Presto ): CREATE EXTERNAL TABLE tmp ( id STRING, updated_at TIMESTAMP, location STRING, direction STRING ) LOCATION 's3://path'; I need to aggregate and count on the id field and at the same time select location and direction that are relative to the latest timestamp within the group (partition again is on id ). So far I came up with the following query leveraging window functions first and group by after: SELECT b.id, MAX(b.latest_location) AS \"latest_location\", -- It seems it is not possible to use first_value() on GROUP BY MAX(b.latest_direction) AS \"latest_direction\", COUNT(*) AS \"total\" FROM ( SELECT a.id, first_value(a.location) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_location\", first_value(a.direction) OVER (PARTITION BY a.id ORDER BY a.updated_at DESC) AS \"latest_direction\" FROM tmp a ) b GROUP BY b.id; I have first tried to do the group by aggregation and the window aggregation at the same time, but it seems that this is not allowed by the engine. Is it possible to write a more efficient query (maybe without the subquery)?",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "SQL (Hive): using window functions while aggregating with GROUP BY",
+     "source": "https://stackoverflow.com/questions/63619460/sql-hive-using-window-functions-while-aggregating-with-group-by",
+     "engine": "stackexchange",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "2"
+   },
+   {
+    "title": "Group BY query utilizes indexes, but window function query doesn't",
+    "url": "https://stackoverflow.com/questions/69677819/group-by-query-utilizes-indexes-but-window-function-query-doesnt",
+    "snippet": "I use a COTS system by IBM called Maximo Asset Management . The system has a WORKORDER table with 350,000 rows. Maximo has a concept called relationships that can be used to pull in data from related records. How relationships work: For each individual WORKORDER record, the system uses the WHERE clause from the relationship to run a select query to pull in the related record ( screenshot ). Related Records: In this case, the related records are rows in a custom database view called WO TASK ROLLU",
+    "full_content": "I use a COTS system by IBM called Maximo Asset Management . The system has a WORKORDER table with 350,000 rows. Maximo has a concept called relationships that can be used to pull in data from related records. How relationships work: For each individual WORKORDER record, the system uses the WHERE clause from the relationship to run a select query to pull in the related record ( screenshot ). Related Records: In this case, the related records are rows in a custom database view called WO TASK ROLLUP_VW. In a related post, I explored different SQL rollup techniques that I could use in the view: Group by x, get other fields too . The options I explored performed similarly to each other when I ran them on the full WORKORDER table. However, in reality, Maximo is designed to only get one row at a time -- via individual select statements. As such, the queries are performing very differently when only selecting a single WORKORDER record. I’ve wrapped each query in an outer query with a WHERE clause that selects a specific work order. I’ve done this to mimic what Maximo does when it uses relationships. Query 1b: (GROUP BY; selective aggregates) Performance is very good , even when only selecting a single record, because indexes were used (only 37 milliseconds). select * from ( select wogroup as wonum, sum(actlabcost) as actlabcost_tasks_incl, sum(actmatcost) as actmatcost_tasks_incl, sum(acttoolcost) as acttoolcost_tasks_incl, sum(actservcost) as actservcost_tasks_incl, sum(actlabcost +",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Group BY query utilizes indexes, but window function query doesn't",
+     "source": "https://stackoverflow.com/questions/69677819/group-by-query-utilizes-indexes-but-window-function-query-doesnt",
+     "engine": "stackexchange",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "3"
+   },
+   {
+    "title": "SQL-like window functions in PANDAS: Row Numbering in Python Pandas Dataframe",
+    "url": "https://stackoverflow.com/questions/17775935/sql-like-window-functions-in-pandas-row-numbering-in-python-pandas-dataframe",
+    "snippet": "I come from a sql background and I use the following data processing step frequently: Partition the table of data by one or more fields For each partition, add a rownumber to each of its rows that ranks the row by one or more other fields, where the analyst specifies ascending or descending EX: df = pd.DataFrame({'key1' : ['a','a','a','b','a'], 'data1' : [1,2,2,3,3], 'data2' : [1,10,2,3,30]}) df data1 data2 key1 0 1 1 a 1 2 10 a 2 2 2 a 3 3 3 b 4 3 30 a I'm looking for how to do the PANDAS equiv",
+    "full_content": "I come from a sql background and I use the following data processing step frequently: Partition the table of data by one or more fields For each partition, add a rownumber to each of its rows that ranks the row by one or more other fields, where the analyst specifies ascending or descending EX: df = pd.DataFrame({'key1' : ['a','a','a','b','a'], 'data1' : [1,2,2,3,3], 'data2' : [1,10,2,3,30]}) df data1 data2 key1 0 1 1 a 1 2 10 a 2 2 2 a 3 3 3 b 4 3 30 a I'm looking for how to do the PANDAS equivalent to this sql window function: RN = ROW_NUMBER() OVER (PARTITION BY Key1 ORDER BY Data1 ASC, Data2 DESC) data1 data2 key1 RN 0 1 1 a 1 1 2 10 a 2 2 2 2 a 3 3 3 3 b 1 4 3 30 a 4 I've tried the following which I've gotten to work where there are no 'partitions': def row_number(frame,orderby_columns, orderby_direction,name): frame.sort_index(by = orderby_columns, ascending = orderby_direction, inplace = True) frame[name] = list(xrange(len(frame.index))) I tried to extend this idea to work with partitions (groups in pandas) but the following didn't work: df1 = df.groupby('key1').apply(lambda t: t.sort_index(by=['data1', 'data2'], ascending=[True, False], inplace = True)).reset_index() def nf(x): x['rn'] = list(xrange(len(x.index))) df1['rn1'] = df1.groupby('key1').apply(nf) But I just got a lot of NaNs when I do this. Ideally, there'd be a succinct way to replicate the window function capability of sql (i've figured out the window based aggregates...that's a one liner in pandas)...can",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "SQL-like window functions in PANDAS: Row Numbering in Python Pandas Dataframe",
+     "source": "https://stackoverflow.com/questions/17775935/sql-like-window-functions-in-pandas-row-numbering-in-python-pandas-dataframe",
+     "engine": "stackexchange",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "4"
+   },
+   {
+    "title": "segikwiyeanord-spec/group-assignment-27",
+    "url": "https://github.com/segikwiyeanord-spec/group-assignment-27",
+    "snippet": "The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members and attendance records. The system demonstrates important database programming concepts such as anonymous blocks, stored procedures, functions, and window functions to manage data and produce useful attendance reports.\n...\nGitHub - segikwiyeanord-spec/group-assignment-27: The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members",
+    "full_content": "The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members and attendance records. The system demonstrates important database programming concepts such as anonymous blocks, stored procedures, functions, and window functions to manage data and produce useful attendance reports.\n...\nGitHub - segikwiyeanord-spec/group-assignment-27: The project is implemented using Oracle SQL and PL/SQL. It includes a relational database with tables for members and attendance records. The system demonstrates important database programming concepts such as anonymous blocks, stored procedures, functions, and window functions to manage data and produce useful attendance reports. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Op\n...\nanother tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 19 Commits 19 Commits Folders and files Name Name Last commit message Last commit date SCRIPTS SCRIPTS LICENSE LICENSE README.md README.md View all files Repository files navigation GYM Membership and Attendance Management System. Group Members 32606/2025 32996/2025 33053/2025 26165/2024 32564/2025 Project Description This project is a Gym Membership and Attendance Management System developed using Oracle SQL and PL/SQL . It is designed to manage gym me\n...\n2996/2025 33053/2025 26165/2024 32564/2025 Project Description This project is a Gym Membership and Attendance Management System developed using Oracle SQL and PL/SQL . It is designed to manage gym members and record their daily attendance efficiently. The system stores member information, tracks attendance records, and generates attendance reports. Features Manage gym member records. Record daily member attendance. Count member attendance using a PL/SQL function. Record attendance through a stored procedure. Use an anonymous block for attendance validation. Generate attendance rankings using SQL window functions. Technologies Used Oracle Database. Oracle SQL Developer. SQL &. PL/SQL. About ",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "segikwiyeanord-spec/group-assignment-27",
+     "source": "https://github.com/segikwiyeanord-spec/group-assignment-27",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "5"
+   },
+   {
+    "title": "Spotfire: How to write SQL in Data Functions?",
+    "url": "https://stackoverflow.com/questions/38356055/spotfire-how-to-write-sql-in-data-functions",
+    "snippet": "I have been trying to write a SQL in TERR in Data Function Window of Spotfire. I have 2 tables in Spotfire (Teradata and Xls). I have to join the both on common columns (left) and then perform an aggregation. I pulled the column that i needed from the xls into the teraData Table via Insert>>Columns option. Now the sql that I want to run is: \"SELECT prod,sub_prod,year,month,week,count(id)/avg(rate) cnt FROM ip1 group by prod,sub_prod,year,month,week\" When I just say op1 <- sqldf(\"SELECT prod,sub_",
+    "full_content": "I have been trying to write a SQL in TERR in Data Function Window of Spotfire. I have 2 tables in Spotfire (Teradata and Xls). I have to join the both on common columns (left) and then perform an aggregation. I pulled the column that i needed from the xls into the teraData Table via Insert>>Columns option. Now the sql that I want to run is: \"SELECT prod,sub_prod,year,month,week,count(id)/avg(rate) cnt FROM ip1 group by prod,sub_prod,year,month,week\" When I just say op1 <- sqldf(\"SELECT prod,sub_prod,year,month,week,count(id)/avg(rate) cnt FROM ip1 group by prod,sub_prod,year,month,week\") It throws an error. \"TIBCO Spotfire Statistics Services returned an error: 'Error in library(sqldf) : there is no package called 'sqldf''\" What am I doing wrong? Regards, Subro",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Spotfire: How to write SQL in Data Functions?",
+     "source": "https://stackoverflow.com/questions/38356055/spotfire-how-to-write-sql-in-data-functions",
+     "engine": "stackexchange",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "6"
+   },
+   {
+    "title": "ORA-00937: not a single-group group function PL/SQL issue",
+    "url": "https://stackoverflow.com/questions/24489543/ora-00937-not-a-single-group-group-function-pl-sql-issue",
+    "snippet": "Firstly, I know ORA-000937 is a common issue, with an obvious answer, but I am yet to find any results that could point to a possible solution. Quick Spec; National TB/HIV report, based on patient medical records/encounters/visits and drug's provided. This is only a tiny portion of the report, which loops all patient drugs, and calculates most of it's figures off date calculations, we do not store historic/aggregated data, everything is aggregated when requested. I mention this because I expect ",
+    "full_content": "Firstly, I know ORA-000937 is a common issue, with an obvious answer, but I am yet to find any results that could point to a possible solution. Quick Spec; National TB/HIV report, based on patient medical records/encounters/visits and drug's provided. This is only a tiny portion of the report, which loops all patient drugs, and calculates most of it's figures off date calculations, we do not store historic/aggregated data, everything is aggregated when requested. I mention this because I expect a few suggestions to move away from GTT's and to rather use MVIEW's - I hear you, but no, not a solution. Here is my problem, this is one of my queries populating a GTT, within a function, which stores aggregated results. I have structured my data collection in such away as to reduce server load as the medical table exceeds 12 million records. (Each patient has 3 per default). Here is the GTT CREATE GLOBAL TEMPORARY TABLE EKAPAII.TEMP_ART_VISIT_MEDS ( EPISODE_ID NUMBER, LAST_MEDS_DATE DATE ) ON COMMIT DELETE ROWS RESULT_CACHE (MODE DEFAULT) NOCACHE; CREATE UNIQUE INDEX EKAPAII.TEMP_ART_VISIT_MEDS_PK ON EKAPAII.TEMP_ART_VISIT_MEDS (EPISODE_ID); ALTER TABLE EKAPAII.TEMP_ART_VISIT_MEDS ADD ( CONSTRAINT TEMP_ART_VISIT_MEDS_PK PRIMARY KEY (EPISODE_ID) USING INDEX EKAPAII.TEMP_ART_VISIT_MEDS_PK ENABLE VALIDATE); And my simple insert query INSERT INTO temp_art_visit_meds (EPISODE_ID, LAST_MEDS_DATE) SELECT episode_id, encounter_date + number_of_days FROM ( SELECT enc_meds.episode_id, MAX (enc",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "ORA-00937: not a single-group group function PL/SQL issue",
+     "source": "https://stackoverflow.com/questions/24489543/ora-00937-not-a-single-group-group-function-pl-sql-issue",
+     "engine": "stackexchange",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "7"
+   },
+   {
+    "title": "chikaalex/sql-fundamentals-practice",
+    "url": "https://github.com/chikaalex/sql-fundamentals-practice",
+    "snippet": "SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN\n...\nGitHub - chikaalex/sql-fundamentals-practice: SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Bra",
+    "full_content": "SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN\n...\nGitHub - chikaalex/sql-fundamentals-practice: SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date screenshots screenshots README.md README.md sql_fundamentals_practice.sql sql_fundamentals_practice.sql View all files Reposit\n...\n Commits Folders and files Name Name Last commit message Last commit date screenshots screenshots README.md README.md sql_fundamentals_practice.sql sql_fundamentals_practice.sql View all files Repository files navigation SQL Fundamentals Practice This repository contains a collection of SQL practice exercises completed using Microsoft SQL Server Management Studio (SSMS). Topics Covered SELECT WHERE ORDER BY BETWEEN GROUP BY HAVING INNER JOIN LEFT JOIN CASE WHEN Database Structure The practice database contains three tables: customers orders logins The SQL script includes: Database creation Table creation Sample data insertion Query exercises and solutions Tools Used Microsoft SQL Server Mana\n...\ndatabase contains three tables: customers orders logins The SQL script includes: Database creation Table creation Sample data insertion Query exercises and solutions Tools Used Microsoft SQL Server Management Studio (SSMS) SQL Server Sample Outputs Customers Table GROUP BY Result INNER JOIN Result CASE WHEN Result Note This project was created to demonstrate core SQL skills commonly used in data analysis, data preparation, and AI/ML workflows. About SQL fundamentals practice covering SELECT, WHERE, GROUP BY, JOINs, and CASE WHEN Resources Readme Activity Stars 1 star Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "chikaalex/sql-fundamentals-practice",
+     "source": "https://github.com/chikaalex/sql-fundamentals-practice",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "8"
+   }
+  ]
+ },
+ "error": null,
+ "elapsed_s": 96.3
+}

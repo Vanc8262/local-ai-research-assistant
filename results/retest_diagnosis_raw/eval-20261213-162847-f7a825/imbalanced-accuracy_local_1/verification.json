@@ -1,0 +1,451 @@
+{
+  "summary": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 17,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "In imbalanced datasets, where one class significantly outnumbers others, accuracy can be misleading because a model may predict only the majority class, thus achieving high accuracy while failing to identify the minority class, which may be the class of interest .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For example, a classifier may achieve 95% accuracy by always predicting the majority class, while completely failing to identify the minority class (which may be the class of interest). This makes accuracy misleadin",
+          "reason": "The passage explains that models can achieve high accuracy by only predicting the majority class while missing the minority class of interest.",
+          "combined": false,
+          "decider_p": 1.0,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Imbalanced datasets, where one class significantly outnumbers others, remain a persistent challenge in machine learning, often biasing predictions toward the majority class and degrading classifier performance.",
+          "reason": "The source confirms that imbalanced datasets bias predictions toward the majority class, which leads to degraded classifier performance (meaning minority classes are poorly identified).",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In imbalanced datasets, where one class significantly outnumbers others, accuracy can be misleading because a model may predict only the majority class, thus achieving high accuracy while failing to identify the minority class, which may be the class of interest [1, 2].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "For instance, a classifier might achieve 95% accuracy by always predicting the majority class, even if it completely fails to identify the minority class .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For example, a classifier may achieve 95% accuracy by always predicting the majority class, while completely failing to identify the minority class (which may be the class of interest).",
+          "reason": "The passage explicitly states that a classifier can achieve 95% accuracy by predicting the majority class while missing the minority class.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [
+            "95%"
+          ],
+          "quote": "Imbalanced datasets, where one class significantly outnumbers others, remain a persistent challenge in machine learning, often biasing predictions toward the majority class and degrading classifier performance.",
+          "reason": "The source confirms that imbalanced datasets bias predictions toward the majority class and degrade performance, which is the premise of the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For instance, a classifier might achieve 95% accuracy by always predicting the majority class, even if it completely fails to identify the minority class [1, 2].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "To address this, alternative evaluation metrics and resampling methods are utilized .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This makes accuracy misleading—alternative metrics and resampling are key to fair evaluation.",
+          "reason": "The source states that alternative metrics and resampling are 'key to fair evaluation' to address issues where accuracy is misleading.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To address this, alternative evaluation metrics and resampling methods are utilized [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Commonly tracked metrics include the F1-score, Balanced Accuracy, and Geometric Mean (G-Me) .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Evaluate model performance with fair metrics : F1-score Balanced Accuracy Geometric Mean (G-Me",
+          "reason": "The source lists F1-score, Balanced Accuracy, and Geometric Mean (G-Me) as metrics for evaluating model performance.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Commonly tracked metrics include the F1-score, Balanced Accuracy, and Geometric Mean (G-Me) [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Other metrics considered are F2-score, precision, recall, Brier-score, PR-AUC, and AUC .",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passages discuss the importance of alternative metrics for handling class imbalance but do not list any specific metrics like F2-score, precision, or AUC.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Performance was primarily assessed using the F1-score , although our study also tracked results on additional 9 metrics including F2-score , precision , recall , Brier-score , PR-AUC , and AUC .",
+          "reason": "The passage explicitly lists all the mentioned metrics as those tracked in the study.",
+          "combined": false,
+          "decider_p": 0.9885,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Other metrics considered are F2-score, precision, recall, Brier-score, PR-AUC, and AUC [1, 3].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Precision/Recall-oriented measures, such as PR-AUC, are used to quantify model performance, as AUC may not be the best measure for datasets with very unbalanced classes .",
+      "citations": [
+        "7",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "AUC is not a good metric for data with very unbalanced classes. Area under the precision-recall curve might be a better choice.",
+          "reason": "The source explicitly states that AUC is not a good metric for unbalanced data and suggests the area under the precision-recall curve as a better alternative.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Precision/Recall-oriented measures are used to quantify model performance; the main evaluation measure is the PR-AUC.",
+          "reason": "The source explicitly states that precision/recall measures are used as the main evaluation metric for model performance.",
+          "combined": false,
+          "decider_p": 0.9969,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Precision/Recall-oriented measures, such as PR-AUC, are used to quantify model performance, as AUC may not be the best measure for datasets with very unbalanced classes [7, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The F1-score and recall are often interpreted together with AUC to understand model performance .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Performance was primarily assessed using the F1-score, although our study also tracked results on additional 9 metrics including F2-score, precision, recall, Brier-score, PR-AUC, and AUC.",
+          "reason": "The source lists F1-score, recall, and AUC as metrics used to track and assess model performance.",
+          "combined": false,
+          "decider_p": 0.8249,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The F1-score and recall are often interpreted together with AUC to understand model performance [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Oversampling: Foundational techniques include the Synthetic Minority Over-sampling Technique (SMOTE) and its variants, such as Borderline SMOTE, K-Means SMOTE, and Safe-Level SMOTE .",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "How to apply resampling techniques like: SMOTE (Synthetic Minority Over-sampling) ADASYN RandomOverSampler / RandomUnderSampler Tomek Links Edited Nearest Neighbours (ENN) SMOTE-ENN and SMOTE-Tomek",
+          "reason": "The source mentions SMOTE and related techniques but does not specifically list Borderline SMOTE, K-Means SMOTE, or Safe-Level SMOTE.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This paper provides a comprehensive, systematic review of data balancing methods, extending beyond foundational oversampling techniques such as the Synthetic Minority Oversampling Technique (SMOTE) and its variants (e.g., Borderline SMOTE, K-Means SMOTE, and Safe-Level SMOTE) to encompass",
+          "reason": "The source explicitly lists SMOTE and its variants as foundational oversampling techniques within the systematic review.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "This study comprehensively evaluates three widely-used strategies for handling class imbalance: Synthetic Minority Over-sampling Technique ( SMOTE ), Class Weights tuning , and Decision Threshold Calibration .",
+          "reason": "The source confirms SMOTE is a used strategy for handling class imbalance but does not mention Borderline SMOTE, K-Means SMOTE, or Safe-Level SMOTE.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Oversampling:** Foundational techniques include the Synthetic Minority Over-sampling Technique (SMOTE) and its variants, such as Borderline SMOTE, K-Means SMOTE, and Safe-Level SMOTE [1, 2, 3].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Undersampling: Techniques utilized include NearMiss and Tomek Links .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "undersampling techniques (NearMiss, Tomek Links), combination/hybrid methods (SMOTE-ENN, SMOTE-Tomek, and SMOTE+OCSVM), ensemble strategies (SMOTEBoost, RUSBoost, Balanced Random Forest, and One-Sided Selection), and specialized approaches for multi-label and clustered data.",
+          "reason": "The source explicitly lists NearMiss and Tomek Links under undersampling techniques.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Undersampling:** Techniques utilized include NearMiss and Tomek Links [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Hybrid and Ensemble Methods: Combinations such as SMOTE-ENN, SMOTE-Tomek, and SMOTE+OCSVM, as well as ensemble strategies like SMOTEBoost, RUSBoost, and Balanced Random Forest, are used .",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "combination/hybrid methods (SMOTE-ENN, SMOTE-Tomek, and SMOTE+OCSVM), ensemble strategies (SMOTEBoost, RUSBoost, Balanced Random Forest, and One-Sided Selection)",
+          "reason": "The source lists all mentioned hybrid and ensemble methods under their respective categories.",
+          "combined": false,
+          "decider_p": 0.9978,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "combined with cleaning techniques such as Editing Nearest Neighbor or Tomek’s Links (SMOTE+ENN and SMOTE+TL, respectively).",
+          "reason": "The source mentions SMOTE+ENN and SMOTE+TL, but not SMOTE+OCSVM or the listed ensemble strategies.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Hybrid and Ensemble Methods:** Combinations such as SMOTE-ENN, SMOTE-Tomek, and SMOTE+OCSVM, as well as ensemble strategies like SMOTEBoost, RUSBoost, and Balanced Random Forest, are used [2, 8].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Advanced Methods: These extend beyond traditional techniques to include adaptive methods (MWMOTE, AMDO), deep generative models (generative adversarial networks and variational autoencoders) .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This paper provides a comprehensive, systematic review of data balancing methods, extending beyond foundational oversampling techniques such as the Synthetic Minority Oversampling Technique (SMOTE) and its variants (e.g., Borderline SMOTE, K-Means SMOTE, and Safe-Level SMOTE) to encompass advanced adaptive methods (MWMOTE, AMDO), deep generative models (generative adversarial networks, variational autoencoders, and diffusion models), undersampling techni",
+          "reason": "The source explicitly lists MWMOTE and AMDO as advanced adaptive methods and generative adversarial networks and variational autoencoders as deep generative models.",
+          "combined": false,
+          "decider_p": 0.9947,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Advanced Methods: These extend beyond traditional techniques to include adaptive methods (MWMOTE, AMDO), deep generative models (generative adversarial networks and variational autoencoders) [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Class weights tuning is a strategy used to handle imbalance .",
+      "citations": [
+        "3",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This study comprehensively evaluates three widely-used strategies for handling class imbalance: Synthetic Minority Over-sampling Technique (SMOTE), Class Weights tuning, and Decision Threshold Calibration.",
+          "reason": "The passage explicitly lists Class Weights tuning as a strategy for handling class imbalance.",
+          "combined": false,
+          "decider_p": 1.0,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Someone on the team has suggested tuning the class weights.",
+          "reason": "The source mentions that class weights tuning was suggested in the context of addressing class imbalance in a modeling situation.",
+          "combined": false,
+          "decider_p": 0.9226,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Class weights tuning is a strategy used to handle imbalance [3, 4].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Decision Threshold Calibration is noted as a consistently effective technique for handling class imbalance .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Three strategies—SMOTE, Class Weights tuning, and Decision Threshold Calibration—outperform no-intervention in handling class imbalance across various datasets, with Decision Threshold Calibration showing the most consistent effectiveness.",
+          "reason": "The abstract directly states that Decision Threshold Calibration showed the most consistent effectiveness among the tested techniques.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Decision Threshold Calibration is noted as a consistently effective technique for handling class imbalance [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Cost-sensitive classification and generative augmentation programs have been used to improve the identification of infrequent failures .",
+      "citations": [
+        "9",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An experimental design that is leakage-safe is used to compare five imbalance-handling methods: cost-sensitive learning, random undersampling, SMOTE oversampling, single-generator GAN augmentation, and a specialized multi-generator GAN architecture that has independent generators that are asked to learn individual failure subtypes.",
+          "reason": "The passage details the use of cost-sensitive learning and various GAN augmentation methods in an experimental setup.",
+          "combined": false,
+          "decider_p": 0.9933,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "We have also considered cost-sensitive classification, but are hesitant about its potential to hardcode our costs.",
+          "reason": "The source mentions considering cost-sensitive classification but makes no mention of generative augmentation programs.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Cost-sensitive classification and generative augmentation programs have been used to improve the identification of infrequent failures [9, 4].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    }
+  ]
+}

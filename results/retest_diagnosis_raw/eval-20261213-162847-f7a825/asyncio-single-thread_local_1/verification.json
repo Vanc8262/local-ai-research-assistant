@@ -1,0 +1,111 @@
+{
+  "summary": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 4,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Asyncio enables highly efficient concurrency by using an event loop as a scheduler to switch between tasks .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "asyncio uses an event loop as a scheduler to enable highly efficient concurrency by switching between tasks to allow non-blocking I/O operations.",
+          "reason": "The source explicitly states that asyncio uses an event loop as a scheduler to enable highly efficient concurrency by switching between tasks.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Asyncio enables highly efficient concurrency by using an event loop as a scheduler to switch between tasks [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This process allows for non-blocking I/O operations .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "asyncio uses an event loop as a scheduler to enable highly efficient concurrency by switching between tasks to allow non-blocking I/O operations.",
+          "reason": "The passage explicitly states that asyncio uses an event loop to allow non-blocking I/O operations.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This process allows for non-blocking I/O operations [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This mechanism permits other tasks to progress when one task is waiting for data to be received or sent on the network .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received on the network, other tasks can progress. This is in fact the whole point of asyncio.",
+          "reason": "The passage directly states that tasks can progress when one is waiting for network data.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This mechanism permits other tasks to progress when one task is waiting for data to be received or sent on the network [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The enabling of concurrency when tasks wait for network I/O is stated as the primary purpose of asyncio .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received on the network, other tasks can progress. This is in fact the whole point of asyncio.",
+          "reason": "The passage explicitly states that the ability for other tasks to progress when one is waiting for network I/O is the 'whole point of asyncio'.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The enabling of concurrency when tasks wait for network I/O is stated as the primary purpose of asyncio [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

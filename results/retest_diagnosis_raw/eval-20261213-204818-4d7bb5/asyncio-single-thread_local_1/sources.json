@@ -1,0 +1,146 @@
+[
+ {
+  "title": "I admit it: I like Python's asyncio - Michal Charemza",
+  "url": "https://charemza.name/blog/posts/python/asyncio/I-like-python-asyncio/",
+  "snippet": "Tasks A task is an asyncio thread of execution. Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received o…\n...\nyncio . create_task ( make_http_requests ( client , { 'some' : 'data' } ) ) task_2 = asyncio . create_task ( make_http_requests ( client , { 'more' : 'data' } ) ) await asyncio . gather ( task_1 , task_2 ) async def make_http_requests ( client , data ) : resp_1 = await client . post ( 'https://postman-echo.com/post' , data = data ) resp_2 ",
+  "full_content": "Tasks A task is an asyncio thread of execution. Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received o…\n...\nyncio . create_task ( make_http_requests ( client , { 'some' : 'data' } ) ) task_2 = asyncio . create_task ( make_http_requests ( client , { 'more' : 'data' } ) ) await asyncio . gather ( task_1 , task_2 ) async def make_http_requests ( client , data ) : resp_1 = await client . post ( 'https://postman-echo.com/post' , data = data ) resp_2 = await client . post ( 'https://postman-echo.com/post' , data = resp_1 . json ( ) ) asyncio . run ( async_main ( ) ) Tasks A task is an asyncio thread of execution. Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received on the network, other tasks can progress. This is in fact the whole point of asyncio. In \n...\nI admit it: I like Python's asyncio - Michal Charemza Python's asyncio gets a fair bit of bad press. Some of it I agree with, but there is one aspect of asyncio I like: the API needed for a lot of common tasks is actually fairly small and clear. Here's a small but fairly realistic program. It creates a pool of HTTP connections, and uses this to make two concurrent chains of requests. import asyncio import httpx async def async_main ( ) : async with httpx . AsyncClient ( ) as client : task_1 = asyncio . create_task ( make_http_requests ( client , { 'some' : 'data' } ) ) task_2 = asyncio . create_task ( make_http_requests ( client , { 'more' : 'data' } ) ) await asyncio . gather ( task_1 , tas\n...\nution. Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received on the network, other tasks can progress. This is in fact the whole point of asyncio. In the above example, asyncio.run creates the first task, and during that task, each call to asyncio.create_task creates another task that runs concurrently. await my_function() If you see await my_function() it means two things: the current task will schedule my_function to run, and wait for it to finish; in the meantime other tasks can progress, typically during network I/O. asyncio.gather To wait for multiple tasks to finish, pass them to asyncio.gather , and await the result. async def my_funct",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "I admit it: I like Python's asyncio - Michal Charemza",
+   "source": "https://charemza.name/blog/posts/python/asyncio/I-like-python-asyncio/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "asyncio and free-threaded Python",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio-threading",
+  "snippet": "...\n...\nasyncio and free-threaded Python asyncio and free-threaded Python asyncio uses an event loop as a scheduler to enable highly efficient concurrency by switching between tasks to allow non-blocking I/O operations. This results in better performance for I/O-bound use cases. It also allows off-loading CPU-bound work to a thread or process pool, but that is still limited by the global interpreter lock in CPython. However, in free-threaded Python , the GIL is disabled and Python can run true m",
+  "full_content": "...\n...\nasyncio and free-threaded Python asyncio and free-threaded Python asyncio uses an event loop as a scheduler to enable highly efficient concurrency by switching between tasks to allow non-blocking I/O operations. This results in better performance for I/O-bound use cases. It also allows off-loading CPU-bound work to a thread or process pool, but that is still limited by the global interpreter lock in CPython. However, in free-threaded Python , the GIL is disabled and Python can run true multi-threaded code. This means that asyncio can now take advantage of multiple CPU cores without the limitations imposed by the GIL. Since Python 3.14, asyncio has first-class support for free-threaded Python\n...\neaded code. This means that asyncio can now take advantage of multiple CPU cores without the limitations imposed by the GIL. Since Python 3.14, asyncio has first-class support for free-threaded Python, and the implementation of asyncio is safe to use in a multi-threaded environment. A single event loop on one core can handle many connections concurrently, but the Python code that runs to handle each one still executes serially. Once requests involve a non-trivial amount of per-request computation, that handling becomes the bottleneck, and a single core can no longer keep up. Combining asyncio with threads is most useful here: by running an event loop per thread, the handling of different req\n...\ntion primitives provided by asyncio (like asyncio.Lock and asyncio.Event ) are not designed to be used across threads. If you need to synchronize between threads, you should use the synchronization primitives from the threading module instead. Using asyncio with threads asyncio supports running one event loop per thread, which allows you to take advantage of multiple CPU cores in a free-threaded Python environment. Each thread can run its own event loop, and tasks can be scheduled on those loops independently. Here’s an example of how to use asyncio with threads: import asyncio import threading async def worker(name: str) -> None: print(f\"Worker {name} starting\") await asyncio.sleep(1) print",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "asyncio and free-threaded Python",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio-threading",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "asyncio and free-threaded Python",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio-threading",
+  "snippet": "...\n...\ntion primitives provided by asyncio (like asyncio.Lock and asyncio.Event ) are not designed to be used across threads. If you need to synchronize between threads, you should use the synchronization primitives from the threading module instead. Using asyncio with threads asyncio supports running one event loop per thread, which allows you to take advantage of multiple CPU cores in a free-threaded Python environment. Each thread can run its own event loop, and tasks can be scheduled on tho",
+  "full_content": "...\n...\ntion primitives provided by asyncio (like asyncio.Lock and asyncio.Event ) are not designed to be used across threads. If you need to synchronize between threads, you should use the synchronization primitives from the threading module instead. Using asyncio with threads asyncio supports running one event loop per thread, which allows you to take advantage of multiple CPU cores in a free-threaded Python environment. Each thread can run its own event loop, and tasks can be scheduled on those loops independently. Here’s an example of how to use asyncio with threads: import asyncio import threading async def worker(name: str) -> None: print(f\"Worker {name} starting\") await asyncio.sleep(1) print\n...\nasyncio and free-threaded Python asyncio and free-threaded Python asyncio uses an event loop as a scheduler to enable highly efficient concurrency by switching between tasks to allow non-blocking I/O operations. This results in better performance for I/O-bound use cases. It also allows off-loading CPU-bound work to a thread or process pool, but that is still limited by the global interpreter lock in CPython. However, in free-threaded Python , the GIL is disabled and Python can run true multi-threaded code. This means that asyncio can now take advantage of multiple CPU cores without the limitations imposed by the GIL. Since Python 3.14, asyncio has first-class support for free-threaded Python\n...\neaded code. This means that asyncio can now take advantage of multiple CPU cores without the limitations imposed by the GIL. Since Python 3.14, asyncio has first-class support for free-threaded Python, and the implementation of asyncio is safe to use in a multi-threaded environment. A single event loop on one core can handle many connections concurrently, but the Python code that runs to handle each one still executes serially. Once requests involve a non-trivial amount of per-request computation, that handling becomes the bottleneck, and a single core can no longer keep up. Combining asyncio with threads is most useful here: by running an event loop per thread, the handling of different req",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "asyncio and free-threaded Python",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio-threading",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "asyncio",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio",
+  "snippet": "...\n...\n network code. See also A conceptual overview of asyncio Explanation of the fundamentals of asyncio. asyncio provides a set of high-level APIs to: run Python coroutines concurrently and have full control over their execution; perform network IO and IPC ; control subprocesses ; distribute tasks via queues ; synchronize concurrent code; For introspection , asyncio provides APIs and tools for: inspecting the async call graph of tasks and futures; inspecting tasks in another running Python p",
+  "full_content": "...\n...\n network code. See also A conceptual overview of asyncio Explanation of the fundamentals of asyncio. asyncio provides a set of high-level APIs to: run Python coroutines concurrently and have full control over their execution; perform network IO and IPC ; control subprocesses ; distribute tasks via queues ; synchronize concurrent code; For introspection , asyncio provides APIs and tools for: inspecting the async call graph of tasks and futures; inspecting tasks in another running Python process with command-line tools ; Additionally, there are low-level APIs for library and framework developers to: create and manage event loops , which provide asynchronous APIs for networking , running subpro\n...\nith command-line tools ; Additionally, there are low-level APIs for library and framework developers to: create and manage event loops , which provide asynchronous APIs for networking , running subprocesses , handling OS signals , etc; implement efficient protocols using transports ; bridge callback-based libraries and code with async/await syntax. Availability : not WASI. This module does not work or is not available on WebAssembly. See WebAssembly platforms for more information. asyncio REPL You can experiment with an asyncio concurrent context in the REPL : $ python -m asyncio asyncio REPL ... Use \"await\" directly instead of \"asyncio.run()\". Type \"help\", \"copyright\", \"credits\" or \"license\n...\n in version 3.13: Uses PyREPL if possible, in which case PYTHONSTARTUP is also executed. Emits audit events. Reference High-level APIs Runners Coroutines and tasks Streams Synchronization Primitives Subprocesses Queues Exceptions Introspection APIs Call graph introspection Command-line introspection tools Low-level APIs Event loop Futures Transports and Protocols Policies Platform Support Extending Guides and Tutorials High-level API Index Low-level API Index Developing with asyncio asyncio and free-threaded Python Note The source code for asyncio can be found in Lib/asyncio/ . © 2001 Python Software Foundation Licensed under the PSF License. https://docs.python.org/3.15/library/asyncio.html",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "asyncio",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "How to run multiple tasks concurrently in python3?",
+  "url": "https://stackoverflow.com/questions/68409624/how-to-run-multiple-tasks-concurrently-in-python3",
+  "snippet": "I am using python3 and I want to execute multiple tasks concurrently, without one to wait for another. I want to achieve it using asynchronous programming in python ( NOT USING MULTI PROCESSING OR THREADING). NOTE: I tried python asyncio library but could not get what I wanted. import time def func1(): print(\"This is the beginning of function 1.\") func2() print(\"This is the end of function 1.\") def func2(): time.sleep(5) print(\"This is Function 2.\") func1() I have two functions func1() and func2",
+  "full_content": "I am using python3 and I want to execute multiple tasks concurrently, without one to wait for another. I want to achieve it using asynchronous programming in python ( NOT USING MULTI PROCESSING OR THREADING). NOTE: I tried python asyncio library but could not get what I wanted. import time def func1(): print(\"This is the beginning of function 1.\") func2() print(\"This is the end of function 1.\") def func2(): time.sleep(5) print(\"This is Function 2.\") func1() I have two functions func1() and func2(). I Want to call func2() function inside func1() and I do not want func1() to wait for func2() to finish. Expected Result: >> This is the beginning of function 1. >> This is the end of function 1. >> After 5 seconds: This is Function 2. I need detailed answer with code. Thank You in advance.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to run multiple tasks concurrently in python3?",
+   "source": "https://stackoverflow.com/questions/68409624/how-to-run-multiple-tasks-concurrently-in-python3",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Difference between multiprocessing, asyncio, threading and concurrency.futures in python",
+  "url": "https://stackoverflow.com/questions/61351844/difference-between-multiprocessing-asyncio-threading-and-concurrency-futures-i",
+  "snippet": "Being new to using concurrency, I am confused about when to use the different python concurrency libraries. To my understanding, multiprocessing, multithreading and asynchronous programming are part of concurrency, while multiprocessing is part of a subset of concurrency called parallelism. I searched around on the web about different ways to approach concurrency in python, and I came across the multiprocessing library, concurrenct.futures' ProcessPoolExecutor() and ThreadPoolExecutor(), and asy",
+  "full_content": "Being new to using concurrency, I am confused about when to use the different python concurrency libraries. To my understanding, multiprocessing, multithreading and asynchronous programming are part of concurrency, while multiprocessing is part of a subset of concurrency called parallelism. I searched around on the web about different ways to approach concurrency in python, and I came across the multiprocessing library, concurrenct.futures' ProcessPoolExecutor() and ThreadPoolExecutor(), and asyncio. What confuses me is the difference between these libraries. Especially what the multiprocessing library does, since it has methods like pool.apply_async, does it also do the job of asyncio? If so, why is it called multiprocessing when it is a different method to achieve concurrency from asyncio (multiple processes vs cooperative multitasking)?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Difference between multiprocessing, asyncio, threading and concurrency.futures in python",
+   "source": "https://stackoverflow.com/questions/61351844/difference-between-multiprocessing-asyncio-threading-and-concurrency-futures-i",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Understanding and Implementing Concurrency in Python-based Systems",
+  "url": "https://doi.org/10.5281/zenodo.19402000",
+  "snippet": "This paper is geared towards deep understanding and mastery of the implementation of concurrency in Python-based systems. One of the areas examined by the paper is the difference between threads and processes. Python's Global Interpreter Lock (GIL), which is a mutex in the CPython interpreter that allows only one thread to execute Python bytecode at a time, even on multi-core systems, has also been explored in the paper. The paper also explores the difference between CPU-bound tasks and I/O-boun",
+  "full_content": "This paper is geared towards deep understanding and mastery of the implementation of concurrency in Python-based systems. One of the areas examined by the paper is the difference between threads and processes. Python's Global Interpreter Lock (GIL), which is a mutex in the CPython interpreter that allows only one thread to execute Python bytecode at a time, even on multi-core systems, has also been explored in the paper. The paper also explores the difference between CPU-bound tasks and I/O-bound tasks. The paper also examines Python concurrency models. Python concurrency models covered include threading, asyncio, multiprocessing, and structured concurrency. The implementation of these Python concurrency models is explained and illustrated by means of example codes. The paper also discusses some challenges that could be faced, as well as best practices, in the implementation of Python's concurrency models.\n...\n towards deep understanding and mastery of the implementation of concurrency in Python-based systems. One of the areas examined by the paper is the difference between threads and processes. Python's Global Interpreter Lock (GIL), which is a mutex in the CPython interpreter that allows only one thread to execute Python bytecode at a time, even on multi-core systems, has also been explored in the paper. The paper also explores the difference between CPU-bound tasks and I/O-bound tasks. The paper also examines Python concurrency models. Python concurrency models covered include threading, asyncio, multiprocessing, and structured concurrency. The implementation of these Python concurrency models\n...\n More info on how stats are collected.... Versions External resources Indexed in OpenAIRE Communities Keywords and subjects Keywords concurrency asyncio threading multiprocessing Global Interpreter Lock (GIL) structured concurrency coroutines and synchronisation Details DOI DOI Badge DOI 10.5281/zenodo.19402001 Markdown [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19402001.svg)](https://doi.org/10.5281/zenodo.19402001) reStructuredText .. image:: https://zenodo.org/badge/DOI/10.5281/zenodo.19402001.svg :target: https://doi.org/10.5281/zenodo.19402001 HTML <a href=\"https://doi.org/10.5281/zenodo.19402001\"><img src=\"https://zenodo.org/badge/DOI/10.5281/zenodo.19402001.svg\" alt=\"DOI\"></a\n...\n(724.9 kB) Name Size understanding-and-implementing-concurrency-in-python-based-systems-IJERTV15IS031148.pdf md5:240892fe642c9fc81d3d7cad33b9532f 724.9 kB Preview Download Additional details Related works Is identical to Journal article: https://www.ijert.org/understanding-and-implementing-concurrency-in-python-based-systems (URL) 58 Views 34 Downloads Show more details All versions This version Views Total views 58 58 Downloads Total downloads 34 34 Data volume Total data volume 25.4 MB 25.4 MB More info on how stats are collected.... Versions External resources Indexed in OpenAIRE Communities Keywords and subjects Keywords concurrency asyncio threading multiprocessing Global Interpreter Lo",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Understanding and Implementing Concurrency in Python-based Systems",
+   "source": "https://doi.org/10.5281/zenodo.19402000",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "timofurrer/awesome-asyncio",
+  "url": "https://github.com/timofurrer/awesome-asyncio",
+  "snippet": "A curated list of awesome Python asyncio frameworks, libraries, software and resources\n...\nbraries, software and resources. The Python asyncio module introduced to the standard library with Python 3.4 provides infrastructure for writing single-threaded concurrent code using coroutines, multiplexing I/O access over sockets and other resources, running network clients and servers, and other related primitives. Asyncio is not really a brand-new technology however it appears to be very trending sinc",
+  "full_content": "A curated list of awesome Python asyncio frameworks, libraries, software and resources\n...\nbraries, software and resources. The Python asyncio module introduced to the standard library with Python 3.4 provides infrastructure for writing single-threaded concurrent code using coroutines, multiplexing I/O access over sockets and other resources, running network clients and servers, and other related primitives. Asyncio is not really a brand-new technology however it appears to be very trending since a few years - especially in the Python community and with the release of Python 3.4 in March 2014. Thus, it's pretty hard to keep yourself up-to-date with the most awesome packages out there. Find some of those awesome packages here and if you are missing one we count on you to create an \n...\namework based on asyncio. kubernetes_asyncio - Asynchronous client library for Kubernetes. aiomisc - Miscellaneous utils for asyncio . taskiq - Asynchronous distributed task manager (like celery, but async). Writings Documentation, blog posts, and other awesome writing about asyncio. Official asyncio documentation - Asynchronous I/O, event loop, coroutines and tasks. Short well-written intro to asyncio - Generators, Coroutines, Native Coroutines and async/await. AsyncIO for the Working Python Developer - A gentle introduction to asynchronous programming from basic examples working up to URL fetching. Test limits of Python aiohttp - Making 1 million requests with python-aiohttp. ASGI (Asynchr\n...\nCommits Folders and files Name Name Last commit message Last commit date .github .github CODE_OF_CONDUCT.md CODE_OF_CONDUCT.md CONTRIBUTING.md CONTRIBUTING.md LICENSE LICENSE README.md README.md View all files Repository files navigation Warning This project is looking for a new home. I'm no longer maintaining it. Please let me know if you want to take over maintainance for it. Write me an email to timo@furrer.life Awesome asyncio A carefully curated list of awesome Python asyncio frameworks, libraries, software and resources. The Python asyncio module introduced to the standard library with Python 3.4 provides infrastructure for writing single-threaded concurrent code using coroutines, mult",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "timofurrer/awesome-asyncio",
+   "source": "https://github.com/timofurrer/awesome-asyncio",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

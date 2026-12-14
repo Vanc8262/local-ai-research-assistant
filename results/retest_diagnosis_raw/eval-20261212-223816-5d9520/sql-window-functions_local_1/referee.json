@@ -1,0 +1,144 @@
+{
+  "summary": {
+    "statements": 5,
+    "cited": 5,
+    "uncited": 0,
+    "supported": 5,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.333,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "SQL window functions are used to add a row number to each row within a partition, ranking the row by specified fields .",
+      "raw": "SQL window functions are used to add a row number to each row within a partition, ranking the row by specified fields [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "They can be used to select values that are relative to the latest timestamp within a group, such as selecting a `location` and `direction` based on the latest timestamp within a partition defined by an `id` .",
+      "raw": "They can be used to select values that are relative to the latest timestamp within a group, such as selecting a `location` and `direction` based on the latest timestamp within a partition defined by an `id` [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, window functions can be utilized to generate attendance rankings .",
+      "raw": "Additionally, window functions can be utilized to generate attendance rankings [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` .",
+      "raw": "In contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` [3, 6].",
+      "citations": [
+        "3",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It has been observed that in some database engines, it is not possible to use window functions and `GROUP BY` aggregation simultaneously .",
+      "raw": "It has been observed that in some database engines, it is not possible to use window functions and `GROUP BY` aggregation simultaneously [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "SQL window functions are used to add a row number to each row within a partition, ranking the row by specified fields .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.898; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.89779,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "They can be used to select values that are relative to the latest timestamp within a group, such as selecting a `location` and `direction` based on the latest timestamp within a partition defined by an `id` .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.864289,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, window functions can be utilized to generate attendance rankings .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969607,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.283; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.282774,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.062 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.061882,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It has been observed that in some database engines, it is not possible to use window functions and `GROUP BY` aggregation simultaneously .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958377,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

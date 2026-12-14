@@ -1,0 +1,146 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 6,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The sources indicate that specific tools and features allow for direct SQL querying of various data formats, including both Parquet and CSV , .",
+      "citations": [
+        "4",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "About An experimental embedded SQL engine in C++20. Query Parquet, CSV, JSON, Arrow, Avro, SQLite, and Excel files directly with SQL, in-process.",
+          "reason": "The source explicitly states that the tool allows querying various data formats, including Parquet and CSV, directly with SQL.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This project focuses on creating a lightweight, local chatbot that utilizes DuckDB as the query engine for structured data. The chatbot can answer questions based on a dataset (e.g., CSV or Parquet files) and leverages natural language processing (NLP) to convert user input into SQL queries.",
+          "reason": "The source confirms that the tool (chatbot) utilizes SQL as a query engine for data formats including CSV and Parquet.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The sources indicate that specific tools and features allow for direct SQL querying of various data formats, including both Parquet and CSV [4], [8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Some engines can query Parquet, CSV, JSON, Arrow, Avro, SQLite, and Excel files directly with SQL, in-process .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Query Parquet, CSV, JSON, Arrow, Avro, SQLite, and Excel files directly with SQL, in-process.",
+          "reason": "The source describes SlothDB, an experimental embedded SQL engine, which supports querying all listed file types using SQL in-process.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Some engines can query Parquet, CSV, JSON, Arrow, Avro, SQLite, and Excel files directly with SQL, in-process [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Regarding the technical aspects of Parquet, one experimental embedded SQL engine supports GZIP and ZSTD Parquet decode, and it uses a hand-rolled RFC 1952 header peel to handle codec=2 files .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "What's new in 0.2.3 GZIP and ZSTD Parquet decode.\nminiz handles codec=2 with a hand-rolled RFC 1952 header peel (the gzip wrapper miniz refuses by default).",
+          "reason": "The passage confirms the support for GZIP and ZSTD Parquet decode and the specific technique used for handling codec=2.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Regarding the technical aspects of Parquet, one experimental embedded SQL engine supports GZIP and ZSTD Parquet decode, and it uses a hand-rolled RFC 1952 header peel to handle codec=2 files [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Furthermore, the engine includes support for codecs written by Spark, pyarrow, and parque .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Vendored libzstd 1.5.6, decompression-only subset, adds about 50 KB to the binary and unblocks codec=6 files written by Spark / pyarrow / parque",
+          "reason": "The passage explicitly states that the engine unblocks files written by Spark, pyarrow, and parque.",
+          "combined": false,
+          "decider_p": 0.9922,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Furthermore, the engine includes support for codecs written by Spark, pyarrow, and parque [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "One example of optimizing data for analytics involves using a read-only columnar storage engine that loads a CSV and converts it to a custom binary columnar format (.jdb) before executing a SQL subset against the files .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Load a CSV, convert to a custom binary columnar format ( .jdb ) Execute a SQL subset against .jdb files: SELECT , WHERE , GROUP BY + aggregates, ORDER BY Benchmark against raw CSV and DuckDB",
+          "reason": "The source describes a read-only columnar storage engine that loads CSV data and converts it to .jdb format for SQL subset execution.",
+          "combined": false,
+          "decider_p": 0.9963,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "One example of optimizing data for analytics involves using a read-only columnar storage engine that loads a CSV and converts it to a custom binary columnar format (.jdb) before executing a SQL subset against the files [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

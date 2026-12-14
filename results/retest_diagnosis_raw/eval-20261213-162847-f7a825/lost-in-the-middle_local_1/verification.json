@@ -1,0 +1,169 @@
+{
+  "summary": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 6,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The \"lost-in-the-middle\" phenomenon is described as a U-shaped performance curve where Large Language Models (LLMs) retrieve information well from the beginning and end of a context but fail in the middle , .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The ``Lost in the Middle'' phenomenon -- a U-shaped performance curve where LLMs retrieve well from the beginning and end of a context but fail in the middle -- is widely attributed to learned Softmax artifacts or the distance-decay of positional encodings like RoPE.",
+          "reason": "The source explicitly defines the 'Lost in the Middle' phenomenon using the exact U-shaped curve description provided in the claim.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The performance of Large Language Models (LLMs) often degrades when crucial information is in the middle of a long context, a \"lost-in-the-middle\" phenomenon that mirrors the primacy and recency effects in human memory.",
+          "reason": "The source describes the phenomenon and links it to primacy/recency effects (implying beginning/end success), but does not explicitly define it as a 'U-shaped performance curve' in the provided text.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The \"lost-in-the-middle\" phenomenon is described as a U-shaped performance curve where Large Language Models (LLMs) retrieve information well from the beginning and end of a context but fail in the middle [1], [2].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "This U-shaped phenomenon is widely attributed to the distance-decay of positional encodings like RoPE or learned Softmax artifacts .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The \"Lost in the Middle\" phenomenon -- a U-shaped performance curve where LLMs retrieve well from the beginning and end of a context but fail in the middle -- is widely attributed to learned Softmax artifacts or the distance-decay of positional encodings like RoPE.",
+          "reason": "The source explicitly states that the U-shaped phenomenon is widely attributed to learned Softmax artifacts or distance-decay of positional encodings like RoPE.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This U-shaped phenomenon is widely attributed to the distance-decay of positional encodings like RoPE or learned Softmax artifacts [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The primacy effect is induced by the uniform long-term memory demand .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our analysis reveals that while the recency effect directly aligns with short-term memory demand in the training data, the primacy effect is induced by the uniform long-term memory demand and is additionally influenced by the model's autoregressive properties and the formation of attention sinks.",
+          "reason": "The source explicitly states that the primacy effect is induced by the uniform long-term memory demand.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The primacy effect is induced by the uniform long-term memory demand [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "End of Context: The recency effect is aligned with the short-term memory demand in the training data .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our analysis reveals that while the recency effect directly aligns with short-term memory demand in the training data, the primacy effect is induced by the uniform long-term memory demand and is additionally influenced by the model's autoregressive properties and the formation of attention sinks.",
+          "reason": "The source directly states that the recency effect aligns with the short-term memory demand in the training data.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**End of Context:** The recency effect is aligned with the short-term memory demand in the training data [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Furthermore, standard training objectives do not overcome this topological valley, confirming that the U-shape persists as an architectural baseline .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Comparing initialized and pretrained networks, we show that standard training does not overcome the topological valley, confirming that the U-shape persists as an architectural baseline under standard pretraining objectives.",
+          "reason": "The source directly states that standard training does not overcome the topological valley, confirming the U-shape persists as an architectural baseline.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Furthermore, standard training objectives do not overcome this topological valley, confirming that the U-shape persists as an architectural baseline [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "However, one evaluation study, which introduced the GM-Extract benchmark dataset, reported that a distinct U-shaped curve was not consistently observed in its analysis .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "While a distinct U-shaped curve was not consistently observed, our analysis reveals a clear pattern of performance across models, which we further correlate with",
+          "reason": "The source explicitly states that the distinct U-shaped curve was not consistently observed in the analysis of the GM-Extract benchmark.",
+          "combined": false,
+          "decider_p": 0.9742,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "However, one evaluation study, which introduced the GM-Extract benchmark dataset, reported that a distinct U-shaped curve was not consistently observed in its analysis [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

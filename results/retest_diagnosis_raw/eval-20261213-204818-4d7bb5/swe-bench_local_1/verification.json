@@ -1,0 +1,249 @@
+{
+  "summary": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "According to , SWE-bench is a benchmark for evaluating large language models on real world software issues collected from GitHub.",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Overview SWE-bench is a benchmark for evaluating large language models on real world software issues collected from GitHub.",
+          "reason": "The passage explicitly states the definition provided in the claim.",
+          "combined": false,
+          "decider_p": 0.9949,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "According to [6], SWE-bench is a benchmark for evaluating large language models on real world software issues collected from GitHub.",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Given a codebase and an issue, a language model is tasked with generating a patch that resolves the described problem .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "As a widely used benchmark for evaluating the code generation capabilities of these agents, SWE-Bench uses real-world problems based on GitHub issues and their corresponding pull requests.",
+          "reason": "The passage confirms that SWE-Bench uses GitHub issues and pull requests for evaluating code generation capabilities.",
+          "combined": false,
+          "decider_p": 0.9391,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Given a codebase and an issue, a language model is tasked with generating a patch that resolves the described problem [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "As a widely used benchmark for evaluating the code generation capabilities of these agents, SWE-Bench uses real-world problems based on GitHub issues and their corresponding pull requests .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "As a widely used benchmark for evaluating the code generation capabilities of these agents, SWE-Bench uses real-world problems based on GitHub issues and their corresponding pull requests.",
+          "reason": "The passage explicitly states that SWE-Bench is a widely used benchmark utilizing real-world problems from GitHub issues and pull requests.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "As a widely used benchmark for evaluating the code generation capabilities of these agents, SWE-Bench uses real-world problems based on GitHub issues and their corresponding pull requests [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "However, the manually written test cases included in these pull requests are often insufficient, allowing generated patches to pass the tests without resolving the underlying issue .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "However, the manually written test cases included in these pull requests are often insufficient, allowing generated patches to pass the tests without resolving the underlying issue.",
+          "reason": "The passage explicitly states that manually written test cases in pull requests are often insufficient, which directly matches the claim.",
+          "combined": false,
+          "decider_p": 0.9979,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "However, the manually written test cases included in these pull requests are often insufficient, allowing generated patches to pass the tests without resolving the underlying issue [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Roughly half of test-passing SWE-bench Verified PRs written by mid-2024 to mid/late-2025 agents would not be merged into main by repo maintainers, even after adjusting for noise in maintainer merge decisions .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We find that roughly half of test-passing SWE-bench Verified PRs written by mid-2024 to mid/late-2025 agents would not be merged into main by repo maintainers, even after adjusting for noise in maintainer merge decisions.",
+          "reason": "The passage explicitly states the same statistic as the claim regarding the percentage of unmerged PRs.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Roughly half of test-passing SWE-bench Verified PRs written by mid-2024 to mid/late-2025 agents would not be merged into main by repo maintainers, even after adjusting for noise in maintainer merge decisions [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "One in five \"solved\" patches from the top-30 agents are semantically incorrect, passing only because weak test suites fail to expose their errors .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "However, we reveal that this performance is inflated: our re-evaluation demonstrates that one in five \"solved\" patches from the top-30 agents are semantically incorrect, passing only because weak test suites fail to expose their errors.",
+          "reason": "The passage explicitly states the claim regarding the proportion of semantically incorrect patches among top agents.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "One in five \"solved\" patches from the top-30 agents are semantically incorrect, passing only because weak test suites fail to expose their errors [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Frontier models perform 3× better on SWE-Bench-Verified than on benchmarks built from training-cutoff-fresh PRs, suggesting heavy training-data overlap .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "\"Does SWE-Bench-Verified Test Agent Ability or Model Memory?\" (arxiv:2512.10218, Dec 2025) — frontier models perform 3× better on SWE-Bench-Verified than on benchmarks built from training-cutoff-fresh PRs, suggesting heavy training-data overlap.",
+          "reason": "The passage explicitly states the claim with the specific figure and context.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Frontier models perform 3× better on SWE-Bench-Verified than on benchmarks built from training-cutoff-fresh PRs, suggesting heavy training-data overlap [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Public benchmarks tell you which agent wins on curated, generic tasks but do not tell you which agent works on the codebase you actually maintain .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Why Public benchmarks tell you which agent wins on curated, generic tasks. They do not tell you which agent works on the codebase you actually maintain.",
+          "reason": "The source explicitly states that public benchmarks reflect performance on generic tasks rather than on the specific codebase being maintained.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Public benchmarks tell you which agent wins on curated, generic tasks but do not tell you which agent works on the codebase you actually maintain [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Recent research argues those benchmarks are increasingly compromised .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "And recent research argues those benchmarks are increasingly compromised",
+          "reason": "The passage explicitly states the claim using nearly identical wording.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Recent research argues those benchmarks are increasingly compromised [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Saving SWE-Bench suggests public benchmarks overestimate agent capability by 20–50% .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "\"Saving SWE-Bench\" (arxiv:2510.08996, Jan 2026) — public benchmarks overestimate agent capability by 20–50%.",
+          "reason": "The passage explicitly cites the paper 'Saving SWE-Bench' and states that it argues public benchmarks overestimate agent capability by 20–50%.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Saving SWE-Bench suggests public benchmarks overestimate agent capability by 20–50% [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "SQL window functions are used to add a row number to each row within a partition, ranking the row by specified fields .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "I come from a sql background and I use the following data processing step frequently: Partition the table of data by one or more fields For each partition, add a rownumber to each of its rows that ranks the row by one or more other fields, where the analyst specifies ascending or descending",
+          "reason": "The passage describes the exact function of SQL window functions (like ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...)) as adding a row number within a partition based on specified fields.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "SQL window functions are used to add a row number to each row within a partition, ranking the row by specified fields [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "They can be used to select values that are relative to the latest timestamp within a group, such as selecting a `location` and `direction` based on the latest timestamp within a partition defined by an `id` .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "I need to aggregate and count on the id field and at the same time select location and direction that are relative to the latest timestamp within the group (partition again is on id ).",
+          "reason": "The passages describe using window functions to select location and direction based on the latest timestamp within a partition defined by an ID.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "They can be used to select values that are relative to the latest timestamp within a group, such as selecting a `location` and `direction` based on the latest timestamp within a partition defined by an `id` [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Additionally, window functions can be utilized to generate attendance rankings .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Generate attendance rankings using SQL window functions.",
+          "reason": "The source explicitly states that SQL window functions are used to generate attendance rankings.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Additionally, window functions can be utilized to generate attendance rankings [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` .",
+      "citations": [
+        "3",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Query 1b: (GROUP BY; selective aggregates) Performance is very good , even when only selecting a single record, because indexes were used (only 37 milliseconds). select * from ( select wogroup as wonum, sum(actlabcost) as actlabcost_tasks_incl, sum(actmatcost) as actmatcost_tasks_incl, sum(acttoolcost) as acttoolcost_tasks_incl, sum(actservcost) as actservcost_tasks_incl, sum(actlabcost +",
+          "reason": "the decider doubts it (p 0.73, confidence 0.16); The passages provide a code example showing GROUP BY used to calculate sums of fields like sum(actlabcost).",
+          "combined": false,
+          "decider_p": 0.7344,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passages provide examples of using GROUP BY for aggregation but do not make the general claim about standard aggregation like sum(actlabcost).",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "3+6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[3] sum(actlabcost) as actlabcost_tasks_incl | [6] SELECT prod,sub_prod,year,month,week,count(id)/avg(rate) cnt FROM ip1 group by prod,sub_prod,year,month,week",
+          "reason": "The passages demonstrate the use of GROUP BY with aggregate functions like SUM and COUNT.",
+          "combined": true,
+          "decider_p": 0.9309,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In contrast, `GROUP BY` aggregation is used for standard aggregation, such as calculating `sum(actlabcost)` or `count(id)` [3, 6].",
+      "verdict": "supported",
+      "support": "0 of 2 (together)"
+    },
+    {
+      "text": "It has been observed that in some database engines, it is not possible to use window functions and `GROUP BY` aggregation simultaneously .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "I have first tried to do the group by aggregation and the window aggregation at the same time, but it seems that this is not allowed by the engine.",
+          "reason": "The passage explicitly states that the user attempted to use both group by aggregation and window aggregation simultaneously and found it was not allowed by the engine.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It has been observed that in some database engines, it is not possible to use window functions and `GROUP BY` aggregation simultaneously [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "title": "The SOLID Design Principles",
+  "url": "https://doi.org/10.1007/978-1-4842-4366-4_1",
+  "snippet": "SOLID is an acronym that stands for the following design principles: the Single Responsibility Principle (SRP), Open-Closed Principle (OCP), Liskov Substitution Principle (LSP), Interface Segregation Principle (ISP) and Dependency Inversion Principle (DIP). These principles are worth knowing since they are often discussed in Design Patterns–related literature.\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser setti",
+  "full_content": "SOLID is an acronym that stands for the following design principles: the Single Responsibility Principle (SRP), Open-Closed Principle (OCP), Liskov Substitution Principle (LSP), Interface Segregation Principle (ISP) and Dependency Inversion Principle (DIP). These principles are worth knowing since they are often discussed in Design Patterns–related literature.\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The SOLID Design Principles",
+   "source": "https://doi.org/10.1007/978-1-4842-4366-4_1",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "saddamhossain/LiskovSubstitutionPrinciple",
+  "url": "https://github.com/saddamhossain/LiskovSubstitutionPrinciple",
+  "snippet": "Contains clear examples and explanations of LSP of SOLID design principles.\n...\nGitHub - saddamhossain/LiskovSubstitutionPrinciple: Contains clear examples and explanations of LSP of SOLID design principles. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branc",
+  "full_content": "Contains clear examples and explanations of LSP of SOLID design principles.\n...\nGitHub - saddamhossain/LiskovSubstitutionPrinciple: Contains clear examples and explanations of LSP of SOLID design principles. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 7 Commits 7 Commits Folders and files Name Name Last commit message Last commit date LiskovSubstitutionPrinciple LiskovSubstitutionPrinciple .gitattributes .gitattributes .gitignore .gitignore LICENSE LICENSE L\n...\n LSP means: A child/sub/derived class should be substitutable for its base class without causing unexpected behavior. This principle is very similar to the Interface Segregation Principle. ⭐ Giving a star If you find this repository valuable, please consider motivating me to create more by giving a star. Thank you. About Contains clear examples and explanations of LSP of SOLID design principles. Topics clean-code csharp dotnet dotnetcore liskov-substitution-principle software-design software-engineering software-principles solid-principles Resources Readme MIT license Activity Stars 2 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages Y\n...\nld be substitutable for its base class without causing unexpected behavior. This principle is very similar to the Interface Segregation Principle. ⭐ Giving a star If you find this repository valuable, please consider motivating me to create more by giving a star. Thank you. About Contains clear examples and explanations of LSP of SOLID design principles. Topics clean-code csharp dotnet dotnetcore liskov-substitution-principle software-design software-engineering software-principles solid-principles Resources Readme MIT license Activity Stars 2 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "saddamhossain/LiskovSubstitutionPrinciple",
+   "source": "https://github.com/saddamhossain/LiskovSubstitutionPrinciple",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "StefanHenneken/Blog-2022-04-IEC61131-LSP-Sample01",
+  "url": "https://github.com/StefanHenneken/Blog-2022-04-IEC61131-LSP-Sample01",
+  "snippet": "Sample01 of my Blog Post: 'IEC 61131-3: SOLID - The Liskov Substitution Principle'\n...\nGitHub - StefanHenneken/Blog-2022-04-IEC61131-LSP-Sample01: Sample01 of my Blog Post: 'IEC 61131-3: SOLID - The Liskov Substitution Principle' · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ m",
+  "full_content": "Sample01 of my Blog Post: 'IEC 61131-3: SOLID - The Liskov Substitution Principle'\n...\nGitHub - StefanHenneken/Blog-2022-04-IEC61131-LSP-Sample01: Sample01 of my Blog Post: 'IEC 61131-3: SOLID - The Liskov Substitution Principle' · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 21 Commits 21 Commits Folders and files Name Name Last commit message Last commit date Sample01 Sample01 .gitattributes .gitattributes .gitignore .gitignore LICENSE LICENSE Sample01.sln Sample01.\n...\nS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. About Sample01 of my Blog Post: 'IEC 61131-3: SOLID - The Liskov Substitution Principle' stefanhenneken.net/2022/09/27/iec-61131-3-solid-the-l\n...\nT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. About Sample01 of my Blog Post: 'IEC 61131-3: SOLID - The Liskov Substitution Principle' stefanhenneken.net/2022/09/27/iec-61131-3-solid-the-liskov-substitution-principle/ Topics codesys iec61131-3 twincat BSD-2-Clause license Activity Stars 5 stars Watchers 2 watching Forks 1 fork Report repository Releases Packages Contributors You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "StefanHenneken/Blog-2022-04-IEC61131-LSP-Sample01",
+   "source": "https://github.com/StefanHenneken/Blog-2022-04-IEC61131-LSP-Sample01",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "State Machines as Mixins.",
+  "url": "https://doi.org/10.5381/jot.2003.2.6.a2",
+  "snippet": "Research into how statecharts can be used in the context of class generalisation hierarchies has focused on applying the Liskov Substitution Principle (LSP) to statecharts. This approach is problematic, and McNeile and Simons describe three reservations. They propose an alternative approach based on mixin-style composition of state transition diagrams.\n...\nJOT — State Machines as Mixins State Machines as Mixins By: Ashley McNeile, Nicholas Simons Abstract Research into how statecharts can be use",
+  "full_content": "Research into how statecharts can be used in the context of class generalisation hierarchies has focused on applying the Liskov Substitution Principle (LSP) to statecharts. This approach is problematic, and McNeile and Simons describe three reservations. They propose an alternative approach based on mixin-style composition of state transition diagrams.\n...\nJOT — State Machines as Mixins State Machines as Mixins By: Ashley McNeile, Nicholas Simons Abstract Research into how statecharts can be used in the context of class generalisation hierarchies has focused on applying the Liskov Substitution Principle (LSP) to statecharts. This approach is problematic, and McNeile and Simons describe three reservations. They propose an alternative approach based on mixin-style composition of state transition diagrams. Cite as Ashley McNeile, Nicholas Simons, “State Machines as Mixins”, Journal of Object Technology, Volume 2, no. 6 (November 2003), pp. 85-101, doi:10.5381/jot.2003.2.6.a2. PDF HTML doi:10.5381/jot.2003.2.6.a2 BibTeX",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "State Machines as Mixins.",
+   "source": "https://doi.org/10.5381/jot.2003.2.6.a2",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Design-level software fault prediction using SOLID-based LSP and ISP violation metrics",
+  "url": "https://doi.org/10.1007/s44244-026-00037-5",
+  "snippet": "Software fault prediction is essential for improving software reliability and reducing maintenance costs. Traditional metrics, including object-oriented, process, and complexity metrics, effectively capture structural and historical properties but often fail to identify design-level violations that contribute to software faults. To address this limitation, this paper proposes a hybrid fault prediction framework that integrates existing metrics with SOLID principle-based design metrics. The frame",
+  "full_content": "Software fault prediction is essential for improving software reliability and reducing maintenance costs. Traditional metrics, including object-oriented, process, and complexity metrics, effectively capture structural and historical properties but often fail to identify design-level violations that contribute to software faults. To address this limitation, this paper proposes a hybrid fault prediction framework that integrates existing metrics with SOLID principle-based design metrics. The framework introduces two design violation metrics: the Liskov Substitution Principle Violation metric (LSPV) and the Unified Interface Segregation Principle metric (UISP), which quantify behavioral inconsistencies, interface misuse, and unnecessary coupling in object-oriented systems. Principal Component Analysis (PCA) is employed to reduce redundancy and multicollinearity by generating compact and information-rich feature representations. An integrated metric, the Hybrid Design Violation Metric (HDVM), probabilistically combines LSPV and UISP using a sigmoid-based formulation to estimate software fault-proneness. Existing benchmark datasets do not include SOLID principle-based design metrics. Therefore, a new dataset was constructed from three open-source Java projects (Apache Ant, Apache Lucene, and Apache Camel). To evaluate the fault prediction capability of HDVM, a controlled mutation-based dataset was further constructed by injecting representative LSP and ISP design violations while preserving the functionality and compilability. Experimental results and ablation analysis demonstrate that HDVM achieves superior predictive capability and better generalization than models relying solely on conventional metrics. Furthermore, bug-type analysis reveals that HDVM is particularly effective in identifying faults associated with inheritance misuse, polymorphism violations, interface inconsistencies, and architectural coupling degradation, highlighting the importance of design-level metrics for fault prediction.\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Design-level software fault prediction using SOLID-based LSP and ISP violation metrics",
+   "source": "https://doi.org/10.1007/s44244-026-00037-5",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Beginning SOLID Principles and Design Patterns for ASP.NET Developers",
+  "url": "https://doi.org/10.1007/978-1-4842-1848-8",
+  "snippet": "This book teaches you all the essential knowledge required to learn and apply time-proven SOLID principles of object-oriented design and important design patterns in ASP.NET Core 1.0 (formerly ASP.NET\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "full_content": "This book teaches you all the essential knowledge required to learn and apply time-proven SOLID principles of object-oriented design and important design patterns in ASP.NET Core 1.0 (formerly ASP.NET\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Beginning SOLID Principles and Design Patterns for ASP.NET Developers",
+   "source": "https://doi.org/10.1007/978-1-4842-1848-8",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "bespoyasov/solidbook",
+  "url": "https://github.com/bespoyasov/solidbook",
+  "snippet": "Book about the SOLID principles and object-oriented software design.\n...\nGitHub - bespoyasov/solidbook: Book about the SOLID principles and object-oriented software design. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more ",
+  "full_content": "Book about the SOLID principles and object-oriented software design.\n...\nGitHub - bespoyasov/solidbook: Book about the SOLID principles and object-oriented software design. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1,001 Commits 1,001 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows components components context/ quiz context/ quiz docs docs layouts layouts localStorage localStorage model\n...\nх Эту книжку написали: Саша Беспоясов — разработчик в 0+X , соавтор Тяжеловато , бывший преподаватель в Нетологии ; Артём Самофалов — ведущий фронтенд-разработчик в Social Discovery Ventures , бывший преподаватель в LoftSchool . ...И контрибьюторы проекта ❤️ Лицензии Текст и иллюстрации книги распространяются под лицензией CC BY-NC-SA 4.0 . Вы можете дополнять, менять и использовать их в проектах на некоммерческой основе при сохранении лицензии и указании авторов. Исходный код проекта распространяется под лицензией MIT . About Book about the SOLID principles and object-oriented software design. solidbook.vercel.app Topics book dependency-injection di dip isp lsp ocp oop oop-principles solid \n...\nоры проекта ❤️ Лицензии Текст и иллюстрации книги распространяются под лицензией CC BY-NC-SA 4.0 . Вы можете дополнять, менять и использовать их в проектах на некоммерческой основе при сохранении лицензии и указании авторов. Исходный код проекта распространяется под лицензией MIT . About Book about the SOLID principles and object-oriented software design. solidbook.vercel.app Topics book dependency-injection di dip isp lsp ocp oop oop-principles solid srp ts tutorial tutorial-exercises typescript Resources Readme MIT, License licenses found Activity Stars 655 stars Watchers 10 watching Forks 57 forks Report repository Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "bespoyasov/solidbook",
+   "source": "https://github.com/bespoyasov/solidbook",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Object-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review",
+  "url": "https://doi.org/10.70882/josrar.2026.v3i5.322",
+  "snippet": "The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-Oriented Programming (OOP) design principles in distributed environments. This scoping discussion synthesizes empirical evidence from 47 peer-reviewed studies published between 2020 and 2026 to evaluate how core OOP principles - encapsulation, inheritance, polymorphism, abstraction, and SOLID guidelines - translate to microservices a",
+  "full_content": "The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-Oriented Programming (OOP) design principles in distributed environments. This scoping discussion synthesizes empirical evidence from 47 peer-reviewed studies published between 2020 and 2026 to evaluate how core OOP principles - encapsulation, inheritance, polymorphism, abstraction, and SOLID guidelines - translate to microservices and cloud-based architectures. We assessed 156 full-text articles, and included 47 studies meeting quality criteria. Findings indicate that OOP principles remain highly relevant for microservices design, particularly SOLID's Single Responsibility Principle (aligned with bounded contexts), Dependency Inversion (enabling loose coupling), and Interface Segregation (supporting API design). However, challenges emerge in distributed settings, including network-induced latency, service granularity trade-offs, and the tension between object encapsulation and cross-service data consistency. We identify five key patterns where OOP principles successfully integrate with microservices: Domain-Driven Design aggregates, Repository pattern for data access, Factory pattern for service instantiation, Strategy pattern for polymorphic behavior, and CQRS for separation of concerns. The review reveals significant gaps in empirical validation, with only 12% and 23% of studies including quantitative and qualitative performance metrics. We conclude that OOP principles provide valuable conceptual foundations for microservices architecture but require reinterpretation at system boundaries rather than direct application. Future research should prioritize empirical studies comparing OOP-based versus functional or procedural microservices implementations across scalability, maintainability, and operational efficiency dimensions.\n...\nObject-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review | Journal of Science Research and Reviews Object-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review Authors Sunday C. Agu Benson Idahosa University Author Chetachi A. Ngwoke Benson Idahosa University Author DOI: https://doi.org/10.70882/josrar.2026.v3i5.322 Keywords: Design Patterns, Microservices Architecture, Object-Oriented Design, SOLID Principles, Scoping Review Abstract The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-\n...\nrinciples, Scoping Review Abstract The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-Oriented Programming (OOP) design principles in distributed environments. This scoping discussion synthesizes empirical evidence from 47 peer-reviewed studies published between 2020 and 2026 to evaluate how core OOP principles - encapsulation, inheritance, polymorphism, abstraction, and SOLID guidelines - translate to microservices and cloud-based architectures. We assessed 156 full-text articles, and included 47 studies meeting quality criteria. Findings indicate that OOP principles remain high\n...\ng/10.1109/TSE.2024.3385835 Sadhana, P. (2023). Implementing Microservices Architecture with Object-Oriented Programming (OOP) and Design Patterns. International Journal for Multidisciplinary Research (IJFMR). 5(2), https://www.ijfmr.com/papers/2023/2/37229.pdf Sidath, W. & Indika, P. (2022). Taxonomical Classification and Systematic Review on Microservices. International Journal of Engineering Trends and Technology (IJETT). 70(3), pp 222-233. https://doi.org/10.14445/22315381/IJETT-V70I3P225 Abhishek, P. (2026). SOLID Principles in Cloud-Native Microservices — What Actually Works in Production? https://www.linkedin.com/posts/abhishekpandaofficial_azurearc ...[cut 37 chars]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Object-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review",
+   "source": "https://doi.org/10.70882/josrar.2026.v3i5.322",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

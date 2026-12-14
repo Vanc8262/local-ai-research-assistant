@@ -1,0 +1,565 @@
+{
+  "summary": {
+    "statements": 13,
+    "cited": 13,
+    "uncited": 0,
+    "supported": 12,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.077,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Ollama packages and serves large language models locally on consumer hardware through a combination of a model registry, container-like content-addressed layers, and a local runtime .",
+      "raw": "Ollama packages and serves large language models locally on consumer hardware through a combination of a model registry, container-like content-addressed layers, and a local runtime [5, 11, 12].",
+      "citations": [
+        "5",
+        "11",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A model in Ollama is primarily defined and customized using a Modelfile .",
+      "raw": "A model in Ollama is primarily defined and customized using a **Modelfile** [1, 5, 11].",
+      "citations": [
+        "1",
+        "5",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Similar to a Dockerfile , a Modelfile is a plain-text recipe that dictates the runtime behavior of a model .",
+      "raw": "Similar to a Dockerfile [5], a Modelfile is a plain-text recipe that dictates the runtime behavior of a model [11].",
+      "citations": [
+        "5",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It uses commands like `FROM` to specify the base model or weight source (such as a GGUF file or Safetensors directory), `PARAMETER` to configure runtime settings (like temperature or context window size), `SYSTEM` to set the system prompt, and `TEMPLATE` to define the prompt format .",
+      "raw": "It uses commands like `FROM` to specify the base model or weight source (such as a GGUF file or Safetensors directory), `PARAMETER` to configure runtime settings (like temperature or context window size), `SYSTEM` to set the system prompt, and `TEMPLATE` to define the prompt format [5, 9, 11].",
+      "citations": [
+        "5",
+        "9",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a model is created or pulled, Ollama resolves this configuration into a registry manifest alongside the underlying weight layers .",
+      "raw": "When a model is created or pulled, Ollama resolves this configuration into a registry manifest alongside the underlying weight layers [5, 11].",
+      "citations": [
+        "5",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ollama primarily uses the GGUF (GPT-Generated Unified Format) binary format for storing and running quantized model weights .",
+      "raw": "Ollama primarily uses the **GGUF** (GPT-Generated Unified Format) binary format for storing and running quantized model weights [6, 7, 15].",
+      "citations": [
+        "6",
+        "7",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "GGUF is an efficient single-file standard optimized for fast loading and inference, allowing models to be compressed via quantization (such as the default `Q4_K_M` format) to fit onto consumer hardware .",
+      "raw": "GGUF is an efficient single-file standard optimized for fast loading and inference, allowing models to be compressed via quantization (such as the default `Q4_K_M` format) to fit onto consumer hardware [6, 7, 15].",
+      "citations": [
+        "6",
+        "7",
+        "15"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, Ollama supports Apple's MLX format via its MLX engine on Apple Silicon .",
+      "raw": "Additionally, Ollama supports Apple's **MLX** format via its MLX engine on Apple Silicon [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Under the hood, models are stored as content-addressed SHA-256 blobs, meaning that models sharing the same base weights deduplicate storage on disk .",
+      "raw": "Under the hood, models are stored as content-addressed SHA-256 blobs, meaning that models sharing the same base weights deduplicate storage on disk [5, 15].",
+      "citations": [
+        "5",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Engine: Ollama relies primarily on `llama.cpp` (and its GGML/C++ heritage) as its core inference backend across macOS, Windows, and Linux to execute GGUF models .",
+      "raw": "**Engine:** Ollama relies primarily on **`llama.cpp`** (and its GGML/C++ heritage) as its core inference backend across macOS, Windows, and Linux to execute GGUF models [5, 8, 13].",
+      "citations": [
+        "5",
+        "8",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On Apple Silicon, Ollama also features a native MLX engine option to run MLX-formatted models .",
+      "raw": "On Apple Silicon, Ollama also features a native **MLX** engine option to run MLX-formatted models [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Port: The local background server runs natively on port 11434 (typically bound to `127.0.0.1`, though configurable via `OLLAMA_HOST`) .",
+      "raw": "**Port:** The local background server runs natively on **port 11434** (typically bound to `127.0.0.1`, though configurable via `OLLAMA_HOST`) [2, 8, 9, 10].",
+      "citations": [
+        "2",
+        "8",
+        "9",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It exposes a local REST API that includes OpenAI-compatible and Anthropic-compatible endpoints .",
+      "raw": "It exposes a local REST API that includes OpenAI-compatible and Anthropic-compatible endpoints [1, 2, 4].",
+      "citations": [
+        "1",
+        "2",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Ollama packages and serves large language models locally on consumer hardware through a combination of a model registry, container-like content-addressed layers, and a local runtime .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.184 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.183792,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ollama packages and serves large language models locally on consumer hardware through a combination of a model registry, container-like content-addressed layers, and a local runtime .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.021 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.021078,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ollama packages and serves large language models locally on consumer hardware through a combination of a model registry, container-like content-addressed layers, and a local runtime .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.644; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.643918,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A model in Ollama is primarily defined and customized using a Modelfile .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932665,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A model in Ollama is primarily defined and customized using a Modelfile .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953792,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A model in Ollama is primarily defined and customized using a Modelfile .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971895,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Similar to a Dockerfile , a Modelfile is a plain-text recipe that dictates the runtime behavior of a model .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.842; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.842266,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Similar to a Dockerfile , a Modelfile is a plain-text recipe that dictates the runtime behavior of a model .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.523; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.522715,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It uses commands like `FROM` to specify the base model or weight source (such as a GGUF file or Safetensors directory), `PARAMETER` to configure runtime settings (like temperature or context window size), `SYSTEM` to set the system prompt, and `TEMPLATE` to define the prompt format .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.014 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.014397,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It uses commands like `FROM` to specify the base model or weight source (such as a GGUF file or Safetensors directory), `PARAMETER` to configure runtime settings (like temperature or context window size), `SYSTEM` to set the system prompt, and `TEMPLATE` to define the prompt format .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.593; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.593171,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It uses commands like `FROM` to specify the base model or weight source (such as a GGUF file or Safetensors directory), `PARAMETER` to configure runtime settings (like temperature or context window size), `SYSTEM` to set the system prompt, and `TEMPLATE` to define the prompt format .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.004 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.004336,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a model is created or pulled, Ollama resolves this configuration into a registry manifest alongside the underlying weight layers .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.601; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.600815,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a model is created or pulled, Ollama resolves this configuration into a registry manifest alongside the underlying weight layers .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.128 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.128448,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ollama primarily uses the GGUF (GPT-Generated Unified Format) binary format for storing and running quantized model weights .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.926078,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ollama primarily uses the GGUF (GPT-Generated Unified Format) binary format for storing and running quantized model weights .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.606; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.606068,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ollama primarily uses the GGUF (GPT-Generated Unified Format) binary format for storing and running quantized model weights .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908483,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GGUF is an efficient single-file standard optimized for fast loading and inference, allowing models to be compressed via quantization (such as the default `Q4_K_M` format) to fit onto consumer hardware .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.199 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.198946,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GGUF is an efficient single-file standard optimized for fast loading and inference, allowing models to be compressed via quantization (such as the default `Q4_K_M` format) to fit onto consumer hardware .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.057 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.05668,
+      "missing": [
+        "Q4_K_M"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GGUF is an efficient single-file standard optimized for fast loading and inference, allowing models to be compressed via quantization (such as the default `Q4_K_M` format) to fit onto consumer hardware .",
+      "index": "15",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.058 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.05811,
+      "missing": [
+        "Q4_K_M"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, Ollama supports Apple's MLX format via its MLX engine on Apple Silicon .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95834,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Under the hood, models are stored as content-addressed SHA-256 blobs, meaning that models sharing the same base weights deduplicate storage on disk .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930429,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Under the hood, models are stored as content-addressed SHA-256 blobs, meaning that models sharing the same base weights deduplicate storage on disk .",
+      "index": "15",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack SHA-256",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94642,
+      "missing": [
+        "SHA-256"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Engine: Ollama relies primarily on `llama.cpp` (and its GGML/C++ heritage) as its core inference backend across macOS, Windows, and Linux to execute GGUF models .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.033 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.032644,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Engine: Ollama relies primarily on `llama.cpp` (and its GGML/C++ heritage) as its core inference backend across macOS, Windows, and Linux to execute GGUF models .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.470; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.469919,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Engine: Ollama relies primarily on `llama.cpp` (and its GGML/C++ heritage) as its core inference backend across macOS, Windows, and Linux to execute GGUF models .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.858; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.857835,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On Apple Silicon, Ollama also features a native MLX engine option to run MLX-formatted models .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97045,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Port: The local background server runs natively on port 11434 (typically bound to `127.0.0.1`, though configurable via `OLLAMA_HOST`) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.904; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90391,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Port: The local background server runs natively on port 11434 (typically bound to `127.0.0.1`, though configurable via `OLLAMA_HOST`) .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957962,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Port: The local background server runs natively on port 11434 (typically bound to `127.0.0.1`, though configurable via `OLLAMA_HOST`) .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.907642,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Port: The local background server runs natively on port 11434 (typically bound to `127.0.0.1`, though configurable via `OLLAMA_HOST`) .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918432,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It exposes a local REST API that includes OpenAI-compatible and Anthropic-compatible endpoints .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.846; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.846282,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It exposes a local REST API that includes OpenAI-compatible and Anthropic-compatible endpoints .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973399,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It exposes a local REST API that includes OpenAI-compatible and Anthropic-compatible endpoints .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.033 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.032514,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

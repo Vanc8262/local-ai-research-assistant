@@ -1,0 +1,633 @@
+{
+  "summary": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Python's `asyncio` library runs many concurrent tasks on a single thread by utilizing a central coordinator known as an event loop and a model called cooperative multitasking .",
+      "citations": [
+        "2",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "asyncio uses an event loop as a scheduler to enable highly efficient I/O-bound concurrency by switching between tasks during non-blocking I/O operations. All the tasks of an event loop run in a single thread. [...] It is important to understand that the event loop is a cooperative scheduler.",
+          "reason": "The passage explicitly states that asyncio uses an event loop, runs tasks on a single thread, and that the event loop is a cooperative scheduler.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Asyncio achieves concurrency on a single thread, using an event loop to manage and switch between tasks.",
+          "reason": "The source explicitly states that asyncio achieves concurrency on a single thread using an event loop.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Python's `asyncio` library runs many concurrent tasks on a single thread by utilizing a central coordinator known as an **event loop** and a model called **cooperative multitasking** [2, 13].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Rather than allocating a separate operating system thread for every connection or task—which incurs heavy memory overhead and context-switching penalties—`asyncio` multiplexes non-blocking operations onto one thread .",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Rather than allocating an OS thread per connection (which consumes ~8 MB of stack memory per thread and incurs heavy OS context-switching penalties), asyncio multiplexes non-blocking I/O operations onto a single thread using operating system polling primitives (`epoll` on Linux, `kqueue` on macOS, and `IOCP` on Windows).",
+          "reason": "The passage explicitly states that asyncio avoids allocating OS threads per connection to mitigate memory and context-switching penalties by multiplexing operations onto a single thread.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "`asyncio` is single-threaded cooperative concurrency for I/O-bound work. One thread runs an event loop that juggles thousands of tasks by letting each run until it `await`s, then switching to another.",
+          "reason": "The source explicitly states that asyncio uses a single thread to manage many tasks, contrasting this with the overhead of OS threads.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Rather than allocating a separate operating system thread for every connection or task—which incurs heavy memory overhead and context-switching penalties—`asyncio` multiplexes non-blocking operations onto one thread [1, 3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "At the center of `asyncio` is a single-threaded event loop that acts as a scheduler and traffic director .",
+      "citations": [
+        "1",
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "At the center of asyncio is a single-threaded Event Loop.",
+          "reason": "The source confirms the existence of a single-threaded event loop but does not use the terms 'scheduler' or 'traffic director'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "asyncio uses an event loop as a scheduler to enable highly efficient I/O-bound concurrency by switching between tasks during non-blocking I/O operations.\nAll the tasks of an event loop run in a single thread.",
+          "reason": "The source explicitly states that the event loop acts as a scheduler and that all tasks run in a single thread.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Event Loop: Your Program’s Traffic Director The event loop is the heart of asyncio. It’s a single-threaded control center that runs your code and manages I/O.",
+          "reason": "The source explicitly states the event loop is the 'traffic director' and a 'single-threaded control center' for asyncio.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "At the center of `asyncio` is a single-threaded event loop that acts as a scheduler and traffic director [1, 2, 7].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Instead of sitting blocked while waiting for an I/O operation (like a network request or database query) to finish, non-blocking I/O requests return immediately .",
+      "citations": [
+        "6",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passages describe tasks yielding control and being suspended while waiting for I/O, rather than returning immediately.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Figure 1.8 Making a non-blocking I/O request returns immediately and tells the O/S to watch sockets for data. This allows execute_other_code() to run right away instead of waiting for the I/O requests to finish.",
+          "reason": "The passage explicitly states that making a non-blocking I/O request returns immediately.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Instead of sitting blocked while waiting for an I/O operation (like a network request or database query) to finish, non-blocking I/O requests return immediately [6, 9].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "The event loop tells operating system polling primitives (such as `epoll` on Linux, `kqueue` on macOS, or `IOCP` on Windows) to monitor those sockets or file descriptors for activity .",
+      "citations": [
+        "1",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "asyncio multiplexes non-blocking I/O operations onto a single thread using operating system polling primitives (`epoll` on Linux, `kqueue` on macOS, and `IOCP` on Windows).",
+          "reason": "The source explains that asyncio uses these operating system primitives to multiplex and monitor non-blocking I/O operations.",
+          "combined": false,
+          "decider_p": 0.9932,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Registers non-blocking sockets with the operating system’s event notification system while the suspended task waits. section 1.7",
+          "reason": "The passage states that the event loop registers sockets with the OS event notification system, which encompasses polling primitives like epoll and kqueue.",
+          "combined": false,
+          "decider_p": 0.9897,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The event loop tells operating system polling primitives (such as `epoll` on Linux, `kqueue` on macOS, or `IOCP` on Windows) to monitor those sockets or file descriptors for activity [1, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "While those operations wait, the CPU is freed to work on other tasks .",
+      "citations": [
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It keeps track of which tasks are ready to run and which are waiting for I/O, ensuring the CPU is always working on a task that isn’t blocked.",
+          "reason": "The source states that the event loop ensures the CPU is always working on a task that is not blocked while others wait for I/O.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While those operations wait, the CPU is freed to work on other tasks [13].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Unlike multi-threading, where the operating system can arbitrarily interrupt a thread at any point (preemption), `asyncio` is entirely cooperative .",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The operating system can interrupt a thread at any point to run another one, however the event loop never interrupts a running task.",
+          "reason": "The source explicitly states that the event loop is a cooperative scheduler and does not interrupt running tasks.",
+          "combined": false,
+          "decider_p": 0.8747,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Unlike multi-threading where the operating system preempts tasks, coroutines explicitly yield control back to the loop using await.",
+          "reason": "The source explicitly contrasts OS preemption in multi-threading with the cooperative yielding mechanism of asyncio.",
+          "combined": false,
+          "decider_p": 0.9949,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Unlike multi-threading, where the operating system can arbitrarily interrupt a thread at any point (preemption), `asyncio` is entirely cooperative [2, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Voluntary Yielding: A running task executes uninterrupted until it encounters an `await` statement (its suspension point) .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The event loop never interrupts a running task. A task runs until it suspends by awaiting on something, and only then the event loop gets to run the next task.",
+          "reason": "The source explicitly states that the event loop does not interrupt a running task and that tasks only suspend when awaiting.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Between two await s your code runs uninterrupted — which makes reasoning easy and makes one bad line catastrophic.",
+          "reason": "The passage explicitly states that code runs uninterrupted between two await statements.",
+          "combined": false,
+          "decider_p": 0.9938,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Voluntary Yielding:** A running task executes uninterrupted until it encounters an `await` statement (its suspension point) [2, 3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Handing Back Control: When a coroutine `await`s an I/O operation, it voluntarily yields control back to the event loop .",
+      "citations": [
+        "4",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If the future is not yet resolved, it yields control back up the call chain -- all the way back to the Task's __step method -- which sees the yielded future and registers itself as a done-callback on it. The coroutine is now suspended at that line. Its frame is intact in memory -- local variables, the instruction pointer, everything. The loop moves on.",
+          "reason": "The passage explains that when a future (representing an I/O operation) is not resolved, the coroutine yields control back to the Task and the loop continues.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The cooperative nature of asyncio is evident in the requirement that coroutines must explicitly use the await keyword to yield control back to the event loop.",
+          "reason": "The passage states that coroutines must use the await keyword to yield control back to the event loop.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Handing Back Control:** When a coroutine `await`s an I/O operation, it voluntarily yields control back to the event loop [4, 11].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Switching Tasks: Upon receiving control, the event loop picks another ready task from its queue and begins executing it .",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "When the running task has to wait for something, such as a response from the network, the event loop switches to another task which is ready to run.",
+          "reason": "The source explains that the event loop switches to a ready task when the current task waits, but it does not explicitly state that it 'picks another ready task from its queue and begins executing it.'",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Suspending and Switching : Upon awaiting , the task is paused, and control returns to the event loop, which then picks the next ready task from its queue.",
+          "reason": "The source explicitly states that after a task awaits, the event loop picks the next ready task from its queue.",
+          "combined": false,
+          "decider_p": 0.9565,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Switching Tasks:** Upon receiving control, the event loop picks another ready task from its queue and begins executing it [2, 8].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "When the original I/O operation eventually completes, the event loop resumes the waiting coroutine where it left off .",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passage describes how the event loop switches tasks during waiting but does not explicitly state that it resumes the waiting coroutine upon I/O completion.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Resumes awakened coroutines and repeats indefinitely, allowing other tasks to progress while one task waits.",
+          "reason": "The passage explicitly states that the event loop resumes awakened coroutines when I/O becomes ready.",
+          "combined": false,
+          "decider_p": 0.9717,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When the original I/O operation eventually completes, the event loop resumes the waiting coroutine where it left off [2, 9].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "The event loop maintains the state of execution primarily through structures like a ready queue of callbacks and tracking mechanisms for scheduled deadlines and pending I/O .",
+      "citations": [
+        "2",
+        "4",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Ready queue: The callbacks which are ready to be executed.",
+          "reason": "The source explicitly mentions the ready queue but does not list tracking mechanisms for scheduled deadlines or pending I/O.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Understanding that loop -- the _ready deque, the _scheduled heap, and the readiness callback model -- is what separates developers who use asyncio from developers who can debug it.",
+          "reason": "The source identifies the ready deque, scheduled heap, and readiness callback model as the core components of the event loop.",
+          "combined": false,
+          "decider_p": 0.9898,
+          "decider_error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Follow Task Queue → Event Loop → Pending I/O → Completed to see how it continues other work while network, database and file operations wait.",
+          "reason": "The source mentions the Task Queue and Pending I/O, but does not explicitly state that the event loop maintains state primarily through a ready queue of callbacks or scheduled deadlines.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The event loop maintains the state of execution primarily through structures like a ready queue of callbacks and tracking mechanisms for scheduled deadlines and pending I/O [2, 4, 15].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Running ready tasks one at a time until they hit an `await` .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Runs ready tasks one at a time until a coroutine reaches an await for I/O or another future result.",
+          "reason": "The passage explicitly states that a typical asyncio iteration runs ready tasks one at a time until a coroutine reaches an await.",
+          "combined": false,
+          "decider_p": 0.9948,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Running ready tasks one at a time until they hit an `await` [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Registering interest in I/O readiness with the operating system and handling timeouts .",
+      "citations": [
+        "3",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When a coroutine would block on I/O, it registers interest with the loop's selector and yields; the loop moves on to whatever is ready now.",
+          "reason": "The source describes how coroutines register interest with the loop's selector for I/O readiness, and also mentions 'timeouts' in the reference list.",
+          "combined": false,
+          "decider_p": 0.9154,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "section 1.7 Registers non-blocking sockets with the operating system’s event notification system while the suspended task waits.\nsection 3.4 Waits for socket activity or a scheduled timeout, then turns completed events into tasks ready to run.",
+          "reason": "The passages describe registering sockets with the OS event notification system and waiting for socket activity or a scheduled timeout.",
+          "combined": false,
+          "decider_p": 0.9957,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Registering interest in I/O readiness with the operating system and handling timeouts [3, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Waiting for socket or I/O activity via the loop's selector .",
+      "citations": [
+        "4",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The event loop owns one OS thread, and every coroutine runs on that thread. Concurrency comes from coroutines voluntarily suspending at `await` points, handing control back to the loop, which then advances another coroutine that is ready to run. [...] The event loop's main cycle looks like this in pseudocode:\n    # 3. Ask OS for I/O events, block at most until next scheduled deadline\n    timeout = self._scheduled[0]._when - now if self._scheduled else None\n    events = self._selector.select(timeout)\n    for key, mask in events:\n        key.data._run()        # I/O-ready callback fires\n [...] That three-step cycle repeats until there are no more callbacks and no more I/O to wait on.",
+          "reason": "The passages describe the event loop using the selector to ask the OS for I/O events and wait for them.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "section 1.6.1 section 3.4 Waits for socket activity or a scheduled timeout, then turns completed events into tasks ready to run.",
+          "reason": "The passage explicitly states that the loop waits for socket activity.",
+          "combined": false,
+          "decider_p": 0.9928,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Waiting for socket or I/O activity via the loop's selector [4, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Turning those completed events into tasks ready to run, then resuming awakened coroutines .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Waits for socket activity or a scheduled timeout, then turns completed events into tasks ready to run. section 3.4\nResumes awakened coroutines and repeats indefinitely, allowing other tasks to progress while one task waits. section 1.7",
+          "reason": "The passages explicitly describe the process of turning completed events into ready tasks and subsequently resuming awakened coroutines.",
+          "combined": false,
+          "decider_p": 0.984,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Turning those completed events into tasks ready to run, then resuming awakened coroutines [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Because everything runs on a single thread without preemption, `asyncio` achieves high concurrency for I/O-bound tasks, but it does *not* provide true parallelism or extra CPU cores .",
+      "citations": [
+        "3",
+        "5",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It is not parallelism — under the GIL you get concurrency, not extra cores.",
+          "reason": "The source explicitly states that asyncio provides concurrency, not parallelism or extra cores.",
+          "combined": false,
+          "decider_p": 0.9948,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A single-threaded event loop that repeatedly executes callbacks and resumes paused coroutines.\nThere is no parallel execution by default and no preemption — only cooperative multitasking.",
+          "reason": "The source explicitly states that asyncio is a single-threaded system with no preemption and no parallel execution by default.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Parallel Execution No true parallelism (single-threaded)",
+          "reason": "The source confirms asyncio operates on a single thread and does not provide true parallelism.",
+          "combined": false,
+          "decider_p": 0.9751,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because everything runs on a single thread without preemption, `asyncio` achieves high concurrency for I/O-bound tasks, but it does *not* provide true parallelism or extra CPU cores [3, 5, 14].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The cardinal rule of `asyncio` is never block the loop .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The cardinal rule: never block the loop. There is one thread, and no preemption. A CPU-bound loop or a synchronous call (`time.sleep`, `requests.get`) freezes every task at once.",
+          "reason": "The source explicitly states this as the cardinal rule of asyncio.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The cardinal rule of `asyncio` is **never block the loop** [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "If code performs a CPU-bound calculation or executes a synchronous, blocking call (such as `time.sleep` or blocking I/O) directly on the loop, it freezes every single task simultaneously .",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A CPU-bound loop or a synchronous call ( time.sleep , requests.get ) freezes every task at once",
+          "reason": "The source explicitly states that CPU-bound loops or synchronous calls freeze every task at once.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "her tasks will be prevented from running until that blocking operation finishes, defeating the purpose of asynchronous programming.",
+          "reason": "The source states that blocking operations prevent other tasks from running until the blocking operation completes.",
+          "combined": false,
+          "decider_p": 0.9604,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If code performs a CPU-bound calculation or executes a synchronous, blocking call (such as `time.sleep` or blocking I/O) directly on the loop, it freezes every single task simultaneously [3, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

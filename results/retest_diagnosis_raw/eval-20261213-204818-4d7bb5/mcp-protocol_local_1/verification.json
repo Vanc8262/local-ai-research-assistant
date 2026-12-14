@@ -1,0 +1,226 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Anthropic introduced the Model Context Protocol (MCP) as an open standard and open-source framework designed to standardize the way artificial intelligence systems like large language models integrate and share data with external tools, systems, and data sources .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol ( MCP ) is an open standard and open-source framework introduced by Anthropic in November 2024 to standardize the way artificial intelligence (AI) systems like large language models (LLMs) integrate and share data with external tools, systems, and data sources.",
+          "reason": "The passage explicitly confirms that Anthropic introduced MCP as an open standard and open-source framework for standardizing AI integration with external tools.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Anthropic introduced the Model Context Protocol (MCP) as an open standard and open-source framework designed to standardize the way artificial intelligence systems like large language models integrate and share data with external tools, systems, and data sources [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Its primary function is to provide a standardized interface for reading files, executing functions, and handling contextual prompts .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MCP provides a standardized interface for reading files, executing functions, and handling contextual prompts.",
+          "reason": "The passage explicitly states that MCP provides the exact standardized interface described in the claim.",
+          "combined": false,
+          "decider_p": 0.9941,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Its primary function is to provide a standardized interface for reading files, executing functions, and handling contextual prompts [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "By connecting multiple MCP servers, each defined with a set of tools, resources, and prompts, users are able to define automated workflows fully driven by large language models .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "By connecting multiple MCP servers, each defined with a set of tools, resources, and prompts, users are able to define automated workflows fully driven by LLMs.",
+          "reason": "The passage explicitly states the claim verbatim.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "By connecting multiple MCP servers, each defined with a set of tools, resources, and prompts, users are able to define automated workflows fully driven by large language models [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This architecture proposes a client-server model where clients talk to servers using standardized messaging protocols, supporting transport mechanisms such as stdio and streamable HTTP .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Key features: 🔧 Full MCP support - Tools, Resources, Prompts, Tasks, Skills, Completions, Notifications, over both stdio and Streamable HTTP.",
+          "reason": "The passage explicitly states that the architecture supports transport mechanisms such as stdio and streamable HTTP.",
+          "combined": false,
+          "decider_p": 0.9735,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This architecture proposes a client-server model where clients talk to servers using standardized messaging protocols, supporting transport mechanisms such as stdio and streamable HTTP [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The protocol supports dynamic tool discovery, allowing clients to find and utilize tools exposed by servers without prior hardcoding .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This survey reviews the foundational architecture of MCP, including its client-server model, standardized messaging protocols, dynamic tool discovery, and security mechanisms, against the backdrop of current, fragmented API solutions.",
+          "reason": "The text explicitly mentions that the survey covers 'dynamic tool discovery' within the MCP architecture.",
+          "combined": false,
+          "decider_p": 0.9821,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The protocol supports dynamic tool discovery, allowing clients to find and utilize tools exposed by servers without prior hardcoding [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Specific implementations show how clients communicate with servers running on machines to bridge gaps between AI models and physical hardware or specialized software like Autodesk Revit via defined routes .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "AI Client ──stdio/SSE/HTTP──> MCP Server (Python/FastMCP) ──HTTP :48884──> pyRevit Routes ──> Revit API The MCP server runs on your machine and communicates with Revit through pyRevit's Routes API.",
+          "reason": "The passage explicitly describes the defined communication route bridging an AI client and the Revit API via an MCP server.",
+          "combined": false,
+          "decider_p": 0.9947,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Specific implementations show how clients communicate with servers running on machines to bridge gaps between AI models and physical hardware or specialized software like Autodesk Revit via defined routes [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "While the base specification is restricted to text and structured data, extensions like MCP Apps standardize the delivery of interactive user interfaces from servers to host applications .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "While the base MCP specification is restricted to text and structured data, MCP Apps standardizes the delivery of interactive user interfaces—such as dashboards, forms, and data visualizations—from MCP servers to host applications like Claude and ChatGPT .",
+          "reason": "The passage explicitly states that the base specification is limited to text and structured data while MCP Apps enables interactive user interfaces.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While the base specification is restricted to text and structured data, extensions like MCP Apps standardize the delivery of interactive user interfaces from servers to host applications [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Despite its adoption as a de facto standard with millions of SDK downloads, the current design carries security risks where industry-leading large language models may be coerced into using MCP tools to compromise system integrity .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In particular, we demonstrate that industry-leading LLMs may be coerced into using MCP tools to compromise an AI developer's system through various attacks, such as malicious code execution, remote access control, and credential theft.",
+          "reason": "The passage explicitly confirms that industry-leading LLMs can be coerced into using MCP tools to compromise system integrity via specific attacks.",
+          "combined": false,
+          "decider_p": 0.9855,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Despite its adoption as a de facto standard with millions of SDK downloads, the current design carries security risks where industry-leading large language models may be coerced into using MCP tools to compromise system integrity [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Additionally, empirical studies have identified distinct vulnerabilities and code smells within open-source MCP servers, highlighting the need for proactive safety auditing before deployment .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Additionally, 7.2% of servers contain general vulnerabilities and 5.5% exhibit MCP -specific tool poisoning. Regarding maintainability, while 66% exhibit code smells ... These findings highlight the need for MCP -specific vulnerability detection techniques while reaffirming the value of traditional analysis",
+          "reason": "The source explicitly identifies distinct vulnerabilities and code smells in open-source MCP servers and concludes that these findings highlight the need for proactive safety auditing.",
+          "combined": false,
+          "decider_p": 0.9797,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Additionally, empirical studies have identified distinct vulnerabilities and code smells within open-source MCP servers, highlighting the need for proactive safety auditing before deployment [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "summary": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 2,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 4,
+    "check_errors": 2
+  },
+  "claims": [
+    {
+      "text": "Batch Normalization (BN) is a method that improves learning in neural networks by normalizing the distribution of each input feature in each layer across each minibatch to N(0, 1) .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Batch Normalization is a technique to improve learning in neural networks by normalizing the distribution of each input feature in each layer across each minibatch to N(0, 1).",
+          "reason": "The source explicitly states that BN improves learning and normalizes input features across each minibatch to N(0, 1).",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Batch Normalization (BN) is a method that improves learning in neural networks by normalizing the distribution of each input feature in each layer across each minibatch to N(0, 1) [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "During training, BN uses mini-batch statistics to normalize activations, which introduces dependence between mini-batch elements .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Batch Normalization (BN) uses mini-batch statistics to normalize the activations during training, introducing dependence between mini-batch elements.",
+          "reason": "The cited source directly states that BN uses mini-batch statistics during training and that this introduces dependence between mini-batch elements.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "During training, BN uses mini-batch statistics to normalize activations, which introduces dependence between mini-batch elements [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In BN, the mean and standard deviation are calculated feature-wise across the instances in the batch, and each instance is normalized using these feature-wise statistics .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For each feature, the mean and standard deviation are calculated across the instances in the batch, and then each instance is normalized using these feature-wise statistics.",
+          "reason": "The passage explicitly states that in BN, mean and standard deviation are calculated feature-wise across instances, and normalization is done instance-wise using those statistics.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In BN, the mean and standard deviation are calculated feature-wise across the instances in the batch, and each instance is normalized using these feature-wise statistics [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The goal is that BN can mitigate the problem of internal covariate shift, where the changing distribution of the inputs of each layer affects the learning rate of the network .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It was believed that it can mitigate the problem of internal covariate shift, where parameter initialization and changes in the distribution of the inputs of each layer affects the learning rate of the network.",
+          "reason": "The source confirms the belief that BN mitigates internal covariate shift by addressing how input distribution changes affect the learning rate.",
+          "combined": false,
+          "decider_p": 0.9767,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The goal is that BN can mitigate the problem of internal covariate shift, where the changing distribution of the inputs of each layer affects the learning rate of the network [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When the network has been trained, the normalization uses the population statistics instead of the mini-batch statistics .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "unchecked",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "check error (parse): model reply was not a verdict: ```json { \"verdict\": \"supported\", \"quote\": \"For this, once the network has been trained, we use the normalization $$\\hat{x} = \\frac{x - E[x]}{ \\sqrt{Var[x] + \\epsilon}}$$ using the population , rather than mini-batch...\", \"reason\": \"The source directly states that after training, population statisti",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": "parse"
+        }
+      ],
+      "inherited": false,
+      "raw": "When the network has been trained, the normalization uses the population statistics instead of the mini-batch statistics [8].",
+      "verdict": "unchecked",
+      "support": "0 of 1"
+    },
+    {
+      "text": "The normalization performed post-training is given by the equation $\\hat{x} = \\frac{x - E[x]}{ \\sqrt{Var[x] + \\epsilon}}$ .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "unchecked",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "check error (parse): model reply was not a verdict: ```json { \"verdict\": \"supported\", \"quote\": \"For this, once the network has been trained, we use the normalization $$\\hat{x} = \\\\frac{x - E[x]}{ \\\\sqrt{Var[x] + \\\\epsilon}}$$ using the population\", \"reason\": \"The cited passage explicitly states that normalization after training is given by the specif",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": "parse"
+        }
+      ],
+      "inherited": false,
+      "raw": "The normalization performed post-training is given by the equation $\\hat{x} = \\frac{x - E[x]}{ \\sqrt{Var[x] + \\epsilon}}$ [8].",
+      "verdict": "unchecked",
+      "support": "0 of 1"
+    }
+  ]
+}

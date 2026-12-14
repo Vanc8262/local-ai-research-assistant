@@ -1,0 +1,281 @@
+{
+  "summary": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Reciprocal Rank Fusion (RRF) is utilized to combine ranked result lists from various retrieval methods, such as vector similarity search and full-text keyword matching .",
+      "citations": [
+        "1",
+        "2",
+        "6",
+        "7",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We present **vstash**, a local-first document memory system that combines vector similarity search with full-text keyword matching via Reciprocal Rank Fusion (RRF) and adaptive per-query IDF weighting.",
+          "reason": "The passage explicitly states that the system combines vector similarity search and full-text keyword matching using Reciprocal Rank Fusion (RRF).",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In this work, we propose a hybrid retrieval framework that integrates BM25 and a triplet-tuned Sentence Transformer model using Reciprocal Rank Fusion (RRF).",
+          "reason": "The passage states that RRF is used to integrate BM25 (keyword matching) and Sentence Transformers (dense embedding models).",
+          "combined": false,
+          "decider_p": 0.9916,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We present CHSR-RRF, a curriculum-gated hybrid retrieval framework that applies metadata constraints before retrieval, then combines sparse and dense search with reciprocal rank fusion and deterministic reranking.",
+          "reason": "The source states that the framework combines sparse and dense search using reciprocal rank fusion.",
+          "combined": false,
+          "decider_p": 0.9892,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Плотный и разреженный векторы, слияние двух выдач через Reciprocal Rank Fusion (κ = 60).",
+          "reason": "The source states that hybrid search uses dense and sparse vectors and merges the two results using Reciprocal Rank Fusion.",
+          "combined": false,
+          "decider_p": 0.9861,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The system implements six retrieval configurations spanning sparse (SPLADE), dense (BGE), rank-level fusion (RRF), and a projection-based vector fusion (B5) approach.",
+          "reason": "The source states that the system uses RRF (rank-level fusion) alongside sparse (keyword) and dense (vector) retrieval methods.",
+          "combined": false,
+          "decider_p": 0.953,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Reciprocal Rank Fusion (RRF) is utilized to combine ranked result lists from various retrieval methods, such as vector similarity search and full-text keyword matching [1, 2, 6, 7, 8].",
+      "verdict": "supported",
+      "support": "5 of 5"
+    },
+    {
+      "text": "One system combines vector similarity search with full-text keyword matching via RRF .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We present **vstash**, a local-first document memory system that combines vector similarity search with full-text keyword matching via Reciprocal Rank Fusion (RRF) and adaptive per-query IDF weighting.",
+          "reason": "The passage explicitly states that the system vstash combines vector similarity search and full-text keyword matching using Reciprocal Rank Fusion (RRF).",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "One system combines vector similarity search with full-text keyword matching via RRF [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Another framework integrates BM25 and a triplet-tuned Sentence Transformer model using RRF .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In this work, we propose a hybrid retrieval framework that integrates BM25 and a triplet-tuned Sentence Transformer model using Reciprocal Rank Fusion (RRF).",
+          "reason": "The passage explicitly states that the proposed framework integrates BM25 and a triplet-tuned Sentence Transformer model using RRF.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Another framework integrates BM25 and a triplet-tuned Sentence Transformer model using RRF [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "DocuSearch merges three complementary sources of evidence—semantic search over a Qdrant vector store, BM25 full text search over an SQLite FTS5 index, and Knowledge Graph neighbor expansion—through RRF .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Rather than relying on a single retrieval signal, DocuSearch pulls together three complementary sources of evidence: semantic search over a Qdrant vector store using BGE-Large embeddings, BM25 full text search over an SQLite FTS5 index, and Knowledge Graph neighbour expansion from a structured edge table.\nThese three ranked lists are merged through Reciprocal Rank Fusion with signal weights of 0.50 for vector search, 0.35",
+          "reason": "The passages explicitly state that DocuSearch uses the three specified sources and merges them using Reciprocal Rank Fusion (RRF).",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "DocuSearch merges three complementary sources of evidence—semantic search over a Qdrant vector store, BM25 full text search over an SQLite FTS5 index, and Knowledge Graph neighbor expansion—through RRF [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In DocuSearch, these three ranked lists are merged using specific signal weights: 0.50 for vector search, 0.35 for BM25, and 0.15 for the knowledge graph, and a smoothing constant of 60 is used to stabilize scores .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These three ranked lists are merged through Reciprocal Rank Fusion with signal weights of 0.50 for vector search, 0.35 for BM25, and 0.15 for the knowledge graph, using a smoothing constant of 60 to stabilize scores.",
+          "reason": "The passage explicitly details the merging process, signal weights, and smoothing constant used in the retrieval system.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In DocuSearch, these three ranked lists are merged using specific signal weights: 0.50 for vector search, 0.35 for BM25, and 0.15 for the knowledge graph, and a smoothing constant of 60 is used to stabilize scores [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A hybrid retrieval system for COVID-19 literature employs RRF fusion, which achieved the best relevance .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We present a hybrid retrieval system for COVID-19 scientific literature, evaluated on the TREC-COVID benchmark (171,332 papers, 50 expert queries). The system implements six retrieval configurations spanning sparse ( SPLADE ), dense ( BGE ), rank-level fusion ( RRF ), and a projection-based vector fusion ( B5 ) approach. RRF fusion achieves the best relevance ( nDCG@10 = 0.828), outperforming dense-only by 6.1% and sparse-only by 14.9%.",
+          "reason": "The source explicitly states that the hybrid system uses RRF fusion and that RRF fusion achieved the best relevance.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A hybrid retrieval system for COVID-19 literature employs RRF fusion, which achieved the best relevance [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Another hybrid search utilizes RRF to merge dense and sparse vectors, setting the smoothing constant ($\\kappa$) to 60 .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These three ranked lists are merged through Reciprocal Rank Fusion with signal weights of 0.50 for vector search, 0.35 for BM25, and 0.15 for the knowledge graph, using a smoothing constant of 60 to stabilize scores.",
+          "reason": "The passage confirms the use of Reciprocal Rank Fusion to merge vector and BM25 lists and specifies the smoothing constant is 60.",
+          "combined": false,
+          "decider_p": 0.9755,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Another hybrid search utilizes RRF to merge dense and sparse vectors, setting the smoothing constant ($\\kappa$) to 60 [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Standard RRF assigns uniform weights to all retrievers, irrespective of the query characteristics .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reciprocal Rank Fusion (RRF) is the dominant method for combining multiple retrieval systems, yet standard RRF assigns uniform weights to all retrievers regardless of query characteristics.",
+          "reason": "The source explicitly states that standard RRF assigns uniform weights regardless of query characteristics.",
+          "combined": false,
+          "decider_p": 0.9978,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Standard RRF assigns uniform weights to all retrievers, irrespective of the query characteristics [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Adaptive RRF is a lightweight extension that estimates retriever quality for each query by scoring a small pilot set of top-ranked documents with a cross-encoder, and then computes weighted fusion scores .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We propose Adaptive RRF, a lightweight extension that derives per-query retriever weights by scoring a small pilot set of top-ranked documents with a cross-encoder. By scoring as few as 10 documents per retriever (30 total cross-encoder inferences), Adaptive RRF estimates retriever quality for each query and computes weighted fusion scores accordingly.",
+          "reason": "The passage explicitly states that Adaptive RRF is a lightweight extension that uses a cross-encoder on a small pilot set to estimate retriever quality and compute weighted fusion scores.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Adaptive RRF is a lightweight extension that estimates retriever quality for each query by scoring a small pilot set of top-ranked documents with a cross-encoder, and then computes weighted fusion scores [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Adaptive RRF also incorporates adaptive per-query IDF weighting .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Adaptive RRF with per-query IDF weighting improves NDCG@10 on all 5 BEIR datasets versus fixed weights (up to +21.4% on ArguAna), achieving 0.7263 on SciFact with BGE-small .",
+          "reason": "The passage explicitly mentions 'Adaptive RRF with per-query IDF weighting' as a feature that improves performance.",
+          "combined": false,
+          "decider_p": 0.9965,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Adaptive RRF also incorporates adaptive per-query IDF weighting [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.8,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The linearization of a class is defined as a list comprising the parent classes of that class, including the class itself .",
+      "after": "",
+      "reason": "its rewrite failed too: the model's quote is not in the source: The source directly defines the linearization of a class as a list of its parent classes, including the class itself."
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "summary": {
+    "statements": 8,
+    "cited": 8,
+    "uncited": 0,
+    "supported": 7,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.333,
+    "errors_through": 0.125,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Reciprocal Rank Fusion (RRF) is a method that merges rankings from multiple retrieval systems, which are often complementary in how they model relevance .",
+      "raw": "Reciprocal Rank Fusion (RRF) is a method that merges rankings from multiple retrieval systems, which are often complementary in how they model relevance [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In a hybrid retrieval system, RRF can combine the rankings from vector similarity search and full-text keyword matching .",
+      "raw": "In a hybrid retrieval system, RRF can combine the rankings from vector similarity search and full-text keyword matching [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A method involving BM25 and TF-IDF can use RRF to merge the rankings of each search result .",
+      "raw": "A method involving BM25 and TF-IDF can use RRF to merge the rankings of each search result [3][6].",
+      "citations": [
+        "3",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The combination of semantic search (using a vector store) and full text search (using an SQLite FTS5 index) can be merged using Reciprocal Rank Fusion .",
+      "raw": "The combination of semantic search (using a vector store) and full text search (using an SQLite FTS5 index) can be merged using Reciprocal Rank Fusion [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In one such system, the signal weights used for the vector search, BM25, and knowledge graph were 0.50, 0.35, and 0.15, respectively, and it utilized a smoothing constant of 60 to stabilize scores .",
+      "raw": "In one such system, the signal weights used for the vector search, BM25, and knowledge graph were 0.50, 0.35, and 0.15, respectively, and it utilized a smoothing constant of 60 to stabilize scores [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard RRF assigns uniform weights to all retrievers regardless of the query characteristics .",
+      "raw": "Standard RRF assigns uniform weights to all retrievers regardless of the query characteristics [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "One variation, Adaptive RRF, derives per-query retriever weights by scoring a small pilot set of top-ranked documents using a cross-encoder .",
+      "raw": "One variation, Adaptive RRF, derives per-query retriever weights by scoring a small pilot set of top-ranked documents using a cross-encoder [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RRF is sensitive to its parameters , and static rank-fusion methods like RRF use the same fusion behavior across all queries .",
+      "raw": "RRF is sensitive to its parameters [7], and static rank-fusion methods like RRF use the same fusion behavior across all queries [8].",
+      "citations": [
+        "7",
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Reciprocal Rank Fusion (RRF) is a method that merges rankings from multiple retrieval systems, which are often complementary in how they model relevance .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.450; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.449576,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In a hybrid retrieval system, RRF can combine the rankings from vector similarity search and full-text keyword matching .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965281,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A method involving BM25 and TF-IDF can use RRF to merge the rankings of each search result .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.011 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.010565,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A method involving BM25 and TF-IDF can use RRF to merge the rankings of each search result .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.882; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.881713,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The combination of semantic search (using a vector store) and full text search (using an SQLite FTS5 index) can be merged using Reciprocal Rank Fusion .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.924151,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In one such system, the signal weights used for the vector search, BM25, and knowledge graph were 0.50, 0.35, and 0.15, respectively, and it utilized a smoothing constant of 60 to stabilize scores .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965679,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard RRF assigns uniform weights to all retrievers regardless of the query characteristics .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959279,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "One variation, Adaptive RRF, derives per-query retriever weights by scoring a small pilot set of top-ranked documents using a cross-encoder .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959585,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RRF is sensitive to its parameters , and static rank-fusion methods like RRF use the same fusion behavior across all queries .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.077 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.07653,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RRF is sensitive to its parameters , and static rank-fusion methods like RRF use the same fusion behavior across all queries .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.080 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.079778,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "summary": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Large Language Models generate text by sampling the next token from a probability distribution over the vocabulary at each decoding step .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Large Language Models (LLMs) generate text by sampling the next token from a probability distribution over the vocabulary at each decoding step.",
+          "reason": "The passage explicitly states the claim as the first sentence of the abstract.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Large Language Models generate text by sampling the next token from a probability distribution over the vocabulary at each decoding step [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Popular sampling methods like top-p (nucleus sampling) often struggle to balance quality and diversity, especially at higher temperatures which lead to incoherent or repetitive outputs .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Popular sampling methods like top-p (nucleus sampling) often struggle to balance quality and diversity, especially at higher temperatures which lead to incoherent or repetitive outputs.",
+          "reason": "The abstract explicitly states that popular methods like top-p struggle with balancing quality and diversity at higher temperatures, leading to incoherent or repetitive outputs.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Popular sampling methods like top-p (nucleus sampling) often struggle to balance quality and diversity, especially at higher temperatures which lead to incoherent or repetitive outputs [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "High temperatures encourage diverse but noisy outputs, while low temperatures produce focused outputs but may cause premature convergence .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "High temperatures encourage diverse but noisy outputs, while low temperatures produce focused outputs but may cause premature convergence.",
+          "reason": "The abstract explicitly states the relationship between temperature settings and output characteristics as claimed.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "High temperatures encourage diverse but noisy outputs, while low temperatures produce focused outputs but may cause premature convergence [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Top-p sampling looks at which tokens are required to make up a top percentage, such as the top 90%, to determine the sampling pool .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "top-p is a little different in the sense that it looks at which tokens are required to make up a top 90% let's say",
+          "reason": "The passage explicitly describes top-p sampling as selecting tokens to make up a specific top percentage.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Top-p sampling looks at which tokens are required to make up a top percentage, such as the top 90%, to determine the sampling pool [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Min-p sampling adjusts the sampling threshold based on the model's confidence by using the top token's probability as a scaling factor .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We propose min-p sampling, a dynamic truncation method that adjusts the sampling threshold based on the model's confidence by using the top token's probability as a scaling factor.",
+          "reason": "The passage explicitly states that min-p sampling adjusts the threshold based on confidence using the top token's probability as a scaling factor.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Min-p sampling adjusts the sampling threshold based on the model's confidence by using the top token's probability as a scaling factor [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This method improves both the quality and diversity of generated text across different model families and sizes, especially at higher temperatures .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our experiments on benchmarks including GPQA, GSM8K, and AlpacaEval Creative Writing show that min-p sampling improves both the quality and diversity of generated text across different model families (Mistral and Llama 3) and model sizes (1B to 123B parameters), especially at higher temperatures.",
+          "reason": "The source explicitly states that the proposed method improves quality and diversity across various models and specifically at higher temperatures.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This method improves both the quality and diversity of generated text across different model families and sizes, especially at higher temperatures [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Min-p establishes a minimum base percentage threshold for tokens, which scales according to the probability of the top candidate token .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To address this issue, we propose min-p, a dynamic truncation sampling method, that establishes a minimum base percentage threshold for tokens, which the scales according to the probability of the top candidate token.",
+          "reason": "The passage explicitly states that min-p establishes a minimum base percentage threshold for tokens that scales according to the probability of the top candidate token.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Min-p establishes a minimum base percentage threshold for tokens, which scales according to the probability of the top candidate token [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Moving beyond descriptive metrics, computational modelling reveals that low learning rates and very high inverse temperatures explain both noise-to-bias amplification and rigid exploitation in LLMs .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Crucially, moving beyond descriptive metrics to computational modelling, a hierarchical Rescorla-Wagner-softmax fit revealed the underlying strategies: low learning rates and very high inverse temperatures, which together explain both noise-to-bias amplification and rigid exploitation.",
+          "reason": "The passage explicitly states that computational modeling identified low learning rates and very high inverse temperatures as the strategies explaining noise-to-bias amplification and rigid exploitation.",
+          "combined": false,
+          "decider_p": 0.9794,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Moving beyond descriptive metrics, computational modelling reveals that low learning rates and very high inverse temperatures explain both noise-to-bias amplification and rigid exploitation in LLMs [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Temperature is a crucial hyperparameter controlling the trade-off between exploration and exploitation during text generation .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature is a crucial hyperparameter in large language models (LLMs), controlling the trade-off between exploration and exploitation during text generation.",
+          "reason": "The passage explicitly states the claim verbatim.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Temperature is a crucial hyperparameter controlling the trade-off between exploration and exploitation during text generation [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Static or heuristic temperature schedules fail to adapt to the dynamic demands of reinforcement learning throughout training, often limiting policy improvement .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Yet static or heuristic temperature schedules fail to adapt to the dynamic demands of reinforcement learning (RL) throughout training, often limiting policy improvement.",
+          "reason": "The passage explicitly states that static or heuristic temperature schedules fail to adapt to dynamic RL demands, directly matching the claim.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Static or heuristic temperature schedules fail to adapt to the dynamic demands of reinforcement learning throughout training, often limiting policy improvement [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Large language models use a statistical distribution of potential words with their respective probabilities derived from contextual prevalence in training data to determine which word should come next .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Large language models use a statistical distribution of potential words (with their respective probabilities derived from contextual prevalence in training data) to determine which word should come next.",
+          "reason": "The passage explicitly states that LLMs use a statistical distribution of words with probabilities based on contextual prevalence in training data to select the next word.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Large language models use a statistical distribution of potential words with their respective probabilities derived from contextual prevalence in training data to determine which word should come next [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Even with the temperature set to 0, the chat can differ because exact numerical results might differ slightly in practice between runs due to processing in parallel along with numerous third-party libraries .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "LLMs are implemented using floating point arithmetic on many GPUs and other accelerators and floating point operations can vary slightly in order or rounding when processed in parallel along with numerous 3rd party libraries, so the exact numerical results might differ slightly in practice between runs even temperature is set to $0$",
+          "reason": "The source explicitly states that floating-point variations during parallel processing can cause different outputs even at zero temperature.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Even with the temperature set to 0, the chat can differ because exact numerical results might differ slightly in practice between runs due to processing in parallel along with numerous third-party libraries [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "These minuscule differences can lead to different predicted tokens, especially when probabilities for some tokens are extremely close to cause tie-breaking .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These minuscule differences can lead to different predicted tokens, especially when probabilities for some tokens are extremely close to cause tie-breaking.",
+          "reason": "The source explicitly states that minor numerical variations due to floating-point arithmetic can result in different token predictions when probabilities are nearly equal.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "These minuscule differences can lead to different predicted tokens, especially when probabilities for some tokens are extremely close to cause tie-breaking [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "There are situations where even if you supply the same user prompt, the system may prepend or append hidden system context tokens, session metadata, or subtle adjustments based on session interaction history, all of which might slightly alter the internal state of the LLM .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Also you're right that even if you supply same user prompt, the system may prepend or append hidden system context tokens, session metadata, or subtle adjustments based on session interaction history, all of which might slightly alter the internal state of the LLM.",
+          "reason": "The source explicitly confirms that hidden context tokens and session metadata can alter the LLM's internal state despite an identical user prompt.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "There are situations where even if you supply the same user prompt, the system may prepend or append hidden system context tokens, session metadata, or subtle adjustments based on session interaction history, all of which might slightly alter the internal state of the LLM [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

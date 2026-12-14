@@ -1,0 +1,134 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Byte-Pair Encoding (BPE) is an algorithm employed to build a vocabulary of subwords .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Byte-Pair Encoding (BPE) is an algorithm commonly used in Natural Language Processing to build a vocabulary of subwords, which has been recently applied to symbolic music.",
+          "reason": "The passage explicitly states that BPE is an algorithm used to build a vocabulary of subwords.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Byte-Pair Encoding (BPE) is an algorithm employed to build a vocabulary of subwords [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "BPE is utilized to create a token dictionary of a prescribed size .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It is employed in a variety of language processing tasks such as machine translation or large language model (LLM) pretraining, to create a token dictionary of a prescribed size.",
+          "reason": "The passage explicitly states that BPE is employed to create a token dictionary of a prescribed size.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "BPE is utilized to create a token dictionary of a prescribed size [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The process involves BPE iteratively merging the most frequent token pair found in the text corpus while keeping all tokens that have already been merged in the vocabulary .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Since BPE iteratively merges the most frequent token pair in the text corpus while keeping all tokens that have been merged in the vocabulary, it unavoidably holds tokens that primarily represent subwords of complete words and appear infrequently on their own in the text corpus.",
+          "reason": "The passage explicitly describes the iterative merging process of BPE using the criteria mentioned in the claim.",
+          "combined": false,
+          "decider_p": 0.9854,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The process involves BPE iteratively merging the most frequent token pair found in the text corpus while keeping all tokens that have already been merged in the vocabulary [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Because the original BPE algorithm iteratively merges the most frequent token pair in the text corpus, it inadvertently introduces a frequency imbalance for tokens in the text corpus .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Despite its wide adoption, the original BPE algorithm harbors an inherent flaw: it inadvertently introduces a frequency imbalance for tokens in the text corpus. Since BPE iteratively merges the most frequent token pair in the text corpus while keeping all tokens that have been merged in the vocabulary, it unavoidably holds tokens that primarily represent subwords of complete words and appear infrequently on their own in the text corpus.",
+          "reason": "The passage directly states that the original BPE algorithm introduces a frequency imbalance because it iteratively merges the most frequent token pairs.",
+          "combined": false,
+          "decider_p": 0.9949,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because the original BPE algorithm iteratively merges the most frequent token pair in the text corpus, it inadvertently introduces a frequency imbalance for tokens in the text corpus [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Furthermore, BPE can be adapted for text-to-SQL generation by using AST BPE, which guides the BPE merges using the Abstract Syntax Tree (AST) of the SQL statement to produce encodings that generalize better .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Additionally, we present AST BPE , which is a version of BPE that uses the Abstract Syntax Tree (AST) of the SQL statement to guide BPE merges and therefore produce BPE encodings that generalize better.",
+          "reason": "The passage explicitly states that AST BPE uses the AST of the SQL statement to guide BPE merges and produces encodings that generalize better.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Furthermore, BPE can be adapted for text-to-SQL generation by using AST BPE, which guides the BPE merges using the Abstract Syntax Tree (AST) of the SQL statement to produce encodings that generalize better [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

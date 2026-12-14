@@ -1,0 +1,146 @@
+[
+ {
+  "title": "rzafiamy/goldfish-rs",
+  "url": "https://github.com/rzafiamy/goldfish-rs",
+  "snippet": "Goldfish monolingual GPT-2 language models (e.g. Malagasy) in Rust/Candle from one GGUF; CLI and OpenAI-compatible server\n...\nish ppl -m M.gguf FILE [--per-line] one document per line: tokens, NLL (nats/token), perplexity, bits per character; --per-line prints nll_sum<TAB>tokens<TAB>chars per line (lower = more natural) goldfish serve -m M.gguf [--host 127.0.0.1] [--port 8080] [--model-id ID] HTTP server Common to generate , ppl , serve : flag default meaning -m, --model (required) goldfish GGUF",
+  "full_content": "Goldfish monolingual GPT-2 language models (e.g. Malagasy) in Rust/Candle from one GGUF; CLI and OpenAI-compatible server\n...\nish ppl -m M.gguf FILE [--per-line] one document per line: tokens, NLL (nats/token), perplexity, bits per character; --per-line prints nll_sum<TAB>tokens<TAB>chars per line (lower = more natural) goldfish serve -m M.gguf [--host 127.0.0.1] [--port 8080] [--model-id ID] HTTP server Common to generate , ppl , serve : flag default meaning -m, --model (required) goldfish GGUF --cpu off run on the CPU (always F32 compute) --f32 off F32 compute on the GPU (default F16: same NLL to 1e-4) --threads N all cores CPU threads Sampling (flags of generate , fields of the HTTP requests) field default meaning max_tokens 128 (API), 64 (CLI) tokens to generate at most; the prompt is cut from the left so promp\n...\nGitHub - rzafiamy/goldfish-rs: Goldfish monolingual GPT-2 language models (e.g. Malagasy) in Rust/Candle from one GGUF; CLI and OpenAI-compatible server · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 4 Commits 4 Commits Folders and files Name Name Last commit message Last commit date examples examples scripts scripts src src .gitignore .gitignore CHANGELOG.md CHANGELOG.md CREDITS.md C\n...\n 002 tokenizer.huggingface.json the whole tokenizer.json Storage types: f32 (503 MB), f16 (254 MB), q8_0 (138 MB). Biases, LayerNorms and the position table always stay F32. Parameters Command line command does goldfish convert DIR -o OUT.gguf [--dtype f32|f16|q8_0] [--name N] Hugging Face directory ( config.json , tokenizer.json , pytorch_model.bin or model.safetensors ) → GGUF. Default f16 . goldfish generate -m M.gguf \"text\" [sampling flags] continues the text on stdout; speed on stderr goldfish ppl -m M.gguf FILE [--per-line] one document per line: tokens, NLL (nats/token), perplexity, bits per character; --per-line prints nll_sum<TAB>tokens<TAB>chars per line (lower = more natural) gold",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "rzafiamy/goldfish-rs",
+   "source": "https://github.com/rzafiamy/goldfish-rs",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define",
+  "url": "https://arxiv.org/abs/2610.04403",
+  "snippet": "Post-training quantization to the GGUF format's mixed-precision K-quants is commonly how open-weight language models reach consumer hardware, yet its effect on fine-grained lexical competence is uncharacterized. We audit 27 quantized artifacts across 13 families and four architecture backbones, 0.35B-14B parameters, evaluated down their published ladder to Q2_K (about 2.6 bits per weight), on 429 frequency-validated rare English words under two probes: surface inclusion of a prompt-supplied word",
+  "full_content": "Post-training quantization to the GGUF format's mixed-precision K-quants is commonly how open-weight language models reach consumer hardware, yet its effect on fine-grained lexical competence is uncharacterized. We audit 27 quantized artifacts across 13 families and four architecture backbones, 0.35B-14B parameters, evaluated down their published ladder to Q2_K (about 2.6 bits per weight), on 429 frequency-validated rare English words under two probes: surface inclusion of a prompt-supplied word and its one-sentence definition, scored by a tiered multi-synonym matcher, its error measured by a blind LLM-judge census of every definition, with human verification. Three regimes emerge at Q2: total collapse into unusable builds, severe semantic dissociation in sub-2B models, and mostly robust preservation above about 3B. In every sub-2B artifact, definitions fall 20-67% below the artifact's baseline, typically several times the inclusion loss. Two controls separate rarity from task difficulty: within the rare set, loss rises with rarity in six of seven sub-2B artifacts, and on a 100-word common-word set rare words lose more than common words in all eight, significantly in six. Tokenizer vocabulary size does not predict the damage (Spearman rho=0.12); parameter count dominates (rho=0.72), confirmed within five of six same-tokenizer families. Q4_K_M remains lexically clean at >=1B. The damage is frequency-graded, provider-dependent, and not calibrated by WikiText-2 perplexity: across nine artifact-matched ladders, near-identical Q2 penalties (44.7%/47.6%) separate an artifact keeping its definitions (3.6%) from one losing them (43.6%). Aggressively quantized small models can keep generating fluent text while no longer knowing what it means, risking hardware-constrained deployments in domains where semantics carries consequences. Validation must be per artifact.\n...\n a PDF of the paper titled Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define, by Saurabh Kumar Singh and 2 other authors View PDF HTML (experimental) Abstract: Post-training quantization to the GGUF format's mixed-precision K-quants is commonly how open-weight language models reach consumer hardware, yet its effect on fine-grained lexical competence is uncharacterized. We audit 27 quantized artifacts across 13 families and four architecture backbones, 0.35B-14B parameters, evaluated down their published ladder to Q2_K (about 2.6 bits per weight), on 429 frequency-validated rare English words under two probes: surface inclu\n...\n Kumar Singh [ view email ] [v1] Sat, 3 Oct 2026 09:50:16 UTC (297 KB) Full-text links: Access Paper: View a PDF of the paper titled Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define, by Saurabh Kumar Singh and 2 other authors View PDF HTML (experimental) TeX Source view license Additional Features Audio Summary Current browse context: cs.CL < prev | next > new | recent | 2026-10 Change to browse by: cs cs.LG References & Citations SciX Google Scholar Semantic Scholar export BibTeX citation Loading... BibTeX formatted citation × loading... Data provided by: Bookmark Bibliographic Tools Bibliographic and Citation Tools Bibl\n...\nr architecture backbones, 0.35B-14B parameters, evaluated down their published ladder to Q2_K (about 2.6 bits per weight), on 429 frequency-validated rare English words under two probes: surface inclusion of a prompt-supplied word and its one-sentence definition, scored by a tiered multi-synonym matcher, its error measured by a blind LLM-judge census of every definition, with human verification. Three regimes emerge at Q2: total collapse into unusable builds, severe semantic dissociation in sub-2B models, and mostly robust preservation above about 3B. In every sub-2B artifact, definitions fall 20-67% below the artifact's baseline, typically several times the inclusion loss. Two controls sep ...[cut 1 chars]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Saying, Not Knowing: Aggressively GGUF-Quantized Small Language Models Still Write Rare Words They Can No Longer Define",
+   "source": "https://arxiv.org/abs/2610.04403",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Mind the Gap: A Practical Attack on GGUF Quantization",
+  "url": "https://proceedings.mlr.press/v267/egashira25a.html",
+  "snippet": "With the increasing size of frontier LLMs, post-training quantization has become the standard for memory-efficient deployment. Recent work has shown that basic rounding-based quantization schemes pose security risks, as they can be exploited to inject malicious behaviors into quantized models that remain hidden in full precision. However, existing attacks cannot be applied to more complex quantization methods, such as the GGUF family used in the popular ollama and llama$.$cpp frameworks. In this",
+  "full_content": "With the increasing size of frontier LLMs, post-training quantization has become the standard for memory-efficient deployment. Recent work has shown that basic rounding-based quantization schemes pose security risks, as they can be exploited to inject malicious behaviors into quantized models that remain hidden in full precision. However, existing attacks cannot be applied to more complex quantization methods, such as the GGUF family used in the popular ollama and llama$.$cpp frameworks. In this work, we address this gap by introducing the first attack on GGUF. Our key insight is that the quantization error -- the difference between the full-precision weights and their (de-)quantized version -- provides sufficient flexibility to construct malicious quantized models that appear benign in full precision. Leveraging this, we develop an attack that trains the target malicious LLM while constraining its weights based on quantization errors. We demonstrate the effectiveness of our attack on three popular LLMs across nine GGUF quantization data types on three diverse attack scenarios: insecure code generation ($Δ$=$88.7\\%$), targeted content injection ($Δ$=$85.0\\%$), and benign instruction refusal ($Δ$=$30.1\\%$). Our attack highlights that (1) the most widely used post-training quantization method is susceptible to adversarial interferences, and (2) the complexity of quantization schemes alone is insufficient as a defense.\n...\nty risks, as they can be exploited to inject malicious behaviors into quantized models that remain hidden in full precision. However, existing attacks cannot be applied to more complex quantization methods, such as the GGUF family used in the popular ollama and llama.cpp frameworks. In this work, we address this gap by introducing the first attack on GGUF. Our key insight is that the quantization error – the difference between the full-precision weights and their (de-)quantized version – provides sufficient flexibility to construct malicious quantized models that appear benign in full precision. Leveraging this, we develop an attack that trains the target malicious LLM while constraining its\n...\n/egashira25a.html}, abstract = {With the increasing size of frontier LLMs, post-training quantization has become the standard for memory-efficient deployment. Recent work has shown that basic rounding-based quantization schemes pose security risks, as they can be exploited to inject malicious behaviors into quantized models that remain hidden in full precision. However, existing attacks cannot be applied to more complex quantization methods, such as the GGUF family used in the popular ollama and llama.cpp frameworks. In this work, we address this gap by introducing the first attack on GGUF. Our key insight is that the quantization error – the difference between the full-precision weights and\n...\npular ollama and llama.cpp frameworks. In this work, we address this gap by introducing the first attack on GGUF. Our key insight is that the quantization error – the difference between the full-precision weights and their (de-)quantized version – provides sufficient flexibility to construct malicious quantized models that appear benign in full precision. Leveraging this, we develop an attack that trains the target malicious LLM while constraining its weights based on quantization errors. We demonstrate the effectiveness of our attack on three popular LLMs across nine GGUF quantization data types on three diverse attack scenarios: insecure code generation ($\\Delta$=$88.7%$), targeted content",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Mind the Gap: A Practical Attack on GGUF Quantization",
+   "source": "https://proceedings.mlr.press/v267/egashira25a.html",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "d33bs/ollama-serve",
+  "url": "https://github.com/d33bs/ollama-serve",
+  "snippet": "A Python package that ensures the Ollama server is running and ready with the models your project expects.\n...\nve Keep your local Ollama server warm and your favorite models ready. This package offers small, composable helpers to check server health, start it when needed, and pull models on demand. Install uv add ollama-serve Quick start from ollama_serve import ensure_model_and_server_ready if ensure_model_and_server_ready ( \"llama3:latest\" ): print ( \"Ready to chat.\" ) Common flows from ollama",
+  "full_content": "A Python package that ensures the Ollama server is running and ready with the models your project expects.\n...\nve Keep your local Ollama server warm and your favorite models ready. This package offers small, composable helpers to check server health, start it when needed, and pull models on demand. Install uv add ollama-serve Quick start from ollama_serve import ensure_model_and_server_ready if ensure_model_and_server_ready ( \"llama3:latest\" ): print ( \"Ready to chat.\" ) Common flows from ollama_serve import ( is_ollama_running , run_ollama_server , is_model_installed , install_model , ) is_ollama_running () run_ollama_server () is_model_installed ( \"llama3:latest\" ) install_model ( \"llama3:latest\" ) Tips If Ollama is not on your PATH, install it from https://ollama.com/download . Use smaller timeout\n...\n on your PATH. Logging and config Uses standard Python logging via logging.getLogger(\"ollama_serve\") . Default settings can be overridden with env vars: OLLAMA_SERVE_TIMEOUT (seconds, default 0.2 ) OLLAMA_SERVE_RETRIES (default 1 ) OLLAMA_SERVE_RETRY_DELAY (seconds, default 0.2 ) About A Python package that ensures the Ollama server is running and ready with the models your project expects. d33bs.github.io/ollama-serve/ Resources Readme BSD-3-Clause license Code of conduct Code of conduct Contributing Contributing Cite this repository Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - d33bs/ollama-serve: A Python package that ensures the Ollama server is running and ready with the models your project expects. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last commit message Last commit date .github .github docs/ src docs/ src src/ ollama_serve src/ ollama_serve tests tests .gitignore .gitignore .pre-commit",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "d33bs/ollama-serve",
+   "source": "https://github.com/d33bs/ollama-serve",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Z33MScEssex/offline-llm-gateway",
+  "url": "https://github.com/Z33MScEssex/offline-llm-gateway",
+  "snippet": "Self-hosted LLM service that works with no internet access. Models served by Ollama (CPU) and vLLM (GPU) behind a LiteLLM gateway with per-user keys and rate limits, packaged with Docker and monitored with Prometheus\n...\ny files navigation Offline LLM Gateway Status: all 10 stages done (October 2026). Known gaps are listed under each section and in results/ . A self-hosted large language model (LLM) service that works with no route to the internet. Models are served locally, sit behind a gateway",
+  "full_content": "Self-hosted LLM service that works with no internet access. Models served by Ollama (CPU) and vLLM (GPU) behind a LiteLLM gateway with per-user keys and rate limits, packaged with Docker and monitored with Prometheus\n...\ny files navigation Offline LLM Gateway Status: all 10 stages done (October 2026). Known gaps are listed under each section and in results/ . A self-hosted large language model (LLM) service that works with no route to the internet. Models are served locally, sit behind a gateway that controls who can use them and how much, and everything is packaged so it can be rebuilt from this repo in one command. Why I'm building it Most LLM demos call a cloud API. A lot of real organisations can't do that: defence, government and regulated industries often run on networks with no internet access at all. This project is about the platform layer that makes a model usable in that setting: serving a model s\n...\ndefence, government and regulated industries often run on networks with no internet access at all. This project is about the platform layer that makes a model usable in that setting: serving a model so engineers can call it like any other API putting a gateway in front of it with keys, limits and logging watching how it performs, and knowing when it's struggling proving the whole thing really does work offline Architecture client (curl, Python, app) | v LiteLLM gateway ---> per-user keys, rate limits, usage logs | +----> Ollama (small model on CPU, local laptop) +----> vLLM (GPU, tested on Google Colab) | Prometheus <---- metrics from the gateway and model servers All services run in Docker \n...\nthat does not forward outside names. One gap was measured and is recorded in results/stage9_kubernetes.txt : a new pod is open for under a second before the policy reaches it. Remove with kind delete cluster --name llm-gateway . How it stays offline Every service sits on one Docker network marked internal , which has no route off the machine. No container can reach the internet, the local network, or outside DNS. The model weights come from the host's Ollama folder, mounted read-only, so nothing needs downloading. Docker cannot publish a port from an internal network, so the gateway has no localhost port. Instead it has a fixed address on that network. The laptop can reach it there, because ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Z33MScEssex/offline-llm-gateway",
+   "source": "https://github.com/Z33MScEssex/offline-llm-gateway",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Optimizing RAG Techniques for Automotive Industry PDF Chatbots: A Case Study with Locally Deployed Ollama ModelsOptimizing RAG Techniques Based on Locally Deployed Ollama ModelsA Case Study with Locally Deployed Ollama Models",
+  "url": "https://doi.org/10.1145/3707292.3707358",
+  "snippet": "With the growing demand for offline PDF chatbots in automotive industrial production environments, optimizing the deployment of large language models (LLMs) in local, low-performance settings has become increasingly important. This study focuses on enhancing Retrieval-Augmented Generation (RAG) techniques for processing complex automotive industry documents using locally deployed Ollama models. Based on the Langchain framework, we propose a multi-dimensional optimization approach for Ollama's lo",
+  "full_content": "With the growing demand for offline PDF chatbots in automotive industrial production environments, optimizing the deployment of large language models (LLMs) in local, low-performance settings has become increasingly important. This study focuses on enhancing Retrieval-Augmented Generation (RAG) techniques for processing complex automotive industry documents using locally deployed Ollama models. Based on the Langchain framework, we propose a multi-dimensional optimization approach for Ollama's local RAG implementation. Our method addresses key challenges in automotive document processing, including multi-column layouts and technical specifications. We introduce improvements in PDF processing, retrieval mechanisms, and context compression, tailored to the unique characteristics of automotive industry documents. Additionally, we design custom classes supporting embedding pipelines and an agent supporting self-RAG based on LangGraph best practices. To evaluate our approach, we constructed a proprietary dataset comprising typical automotive industry documents, including technical reports and corporate regulations. We compared our optimized RAG model and self-RAG agent against a naive RAG baseline across three datasets: our automotive industry dataset, QReCC, and CoQA. Results demonstrate significant improvements in context precision, context recall, answer relevancy, and faithfulness, with particularly notable performance on the automotive industry dataset. Our optimization scheme provides an effective solution for deploying local RAG systems in the automotive sector, addressing the specific needs of PDF chatbots in industrial production environments. This research has important implications for advancing information processing and intelligent production in the automotive industry.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Optimizing RAG Techniques for Automotive Industry PDF Chatbots: A Case Study with Locally Deployed Ollama ModelsOptimizing RAG Techniques Based on Locally Deployed Ollama ModelsA Case Study with Locally Deployed Ollama Models",
+   "source": "https://doi.org/10.1145/3707292.3707358",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Smart Prompt Analyzer and Recommendation System: An Ollama-Based Local LLM Platform for Prompt Quality Analysis and Optimization",
+  "url": "https://doi.org/10.55248/gengpi.07.0726.2264",
+  "snippet": "Effective use of Large Language Models (LLMs) depends heavily on the quality of the prompt supplied to them, yet most users lack familiarity with prompt engineering principles such as role, context, task, constraints, tone and output format, and consequently receive vague or off-target responses. Existing prompt-generation tools compound this problem: they focus on producing a response rather than helping the user construct a better instruction, and they are almost universally built around cloud",
+  "full_content": "Effective use of Large Language Models (LLMs) depends heavily on the quality of the prompt supplied to them, yet most users lack familiarity with prompt engineering principles such as role, context, task, constraints, tone and output format, and consequently receive vague or off-target responses. Existing prompt-generation tools compound this problem: they focus on producing a response rather than helping the user construct a better instruction, and they are almost universally built around cloud AI APIs, introducing latency, recurring cost, data-privacy exposure and a hard dependency on connectivity. This paper presents the Smart Prompt Analyzer and Recommendation System, a Flask-based web platform that generates, analyzes and optimizes prompts using a completely self-hosted Large Language Model served through Ollama with the Qwen2.5:3B-Instruct model. The system decomposes a prompt into its constituent engineering elements through a rule-based Prompt DNA Analysis module, scores prompt quality, and produces intelligent recommendations to improve clarity, context and completeness before the prompt is ever submitted for generation. A modular architecture — comprising a web-based user interface, a Flask application server, a Prompt Analyzer, an Edge Cache and the Ollama service — keeps the system responsive and operational even when the underlying AI model is temporarily unavailable, since the rule-based analyzer transparently takes over as a fallback. Functional, integration, performance and user-acceptance testing across fifteen test cases confirmed correct end-to-end operation of prompt generation, Prompt DNA analysis and streamed content generation, with all issues identified during the first testing pass resolved prior to final validation. The system demonstrates that pairing local LLM inference with structured prompt-quality evaluation can make prompt engineering accessible to users with no prior background in the discipline, while eliminating the cost, latency and privacy concerns associated with cloud-hosted alternatives.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Smart Prompt Analyzer and Recommendation System: An Ollama-Based Local LLM Platform for Prompt Quality Analysis and Optimization",
+   "source": "https://doi.org/10.55248/gengpi.07.0726.2264",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Local-First AI Inference: Architectural Patterns for Fully Offline LLM Deployment — API Gateway, AI Routing, Distributed Systems, Sovereign AI, and Post-Cloud Architecture (Api-Oss-Fixed)",
+  "url": "https://osf.io/my5we",
+  "snippet": "The dependence of large language model (LLM) inference on cloud infrastructure introduces fundamental vulnerabilities for regulated institutions: data exfiltration risk, network dependency, vendor lock-in, and regulatory non-compliance with data sovereignty requirements. This paper presents the local-first inference architecture of API-OSS (Agent-Predictive Intelligence Sovereign Operating System), a single-binary Rust application that performs all LLM inference locally via llama.cpp with GGUF-q",
+  "full_content": "The dependence of large language model (LLM) inference on cloud infrastructure introduces fundamental vulnerabilities for regulated institutions: data exfiltration risk, network dependency, vendor lock-in, and regulatory non-compliance with data sovereignty requirements. This paper presents the local-first inference architecture of API-OSS (Agent-Predictive Intelligence Sovereign Operating System), a single-binary Rust application that performs all LLM inference locally via llama.cpp with GGUF-quantized models. We analyze the architectural patterns enabling fully offline deployment: (1) GPU-agnostic compute orchestration across CPU, CUDA, Metal, and Vulkan backends; (2) dynamic model loading and unloading with memory pooling; (3) streaming inference with backpressure-aware token generation; (4) model quantization strategies balancing accuracy, latency, and memory footprint; and (5) a plugin system for inference engine hot-swapping. Empirical benchmarks across 15 GGUF models (2B-70B parameters) demonstrate that local inference achieves 15-45 tokens/second on consumer GPUs (RTX 4090) and 3-8 tokens/second on CPU-only configurations, sufficient for interactive governance workloads. We evaluate accuracy degradation from quantization (Q2_K through Q8_0) on 5 benchmark datasets, finding that Q5_K_M retains 98.7% of FP16 accuracy while reducing memory footprint by 78%. The single-binary design achieves a cold-start inference latency of under 500ms for models up to 13B parameters. We conclude with future directions for speculative decoding, multi-GPU sharding, and hardware-specific optimization. Part of The Anticloud research corpus by Lois-Kleinner Alpasan (ORCID: 0009-0009-2233-6107). This work explores api gateway, ai routing in the context of sovereign AI infrastructure, post-cloud computing architectures, and transparent, blackbox-free systems.\n...\nOSF",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Local-First AI Inference: Architectural Patterns for Fully Offline LLM Deployment — API Gateway, AI Routing, Distributed Systems, Sovereign AI, and Post-Cloud Architecture (Api-Oss-Fixed)",
+   "source": "https://osf.io/my5we",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

@@ -1,0 +1,819 @@
+{
+  "summary": {
+    "statements": 18,
+    "cited": 18,
+    "uncited": 0,
+    "supported": 17,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.056,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Gradient Boosting builds its ensemble of decision trees sequentially (one after another), rather than independently .",
+      "raw": "Gradient Boosting builds its ensemble of decision trees **sequentially** (one after another), rather than independently [1, 7].",
+      "citations": [
+        "1",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Targeting Residual Errors: Each new decision tree in the ensemble is trained to fit the negative gradient of the loss function with respect to the current model's predictions .",
+      "raw": "**Targeting Residual Errors:** Each new decision tree in the ensemble is trained to fit the negative gradient of the loss function with respect to the current model's predictions [3, 7].",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In simpler terms, every new tree is specifically designed to correct the residual errors (the differences between the actual and predicted values) left behind by the sequence of trees built so far .",
+      "raw": "In simpler terms, every new tree is specifically designed to correct the residual errors (the differences between the actual and predicted values) left behind by the sequence of trees built so far [2, 3, 7].",
+      "citations": [
+        "2",
+        "3",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Tree Depth and Shrinkage: Gradient boosting typically employs shallow trees (often limited to a depth of 3 to 6) .",
+      "raw": "**Tree Depth and Shrinkage:** Gradient boosting typically employs **shallow trees** (often limited to a depth of 3 to 6) [1, 3, 9].",
+      "citations": [
+        "1",
+        "3",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because each tree is weak and underfits slightly on its own, the algorithm uses a small learning rate (or shrinkage factor, typically between 0.01 and 0.1) to scale the contribution of each new tree .",
+      "raw": "Because each tree is weak and underfits slightly on its own, the algorithm uses a small learning rate (or shrinkage factor, typically between 0.01 and 0.1) to scale the contribution of each new tree [1, 3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additive Combination: The final prediction is formulated as a weighted sum (or cumulative summation) of the predictions across all the sequential trees in the boosting stages .",
+      "raw": "**Additive Combination:** The final prediction is formulated as a weighted sum (or cumulative summation) of the predictions across all the sequential trees in the boosting stages [14, 20, 21].",
+      "citations": [
+        "14",
+        "20",
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While both algorithms construct ensembles out of decision trees, they diverge fundamentally in their construction, training mechanics, and bias-variance optimization strategies :",
+      "raw": "While both algorithms construct ensembles out of decision trees, they diverge fundamentally in their construction, training mechanics, and bias-variance optimization strategies [11, 13, 18]:",
+      "citations": [
+        "11",
+        "13",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Gradient Boosting: Builds trees sequentially; because every subsequent tree relies directly on the residual errors of the previous ensemble, the trees cannot be trained independently or in parallel .",
+      "raw": "**Gradient Boosting:** Builds trees **sequentially**; because every subsequent tree relies directly on the residual errors of the previous ensemble, the trees cannot be trained independently or in parallel [1, 6, 20].",
+      "citations": [
+        "1",
+        "6",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Random Forest: Builds multiple decision trees independently and in parallel using bagging (Bootstrap Aggregating) .",
+      "raw": "**Random Forest:** Builds multiple decision trees **independently and in parallel** using bagging (Bootstrap Aggregating) [1, 2, 8].",
+      "citations": [
+        "1",
+        "2",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each tree is trained on a random bootstrap sample of the training data and a random subset of features .",
+      "raw": "Each tree is trained on a random bootstrap sample of the training data and a random subset of features [1, 2, 15].",
+      "citations": [
+        "1",
+        "2",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Gradient Boosting: Relies on shallow, weaker trees (e.g., depths of 3\u20136) because deep trees combined with high learning rates will cause the model to overfit rapidly .",
+      "raw": "**Gradient Boosting:** Relies on **shallow, weaker trees** (e.g., depths of 3\u20136) because deep trees combined with high learning rates will cause the model to overfit rapidly [1, 3, 9].",
+      "citations": [
+        "1",
+        "3",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Random Forest: Grows deep, unpruned trees (max depth is often left unrestricted) that individually have low bias and high variance .",
+      "raw": "**Random Forest:** Grows **deep, unpruned trees** (max depth is often left unrestricted) that individually have low bias and high variance [4, 16].",
+      "citations": [
+        "4",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Gradient Boosting: Focuses primarily on reducing bias through targeted error correction via gradient descent .",
+      "raw": "**Gradient Boosting:** Focuses primarily on **reducing bias** through targeted error correction via gradient descent [1, 7, 21].",
+      "citations": [
+        "1",
+        "7",
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, it carries a higher risk of variance and overfitting if hyperparameters like the learning rate and number of estimators are not carefully regularized .",
+      "raw": "However, it carries a higher risk of variance and overfitting if hyperparameters like the learning rate and number of estimators are not carefully regularized [1, 2, 19].",
+      "citations": [
+        "1",
+        "2",
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Random Forest: Focuses primarily on reducing variance .",
+      "raw": "**Random Forest:** Focuses primarily on **reducing variance** [1, 4, 11].",
+      "citations": [
+        "1",
+        "4",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By averaging predictions from multiple uncorrelated, overfitted deep trees (via majority voting for classification or averaging for regression), it smooths out errors without increasing bias .",
+      "raw": "By averaging predictions from multiple uncorrelated, overfitted deep trees (via majority voting for classification or averaging for regression), it smooths out errors without increasing bias [1, 2, 4, 16].",
+      "citations": [
+        "1",
+        "2",
+        "4",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Gradient Boosting: Adding too many trees can hurt performance and lead to overfitting if the learning rate is unoptimized, meaning the tree count (`n_estimators`) must be carefully tuned .",
+      "raw": "**Gradient Boosting:** Adding too many trees can hurt performance and lead to overfitting if the learning rate is unoptimized, meaning the tree count (`n_estimators`) must be carefully tuned [1, 3, 4].",
+      "citations": [
+        "1",
+        "3",
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Random Forest: Adding more trees to a random forest does not cause it to overfitting; as the forest grows, its generalization error converges to a stable limit .",
+      "raw": "**Random Forest:** Adding more trees to a random forest does not cause it to overfitting; as the forest grows, its generalization error converges to a stable limit [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Gradient Boosting builds its ensemble of decision trees sequentially (one after another), rather than independently .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961674,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting builds its ensemble of decision trees sequentially (one after another), rather than independently .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959089,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Targeting Residual Errors: Each new decision tree in the ensemble is trained to fit the negative gradient of the loss function with respect to the current model's predictions .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946976,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Targeting Residual Errors: Each new decision tree in the ensemble is trained to fit the negative gradient of the loss function with respect to the current model's predictions .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.156 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.155672,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In simpler terms, every new tree is specifically designed to correct the residual errors (the differences between the actual and predicted values) left behind by the sequence of trees built so far .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934689,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In simpler terms, every new tree is specifically designed to correct the residual errors (the differences between the actual and predicted values) left behind by the sequence of trees built so far .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932392,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In simpler terms, every new tree is specifically designed to correct the residual errors (the differences between the actual and predicted values) left behind by the sequence of trees built so far .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940036,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Tree Depth and Shrinkage: Gradient boosting typically employs shallow trees (often limited to a depth of 3 to 6) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928336,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Tree Depth and Shrinkage: Gradient boosting typically employs shallow trees (often limited to a depth of 3 to 6) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932412,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Tree Depth and Shrinkage: Gradient boosting typically employs shallow trees (often limited to a depth of 3 to 6) .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.063 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.062809,
+      "missing": [
+        "3",
+        "6"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because each tree is weak and underfits slightly on its own, the algorithm uses a small learning rate (or shrinkage factor, typically between 0.01 and 0.1) to scale the contribution of each new tree .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.760; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.75985,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because each tree is weak and underfits slightly on its own, the algorithm uses a small learning rate (or shrinkage factor, typically between 0.01 and 0.1) to scale the contribution of each new tree .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.593; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.593087,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additive Combination: The final prediction is formulated as a weighted sum (or cumulative summation) of the predictions across all the sequential trees in the boosting stages .",
+      "index": "14",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.115 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.11495,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additive Combination: The final prediction is formulated as a weighted sum (or cumulative summation) of the predictions across all the sequential trees in the boosting stages .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.508; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.508404,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additive Combination: The final prediction is formulated as a weighted sum (or cumulative summation) of the predictions across all the sequential trees in the boosting stages .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.717; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.716575,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While both algorithms construct ensembles out of decision trees, they diverge fundamentally in their construction, training mechanics, and bias-variance optimization strategies :",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.676; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.676026,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While both algorithms construct ensembles out of decision trees, they diverge fundamentally in their construction, training mechanics, and bias-variance optimization strategies :",
+      "index": "13",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.026 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.025936,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While both algorithms construct ensembles out of decision trees, they diverge fundamentally in their construction, training mechanics, and bias-variance optimization strategies :",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.661; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.661013,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Builds trees sequentially; because every subsequent tree relies directly on the residual errors of the previous ensemble, the trees cannot be trained independently or in parallel .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939757,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Builds trees sequentially; because every subsequent tree relies directly on the residual errors of the previous ensemble, the trees cannot be trained independently or in parallel .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948392,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Builds trees sequentially; because every subsequent tree relies directly on the residual errors of the previous ensemble, the trees cannot be trained independently or in parallel .",
+      "index": "20",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.124 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.124037,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Random Forest: Builds multiple decision trees independently and in parallel using bagging (Bootstrap Aggregating) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.840; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.839912,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Random Forest: Builds multiple decision trees independently and in parallel using bagging (Bootstrap Aggregating) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.507; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.507345,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Random Forest: Builds multiple decision trees independently and in parallel using bagging (Bootstrap Aggregating) .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.221; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.221168,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each tree is trained on a random bootstrap sample of the training data and a random subset of features .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.730; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.73042,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each tree is trained on a random bootstrap sample of the training data and a random subset of features .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.868; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.867794,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each tree is trained on a random bootstrap sample of the training data and a random subset of features .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920895,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Relies on shallow, weaker trees (e.g., depths of 3\u20136) because deep trees combined with high learning rates will cause the model to overfit rapidly .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965368,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Relies on shallow, weaker trees (e.g., depths of 3\u20136) because deep trees combined with high learning rates will cause the model to overfit rapidly .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974553,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Relies on shallow, weaker trees (e.g., depths of 3\u20136) because deep trees combined with high learning rates will cause the model to overfit rapidly .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.028 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.028412,
+      "missing": [
+        "3",
+        "6"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Random Forest: Grows deep, unpruned trees (max depth is often left unrestricted) that individually have low bias and high variance .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.228; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.227532,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Random Forest: Grows deep, unpruned trees (max depth is often left unrestricted) that individually have low bias and high variance .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.846; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.845896,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Focuses primarily on reducing bias through targeted error correction via gradient descent .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.896; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.895509,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Focuses primarily on reducing bias through targeted error correction via gradient descent .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965388,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Focuses primarily on reducing bias through targeted error correction via gradient descent .",
+      "index": "21",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.152 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.152194,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, it carries a higher risk of variance and overfitting if hyperparameters like the learning rate and number of estimators are not carefully regularized .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.658; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.657508,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, it carries a higher risk of variance and overfitting if hyperparameters like the learning rate and number of estimators are not carefully regularized .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.735; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.73485,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, it carries a higher risk of variance and overfitting if hyperparameters like the learning rate and number of estimators are not carefully regularized .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.294; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.293633,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Random Forest: Focuses primarily on reducing variance .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.715; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.714879,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Random Forest: Focuses primarily on reducing variance .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935426,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Random Forest: Focuses primarily on reducing variance .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971029,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By averaging predictions from multiple uncorrelated, overfitted deep trees (via majority voting for classification or averaging for regression), it smooths out errors without increasing bias .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.053 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.053427,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By averaging predictions from multiple uncorrelated, overfitted deep trees (via majority voting for classification or averaging for regression), it smooths out errors without increasing bias .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.057 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.057002,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By averaging predictions from multiple uncorrelated, overfitted deep trees (via majority voting for classification or averaging for regression), it smooths out errors without increasing bias .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.251; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.250952,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By averaging predictions from multiple uncorrelated, overfitted deep trees (via majority voting for classification or averaging for regression), it smooths out errors without increasing bias .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.658; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.657655,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Adding too many trees can hurt performance and lead to overfitting if the learning rate is unoptimized, meaning the tree count (`n_estimators`) must be carefully tuned .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack n_estimators",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927569,
+      "missing": [
+        "n_estimators"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Adding too many trees can hurt performance and lead to overfitting if the learning rate is unoptimized, meaning the tree count (`n_estimators`) must be carefully tuned .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack n_estimators",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934598,
+      "missing": [
+        "n_estimators"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Gradient Boosting: Adding too many trees can hurt performance and lead to overfitting if the learning rate is unoptimized, meaning the tree count (`n_estimators`) must be carefully tuned .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack n_estimators",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.875597,
+      "missing": [
+        "n_estimators"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Random Forest: Adding more trees to a random forest does not cause it to overfitting; as the forest grows, its generalization error converges to a stable limit .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945383,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

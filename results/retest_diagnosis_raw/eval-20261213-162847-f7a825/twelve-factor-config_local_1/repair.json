@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 4,
+    "uncited": 1,
+    "supported": 3,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.75,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 3,
+    "uncited": 0,
+    "supported": 3,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The provided sources do not state who wrote the Twelve-Factor App methodology.",
+      "after": "",
+      "reason": "no likely source supports it"
+    }
+  ]
+}

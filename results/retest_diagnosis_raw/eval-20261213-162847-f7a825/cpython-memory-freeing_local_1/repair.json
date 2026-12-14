@@ -1,0 +1,33 @@
+{
+  "before": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 6,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 6,
+    "check_errors": 0
+  },
+  "changes": []
+}

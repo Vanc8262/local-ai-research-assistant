@@ -1,0 +1,534 @@
+{
+  "summary": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 23,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The Model Context Protocol (MCP) is an open standard introduced by Anthropic in November 2024 to standardize how AI applications (such as LLMs) securely connect to external data sources, tools, and prompts .",
+      "citations": [
+        "3",
+        "4",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Open standard first published by Anthropic in November 2024.\nClient and server architecture using JSON-RPC style messages.\nServers expose tools, resources, and prompts to any compliant client.",
+          "reason": "The source confirms the protocol's definition and purpose but does not state that it standardizes the connection securely.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "Anthropic Publishes Model Context Protocol Specification for LLM App Integration Dec 24, 2024",
+          "reason": "The source states the publication date was December 24, 2024, not November 2024.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol (MCP), launched by Anthropic in November 2024, provides a standardized architecture for connecting AI assistants to external data sources and tools.",
+          "reason": "The source confirms Anthropic launched MCP in November 2024 to standardize connections between AI assistants and data sources and tools.",
+          "combined": false,
+          "decider_p": 0.8397,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Model Context Protocol (MCP) is an open standard introduced by Anthropic in November 2024 to standardize how AI applications (such as LLMs) securely connect to external data sources, tools, and prompts [3, 4, 11].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "MCP is designed to solve the \"MxN\" integration problem—the combinatorial difficulty of having *M* different LLMs build custom integrations for *N* different tools and data sources—by providing a universal protocol that both LLM vendors and tool builders can follow .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The MCP is intended to solve the \"MxN\" problem: the combinatorial difficulty of integrating M different LLMs with N different tools. Instead, MCP provides a standard protocol that LLM vendors and tool builders can follow.",
+          "reason": "The quote directly states that MCP solves the MxN problem and provides a standard protocol for vendors and tool builders.",
+          "combined": false,
+          "decider_p": 0.9924,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "MCP is designed to solve the \"MxN\" integration problem—the combinatorial difficulty of having *M* different LLMs build custom integrations for *N* different tools and data sources—by providing a universal protocol that both LLM vendors and tool builders can follow [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Under MCP's architecture, AI applications act as hosts (e.g., Claude Desktop, IDEs like Cursor) that manage one or more MCP clients .",
+      "citations": [
+        "3",
+        "7",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "A host application runs one client per connected server, and each server advertises what it offers during an initialization handshake.",
+          "reason": "The source defines a 'host application' running a client but does not state that AI applications are the hosts or confirm the specific examples given.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MCP follows a client-server architecture where a host application (with MCP Client(s)) can connect to multiple servers (=MCP Server).\nMCP Hosts : Programs like Claude Desktop, IDEs, or AI tools",
+          "reason": "The source states that MCP hosts, such as Claude Desktop and IDEs, contain MCP Clients and can connect to multiple MCP Servers.",
+          "combined": false,
+          "decider_p": 0.9757,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "An MCP host, such as Claude Desktop or Cursor, runs one MCP client per MCP server",
+          "reason": "the decider doubts it (p 0.68, confidence 0.10); The source states that MCP hosts, which include Claude Desktop and Cursor, run clients to connect to MCP servers.",
+          "combined": false,
+          "decider_p": 0.6835,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Under MCP's architecture, AI applications act as hosts (e.g., Claude Desktop, IDEs like Cursor) that manage one or more **MCP clients** [3, 7, 8].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Each client maintains a strict one-to-one connection with a specific MCP server .",
+      "citations": [
+        "5",
+        "8",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Clients – Systems that maintain 1:1 connections with servers, inside the host application;",
+          "reason": "The source explicitly states that clients maintain 1:1 connections with servers.",
+          "combined": false,
+          "decider_p": 0.9826,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An MCP host, such as Claude Desktop or Cursor, runs one MCP client per MCP server, each client keeps a one-to-one connection with its server, and every message is a JSON-RPC 2.0 request carried over stdio or Streamable HTTP.",
+          "reason": "The passage explicitly states that each client keeps a one-to-one connection with its server.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Clients: connectors inside the host. Each client communicates with exactly one server, attaches the protocol version and capabilities to every request, and maintains security boundaries between servers.",
+          "reason": "The source explicitly states that each client communicates with exactly one server.",
+          "combined": false,
+          "decider_p": 0.9907,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Each client maintains a strict one-to-one connection with a specific **MCP server** [5, 8, 11].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Servers provide *Resources* (files, documents, data), *Tools* (API integrations, executable actions), and *Prompts* (reusable templates) .",
+      "citations": [
+        "3",
+        "5",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It specifies a client and server architecture in which servers expose capabilities such as callable tools, readable resources, and reusable prompts, and clients consume them over a common message format.",
+          "reason": "The source directly states that servers expose tools, readable resources, and reusable prompts.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An MCP server shares more than just data as well. In addition to resources (files, docs, data), they can expose tools (API integrations, actions) and prompts (templated interactions),” he added.",
+          "reason": "The text directly states that MCP servers expose resources, tools, and prompts.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Resources : File-like data with discovery and read operations Server expose a discovery endpoints via resources/list and resources/templates/list . The only difference is that the latter one contains uri to ressources in a template format (using [RFC6570] https://www.rfc-editor.org/rfc/rfc6570.html )) To read resources, the client must use resources/read endpoint To get notifications about changes, the client must use resources/subscribe endpoint Prompts : Reusable templates with structured formats Server can discover prompts via prompts/list endpoint. Prompt support argument definitions To get a Prompt the Client requests prompts/get endpoint (optional with arguments). They get back a list of \"messages\" with description and conteactxt that can be used as LLM input. Tools : Action execution with approval flows Discovery: Clients can list available tools through the tools/list endpoint Invocation: Tools are called using the tools/call endpoint, where servers perform the requ",
+          "reason": "The source explicitly defines Resources as \"File-like data\", Prompts as \"Reusable templates\", and Tools as \"Action execution\".",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Servers** provide *Resources* (files, documents, data), *Tools* (API integrations, executable actions), and *Prompts* (reusable templates) [3, 5, 7].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Clients provide *Roots* (entry points to give servers access to client-side files) and *Sampling* (allowing servers to request completions or generations from a client-side LLM) .",
+      "citations": [
+        "4",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Roots are an entry point into a filesystem and give Servers access to files on the Client side. Sampling lets Servers request \"completions\" or \"generations\" from a Client-side LLM.",
+          "reason": "The passages define Roots and Sampling and specify that they are primitives supported by Clients.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Roots are an entry point into a filesystem and give Servers access to files on the Client side. Sampling lets Servers request \"completions\" or \"generations\" from a Client-side LLM.",
+          "reason": "The passage directly defines Roots and Sampling, stating their function in relation to Servers and Clients.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Clients** provide *Roots* (entry points to give servers access to client-side files) and *Sampling* (allowing servers to request completions or generations from a client-side LLM) [4, 6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Critically, security and boundaries are built directly into the protocol: servers control their own resources without requiring users to share sensitive API keys with LLM providers, and servers cannot read the entire conversation history or peer into other servers .",
+      "citations": [
+        "5",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Security is built into the protocol — servers control their own resources, there’s no need to share API keys with LLM providers, and there are clear system boundaries.",
+          "reason": "The quote confirms security and resource control, but does not specifically state that servers cannot read the entire conversation history or peer into other servers.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "One of the spec's design principles is that \"Servers should not be able to read the whole conversation, nor 'see into' other servers.\"",
+          "reason": "The source explicitly states that servers cannot read the whole conversation or peer into other servers, and also notes that the client keeps control over model access without servers needing API keys.",
+          "combined": false,
+          "decider_p": 0.9951,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Critically, security and boundaries are built directly into the protocol: servers control their own resources without requiring users to share sensitive API keys with LLM providers, and servers cannot read the entire conversation history or peer into other servers [5, 11].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Clients and servers communicate using JSON-RPC 2.0 message conventions over a defined transport layer .",
+      "citations": [
+        "3",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Communication follows the JSON-RPC 2.0 message convention.\nServers commonly run either as a local subprocess that exchanges messages over standard input and output, or as a remote HTTP service.",
+          "reason": "The source explicitly states the communication uses JSON-RPC 2.0 and defines transport methods such as standard I/O or remote HTTP service.",
+          "combined": false,
+          "decider_p": 0.9434,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Communication between client and server is bi-directional and is typically implemented via JSON-RPC 2.0 messages, using either local I/O streams or HTTP streams for transport ( AWS | Community | Model Context Protocol (MCP) and Amazon Bedrock )",
+          "reason": "The source states that communication uses JSON-RPC 2.0 messages over specified transport layers like local I/O streams or HTTP streams.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Clients and servers communicate using **JSON-RPC 2.0 message conventions** over a defined transport layer [3, 10].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Message Format & Protocol: Communication is structured around JSON-RPC requests, responses, and notifications .",
+      "citations": [
+        "3",
+        "7",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Communication follows the JSON-RPC 2.0 message convention.",
+          "reason": "The text directly states that communication uses the JSON-RPC 2.0 message convention.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Data is exchanged in JSON-RPC protocol.",
+          "reason": "The source explicitly states that the data exchange uses the JSON-RPC protocol.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "For now, just know its JSON-RPC over stdin/stdout or HTTP.",
+          "reason": "The source supports the use of JSON-RPC but does not explicitly mention notifications.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Message Format & Protocol:** Communication is structured around JSON-RPC requests, responses, and notifications [3, 7, 9].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Depending on the specification revision and implementation, connections may handle things like initialization handshakes, version negotiations, and capability advertisements .",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A host application runs one client per connected server, and each server advertises what it offers during an initialization handshake. Servers commonly run either as a local subprocess that exchanges messages over standard input and output, or as a remote HTTP service. The specification is versioned by dated revisions, so implementations negotiate a version that both sides support.",
+          "reason": "The source explicitly mentions initialization handshakes, capability advertising, and version negotiation tied to specification revisions.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The stateless specification, revision 2026-07-28, removed the initialize handshake and protocol sessions.\nA client now sends any request directly, with version and capabilities in _meta , and servers must answer server/discover for up-front discovery.",
+          "reason": "the decider doubts it (p 0.61, confidence 0.03); The text details that the protocol evolved from one that used initialization handshakes to a stateless one where versions and capabilities are transmitted directly in every request.",
+          "combined": false,
+          "decider_p": 0.6065,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Depending on the specification revision and implementation, connections may handle things like initialization handshakes, version negotiations, and capability advertisements [3, 8].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Local Subprocesses (Stdio): Servers run locally as subprocesses, exchanging messages directly over standard input (`stdin`) and standard output (`stdout`) .",
+      "citations": [
+        "3",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Servers commonly run either as a local subprocess that exchanges messages over standard input and output, or as a remote HTTP service.",
+          "reason": "The source states that servers commonly run as a local subprocess that exchanges messages over standard input and output.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The MCP server runs as a local process, and the client communicates with it through standard streams.",
+          "reason": "The source explicitly states that the MCP server runs as a local process and communicates using standard streams (stdio).",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Local Subprocesses (Stdio):** Servers run locally as subprocesses, exchanging messages directly over standard input (`stdin`) and standard output (`stdout`) [3, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Remote HTTP Services (HTTP / SSE): Servers operate remotely, communicating via HTTP or Server-Sent Events (SSE) .",
+      "citations": [
+        "3",
+        "7",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Servers commonly run either as a local subprocess that exchanges messages over standard input and output, or as a remote HTTP service.",
+          "reason": "The source specifies communication via remote HTTP services but does not mention Server-Sent Events (SSE).",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The transport layer can be Stdio (for local) or HTTP with SSE (Server-Sent Events) (for local or remote).",
+          "reason": "The source explicitly states that the transport layer uses HTTP with SSE for local or remote operations.",
+          "combined": false,
+          "decider_p": 0.9818,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "HTTP : The MCP server runs as an HTTP endpoint, and the client makes HTTP requests to it. This works for remote servers, cloud services, and enterprise deployments.",
+          "reason": "The source supports the use of HTTP for remote servers but does not mention Server-Sent Events (SSE).",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Remote HTTP Services (HTTP / SSE):** Servers operate remotely, communicating via HTTP or Server-Sent Events (SSE) [3, 7, 9].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "State Management: While earlier versions or specific implementations relied on stateful behavior (where servers maintained context across multiple requests) , updated architectural specifications have moved toward stateless models where requests carry their own versioning and capabilities context .",
+      "citations": [
+        "9",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source describes the protocol as stateful and does not mention any updated architectural specifications moving toward stateless models.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Its current architecture specification, revision 2026-07-28 , made the protocol stateless: every request carries its own version and capabilities, and servers no longer send requests to clients.",
+          "reason": "The source states that the updated architecture specification moved the protocol to a stateless model where requests include their own version and capabilities.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**State Management:** While earlier versions or specific implementations relied on stateful behavior (where servers maintained context across multiple requests) [9], updated architectural specifications have moved toward stateless models where requests carry their own versioning and capabilities context [8].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    }
+  ]
+}

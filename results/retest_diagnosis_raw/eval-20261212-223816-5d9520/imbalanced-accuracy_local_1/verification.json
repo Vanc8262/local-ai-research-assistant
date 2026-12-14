@@ -1,0 +1,369 @@
+{
+  "summary": {
+    "claims": 16,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Accuracy can be misleading when one class is far rarer because classifiers tend to favor the majority class, leading to sub-optimal model performance .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Imbalanced datasets are frequent in machine learning, where certain classes are markedly underrepresented compared to others. This imbalance often results in sub-optimal model performance, as classifiers tend to favour the majority class.",
+          "reason": "The source explicitly states that imbalance leads to sub-optimal performance because classifiers favor the majority class.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Accuracy can be misleading when one class is far rarer because classifiers tend to favor the majority class, leading to sub-optimal model performance [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In imbalanced datasets, a classifier may achieve 95% accuracy by always predicting the majority class, even while completely failing to identify the minority class, which may be the class of interest .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For example, a classifier may achieve 95% accuracy by always predicting the majority class, while completely failing to identify the minority class (which may be the class of interest).",
+          "reason": "The source explicitly states that a classifier can achieve 95% accuracy by always predicting the majority class while failing to identify the minority class.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In imbalanced datasets, a classifier may achieve 95% accuracy by always predicting the majority class, even while completely failing to identify the minority class, which may be the class of interest [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Accuracy primarily reflects the performance of the majority class, often neglecting the minority class’s predictive success .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This is because accuracy primarily reflects the performance of the majority class, often neglecting the minority class’s predictive success.",
+          "reason": "The source explicitly states that accuracy reflects the majority class performance while neglecting the minority class.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Accuracy primarily reflects the performance of the majority class, often neglecting the minority class’s predictive success [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This can present an overly optimistic view of performance in applications involving rare events, such as fraud detection or disease outbreak prediction .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Accuracy can present an overly optimistic view of performance in applications involving rare events, such as fraud detection or disease outbreak prediction.",
+          "reason": "The source explicitly states that accuracy can present an overly optimistic view in applications involving rare events.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This can present an overly optimistic view of performance in applications involving rare events, such as fraud detection or disease outbreak prediction [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "To address this, alternative metrics and resampling are considered key to fair evaluation .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This makes accuracy misleading—alternative metrics and resampling are key to fair evaluation.",
+          "reason": "The source explicitly states that alternative metrics and resampling are key to fair evaluation.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To address this, alternative metrics and resampling are considered key to fair evaluation [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The Matthews correlation coefficient (MCC) is described as more informative and reliable than accuracy, F1 score, bookmaker informedness, markedness, and balanced accuracy .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In the past, several scientific studies already showed why the Matthews correlation coefficient (MCC) is more informative and trustworthy than confusion-entropy error, accuracy, F1score, bookmaker informedness, markedness, and balanced accuracy.",
+          "reason": "The passage states that MCC is more informative and trustworthy than the listed metrics.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Matthews correlation coefficient (MCC) is described as more informative and reliable than accuracy, F1 score, bookmaker informedness, markedness, and balanced accuracy [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "MCC and F2 score align more closely with deployment-relevant costs .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In contrast, MCC and F2 align more closely with deployment-relevant costs and achieve the highest Kendall’s τ rank concordance across datasets;",
+          "reason": "The source explicitly states that MCC and F2 align more closely with deployment-relevant costs.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "MCC and F2 score align more closely with deployment-relevant costs [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "PR-AUC provides threshold-independent ranking .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "PR-AUC provides threshold-independent ranking",
+          "reason": "The source explicitly states that PR-AUC provides threshold-independent ranking.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "PR-AUC provides threshold-independent ranking [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "H-measure integrates cost sensitivity .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "PR-AUC provides threshold-independent ranking, and H-measure integrates cost sensitivity.",
+          "reason": "The source explicitly states that the H-measure integrates cost sensitivity.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "H-measure integrates cost sensitivity [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A comprehensive evaluation framework may include F1 score, ROC AUC, PR AUC, MCC, and Cohen’s Kappa .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This evaluation framework—comprising F1 score, ROC AUC, PR AUC, MCC, and Cohen’s Kappa—ensures a comprehensive assessment of overall model accuracy and the ability to identify rare events, such as customer churn, in imbalanced datasets.",
+          "reason": "The source explicitly states that this evaluation framework comprises the listed metrics.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A comprehensive evaluation framework may include F1 score, ROC AUC, PR AUC, MCC, and Cohen’s Kappa [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Additional metrics tracked include F2 score, precision, recall, Brier-score, PR-AUC, and AUC .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Performance was primarily assessed using the F1-score , although our study also tracked results on additional 9 metrics including F2-score , precision , recall , Brier-score , PR-AUC , and AUC .",
+          "reason": "The passage explicitly lists all the metrics mentioned in the claim.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Additional metrics tracked include F2 score, precision, recall, Brier-score, PR-AUC, and AUC [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Applying resampling techniques such as SMOTE (Synthetic Minority Over-sampling), ADASYN, RandomOverSampler/RandomUnderSampler, Tomek Links, and Edited Nearest Neighbours (ENN) .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "How to apply resampling techniques like: SMOTE (Synthetic Minority Over-sampling) ADASYN RandomOverSampler / RandomUnderSampler Tomek Links Edited Nearest Neighbours (ENN) SMOTE-ENN and SMOTE-Tomek",
+          "reason": "The source explicitly lists all the mentioned resampling techniques.",
+          "combined": false,
+          "decider_p": 0.9933,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Applying resampling techniques such as SMOTE (Synthetic Minority Over-sampling), ADASYN, RandomOverSampler/RandomUnderSampler, Tomek Links, and Edited Nearest Neighbours (ENN) [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Strategies for handling class imbalance include Synthetic Minority Over-sampling Technique (SMOTE), Class Weights tuning, and Decision Threshold Calibration .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This study comprehensively evaluates three widely-used strategies for handling class imbalance: Synthetic Minority Over-sampling Technique (SMOTE), Class Weights tuning, and Decision Threshold Calibration.",
+          "reason": "The source explicitly lists SMOTE, Class Weights tuning, and Decision Threshold Calibration as strategies for handling class imbalance.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Strategies for handling class imbalance include Synthetic Minority Over-sampling Technique (SMOTE), Class Weights tuning, and Decision Threshold Calibration [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Advanced SMOTE extensions include Distance ExtSMOTE, Dirichlet ExtSMOTE, FCRP SMOTE, and BGMM SMOTE .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This manuscript addresses this critical issue by introducing four SMOTE extensions: Distance ExtSMOTE, Dirichlet ExtSMOTE, FCRP SMOTE, and BGMM SMOTE.",
+          "reason": "The source explicitly lists all four advanced SMOTE extensions mentioned in the claim.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Advanced SMOTE extensions include Distance ExtSMOTE, Dirichlet ExtSMOTE, FCRP SMOTE, and BGMM SMOTE [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "QC-SMOTE is a quality-controlled oversampling framework .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We propose QC-SMOTE, a quality-controlled oversampling framework that estimates minority sample reliability using a composite neighbourhood trustworthiness score combining local density, safe-level, and isolation from the majority class.",
+          "reason": "The source explicitly defines QC-SMOTE as a quality-controlled oversampling framework.",
+          "combined": false,
+          "decider_p": 1.0,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "QC-SMOTE is a quality-controlled oversampling framework [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The findings recommend a shift to a multi-metric evaluation framework, suggesting MCC and F2 as primary indicators, supplemented by PR-AUC and H-measure .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The findings recommend a shift to a multi-metric evaluation framework: ROC-AUC should not be used as the primary metric in ultra-imbalanced settings; instead, MCC and F 2 are recommended as primary indicators, supplemented by PR-AUC and H-measure where ranking granularity and principled cost integration are required.",
+          "reason": "The source explicitly states the recommendation for a multi-metric framework, identifying MCC and F2 as primary indicators and PR-AUC and H-measure as supplements.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The findings recommend a shift to a multi-metric evaluation framework, suggesting MCC and F2 as primary indicators, supplemented by PR-AUC and H-measure [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

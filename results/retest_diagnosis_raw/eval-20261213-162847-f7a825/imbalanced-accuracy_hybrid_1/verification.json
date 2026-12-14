@@ -1,0 +1,896 @@
+{
+  "summary": {
+    "claims": 22,
+    "uncited": 0,
+    "supported": 22,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 39,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Accuracy can be dangerously misleading when a dataset suffers from severe class imbalance .",
+      "citations": [
+        "1",
+        "5",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Why accuracy misleads, and which metrics and validation splits to use instead",
+          "reason": "The source explicitly mentions why accuracy is misleading in the context of handling imbalanced data.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Accuracy can be dangerously misleading on imbalanced data because a model can score high while never correctly identifying the class you actually care about.",
+          "reason": "The source directly states that accuracy is misleading when class imbalance is present.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "accuracy is misleading with imbalanced data.",
+          "reason": "The source explicitly states that accuracy is misleading when dealing with imbalanced data.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Accuracy can be dangerously misleading when a dataset suffers from severe class imbalance [1, 5, 11].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Because raw accuracy measures the overall proportion of successful predictions, it is heavily dominated by the majority class .",
+      "citations": [
+        "3",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The metric is dominated by the majority class, so it tells you almost nothing about the minority class you actually built the model to detect.",
+          "reason": "The source explicitly states that accuracy is dominated by the majority class.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our results illustrate how the widely-used Accuracy (Acc) metric, which measures the overall proportion of successful predictions, yields misleadingly high performances, as class imbalance increases. Because Acc weights the per-class ratios of correct predictions proportionally to class size, it largely disregards the performance on the minority class.",
+          "reason": "The source explicitly states that accuracy measures the overall proportion of successful predictions and that its weighting by class size causes it to disregard minority classes.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because raw accuracy measures the overall proportion of successful predictions, it is heavily dominated by the majority class [3, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "A model can achieve an deceptively high accuracy score (such as 99%) simply by systematically predicting or defaulting to the common class while completely failing to identify a single instance of the rare minority class .",
+      "citations": [
+        "1",
+        "5",
+        "8",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [
+            "99%"
+          ],
+          "quote": "Start from the mistakes Before choosing a technique, ask what score a model that always predicts the common class would get, and which mistake costs more here: missing a rare case or raising a false alarm.",
+          "reason": "source does not mention 99%; The source advises checking the score a model that always predicts the common class would get, which demonstrates how high accuracy can be misleading in imbalanced datasets.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A Simple Worked Example\nAccuracy = (TP + TN) / Total = (0 + 9,900) / 10,000 = 99%\n\nMinority-class recall (the fraction of actual fraud correctly caught) = TP / (TP + FN) = 0 / 100 = 0%\n\nIn plain English: the model is right 99 times out of 100, and it has never once identified a fraudulent transaction.",
+          "reason": "The worked example demonstrates how a model can achieve 99% accuracy while having 0% recall for the minority class.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A model that predicts “legitimate” for every transaction produces: True negatives (TN) = 990 False negatives (FN) = 10 True positives (TP) = 0 False positives (FP) = 0 Accuracy = (TP + TN) / 1,000 = (0 + 990) / 1,000 = 99% The model has 99% accuracy yet catches zero fraudulent transactions.",
+          "reason": "The source provides a specific example where predicting only the common class (legitimate) results in 99% accuracy while missing all minority class instances (fraudulent).",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [
+            "99%"
+          ],
+          "quote": "A binary classification model that learns to systematically vote for the majority class will yield an artificially high decoding accuracy that directly reflects the imbalance between the two classes, rather than any genuine generalizable ability to discriminate between them.",
+          "reason": "source does not mention 99%; The source confirms that systems predicting the majority class in imbalanced data achieve artificially high accuracy without genuine discriminative ability.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A model can achieve an deceptively high accuracy score (such as 99%) simply by systematically predicting or defaulting to the common class while completely failing to identify a single instance of the rare minority class [1, 5, 8, 9].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "For example, in a fraud detection or disease diagnosis scenario where 99% of the data belongs to the negative class, a naive model that catches zero positive cases will still report a 99% accuracy rate, rendering it completely useless for its actual purpose .",
+      "citations": [
+        "5",
+        "8",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Accuracy = (TP + TN) / Total = (0 + 9,900) / 10,000 = 99%\n\nIn plain English: the model is right 99 times out of 100, and it has never once identified a fraudulent transaction. For its actual purpose — stopping fraud — it is worthless.",
+          "reason": "The source provides a worked example showing how a model achieving 99% accuracy while missing all positive cases is useless for the task.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Imagine a fraud-detection model evaluating 1,000 transactions : 990 transactions are legitimate. 10 transactions are fraudulent.\nA model that predicts “legitimate” for every transaction produces:\nTrue negatives (TN) = 990 False negatives (FN) = 10 True positives (TP) = 0 False positives (FP) = 0\nAccuracy = (TP + TN) / 1,000 = (0 + 990) / 1,000 = 99%\nThe model has 99% accuracy yet catches zero fraudulent transactions.",
+          "reason": "The source uses the fraud detection example to show that a model with zero positive detections can achieve 99% accuracy while still failing to detect any positive cases.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "partial",
+          "missing_facts": [
+            "99%"
+          ],
+          "quote": "Imagine a classifier for detecting a rare disease, where 950 patients are healthy and 50 patients have the disease. If your model predicts everyone is “healthy”, it still gets:\n- 950 / 1000=95% accuracy. But it misses all 50 disease cases!",
+          "reason": "source does not mention 99%; The passage illustrates that even if a model achieves a high accuracy rate by predicting the majority (negative) class, it can completely miss all instances of the minority (positive) class.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For example, in a fraud detection or disease diagnosis scenario where 99% of the data belongs to the negative class, a naive model that catches zero positive cases will still report a 99% accuracy rate, rendering it completely useless for its actual purpose [5, 8, 13].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "This phenomenon is known as the \"accuracy paradox\" .",
+      "citations": [
+        "5",
+        "14",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "That is not a contradiction — it is the accuracy paradox, and it is the single clearest symptom of class imbalance.",
+          "reason": "The source explicitly labels the situation where a high accuracy score is misleading on imbalanced data as the 'accuracy paradox'.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "00:00 - The \"Accuracy Paradox\": Why 99% Accuracy is a Lie",
+          "reason": "The source explicitly titles a section dedicated to the 'Accuracy Paradox'.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This phenomenon is known as the accuracy paradox, a term describing the paradoxical finding that accuracy can produce misleading results in predictive analytics.",
+          "reason": "The source explicitly identifies the described phenomenon as the accuracy paradox.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This phenomenon is known as the \"accuracy paradox\" [5, 14, 15].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Furthermore, accuracy treats false positives and false negatives as equivalent mistakes, ignoring the asymmetric real-world costs associated with each .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Accuracy treats false positives and false negatives as one mistake each, but their consequences may differ.",
+          "reason": "The passage explicitly states that accuracy treats both false positives and false negatives as equivalent mistakes while acknowledging that their real-world consequences can vary.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Furthermore, accuracy treats false positives and false negatives as equivalent mistakes, ignoring the asymmetric real-world costs associated with each [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "To evaluate models honestly under class imbalance, practitioners rely on metrics that focus specifically on the minority class or account for class distribution :",
+      "citations": [
+        "3",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Which metrics should I use instead of accuracy? Use metrics that focus on the minority class: precision, recall, the F1 score, balanced accuracy, the Matthews correlation coefficient, and the precision-recall AUC.",
+          "reason": "The source explicitly recommends minority-class focused metrics and details methods for accounting for class distribution.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This is why alternative metrics like precision, recall, F1 score, and the Matthews correlation coefficient exist; they account for the distribution of predictions across classes.",
+          "reason": "The source explicitly lists metrics that account for the distribution of predictions across classes when dealing with imbalance.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To evaluate models honestly under class imbalance, practitioners rely on metrics that focus specifically on the minority class or account for class distribution [3, 15]:",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Precision: Measures what fraction of observations predicted as the positive/minority class were actually positive ($TP / (TP + FP)$) .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Precision answers: Of the observations predicted as the minority / positive class, how many were actually positive? [ Precision = \\frac{TP}{TP + FP} ]",
+          "reason": "The source directly states the question Precision answers and provides the correct formula.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Precision:** Measures what fraction of observations predicted as the positive/minority class were actually positive ($TP / (TP + FP)$) [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This is critical when false alarms or false positives are expensive .",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Use precision when false alarms are very costly (spam detection where legitimate email must not be blocked).",
+          "reason": "The source states that precision should be used when false alarms are very costly.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This is critical when false alarms or false positives are expensive [11].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Recall (Sensitivity): Measures what fraction of all actual positive observations the model successfully identified ($TP / (TP + FN)$) .",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Recall answers: Of all actual minority / positive observations, how many did the model successfully identify? [ Recall = \\frac{TP}{TP + FN} ]",
+          "reason": "The source explicitly defines Recall using the correct conceptual definition and the formula TP / (TP + FN).",
+          "combined": false,
+          "decider_p": 0.9906,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Recall (sensitivity): How many actual positives did the model detect? Important when misses are costly.\nIts fraud recall is `TP / (TP + FN) = 0 / 10 = 0%`.",
+          "reason": "The source identifies Recall (sensitivity) and provides the exact formula TP / (TP + FN) in a specific example.",
+          "combined": false,
+          "decider_p": 0.9901,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Recall (Sensitivity):** Measures what fraction of all actual positive observations the model successfully identified ($TP / (TP + FN)$) [2, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This is critical when missing a rare case (false negatives) is dangerous or costly .",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Which error is more expensive, a missed rare case or a false alarm, and is there a cap on how many flagged cases people can review?",
+          "reason": "The source explicitly asks if a missed rare case (false negative) is more expensive than a false alarm.",
+          "combined": false,
+          "decider_p": 0.8426,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In disease screening, missing a real case ( false negative ) may be much worse than requesting an unnecessary follow-up ( false positive ).",
+          "reason": "The source explicitly states that missing a real case (false negative) can have severe consequences (be much worse) compared to a false positive.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This is critical when missing a rare case (false negatives) is dangerous or costly [1, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "F1-Score: The harmonic mean of precision and recall, providing a single balanced metric that resists inflation .",
+      "citations": [
+        "2",
+        "3",
+        "6",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The F1-Score balances Precision and Recall through their harmonic mean. [ F1 = 2 × \frac{Precision × Recall}{Precision + Recall} ]",
+          "reason": "The source confirms the F1-Score uses the harmonic mean to balance Precision and Recall, but it does not explicitly state that it resists inflation.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The F1 score is their harmonic mean. F_1 = 2 * (precision * recall) / (precision + recall)\nNone of these formulas contain TN, so a flood of easy negatives cannot inflate them.",
+          "reason": "the model's quote is not in the source: The passage explicitly states that the F1 score is the harmonic mean of precision and recall, and that its formula prevents inflation by excluding TN.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "F1-score is the harmonic mean of precision and recall—your first line of defense against imbalance.",
+          "reason": "The source explicitly defines F1-score as the harmonic mean of precision and recall and states it is a defense against imbalance.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "F1 Score: The harmonic mean of precision and recall — a single balanced metric.",
+          "reason": "The source explicitly defines the F1 score as the harmonic mean of precision and recall and a single balanced metric.",
+          "combined": false,
+          "decider_p": 0.9669,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**F1-Score:** The harmonic mean of precision and recall, providing a single balanced metric that resists inflation [2, 3, 6, 11].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "Precision-Recall AUC (PR-AUC): Considered a gold standard or preferred over ROC-AUC for rare-event detection .",
+      "citations": [
+        "3",
+        "11",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "That sensitivity is exactly why practitioners prefer PR-AUC for rare-event detection, and why a strong ROC-AUC alone should never reassure you on imbalanced data.",
+          "reason": "The source directly states that practitioners prefer PR-AUC for rare-event detection over ROC-AUC.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Use AUC-PR for a comprehensive view of the precision-recall tradeoff across all thresholds. It is more informative than AUC-ROC when the positive class is rare.",
+          "reason": "The source explicitly states that AUC-PR is more informative than AUC-ROC when the positive class is rare.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "PR AUC vs ROC AUC: Why the Precision-Recall Curve is the gold standard for highly imbalanced datasets.",
+          "reason": "The source explicitly states that the Precision-Recall Curve (PR-AUC) is the gold standard for highly imbalanced datasets, which includes rare-event detection.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Precision-Recall AUC (PR-AUC):** Considered a gold standard or preferred over ROC-AUC for rare-event detection [3, 11, 14].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Because precision reacts immediately to false positives, PR-AUC is much more sensitive to changes in performance when the positive class has low prevalence .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "On a 1% positive problem, a model that doubles its false positives will barely dent ROC-AUC but will visibly drop PR-AUC. That sensitivity is exactly why practitioners prefer PR-AUC for rare-event detection, and why a strong ROC-AUC alone should never reassure you on imbalanced data.",
+          "reason": "The passage explicitly states that PR-AUC visibly drops when false positives increase on a low-prevalence problem, demonstrating its heightened sensitivity compared to ROC-AUC.",
+          "combined": false,
+          "decider_p": 0.989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because precision reacts immediately to false positives, PR-AUC is much more sensitive to changes in performance when the positive class has low prevalence [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Balanced Accuracy: Averages recall across each class, giving them equal weight so that a model predicting only the majority class drops to a chance-level score (e.g., 50% for binary problems) .",
+      "citations": [
+        "5",
+        "8",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [
+            "50%"
+          ],
+          "quote": "Balanced accuracy = ½ × (Recall + Specificity), equivalent to the average of per-class recall. According to scikit-learn's documentation, balanced accuracy reduces to ordinary accuracy when the classifier performs equally well on both classes, and drops toward chance level when accuracy is only high because the classifier exploits an imbalanced test set, calculated as the arithmetic mean of sensitivity and specificity in the binary case.",
+          "reason": "source does not mention 50%; The quote defines balanced accuracy as the average of per-class recall and confirms it drops toward a chance level in imbalanced datasets.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Balanced accuracy: Gives each class equal weight through its recall; for binary classification, it averages sensitivity and specificity.\nFor the all-legitimate fraud classifier, balanced accuracy is 50%, not 99%: sensitivity is 0% and specificity is 100%, so (0% + 100%) / 2 = 50%.",
+          "reason": "The passage defines balanced accuracy and provides a specific example showing that a model predicting only the majority class results in a score of 50% in a binary problem.",
+          "combined": false,
+          "decider_p": 0.9887,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "unsupported",
+          "missing_facts": [
+            "50%"
+          ],
+          "quote": "",
+          "reason": "The source does not explicitly state that balanced accuracy averages recall across classes or that a model predicting only the majority class will drop to a chance-level score.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Balanced Accuracy:** Averages recall across each class, giving them equal weight so that a model predicting only the majority class drops to a chance-level score (e.g., 50% for binary problems) [5, 8, 15].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Matthews Correlation Coefficient (MCC): An imbalance-robust metric that provides a more trustworthy evaluation than raw accuracy .",
+      "citations": [
+        "5",
+        "6",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Metrics such as balanced accuracy, precision-recall curves, PR-AUC, macro F1, and the Matthews correlation coefficient (MCC) usually give a more honest picture than raw accuracy or even ROC-AUC.",
+          "reason": "The source states that MCC provides a more honest picture than raw accuracy when dealing with class imbalance.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Balanced accuracy , F1 score , Matthews Correlation Coefficient (MCC) , and Area Under the Precision-Recall Curve (AUC-PR) are the most reliable metrics for imbalanced datasets. They focus on the minority class performance and provide a more truthful picture than plain accurac",
+          "reason": "The source explicitly states that MCC is one of the most reliable metrics for imbalanced datasets and provides a more truthful picture than plain accuracy.",
+          "combined": false,
+          "decider_p": 0.997,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "This is why alternative metrics like precision, recall, F1 score, and the Matthews correlation coefficient exist; they account for the distribution of predictions across classes.",
+          "reason": "The source states that MCC is an alternative metric that accounts for class distribution, addressing the failure of raw accuracy in imbalanced datasets.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Matthews Correlation Coefficient (MCC):** An imbalance-robust metric that provides a more trustworthy evaluation than raw accuracy [5, 6, 15].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Data-Level Resampling: Modify the training distribution to rebalance the classes .",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Three classes of solutions address this: resampling methods that change the training distribution, cost-sensitive learning that changes the loss, and threshold adjustment that changes the decision boundary.",
+          "reason": "The source explicitly lists resampling methods as a technique that changes the training distribution.",
+          "combined": false,
+          "decider_p": 0.9947,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Data-Level Resampling:** Modify the training distribution to rebalance the classes [11].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Techniques include random undersampling of the majority class, random oversampling of the minority class, and synthetic data generation methods like SMOTE, Borderline-SMOTE, or SVMSMOTE .",
+      "citations": [
+        "2",
+        "4",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "SMOTE (Synthetic Minority Over-sampling Technique)\n| SMOTE | ✅ | ✅ | Creates synthetic minority samples",
+          "reason": "The source mentions SMOTE, undersampling, and oversampling, but does not mention the specific variants Borderline-SMOTE or SVMSMOTE.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Technique Where it acts Risk Best when\nRandom oversampling Training data Overfitting to duplicated minority rows Small datasets, simple models\nRandom undersampling Training data Throws away majority signal Very large datasets, very heavy imbalance\nClass weights Loss function Need solver that supports weights Logistic, GBM, neural nets, SVMs Threshold moving Decision rule Probabilities must be calibrated Cost-sensitive deployment, ranking models SMOTE Training data Synthetic noise in high-dimensional or sparse data Numeric tabular data with clear minority structure Borderline-SMOTE / ADASYN Training data Hyperparameter sensitive Hard examples near the decision boundary Pick the Right Metric First",
+          "reason": "The source mentions random undersampling, random oversampling, SMOTE, and Borderline-SMOTE, but does not mention SVMSMOTE.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "1.1 Resampling Strategies: Oversampling and Undersampling\nOversample the minority (copy, SMOTE, ADASYN) or undersample the majority (RandomUnderSampler, NearMiss).\n\n1.2 Synthetic Data Generation: SMOTE and Beyond\nSMOTE-NC handles categorical features; Borderline-SMOTE focuses on decision-boundary samples; SVMSMOTE uses support vectors.",
+          "reason": "The source lists undersampling the majority class, oversampling the minority class, and explicitly names SMOTE, Borderline-SMOTE, and SVMSMOTE as synthetic data generation methods.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Techniques include random undersampling of the majority class, random oversampling of the minority class, and synthetic data generation methods like SMOTE, Borderline-SMOTE, or SVMSMOTE [2, 4, 6].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "These methods must be paired with careful validation (such as stratified cross-validation) to avoid overfitting .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Resampling techniques (oversampling, undersampling, SMOTE) help rebalance training data but require careful validation to avoid overfitting.",
+          "reason": "The source explicitly states that resampling techniques must be paired with careful validation to prevent overfitting.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "These methods must be paired with careful validation (such as stratified cross-validation) to avoid overfitting [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Algorithm-Level Fixes: Use class weights or cost-sensitive loss functions to penalize mistakes on the minority class more heavily during training .",
+      "citations": [
+        "1",
+        "4",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Algorithm-level fixes such as class weights and cost-sensitive losses",
+          "reason": "The source explicitly lists class weights and cost-sensitive losses as examples of algorithm-level fixes.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Every fix below is really a different way of telling the model \"stop ignoring the rare class.\" That can be done by changing the training data (resampling), by changing the loss (class weights), or by changing the decision rule after training (threshold moving).",
+          "reason": "The source explicitly states that changing the loss via class weights is a way to prevent the model from ignoring the rare class.",
+          "combined": false,
+          "decider_p": 0.9956,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Cost-sensitive learning modifies the loss function to penalize minority-class misclassifications more heavily, typically using class weights set to inverse class frequencies.",
+          "reason": "The source directly states that cost-sensitive learning uses modified loss functions and class weights to penalize minority-class mistakes.",
+          "combined": false,
+          "decider_p": 1.0,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Algorithm-Level Fixes:** Use class weights or cost-sensitive loss functions to penalize mistakes on the minority class more heavily during training [1, 4, 11].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Decision Threshold Tuning: Because the default 0.5 decision threshold is rarely optimal under severe imbalance, practitioners adjust the threshold based on review capacity or to minimize expected error costs .",
+      "citations": [
+        "1",
+        "3",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [
+            "0.5"
+          ],
+          "quote": "Choosing the decision threshold from error costs or review capacity, and correcting probabilities after resampling",
+          "reason": "source does not mention 0.5; The source explicitly states that the decision threshold should be chosen based on minimizing error costs or accommodating review capacity.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Tune the decision threshold: the default 0.5 cutoff is rarely optimal under imbalance; choose a threshold that minimizes expected cost.",
+          "reason": "The source supports the need to tune the threshold and minimizes expected cost, but it does not mention review capacity.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The Bayes-optimal threshold under a cost matrix with false-positive cost C_FP and false-negative cost C_FN is: t* = C_FP / C_FP + C_FN",
+          "reason": "The source supports minimizing error costs but does not mention using 'review capacity' as a factor for threshold adjustment.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "1+3+4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[3] Tune the decision threshold: the default 0.5 cutoff is rarely optimal under imbalance; choose a threshold that minimizes expected cost. | [1] Choosing the decision threshold from error costs or review capacity, and correcting probabilities after resampling | [4] The Bayes-optimal threshold under a cost matrix with false-positive cost C_FP and false-negative cost C_FN is: t* = C_FP / (C_FP + C_FN)",
+          "reason": "The passages confirm that the 0.5 threshold is rarely optimal and provide explicit guidance on adjusting it based on review capacity or expected error costs.",
+          "combined": true,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Decision Threshold Tuning:** Because the default 0.5 decision threshold is rarely optimal under severe imbalance, practitioners adjust the threshold based on review capacity or to minimize expected error costs [1, 3, 4].",
+      "verdict": "supported",
+      "support": "0 of 3 (together)"
+    },
+    {
+      "text": "Reframing the Problem: When the class imbalance is extreme, the task can be completely reframed—for instance, treating it as an anomaly detection problem .",
+      "citations": [
+        "1",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When the imbalance is extreme enough to reframe the problem, for example as anomaly detection",
+          "reason": "The source explicitly states that extreme imbalance can lead to reframing the problem, citing anomaly detection as an example.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For extreme imbalance, use anomaly detection.",
+          "reason": "The source explicitly suggests using anomaly detection as an alternative approach for extreme imbalance.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Reframing the Problem:** When the class imbalance is extreme, the task can be completely reframed—for instance, treating it as an anomaly detection problem [1, 14].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

@@ -1,0 +1,479 @@
+{
+  "summary": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Simpson's paradox is a phenomenon in probability and statistics in which a trend appears in several groups of data but disappears or reverses when the groups are combined .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson’s Paradox is one of the most fascinating and dangerous phenomena in data analysis. It occurs when a trend appears in different groups of data but disappears or reverses when these groups are combined.",
+          "reason": "The passage explicitly defines Simpson's paradox with the exact wording used in the claim.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Simpson's paradox is a phenomenon in probability and statistics in which a trend appears in several groups of data but disappears or reverses when the groups are combined [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It occurs when a trend shows up across every subgroup of data but reverses or vanishes once those subgroups are combined into a single total .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson's Paradox is a statistical effect in which a trend that shows up across every subgroup of data reverses or vanishes once those subgroups are combined into a single total.",
+          "reason": "The passage explicitly defines Simpson's Paradox using language identical to the claim.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It occurs when a trend shows up across every subgroup of data but reverses or vanishes once those subgroups are combined into a single total [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This result is often encountered in social-science and medical-science statistics .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This result is often encountered in social-science and medical-science statistics",
+          "reason": "The passage explicitly states that the described statistical phenomenon is frequently found in those fields.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This result is often encountered in social-science and medical-science statistics [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The direction of an association at the population-level may be reversed within the subgroups comprising that population-a striking observation called Simpson's paradox .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The direction of an association at the population-level may be reversed within the subgroups comprising that population-a striking observation called Simpson's paradox.",
+          "reason": "The source text explicitly defines the phenomenon described in the claim.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The direction of an association at the population-level may be reversed within the subgroups comprising that population-a striking observation called Simpson's paradox [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "A conclusion drawn from a particular dataset can be reversed when that same dataset is further divided into subgroups .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "According to Simpson's Paradox, a conclusion drawn from a particular dataset can be reversed when that same dataset is further divided into subgroups.",
+          "reason": "The passage explicitly states the definition of Simpson's Paradox matches the claim word-for-word.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A conclusion drawn from a particular dataset can be reversed when that same dataset is further divided into subgroups [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The paradox can be resolved when confounding variables and causal relations are appropriately addressed in the statistical modeling .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The paradox can be resolved when confounding variables and causal relations are appropriately addressed in the statistical modeling",
+          "reason": "The passage explicitly states that addressing confounding variables and causal relations resolves the paradox.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The paradox can be resolved when confounding variables and causal relations are appropriately addressed in the statistical modeling [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When facing this pattern, psychologists often view it as anomalous .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When facing this pattern, psychologists often view it as anomalous.",
+          "reason": "The passage explicitly states that psychologists often view the described pattern as anomalous.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When facing this pattern, psychologists often view it as anomalous [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The classic real-world dataset used to illustrate Simpson's paradox comes from UC Berkeley's 1973 graduate admissions data .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The classic example comes from UC Berkeley's 1973 graduate admissions data",
+          "reason": "The passage explicitly identifies the UC Berkeley 1973 graduate admissions data as the classic example.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The classic real-world dataset used to illustrate Simpson's paradox comes from UC Berkeley's 1973 graduate admissions data [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In this example, women appeared to be discriminated against in the overall admission rates .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates",
+          "reason": "The passage explicitly states the claim as an example of Simpson's Paradox.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In this example, women appeared to be discriminated against in the overall admission rates [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "However, when examined by department, women actually had equal or higher admission rates than men .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The classic example comes from UC Berkeley's 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates, but when examined by department, women actually had equal or higher admission rates than men.",
+          "reason": "The passage explicitly states that when examined by department, women had equal or higher admission rates than men.",
+          "combined": false,
+          "decider_p": 0.997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "However, when examined by department, women actually had equal or higher admission rates than men [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The weighted averages control for the confounding factor -- choice of major .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The weighted averages control for the confounding factor -- choice of major.",
+          "reason": "The text explicitly states that the weighted averages account for the choice of major as a confounding factor.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The weighted averages control for the confounding factor -- choice of major [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "These averages suggest that if anything, the admissions process is biased against the men .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These averages suggest that if anything, the admissions process is biased against the men.",
+          "reason": "The text explicitly states that the weighted averages indicate a bias against men when controlling for the choice of major.",
+          "combined": false,
+          "decider_p": 0.9951,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "These averages suggest that if anything, the admissions process is biased against the men [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The trick is not to average over 45% and 30%, as you would get 37% (Simpson's Paradox is here) as the sample sizes of men and women are different .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The trick is not to average over 45% and 30%, as you would get 37% (Simpson's Paradox is here) as the sample sizes of men and women are different.",
+          "reason": "The passage explicitly states that averaging 45% and 30% yields 37% due to differing sample sizes, which matches the claim.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The trick is not to average over 45% and 30%, as you would get 37% (Simpson's Paradox is here) as the sample sizes of men and women are different [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Similarly, one should not average Percent Admitted by Major, across men and women, since the men's and women's samples for majors are very different .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Likewise one should not average Percent Admitted by Major, across men and women, since the men's and women's samples for majors are very different.",
+          "reason": "The passage explicitly states the claim regarding why averaging percentages across groups with different sample distributions is incorrect.",
+          "combined": false,
+          "decider_p": 0.9978,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Similarly, one should not average Percent Admitted by Major, across men and women, since the men's and women's samples for majors are very different [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Simpson's paradox has been used to illustrate the kind of misleading results that the misuse of statistics can generate .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson's paradox has been used to illustrate the kind of misleading results that the misuse of statistics can generate.",
+          "reason": "The passage explicitly states that the paradox illustrates misleading results generated by the misuse of statistics.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Simpson's paradox has been used to illustrate the kind of misleading results that the misuse of statistics can generate [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Incorrect use of statistical models might produce consistent, replicable, yet erroneous results .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These paradoxes show that prior knowledge and underlying causal theory play an important role in the statistical modelling of epidemiological data, where incorrect use of statistical models might produce consistent, replicable, yet erroneous results.",
+          "reason": "The passage explicitly states that incorrect model usage can lead to consistent, replicable, yet erroneous results.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Incorrect use of statistical models might produce consistent, replicable, yet erroneous results [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When SP goes unnoticed, incorrect inferences may be drawn, and as a result, decisions about resource allocations (including time and money) may be misguided .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When SP goes unnoticed, incorrect inferences may be drawn, and as a result, decisions about resource allocations (including time and money) may be misguided.",
+          "reason": "The passage explicitly states the claim verbatim.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When SP goes unnoticed, incorrect inferences may be drawn, and as a result, decisions about resource allocations (including time and money) may be misguided [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Interpretations may be wrong not only in degree but also in kind, suggesting benefits where there may be adverse consequences .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Interpretations may be wrong not only in degree but also in kind, suggesting benefits where there may be adverse consequences.",
+          "reason": "The passage explicitly states the claim regarding interpretations being wrong in kind versus degree.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Interpretations may be wrong not only in degree but also in kind, suggesting benefits where there may be adverse consequences [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Some popular designs of the sample-level loss may be inconsistent with the true population-level metric of the task, so that models trained to optimize the former can be substantially sub-optimal to the latter, a phenomenon called Simpson's bias .",
+      "citations": [
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We show, both theoretically and experimentally, that some popular designs of the sample-level loss G may be inconsistent with the true population-level metric F of the task, so that models trained to optimize the former can be substantially sub-optimal to the latter, a phenomenon we call it, Simpson's bias",
+          "reason": "The passage explicitly states that optimizing sample-level loss can lead to sub-optimality relative to the population-level metric due to inconsistency, which is defined as Simpson's bias.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Some popular designs of the sample-level loss may be inconsistent with the true population-level metric of the task, so that models trained to optimize the former can be substantially sub-optimal to the latter, a phenomenon called Simpson's bias [15].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Large language models may overlook important statistical pitfalls, such as Simpson's paradox or selection bias .",
+      "citations": [
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "As a result, models may overlook important statistical pitfalls, such as Simpson's paradox or selection bias.",
+          "reason": "The passage explicitly states that current benchmarks lead models to overlook these specific statistical pitfalls.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Large language models may overlook important statistical pitfalls, such as Simpson's paradox or selection bias [16].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

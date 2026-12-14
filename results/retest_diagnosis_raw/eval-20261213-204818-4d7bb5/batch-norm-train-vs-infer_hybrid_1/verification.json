@@ -1,0 +1,405 @@
+{
+  "summary": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Standardization: It subtracts the mean and divides by the square root of the variance (plus a small constant $\\epsilon$ for numerical stability) to normalize the inputs .",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Batch normalization (BatchNorm, BN) is a neural-network layer that standardizes each feature of a layer's inputs using the mean and variance of the current mini-batch, then applies a learned scale (γ) and shift (β).\nThe constant ε (default 1e-5) is added to the variance for numerical stability.",
+          "reason": "The source confirms the subtraction of the mean and division by the square root of the variance plus epsilon, but does not explicitly mention adding a small constant for numerical stability to the mean in the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each input value is adjusted: x̂ = (x - μ) / √(σ² + ε) Here, ε is a small constant added to avoid division by zero.",
+          "reason": "The passage explicitly states that normalization subtracts the mean, divides by the square root of the variance plus epsilon, and adds epsilon for numerical stability.",
+          "combined": false,
+          "decider_p": 0.9973,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Standardization:** It subtracts the mean and divides by the square root of the variance (plus a small constant $\\epsilon$ for numerical stability) to normalize the inputs [1, 3].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Scale and Shift: It applies a learned scaling factor ($\\gamma$) and a learned shift ($\\beta$), both of which are trainable parameters .",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Batch normalization (BatchNorm, BN) is a neural-network layer that standardizes each feature of a layer's inputs using the mean and variance of the current mini-batch, then applies a learned scale (γ) and shift (β)",
+          "reason": "The passage explicitly states that BatchNorm applies learned scale and shift parameters after standardizing inputs.",
+          "combined": false,
+          "decider_p": 0.9944,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Scale and shift\nThe normalized result is then scaled and shifted:\n`y = γ * x̂ + β`\nγ and β are trainable.",
+          "reason": "The source explicitly states that the scale and shift steps apply trainable parameters γ and β to the normalized result.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Scale and Shift:** It applies a learned scaling factor ($\\gamma$) and a learned shift ($\\beta$), both of which are trainable parameters [1, 3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This allows the network to adaptively rescale the normalized inputs or completely undo the normalization if it is unhelpful .",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The learnable vectors γ and β have one entry per channel C and are initialised to 1 and 0, so the layer starts as pure standardization and the network can learn to rescale or undo it.",
+          "reason": "The passage explicitly states that the network can learn to rescale or undo the normalization due to the specific initialization of the learnable vectors.",
+          "combined": false,
+          "decider_p": 0.9964,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This gives the network control to undo normalization if needed.",
+          "reason": "The source explicitly states that the scale and shift parameters give the network the ability to undo normalization.",
+          "combined": false,
+          "decider_p": 0.9423,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This allows the network to adaptively rescale the normalized inputs or completely undo the normalization if it is unhelpful [1, 3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Batch normalization behaves fundamentally differently depending on whether the network is in training mode or inference mode :",
+      "citations": [
+        "1",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In practice it behaves differently in training (batch statistics) and inference (stored running estimates)",
+          "reason": "The source explicitly states that BatchNorm behaves differently during training and inference modes.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Batch normalization behaves fundamentally differently depending on whether the network is in training mode or inference mode : Because batch norm's output depends on the other examples in the mini-batch, it needs stored running statistics, and it runs a different computation at inference.",
+          "reason": "the model's quote is not in the source: The passage explicitly states that batch norm requires different computations for training versus inference due to its reliance on batch statistics versus stored population statistics.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Batch normalization behaves fundamentally differently depending on whether the network is in training mode or inference mode [1, 10]:",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "The layer computes the mean and variance directly from the current mini-batch of inputs .",
+      "citations": [
+        "1",
+        "5",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Batch normalization (BatchNorm, BN) is a neural-network layer that standardizes each feature of a layer's inputs using the mean and variance of the current mini-batch, then applies a learned scale (γ) and shift (β).",
+          "reason": "The passage explicitly states that the layer computes mean and variance directly from the current mini-batch during training.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "During training, batch normalization calculates the mean and variance from each mini batch.",
+          "reason": "The source explicitly states that during training, the layer computes statistics directly from the current mini-batch.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "During training (i.e. when using fit() or when calling the layer/model with the argument training=True ), the layer normalizes its output using the mean and standard deviation of the current batch of inputs.",
+          "reason": "The source explicitly states that in training mode, the layer uses the mean and variance of the current batch.",
+          "combined": false,
+          "decider_p": 0.982,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The layer computes the mean and variance directly from the **current mini-batch** of inputs [1, 5, 8].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Because the statistics depend on the specific examples present in the mini-batch, it introduces a mild, stochastic noise that acts as a regularizer .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Because normalization statistics are computed per batch, each example is normalized differently depending on which other examples appear in its batch. This introduces noise into the training process, similar to dropout, which helps prevent overfitting.",
+          "reason": "The source explicitly states that computing statistics per batch introduces noise due to varying examples in the batch, acting as a regularizer.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because the statistics depend on the specific examples present in the mini-batch, it introduces a mild, stochastic noise that acts as a regularizer [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "During the forward pass, the layer also updates stored non-trainable tracking variables—specifically, running averages (or moving averages) of the mean and variance—using the statistics of the current batch .",
+      "citations": [
+        "1",
+        "4",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Training: the forward pass normalizes with the biased variance of the current batch (correction 0). The layer also updates stored running estimates of mean and variance",
+          "reason": "The passage explicitly states that during the training forward pass, the layer updates stored running estimates of mean and variance using the current batch statistics.",
+          "combined": false,
+          "decider_p": 0.9797,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "During training, batch normalization uses current mini-batch statistics and updates running averages.",
+          "reason": "The source explicitly states that during training, BN uses current mini-batch statistics to update running averages.",
+          "combined": false,
+          "decider_p": 0.9904,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "`self.moving_mean` and `self.moving_var` are non-trainable variables that are updated each time the layer in called in training mode, as:\n\n`moving_mean = moving_mean * momentum + mean(batch) * (1 - momentum)\nmoving_var = moving_var * momentum + var(batch) * (1 - momentum)`",
+          "reason": "The source explicitly states that the non-trainable tracking variables (moving mean and variance) are updated using the statistics of the current batch during training mode.",
+          "combined": false,
+          "decider_p": 0.9978,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "During the forward pass, the layer also updates stored non-trainable tracking variables—specifically, **running averages** (or moving averages) of the mean and variance—using the statistics of the current batch [1, 4, 8].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The layer stops using mini-batch statistics because relying on a single input or a very small batch at test time would make predictions unstable .",
+      "citations": [
+        "3",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "During inference, batch normalization uses moving averages of the mean and variance collected during training. This makes the behavior of the model stable even when only one input is passed through the network.",
+          "reason": "the decider doubts it (p 0.24, confidence 0.21); The passage explicitly states that using moving averages at test time ensures stability even with a single input, which directly supports the claim.",
+          "combined": false,
+          "decider_p": 0.2361,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Using that inference batch to calculate normalization statistics could make predictions unstable.",
+          "reason": "The passage explicitly states that relying on small batches at inference causes instability due to inaccurate normalization statistics.",
+          "combined": false,
+          "decider_p": 0.9813,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The layer stops using mini-batch statistics because relying on a single input or a very small batch at test time would make predictions unstable [3, 5].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Instead, it replaces the batch mean and variance with the stored running/population statistics (moving averages) accumulated during training .",
+      "citations": [
+        "3",
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "When the model is used for inference, it replaces batch statistics with moving averages collected during training.",
+          "reason": "The source explicitly states that during inference, batch normalization replaces batch statistics with moving averages, which aligns with the claim about replacing batch mean and variance with stored running statistics.",
+          "combined": false,
+          "decider_p": 0.9972,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In short, batch normalization uses fixed running statistics during inference instead of current batch statistics, ensuring more stable and consistent predictions.",
+          "reason": "The source explicitly states that during inference, the model uses fixed running statistics rather than current batch statistics.",
+          "combined": false,
+          "decider_p": 0.9908,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It normalizes with population statistics instead of mini-batch ones. It tracks those statistics with moving averages while training runs.",
+          "reason": "The passage explicitly states that batch norm replaces mini-batch statistics with stored population statistics tracked via moving averages.",
+          "combined": false,
+          "decider_p": 0.9958,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Instead, it replaces the batch mean and variance with the **stored running/population statistics** (moving averages) accumulated during training [3, 5, 10].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "This ensures that the network's behavior is deterministic, consistent, and dependent only on the individual input rather than its batch-mates .",
+      "citations": [
+        "4",
+        "6",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "During inference, it employs these stored averages for consistent, deterministic predictions regardless of batch size.",
+          "reason": "The source confirms deterministic behavior during inference but does not mention consistency or independence from batch mates during training.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "During inference, the mean and variance are typically replaced by a running average collected during training. This approach ensures consistent performance when the model is deployed.",
+          "reason": "The source confirms consistency but does not mention determinism or dependence only on individual input.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "\"It is 'neither necessary nor desirable during inference,' though, because 'we want the output to depend only on the input, deterministically.'\"",
+          "reason": "The passage explicitly states that at inference we want the output to depend only on the input deterministically, matching the claim.",
+          "combined": false,
+          "decider_p": 0.996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This ensures that the network's behavior is deterministic, consistent, and dependent only on the individual input rather than its batch-mates [4, 6, 10].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    }
+  ]
+}

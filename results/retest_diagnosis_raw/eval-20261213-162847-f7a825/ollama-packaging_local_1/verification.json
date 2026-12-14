@@ -1,0 +1,111 @@
+{
+  "summary": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 4,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Ollama utilizes GGUF files to serve models internally, as GGUF has become the native model format of Ollama .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Adoption GGUF is the native model format of llama.cpp and of Ollama , which uses llama.cpp as its inference backend; Ollama models pulled from its registry are GGUF files internally, and arbitrary GGUF files from Hugging Face can be loaded by referencing them as hf.co/{user}/{repo }.",
+          "reason": "The source explicitly states that GGUF is the native model format for Ollama and that its models are GGUF files internally.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Ollama utilizes GGUF files to serve models internally, as GGUF has become the native model format of Ollama [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The GGUF file is a single binary file format that holds both tensors and metadata in one file, which makes it a self-contained format that stores the tensors, the tokenizer, and all the metadata needed to run the model .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The format is designed to be: Self-contained — a single file holds the tensors, the tokenizer and all metadata needed to load and run the model, eliminating the need for accompanying configuration files. [ 4 ]",
+          "reason": "The passage states that GGUF is self-contained in a single file and holds tensors, the tokenizer, and all metadata required to load and run the model.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The GGUF file is a single binary file format that holds both tensors and metadata in one file, which makes it a self-contained format that stores the tensors, the tokenizer, and all the metadata needed to run the model [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This format is designed to support various data types, including common floating-point data formats such as float32, float16, and bfloat16, alongside quantized integer types ranging from 2-bit to 8-bit and 1.58-bit quantization .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "GGUF supports 2-bit to 8-bit quantized integer types, [ 9 ] common floating-point data formats such as float32 , float16 and bfloat16 , and 1.58-bit quantization .",
+          "reason": "The source explicitly lists all mentioned floating-point and quantized data types supported by GGUF.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This format is designed to support various data types, including common floating-point data formats such as float32, float16, and bfloat16, alongside quantized integer types ranging from 2-bit to 8-bit and 1.58-bit quantization [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Ollama runs with `llama.cpp` acting as its inference backend .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Adoption GGUF is the native model format of llama.cpp and of Ollama , which uses llama.cpp as its inference backend;",
+          "reason": "The source explicitly states that Ollama uses llama.cpp as its inference backend.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Ollama runs with `llama.cpp` acting as its inference backend [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

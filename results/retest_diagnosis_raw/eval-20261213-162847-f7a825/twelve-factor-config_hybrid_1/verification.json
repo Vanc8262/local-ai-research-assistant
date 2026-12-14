@@ -1,0 +1,266 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 16,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "According to the Twelve-Factor App methodology, configuration should be strictly separated from code and stored in the environment (such as environment variables or externalized configuration stores), ensuring that credentials, URLs, and secrets are never hardcoded .",
+      "citations": [
+        "2",
+        "3",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Principle: Store configuration in the environment.\n- Strict separation of configuration and code\n- Environment variables as configuration\n- No credentials in code",
+          "reason": "The source explicitly states the principle of storing configuration in the environment and prohibiting credentials in code.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Key takeaway - Store configuration in environment variables and read them at runtime.",
+          "reason": "The methodology advocates separating configuration from the code by storing it externally, such as in environment variables.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "All external configurations — services credentials, URLs, secrets, deployment targets — should never be hardcoded in the application; instead, they must be stored in environment variables or externalized configuration stores.",
+          "reason": "The source explicitly states that external configurations, including secrets and URLs, must be stored in environments or external stores instead of being hardcoded.",
+          "combined": false,
+          "decider_p": 1.0,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "According to the Twelve-Factor App methodology, configuration should be strictly separated from code and stored in the environment (such as environment variables or externalized configuration stores), ensuring that credentials, URLs, and secrets are never hardcoded [2, 3, 5].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Regarding backing services (such as databases, message brokers, caching systems, and email providers), the methodology dictates that they must be treated as \"attached resources\" .",
+      "citations": [
+        "1",
+        "2",
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Treat backing services as attached resources. External services (databases, caches, message brokers) should be accessed via URLs or other locators stored in the config.",
+          "reason": "the decider doubts it (p 0.78, confidence 0.24); The source explicitly states to treat backing services as attached resources.",
+          "combined": false,
+          "decider_p": 0.7811,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Principle: Treat backing services as attached resources.",
+          "reason": "The passage explicitly states the principle that backing services should be treated as attached resources.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "4. Backing Services \n“Treat backing services as attached resources” \nA backing service is nothing but the services on which your application depends for its functionality and access through the network. Some of those services include datastores, SMTP services, caching systems, and queuing/messaging systems.",
+          "reason": "The source explicitly instructs that backing services, including the specific examples listed in the claim, must be treated as attached resources.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "All externally attached resources — databases, message brokers, cache stores, email providers — are treated as backing services.",
+          "reason": "the decider doubts it (p 0.70, confidence 0.12); The source states that the specific technologies listed in the claim are considered 'externally attached resources' which are designated as backing services.",
+          "combined": false,
+          "decider_p": 0.7046,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Regarding backing services (such as databases, message brokers, caching systems, and email providers), the methodology dictates that they must be treated as \"attached resources\" [1, 2, 4, 5].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "They should be accessed over a network connection via URLs, locators, or credentials stored in the configuration .",
+      "citations": [
+        "1",
+        "3",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "External services (databases, caches, message brokers) should be accessed via URLs or other locators stored in the config.",
+          "reason": "The source directly states that external services should be accessed using URLs or other locators stored in the configuration.",
+          "combined": false,
+          "decider_p": 0.9925,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In most cases it would be accessed over a URL with credentials stored in the config.",
+          "reason": "The passage confirms that backing services, which are external and depend on network connections, should use URLs and store credentials in the configuration.",
+          "combined": false,
+          "decider_p": 0.9936,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The code for a twelve factor app treats both local and third-party services as attached resources being accessed via locator credentials stored in config or URLs.",
+          "reason": "The passage explicitly states that services should be accessed using locator credentials stored in configuration or URLs.",
+          "combined": false,
+          "decider_p": 0.9956,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "They should be accessed over a network connection via URLs, locators, or credentials stored in the configuration [1, 3, 4].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "A key principle of this approach is that an application should be able to switch or swap between local, third-party, or alternative backing services (such as changing from a local database to a remote one, or swapping message queue providers) simply by modifying the configuration, without requiring any changes to the core application code .",
+      "citations": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Interchangeable without code changes",
+          "reason": "The principle of Backing Services states that external services can be swapped without modifying the application code.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "There should not be any code changes when switching between the local and remote services. For example, a twelve-factor app should be able to switch between a local MySQL database and a remote one by simply changing the config.",
+          "reason": "The source explicitly states that switching between local and remote services requires only configuration changes and no code modifications.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It means that the app should be able to swap between local and third party services just by changing the resource handle without actually changing the code.",
+          "reason": "The source states that applications should be able to swap backing services by modifying the resource handle (configuration) without changing code.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A twelve-factor app attaches backing services via configuration and must be able to swap one for another with minimal or no code changes.",
+          "reason": "Factor IV explicitly states that backing services must be swappable via configuration with minimal or no code changes.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This way, the service’s source can be changed without affecting the app’s core code. For example, an app that uses a message queuing system is best if it can easily change from RabbitMQ to ZeroMQ to ActiveMQ by only changing configuration information.",
+          "reason": "The source explains that backing services can be swapped by changing configuration rather than modifying the core code.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A key principle of this approach is that an application should be able to switch or swap between local, third-party, or alternative backing services (such as changing from a local database to a remote one, or swapping message queue providers) simply by modifying the configuration, without requiring any changes to the core application code [2, 3, 4, 5, 6].",
+      "verdict": "supported",
+      "support": "5 of 5"
+    },
+    {
+      "text": "The Twelve-Factor App methodology originated from Heroku, a cloud application platform, and is associated principally with Heroku co-founder Adam Wiggins along with other contributors .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The methodology emerged from Heroku, a cloud application platform, and is associated principally with Heroku co-founder Adam Wiggins and other contributors.",
+          "reason": "The passage directly states the methodology's origin from Heroku and its association with Adam Wiggins and other contributors.",
+          "combined": false,
+          "decider_p": 0.9975,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Twelve-Factor App methodology originated from Heroku, a cloud application platform, and is associated principally with Heroku co-founder Adam Wiggins along with other contributors [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

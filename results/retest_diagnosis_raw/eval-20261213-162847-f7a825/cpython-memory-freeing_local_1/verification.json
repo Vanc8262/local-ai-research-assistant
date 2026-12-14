@@ -1,0 +1,157 @@
+{
+  "summary": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 6,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "CPython manages memory automatically using both reference counting and garbage collection .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reference counting and garbage collection help manage memory automatically.",
+          "reason": "The source explicitly states that CPython uses both reference counting and garbage collection to manage memory.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "CPython manages memory automatically using both reference counting and garbage collection [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Reference counting handles many objects, but because of this, CPython also uses a cyclic garbage collector to address problems with reference cycles .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reference counting handles many objects, but it has problems with reference cycles. Because of this, CPython also uses a cyclic garbage collector.",
+          "reason": "The quote states that because reference counting has problems with reference cycles, CPython also uses a cyclic garbage collector.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Reference counting handles many objects, but because of this, CPython also uses a cyclic garbage collector to address problems with reference cycles [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "While reference counting handles many objects, it has problems with reference cycles .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reference counting handles many objects, but it has problems with reference cycles.",
+          "reason": "The passage explicitly states that reference counting is effective for many objects but fails to handle reference cycles.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While reference counting handles many objects, it has problems with reference cycles [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In an experiment, even after deleting objects 'a' and 'b', both objects might still be alive if they are part of a reference cycle .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "After deleting a and b , I checked whether the objects were still alive. Both objects were still there.",
+          "reason": "The source describes an experiment where objects forming a reference cycle remain alive despite being deleted.",
+          "combined": false,
+          "decider_p": 0.9873,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In an experiment, even after deleting objects 'a' and 'b', both objects might still be alive if they are part of a reference cycle [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When `gc.collect()` is manually run, the two unreachable objects are collected after it runs .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "After gc.collect() ran, the two unreachable objects were collected.",
+          "reason": "The passage directly states that after running gc.collect(), the two unreachable objects were successfully collected.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When `gc.collect()` is manually run, the two unreachable objects are collected after it runs [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Leak detectors often repeat calls and look at trends, using `gc.collect()` calls after dropping each reference to ensure that not everything is freed by just the first pass .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "gc.collect() calls after dropping each reference — one pass does not always free everything a just-broken cycle exposes.\nBoth detectors call the target repeatedly (200 times by default) and aggregate",
+          "reason": "The source explicitly mentions using gc.collect() calls after dropping each reference because one pass is insufficient, and that detectors call the target repeatedly and aggregate results.",
+          "combined": false,
+          "decider_p": 0.9943,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Leak detectors often repeat calls and look at trends, using `gc.collect()` calls after dropping each reference to ensure that not everything is freed by just the first pass [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

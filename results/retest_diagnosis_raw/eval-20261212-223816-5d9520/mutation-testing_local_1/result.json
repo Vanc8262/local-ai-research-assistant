@@ -1,0 +1,338 @@
+{
+ "result": {
+  "research_id": "9c09c5cc-786e-45e3-9e11-8ffcf6a481bd",
+  "summary": "Mutation testing is a white box testing process that analyzes the quality of test cases by making mutants of the original code and then by killing them [1]. In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults [8].\n\nThe process involves automatically generating code mutants, running the test suite against each one, and calculating a mutation score [2]. This mutation score is the fraction of injected faults that the tests actually catch [2]. Mutation testing works by deliberately introducing bugs, such as changing `+` to `-`, or `>` to `>=`, and then checking whether the tests fail [2].\n\nThe mutation score judges the quality of the test suite in the following ways:\n*   A high mutation score means the testing process is effective [2].\n*   A low score indicates that the competence is fragile [2].\n*   If a test suite passes despite a mutant, the tests are considered inadequate because they would miss that exact bug in production [2].\n*   It reveals the difference between \"100% line coverage\" and \"100% fault detection\" [2].",
+  "findings": [
+   {
+    "phase": "Iteration 1",
+    "content": "Searched with 2 questions, found 8 results.",
+    "question": "How does mutation testing judge the quality of a test suite?",
+    "documents": []
+   },
+   {
+    "phase": "Iteration 2",
+    "content": "Searched with 1 questions, found 3 results.",
+    "question": "How does mutation testing judge the quality of a test suite?",
+    "documents": []
+   },
+   {
+    "phase": "Iteration 3",
+    "content": "Searched with 1 questions, found 2 results.",
+    "question": "How does mutation testing judge the quality of a test suite?",
+    "documents": []
+   },
+   {
+    "phase": "Final synthesis",
+    "content": "Mutation testing is a white box testing process that analyzes the quality of test cases by making mutants of the original code and then by killing them [1]. In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults [8].\n\nThe process involves automatically generating code mutants, running the test suite against each one, and calculating a mutation score [2]. This mutation score is the fraction of injected faults that the tests actually catch [2]. Mutation testing works by deliberately introducing bugs, such as changing `+` to `-`, or `>` to `>=`, and then checking whether the tests fail [2].\n\nThe mutation score judges the quality of the test suite in the following ways:\n*   A high mutation score means the testing process is effective [2].\n*   A low score indicates that the competence is fragile [2].\n*   If a test suite passes despite a mutant, the tests are considered inadequate because they would miss that exact bug in production [2].\n*   It reveals the difference between \"100% line coverage\" and \"100% fault detection\" [2].",
+    "question": "How does mutation testing judge the quality of a test suite?",
+    "search_results": [
+     {
+      "title": "Analyzing test case quality with mutation testing approach",
+      "url": "https://doi.org/10.1109/sai.2015.7237249",
+      "snippet": "Testing is the most important process for the validation and verification of the industrialized products. Similarly, in the field of software development it counts a lot. Sometimes it becomes difficult to judge the quality of test cases especially in the case of large and complex projects, where not even a single fault is tolerable and can have more consequences. So the solution lies in performing a mutation testing process which is a type of white box testing. In the mutation testing process, t",
+      "full_content": "Testing is the most important process for the validation and verification of the industrialized products. Similarly, in the field of software development it counts a lot. Sometimes it becomes difficult to judge the quality of test cases especially in the case of large and complex projects, where not even a single fault is tolerable and can have more consequences. So the solution lies in performing a mutation testing process which is a type of white box testing. In the mutation testing process, the quality of test cases is analyzed by just making mutants of the original code and then by killing them. In this paper, the whole process of mutation testing approach is analyzed and then the process is applied on a piece of code to give the complete step by step description of making and killing the mutants.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Analyzing test case quality with mutation testing approach",
+       "source": "https://doi.org/10.1109/sai.2015.7237249",
+       "engine": "openalex",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "1"
+     },
+     {
+      "title": "SuperInstance/test-mutator",
+      "url": "https://github.com/SuperInstance/test-mutator",
+      "snippet": "Mutation testing library for Rust — generate mutants, run tests, calculate mutation scores\n...\n8 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows examples examples src src .gitignore .gitignore CONTRIBUTING.md CONTRIBUTING.md Cargo.toml Cargo.toml LICENSE LICENSE README.md README.md View all files Repository files navigation Test Mutator Test Mutator is a mutation testing library for Rust that automatically generates code mutants, run",
+      "full_content": "Mutation testing library for Rust — generate mutants, run tests, calculate mutation scores\n...\n8 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows examples examples src src .gitignore .gitignore CONTRIBUTING.md CONTRIBUTING.md Cargo.toml Cargo.toml LICENSE LICENSE README.md README.md View all files Repository files navigation Test Mutator Test Mutator is a mutation testing library for Rust that automatically generates code mutants, runs your test suite against each one, and calculates a mutation score — the fraction of injected faults your tests actually catch. It reveals the difference between \"100% line coverage\" and \"100% fault detection.\" Why It Matters Coverage tools measure which lines your tests execute, but executing\n...\nfaults your tests actually catch. It reveals the difference between \"100% line coverage\" and \"100% fault detection.\" Why It Matters Coverage tools measure which lines your tests execute, but executing a line isn't the same as verifying it. Mutation testing goes further: it deliberately introduces bugs (changing + to − , > to >= , true to false ) and checks whether your tests fail. If a test suite passes despite a mutant, your tests are inadequate — they would miss that exact bug in production. Studies show that even projects with 100% line coverage typically score 60–80% on mutation testing. Test Mutator automates this analysis for Rust projects, providing per-function mutation scores and de\n...\nre killed / survived / timeout Score breakdown MutantReport per_file() , surviving() Detailed report Mutant kind , file , line , diff Single mutation MutationKind enum of all mutation types Categorization Architecture Notes Test Mutator is the quality-assurance arm of η (eta) in the γ + η = C framework. Where η normally eliminates code bugs, Test Mutator measures how good your η processes are — it reveals the gaps where bugs would survive. A high mutation score means your η (testing, review, elimination) is effective. A low score means your C (competence) is fragile — it depends on untested assumptions. By systematically injecting faults and measuring detection, Test Mutator quantifies the g",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "SuperInstance/test-mutator",
+       "source": "https://github.com/SuperInstance/test-mutator",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "2"
+     },
+     {
+      "title": "quark-sri/qestack",
+      "url": "https://github.com/quark-sri/qestack",
+      "snippet": "QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independent judge. Claude Code plugin; also works in Codex, Cursor and Copilot.\n...\nGitHub - quark-sri/qestack: QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independen",
+      "full_content": "QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independent judge. Claude Code plugin; also works in Codex, Cursor and Copilot.\n...\nGitHub - quark-sri/qestack: QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independent judge. Claude Code plugin; also works in Codex, Cursor and Copilot. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 63 Commits 63 Commits Folders and files Nam\n...\na defect . Typical problems with AI-written tests: The agent writes tests from the code, so the tests confirm the bugs. Tests check only \"not null\" or the HTTP status. Some requirements have no tests. Negative and boundary cases are missing. The agent deletes or weakens tests to get a green build. The agent that wrote the tests also says that they are good. How it works spec.md ─► /qe-plan ─► test-plan.md ─► /qe-write ─► tests ─► /qe-prove ─► red + lock │ (you or your agent implement the feature) │ quality-report.md ◄─ score ◄─ judge ◄─ gates (mutation, hidden faults, …) ◄─ /qe-harden │ ▲ └── CONTINUE: specific feedback ──► writer improves the tests ──┘ Step Skill Evidence Check the spec /qe\n...\nce gate (100% of requirements) Prove that the tests fail first, then lock them /qe-prove Red-before-green; a hook blocks later edits that weaken the tests Harden the tests /qe-harden Mutation score, hidden realistic faults, flakiness, guard, judge, Test Quality Score Measure an existing suite /qe-audit A read-only report with numbers Check the judge /qe-calibrate Agreement and Cohen's kappa against human verdicts The result for each feature is specs/<feature>/quality-report.md with the decision ACCEPT or ESCALATE . A person reads the report and a small audit sample, not each line of test code. Agents with separate roles do the work: Agent Job Must not qe-test-designer Test plan from the spec",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "quark-sri/qestack",
+       "source": "https://github.com/quark-sri/qestack",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "3"
+     },
+     {
+      "title": "robertfeldt/CodeTracer.jl",
+      "url": "https://github.com/robertfeldt/CodeTracer.jl",
+      "snippet": "Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc...\n...\nGitHub - robertfeldt/CodeTracer.jl: Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc... · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} ma",
+      "full_content": "Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc...\n...\nGitHub - robertfeldt/CodeTracer.jl: Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc... · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows docs docs spikes spikes src src test test .gitignore .gitignore LICENSE LICENSE Manifest.toml Manifest.toml Project.toml Project.toml README.md README.md View all files Repository files navigation CodeTracer About Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc... Resources Readme MIT license Activity Stars 1 star Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "robertfeldt/CodeTracer.jl",
+       "source": "https://github.com/robertfeldt/CodeTracer.jl",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "4"
+     },
+     {
+      "title": "Who Judges the Judge: An Empirical Study on Online Judge Tests",
+      "url": "https://doi.org/10.1145/3597926.3598060",
+      "snippet": "Online Judge platforms play a pivotal role in education, competitive programming, recruitment, career training, and large language model training. They rely on predefined test suites to judge the correctness of submitted solutions. It is therefore important that the solution judgement is reliable and free from potentially misleading false positives (i.e., incorrect solutions that are judged as correct). In this paper, we conduct an empirical study of 939 coding problems with 541,552 solutions, a",
+      "full_content": "Online Judge platforms play a pivotal role in education, competitive programming, recruitment, career training, and large language model training. They rely on predefined test suites to judge the correctness of submitted solutions. It is therefore important that the solution judgement is reliable and free from potentially misleading false positives (i.e., incorrect solutions that are judged as correct). In this paper, we conduct an empirical study of 939 coding problems with 541,552 solutions, all of which are judged to be correct according to the test suites used by the platform, finding that 43.4% of the problems include false positive solutions (3,440 bugs are revealed in total). We also find that test suites are, nevertheless, of high quality according to widely-studied test effectiveness measurements: 88.2% of false positives have perfect (100%) line coverage, 78.9% have perfect branch coverage, and 32.5% have a perfect mutation score. Our findings indicate that more work is required to weed out false positive solutions and to further improve test suite effectiveness. We have released the detected false positive solutions and the generated test inputs to facilitate future research.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Who Judges the Judge: An Empirical Study on Online Judge Tests",
+       "source": "https://doi.org/10.1145/3597926.3598060",
+       "engine": "openalex",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "5"
+     },
+     {
+      "title": "csmoya/open-harness-code",
+      "url": "https://github.com/csmoya/open-harness-code",
+      "snippet": "A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks.\n...\nck.json package.json package.json View all files Repository files navigation Open Harness Code A layered quality harness for Node.js code written by AI agents, and for the MCP servers they build. It has ratchets on complexity and CRAP, mutation testing",
+      "full_content": "A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks.\n...\nck.json package.json package.json View all files Repository files navigation Open Harness Code A layered quality harness for Node.js code written by AI agents, and for the MCP servers they build. It has ratchets on complexity and CRAP, mutation testing on what changed, and a self-check that keeps the mutation config honest. It also has retrieval and tool-discovery gates with baselines, and QA scenarios that run against real Claude and are judged by deterministic checks, not by another model. On top sits an event model of the business: its promises run as tests, and it tells you where the code should be split. In short, each layer answers one question: Question Layer Does the code do what eac\n...\n workflow_dispatch ); locally, per change. Author Built by Carlos Moya ( @csmoya ). See also Open Company Brain . MIT licensed. About A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks. Topics ai-agents ai-generated-code claude claude-code code-quality crap-metric mcp mcp-server mutation-testing nodejs stryker testing Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - csmoya/open-harness-code: A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 8 Commits 8 Commits Folders and files Name Name Last commit m",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "csmoya/open-harness-code",
+       "source": "https://github.com/csmoya/open-harness-code",
+       "engine": "github",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "6"
+     },
+     {
+      "title": "Higher Order Mutation Testing",
+      "url": "https://doi.org/10.1016/j.infsof.2009.04.016",
+      "snippet": "\n...\nRedirecting",
+      "full_content": "\n...\nRedirecting",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "Higher Order Mutation Testing",
+       "source": "https://doi.org/10.1016/j.infsof.2009.04.016",
+       "engine": "openalex",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "7"
+     },
+     {
+      "title": "DeepMutation: Mutation Testing of Deep Learning Systems",
+      "url": "https://doi.org/10.1109/issre.2018.00021",
+      "snippet": "Deep learning (DL) defines a new data-driven programming paradigm where the internal system logic is largely shaped by the training data. The standard way of evaluating DL models is to examine their performance on a test dataset. The quality of the test dataset is of great importance to gain confidence of the trained models. Using an inadequate test dataset, DL models that have achieved high test accuracy may still lack generality and robustness. In traditional software testing, mutation testing",
+      "full_content": "Deep learning (DL) defines a new data-driven programming paradigm where the internal system logic is largely shaped by the training data. The standard way of evaluating DL models is to examine their performance on a test dataset. The quality of the test dataset is of great importance to gain confidence of the trained models. Using an inadequate test dataset, DL models that have achieved high test accuracy may still lack generality and robustness. In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults. However, due to the fundamental difference between traditional software and deep learning-based software, traditional mutation testing techniques cannot be directly applied to DL systems. In this paper, we propose a mutation testing framework specialized for DL systems to measure the quality of test data. To do this, by sharing the same spirit of mutation testing in traditional software, we first define a set of source-level mutation operators to inject faults to the source of DL (i.e., training data and training programs). Then we design a set of model-level mutation operators that directly inject faults into DL models without a training process. Eventually, the quality of test data could be evaluated from the analysis on to what extent the injected faults could be detected. The usefulness of the proposed mutation testing techniques is demonstrated on two public datasets, namely MNIST and CIFAR-10, with three DL models.",
+      "author": "",
+      "date": "",
+      "metadata": {
+       "title": "DeepMutation: Mutation Testing of Deep Learning Systems",
+       "source": "https://doi.org/10.1109/issre.2018.00021",
+       "engine": "openalex",
+       "layer": "live"
+      },
+      "score": 1.0,
+      "source": "pages",
+      "retriever_type": "PageRetriever",
+      "index": "8"
+     }
+    ],
+    "documents": [
+     "page_content='Testing is the most important process for the validation and verification of the industrialized products. Similarly, in the field of software development it counts a lot. Sometimes it becomes difficult to judge the quality of test cases especially in the case of large and complex projects, where not even a single fault is tolerable and can have more consequences. So the solution lies in performing a mutation testing process which is a type of white box testing. In the mutation testing process, the quality of test cases is analyzed by just making mutants of the original code and then by killing them. In this paper, the whole process of mutation testing approach is analyzed and then the process is applied on a piece of code to give the complete step by step description of making and killing the mutants.' metadata={'source': 'source_1', 'title': 'Analyzing test case quality with mutation testing approach', 'index': 1}",
+     "page_content='Mutation testing library for Rust — generate mutants, run tests, calculate mutation scores\n...\n8 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows examples examples src src .gitignore .gitignore CONTRIBUTING.md CONTRIBUTING.md Cargo.toml Cargo.toml LICENSE LICENSE README.md README.md View all files Repository files navigation Test Mutator Test Mutator is a mutation testing library for Rust that automatically generates code mutants, runs your test suite against each one, and calculates a mutation score — the fraction of injected faults your tests actually catch. It reveals the difference between \"100% line coverage\" and \"100% fault detection.\" Why It Matters Coverage tools measure which lines your tests execute, but executing\n...\nfaults your tests actually catch. It reveals the difference between \"100% line coverage\" and \"100% fault detection.\" Why It Matters Coverage tools measure which lines your tests execute, but executing a line isn't the same as verifying it. Mutation testing goes further: it deliberately introduces bugs (changing + to − , > to >= , true to false ) and checks whether your tests fail. If a test suite passes despite a mutant, your tests are inadequate — they would miss that exact bug in production. Studies show that even projects with 100% line coverage typically score 60–80% on mutation testing. Test Mutator automates this analysis for Rust projects, providing per-function mutation scores and de\n...\nre killed / survived / timeout Score breakdown MutantReport per_file() , surviving() Detailed report Mutant kind , file , line , diff Single mutation MutationKind enum of all mutation types Categorization Architecture Notes Test Mutator is the quality-assurance arm of η (eta) in the γ + η = C framework. Where η normally eliminates code bugs, Test Mutator measures how good your η processes are — it reveals the gaps where bugs would survive. A high mutation score means your η (testing, review, elimination) is effective. A low score means your C (competence) is fragile — it depends on untested assumptions. By systematically injecting faults and measuring detection, Test Mutator quantifies the g' metadata={'source': 'source_2', 'title': 'SuperInstance/test-mutator', 'index': 2}",
+     "page_content='QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independent judge. Claude Code plugin; also works in Codex, Cursor and Copilot.\n...\nGitHub - quark-sri/qestack: QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independent judge. Claude Code plugin; also works in Codex, Cursor and Copilot. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 63 Commits 63 Commits Folders and files Nam\n...\na defect . Typical problems with AI-written tests: The agent writes tests from the code, so the tests confirm the bugs. Tests check only \"not null\" or the HTTP status. Some requirements have no tests. Negative and boundary cases are missing. The agent deletes or weakens tests to get a green build. The agent that wrote the tests also says that they are good. How it works spec.md ─► /qe-plan ─► test-plan.md ─► /qe-write ─► tests ─► /qe-prove ─► red + lock │ (you or your agent implement the feature) │ quality-report.md ◄─ score ◄─ judge ◄─ gates (mutation, hidden faults, …) ◄─ /qe-harden │ ▲ └── CONTINUE: specific feedback ──► writer improves the tests ──┘ Step Skill Evidence Check the spec /qe\n...\nce gate (100% of requirements) Prove that the tests fail first, then lock them /qe-prove Red-before-green; a hook blocks later edits that weaken the tests Harden the tests /qe-harden Mutation score, hidden realistic faults, flakiness, guard, judge, Test Quality Score Measure an existing suite /qe-audit A read-only report with numbers Check the judge /qe-calibrate Agreement and Cohen's kappa against human verdicts The result for each feature is specs/<feature>/quality-report.md with the decision ACCEPT or ESCALATE . A person reads the report and a small audit sample, not each line of test code. Agents with separate roles do the work: Agent Job Must not qe-test-designer Test plan from the spec' metadata={'source': 'source_3', 'title': 'quark-sri/qestack', 'index': 3}",
+     "page_content='Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc...\n...\nGitHub - robertfeldt/CodeTracer.jl: Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc... · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows docs docs spikes spikes src src test test .gitignore .gitignore LICENSE LICENSE Manifest.toml Manifest.toml Project.toml Project.toml README.md README.md View all files Repository files navigation CodeTracer About Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc... Resources Readme MIT license Activity Stars 1 star Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.' metadata={'source': 'source_4', 'title': 'robertfeldt/CodeTracer.jl', 'index': 4}",
+     "page_content='Online Judge platforms play a pivotal role in education, competitive programming, recruitment, career training, and large language model training. They rely on predefined test suites to judge the correctness of submitted solutions. It is therefore important that the solution judgement is reliable and free from potentially misleading false positives (i.e., incorrect solutions that are judged as correct). In this paper, we conduct an empirical study of 939 coding problems with 541,552 solutions, all of which are judged to be correct according to the test suites used by the platform, finding that 43.4% of the problems include false positive solutions (3,440 bugs are revealed in total). We also find that test suites are, nevertheless, of high quality according to widely-studied test effectiveness measurements: 88.2% of false positives have perfect (100%) line coverage, 78.9% have perfect branch coverage, and 32.5% have a perfect mutation score. Our findings indicate that more work is required to weed out false positive solutions and to further improve test suite effectiveness. We have released the detected false positive solutions and the generated test inputs to facilitate future research.' metadata={'source': 'source_5', 'title': 'Who Judges the Judge: An Empirical Study on Online Judge Tests', 'index': 5}",
+     "page_content='A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks.\n...\nck.json package.json package.json View all files Repository files navigation Open Harness Code A layered quality harness for Node.js code written by AI agents, and for the MCP servers they build. It has ratchets on complexity and CRAP, mutation testing on what changed, and a self-check that keeps the mutation config honest. It also has retrieval and tool-discovery gates with baselines, and QA scenarios that run against real Claude and are judged by deterministic checks, not by another model. On top sits an event model of the business: its promises run as tests, and it tells you where the code should be split. In short, each layer answers one question: Question Layer Does the code do what eac\n...\n workflow_dispatch ); locally, per change. Author Built by Carlos Moya ( @csmoya ). See also Open Company Brain . MIT licensed. About A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks. Topics ai-agents ai-generated-code claude claude-code code-quality crap-metric mcp mcp-server mutation-testing nodejs stryker testing Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - csmoya/open-harness-code: A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 8 Commits 8 Commits Folders and files Name Name Last commit m' metadata={'source': 'source_6', 'title': 'csmoya/open-harness-code', 'index': 6}",
+     "page_content='\n...\nRedirecting' metadata={'source': 'source_7', 'title': 'Higher Order Mutation Testing', 'index': 7}",
+     "page_content='Deep learning (DL) defines a new data-driven programming paradigm where the internal system logic is largely shaped by the training data. The standard way of evaluating DL models is to examine their performance on a test dataset. The quality of the test dataset is of great importance to gain confidence of the trained models. Using an inadequate test dataset, DL models that have achieved high test accuracy may still lack generality and robustness. In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults. However, due to the fundamental difference between traditional software and deep learning-based software, traditional mutation testing techniques cannot be directly applied to DL systems. In this paper, we propose a mutation testing framework specialized for DL systems to measure the quality of test data. To do this, by sharing the same spirit of mutation testing in traditional software, we first define a set of source-level mutation operators to inject faults to the source of DL (i.e., training data and training programs). Then we design a set of model-level mutation operators that directly inject faults into DL models without a training process. Eventually, the quality of test data could be evaluated from the analysis on to what extent the injected faults could be detected. The usefulness of the proposed mutation testing techniques is demonstrated on two public datasets, namely MNIST and CIFAR-10, with three DL models.' metadata={'source': 'source_8', 'title': 'DeepMutation: Mutation Testing of Deep Learning Systems', 'index': 8}"
+    ]
+   }
+  ],
+  "iterations": 3,
+  "questions": {},
+  "formatted_findings": "Mutation testing is a white box testing process that analyzes the quality of test cases by making mutants of the original code and then by killing them [1]. In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults [8].\n\nThe process involves automatically generating code mutants, running the test suite against each one, and calculating a mutation score [2]. This mutation score is the fraction of injected faults that the tests actually catch [2]. Mutation testing works by deliberately introducing bugs, such as changing `+` to `-`, or `>` to `>=`, and then checking whether the tests fail [2].\n\nThe mutation score judges the quality of the test suite in the following ways:\n*   A high mutation score means the testing process is effective [2].\n*   A low score indicates that the competence is fragile [2].\n*   If a test suite passes despite a mutant, the tests are considered inadequate because they would miss that exact bug in production [2].\n*   It reveals the difference between \"100% line coverage\" and \"100% fault detection\" [2].\n\n\n\n## SEARCH QUESTIONS BY ITERATION\n\n\n #### Iteration 1:\n1. How does mutation testing judge the quality of a test suite?\n2. How does mutation testing calculate and interpret the mutation score to judge test suite quality?\n\n #### Iteration 2:\n1. What are the established limitations and inherent biases of using the mutation score as a definitive metric for judging the overall quality and effectiveness of a test suite?\n\n #### Iteration 3:\n1. Beyond the basic calculation of the Mutation Score, what are the established industry benchmarks, practical interpretation guidelines, and necessary contextual factors (e.g., code complexity, mutation type) required to translate the mutation score into a definitive, actionable judgment of a test suite's quality?\n\n\n\n## DETAILED FINDINGS\n\n\n### Iteration 1\n\n\n### SEARCH QUESTION:\nHow does mutation testing judge the quality of a test suite?\n\n\n\nSearched with 2 questions, found 8 results.\n\n________________________________________________________________________________\n\n\n### Iteration 2\n\n\n### SEARCH QUESTION:\nHow does mutation testing judge the quality of a test suite?\n\n\n\nSearched with 1 questions, found 3 results.\n\n________________________________________________________________________________\n\n\n### Iteration 3\n\n\n### SEARCH QUESTION:\nHow does mutation testing judge the quality of a test suite?\n\n\n\nSearched with 1 questions, found 2 results.\n\n________________________________________________________________________________\n\n\n### Final synthesis\n\n\n### SEARCH QUESTION:\nHow does mutation testing judge the quality of a test suite?\n\n\n\nMutation testing is a white box testing process that analyzes the quality of test cases by making mutants of the original code and then by killing them [1]. In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults [8].\n\nThe process involves automatically generating code mutants, running the test suite against each one, and calculating a mutation score [2]. This mutation score is the fraction of injected faults that the tests actually catch [2]. Mutation testing works by deliberately introducing bugs, such as changing `+` to `-`, or `>` to `>=`, and then checking whether the tests fail [2].\n\nThe mutation score judges the quality of the test suite in the following ways:\n*   A high mutation score means the testing process is effective [2].\n*   A low score indicates that the competence is fragile [2].\n*   If a test suite passes despite a mutant, the tests are considered inadequate because they would miss that exact bug in production [2].\n*   It reveals the difference between \"100% line coverage\" and \"100% fault detection\" [2].\n\n____________________________________________________________________ ...[cut 14 chars]",
+  "sources": [
+   {
+    "title": "Analyzing test case quality with mutation testing approach",
+    "url": "https://doi.org/10.1109/sai.2015.7237249",
+    "snippet": "Testing is the most important process for the validation and verification of the industrialized products. Similarly, in the field of software development it counts a lot. Sometimes it becomes difficult to judge the quality of test cases especially in the case of large and complex projects, where not even a single fault is tolerable and can have more consequences. So the solution lies in performing a mutation testing process which is a type of white box testing. In the mutation testing process, t",
+    "full_content": "Testing is the most important process for the validation and verification of the industrialized products. Similarly, in the field of software development it counts a lot. Sometimes it becomes difficult to judge the quality of test cases especially in the case of large and complex projects, where not even a single fault is tolerable and can have more consequences. So the solution lies in performing a mutation testing process which is a type of white box testing. In the mutation testing process, the quality of test cases is analyzed by just making mutants of the original code and then by killing them. In this paper, the whole process of mutation testing approach is analyzed and then the process is applied on a piece of code to give the complete step by step description of making and killing the mutants.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Analyzing test case quality with mutation testing approach",
+     "source": "https://doi.org/10.1109/sai.2015.7237249",
+     "engine": "openalex",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "1"
+   },
+   {
+    "title": "SuperInstance/test-mutator",
+    "url": "https://github.com/SuperInstance/test-mutator",
+    "snippet": "Mutation testing library for Rust — generate mutants, run tests, calculate mutation scores\n...\n8 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows examples examples src src .gitignore .gitignore CONTRIBUTING.md CONTRIBUTING.md Cargo.toml Cargo.toml LICENSE LICENSE README.md README.md View all files Repository files navigation Test Mutator Test Mutator is a mutation testing library for Rust that automatically generates code mutants, run",
+    "full_content": "Mutation testing library for Rust — generate mutants, run tests, calculate mutation scores\n...\n8 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows examples examples src src .gitignore .gitignore CONTRIBUTING.md CONTRIBUTING.md Cargo.toml Cargo.toml LICENSE LICENSE README.md README.md View all files Repository files navigation Test Mutator Test Mutator is a mutation testing library for Rust that automatically generates code mutants, runs your test suite against each one, and calculates a mutation score — the fraction of injected faults your tests actually catch. It reveals the difference between \"100% line coverage\" and \"100% fault detection.\" Why It Matters Coverage tools measure which lines your tests execute, but executing\n...\nfaults your tests actually catch. It reveals the difference between \"100% line coverage\" and \"100% fault detection.\" Why It Matters Coverage tools measure which lines your tests execute, but executing a line isn't the same as verifying it. Mutation testing goes further: it deliberately introduces bugs (changing + to − , > to >= , true to false ) and checks whether your tests fail. If a test suite passes despite a mutant, your tests are inadequate — they would miss that exact bug in production. Studies show that even projects with 100% line coverage typically score 60–80% on mutation testing. Test Mutator automates this analysis for Rust projects, providing per-function mutation scores and de\n...\nre killed / survived / timeout Score breakdown MutantReport per_file() , surviving() Detailed report Mutant kind , file , line , diff Single mutation MutationKind enum of all mutation types Categorization Architecture Notes Test Mutator is the quality-assurance arm of η (eta) in the γ + η = C framework. Where η normally eliminates code bugs, Test Mutator measures how good your η processes are — it reveals the gaps where bugs would survive. A high mutation score means your η (testing, review, elimination) is effective. A low score means your C (competence) is fragile — it depends on untested assumptions. By systematically injecting faults and measuring detection, Test Mutator quantifies the g",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "SuperInstance/test-mutator",
+     "source": "https://github.com/SuperInstance/test-mutator",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "2"
+   },
+   {
+    "title": "quark-sri/qestack",
+    "url": "https://github.com/quark-sri/qestack",
+    "snippet": "QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independent judge. Claude Code plugin; also works in Codex, Cursor and Copilot.\n...\nGitHub - quark-sri/qestack: QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independen",
+    "full_content": "QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independent judge. Claude Code plugin; also works in Codex, Cursor and Copilot.\n...\nGitHub - quark-sri/qestack: QA and test automation skills, reviewer personas and quality gates for AI coding agents. Prove that AI-written tests catch bugs: spec-first tests, red before green, mutation testing and an independent judge. Claude Code plugin; also works in Codex, Cursor and Copilot. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 63 Commits 63 Commits Folders and files Nam\n...\na defect . Typical problems with AI-written tests: The agent writes tests from the code, so the tests confirm the bugs. Tests check only \"not null\" or the HTTP status. Some requirements have no tests. Negative and boundary cases are missing. The agent deletes or weakens tests to get a green build. The agent that wrote the tests also says that they are good. How it works spec.md ─► /qe-plan ─► test-plan.md ─► /qe-write ─► tests ─► /qe-prove ─► red + lock │ (you or your agent implement the feature) │ quality-report.md ◄─ score ◄─ judge ◄─ gates (mutation, hidden faults, …) ◄─ /qe-harden │ ▲ └── CONTINUE: specific feedback ──► writer improves the tests ──┘ Step Skill Evidence Check the spec /qe\n...\nce gate (100% of requirements) Prove that the tests fail first, then lock them /qe-prove Red-before-green; a hook blocks later edits that weaken the tests Harden the tests /qe-harden Mutation score, hidden realistic faults, flakiness, guard, judge, Test Quality Score Measure an existing suite /qe-audit A read-only report with numbers Check the judge /qe-calibrate Agreement and Cohen's kappa against human verdicts The result for each feature is specs/<feature>/quality-report.md with the decision ACCEPT or ESCALATE . A person reads the report and a small audit sample, not each line of test code. Agents with separate roles do the work: Agent Job Must not qe-test-designer Test plan from the spec",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "quark-sri/qestack",
+     "source": "https://github.com/quark-sri/qestack",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "3"
+   },
+   {
+    "title": "robertfeldt/CodeTracer.jl",
+    "url": "https://github.com/robertfeldt/CodeTracer.jl",
+    "snippet": "Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc...\n...\nGitHub - robertfeldt/CodeTracer.jl: Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc... · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} ma",
+    "full_content": "Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc...\n...\nGitHub - robertfeldt/CodeTracer.jl: Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc... · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows docs docs spikes spikes src src test test .gitignore .gitignore LICENSE LICENSE Manifest.toml Manifest.toml Project.toml Project.toml README.md README.md View all files Repository files navigation CodeTracer About Instrument Julia code so we can trace it, calculate coverage, do mutation testing etc... Resources Readme MIT license Activity Stars 1 star Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "robertfeldt/CodeTracer.jl",
+     "source": "https://github.com/robertfeldt/CodeTracer.jl",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "4"
+   },
+   {
+    "title": "Who Judges the Judge: An Empirical Study on Online Judge Tests",
+    "url": "https://doi.org/10.1145/3597926.3598060",
+    "snippet": "Online Judge platforms play a pivotal role in education, competitive programming, recruitment, career training, and large language model training. They rely on predefined test suites to judge the correctness of submitted solutions. It is therefore important that the solution judgement is reliable and free from potentially misleading false positives (i.e., incorrect solutions that are judged as correct). In this paper, we conduct an empirical study of 939 coding problems with 541,552 solutions, a",
+    "full_content": "Online Judge platforms play a pivotal role in education, competitive programming, recruitment, career training, and large language model training. They rely on predefined test suites to judge the correctness of submitted solutions. It is therefore important that the solution judgement is reliable and free from potentially misleading false positives (i.e., incorrect solutions that are judged as correct). In this paper, we conduct an empirical study of 939 coding problems with 541,552 solutions, all of which are judged to be correct according to the test suites used by the platform, finding that 43.4% of the problems include false positive solutions (3,440 bugs are revealed in total). We also find that test suites are, nevertheless, of high quality according to widely-studied test effectiveness measurements: 88.2% of false positives have perfect (100%) line coverage, 78.9% have perfect branch coverage, and 32.5% have a perfect mutation score. Our findings indicate that more work is required to weed out false positive solutions and to further improve test suite effectiveness. We have released the detected false positive solutions and the generated test inputs to facilitate future research.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Who Judges the Judge: An Empirical Study on Online Judge Tests",
+     "source": "https://doi.org/10.1145/3597926.3598060",
+     "engine": "openalex",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "5"
+   },
+   {
+    "title": "csmoya/open-harness-code",
+    "url": "https://github.com/csmoya/open-harness-code",
+    "snippet": "A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks.\n...\nck.json package.json package.json View all files Repository files navigation Open Harness Code A layered quality harness for Node.js code written by AI agents, and for the MCP servers they build. It has ratchets on complexity and CRAP, mutation testing",
+    "full_content": "A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks.\n...\nck.json package.json package.json View all files Repository files navigation Open Harness Code A layered quality harness for Node.js code written by AI agents, and for the MCP servers they build. It has ratchets on complexity and CRAP, mutation testing on what changed, and a self-check that keeps the mutation config honest. It also has retrieval and tool-discovery gates with baselines, and QA scenarios that run against real Claude and are judged by deterministic checks, not by another model. On top sits an event model of the business: its promises run as tests, and it tells you where the code should be split. In short, each layer answers one question: Question Layer Does the code do what eac\n...\n workflow_dispatch ); locally, per change. Author Built by Carlos Moya ( @csmoya ). See also Open Company Brain . MIT licensed. About A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks. Topics ai-agents ai-generated-code claude claude-code code-quality crap-metric mcp mcp-server mutation-testing nodejs stryker testing Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - csmoya/open-harness-code: A layered quality harness for Node.js code written by AI agents and the MCP servers they build: CRAP and complexity ratchets, mutation on changed code, tool-discovery and retrieval gates, and Claude QA scenarios judged by deterministic checks. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 8 Commits 8 Commits Folders and files Name Name Last commit m",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "csmoya/open-harness-code",
+     "source": "https://github.com/csmoya/open-harness-code",
+     "engine": "github",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "6"
+   },
+   {
+    "title": "Higher Order Mutation Testing",
+    "url": "https://doi.org/10.1016/j.infsof.2009.04.016",
+    "snippet": "\n...\nRedirecting",
+    "full_content": "\n...\nRedirecting",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "Higher Order Mutation Testing",
+     "source": "https://doi.org/10.1016/j.infsof.2009.04.016",
+     "engine": "openalex",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "7"
+   },
+   {
+    "title": "DeepMutation: Mutation Testing of Deep Learning Systems",
+    "url": "https://doi.org/10.1109/issre.2018.00021",
+    "snippet": "Deep learning (DL) defines a new data-driven programming paradigm where the internal system logic is largely shaped by the training data. The standard way of evaluating DL models is to examine their performance on a test dataset. The quality of the test dataset is of great importance to gain confidence of the trained models. Using an inadequate test dataset, DL models that have achieved high test accuracy may still lack generality and robustness. In traditional software testing, mutation testing",
+    "full_content": "Deep learning (DL) defines a new data-driven programming paradigm where the internal system logic is largely shaped by the training data. The standard way of evaluating DL models is to examine their performance on a test dataset. The quality of the test dataset is of great importance to gain confidence of the trained models. Using an inadequate test dataset, DL models that have achieved high test accuracy may still lack generality and robustness. In traditional software testing, mutation testing is a well-established technique for quality evaluation of test suites, which analyzes to what extent a test suite detects the injected faults. However, due to the fundamental difference between traditional software and deep learning-based software, traditional mutation testing techniques cannot be directly applied to DL systems. In this paper, we propose a mutation testing framework specialized for DL systems to measure the quality of test data. To do this, by sharing the same spirit of mutation testing in traditional software, we first define a set of source-level mutation operators to inject faults to the source of DL (i.e., training data and training programs). Then we design a set of model-level mutation operators that directly inject faults into DL models without a training process. Eventually, the quality of test data could be evaluated from the analysis on to what extent the injected faults could be detected. The usefulness of the proposed mutation testing techniques is demonstrated on two public datasets, namely MNIST and CIFAR-10, with three DL models.",
+    "author": "",
+    "date": "",
+    "metadata": {
+     "title": "DeepMutation: Mutation Testing of Deep Learning Systems",
+     "source": "https://doi.org/10.1109/issre.2018.00021",
+     "engine": "openalex",
+     "layer": "live"
+    },
+    "score": 1.0,
+    "source": "pages",
+    "retriever_type": "PageRetriever",
+    "index": "8"
+   }
+  ]
+ },
+ "error": null,
+ "elapsed_s": 105.8
+}

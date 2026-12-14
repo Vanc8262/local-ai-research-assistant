@@ -1,0 +1,347 @@
+{
+  "summary": {
+    "statements": 6,
+    "cited": 6,
+    "uncited": 0,
+    "supported": 6,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "According to the \"Lost in the Middle\" study, language models make the best use of relevant information when it is placed at the very beginning (the start) or the very end (near the final tokens) of a long input context .",
+      "raw": "According to the \"Lost in the Middle\" study, language models make the best use of relevant information when it is placed at the very beginning (the start) or the very end (near the final tokens) of a long input context [1, 2, 4].",
+      "citations": [
+        "1",
+        "2",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Optimal Performance at the Edges: Model accuracy and retrieval performance are highest when the necessary information or key facts sit at the edges of the input prompt .",
+      "raw": "**Optimal Performance at the Edges:** Model accuracy and retrieval performance are highest when the necessary information or key facts sit at the edges of the input prompt [1, 2, 3, 4].",
+      "citations": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This behavior is driven by a combination of primacy bias (favoring the first content) and recency bias (favoring the last content) .",
+      "raw": "This behavior is driven by a combination of primacy bias (favoring the first content) and recency bias (favoring the last content) [4, 7, 8, 14].",
+      "citations": [
+        "4",
+        "7",
+        "8",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Degradation in the Middle: When relevant information is buried in the middle of extended contexts, model performance and accuracy degrade significantly, often forming a distinct U-shaped performance curve .",
+      "raw": "**Degradation in the Middle:** When relevant information is buried in the middle of extended contexts, model performance and accuracy degrade significantly, often forming a distinct U-shaped performance curve [1, 2, 4, 7].",
+      "citations": [
+        "1",
+        "2",
+        "4",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In some cases, performance when the answer is placed in the middle drops below even the closed-book setting (where no documents are provided at all) .",
+      "raw": "In some cases, performance when the answer is placed in the middle drops below even the closed-book setting (where no documents are provided at all) [4, 7].",
+      "citations": [
+        "4",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Persistence in Long-Context Models: These limitations are not solved simply by larger context windows; the degradation in the middle occurs even in models that are explicitly designed and trained for long-context processing .",
+      "raw": "**Persistence in Long-Context Models:** These limitations are not solved simply by larger context windows; the degradation in the middle occurs even in models that are explicitly designed and trained for long-context processing [1, 2, 3, 9].",
+      "citations": [
+        "1",
+        "2",
+        "3",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "According to the \"Lost in the Middle\" study, language models make the best use of relevant information when it is placed at the very beginning (the start) or the very end (near the final tokens) of a long input context .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971981,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "According to the \"Lost in the Middle\" study, language models make the best use of relevant information when it is placed at the very beginning (the start) or the very end (near the final tokens) of a long input context .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970078,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "According to the \"Lost in the Middle\" study, language models make the best use of relevant information when it is placed at the very beginning (the start) or the very end (near the final tokens) of a long input context .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960967,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Optimal Performance at the Edges: Model accuracy and retrieval performance are highest when the necessary information or key facts sit at the edges of the input prompt .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909874,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Optimal Performance at the Edges: Model accuracy and retrieval performance are highest when the necessary information or key facts sit at the edges of the input prompt .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95407,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Optimal Performance at the Edges: Model accuracy and retrieval performance are highest when the necessary information or key facts sit at the edges of the input prompt .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93169,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Optimal Performance at the Edges: Model accuracy and retrieval performance are highest when the necessary information or key facts sit at the edges of the input prompt .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949684,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This behavior is driven by a combination of primacy bias (favoring the first content) and recency bias (favoring the last content) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961465,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This behavior is driven by a combination of primacy bias (favoring the first content) and recency bias (favoring the last content) .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949616,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This behavior is driven by a combination of primacy bias (favoring the first content) and recency bias (favoring the last content) .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923363,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This behavior is driven by a combination of primacy bias (favoring the first content) and recency bias (favoring the last content) .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942268,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Degradation in the Middle: When relevant information is buried in the middle of extended contexts, model performance and accuracy degrade significantly, often forming a distinct U-shaped performance curve .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.787; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.786794,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Degradation in the Middle: When relevant information is buried in the middle of extended contexts, model performance and accuracy degrade significantly, often forming a distinct U-shaped performance curve .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.925; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925014,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Degradation in the Middle: When relevant information is buried in the middle of extended contexts, model performance and accuracy degrade significantly, often forming a distinct U-shaped performance curve .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.707; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.707318,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Degradation in the Middle: When relevant information is buried in the middle of extended contexts, model performance and accuracy degrade significantly, often forming a distinct U-shaped performance curve .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.889; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.889021,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In some cases, performance when the answer is placed in the middle drops below even the closed-book setting (where no documents are provided at all) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.981; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980808,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In some cases, performance when the answer is placed in the middle drops below even the closed-book setting (where no documents are provided at all) .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950119,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Persistence in Long-Context Models: These limitations are not solved simply by larger context windows; the degradation in the middle occurs even in models that are explicitly designed and trained for long-context processing .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.628; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.628424,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Persistence in Long-Context Models: These limitations are not solved simply by larger context windows; the degradation in the middle occurs even in models that are explicitly designed and trained for long-context processing .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930367,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Persistence in Long-Context Models: These limitations are not solved simply by larger context windows; the degradation in the middle occurs even in models that are explicitly designed and trained for long-context processing .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.902291,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Persistence in Long-Context Models: These limitations are not solved simply by larger context windows; the degradation in the middle occurs even in models that are explicitly designed and trained for long-context processing .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925783,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

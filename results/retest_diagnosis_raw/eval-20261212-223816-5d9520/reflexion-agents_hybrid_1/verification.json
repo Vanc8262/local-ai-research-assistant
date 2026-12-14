@@ -1,0 +1,358 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The Reflexion framework allows an LLM agent to improve on subsequent attempts without modifying its model weights by utilizing a process known as verbal reinforcement learning , .",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Crucially, no model weights change — the authors call it verbal reinforcement learning.",
+          "reason": "The passages explicitly state that Reflexion improves over repeated attempts without modifying model weights and names the process 'verbal reinforcement learning'.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An LLM agent can improve at a task across attempts without any parameter updates, by treating natural-language self-critique as a reinforcement signal.",
+          "reason": "The source explicitly states that the agent improves without parameter updates by using natural-language self-critique as a reinforcement signal, which is referred to as 'verbal reinforcement learning'.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Reflexion framework allows an LLM agent to improve on subsequent attempts without modifying its model weights by utilizing a process known as **verbal reinforcement learning** [1], [4].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Instead of relying on traditional gradient descent and parameter updates, which are computationally expensive and slow for large-scale models, Reflexion operates entirely through in-context linguistic feedback and runtime memory updates , , .",
+      "citations": [
+        "4",
+        "13",
+        "17"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "No parameter updates, no gradient flow anywhere in the pipeline.",
+          "reason": "The source explicitly states that the method operates without parameter updates or gradient flow.",
+          "combined": false,
+          "decider_p": 0.8502,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reflexion sidesteps this entirely: after a failed attempt, the agent reads its own transcript, writes a short natural-language critique of why it failed (“I assumed I was holding the pan but I never picked it up”), and stores that critique in a memory buffer.",
+          "reason": "The source explicitly states that Reflexion avoids weight updates and uses natural-language critiques stored in a memory buffer.",
+          "combined": false,
+          "decider_p": 0.9868,
+          "decider_error": ""
+        },
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reflexion (Shinn et al., NeurIPS 2023) sidesteps the gradient entirely: it reinforces the agent with linguistic feedback, not weight updates. The model weights never change. What changes is a small episodic memory buffer of first-person critiques.",
+          "reason": "The source explicitly states that Reflexion sidesteps the gradient and relies on linguistic feedback and memory updates instead of weight changes.",
+          "combined": false,
+          "decider_p": 0.9963,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Instead of relying on traditional gradient descent and parameter updates, which are computationally expensive and slow for large-scale models, Reflexion operates entirely through in-context linguistic feedback and runtime memory updates [4], [13], [17].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The mechanism functions through an iterative loop involving three primary components: an Actor (the LLM generating the actions or solutions), an Evaluator (which scores the trial using environment signals or test outcomes), and a Self-Reflection model (which analyzes the trajectory and feedback upon failure) , , .",
+      "citations": [
+        "7",
+        "16",
+        "20"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The pattern consists of three components that interact in a loop: Actor: produces the solution, or the solution path. This is typically itself a ReAct or chain-of-thought agent. Evaluator: assesses the attempt. The assessment can be binary (pass/fail), scalar, or carried out by an external test suite. Self-Reflection model: converts the assessment plus the trajectory into verbal feedback: a paragraph of natural-language critique.",
+          "reason": "The source explicitly defines the three components (Actor, Evaluator, Self-Reflection) and describes their interaction within a loop.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Actor is the LLM that generates actions or text in each trial. The Evaluator scores each trial, using environment signals, heuristics, LLM judgments, or tests. The Self-Reflection Model turns a failed trajectory and its reward into a verbal lesson.",
+          "reason": "The source explicitly defines the Actor, Evaluator, and Self-Reflection Model and describes the iterative process of the loop.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        },
+        {
+          "index": "20",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Reflexion framework has three components: (1) Actor — the LLM that generates actions or text outputs for the task; (2) Evaluator — a component (which can be another LLM call, a unit test runner, or a heuristic) that scores the Actor's output; (3) Self-Reflection — the LLM generates a natural-language summary of",
+          "reason": "The source explicitly defines the three components (Actor, Evaluator, Self-Reflection) and describes their respective functions in the framework.",
+          "combined": false,
+          "decider_p": 0.978,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The mechanism functions through an iterative loop involving three primary components: an **Actor** (the LLM generating the actions or solutions), an **Evaluator** (which scores the trial using environment signals or test outcomes), and a **Self-Reflection model** (which analyzes the trajectory and feedback upon failure) [7], [16], [20].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Execution and Evaluation: The Actor attempts a task and generates a trajectory, which is then scored by the Evaluator (yielding binary success/failure or sparse scalar rewards) , .",
+      "citations": [
+        "12",
+        "17"
+      ],
+      "checks": [
+        {
+          "index": "12",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Actor, denoted as M a M_a M a ​ , generates text-based actions and outputs based on a policy conditioned on environmental observations, short-term trajectory history, and long-term memory of past reflections. The Evaluator, denoted as M e M_e M e ​ , assesses the quality of the Actor's outputs by assigning scores or feedback signals, which may be scalar rewards, binary success indicators, or other task-specific metrics.",
+          "reason": "The passage explicitly defines the Actor's role in generating actions and the Evaluator's role in assigning scores, including scalar rewards and binary success indicators.",
+          "combined": false,
+          "decider_p": 0.9951,
+          "decider_error": ""
+        },
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "An Actor (an LLM such as Chain-of-Thought or ReAct) takes actions; an Evaluator scores the trajectory with a single scalar reward; a Self-Reflection model turns that sparse scalar into a verbal critique",
+          "reason": "The source states that the Evaluator scores the trajectory with a single scalar reward.",
+          "combined": false,
+          "decider_p": 0.9511,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Execution and Evaluation:** The Actor attempts a task and generates a trajectory, which is then scored by the Evaluator (yielding binary success/failure or sparse scalar rewards) [12], [17].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Verbal Self-Critique: When an attempt fails, a self-reflection component translates the environmental feedback and trajectory into a short, natural-language critique or summary detailing what went wrong and what actions should be taken differently next time , , .",
+      "citations": [
+        "4",
+        "6",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In one short paragraph, diagnose specifically what went wrong in your approach, and state what you should do differently on the next attempt. Focus on acti",
+          "reason": "The source describes the reflection process as diagnosing what went wrong and stating what should be done differently on the next attempt.",
+          "combined": false,
+          "decider_p": 0.9918,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "After a failed trial, the agent converts the environment’s feedback into a natural-language summary of what went wrong and what to do differently, stores that summary in a memory buffer, and includes it in the prompt for the next attempt.",
+          "reason": "The source explicitly states that the agent converts environmental feedback into a natural-language summary detailing what went wrong and what to do differently.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In Reflexion, after an attempt fails, the agent writes a short natural language reflection on what went wrong and what to do differently, stores it in an episodic memory, and reads it on the next attempt.",
+          "reason": "The source explicitly states that after a failure, the agent writes a short natural language reflection detailing what went wrong and what to do differently.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Verbal Self-Critique:** When an attempt fails, a self-reflection component translates the environmental feedback and trajectory into a short, natural-language critique or summary detailing what went wrong and what actions should be taken differently next time [4], [6], [16].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Episodic Memory Storage: This critique is stored in a lightweight episodic memory buffer (typically bounded to retain the last one to three reflections to fit within the context window) , .",
+      "citations": [
+        "2",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The memory is deliberately kept small, with typically one to three reflections retained.",
+          "reason": "The source explicitly states that the memory is kept small and typically retains one to three reflections.",
+          "combined": false,
+          "decider_p": 0.9978,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Memory has two parts: short-term memory , the trajectory of the current attempt, and long-term memory , the accumulated reflections, bounded to the last one to three to fit the context window.",
+          "reason": "The source explicitly states that accumulated reflections are stored in long-term memory and are bounded to the last one to three to fit the context window.",
+          "combined": false,
+          "decider_p": 0.9092,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Episodic Memory Storage:** This critique is stored in a lightweight episodic memory buffer (typically bounded to retain the last one to three reflections to fit within the context window) [2], [16].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Contextual Prompting for Retries: On the next attempt, this stored reflection text is prepended or injected directly into the Actor's context or prompt , , .",
+      "citations": [
+        "2",
+        "4",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "On the next attempt, the reflection text is prepended to the Actor's context.",
+          "reason": "The source explicitly states that the reflection text is prepended to the Actor's context on the next attempt.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "After each failed trajectory, the agent writes a short, free-text reflection about what went wrong; on the next attempt, that reflection is prepended to its prompt.",
+          "reason": "The source explicitly states that the reflection is prepended to the prompt for the next attempt.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "On the next attempt the critique is injected into the prompt, so the agent is conditioned on its own lessons.",
+          "reason": "The source explicitly states that the stored critique (reflection text) is injected into the prompt for subsequent attempts.",
+          "combined": false,
+          "decider_p": 0.9974,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Contextual Prompting for Retries:** On the next attempt, this stored reflection text is prepended or injected directly into the Actor's context or prompt [2], [4], [13].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "By redefining the agent's effective policy as a combination of the frozen base model and the accumulated textual memory ($\\theta = \\{M_a, \\text{mem}$}), the \"policy update\" is rendered purely linguistic , .",
+      "citations": [
+        "2",
+        "29"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The \"policy update\" is therefore purely linguistic; no weights change.",
+          "reason": "The source explicitly states that the policy update is purely linguistic and that no model weights are altered.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": ""
+        },
+        {
+          "index": "29",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Optimization no longer touches the weights of M_a ; it edits the contents of mem . The policy is the pair (frozen model, accumulated text), and the only mutable part is the text.",
+          "reason": "The source states that optimization edits the memory (text) and that the only mutable part of the policy is the text.",
+          "combined": false,
+          "decider_p": 0.8892,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "By redefining the agent's effective policy as a combination of the frozen base model and the accumulated textual memory ($\\theta = \\{M_a, \\text{mem}$}), the \"policy update\" is rendered purely linguistic [2], [29].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The model weights remain entirely unchanged ($\\Delta \\theta = 0$), and the agent improves simply by conditioning its next-token predictions on its own past lessons , .",
+      "citations": [
+        "11",
+        "17"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The model's parameters are not updated; what changes is the conditioning text ( Shinn et al., 2023 ). The authors call this verbal reinforcement learning , and the approach works because modern LLMs can effectively condition on detailed descriptions of their own past failures.",
+          "reason": "The source confirms that model parameters are not updated and that the technique works because LLMs condition on past failures.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": ""
+        },
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Delta theta equals zero. Instead, the agent is reinforced solely through linguistic feedback. Reflection parameterizes the policy as a combination of that frozen LLM paired with a trainable episodic memory buffer.",
+          "reason": "The source explicitly states that the model weights do not change and that improvement is achieved by using a memory buffer of critiques.",
+          "combined": false,
+          "decider_p": 0.9572,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The model weights remain entirely unchanged ($\\Delta \\theta = 0$), and the agent improves simply by conditioning its next-token predictions on its own past lessons [11], [17].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

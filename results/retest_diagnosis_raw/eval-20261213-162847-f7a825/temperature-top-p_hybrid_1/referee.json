@@ -1,0 +1,1081 @@
+{
+  "summary": {
+    "statements": 26,
+    "cited": 26,
+    "uncited": 0,
+    "supported": 24,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.077,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Temperature and top-p (nucleus) sampling are two primary controls used in sequence to determine which next token an LLM selects during text generation .",
+      "raw": "Temperature and top-p (nucleus) sampling are two primary controls used in sequence to determine which next token an LLM selects during text generation [2, 3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While they work together in the sampling pipeline, they function through fundamentally different mechanisms: temperature rescales probabilities globally , whereas top-p performs a dynamic, adaptive truncation .",
+      "raw": "While they work together in the sampling pipeline, they function through fundamentally different mechanisms: temperature rescales probabilities globally [1, 29], whereas top-p performs a dynamic, adaptive truncation [8, 24].",
+      "citations": [
+        "1",
+        "29",
+        "8",
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Mechanism: Temperature ($T$) is applied to the model's raw output scores (logits) *before* the softmax function is computed .",
+      "raw": "**Mechanism:** Temperature ($T$) is applied to the model's raw output scores (logits) *before* the softmax function is computed [6, 12].",
+      "citations": [
+        "6",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Mathematically, every logit is divided by $T$ ($z' = z / T$) .",
+      "raw": "Mathematically, every logit is divided by $T$ ($z' = z / T$) [7, 14].",
+      "citations": [
+        "7",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It does not remove or truncate any tokens from the vocabulary; instead, it reshapes the entire probability distribution .",
+      "raw": "It does not remove or truncate any tokens from the vocabulary; instead, it reshapes the entire probability distribution [1, 19].",
+      "citations": [
+        "1",
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Effect of Low Temperature ($T < 1$): Dividing by a small number amplifies the differences between logits, creating a \"sharper\" or more \"peaky\" distribution .",
+      "raw": "**Effect of Low Temperature ($T < 1$):** Dividing by a small number amplifies the differences between logits, creating a \"sharper\" or more \"peaky\" distribution [6, 21].",
+      "citations": [
+        "6",
+        "21"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "High-probability tokens receive an even greater share of the probability mass, while low-probability tokens are pushed close to zero .",
+      "raw": "High-probability tokens receive an even greater share of the probability mass, while low-probability tokens are pushed close to zero [21].",
+      "citations": [
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "At $T \\to 0$ (greedy decoding), the model reliably picks the single most probable token, making outputs deterministic and repetitive .",
+      "raw": "At $T \\to 0$ (greedy decoding), the model reliably picks the single most probable token, making outputs deterministic and repetitive [16, 25, 29].",
+      "citations": [
+        "16",
+        "25",
+        "29"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Effect of High Temperature ($T > 1$): Dividing by a large number dampens the gaps between logits, flattening the distribution .",
+      "raw": "**Effect of High Temperature ($T > 1$):** Dividing by a large number dampens the gaps between logits, flattening the distribution [20, 21].",
+      "citations": [
+        "20",
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Probability mass spreads more uniformly across the vocabulary, giving weaker, less-likely candidates a significantly higher chance of selection .",
+      "raw": "Probability mass spreads more uniformly across the vocabulary, giving weaker, less-likely candidates a significantly higher chance of selection [6, 12, 17].",
+      "citations": [
+        "6",
+        "12",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This introduces creativity and variety, though excessively high temperatures risk generating incoherent text or word salad .",
+      "raw": "This introduces creativity and variety, though excessively high temperatures risk generating incoherent text or word salad [13, 25, 26].",
+      "citations": [
+        "13",
+        "25",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Mechanism: Top-p sampling operates *after* temperature scaling and the softmax function have converted logits into probabilities .",
+      "raw": "**Mechanism:** Top-p sampling operates *after* temperature scaling and the softmax function have converted logits into probabilities [2, 10].",
+      "citations": [
+        "2",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It sorts all candidate tokens in descending order of probability and walks down the list, accumulating a running total .",
+      "raw": "It sorts all candidate tokens in descending order of probability and walks down the list, accumulating a running total [9, 12, 26].",
+      "citations": [
+        "9",
+        "12",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It keeps the minimal subset of tokens\u2014the \"nucleus\"\u2014whose cumulative probability reaches the threshold $P$ (e.g., $P = 0.9$ or $90\\%$) .",
+      "raw": "It keeps the minimal subset of tokens\u2014the \"nucleus\"\u2014whose cumulative probability reaches the threshold $P$ (e.g., $P = 0.9$ or $90\\%$) [1, 9, 26].",
+      "citations": [
+        "1",
+        "9",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Truncation and Renormalization: All tokens falling outside this cumulative threshold are completely discarded and assigned a probability of zero .",
+      "raw": "**Truncation and Renormalization:** All tokens falling outside this cumulative threshold are completely discarded and assigned a probability of zero [7, 19].",
+      "citations": [
+        "7",
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The probabilities of the surviving tokens within the nucleus are then renormalized so they sum back up to 1.0, and the final token is sampled from this reduced set .",
+      "raw": "The probabilities of the surviving tokens within the nucleus are then renormalized so they sum back up to 1.0, and the final token is sampled from this reduced set [2, 10, 26].",
+      "citations": [
+        "2",
+        "10",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Adaptability: Unlike static methods like top-k, top-p dynamically adjusts its candidate pool based on model confidence :",
+      "raw": "**Adaptability:** Unlike static methods like top-k, top-p dynamically adjusts its candidate pool based on model confidence [24, 27]:",
+      "citations": [
+        "24",
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "*High confidence:* If a single top token holds 95% of the probability, a threshold of $P = 0.9$ requires only that single token (or very few) to satisfy the condition, tightening the selection .",
+      "raw": "*High confidence:* If a single top token holds 95% of the probability, a threshold of $P = 0.9$ requires only that single token (or very few) to satisfy the condition, tightening the selection [20, 23, 26].",
+      "citations": [
+        "20",
+        "23",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "*Low confidence:* If the probability mass is widely distributed across many plausible continuations, top-p automatically expands the nucleus to include dozens of tokens, preserving necessary creative diversity .",
+      "raw": "*Low confidence:* If the probability mass is widely distributed across many plausible continuations, top-p automatically expands the nucleus to include dozens of tokens, preserving necessary creative diversity [8, 20, 26].",
+      "citations": [
+        "8",
+        "20",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "*Disabled state:* Setting $P = 1.0$ turns off top-p restriction, allowing the model to consider the full distribution (still shaped by temperature) .",
+      "raw": "*Disabled state:* Setting $P = 1.0$ turns off top-p restriction, allowing the model to consider the full distribution (still shaped by temperature) [5, 23, 26].",
+      "citations": [
+        "5",
+        "23",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In standard inference stacks (such as Hugging Face Transformers or vLLM), order matters: temperature is applied first, and top-p filtering is applied second .",
+      "raw": "In standard inference stacks (such as Hugging Face Transformers or vLLM), **order matters**: temperature is applied first, and top-p filtering is applied second [3, 5, 11].",
+      "citations": [
+        "3",
+        "5",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because temperature changes the shape of the probability distribution before top-p cuts it, adjusting the temperature inadvertently affects the behavior of top-p :",
+      "raw": "Because temperature changes the shape of the probability distribution before top-p cuts it, **adjusting the temperature inadvertently affects the behavior of top-p** [3, 8, 15]:",
+      "citations": [
+        "3",
+        "8",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Raising the temperature flattens the distribution, causing the top tokens to lose individual dominance .",
+      "raw": "Raising the temperature flattens the distribution, causing the top tokens to lose individual dominance [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As a result, the model requires a larger number of lower-probability candidate tokens to accumulate to the $P$ threshold, automatically expanding the size of the nucleus even if the $P$ setting remains untouched .",
+      "raw": "As a result, the model requires a larger number of lower-probability candidate tokens to accumulate to the $P$ threshold, automatically expanding the size of the nucleus even if the $P$ setting remains untouched [3, 8].",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Lowering the temperature sharpens the distribution so aggressively that the top token easily dominates, rendering generous top-p thresholds (like $P = 0.95$) nearly irrelevant because the nucleus collapses down to just one or two top choices .",
+      "raw": "Lowering the temperature sharpens the distribution so aggressively that the top token easily dominates, rendering generous top-p thresholds (like $P = 0.95$) nearly irrelevant because the nucleus collapses down to just one or two top choices [5, 14].",
+      "citations": [
+        "5",
+        "14"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because of this direct interaction, API guidance and best practices typically recommend tuning temperature first to control overall randomness, leaving top-p at a stable default (such as $0.9$ or $0.95$) to trim only the erratic long tail of unlikely tokens, and changing one parameter at a time .",
+      "raw": "Because of this direct interaction, API guidance and best practices typically recommend tuning temperature first to control overall randomness, leaving top-p at a stable default (such as $0.9$ or $0.95$) to trim only the erratic long tail of unlikely tokens, and changing one parameter at a time [1, 3, 28].",
+      "citations": [
+        "1",
+        "3",
+        "28"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Temperature and top-p (nucleus) sampling are two primary controls used in sequence to determine which next token an LLM selects during text generation .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.862; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.862358,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Temperature and top-p (nucleus) sampling are two primary controls used in sequence to determine which next token an LLM selects during text generation .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.825; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.825062,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While they work together in the sampling pipeline, they function through fundamentally different mechanisms: temperature rescales probabilities globally , whereas top-p performs a dynamic, adaptive truncation .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.429; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.428993,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While they work together in the sampling pipeline, they function through fundamentally different mechanisms: temperature rescales probabilities globally , whereas top-p performs a dynamic, adaptive truncation .",
+      "index": "29",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.189 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.188999,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While they work together in the sampling pipeline, they function through fundamentally different mechanisms: temperature rescales probabilities globally , whereas top-p performs a dynamic, adaptive truncation .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.890; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.8903,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While they work together in the sampling pipeline, they function through fundamentally different mechanisms: temperature rescales probabilities globally , whereas top-p performs a dynamic, adaptive truncation .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.694; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.694407,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mechanism: Temperature ($T$) is applied to the model's raw output scores (logits) *before* the softmax function is computed .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.068 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.067649,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mechanism: Temperature ($T$) is applied to the model's raw output scores (logits) *before* the softmax function is computed .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960484,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mathematically, every logit is divided by $T$ ($z' = z / T$) .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.881; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.880691,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mathematically, every logit is divided by $T$ ($z' = z / T$) .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.685; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.684772,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It does not remove or truncate any tokens from the vocabulary; instead, it reshapes the entire probability distribution .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.510; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.510475,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It does not remove or truncate any tokens from the vocabulary; instead, it reshapes the entire probability distribution .",
+      "index": "19",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.063 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.063287,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Effect of Low Temperature ($T < 1$): Dividing by a small number amplifies the differences between logits, creating a \"sharper\" or more \"peaky\" distribution .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack sharper, peaky",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.776816,
+      "missing": [
+        "sharper",
+        "peaky"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Effect of Low Temperature ($T < 1$): Dividing by a small number amplifies the differences between logits, creating a \"sharper\" or more \"peaky\" distribution .",
+      "index": "21",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack sharper",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962111,
+      "missing": [
+        "sharper"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High-probability tokens receive an even greater share of the probability mass, while low-probability tokens are pushed close to zero .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95255,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At $T \\to 0$ (greedy decoding), the model reliably picks the single most probable token, making outputs deterministic and repetitive .",
+      "index": "16",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 0",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.568272,
+      "missing": [
+        "0"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At $T \\to 0$ (greedy decoding), the model reliably picks the single most probable token, making outputs deterministic and repetitive .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.699; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.69914,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At $T \\to 0$ (greedy decoding), the model reliably picks the single most probable token, making outputs deterministic and repetitive .",
+      "index": "29",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956122,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Effect of High Temperature ($T > 1$): Dividing by a large number dampens the gaps between logits, flattening the distribution .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937736,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Effect of High Temperature ($T > 1$): Dividing by a large number dampens the gaps between logits, flattening the distribution .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.719; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.718978,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Probability mass spreads more uniformly across the vocabulary, giving weaker, less-likely candidates a significantly higher chance of selection .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.221; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.221165,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Probability mass spreads more uniformly across the vocabulary, giving weaker, less-likely candidates a significantly higher chance of selection .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.099 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.099401,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Probability mass spreads more uniformly across the vocabulary, giving weaker, less-likely candidates a significantly higher chance of selection .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.522; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.522259,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This introduces creativity and variety, though excessively high temperatures risk generating incoherent text or word salad .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.711; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.710848,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This introduces creativity and variety, though excessively high temperatures risk generating incoherent text or word salad .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.899598,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This introduces creativity and variety, though excessively high temperatures risk generating incoherent text or word salad .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.846; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.846489,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mechanism: Top-p sampling operates *after* temperature scaling and the softmax function have converted logits into probabilities .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909581,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mechanism: Top-p sampling operates *after* temperature scaling and the softmax function have converted logits into probabilities .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921659,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It sorts all candidate tokens in descending order of probability and walks down the list, accumulating a running total .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.872; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.872131,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It sorts all candidate tokens in descending order of probability and walks down the list, accumulating a running total .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933565,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It sorts all candidate tokens in descending order of probability and walks down the list, accumulating a running total .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934683,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It keeps the minimal subset of tokens\u2014the \"nucleus\"\u2014whose cumulative probability reaches the threshold $P$ (e.g., $P = 0.9$ or $90\\%$) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948103,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It keeps the minimal subset of tokens\u2014the \"nucleus\"\u2014whose cumulative probability reaches the threshold $P$ (e.g., $P = 0.9$ or $90\\%$) .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.915556,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It keeps the minimal subset of tokens\u2014the \"nucleus\"\u2014whose cumulative probability reaches the threshold $P$ (e.g., $P = 0.9$ or $90\\%$) .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947551,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Truncation and Renormalization: All tokens falling outside this cumulative threshold are completely discarded and assigned a probability of zero .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.167 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.166532,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Truncation and Renormalization: All tokens falling outside this cumulative threshold are completely discarded and assigned a probability of zero .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.912; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.912426,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The probabilities of the surviving tokens within the nucleus are then renormalized so they sum back up to 1.0, and the final token is sampled from this reduced set .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962893,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The probabilities of the surviving tokens within the nucleus are then renormalized so they sum back up to 1.0, and the final token is sampled from this reduced set .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.668; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.668494,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The probabilities of the surviving tokens within the nucleus are then renormalized so they sum back up to 1.0, and the final token is sampled from this reduced set .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.310; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.309915,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Adaptability: Unlike static methods like top-k, top-p dynamically adjusts its candidate pool based on model confidence :",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934337,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Adaptability: Unlike static methods like top-k, top-p dynamically adjusts its candidate pool based on model confidence :",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930512,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*High confidence:* If a single top token holds 95% of the probability, a threshold of $P = 0.9$ requires only that single token (or very few) to satisfy the condition, tightening the selection .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.872817,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*High confidence:* If a single top token holds 95% of the probability, a threshold of $P = 0.9$ requires only that single token (or very few) to satisfy the condition, tightening the selection .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.897; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.897444,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*High confidence:* If a single top token holds 95% of the probability, a threshold of $P = 0.9$ requires only that single token (or very few) to satisfy the condition, tightening the selection .",
+      "index": "26",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 95",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.839398,
+      "missing": [
+        "95"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Low confidence:* If the probability mass is widely distributed across many plausible continuations, top-p automatically expands the nucleus to include dozens of tokens, preserving necessary creative diversity .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.300; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.300188,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Low confidence:* If the probability mass is widely distributed across many plausible continuations, top-p automatically expands the nucleus to include dozens of tokens, preserving necessary creative diversity .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.845; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.845144,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Low confidence:* If the probability mass is widely distributed across many plausible continuations, top-p automatically expands the nucleus to include dozens of tokens, preserving necessary creative diversity .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.253; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.252689,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Disabled state:* Setting $P = 1.0$ turns off top-p restriction, allowing the model to consider the full distribution (still shaped by temperature) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.779; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.779311,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Disabled state:* Setting $P = 1.0$ turns off top-p restriction, allowing the model to consider the full distribution (still shaped by temperature) .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.823; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.823293,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Disabled state:* Setting $P = 1.0$ turns off top-p restriction, allowing the model to consider the full distribution (still shaped by temperature) .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.739; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.73915,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In standard inference stacks (such as Hugging Face Transformers or vLLM), order matters: temperature is applied first, and top-p filtering is applied second .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946353,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In standard inference stacks (such as Hugging Face Transformers or vLLM), order matters: temperature is applied first, and top-p filtering is applied second .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.848; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.848202,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In standard inference stacks (such as Hugging Face Transformers or vLLM), order matters: temperature is applied first, and top-p filtering is applied second .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.832; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.831681,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because temperature changes the shape of the probability distribution before top-p cuts it, adjusting the temperature inadvertently affects the behavior of top-p :",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943998,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because temperature changes the shape of the probability distribution before top-p cuts it, adjusting the temperature inadvertently affects the behavior of top-p :",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953759,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because temperature changes the shape of the probability distribution before top-p cuts it, adjusting the temperature inadvertently affects the behavior of top-p :",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.919658,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Raising the temperature flattens the distribution, causing the top tokens to lose individual dominance .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942338,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As a result, the model requires a larger number of lower-probability candidate tokens to accumulate to the $P$ threshold, automatically expanding the size of the nucleus even if the $P$ setting remains untouched .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.528; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.527591,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As a result, the model requires a larger number of lower-probability candidate tokens to accumulate to the $P$ threshold, automatically expanding the size of the nucleus even if the $P$ setting remains untouched .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949131,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Lowering the temperature sharpens the distribution so aggressively that the top token easily dominates, rendering generous top-p thresholds (like $P = 0.95$) nearly irrelevant because the nucleus collapses down to just one or two top choices .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 0.95",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.568842,
+      "missing": [
+        "0.95"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Lowering the temperature sharpens the distribution so aggressively that the top token easily dominates, rendering generous top-p thresholds (like $P = 0.95$) nearly irrelevant because the nucleus collapses down to just one or two top choices .",
+      "index": "14",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 0.95",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.545709,
+      "missing": [
+        "0.95"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because of this direct interaction, API guidance and best practices typically recommend tuning temperature first to control overall randomness, leaving top-p at a stable default (such as $0.9$ or $0.95$) to trim only the erratic long tail of unlikely tokens, and changing one parameter at a time .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.756; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.755682,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because of this direct interaction, API guidance and best practices typically recommend tuning temperature first to control overall randomness, leaving top-p at a stable default (such as $0.9$ or $0.95$) to trim only the erratic long tail of unlikely tokens, and changing one parameter at a time .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.771; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.771226,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because of this direct interaction, API guidance and best practices typically recommend tuning temperature first to control overall randomness, leaving top-p at a stable default (such as $0.9$ or $0.95$) to trim only the erratic long tail of unlikely tokens, and changing one parameter at a time .",
+      "index": "28",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.134 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.133766,
+      "missing": [
+        "0.95"
+      ],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "claims": 2,
+    "uncited": 0,
+    "supported": 2,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The 'L' in the SOLID design principles stands for the Liskov Substitution Principle (LSP) .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "SOLID is an acronym that stands for the following design principles: the Single Responsibility Principle (SRP), Open-Closed Principle (OCP), Liskov Substitution Principle (LSP), Interface Segregation Principle (ISP) and Dependency Inversion Principle (DIP).",
+          "reason": "The source explicitly lists Liskov Substitution Principle (LSP) as one of the principles in the SOLID acronym.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The 'L' in the SOLID design principles stands for the Liskov Substitution Principle (LSP) [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This principle requires that a child, sub, or derived class should be substitutable for its base class without causing unexpected behavior .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A child/sub/derived class should be substitutable for its base class without causing unexpected behavior.",
+          "reason": "The source explicitly defines the Liskov Substitution Principle using the exact phrasing of the claim.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This principle requires that a child, sub, or derived class should be substitutable for its base class without causing unexpected behavior [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

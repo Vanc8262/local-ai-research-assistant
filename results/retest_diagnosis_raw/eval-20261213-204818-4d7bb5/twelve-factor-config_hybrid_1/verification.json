@@ -1,0 +1,277 @@
+{
+  "summary": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 15,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Where Configuration Lives: Configuration—such as database credentials, API keys, and external service URLs—should be stored in environment variables (or the \"environment\") rather than hardcoded into the codebase .",
+      "citations": [
+        "1",
+        "2",
+        "4",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Config is everything likely to differ between deploys: database addresses, credentials for external services and per-deploy hostnames. The twelve-factor app keeps it strictly apart from code",
+          "reason": "The source explicitly states that configuration items like credentials should be kept strictly apart from the codebase.",
+          "combined": false,
+          "decider_p": 0.9957,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "🔎3.Configuration: Configuration should be stored in environment variables. This allows the same codebase to be deployed in different environments without code changes, adhering to the principle of separation of code and configuration.",
+          "reason": "The passage explicitly states that configuration should be stored in environment variables to avoid hardcoding.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Config: Store configuration in the environment.",
+          "reason": "The source explicitly states under the 'Config' factor that configuration should be stored in the environment.",
+          "combined": false,
+          "decider_p": 0.9936,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Config: Configuration should be stored in the environment, rather than in the codebase.",
+          "reason": "The source explicitly states that configuration values like database credentials should be stored in the environment instead of the codebase.",
+          "combined": false,
+          "decider_p": 0.9972,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Where Configuration Lives:** Configuration—such as database credentials, API keys, and external service URLs—should be stored in environment variables (or the \"environment\") rather than hardcoded into the codebase [1, 2, 4, 6].",
+      "verdict": "supported",
+      "support": "4 of 4"
+    },
+    {
+      "text": "Storing configuration in the environment allows the exact same codebase to be deployed across different environments (such as development, staging, and production) without making any code changes, maintaining a strict separation between code and configuration .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Configuration should be stored in environment variables. This allows the same codebase to be deployed in different environments without code changes, adhering to the principle of separation of code and configuration.",
+          "reason": "The passage explicitly states that storing configuration in environment variables enables deploying the same codebase across different environments without code changes while maintaining separation between code and configuration.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Storing configuration in the environment allows the exact same codebase to be deployed across different environments (such as development, staging, and production) without making any code changes, maintaining a strict separation between code and configuration [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "How Backing Services Are Treated: Backing services (defined as any service the app consumes over a network as part of its normal operation, such as databases, message queues, caching systems, and external storage) must be treated as \"attached resources\" .",
+      "citations": [
+        "1",
+        "2",
+        "8",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| IV. Backing services | Treat backing services as attached resources | Databases and queues are swappable connections |",
+          "reason": "The source explicitly lists 'Backing services' as factor IV with the principle 'Treat backing services as attached resources', directly supporting the claim.",
+          "combined": false,
+          "decider_p": 0.9835,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "🔎9.Backing Services: Backing services (e.g., databases, message queues, caching systems) should be treated as attached resources.",
+          "reason": "The source explicitly states that backing services should be treated as attached resources.",
+          "combined": false,
+          "decider_p": 0.992,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Key takeaway Treat backing services as attached resources.",
+          "reason": "The source explicitly lists 'Treat backing services as attached resources' as the key takeaway for the Backing Services factor.",
+          "combined": false,
+          "decider_p": 0.996,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Backing services, such as databases, message queues, and caches, are treated as attached resources, accessed over the network.",
+          "reason": "The source explicitly states that backing services are treated as attached resources accessed over the network, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9744,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**How Backing Services Are Treated:** Backing services (defined as any service the app consumes over a network as part of its normal operation, such as databases, message queues, caching systems, and external storage) must be treated as \"attached resources\" [1, 2, 8, 9].",
+      "verdict": "supported",
+      "support": "4 of 4"
+    },
+    {
+      "text": "The methodology states that the application should make no distinction between local and third-party services; instead, they are accessed via locators or credentials stored in the configuration .",
+      "citations": [
+        "5",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "External services (databases, caches, message brokers) should be accessed via URLs or other locators stored in the config.",
+          "reason": "The source confirms access via locators/config but does not mention distinguishing between local and third-party services.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A 12-factor app makes no distinction between local and third-party services, treating them all as resources that can be attached or detached as needed.",
+          "reason": "The passage explicitly states that the methodology treats local and third-party services identically as attachable resources.",
+          "combined": false,
+          "decider_p": 0.9848,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The methodology states that the application should make no distinction between local and third-party services; instead, they are accessed via locators or credentials stored in the configuration [5, 9].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Because they are decoupled through configuration, backing services can be swapped out, replaced, or scaled independently (for instance, switching from a local database to a managed one, or changing message queue providers) without requiring any modifications to the application's core source code .",
+      "citations": [
+        "2",
+        "3",
+        "6",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Backing services (e.g., databases, message queues, caching systems) should be treated as attached resources. They can be swapped without code changes, allowing flexibility in infrastructure.",
+          "reason": "The passage explicitly states that backing services can be swapped without code changes, which directly supports the claim.",
+          "combined": false,
+          "decider_p": 0.9921,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Backing services (IV). The factor says a local Postgres and a managed one should be interchangeable through config.",
+          "reason": "The source explicitly states that backing services like databases and queues can be swapped without code changes using configuration.",
+          "combined": false,
+          "decider_p": 0.97,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The application should be designed to be decoupled from backing services, such as databases and message queues, so that they can be swapped out or scaled independently.",
+          "reason": "The passage explicitly states that the application must be decoupled from backing services to allow them to be swapped out or scaled independently.",
+          "combined": false,
+          "decider_p": 0.876,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This way, the service's source can be changed without affecting the app's core code. [...] For example, an app that uses a message queuing system is best if it can easily change from RabbitMQ to ZeroMQ to ActiveMQ by only changing configuration information.",
+          "reason": "The passage explicitly states that backing services can be swapped by changing configuration without modifying the core code, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because they are decoupled through configuration, backing services can be swapped out, replaced, or scaled independently (for instance, switching from a local database to a managed one, or changing message queue providers) without requiring any modifications to the application's core source code [2, 3, 6, 7].",
+      "verdict": "supported",
+      "support": "4 of 4"
+    },
+    {
+      "text": "The Twelve-Factor App methodology was written by Adam Wiggins and was drawn from his experiences at Heroku .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Written by Adam Wiggins and drawn from experience at Heroku",
+          "reason": "The source explicitly states the author and origin matching the claim.",
+          "combined": false,
+          "decider_p": 0.9797,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Twelve-Factor App methodology was written by Adam Wiggins and was drawn from his experiences at Heroku [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

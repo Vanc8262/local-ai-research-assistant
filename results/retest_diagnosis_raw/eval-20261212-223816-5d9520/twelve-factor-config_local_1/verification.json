@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 2,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "A twelve-factor app stores configuration in environment variables, which are also shortened to env vars or env . states that every deployment utilizes a different configuration, which is defined either in an envfile or with secrets .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A twelve-factor app stores config in environment variables (often shortened to env vars or env ) Every deployment uses a different configuration which is defined in a envfile or with secrets (see e.g. https://github.com/ITISFoundation/osparc-ops/tree/master/services/simcore )",
+          "reason": "The source explicitly states that a twelve-factor app uses environment variables (shortened to env vars or env) and that every deployment uses a different configuration defined in an envfile or with secrets.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "A twelve-factor app stores configuration in environment variables, which are also shortened to env vars or env [1]. [1] states that every deployment utilizes a different configuration, which is defined either in an envfile or with secrets [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Regarding backing services, states that a twelve-factor application treats backing services, such as data stores and message queues, as attached or replaceable resources .",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "treat[s] backing services (e.g. data stores, message queues, etc.) as attached/replaceable resources",
+          "reason": "The source explicitly states that a twelve-factor application treats backing services like data stores and message queues as attached/replaceable resources.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Regarding backing services, [4] states that a twelve-factor application treats backing services, such as data stores and message queues, as attached or replaceable resources [4].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The methodology was introduced in 2011 . and cite A.",
+      "citations": [
+        "3",
+        "2",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Twelve-Factor app methodology was introduced in 2011, intending to raise awareness, provide shared vocabulary and offer broad conceptual solutions.",
+          "reason": "The source explicitly states that the Twelve-Factor app methodology was introduced in 2011.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The provided passages do not mention when the methodology was introduced.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "no source has this number",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The methodology was introduced in 2011 [3]. [2] and [9] cite A.",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Wiggins, The Twelve-Factor App, Heroku, 2011 as a reference , .",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[1]. A. Wiggins, The Twelve-Factor App, Heroku, 2011.",
+          "reason": "The source explicitly lists the cited work in its reference section.",
+          "combined": false,
+          "decider_p": 0.9944,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "no source has this number",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Wiggins, The Twelve-Factor App, Heroku, 2011 as a reference [2], [9].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    }
+  ]
+}

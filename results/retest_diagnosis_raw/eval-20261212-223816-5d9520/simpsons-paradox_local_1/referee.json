@@ -1,0 +1,165 @@
+{
+  "summary": {
+    "statements": 6,
+    "cited": 6,
+    "uncited": 0,
+    "supported": 6,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.5,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Simpson's Paradox is described as a fascinating and dangerous phenomenon in data analysis .",
+      "raw": "Simpson's Paradox is described as a fascinating and dangerous phenomenon in data analysis [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It occurs when a trend appears in different groups of data, but that trend disappears or reverses when those groups are combined .",
+      "raw": "It occurs when a trend appears in different groups of data, but that trend disappears or reverses when those groups are combined [1, 7].",
+      "citations": [
+        "1",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This paradox can lead to completely wrong conclusions if surface-level statistics are not examined .",
+      "raw": "This paradox can lead to completely wrong conclusions if surface-level statistics are not examined [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, the direction of an association at the population level may be reversed within the subgroups that comprise that population .",
+      "raw": "Specifically, the direction of an association at the population level may be reversed within the subgroups that comprise that population [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The classic real-world dataset used to illustrate this paradox is UC Berkeley\u2019s 1973 graduate admissions data .",
+      "raw": "The classic real-world dataset used to illustrate this paradox is UC Berkeley\u2019s 1973 graduate admissions data [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In this data, women appeared to be discriminated against in the overall admission rates, but when the data was examined by department, women actually had equal or higher admission rates than men .",
+      "raw": "In this data, women appeared to be discriminated against in the overall admission rates, but when the data was examined by department, women actually had equal or higher admission rates than men [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Simpson's Paradox is described as a fascinating and dangerous phenomenon in data analysis .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967382,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It occurs when a trend appears in different groups of data, but that trend disappears or reverses when those groups are combined .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944791,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It occurs when a trend appears in different groups of data, but that trend disappears or reverses when those groups are combined .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970927,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This paradox can lead to completely wrong conclusions if surface-level statistics are not examined .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.461; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.460675,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, the direction of an association at the population level may be reversed within the subgroups that comprise that population .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.912; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.911627,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The classic real-world dataset used to illustrate this paradox is UC Berkeley\u2019s 1973 graduate admissions data .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962422,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In this data, women appeared to be discriminated against in the overall admission rates, but when the data was examined by department, women actually had equal or higher admission rates than men .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944923,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

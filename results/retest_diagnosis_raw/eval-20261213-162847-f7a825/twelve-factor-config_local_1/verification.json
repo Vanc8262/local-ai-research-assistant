@@ -1,0 +1,88 @@
+{
+  "summary": {
+    "claims": 3,
+    "uncited": 0,
+    "supported": 3,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Configuration that differs between deployments must be kept in the environment .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Configuration that varies between deployments should be stored in the environment.",
+          "reason": "The Twelve-Factor App methodology explicitly states that configuration differing between deployments should be stored in the environment.",
+          "combined": false,
+          "decider_p": 0.9893,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Configuration that differs between deployments must be kept in the environment [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Backing services are treated as attached resources and are attached and detached by the execution environment .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "IV Backing services All backing services are treated as attached resources and attached and detached by the execution environment.",
+          "reason": "The passage explicitly states this requirement under Factor IV of the Twelve-Factor App methodology.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Backing services are treated as attached resources and are attached and detached by the execution environment [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Specific backing services, such as data stores and message queues, are treated as attached or replaceable resources .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "treat[s] backing services (e.g. data stores, message queues, etc.) as attached/replaceable resources",
+          "reason": "The source explicitly states that backing services such as data stores and message queues are treated as attached/replaceable resources.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Specific backing services, such as data stores and message queues, are treated as attached or replaceable resources [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

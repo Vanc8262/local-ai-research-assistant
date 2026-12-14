@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.917,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 12,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "The process involves a judge that evaluates the tests against quality gates including mutation score, hidden faults, flakiness, and guard mechanisms .",
+      "after": "The process involves a judge [3].",
+      "reason": "The source lists these metrics alongside 'judge' but does not explicitly state that a judge evaluates the tests against all of them as described in the claim."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 8,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.875,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "One source mentions that a sample application follows the methodology described at 12factor.net .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.21, confidence 0.26); The source explicitly defines a twelve-factor app as one following the methodology at 12factor.net."
+    }
+  ]
+}

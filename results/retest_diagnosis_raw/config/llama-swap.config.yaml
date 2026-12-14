@@ -1,0 +1,83 @@
+# llama-swap: serves the local models on 127.0.0.1:1234.
+# Start it with scripts/start_llama_swap.ps1, which finds llama-server (installed by
+# scripts/install_llama_cpp.ps1) and the GGUF files (in D:\models) and sets the
+# LLAMA_SERVER, GEMMA_GGUF, QWEN_GGUF, NOMIC_GGUF, REFEREE_GGUF, MINICHECK_GGUF and GUARDIAN_GGUF environment variables this
+# file reads. llama-swap substitutes the env macros across the whole file when it loads it and
+# fails if any variable is unset, so the script sets every one (REFEREE_GGUF to a placeholder
+# path that does not exist when no referee is set).
+#
+# Why: LM Studio leaves llama-server's 8 GiB host prompt cache on and runs 4 slots, so the
+# server grew from 5.7 to 12.1 GB during one verification and free RAM fell to 324 MB.
+# With the flags below it stayed at 4.6 GB, with 7.4 GB free and 77 tok/s instead of 70
+# (2026-11-11, Gemma 4 E4B, 32K; see README "Model server").
+#   -cram 0       no host prompt cache (the growth)
+#   -np 1 -kvu    one slot; we send one request at a time
+#   -lm mmap      map the GGUF without locking it in RAM (LM Studio uses mmap+mlock)
+#   --no-mmproj   no vision projector for text work (~0.95 GB)
+# Lazy mode (-lzm on) was tested too: it saved nothing and cost 17% speed, so it is off.
+# Model ids match the `model` names in assistant.toml.
+
+healthCheckTimeout: 300
+startPort: 10001
+
+macros:
+  server: '"${env.LLAMA_SERVER}" --host 127.0.0.1 --port ${PORT}'
+  lean: "-ngl 99 -lm mmap -cram 0 -np 1 -kvu -fa auto -t 4 --no-mmproj"
+
+models:
+  "gemma-4-e4b-qat":
+    cmd: |
+      ${server} -m "${env.GEMMA_GGUF}" -c 32768 ${lean}
+  # QWEN_DRAFT_ARGS adds the MTP draft (Qwen3.5-9B-MTP-ONLY, a4lg) for speculative decoding: decode at a
+  # 16K prompt went from 48.8 to 81.1 tok/s with the same tools score, for 1.3 GB more VRAM (7.8 GB at 32K)
+  # and ~9% slower prefill (results/qwen4_probe_2026-12-05.md, side arm S1). Without the draft file the
+  # start script sets a no-op flag and Qwen runs as before.
+  "qwen3.5-9b":
+    cmd: |
+      ${server} -m "${env.QWEN_GGUF}" -c 32768 ${lean} ${env.QWEN_DRAFT_ARGS}
+  # The chat referee used in calibration (the pinned bench v1 referee is referee-minicheck). Without a REFEREE_GGUF the start script points it at a file that
+  # does not exist, so only a request for "referee" fails; `assistant referee` needs the real file.
+  "referee":
+    cmd: |
+      ${server} -m "${env.REFEREE_GGUF}" -c 32768 ${lean}
+  # Qwen4-35B-A3B fit probe (research/ideas/qwen4-35b-a3b-plan.md in the project files). It runs on its
+  # own llama.cpp build (LLAMA_SERVER_QWEN4, needs PR #33626) so the other models keep theirs.
+  # --lazy-mode on with -ot per_layer_token_embd=CPU leaves the ~11 GB n-gram table in the mapped file
+  # and reads rows from disk on demand; that is the only way it fits 16 GB of RAM. QWEN4_ARGS holds the
+  # per-configuration flags the probe tunes: --n-cpu-moe N, or -cmoe --moe-cache-mib M, plus MTP
+  # (--spec-type draft-mtp --spec-draft-n-max 2) or --reasoning off.
+  "qwen4-35b-a3b":
+    cmd: |
+      "${env.LLAMA_SERVER_QWEN4}" --host 127.0.0.1 --port ${PORT} -m "${env.QWEN4_GGUF}" -c 32768 ${lean} --lazy-mode on -ot per_layer_token_embd=CPU ${env.QWEN4_ARGS}
+  # referee-minicheck is the pinned bench v1 referee; referee-guardian was a calibration candidate. 8K context fits six passages and a sentence.
+  "referee-minicheck":
+    cmd: |
+      ${server} -m "${env.MINICHECK_GGUF}" -c 8192 ${lean}
+  "referee-guardian":
+    cmd: |
+      ${server} -m "${env.GUARDIAN_GGUF}" -c 8192 ${lean} --jinja
+  "text-embedding-nomic-embed-text-v1.5":
+    cmd: |
+      ${server} -m "${env.NOMIC_GGUF}" --embedding --pooling mean -c 2048 -b 2048 -ub 2048 -ngl 99 -np 1 -lm mmap -cram 0
+
+groups:
+  # Gemma and the embedding model stay loaded together (codex research uses both).
+  "research":
+    swap: false
+    exclusive: true
+    members: ["gemma-4-e4b-qat", "text-embedding-nomic-embed-text-v1.5"]
+  # Loading the backup model unloads the research group, and the other way round.
+  "backup":
+    swap: true
+    exclusive: true
+    members: ["qwen3.5-9b"]
+  # Qwen4 loads alone: at 2-bit it fills the GPU by itself.
+  "qwen4":
+    swap: true
+    exclusive: true
+    members: ["qwen4-35b-a3b"]
+  # The referee loads alone: it unloads the research group while it judges.
+  "referee":
+    swap: true
+    exclusive: true
+    members: ["referee", "referee-minicheck", "referee-guardian"]

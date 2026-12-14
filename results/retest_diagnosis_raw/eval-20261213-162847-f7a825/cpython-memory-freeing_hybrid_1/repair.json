@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 3,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.824,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 21,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 17,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 23,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Every time an object is created, assigned, passed to a function, or added to a container (like a list), its reference count increases.",
+      "after": "Every time an object is created, assigned, passed to a function, or added to a container (like a list), its reference count increases [2].",
+      "reason": "The passage explicitly states that the count starts at 1 upon creation and increments upon assignment of a new reference."
+    },
+    {
+      "action": "cited",
+      "before": "Conversely, when a reference goes out of scope, is deleted using `del`, or is reassigned, the reference count decreases .",
+      "after": "Conversely, when a reference goes out of scope, is deleted using `del`, or is reassigned, the reference count decreases [10].",
+      "reason": "The source explicitly states that when references are deleted or go out of scope, the reference count decreases."
+    },
+    {
+      "action": "cited",
+      "before": "Limitation: Reference counting alone cannot handle reference cycles (or circular references), which occur when two or more objects point to each other (e.g., Object A points to Object B, and Object B points to Object A) .",
+      "after": "**Limitation:** Reference counting alone cannot handle **reference cycles** (or circular references), which occur when two or more objects point to each other (e.g., Object A points to Object B, and Object B points to Object A) [10].",
+      "reason": "The passage directly states that reference counting cannot handle circular references."
+    }
+  ]
+}

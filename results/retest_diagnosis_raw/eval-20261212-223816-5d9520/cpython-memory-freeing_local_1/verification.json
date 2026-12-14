@@ -1,0 +1,105 @@
+{
+  "summary": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "To handle groups of objects that point to each other, the goal of one work was to find an algorithm that efficiently combines both tracing and reference counting approaches to collect cycles in partially reference counted heaps .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The goal of this work is to find an algorithm, to efficiently combine both approaches and collect cycles in partially reference counted heaps, a problem which is typically found in compiler-level language integrations, while keeping the impact on both integrated technologies and their existing garbage collector low.",
+          "reason": "The abstract explicitly states the goal of the work was to find an algorithm that efficiently combines tracing and reference counting to collect cycles in partially reference counted heaps.",
+          "combined": false,
+          "decider_p": 0.9918,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "To handle groups of objects that point to each other, the goal of one work was to find an algorithm that efficiently combines both tracing and reference counting approaches to collect cycles in partially reference counted heaps [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Regarding general memory management, CPython's periodic gen-2 garbage collection walks the set of long-lived objects .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "CPython's periodic gen-2 garbage collection walks that whole set, and because it holds the GIL while it runs, the event loop freezes",
+          "reason": "The source explicitly states that CPython's periodic gen-2 garbage collection walks the set of long-lived objects.",
+          "combined": false,
+          "decider_p": 0.9482,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Regarding general memory management, CPython's periodic gen-2 garbage collection walks the set of long-lived objects [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "An integration that manages CPython's garbage collector can keep event-loop pauses small on large instances .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Home Assistant integration that manages CPython's garbage collector to keep event-loop pauses small on large instances.",
+          "reason": "The source explicitly states that the integration manages CPython's garbage collector to keep event-loop pauses small on large instances.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "An integration that manages CPython's garbage collector can keep event-loop pauses small on large instances [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This integration can schedule a daily maintenance process which performs a full reset that reclaims anything frozen earlier that has since become garbage .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Daily maintenance (optional) — once a day, unfreeze() + collect() + freeze() : a full reset that reclaims anything frozen earlier that has since become garbage (the small leak the cheap re-freeze leaves), then re-freezes the current live set.",
+          "reason": "The source explicitly describes the daily maintenance process as a full reset that reclaims frozen garbage.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This integration can schedule a daily maintenance process which performs a full reset that reclaims anything frozen earlier that has since become garbage [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

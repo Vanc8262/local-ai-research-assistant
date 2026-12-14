@@ -1,0 +1,550 @@
+{
+  "summary": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 24,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "In hybrid retrieval, combining results from keyword search (such as BM25) and vector search poses a challenge because their raw score scales are fundamentally incompatible—for instance, keyword scores have no upper limit, whereas cosine similarity vector scores typically fall within a restricted range (e.g., 0.333 to 1.00) .",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Azure’s documentation lists BM25 scores as having no upper limit, while its cosine vector scores sit between 0.333 and 1.00.",
+          "reason": "The passage directly confirms the incompatible score scales and provides the specific ranges for BM25 and cosine vector scores.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In hybrid retrieval, combining results from keyword search (such as BM25) and vector search poses a challenge because their raw score scales are fundamentally incompatible—for instance, keyword scores have no upper limit, whereas cosine similarity vector scores typically fall within a restricted range (e.g., 0.333 to 1.00) [11].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Reciprocal Rank Fusion (RRF) resolves this by entirely bypassing raw scores and focusing solely on the ordinal rank positions of documents within each result list .",
+      "citations": [
+        "2",
+        "11",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reciprocal Rank Fusion (RRF): Gives each document the sum of 1 / (k + rank) over the lists it appears in, with k = 60 as in the 2009 paper by Cormack, Clarke, and Büttcher.\nIt uses only ranks, so it needs no score normalization or tuning.",
+          "reason": "The source states that RRF uses only ranks and avoids the need for score normalization or tuning.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reciprocal rank fusion ignores the scores.",
+          "reason": "The passage explicitly states that RRF ignores scores and focuses on a ranking calculation based on position.",
+          "combined": false,
+          "decider_p": 0.9846,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "RRF ignores raw score values and looks only at the rank position (1st place, 2nd place, 3rd place) of each document in both result lists.",
+          "reason": "The source explicitly states that RRF bypasses raw score values and focuses solely on the document's rank position.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Reciprocal Rank Fusion (RRF) resolves this by entirely bypassing raw scores and focusing solely on the ordinal rank positions of documents within each result list [2, 11, 13].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Independent Parallel Retrieval: The system executes keyword search and vector search in parallel, each producing its own ranked list of document results where ranks typically start at 1 for the top result .",
+      "citations": [
+        "1",
+        "3",
+        "8",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Hybrid search runs lexical (BM25) and semantic (vector) retrieval in parallel, then fuses the two ranked lists with RRF → the default pattern in Elasticsearch, OpenSearch, and Azure AI Search.",
+          "reason": "The passage explicitly states that lexical and semantic retrieval runs in parallel, generating ranked lists.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Imagine you have results from a vector search (List V) and a keyword search (List K):",
+          "reason": "The source describes the use of separate vector and keyword results and states that ranks typically start at 1, but it does not explicitly state that these retrievals occur in parallel.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Run BM25 and vector search in parallel, not sequentially\nrank_i(d) is the 1-based rank of document d in result list i",
+          "reason": "The source specifies running searches in parallel and defines the rank as 1-based.",
+          "combined": false,
+          "decider_p": 0.9981,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Run each retriever on its own. Each returns a ranked list.",
+          "reason": "the decider doubts it (p 0.80, confidence 0.27); The text confirms that each retriever runs independently and produces a ranked list, and specifies that Rank 1 receives the first score in the ranking formula.",
+          "combined": false,
+          "decider_p": 0.7971,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Independent Parallel Retrieval:** The system executes keyword search and vector search in parallel, each producing its own ranked list of document results where ranks typically start at 1 for the top result [1, 3, 8, 11].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "Applying the RRF Formula: For every document appearing in one or more of the result lists, RRF calculates a combined score by summing the reciprocal of its rank adjusted by a constant $k$ across all lists :",
+      "citations": [
+        "1",
+        "3",
+        "5",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For a document d appearing in one or more ranked lists, its RRF score is the sum of reciprocal ranks across all lists: RRFscore(d) = ∑ 1/(k + r(d)) , where r(d) is the document’s rank in each list (1 = best) and k is a constant that dampens the impact of top-ranked outliers.",
+          "reason": "The passage explicitly states that the RRF score is the sum of reciprocal ranks adjusted by constant k for documents appearing in multiple lists.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The RRF score for a document d is calculated by summing the reciprocal of its rank in each list, adjusted by a constant k: RRF_Score(d) = \\sum_{i=1}^{N} \\frac{1}{k + rank_i(d)}$",
+          "reason": "the model's quote is not in the source: The passages provide the exact formula and definition for the RRF scoring mechanism described in the claim.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "unchecked",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "check error (parse): model reply was not a verdict: ```json { \"verdict\": \"supported\", \"quote\": \"The formula is:\\n\\n[ RRF(d) = \\sum_{r \\in R} \\\\frac{1}{k + rank_r(d)} ]\", \"reason\": \"The source provides the mathematical formula and definitions confirming the summation of reciprocal ranks adjusted by a constant k across all ranking methods.\" } ```",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": "parse"
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "RRF_score(d) = sum( 1 / (k + rank_i(d)) ) for each retrieval system i",
+          "reason": "The passage explicitly provides the formula for RRF, which involves summing the reciprocal of the rank adjusted by the constant k.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Applying the RRF Formula:** For every document appearing in one or more of the result lists, RRF calculates a combined score by summing the reciprocal of its rank adjusted by a constant $k$ across all lists [1, 3, 5, 9]:",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "Where $r_m(d)$ is the rank of document $d$ in retrieval method $m$ (e.g., keyword or vector search) .",
+      "citations": [
+        "3",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "rank_i(d) is the rank of document d in result list i.",
+          "reason": "the model's quote is not in the source: The source defines rank_i(d) as the rank of document d in result list i, which corresponds to the rank in a specific retrieval method.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source uses the notation $r_m(d)$ in the RRF formula, but never explicitly defines it as 'the rank of document $d$ in retrieval method $m$.'",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3+13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[3] rank_i(d) rank_i(d) is the rank of document d d d in result list iii.",
+          "reason": "The sources define the rank in a retrieval list (i) as the rank in a specific method (m).",
+          "combined": true,
+          "decider_p": 0.8227,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Where $r_m(d)$ is the rank of document $d$ in retrieval method $m$ (e.g., keyword or vector search) [3, 13].",
+      "verdict": "supported",
+      "support": "0 of 2 (together)"
+    },
+    {
+      "text": "If a document does not appear in a specific retriever's result list, its contribution from that list is treated as zero (or as having an infinite rank) .",
+      "citations": [
+        "3",
+        "10",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If a document does not appear in list iii, its contribution from that list is effectively zero (its rank is infinite).",
+          "reason": "The source explicitly states that if a document is not present in a specific result list, its contribution is treated as zero, equivalent to having an infinite rank.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "If a document does not appear in a retriever's results, its contribution for that retriever is zero.",
+          "reason": "The source explicitly states that if a document is missing from a retriever's results, its contribution to the RRF score is zero.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Add across lists. A document missing from a list earns nothing from it.",
+          "reason": "The passage explicitly states that documents absent from a specific list receive no contribution to the final score.",
+          "combined": false,
+          "decider_p": 0.995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "If a document does not appear in a specific retriever's result list, its contribution from that list is treated as zero (or as having an infinite rank) [3, 10, 11].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The Role of the Constant $k$: Typically set to a default value of $k \\approx 60$ (originating from the 2009 Cormack, Clarke, and Büttcher SIGIR paper), this constant serves to dampen the disproportionate impact of top-ranked outliers and smooths out differences between lower ranks .",
+      "citations": [
+        "1",
+        "3",
+        "12",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For a document d appearing in one or more ranked lists, its RRF score is the sum of reciprocal ranks across all lists: `RRFscore(d) = ∑ 1/(k + r(d))`, where `r(d)` is the document’s rank in each list (1 = best) and `k` is a constant that dampens the impact of top-ranked outliers.",
+          "reason": "The source states that k is a constant that dampens the impact of top-ranked outliers, and other parts of the text confirm the value of 60 and the origin in the 2009 paper.",
+          "combined": false,
+          "decider_p": 0.9769,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "k k k is a constant used to mitigate the impact of high ranks (e.g., ranks 1 vs 2) versus lower ranks (e.g., ranks 50 vs 51). A common value for k k k is 60, based on empirical studies, but it can be tuned.",
+          "reason": "The source supports the default value and function of k, but the reference cited is for CIKM '09, not SIGIR.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "12",
+          "verdict": "partial",
+          "missing_facts": [
+            "2009"
+          ],
+          "quote": "The RRF constant (@rrfK) : The formula uses 1/(k + rank) . A larger k (like 60) smooths out differences between ranks. A smaller k amplifies the advantage of top-ranked items. The value 60 is standard and comes from the original RRF research.",
+          "reason": "source does not mention 2009; The source confirms that k is typically set to 60 and that a larger k smooth out rank differences, while a smaller k amplifies the advantage of top-ranked items.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "partial",
+          "missing_facts": [
+            "2009"
+          ],
+          "quote": "The constant `rrf_rank_constant = 60` smooth scores so top-ranked documents don't dominate with extreme values.",
+          "reason": "The source confirms the default value and its smoothing function but does not mention the specific citation (Cormack, Clarke, and Büttcher SIGIR paper).",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**The Role of the Constant $k$:** Typically set to a default value of $k \\approx 60$ (originating from the 2009 Cormack, Clarke, and Büttcher SIGIR paper), this constant serves to dampen the disproportionate impact of top-ranked outliers and smooths out differences between lower ranks [1, 3, 12, 15].",
+      "verdict": "supported",
+      "support": "1 of 4"
+    },
+    {
+      "text": "While $k$ can be tuned, empirical studies note that performance is generally robust and not critically sensitive to values between 20 and 100 .",
+      "citations": [
+        "1",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The original paper fixed k = 60 during a pilot investigation and kept it for all subsequent validation → noting that the choice was “not critical” (MAP scores were nearly flat for k between 20 and 100).",
+          "reason": "The source explicitly states that the choice of k was \"not critical\" because MAP scores were nearly flat for k between 20 and 100.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Research indicates that RRF performance is not critically sensitive to the choice of k, making it a reliable default.",
+          "reason": "The source explicitly states that RRF performance is not critically sensitive to the choice of k.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While $k$ can be tuned, empirical studies note that performance is generally robust and not critically sensitive to values between 20 and 100 [1, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Final Consensus Sorting: The documents are re-sorted in descending order based on their aggregated RRF scores .",
+      "citations": [
+        "5",
+        "6",
+        "11",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "sorted_docs = sorted(rrf_scores.items(), key=lambda x: x[1], reverse=True)",
+          "reason": "The code explicitly shows how documents are sorted by RRF scores in descending order using the reverse=True parameter.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "return sorted(scores.keys(), key=lambda x: scores[x], reverse=True)",
+          "reason": "The Python implementation explicitly sorts the documents (keys) in descending order (reverse=True) based on their combined scores.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "4. Sort by the sum.",
+          "reason": "the decider doubts it (p 0.02, confidence 0.87); The source explicitly states that documents are sorted based on the sum, which represents the aggregated RRF scores.",
+          "combined": false,
+          "decider_p": 0.0187,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "RRF fusion assigns each document a combined score based on its rank in each list, then re-sortS by that score.",
+          "reason": "The source confirms that RRF fusion assigns a combined score and subsequently re-sortS the documents using that score.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Final Consensus Sorting:** The documents are re-sorted in descending order based on their aggregated RRF scores [5, 6, 11, 15].",
+      "verdict": "supported",
+      "support": "3 of 4"
+    },
+    {
+      "text": "By utilizing this rank-based aggregation, RRF inherently rewards consensus—boosting documents that perform well across *both* keyword and vector searches over documents that might rank exceptionally high in only one list but are completely absent from the other .",
+      "citations": [
+        "7",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This is the power of RRF—it rewards consensus while still considering results that appear in only one ranking.\nNotice how Section 2 rises to the top because it performed well in both indexes.",
+          "reason": "The source explicitly states that RRF rewards consensus and provides an example demonstrating how a document performing well in both indexes rises to the top.",
+          "combined": false,
+          "decider_p": 0.9845,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "RRF fuses two ranked lists into one by assigning each document a score based on its position in each list, then summing the scores. The result rewards documents that rank well in both retrievers.",
+          "reason": "The passage explicitly states that RRF merges ranked lists and rewards documents that perform well across both retrievers.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "By utilizing this rank-based aggregation, RRF inherently rewards **consensus**—boosting documents that perform well across *both* keyword and vector searches over documents that might rank exceptionally high in only one list but are completely absent from the other [7, 10].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Furthermore, it requires no training data, score normalization, or complex hyperparameter tuning, making it the default hybrid fusion mechanism utilized across major search platforms like Elasticsearch, OpenSearch, and Azure AI Search .",
+      "citations": [
+        "1",
+        "2",
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Elasticsearch, OpenSearch, and Azure AI Search all ship RRF as the default fusion method for hybrid search → combining BM25 lexical retrieval with vector/semantic retrieval without normalizing incompatible score scales.",
+          "reason": "the decider doubts it (p 0.71, confidence 0.14); The source confirms RRF is the default method across the specified platforms and operates without score normalization.",
+          "combined": false,
+          "decider_p": 0.7138,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source mentions that Reciprocal Rank Fusion needs no score normalization or tuning, but it never states that this mechanism is the default utilized across major platforms like Elasticsearch or OpenSearch.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "11",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It needs no training data.",
+          "reason": "The source confirms RRF requires no training data but does not mention its utilization across specific platforms or the lack of score normalization and complex tuning.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "1+2+11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[11] It needs no training data. | [2] It uses only ranks, so it needs no score normalization or tuning. | [1] Hybrid search runs lexical (BM25) and semantic (vector) retrieval in parallel, then fuses the two ranked lists with RRF → the default pattern in Elasticsearch, OpenSearch, and Azure AI Search.",
+          "reason": "The sources collectively confirm that RRF requires no training data, score normalization, or tuning, and is the default fusion method used by the specified search platforms.",
+          "combined": true,
+          "decider_p": 0.8938,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Furthermore, it requires no training data, score normalization, or complex hyperparameter tuning, making it the default hybrid fusion mechanism utilized across major search platforms like Elasticsearch, OpenSearch, and Azure AI Search [1, 2, 11].",
+      "verdict": "supported",
+      "support": "0 of 3 (together)"
+    }
+  ]
+}

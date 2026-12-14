@@ -1,0 +1,374 @@
+{
+  "summary": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Simpson’s paradox is a statistical phenomenon where a trend or association between variables appears within individual subgroups of a population, but the direction of that association reverses—or disappears entirely—when those subgroups are combined or aggregated .",
+      "citations": [
+        "3",
+        "4",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson’s paradox is a statistical phenomenon wherein an association between two variables appears consistently within subgroups of a population, yet the direction of that association reverses when the subgroups are aggregated.",
+          "reason": "The source provides a direct definition of Simpson's paradox that matches the claim.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson's paradox is a phenomenon in probability and statistics in which a trend appears in several groups of data but disappears or reverses when the groups are combined.",
+          "reason": "The source defines the paradox as a trend appearing in groups that disappears or reverses when those groups are combined.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson's paradox is the phenomenon in which an association observed within each of several subgroups reverses or disappears when the subgroups are pooled.",
+          "reason": "The source provides a direct definition that matches the claim's description of the association reversing or disappearing when subgroups are combined.",
+          "combined": false,
+          "decider_p": 0.9965,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Simpson’s paradox is a statistical phenomenon where a trend or association between variables appears within individual subgroups of a population, but the direction of that association reverses—or disappears entirely—when those subgroups are combined or aggregated [3, 4, 7].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "In short, the conclusion drawn from the overall, aggregated dataset can be the exact opposite of the conclusions drawn from each constituent part .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Put more simply, the conclusion you draw from the whole dataset can be the exact opposite of the conclusion you draw from each of its constituent parts.",
+          "reason": "The source explicitly states this as a simple explanation of Simpson's paradox.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In short, the conclusion drawn from the overall, aggregated dataset can be the exact opposite of the conclusions drawn from each constituent part [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This paradox is not a mathematical error or a miscalculation; both the disaggregated and aggregated figures can be mathematically correct .",
+      "citations": [
+        "3",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This paradox is not a flaw in the mathematics; rather, it is a consequence of how we interpret weighted averages when group sizes differ dramatically.",
+          "reason": "The source explicitly states that the paradox is not a flaw in the mathematics.",
+          "combined": false,
+          "decider_p": 0.9526,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson's paradox is what happens when a trend that holds in every subgroup of the data reverses once the subgroups are combined. Nothing has been miscalculated. Both the split figures and the combined figure are correct, and they point in opposite directions.",
+          "reason": "The source explicitly states that nothing has been miscalculated and that both the split and combined figures are correct.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This paradox is not a mathematical error or a miscalculation; both the disaggregated and aggregated figures can be mathematically correct [3, 9].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Rather, the paradox arises as a consequence of how weighted averages behave when group sizes differ dramatically and when a confounding or lurking variable is unevenly distributed across the groups .",
+      "citations": [
+        "3",
+        "6",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "This paradox is not a flaw in the mathematics; rather, it is a consequence of how we interpret weighted averages when group sizes differ dramatically.",
+          "reason": "The source supports the role of weighted averages and group size differences but does not explicitly state that the uneven distribution of a lurking variable is the cause of the weighted average behavior.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This counterintuitive outcome arises because the subgroups exhibit unequal sizes or compositions, influenced by a confounding variable that correlates with both the predictor and response variables, thereby altering the weighted averages in the aggregate.",
+          "reason": "The source explicitly states that the paradox arises from unequal subgroup sizes and the influence of a confounding variable on weighted averages.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It arises because a lurking variable is unevenly distributed across the groups and is related to both variables of interest.",
+          "reason": "The source confirms the role of a lurking variable being unevenly distributed but does not mention weighted averages or group sizes differing dramatically.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Rather, the paradox arises as a consequence of how weighted averages behave when group sizes differ dramatically [3] and when a confounding or lurking variable is unevenly distributed across the groups [6, 7].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "It serves as a warning that causal inferences and statistical relationships can be deceptive if analysts fail to account for all relevant underlying variables .",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Understanding Simpson’s paradox is important because statistical relationships are not immutable, and causal inferences can be hazardous without considering all variables.",
+          "reason": "The source explicitly states that causal inferences can be hazardous when all variables are not considered.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The 'paradox' is really a warning that the correct answer depends on the causal structure: which version — aggregated or disaggregated — is right is determined by what is confounding what, not by the numbers alone.",
+          "reason": "The source explicitly states that the paradox is a warning that the correct answer depends on accounting for confounding variables rather than just the numbers.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It serves as a warning that causal inferences and statistical relationships can be deceptive if analysts fail to account for all relevant underlying variables [2, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The most famous and widely cited real-world example used to illustrate Simpson’s paradox is the 1973/1975 graduate admissions data from the University of California, Berkeley .",
+      "citations": [
+        "1",
+        "3",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [
+            "1975"
+          ],
+          "quote": "Perhaps the most famous illustration of Simpson’s paradox comes from a 1973 analysis of graduate admissions at the University of California, Berkeley.",
+          "reason": "The source confirms the UC Berkeley example is the most famous and provides the year 1973, but does not mention the year 1975 or the phrase 'widely cited'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [
+            "1975"
+          ],
+          "quote": "Perhaps the most famous illustration of Simpson’s paradox comes from a 1973 analysis of graduate admissions at the University of California, Berkeley.",
+          "reason": "The source confirms the UC Berkeley 1973 graduate admissions example is the most famous, but does not mention the 1975 date.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [
+            "1973"
+          ],
+          "quote": "The most cited demonstration of Simpson’s paradox comes from a 1975 study of graduate admissions at the University of California, Berkeley.",
+          "reason": "The source confirms it is the most cited example but specifies the year 1975, not 1973/1975.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "1+3+8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[8] The most cited demonstration of Simpson’s paradox comes from a 1975 study of graduate admissions at the University of California, Berkeley. | [1] Perhaps the most famous illustration of Simpson’s paradox comes from a 1973 analysis of graduate admissions at the University of California, Berkeley. | [1] Perhaps the most famous illustration of Simpson’s paradox comes from a 1973 analysis of graduate admissions at the University of California, Berkeley.",
+          "reason": "The sources confirm that the UC Berkeley graduate admissions data from 1973 and 1975 is the most famous and widely cited example of Simpson's paradox.",
+          "combined": true,
+          "decider_p": 0.9847,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The most famous and widely cited real-world example used to illustrate Simpson’s paradox is the **1973/1975 graduate admissions data from the University of California, Berkeley** [1, 3, 8].",
+      "verdict": "supported",
+      "support": "0 of 3 (together)"
+    },
+    {
+      "text": "The Disaggregated View: However, when the data was broken down and analyzed by individual academic departments, a completely different story emerged .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "However, a deeper investigation revealed a different story. The data was then broken down by individual academic departments. Within nearly every department, women were actually admitted at rates equal to or slightly higher than men.",
+          "reason": "The source explicitly states that breaking down the data by academic departments revealed a different outcome than the aggregate data.",
+          "combined": false,
+          "decider_p": 0.9974,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**The Disaggregated View:** However, when the data was broken down and analyzed by individual academic departments, a completely different story emerged [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Within nearly every individual department, women were actually admitted at rates equal to or slightly higher than men .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Within nearly every department, women were actually admitted at rates equal to or slightly higher than men.",
+          "reason": "The source explicitly states that when the data was broken down by individual academic departments, women's admission rates were equal to or slightly higher than men's.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Within nearly every individual department, women were actually admitted at rates equal to or slightly higher than men [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The Resolution: The reversal occurred because of differential application behaviors and department competitiveness .",
+      "citations": [
+        "1",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Women tended to apply to more competitive departments with lower overall admission rates. Meanwhile, men applied in larger numbers to less competitive departments with higher admission rates.",
+          "reason": "The source explains that the apparent bias was caused by differential application patterns to competitive departments.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The classic case: Berkeley's 1973 graduate admissions looked biased against women overall, yet most departments admitted women at a slightly higher rate. Women applied more often to the hardest-to-enter departments.",
+          "reason": "The source provides the Berkeley admissions example, stating that women applied more often to the hardest-to-enter departments, which explains the reversal.",
+          "combined": false,
+          "decider_p": 0.9738,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**The Resolution:** The reversal occurred because of differential application behaviors and department competitiveness [1, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Women tended to apply in larger numbers to more competitive departments that had lower overall acceptance rates, whereas men applied in larger numbers to less competitive departments with higher acceptance rates .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The reversal occurred because female applicants concentrated in highly competitive fields—such as humanities —with inherently low acceptance rates (often below 10%), whereas males predominated in less selective departments like engineering and natural sciences.",
+          "reason": "The source explicitly states that women concentrated in highly competitive fields with low acceptance rates while men were in less selective departments.",
+          "combined": false,
+          "decider_p": 0.967,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Women tended to apply in larger numbers to more competitive departments that had lower overall acceptance rates, whereas men applied in larger numbers to less competitive departments with higher acceptance rates [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Therefore, the aggregated data obscured this crucial nuance, making it look like departmental bias when the actual issue was application patterns across different types of programs .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The aggregated data obscured this crucial nuance.",
+          "reason": "The source explicitly states that aggregated data obscured the nuance, which was later revealed to be differential application behavior rather than bias.",
+          "combined": false,
+          "decider_p": 0.9689,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Therefore, the aggregated data obscured this crucial nuance, making it look like departmental bias when the actual issue was application patterns across different types of programs [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

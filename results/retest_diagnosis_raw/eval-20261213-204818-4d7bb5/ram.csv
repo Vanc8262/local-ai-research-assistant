@@ -1,0 +1,429 @@
+at_s,label,ram_available_mb,ram_used_mb,swap_used_mb,llama_server_mb,top
+1,,2432,13881,1050,6666,llama-server.exe 6666; vmmem 1167; claude.exe 556; steamwebhelper.exe 274
+2,python-mro local run 1,9113,7200,1050,0,vmmem 1167; claude.exe 556; steamwebhelper.exe 274; MsMpEng.exe 245
+16,python-mro local run 1: research,3399,12915,1050,5412,llama-server.exe 5412; vmmem 1167; claude.exe 556; steamwebhelper.exe 274
+31,python-mro local run 1: research,2193,14120,1063,6646,llama-server.exe 6646; vmmem 1170; claude.exe 557; steamwebhelper.exe 274
+46,python-mro local run 1: research,2163,14150,1063,6648,llama-server.exe 6648; vmmem 1170; claude.exe 558; steamwebhelper.exe 274
+62,python-mro local run 1: research,2169,14144,1063,6656,llama-server.exe 6656; vmmem 1170; claude.exe 558; steamwebhelper.exe 274
+77,python-mro local run 1: verify,2376,13937,1063,6658,llama-server.exe 6658; vmmem 1170; claude.exe 558; steamwebhelper.exe 274
+92,python-mro local run 1: repair,2417,13896,1063,6663,llama-server.exe 6663; vmmem 1171; claude.exe 558; steamwebhelper.exe 274
+96,python-mro local run 1,2382,13931,1063,6664,llama-server.exe 6664; vmmem 1171; claude.exe 558; steamwebhelper.exe 274
+96,python-mro hybrid run 1,2379,13934,1063,6664,llama-server.exe 6664; vmmem 1171; claude.exe 558; steamwebhelper.exe 274
+107,python-mro hybrid run 1: research,2121,14193,1063,6664,llama-server.exe 6664; vmmem 1171; claude.exe 558; python.exe 274
+123,python-mro hybrid run 1: verify,2451,13862,1063,6616,llama-server.exe 6616; vmmem 1171; claude.exe 559; steamwebhelper.exe 274
+138,python-mro hybrid run 1: verify,2357,13956,1063,6676,llama-server.exe 6676; vmmem 1171; claude.exe 559; steamwebhelper.exe 274
+153,python-mro hybrid run 1: verify,2395,13918,1063,6676,llama-server.exe 6676; vmmem 1171; claude.exe 559; steamwebhelper.exe 274
+168,python-mro hybrid run 1: verify,2402,13911,1063,6732,llama-server.exe 6732; vmmem 1169; claude.exe 560; steamwebhelper.exe 274
+183,python-mro hybrid run 1: verify,2398,13915,1063,6681,llama-server.exe 6681; vmmem 1169; claude.exe 560; steamwebhelper.exe 274
+199,python-mro hybrid run 1: repair,2393,13921,1063,6682,llama-server.exe 6682; vmmem 1169; claude.exe 559; steamwebhelper.exe 274
+205,python-mro hybrid run 1,2405,13908,1063,6683,llama-server.exe 6683; vmmem 1169; claude.exe 559; steamwebhelper.exe 274
+207,asyncio-single-thread local run 1,9038,7275,1063,0,vmmem 1169; claude.exe 560; steamwebhelper.exe 274; MsMpEng.exe 246
+214,asyncio-single-thread local run 1: research,8871,7443,1063,0,vmmem 1169; claude.exe 559; steamwebhelper.exe 274; python.exe 251
+229,asyncio-single-thread local run 1: research,2284,14030,1063,6534,llama-server.exe 6534; vmmem 1169; claude.exe 559; steamwebhelper.exe 274
+244,asyncio-single-thread local run 1: research,2179,14134,1063,6644,llama-server.exe 6644; vmmem 1169; claude.exe 560; steamwebhelper.exe 274
+259,asyncio-single-thread local run 1: research,2162,14151,1063,6655,llama-server.exe 6655; vmmem 1169; claude.exe 560; steamwebhelper.exe 274
+275,asyncio-single-thread local run 1: verify,2380,13933,1063,6661,llama-server.exe 6661; vmmem 1169; claude.exe 563; steamwebhelper.exe 274
+290,asyncio-single-thread local run 1: repair,2397,13917,1063,6660,llama-server.exe 6660; vmmem 1169; claude.exe 563; steamwebhelper.exe 274
+292,asyncio-single-thread local run 1,2393,13920,1063,6660,llama-server.exe 6660; vmmem 1169; claude.exe 563; steamwebhelper.exe 274
+293,asyncio-single-thread hybrid run 1,2385,13928,1063,6660,llama-server.exe 6660; vmmem 1169; claude.exe 563; steamwebhelper.exe 274
+305,asyncio-single-thread hybrid run 1: research,2134,14179,1063,6660,llama-server.exe 6660; vmmem 1169; claude.exe 566; python.exe 275
+320,asyncio-single-thread hybrid run 1: verify,2564,13749,1063,6591,llama-server.exe 6591; vmmem 1142; claude.exe 549; steamwebhelper.exe 274
+336,asyncio-single-thread hybrid run 1: verify,2580,13733,1063,6595,llama-server.exe 6595; vmmem 1142; claude.exe 546; steamwebhelper.exe 274
+351,asyncio-single-thread hybrid run 1: verify,2651,13662,1063,6546,llama-server.exe 6546; vmmem 1144; claude.exe 546; steamwebhelper.exe 274
+366,asyncio-single-thread hybrid run 1: verify,2645,13668,1063,6551,llama-server.exe 6551; vmmem 1146; claude.exe 546; steamwebhelper.exe 274
+381,asyncio-single-thread hybrid run 1: verify,2524,13789,1063,6604,llama-server.exe 6604; vmmem 1149; claude.exe 547; steamwebhelper.exe 274
+396,asyncio-single-thread hybrid run 1: verify,2423,13890,1063,6648,llama-server.exe 6648; vmmem 1150; claude.exe 547; steamwebhelper.exe 274
+406,asyncio-single-thread hybrid run 1,2438,13875,1063,6655,llama-server.exe 6655; vmmem 1150; claude.exe 547; steamwebhelper.exe 274
+407,cpython-memory-freeing local run 1,9080,7233,1063,0,vmmem 1151; claude.exe 547; steamwebhelper.exe 274; MsMpEng.exe 245
+412,cpython-memory-freeing local run 1: research,8964,7350,1063,0,vmmem 1152; claude.exe 547; steamwebhelper.exe 274; MsMpEng.exe 245
+427,cpython-memory-freeing local run 1: research,2243,14070,1063,6585,llama-server.exe 6585; vmmem 1155; claude.exe 547; steamwebhelper.exe 274
+442,cpython-memory-freeing local run 1: research,2202,14112,1063,6644,llama-server.exe 6644; vmmem 1156; claude.exe 548; steamwebhelper.exe 274
+457,cpython-memory-freeing local run 1: research,2173,14140,1063,6647,llama-server.exe 6647; vmmem 1156; claude.exe 557; steamwebhelper.exe 274
+473,cpython-memory-freeing local run 1: research,2201,14112,1063,6660,llama-server.exe 6660; vmmem 1156; claude.exe 549; steamwebhelper.exe 274
+488,cpython-memory-freeing local run 1: verify,2401,13912,1063,6661,llama-server.exe 6661; vmmem 1157; claude.exe 549; steamwebhelper.exe 274
+503,cpython-memory-freeing local run 1: verify,2482,13831,1063,6608,llama-server.exe 6608; vmmem 1158; claude.exe 549; steamwebhelper.exe 274
+518,cpython-memory-freeing local run 1: repair,2403,13911,1063,6665,llama-server.exe 6665; vmmem 1158; claude.exe 548; steamwebhelper.exe 274
+525,cpython-memory-freeing local run 1,2433,13880,1063,6665,llama-server.exe 6665; vmmem 1158; claude.exe 549; steamwebhelper.exe 274
+526,cpython-memory-freeing hybrid run 1,2433,13880,1063,6665,llama-server.exe 6665; vmmem 1158; claude.exe 549; steamwebhelper.exe 274
+533,cpython-memory-freeing hybrid run 1: research,2225,14088,1072,6665,llama-server.exe 6665; vmmem 1158; claude.exe 549; steamwebhelper.exe 274
+549,cpython-memory-freeing hybrid run 1: verify,2554,13759,1072,6562,llama-server.exe 6562; vmmem 1159; claude.exe 553; steamwebhelper.exe 274
+564,cpython-memory-freeing hybrid run 1: verify,2455,13859,1072,6666,llama-server.exe 6666; vmmem 1159; claude.exe 554; steamwebhelper.exe 274
+579,cpython-memory-freeing hybrid run 1: verify,2462,13851,1072,6672,llama-server.exe 6672; vmmem 1159; claude.exe 554; steamwebhelper.exe 274
+594,cpython-memory-freeing hybrid run 1: verify,2459,13855,1072,6680,llama-server.exe 6680; vmmem 1159; claude.exe 554; steamwebhelper.exe 274
+610,cpython-memory-freeing hybrid run 1: verify,2547,13767,1072,6579,llama-server.exe 6579; vmmem 1159; claude.exe 555; steamwebhelper.exe 274
+625,cpython-memory-freeing hybrid run 1: verify,2446,13867,1072,6683,llama-server.exe 6683; vmmem 1159; claude.exe 555; steamwebhelper.exe 274
+640,cpython-memory-freeing hybrid run 1: verify,2450,13863,1072,6688,llama-server.exe 6688; vmmem 1160; claude.exe 555; steamwebhelper.exe 274
+655,cpython-memory-freeing hybrid run 1: verify,2472,13841,1072,6642,llama-server.exe 6642; vmmem 1160; claude.exe 544; steamwebhelper.exe 274
+668,cpython-memory-freeing hybrid run 1,2439,13874,1072,6652,llama-server.exe 6652; vmmem 1160; claude.exe 544; steamwebhelper.exe 274
+669,semver-numbers local run 1,9142,7172,1072,0,vmmem 1160; claude.exe 544; steamwebhelper.exe 274; MsMpEng.exe 246
+670,semver-numbers local run 1: research,9058,7256,1072,0,vmmem 1160; claude.exe 544; steamwebhelper.exe 274; MsMpEng.exe 245
+686,semver-numbers local run 1: research,2288,14025,1072,6585,llama-server.exe 6585; vmmem 1165; claude.exe 545; steamwebhelper.exe 274
+701,semver-numbers local run 1: research,2225,14089,1072,6640,llama-server.exe 6640; vmmem 1166; claude.exe 545; steamwebhelper.exe 274
+716,semver-numbers local run 1: research,2244,14069,1071,6646,llama-server.exe 6646; vmmem 1166; claude.exe 546; steamwebhelper.exe 274
+731,semver-numbers local run 1: research,2213,14100,1071,6659,llama-server.exe 6659; vmmem 1166; claude.exe 545; steamwebhelper.exe 274
+747,semver-numbers local run 1: verify,2448,13865,1071,6663,llama-server.exe 6663; vmmem 1166; claude.exe 545; steamwebhelper.exe 274
+762,semver-numbers local run 1: repair,2439,13874,1071,6670,llama-server.exe 6670; vmmem 1166; claude.exe 545; steamwebhelper.exe 274
+770,semver-numbers local run 1,2443,13870,1071,6670,llama-server.exe 6670; vmmem 1166; claude.exe 545; steamwebhelper.exe 274
+770,semver-numbers hybrid run 1,2443,13870,1071,6670,llama-server.exe 6670; vmmem 1166; claude.exe 545; steamwebhelper.exe 274
+777,semver-numbers hybrid run 1: research,2139,14174,1071,6670,llama-server.exe 6670; vmmem 1166; claude.exe 545; steamwebhelper.exe 274
+792,semver-numbers hybrid run 1: verify,2427,13887,1071,6672,llama-server.exe 6672; vmmem 1166; claude.exe 545; steamwebhelper.exe 274
+808,semver-numbers hybrid run 1: verify,2386,13927,1071,6676,llama-server.exe 6676; vmmem 1166; claude.exe 545; steamwebhelper.exe 274
+823,semver-numbers hybrid run 1: verify,2440,13873,1071,6679,llama-server.exe 6679; vmmem 1166; claude.exe 546; steamwebhelper.exe 274
+838,semver-numbers hybrid run 1: verify,2393,13920,1071,6682,llama-server.exe 6682; vmmem 1166; claude.exe 546; steamwebhelper.exe 274
+853,semver-numbers hybrid run 1: verify,2492,13821,1071,6683,llama-server.exe 6683; vmmem 1166; claude.exe 546; steamwebhelper.exe 274
+869,semver-numbers hybrid run 1: verify,2505,13808,1071,6590,llama-server.exe 6590; vmmem 1166; claude.exe 547; steamwebhelper.exe 274
+884,semver-numbers hybrid run 1: repair,2427,13886,1071,6652,llama-server.exe 6652; vmmem 1166; claude.exe 547; steamwebhelper.exe 274
+896,semver-numbers hybrid run 1,2425,13888,1071,6657,llama-server.exe 6657; vmmem 1170; claude.exe 550; steamwebhelper.exe 274
+897,solid-l-principle local run 1,9052,7261,1071,0,vmmem 1170; claude.exe 552; steamwebhelper.exe 274; MsMpEng.exe 247
+899,solid-l-principle local run 1: research,8986,7327,1071,0,vmmem 1170; claude.exe 552; steamwebhelper.exe 274; MsMpEng.exe 247
+914,solid-l-principle local run 1: research,2263,14051,1071,6585,llama-server.exe 6585; vmmem 1172; claude.exe 550; steamwebhelper.exe 274
+930,solid-l-principle local run 1: research,2176,14137,1071,6643,llama-server.exe 6643; vmmem 1172; claude.exe 555; steamwebhelper.exe 274
+945,solid-l-principle local run 1: verify,2405,13908,1071,6655,llama-server.exe 6655; vmmem 1173; claude.exe 552; steamwebhelper.exe 274
+960,solid-l-principle local run 1: verify,2390,13923,1071,6660,llama-server.exe 6660; vmmem 1173; claude.exe 553; steamwebhelper.exe 274
+975,solid-l-principle local run 1: repair,2388,13925,1071,6664,llama-server.exe 6664; vmmem 1173; claude.exe 553; steamwebhelper.exe 274
+985,solid-l-principle local run 1,2397,13917,1071,6666,llama-server.exe 6666; vmmem 1173; claude.exe 553; steamwebhelper.exe 274
+985,solid-l-principle hybrid run 1,2384,13930,1071,6666,llama-server.exe 6666; vmmem 1173; claude.exe 553; steamwebhelper.exe 274
+990,solid-l-principle hybrid run 1: research,2209,14104,1071,6666,llama-server.exe 6666; vmmem 1173; claude.exe 553; steamwebhelper.exe 274
+1006,solid-l-principle hybrid run 1: research,2133,14180,1071,6666,llama-server.exe 6666; vmmem 1173; claude.exe 553; python.exe 276
+1021,solid-l-principle hybrid run 1: verify,2433,13880,1071,6621,llama-server.exe 6621; vmmem 1173; claude.exe 554; steamwebhelper.exe 274
+1036,solid-l-principle hybrid run 1: verify,2425,13888,1071,6677,llama-server.exe 6677; vmmem 1173; claude.exe 554; steamwebhelper.exe 274
+1051,solid-l-principle hybrid run 1: verify,2376,13937,1071,6677,llama-server.exe 6677; vmmem 1173; claude.exe 554; steamwebhelper.exe 274
+1056,solid-l-principle hybrid run 1,2379,13934,1071,6677,llama-server.exe 6677; vmmem 1173; claude.exe 554; steamwebhelper.exe 274
+1057,mutation-testing local run 1,9048,7266,1071,0,vmmem 1173; claude.exe 554; steamwebhelper.exe 274; MsMpEng.exe 247
+1067,mutation-testing local run 1: research,7950,8364,1071,1016,vmmem 1173; llama-server.exe 1016; claude.exe 550; steamwebhelper.exe 274
+1082,mutation-testing local run 1: research,2198,14115,1071,6645,llama-server.exe 6645; vmmem 1174; claude.exe 550; steamwebhelper.exe 274
+1097,mutation-testing local run 1: research,2285,14028,1071,6542,llama-server.exe 6542; vmmem 1175; claude.exe 548; steamwebhelper.exe 274
+1112,mutation-testing local run 1: research,2168,14145,1071,6646,llama-server.exe 6646; vmmem 1175; claude.exe 549; steamwebhelper.exe 274
+1128,mutation-testing local run 1: verify,2374,13939,1071,6659,llama-server.exe 6659; vmmem 1175; claude.exe 549; steamwebhelper.exe 274
+1143,mutation-testing local run 1: verify,2410,13903,1070,6660,llama-server.exe 6660; vmmem 1175; claude.exe 549; steamwebhelper.exe 274
+1153,mutation-testing local run 1,2405,13908,1070,6661,llama-server.exe 6661; vmmem 1175; claude.exe 549; steamwebhelper.exe 274
+1153,mutation-testing hybrid run 1,2405,13908,1070,6661,llama-server.exe 6661; vmmem 1175; claude.exe 549; steamwebhelper.exe 274
+1158,mutation-testing hybrid run 1: research,2174,14140,1070,6661,llama-server.exe 6661; vmmem 1175; claude.exe 549; steamwebhelper.exe 274
+1173,mutation-testing hybrid run 1: research,2136,14177,1070,6661,llama-server.exe 6661; vmmem 1175; claude.exe 549; python.exe 276
+1188,mutation-testing hybrid run 1: verify,2470,13844,1070,6562,llama-server.exe 6562; vmmem 1175; claude.exe 551; steamwebhelper.exe 274
+1204,mutation-testing hybrid run 1: verify,2392,13921,1070,6668,llama-server.exe 6668; vmmem 1175; claude.exe 552; steamwebhelper.exe 274
+1219,mutation-testing hybrid run 1: verify,2524,13789,1070,6598,llama-server.exe 6598; vmmem 1152; claude.exe 545; steamwebhelper.exe 274
+1234,mutation-testing hybrid run 1: verify,2553,13761,1070,6602,llama-server.exe 6602; vmmem 1154; claude.exe 545; steamwebhelper.exe 274
+1249,mutation-testing hybrid run 1: repair,2519,13794,1070,6603,llama-server.exe 6603; vmmem 1157; claude.exe 546; steamwebhelper.exe 274
+1264,mutation-testing hybrid run 1: repair,2586,13727,1070,6554,llama-server.exe 6554; vmmem 1158; claude.exe 544; steamwebhelper.exe 274
+1266,mutation-testing hybrid run 1,2536,13777,1070,6604,llama-server.exe 6604; vmmem 1158; claude.exe 544; steamwebhelper.exe 274
+1267,circuit-breaker local run 1,9163,7151,1070,0,vmmem 1158; claude.exe 544; steamwebhelper.exe 274; MsMpEng.exe 249
+1280,circuit-breaker local run 1: research,2536,13778,1070,6417,llama-server.exe 6417; vmmem 1160; claude.exe 542; steamwebhelper.exe 274
+1295,circuit-breaker local run 1: research,2304,14009,1070,6589,llama-server.exe 6589; vmmem 1164; claude.exe 542; steamwebhelper.exe 274
+1310,circuit-breaker local run 1: verify,2425,13889,1070,6656,llama-server.exe 6656; vmmem 1166; claude.exe 542; steamwebhelper.exe 274
+1325,circuit-breaker local run 1: verify,2420,13893,1070,6659,llama-server.exe 6659; vmmem 1166; claude.exe 542; steamwebhelper.exe 274
+1340,circuit-breaker local run 1,2409,13904,1070,6660,llama-server.exe 6660; vmmem 1168; claude.exe 543; steamwebhelper.exe 274
+1340,circuit-breaker hybrid run 1,2400,13913,1070,6660,llama-server.exe 6660; vmmem 1168; claude.exe 543; steamwebhelper.exe 274
+1341,circuit-breaker hybrid run 1: research,2346,13967,1070,6660,llama-server.exe 6660; vmmem 1168; claude.exe 543; steamwebhelper.exe 274
+1356,circuit-breaker hybrid run 1: research,2150,14163,1070,6660,llama-server.exe 6660; vmmem 1168; claude.exe 543; python.exe 275
+1371,circuit-breaker hybrid run 1: verify,2406,13907,1070,6664,llama-server.exe 6664; vmmem 1168; claude.exe 543; steamwebhelper.exe 274
+1386,circuit-breaker hybrid run 1: verify,2490,13824,1070,6616,llama-server.exe 6616; vmmem 1168; claude.exe 553; steamwebhelper.exe 274
+1401,circuit-breaker hybrid run 1: verify,2457,13856,1070,6672,llama-server.exe 6672; vmmem 1169; claude.exe 541; steamwebhelper.exe 274
+1417,circuit-breaker hybrid run 1: verify,2400,13913,1070,6677,llama-server.exe 6677; vmmem 1169; claude.exe 541; steamwebhelper.exe 274
+1432,circuit-breaker hybrid run 1: verify,2453,13860,1070,6676,llama-server.exe 6676; vmmem 1169; claude.exe 540; steamwebhelper.exe 274
+1447,circuit-breaker hybrid run 1: verify,5589,10724,1070,3804,llama-server.exe 3804; vmmem 1170; claude.exe 540; steamwebhelper.exe 274
+1453,circuit-breaker hybrid run 1,2412,13901,1070,6643,llama-server.exe 6643; vmmem 1170; claude.exe 541; steamwebhelper.exe 274
+1454,s3-read-after-write local run 1,9091,7222,1070,0,vmmem 1170; claude.exe 541; steamwebhelper.exe 274; MsMpEng.exe 249
+1462,s3-read-after-write local run 1: research,8491,7823,1070,361,vmmem 1170; claude.exe 540; llama-server.exe 361; steamwebhelper.exe 274
+1478,s3-read-after-write local run 1: research,2216,14097,1070,6585,llama-server.exe 6585; vmmem 1171; claude.exe 540; steamwebhelper.exe 274
+1493,s3-read-after-write local run 1: research,2171,14142,1070,6656,llama-server.exe 6656; vmmem 1171; claude.exe 539; steamwebhelper.exe 274
+1508,s3-read-after-write local run 1,2293,14020,1070,6659,llama-server.exe 6659; vmmem 1171; claude.exe 540; steamwebhelper.exe 274
+1508,s3-read-after-write hybrid run 1,2300,14014,1070,6659,llama-server.exe 6659; vmmem 1171; claude.exe 540; steamwebhelper.exe 274
+1523,s3-read-after-write hybrid run 1: research,2126,14188,1070,6658,llama-server.exe 6658; vmmem 1171; claude.exe 541; python.exe 274
+1539,s3-read-after-write hybrid run 1: verify,2412,13901,1070,6584,llama-server.exe 6584; vmmem 1172; claude.exe 540; steamwebhelper.exe 274
+1554,s3-read-after-write hybrid run 1: verify,2353,13960,1070,6664,llama-server.exe 6664; vmmem 1172; claude.exe 539; steamwebhelper.exe 274
+1569,s3-read-after-write hybrid run 1: verify,2277,14036,1070,6716,llama-server.exe 6716; vmmem 1172; claude.exe 540; steamwebhelper.exe 274
+1583,s3-read-after-write hybrid run 1,2353,13960,1070,6667,llama-server.exe 6667; vmmem 1172; claude.exe 541; steamwebhelper.exe 274
+1584,twelve-factor-config local run 1,9050,7263,1070,0,vmmem 1172; claude.exe 541; steamwebhelper.exe 274; MsMpEng.exe 250
+1584,twelve-factor-config local run 1: research,9044,7270,1070,0,vmmem 1172; claude.exe 541; steamwebhelper.exe 274; MsMpEng.exe 250
+1600,twelve-factor-config local run 1: research,2211,14102,1070,6586,llama-server.exe 6586; vmmem 1172; claude.exe 541; steamwebhelper.exe 274
+1615,twelve-factor-config local run 1: research,2167,14147,1070,6644,llama-server.exe 6644; vmmem 1173; claude.exe 541; steamwebhelper.exe 274
+1630,twelve-factor-config local run 1: research,2255,14058,1070,6553,llama-server.exe 6553; vmmem 1174; claude.exe 541; steamwebhelper.exe 274
+1645,twelve-factor-config local run 1: verify,2374,13939,1070,6664,llama-server.exe 6664; vmmem 1174; claude.exe 541; steamwebhelper.exe 274
+1661,twelve-factor-config local run 1: repair,2389,13924,1070,6665,llama-server.exe 6665; vmmem 1174; claude.exe 540; steamwebhelper.exe 274
+1661,twelve-factor-config local run 1,2387,13927,1070,6665,llama-server.exe 6665; vmmem 1174; claude.exe 540; steamwebhelper.exe 274
+1661,twelve-factor-config hybrid run 1,2390,13923,1070,6665,llama-server.exe 6665; vmmem 1174; claude.exe 540; steamwebhelper.exe 274
+1676,twelve-factor-config hybrid run 1: research,2142,14171,1070,6665,llama-server.exe 6665; vmmem 1174; claude.exe 540; python.exe 274
+1691,twelve-factor-config hybrid run 1: verify,2437,13877,1070,6616,llama-server.exe 6616; vmmem 1174; claude.exe 540; steamwebhelper.exe 274
+1706,twelve-factor-config hybrid run 1: verify,2481,13833,1070,6569,llama-server.exe 6569; vmmem 1174; claude.exe 541; steamwebhelper.exe 274
+1713,twelve-factor-config hybrid run 1,2375,13938,1070,6673,llama-server.exe 6673; vmmem 1174; claude.exe 541; steamwebhelper.exe 274
+1714,batch-norm-train-vs-infer local run 1,9059,7254,1070,0,vmmem 1174; claude.exe 541; steamwebhelper.exe 274; MsMpEng.exe 251
+1722,batch-norm-train-vs-infer local run 1: research,8854,7459,1070,0,vmmem 1174; claude.exe 540; steamwebhelper.exe 274; python.exe 251
+1737,batch-norm-train-vs-infer local run 1: research,2216,14097,1070,6585,llama-server.exe 6585; vmmem 1175; claude.exe 541; steamwebhelper.exe 274
+1752,batch-norm-train-vs-infer local run 1: research,2176,14137,1070,6644,llama-server.exe 6644; vmmem 1175; claude.exe 541; steamwebhelper.exe 274
+1767,batch-norm-train-vs-infer local run 1: research,2166,14147,1070,6644,llama-server.exe 6644; vmmem 1175; claude.exe 542; steamwebhelper.exe 274
+1782,batch-norm-train-vs-infer local run 1: research,2173,14140,1070,6647,llama-server.exe 6647; vmmem 1175; claude.exe 542; steamwebhelper.exe 274
+1798,batch-norm-train-vs-infer local run 1: research,2138,14176,1070,6659,llama-server.exe 6659; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+1813,batch-norm-train-vs-infer local run 1: verify,2344,13969,1070,6662,llama-server.exe 6662; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+1824,batch-norm-train-vs-infer local run 1,2333,13980,1070,6661,llama-server.exe 6661; vmmem 1178; claude.exe 541; steamwebhelper.exe 274
+1824,batch-norm-train-vs-infer hybrid run 1,2333,13980,1070,6661,llama-server.exe 6661; vmmem 1178; claude.exe 541; steamwebhelper.exe 274
+1828,batch-norm-train-vs-infer hybrid run 1: research,2142,14171,1070,6661,llama-server.exe 6661; vmmem 1178; claude.exe 541; steamwebhelper.exe 274
+1843,batch-norm-train-vs-infer hybrid run 1: research,2092,14221,1070,6661,llama-server.exe 6661; vmmem 1178; claude.exe 541; python.exe 276
+1859,batch-norm-train-vs-infer hybrid run 1: verify,2398,13915,1070,6568,llama-server.exe 6568; vmmem 1178; claude.exe 544; steamwebhelper.exe 274
+1874,batch-norm-train-vs-infer hybrid run 1: verify,2337,13976,1070,6677,llama-server.exe 6677; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+1889,batch-norm-train-vs-infer hybrid run 1: verify,2290,14023,1070,6677,llama-server.exe 6677; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+1896,batch-norm-train-vs-infer hybrid run 1,2328,13985,1070,6678,llama-server.exe 6678; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+1897,boosting-vs-forest local run 1,9036,7277,1070,0,vmmem 1178; claude.exe 543; steamwebhelper.exe 274; MsMpEng.exe 251
+1904,boosting-vs-forest local run 1: research,8455,7859,1070,296,vmmem 1178; claude.exe 543; llama-server.exe 296; steamwebhelper.exe 274
+1920,boosting-vs-forest local run 1: research,2169,14145,1070,6645,llama-server.exe 6645; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+1935,boosting-vs-forest local run 1: research,2139,14174,1070,6658,llama-server.exe 6658; vmmem 1178; claude.exe 544; steamwebhelper.exe 274
+1950,boosting-vs-forest local run 1: verify,2375,13938,1070,6660,llama-server.exe 6660; vmmem 1178; claude.exe 544; steamwebhelper.exe 274
+1965,boosting-vs-forest local run 1: verify,2421,13892,1070,6658,llama-server.exe 6658; vmmem 1178; claude.exe 545; steamwebhelper.exe 274
+1981,boosting-vs-forest local run 1: repair,2424,13889,1070,6663,llama-server.exe 6663; vmmem 1178; claude.exe 542; steamwebhelper.exe 274
+1984,boosting-vs-forest local run 1,2375,13938,1070,6664,llama-server.exe 6664; vmmem 1178; claude.exe 542; steamwebhelper.exe 274
+1984,boosting-vs-forest hybrid run 1,2366,13947,1070,6664,llama-server.exe 6664; vmmem 1178; claude.exe 542; steamwebhelper.exe 274
+1996,boosting-vs-forest hybrid run 1: research,2113,14200,1070,6664,llama-server.exe 6664; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+2011,boosting-vs-forest hybrid run 1: verify,2358,13955,1070,6665,llama-server.exe 6665; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+2026,boosting-vs-forest hybrid run 1: verify,2372,13941,1070,6668,llama-server.exe 6668; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+2041,boosting-vs-forest hybrid run 1: verify,2418,13895,1070,6620,llama-server.exe 6620; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+2057,boosting-vs-forest hybrid run 1: verify,2448,13865,1070,6620,llama-server.exe 6620; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+2072,boosting-vs-forest hybrid run 1: verify,2360,13953,1070,6673,llama-server.exe 6673; vmmem 1178; claude.exe 544; steamwebhelper.exe 274
+2087,boosting-vs-forest hybrid run 1: verify,2387,13927,1070,6642,llama-server.exe 6642; vmmem 1178; claude.exe 544; steamwebhelper.exe 274
+2102,boosting-vs-forest hybrid run 1: repair,2417,13897,1070,6647,llama-server.exe 6647; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+2103,boosting-vs-forest hybrid run 1,2364,13949,1070,6647,llama-server.exe 6647; vmmem 1178; claude.exe 543; steamwebhelper.exe 274
+2104,imbalanced-accuracy local run 1,9034,7279,1070,0,vmmem 1178; claude.exe 544; steamwebhelper.exe 274; MsMpEng.exe 251
+2118,imbalanced-accuracy local run 1: research,2460,13853,1070,6459,llama-server.exe 6459; vmmem 1152; claude.exe 539; steamwebhelper.exe 274
+2133,imbalanced-accuracy local run 1: research,2281,14032,1070,6579,llama-server.exe 6579; vmmem 1157; claude.exe 539; steamwebhelper.exe 274
+2148,imbalanced-accuracy local run 1: research,2235,14078,1070,6587,llama-server.exe 6587; vmmem 1159; claude.exe 540; steamwebhelper.exe 274
+2163,imbalanced-accuracy local run 1: verify,2417,13896,1070,6651,llama-server.exe 6651; vmmem 1160; claude.exe 541; steamwebhelper.exe 274
+2179,imbalanced-accuracy local run 1: verify,2385,13928,1070,6655,llama-server.exe 6655; vmmem 1164; claude.exe 541; steamwebhelper.exe 274
+2194,imbalanced-accuracy local run 1: verify,2417,13897,1070,6656,llama-server.exe 6656; vmmem 1165; claude.exe 540; steamwebhelper.exe 274
+2209,imbalanced-accuracy local run 1: verify,2428,13885,1070,6656,llama-server.exe 6656; vmmem 1166; claude.exe 540; steamwebhelper.exe 274
+2224,imbalanced-accuracy local run 1: repair,2502,13811,1070,6607,llama-server.exe 6607; vmmem 1167; claude.exe 540; steamwebhelper.exe 274
+2231,imbalanced-accuracy local run 1,2412,13902,1070,6660,llama-server.exe 6660; vmmem 1167; claude.exe 540; steamwebhelper.exe 274
+2232,imbalanced-accuracy hybrid run 1,2411,13903,1070,6660,llama-server.exe 6660; vmmem 1167; claude.exe 540; steamwebhelper.exe 274
+2239,imbalanced-accuracy hybrid run 1: research,2107,14206,1070,6660,llama-server.exe 6660; vmmem 1167; claude.exe 540; steamwebhelper.exe 274
+2255,imbalanced-accuracy hybrid run 1: research,2137,14177,1070,6660,llama-server.exe 6660; vmmem 1167; claude.exe 540; python.exe 276
+2270,imbalanced-accuracy hybrid run 1: verify,2368,13945,1070,6661,llama-server.exe 6661; vmmem 1167; claude.exe 540; steamwebhelper.exe 274
+2285,imbalanced-accuracy hybrid run 1: verify,2455,13858,1070,6665,llama-server.exe 6665; vmmem 1168; claude.exe 543; steamwebhelper.exe 274
+2300,imbalanced-accuracy hybrid run 1: verify,2385,13929,1070,6675,llama-server.exe 6675; vmmem 1168; claude.exe 542; steamwebhelper.exe 274
+2316,imbalanced-accuracy hybrid run 1: verify,2385,13928,1070,6678,llama-server.exe 6678; vmmem 1168; claude.exe 543; steamwebhelper.exe 274
+2331,imbalanced-accuracy hybrid run 1: verify,2385,13928,1070,6679,llama-server.exe 6679; vmmem 1168; claude.exe 541; steamwebhelper.exe 274
+2346,imbalanced-accuracy hybrid run 1: verify,2448,13865,1070,6627,llama-server.exe 6627; vmmem 1168; claude.exe 540; steamwebhelper.exe 274
+2361,imbalanced-accuracy hybrid run 1: verify,2397,13916,1070,6646,llama-server.exe 6646; vmmem 1169; claude.exe 543; steamwebhelper.exe 274
+2376,imbalanced-accuracy hybrid run 1: repair,2375,13938,1070,6657,llama-server.exe 6657; vmmem 1169; claude.exe 543; steamwebhelper.exe 274
+2385,imbalanced-accuracy hybrid run 1,2386,13927,1070,6664,llama-server.exe 6664; vmmem 1169; claude.exe 543; steamwebhelper.exe 274
+2386,bpe-tokenizer local run 1,9063,7250,1070,0,vmmem 1169; claude.exe 543; steamwebhelper.exe 274; MsMpEng.exe 251
+2392,bpe-tokenizer local run 1: research,8906,7407,1070,0,vmmem 1169; claude.exe 543; steamwebhelper.exe 274; MsMpEng.exe 252
+2407,bpe-tokenizer local run 1: research,2209,14104,1070,6585,llama-server.exe 6585; vmmem 1170; claude.exe 544; steamwebhelper.exe 274
+2422,bpe-tokenizer local run 1: research,2149,14164,1070,6647,llama-server.exe 6647; vmmem 1170; claude.exe 544; steamwebhelper.exe 274
+2437,bpe-tokenizer local run 1: research,2148,14166,1070,6647,llama-server.exe 6647; vmmem 1170; claude.exe 549; steamwebhelper.exe 274
+2453,bpe-tokenizer local run 1: research,2147,14166,1070,6648,llama-server.exe 6648; vmmem 1170; claude.exe 550; steamwebhelper.exe 274
+2468,bpe-tokenizer local run 1: research,2241,14072,1070,6558,llama-server.exe 6558; vmmem 1170; claude.exe 549; steamwebhelper.exe 274
+2483,bpe-tokenizer local run 1: verify,2368,13946,1070,6664,llama-server.exe 6664; vmmem 1171; claude.exe 548; steamwebhelper.exe 274
+2498,bpe-tokenizer local run 1: verify,2490,13823,1069,6562,llama-server.exe 6562; vmmem 1171; claude.exe 546; steamwebhelper.exe 274
+2513,bpe-tokenizer local run 1: verify,2479,13834,1072,6612,llama-server.exe 6612; vmmem 1172; claude.exe 545; steamwebhelper.exe 274
+2524,bpe-tokenizer local run 1,2371,13943,1072,6666,llama-server.exe 6666; vmmem 1172; claude.exe 545; steamwebhelper.exe 274
+2524,bpe-tokenizer hybrid run 1,2371,13943,1072,6666,llama-server.exe 6666; vmmem 1172; claude.exe 545; steamwebhelper.exe 274
+2529,bpe-tokenizer hybrid run 1: research,2162,14151,1072,6666,llama-server.exe 6666; vmmem 1172; claude.exe 545; steamwebhelper.exe 274
+2544,bpe-tokenizer hybrid run 1: research,2366,13948,1072,6666,llama-server.exe 6666; vmmem 1172; claude.exe 545; steamwebhelper.exe 274
+2559,bpe-tokenizer hybrid run 1: verify,2364,13949,1072,6618,llama-server.exe 6618; vmmem 1172; claude.exe 545; steamwebhelper.exe 274
+2574,bpe-tokenizer hybrid run 1: verify,2423,13890,1069,6621,llama-server.exe 6621; vmmem 1172; claude.exe 545; steamwebhelper.exe 274
+2590,bpe-tokenizer hybrid run 1: verify,2367,13946,1069,6673,llama-server.exe 6673; vmmem 1172; claude.exe 546; steamwebhelper.exe 274
+2603,bpe-tokenizer hybrid run 1,2355,13958,1069,6678,llama-server.exe 6678; vmmem 1172; claude.exe 547; steamwebhelper.exe 274
+2604,temperature-top-p local run 1,9043,7270,1069,0,vmmem 1172; claude.exe 547; steamwebhelper.exe 274; MsMpEng.exe 253
+2605,temperature-top-p local run 1: research,8983,7330,1069,0,vmmem 1172; claude.exe 547; steamwebhelper.exe 274; MsMpEng.exe 253
+2620,temperature-top-p local run 1: research,2190,14123,1069,6585,llama-server.exe 6585; vmmem 1172; claude.exe 547; steamwebhelper.exe 274
+2635,temperature-top-p local run 1: research,2147,14166,1069,6646,llama-server.exe 6646; vmmem 1172; claude.exe 546; steamwebhelper.exe 274
+2651,temperature-top-p local run 1: research,2104,14209,1069,6651,llama-server.exe 6651; vmmem 1172; claude.exe 547; steamwebhelper.exe 274
+2666,temperature-top-p local run 1: research,2130,14183,1069,6651,llama-server.exe 6651; vmmem 1172; claude.exe 547; steamwebhelper.exe 274
+2681,temperature-top-p local run 1: verify,2361,13953,1069,6660,llama-server.exe 6660; vmmem 1172; claude.exe 548; steamwebhelper.exe 274
+2696,temperature-top-p local run 1: verify,2369,13945,1069,6664,llama-server.exe 6664; vmmem 1175; claude.exe 548; steamwebhelper.exe 274
+2709,temperature-top-p local run 1,2300,14013,1069,6662,llama-server.exe 6662; vmmem 1175; claude.exe 547; steamwebhelper.exe 274
+2709,temperature-top-p hybrid run 1,2295,14018,1069,6662,llama-server.exe 6662; vmmem 1175; claude.exe 547; steamwebhelper.exe 274
+2712,temperature-top-p hybrid run 1: research,2236,14077,1069,6662,llama-server.exe 6662; vmmem 1175; claude.exe 547; steamwebhelper.exe 274
+2727,temperature-top-p hybrid run 1: research,2097,14217,1069,6662,llama-server.exe 6662; vmmem 1175; claude.exe 547; python.exe 275
+2742,temperature-top-p hybrid run 1: verify,2394,13920,1069,6620,llama-server.exe 6620; vmmem 1176; claude.exe 547; steamwebhelper.exe 274
+2757,temperature-top-p hybrid run 1: verify,2339,13974,1069,6680,llama-server.exe 6680; vmmem 1176; claude.exe 548; steamwebhelper.exe 274
+2773,temperature-top-p hybrid run 1: verify,2338,13975,1069,6682,llama-server.exe 6682; vmmem 1176; claude.exe 548; steamwebhelper.exe 274
+2788,temperature-top-p hybrid run 1: verify,2336,13977,1069,6683,llama-server.exe 6683; vmmem 1176; claude.exe 548; steamwebhelper.exe 274
+2803,temperature-top-p hybrid run 1: verify,2338,13976,1069,6689,llama-server.exe 6689; vmmem 1176; claude.exe 548; steamwebhelper.exe 274
+2818,temperature-top-p hybrid run 1: verify,2400,13913,1069,6635,llama-server.exe 6635; vmmem 1176; claude.exe 549; steamwebhelper.exe 274
+2833,temperature-top-p hybrid run 1,2350,13964,1069,6647,llama-server.exe 6647; vmmem 1176; claude.exe 552; steamwebhelper.exe 274
+2833,temperature-top-p hybrid run 1,4185,12128,1069,1487,llama-server.exe 1487; vmmem 1176; claude.exe 552; steamwebhelper.exe 274
+2834,mcp-protocol local run 1,9030,7283,1069,0,vmmem 1176; claude.exe 552; steamwebhelper.exe 274; MsMpEng.exe 254
+2849,mcp-protocol local run 1: research,2176,14137,1069,6585,llama-server.exe 6585; vmmem 1176; claude.exe 549; steamwebhelper.exe 274
+2864,mcp-protocol local run 1: research,2116,14197,1069,6644,llama-server.exe 6644; vmmem 1176; claude.exe 549; steamwebhelper.exe 274
+2879,mcp-protocol local run 1: research,2181,14132,1069,6549,llama-server.exe 6549; vmmem 1176; claude.exe 549; steamwebhelper.exe 274
+2894,mcp-protocol local run 1: verify,2397,13916,1069,6606,llama-server.exe 6606; vmmem 1176; claude.exe 549; steamwebhelper.exe 274
+2910,mcp-protocol local run 1: verify,2315,13998,1069,6665,llama-server.exe 6665; vmmem 1176; claude.exe 549; steamwebhelper.exe 274
+2925,mcp-protocol local run 1: repair,2400,13914,1069,6612,llama-server.exe 6612; vmmem 1176; claude.exe 547; steamwebhelper.exe 274
+2934,mcp-protocol local run 1,2360,13953,1069,6667,llama-server.exe 6667; vmmem 1176; claude.exe 540; steamwebhelper.exe 274
+2934,mcp-protocol hybrid run 1,2360,13953,1069,6667,llama-server.exe 6667; vmmem 1176; claude.exe 540; steamwebhelper.exe 274
+2940,mcp-protocol hybrid run 1: research,2129,14185,1069,6667,llama-server.exe 6667; vmmem 1176; claude.exe 541; steamwebhelper.exe 274
+2955,mcp-protocol hybrid run 1: research,2094,14219,1069,6667,llama-server.exe 6667; vmmem 1176; claude.exe 543; steamwebhelper.exe 274
+2971,mcp-protocol hybrid run 1: verify,2303,14010,1069,6673,llama-server.exe 6673; vmmem 1176; claude.exe 542; steamwebhelper.exe 274
+2986,mcp-protocol hybrid run 1: verify,2396,13917,1069,6621,llama-server.exe 6621; vmmem 1177; claude.exe 539; steamwebhelper.exe 274
+3001,mcp-protocol hybrid run 1: verify,2313,14000,1069,6676,llama-server.exe 6676; vmmem 1177; claude.exe 540; steamwebhelper.exe 274
+3016,mcp-protocol hybrid run 1: verify,2358,13955,1069,6678,llama-server.exe 6678; vmmem 1177; claude.exe 540; steamwebhelper.exe 274
+3032,mcp-protocol hybrid run 1: verify,2502,13811,1069,6608,llama-server.exe 6608; vmmem 1155; claude.exe 532; steamwebhelper.exe 274
+3047,mcp-protocol hybrid run 1: verify,2543,13770,1069,6542,llama-server.exe 6542; vmmem 1155; claude.exe 532; steamwebhelper.exe 274
+3062,mcp-protocol hybrid run 1: repair,2406,13908,1069,6650,llama-server.exe 6650; vmmem 1158; claude.exe 531; steamwebhelper.exe 274
+3072,mcp-protocol hybrid run 1,2421,13892,1069,6654,llama-server.exe 6654; vmmem 1159; claude.exe 532; steamwebhelper.exe 274
+3073,reflexion-agents local run 1,9095,7218,1069,0,vmmem 1159; claude.exe 532; steamwebhelper.exe 274; MsMpEng.exe 254
+3077,reflexion-agents local run 1: research,8947,7366,1069,0,vmmem 1159; claude.exe 533; steamwebhelper.exe 274; MsMpEng.exe 254
+3092,reflexion-agents local run 1: research,2235,14078,1069,6585,llama-server.exe 6585; vmmem 1162; claude.exe 532; steamwebhelper.exe 274
+3108,reflexion-agents local run 1: research,2281,14033,1069,6537,llama-server.exe 6537; vmmem 1163; claude.exe 532; steamwebhelper.exe 274
+3123,reflexion-agents local run 1: research,2176,14138,1069,6643,llama-server.exe 6643; vmmem 1164; claude.exe 532; steamwebhelper.exe 274
+3138,reflexion-agents local run 1: verify,2397,13916,1069,6656,llama-server.exe 6656; vmmem 1164; claude.exe 532; steamwebhelper.exe 274
+3153,reflexion-agents local run 1: verify,2444,13870,1069,6607,llama-server.exe 6607; vmmem 1167; claude.exe 531; steamwebhelper.exe 274
+3169,reflexion-agents local run 1: repair,2491,13822,1069,6560,llama-server.exe 6560; vmmem 1167; claude.exe 531; steamwebhelper.exe 274
+3170,reflexion-agents local run 1,2354,13960,1069,6663,llama-server.exe 6663; vmmem 1167; claude.exe 531; steamwebhelper.exe 274
+3170,reflexion-agents hybrid run 1,2354,13960,1069,6663,llama-server.exe 6663; vmmem 1167; claude.exe 531; steamwebhelper.exe 274
+3184,reflexion-agents hybrid run 1: research,2127,14187,1069,6663,llama-server.exe 6663; vmmem 1167; claude.exe 531; python.exe 275
+3199,reflexion-agents hybrid run 1: verify,2370,13944,1069,6669,llama-server.exe 6669; vmmem 1167; claude.exe 534; steamwebhelper.exe 274
+3214,reflexion-agents hybrid run 1: verify,2889,13424,1069,6671,llama-server.exe 6671; vmmem 1168; claude.exe 533; steamwebhelper.exe 274
+3229,reflexion-agents hybrid run 1: verify,2968,13345,1069,6569,llama-server.exe 6569; vmmem 1168; claude.exe 533; steamwebhelper.exe 274
+3239,reflexion-agents hybrid run 1,2879,13435,1069,6674,llama-server.exe 6674; vmmem 1168; claude.exe 533; steamwebhelper.exe 274
+3240,swe-bench local run 1,9547,6766,1069,0,vmmem 1168; claude.exe 533; steamwebhelper.exe 274; MsMpEng.exe 249
+3245,swe-bench local run 1: research,9445,6869,1069,0,vmmem 1168; claude.exe 533; steamwebhelper.exe 274; MsMpEng.exe 249
+3260,swe-bench local run 1: research,2632,13682,1069,6640,llama-server.exe 6640; vmmem 1168; claude.exe 533; steamwebhelper.exe 274
+3275,swe-bench local run 1: research,2621,13693,1069,6693,llama-server.exe 6693; vmmem 1168; claude.exe 533; steamwebhelper.exe 274
+3290,swe-bench local run 1: research,2591,13722,1069,6693,llama-server.exe 6693; vmmem 1169; claude.exe 533; steamwebhelper.exe 274
+3305,swe-bench local run 1: research,2641,13672,1069,6670,llama-server.exe 6670; vmmem 1169; claude.exe 534; steamwebhelper.exe 274
+3321,swe-bench local run 1: verify,2848,13465,1069,6671,llama-server.exe 6671; vmmem 1169; claude.exe 534; steamwebhelper.exe 274
+3336,swe-bench local run 1: repair,2875,13439,1069,6673,llama-server.exe 6673; vmmem 1169; claude.exe 534; steamwebhelper.exe 274
+3336,swe-bench local run 1,2879,13434,1069,6673,llama-server.exe 6673; vmmem 1169; claude.exe 534; steamwebhelper.exe 274
+3336,swe-bench hybrid run 1,2879,13434,1069,6673,llama-server.exe 6673; vmmem 1169; claude.exe 534; steamwebhelper.exe 274
+3351,swe-bench hybrid run 1: research,2589,13724,1069,6673,llama-server.exe 6673; vmmem 1170; claude.exe 534; python.exe 275
+3366,swe-bench hybrid run 1: verify,2929,13384,1069,6622,llama-server.exe 6622; vmmem 1171; claude.exe 534; steamwebhelper.exe 274
+3381,swe-bench hybrid run 1: verify,2839,13474,1069,6678,llama-server.exe 6678; vmmem 1171; claude.exe 539; steamwebhelper.exe 274
+3397,swe-bench hybrid run 1: verify,2876,13438,1069,6680,llama-server.exe 6680; vmmem 1171; claude.exe 542; steamwebhelper.exe 274
+3412,swe-bench hybrid run 1: verify,2880,13433,1097,6683,llama-server.exe 6683; vmmem 1171; claude.exe 540; steamwebhelper.exe 274
+3427,swe-bench hybrid run 1: repair,2851,13462,1097,6684,llama-server.exe 6684; vmmem 1171; claude.exe 540; steamwebhelper.exe 274
+3432,swe-bench hybrid run 1,2871,13443,1097,6684,llama-server.exe 6684; vmmem 1171; claude.exe 541; steamwebhelper.exe 274
+3433,rrf-fusion local run 1,9564,6749,1077,0,vmmem 1171; claude.exe 541; steamwebhelper.exe 274; MsMpEng.exe 250
+3442,rrf-fusion local run 1: research,8035,8279,1076,1533,llama-server.exe 1533; vmmem 1171; claude.exe 542; steamwebhelper.exe 274
+3458,rrf-fusion local run 1: research,2692,13622,1076,6585,llama-server.exe 6585; vmmem 1171; claude.exe 542; steamwebhelper.exe 274
+3473,rrf-fusion local run 1: research,2665,13648,1070,6647,llama-server.exe 6647; vmmem 1172; claude.exe 542; steamwebhelper.exe 274
+3488,rrf-fusion local run 1: research,2655,13659,1070,6651,llama-server.exe 6651; vmmem 1172; claude.exe 537; steamwebhelper.exe 274
+3503,rrf-fusion local run 1: research,2646,13667,1070,6651,llama-server.exe 6651; vmmem 1173; claude.exe 537; steamwebhelper.exe 274
+3518,rrf-fusion local run 1: research,2739,13575,1070,6555,llama-server.exe 6555; vmmem 1173; claude.exe 537; steamwebhelper.exe 274
+3534,rrf-fusion local run 1: verify,2897,13416,1070,6666,llama-server.exe 6666; vmmem 1173; claude.exe 535; steamwebhelper.exe 274
+3549,rrf-fusion local run 1: verify,2885,13429,1070,6668,llama-server.exe 6668; vmmem 1174; claude.exe 536; steamwebhelper.exe 274
+3564,rrf-fusion local run 1: repair,2877,13437,1070,6671,llama-server.exe 6671; vmmem 1174; claude.exe 542; steamwebhelper.exe 274
+3579,rrf-fusion local run 1: repair,2884,13429,1070,6669,llama-server.exe 6669; vmmem 1174; claude.exe 539; steamwebhelper.exe 274
+3586,rrf-fusion local run 1,2879,13434,1070,6669,llama-server.exe 6669; vmmem 1174; claude.exe 539; steamwebhelper.exe 274
+3586,rrf-fusion hybrid run 1,2879,13434,1070,6669,llama-server.exe 6669; vmmem 1174; claude.exe 539; steamwebhelper.exe 274
+3594,rrf-fusion hybrid run 1: research,2598,13715,1069,6669,llama-server.exe 6669; vmmem 1184; claude.exe 539; steamwebhelper.exe 274
+3610,rrf-fusion hybrid run 1: verify,2967,13346,1069,6617,llama-server.exe 6617; vmmem 1180; claude.exe 539; steamwebhelper.exe 274
+3625,rrf-fusion hybrid run 1: verify,2916,13397,1069,6675,llama-server.exe 6675; vmmem 1180; claude.exe 539; steamwebhelper.exe 274
+3640,rrf-fusion hybrid run 1: verify,2810,13503,1069,6681,llama-server.exe 6681; vmmem 1180; claude.exe 539; steamwebhelper.exe 274
+3655,rrf-fusion hybrid run 1: verify,2861,13453,1069,6682,llama-server.exe 6682; vmmem 1180; claude.exe 536; steamwebhelper.exe 274
+3671,rrf-fusion hybrid run 1: verify,2813,13500,1069,6691,llama-server.exe 6691; vmmem 1180; claude.exe 536; steamwebhelper.exe 274
+3678,rrf-fusion hybrid run 1,2835,13478,1069,6692,llama-server.exe 6692; vmmem 1180; claude.exe 537; steamwebhelper.exe 274
+3679,ragas-metrics local run 1,9549,6765,1069,0,vmmem 1180; claude.exe 537; steamwebhelper.exe 274; MsMpEng.exe 250
+3686,ragas-metrics local run 1: research,9326,6987,1069,0,vmmem 1180; claude.exe 537; steamwebhelper.exe 274; MsMpEng.exe 250
+3701,ragas-metrics local run 1: research,2655,13658,1069,6585,llama-server.exe 6585; vmmem 1181; claude.exe 538; steamwebhelper.exe 274
+3716,ragas-metrics local run 1: research,2657,13656,1069,6643,llama-server.exe 6643; vmmem 1181; claude.exe 538; steamwebhelper.exe 274
+3731,ragas-metrics local run 1: research,2592,13722,1069,6658,llama-server.exe 6658; vmmem 1181; claude.exe 539; steamwebhelper.exe 274
+3747,ragas-metrics local run 1: verify,2922,13391,1069,6658,llama-server.exe 6658; vmmem 1181; claude.exe 539; steamwebhelper.exe 274
+3762,ragas-metrics local run 1: repair,2819,13494,1069,6661,llama-server.exe 6661; vmmem 1181; claude.exe 539; steamwebhelper.exe 274
+3770,ragas-metrics local run 1,2871,13442,1069,6662,llama-server.exe 6662; vmmem 1181; claude.exe 539; steamwebhelper.exe 274
+3770,ragas-metrics hybrid run 1,2871,13442,1069,6662,llama-server.exe 6662; vmmem 1181; claude.exe 539; steamwebhelper.exe 274
+3777,ragas-metrics hybrid run 1: research,2605,13708,1069,6662,llama-server.exe 6662; vmmem 1181; claude.exe 538; steamwebhelper.exe 274
+3792,ragas-metrics hybrid run 1: verify,2865,13448,1069,6663,llama-server.exe 6663; vmmem 1181; claude.exe 538; steamwebhelper.exe 274
+3807,ragas-metrics hybrid run 1: verify,2858,13455,1069,6669,llama-server.exe 6669; vmmem 1181; claude.exe 538; steamwebhelper.exe 274
+3823,ragas-metrics hybrid run 1: verify,2859,13454,1069,6671,llama-server.exe 6671; vmmem 1181; claude.exe 538; steamwebhelper.exe 274
+3838,ragas-metrics hybrid run 1: verify,2972,13341,1069,6571,llama-server.exe 6571; vmmem 1181; claude.exe 538; steamwebhelper.exe 274
+3853,ragas-metrics hybrid run 1,2839,13475,1069,6676,llama-server.exe 6676; vmmem 1181; claude.exe 538; steamwebhelper.exe 274
+3853,ragas-metrics hybrid run 1,2839,13475,1069,6676,llama-server.exe 6676; vmmem 1181; claude.exe 538; steamwebhelper.exe 274
+3854,lost-in-the-middle local run 1,9547,6767,1069,0,vmmem 1181; claude.exe 538; steamwebhelper.exe 274; MsMpEng.exe 251
+3868,lost-in-the-middle local run 1: research,2699,13614,1069,6586,llama-server.exe 6586; vmmem 1181; claude.exe 539; steamwebhelper.exe 274
+3883,lost-in-the-middle local run 1: research,2744,13569,1069,6541,llama-server.exe 6541; vmmem 1181; claude.exe 542; steamwebhelper.exe 274
+3899,lost-in-the-middle local run 1: research,2641,13672,1069,6651,llama-server.exe 6651; vmmem 1181; claude.exe 539; steamwebhelper.exe 274
+3914,lost-in-the-middle local run 1: verify,2970,13343,1069,6608,llama-server.exe 6608; vmmem 1181; claude.exe 539; steamwebhelper.exe 274
+3929,lost-in-the-middle local run 1: verify,3012,13301,1069,6593,llama-server.exe 6593; vmmem 1159; claude.exe 539; steamwebhelper.exe 274
+3944,lost-in-the-middle local run 1: repair,2999,13314,1069,6594,llama-server.exe 6594; vmmem 1161; claude.exe 540; steamwebhelper.exe 274
+3946,lost-in-the-middle local run 1,2948,13365,1069,6644,llama-server.exe 6644; vmmem 1161; claude.exe 540; steamwebhelper.exe 274
+3946,lost-in-the-middle hybrid run 1,2948,13365,1069,6644,llama-server.exe 6644; vmmem 1161; claude.exe 540; steamwebhelper.exe 274
+3959,lost-in-the-middle hybrid run 1: research,2700,13613,1069,6644,llama-server.exe 6644; vmmem 1162; claude.exe 540; python.exe 274
+3975,lost-in-the-middle hybrid run 1: verify,3088,13225,1069,6542,llama-server.exe 6542; vmmem 1166; claude.exe 540; steamwebhelper.exe 274
+3990,lost-in-the-middle hybrid run 1: verify,3002,13311,1069,6600,llama-server.exe 6600; vmmem 1167; claude.exe 544; steamwebhelper.exe 274
+4005,lost-in-the-middle hybrid run 1: verify,2958,13355,1069,6603,llama-server.exe 6603; vmmem 1108; claude.exe 547; steamwebhelper.exe 274
+4013,lost-in-the-middle hybrid run 1,2998,13315,1069,6604,llama-server.exe 6604; vmmem 1109; claude.exe 546; steamwebhelper.exe 274
+4014,ollama-packaging local run 1,9617,6696,1069,0,vmmem 1109; claude.exe 546; steamwebhelper.exe 274; MsMpEng.exe 250
+4020,ollama-packaging local run 1: research,9366,6947,1069,0,vmmem 1109; claude.exe 547; steamwebhelper.exe 274; MsMpEng.exe 252
+4035,ollama-packaging local run 1: research,2769,13544,1069,6591,llama-server.exe 6591; vmmem 1111; claude.exe 547; steamwebhelper.exe 274
+4051,ollama-packaging local run 1: research,2712,13601,1069,6591,llama-server.exe 6591; vmmem 1109; claude.exe 548; steamwebhelper.exe 274
+4066,ollama-packaging local run 1: research,2684,13629,1069,6653,llama-server.exe 6653; vmmem 1110; claude.exe 547; steamwebhelper.exe 274
+4081,ollama-packaging local run 1: research,2642,13671,1069,6656,llama-server.exe 6656; vmmem 1111; claude.exe 548; steamwebhelper.exe 274
+4096,ollama-packaging local run 1: research,2671,13642,1069,6672,llama-server.exe 6672; vmmem 1111; claude.exe 548; steamwebhelper.exe 274
+4111,ollama-packaging local run 1: verify,2884,13429,1069,6671,llama-server.exe 6671; vmmem 1111; claude.exe 546; steamwebhelper.exe 274
+4127,ollama-packaging local run 1: repair,2962,13351,1069,6671,llama-server.exe 6671; vmmem 1111; claude.exe 541; steamwebhelper.exe 274
+4135,ollama-packaging local run 1,2928,13385,1069,6674,llama-server.exe 6674; vmmem 1111; claude.exe 541; steamwebhelper.exe 274
+4135,ollama-packaging hybrid run 1,2922,13392,1069,6674,llama-server.exe 6674; vmmem 1111; claude.exe 541; steamwebhelper.exe 274
+4142,ollama-packaging hybrid run 1: research,2634,13679,1069,6674,llama-server.exe 6674; vmmem 1111; claude.exe 542; steamwebhelper.exe 274
+4157,ollama-packaging hybrid run 1: verify,2905,13408,1069,6675,llama-server.exe 6675; vmmem 1111; claude.exe 542; steamwebhelper.exe 274
+4172,ollama-packaging hybrid run 1: verify,2882,13432,1069,6678,llama-server.exe 6678; vmmem 1112; claude.exe 543; steamwebhelper.exe 274
+4187,ollama-packaging hybrid run 1: verify,3019,13294,1069,6578,llama-server.exe 6578; vmmem 1112; claude.exe 543; steamwebhelper.exe 274
+4192,ollama-packaging hybrid run 1,2855,13458,1069,6682,llama-server.exe 6682; vmmem 1112; claude.exe 541; steamwebhelper.exe 274
+4193,apple-mlx local run 1,9624,6689,1069,0,vmmem 1112; claude.exe 541; steamwebhelper.exe 274; MsMpEng.exe 240
+4203,apple-mlx local run 1: research,8305,8008,1069,1392,llama-server.exe 1392; vmmem 1112; claude.exe 542; steamwebhelper.exe 274
+4218,apple-mlx local run 1: research,2712,13601,1069,6646,llama-server.exe 6646; vmmem 1112; claude.exe 541; steamwebhelper.exe 274
+4233,apple-mlx local run 1: research,2692,13622,1069,6651,llama-server.exe 6651; vmmem 1113; claude.exe 541; steamwebhelper.exe 274
+4248,apple-mlx local run 1: verify,2961,13352,1069,6660,llama-server.exe 6660; vmmem 1113; claude.exe 541; steamwebhelper.exe 274
+4263,apple-mlx local run 1: verify,2968,13346,1069,6608,llama-server.exe 6608; vmmem 1113; claude.exe 541; steamwebhelper.exe 274
+4279,apple-mlx local run 1: verify,2936,13378,1069,6663,llama-server.exe 6663; vmmem 1113; claude.exe 541; steamwebhelper.exe 274
+4294,apple-mlx local run 1,2920,13393,1069,6664,llama-server.exe 6664; vmmem 1113; claude.exe 542; steamwebhelper.exe 274
+4294,apple-mlx hybrid run 1,2920,13393,1069,6664,llama-server.exe 6664; vmmem 1113; claude.exe 542; steamwebhelper.exe 274
+4294,apple-mlx hybrid run 1,2920,13393,1069,6664,llama-server.exe 6664; vmmem 1113; claude.exe 542; steamwebhelper.exe 274
+4309,apple-mlx hybrid run 1: research,2651,13662,1069,6664,llama-server.exe 6664; vmmem 1113; claude.exe 541; python.exe 274
+4324,apple-mlx hybrid run 1: verify,2908,13405,1069,6672,llama-server.exe 6672; vmmem 1113; claude.exe 542; steamwebhelper.exe 274
+4340,apple-mlx hybrid run 1: verify,2897,13416,1069,6673,llama-server.exe 6673; vmmem 1113; claude.exe 542; steamwebhelper.exe 274
+4355,apple-mlx hybrid run 1: verify,2888,13425,1069,6676,llama-server.exe 6676; vmmem 1113; claude.exe 542; steamwebhelper.exe 274
+4370,apple-mlx hybrid run 1: verify,2951,13362,1069,6678,llama-server.exe 6678; vmmem 1113; claude.exe 543; steamwebhelper.exe 274
+4385,apple-mlx hybrid run 1: verify,2901,13412,1069,6680,llama-server.exe 6680; vmmem 1113; claude.exe 541; steamwebhelper.exe 274
+4399,apple-mlx hybrid run 1,2904,13410,1069,6682,llama-server.exe 6682; vmmem 1113; claude.exe 542; steamwebhelper.exe 274
+4401,simpsons-paradox local run 1,9347,6967,1069,0,vmmem 1113; claude.exe 542; steamwebhelper.exe 274; MsMpEng.exe 251
+4401,simpsons-paradox local run 1,9593,6720,1069,0,vmmem 1113; claude.exe 542; steamwebhelper.exe 274; MsMpEng.exe 251
+4416,simpsons-paradox local run 1: research,2739,13574,1069,6585,llama-server.exe 6585; vmmem 1113; claude.exe 541; steamwebhelper.exe 274
+4431,simpsons-paradox local run 1: research,2648,13665,1069,6645,llama-server.exe 6645; vmmem 1114; claude.exe 541; steamwebhelper.exe 274
+4446,simpsons-paradox local run 1: research,2697,13616,1069,6645,llama-server.exe 6645; vmmem 1114; claude.exe 542; steamwebhelper.exe 274
+4462,simpsons-paradox local run 1: research,2646,13667,1069,6649,llama-server.exe 6649; vmmem 1114; claude.exe 542; steamwebhelper.exe 274
+4477,simpsons-paradox local run 1: research,2669,13644,1069,6668,llama-server.exe 6668; vmmem 1114; claude.exe 542; steamwebhelper.exe 274
+4492,simpsons-paradox local run 1: verify,2859,13455,1069,6668,llama-server.exe 6668; vmmem 1114; claude.exe 542; steamwebhelper.exe 274
+4507,simpsons-paradox local run 1: verify,2877,13436,1069,6670,llama-server.exe 6670; vmmem 1133; claude.exe 543; steamwebhelper.exe 274
+4522,simpsons-paradox local run 1: verify,2889,13424,1069,6672,llama-server.exe 6672; vmmem 1133; claude.exe 543; steamwebhelper.exe 274
+4537,simpsons-paradox local run 1,2878,13435,1069,6674,llama-server.exe 6674; vmmem 1133; claude.exe 543; steamwebhelper.exe 274
+4537,simpsons-paradox hybrid run 1,2878,13435,1069,6674,llama-server.exe 6674; vmmem 1133; claude.exe 543; steamwebhelper.exe 274
+4538,simpsons-paradox hybrid run 1: research,2819,13494,1069,6674,llama-server.exe 6674; vmmem 1133; claude.exe 543; steamwebhelper.exe 274
+4553,simpsons-paradox hybrid run 1: research,2861,13453,1069,6674,llama-server.exe 6674; vmmem 1135; claude.exe 543; steamwebhelper.exe 274
+4568,simpsons-paradox hybrid run 1: verify,2865,13448,1069,6677,llama-server.exe 6677; vmmem 1135; claude.exe 543; steamwebhelper.exe 274
+4583,simpsons-paradox hybrid run 1: verify,2913,13400,1069,6679,llama-server.exe 6679; vmmem 1135; claude.exe 543; steamwebhelper.exe 274
+4599,simpsons-paradox hybrid run 1: verify,2873,13441,1069,6681,llama-server.exe 6681; vmmem 1135; claude.exe 545; steamwebhelper.exe 274
+4604,simpsons-paradox hybrid run 1,2861,13453,1069,6681,llama-server.exe 6681; vmmem 1135; claude.exe 543; steamwebhelper.exe 274
+4605,sql-window-functions local run 1,9581,6733,1069,0,vmmem 1135; claude.exe 543; steamwebhelper.exe 274; MsMpEng.exe 252
+4614,sql-window-functions local run 1: research,8909,7404,1069,768,vmmem 1135; llama-server.exe 768; claude.exe 543; steamwebhelper.exe 274
+4629,sql-window-functions local run 1: research,2646,13667,1069,6650,llama-server.exe 6650; vmmem 1137; claude.exe 544; steamwebhelper.exe 274
+4644,sql-window-functions local run 1: research,2631,13683,1069,6655,llama-server.exe 6655; vmmem 1139; claude.exe 544; steamwebhelper.exe 274
+4659,sql-window-functions local run 1: verify,2975,13338,1069,6658,llama-server.exe 6658; vmmem 1139; claude.exe 544; steamwebhelper.exe 274
+4667,sql-window-functions local run 1,2879,13435,1069,6659,llama-server.exe 6659; vmmem 1139; claude.exe 544; steamwebhelper.exe 274
+4667,sql-window-functions hybrid run 1,2866,13447,1069,6659,llama-server.exe 6659; vmmem 1139; claude.exe 544; steamwebhelper.exe 274
+4675,sql-window-functions hybrid run 1: research,2621,13693,1069,6658,llama-server.exe 6658; vmmem 1140; claude.exe 544; steamwebhelper.exe 274
+4690,sql-window-functions hybrid run 1: verify,2929,13384,1069,6661,llama-server.exe 6661; vmmem 1140; claude.exe 544; steamwebhelper.exe 274
+4705,sql-window-functions hybrid run 1: verify,2921,13393,1069,6615,llama-server.exe 6615; vmmem 1140; claude.exe 544; steamwebhelper.exe 274
+4720,sql-window-functions hybrid run 1: verify,2915,13399,1069,6671,llama-server.exe 6671; vmmem 1140; claude.exe 544; steamwebhelper.exe 274
+4736,sql-window-functions hybrid run 1: verify,2836,13478,1069,6723,llama-server.exe 6723; vmmem 1140; claude.exe 545; steamwebhelper.exe 274
+4751,sql-window-functions hybrid run 1: verify,2825,13488,1069,6726,llama-server.exe 6726; vmmem 1140; claude.exe 546; steamwebhelper.exe 274
+4766,sql-window-functions hybrid run 1: repair,2921,13392,1069,6631,llama-server.exe 6631; vmmem 1140; claude.exe 547; steamwebhelper.exe 274
+4775,sql-window-functions hybrid run 1,2823,13490,1069,6735,llama-server.exe 6735; vmmem 1140; claude.exe 548; steamwebhelper.exe 274
+4776,parquet-columnar local run 1,9586,6727,1069,0,vmmem 1140; claude.exe 548; steamwebhelper.exe 274; MsMpEng.exe 253
+4781,parquet-columnar local run 1: research,9332,6981,1068,0,vmmem 1140; claude.exe 548; steamwebhelper.exe 275; MsMpEng.exe 254
+4796,parquet-columnar local run 1: research,2682,13632,1068,6584,llama-server.exe 6584; vmmem 1140; claude.exe 549; steamwebhelper.exe 275
+4812,parquet-columnar local run 1: research,2575,13738,1068,6643,llama-server.exe 6643; vmmem 1143; claude.exe 549; steamwebhelper.exe 275
+4827,parquet-columnar local run 1: research,2761,13552,1068,6586,llama-server.exe 6586; vmmem 1115; claude.exe 540; steamwebhelper.exe 275
+4842,parquet-columnar local run 1: verify,3014,13300,1068,6584,llama-server.exe 6584; vmmem 1120; claude.exe 541; steamwebhelper.exe 275
+4857,parquet-columnar local run 1: repair,2971,13343,1068,6589,llama-server.exe 6589; vmmem 1121; claude.exe 541; steamwebhelper.exe 275
+4873,parquet-columnar local run 1: repair,2976,13337,1068,6594,llama-server.exe 6594; vmmem 1123; claude.exe 541; steamwebhelper.exe 275
+4876,parquet-columnar local run 1,2973,13341,1068,6595,llama-server.exe 6595; vmmem 1123; claude.exe 540; steamwebhelper.exe 275
+4876,parquet-columnar hybrid run 1,2969,13345,1068,6595,llama-server.exe 6595; vmmem 1123; claude.exe 540; steamwebhelper.exe 275
+4888,parquet-columnar hybrid run 1: research,2708,13606,1068,6595,llama-server.exe 6595; vmmem 1125; claude.exe 540; steamwebhelper.exe 275
+4903,parquet-columnar hybrid run 1: verify,2921,13392,1068,6596,llama-server.exe 6596; vmmem 1126; claude.exe 541; steamwebhelper.exe 275
+4918,parquet-columnar hybrid run 1: verify,2976,13337,1068,6600,llama-server.exe 6600; vmmem 1126; claude.exe 540; steamwebhelper.exe 275
+4933,parquet-columnar hybrid run 1: verify,3049,13265,1045,6601,llama-server.exe 6601; vmmem 1127; claude.exe 540; steamwebhelper.exe 275
+4949,parquet-columnar hybrid run 1: verify,3045,13269,1045,6554,llama-server.exe 6554; vmmem 1128; claude.exe 540; steamwebhelper.exe 275
+4964,parquet-columnar hybrid run 1: verify,2944,13369,1045,6609,llama-server.exe 6609; vmmem 1129; claude.exe 540; steamwebhelper.exe 275
+4979,parquet-columnar hybrid run 1: repair,2927,13386,1045,6616,llama-server.exe 6616; vmmem 1130; claude.exe 541; steamwebhelper.exe 275
+4980,parquet-columnar hybrid run 1,2933,13381,1045,6616,llama-server.exe 6616; vmmem 1130; claude.exe 541; steamwebhelper.exe 275
+4980,parquet-columnar hybrid run 1,2932,13381,1045,6616,llama-server.exe 6616; vmmem 1130; claude.exe 541; steamwebhelper.exe 275

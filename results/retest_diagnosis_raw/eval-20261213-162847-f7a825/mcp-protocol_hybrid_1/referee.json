@@ -1,0 +1,533 @@
+{
+  "summary": {
+    "statements": 13,
+    "cited": 13,
+    "uncited": 0,
+    "supported": 13,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.8,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The Model Context Protocol (MCP) is an open standard introduced by Anthropic in November 2024 to standardize how AI applications (such as LLMs) securely connect to external data sources, tools, and prompts .",
+      "raw": "The Model Context Protocol (MCP) is an open standard introduced by Anthropic in November 2024 to standardize how AI applications (such as LLMs) securely connect to external data sources, tools, and prompts [3, 4, 11].",
+      "citations": [
+        "3",
+        "4",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "MCP is designed to solve the \"MxN\" integration problem\u2014the combinatorial difficulty of having *M* different LLMs build custom integrations for *N* different tools and data sources\u2014by providing a universal protocol that both LLM vendors and tool builders can follow .",
+      "raw": "MCP is designed to solve the \"MxN\" integration problem\u2014the combinatorial difficulty of having *M* different LLMs build custom integrations for *N* different tools and data sources\u2014by providing a universal protocol that both LLM vendors and tool builders can follow [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Under MCP's architecture, AI applications act as hosts (e.g., Claude Desktop, IDEs like Cursor) that manage one or more MCP clients .",
+      "raw": "Under MCP's architecture, AI applications act as hosts (e.g., Claude Desktop, IDEs like Cursor) that manage one or more **MCP clients** [3, 7, 8].",
+      "citations": [
+        "3",
+        "7",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each client maintains a strict one-to-one connection with a specific MCP server .",
+      "raw": "Each client maintains a strict one-to-one connection with a specific **MCP server** [5, 8, 11].",
+      "citations": [
+        "5",
+        "8",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Servers provide *Resources* (files, documents, data), *Tools* (API integrations, executable actions), and *Prompts* (reusable templates) .",
+      "raw": "**Servers** provide *Resources* (files, documents, data), *Tools* (API integrations, executable actions), and *Prompts* (reusable templates) [3, 5, 7].",
+      "citations": [
+        "3",
+        "5",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Clients provide *Roots* (entry points to give servers access to client-side files) and *Sampling* (allowing servers to request completions or generations from a client-side LLM) .",
+      "raw": "**Clients** provide *Roots* (entry points to give servers access to client-side files) and *Sampling* (allowing servers to request completions or generations from a client-side LLM) [4, 6].",
+      "citations": [
+        "4",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Critically, security and boundaries are built directly into the protocol: servers control their own resources without requiring users to share sensitive API keys with LLM providers, and servers cannot read the entire conversation history or peer into other servers .",
+      "raw": "Critically, security and boundaries are built directly into the protocol: servers control their own resources without requiring users to share sensitive API keys with LLM providers, and servers cannot read the entire conversation history or peer into other servers [5, 11].",
+      "citations": [
+        "5",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Clients and servers communicate using JSON-RPC 2.0 message conventions over a defined transport layer .",
+      "raw": "Clients and servers communicate using **JSON-RPC 2.0 message conventions** over a defined transport layer [3, 10].",
+      "citations": [
+        "3",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Message Format & Protocol: Communication is structured around JSON-RPC requests, responses, and notifications .",
+      "raw": "**Message Format & Protocol:** Communication is structured around JSON-RPC requests, responses, and notifications [3, 7, 9].",
+      "citations": [
+        "3",
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Depending on the specification revision and implementation, connections may handle things like initialization handshakes, version negotiations, and capability advertisements .",
+      "raw": "Depending on the specification revision and implementation, connections may handle things like initialization handshakes, version negotiations, and capability advertisements [3, 8].",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Local Subprocesses (Stdio): Servers run locally as subprocesses, exchanging messages directly over standard input (`stdin`) and standard output (`stdout`) .",
+      "raw": "**Local Subprocesses (Stdio):** Servers run locally as subprocesses, exchanging messages directly over standard input (`stdin`) and standard output (`stdout`) [3, 9].",
+      "citations": [
+        "3",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Remote HTTP Services (HTTP / SSE): Servers operate remotely, communicating via HTTP or Server-Sent Events (SSE) .",
+      "raw": "**Remote HTTP Services (HTTP / SSE):** Servers operate remotely, communicating via HTTP or Server-Sent Events (SSE) [3, 7, 9].",
+      "citations": [
+        "3",
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State Management: While earlier versions or specific implementations relied on stateful behavior (where servers maintained context across multiple requests) , updated architectural specifications have moved toward stateless models where requests carry their own versioning and capabilities context .",
+      "raw": "**State Management:** While earlier versions or specific implementations relied on stateful behavior (where servers maintained context across multiple requests) [9], updated architectural specifications have moved toward stateless models where requests carry their own versioning and capabilities context [8].",
+      "citations": [
+        "9",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The Model Context Protocol (MCP) is an open standard introduced by Anthropic in November 2024 to standardize how AI applications (such as LLMs) securely connect to external data sources, tools, and prompts .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.330; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.330197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Model Context Protocol (MCP) is an open standard introduced by Anthropic in November 2024 to standardize how AI applications (such as LLMs) securely connect to external data sources, tools, and prompts .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.043 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.042528,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Model Context Protocol (MCP) is an open standard introduced by Anthropic in November 2024 to standardize how AI applications (such as LLMs) securely connect to external data sources, tools, and prompts .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.407; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.407056,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MCP is designed to solve the \"MxN\" integration problem\u2014the combinatorial difficulty of having *M* different LLMs build custom integrations for *N* different tools and data sources\u2014by providing a universal protocol that both LLM vendors and tool builders can follow .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93994,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Under MCP's architecture, AI applications act as hosts (e.g., Claude Desktop, IDEs like Cursor) that manage one or more MCP clients .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.177 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.177367,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Under MCP's architecture, AI applications act as hosts (e.g., Claude Desktop, IDEs like Cursor) that manage one or more MCP clients .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.642; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.641589,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Under MCP's architecture, AI applications act as hosts (e.g., Claude Desktop, IDEs like Cursor) that manage one or more MCP clients .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.823; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.822551,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each client maintains a strict one-to-one connection with a specific MCP server .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975659,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each client maintains a strict one-to-one connection with a specific MCP server .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.988; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.987521,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each client maintains a strict one-to-one connection with a specific MCP server .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975658,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Servers provide *Resources* (files, documents, data), *Tools* (API integrations, executable actions), and *Prompts* (reusable templates) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.883; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.882823,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Servers provide *Resources* (files, documents, data), *Tools* (API integrations, executable actions), and *Prompts* (reusable templates) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932469,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Servers provide *Resources* (files, documents, data), *Tools* (API integrations, executable actions), and *Prompts* (reusable templates) .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.678; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.67832,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Clients provide *Roots* (entry points to give servers access to client-side files) and *Sampling* (allowing servers to request completions or generations from a client-side LLM) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920091,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Clients provide *Roots* (entry points to give servers access to client-side files) and *Sampling* (allowing servers to request completions or generations from a client-side LLM) .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.897; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.897083,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Critically, security and boundaries are built directly into the protocol: servers control their own resources without requiring users to share sensitive API keys with LLM providers, and servers cannot read the entire conversation history or peer into other servers .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.062 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.062059,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Critically, security and boundaries are built directly into the protocol: servers control their own resources without requiring users to share sensitive API keys with LLM providers, and servers cannot read the entire conversation history or peer into other servers .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.234; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.234428,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Clients and servers communicate using JSON-RPC 2.0 message conventions over a defined transport layer .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.876; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.875928,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Clients and servers communicate using JSON-RPC 2.0 message conventions over a defined transport layer .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968192,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Message Format & Protocol: Communication is structured around JSON-RPC requests, responses, and notifications .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.056 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.055505,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Message Format & Protocol: Communication is structured around JSON-RPC requests, responses, and notifications .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.478; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.47847,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Message Format & Protocol: Communication is structured around JSON-RPC requests, responses, and notifications .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.032 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.032333,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Depending on the specification revision and implementation, connections may handle things like initialization handshakes, version negotiations, and capability advertisements .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.840; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.840178,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Depending on the specification revision and implementation, connections may handle things like initialization handshakes, version negotiations, and capability advertisements .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.229; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.228913,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Local Subprocesses (Stdio): Servers run locally as subprocesses, exchanging messages directly over standard input (`stdin`) and standard output (`stdout`) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946329,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Local Subprocesses (Stdio): Servers run locally as subprocesses, exchanging messages directly over standard input (`stdin`) and standard output (`stdout`) .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.779; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.778723,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Remote HTTP Services (HTTP / SSE): Servers operate remotely, communicating via HTTP or Server-Sent Events (SSE) .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.130 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.129771,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Remote HTTP Services (HTTP / SSE): Servers operate remotely, communicating via HTTP or Server-Sent Events (SSE) .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.616; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.616183,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Remote HTTP Services (HTTP / SSE): Servers operate remotely, communicating via HTTP or Server-Sent Events (SSE) .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.016 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.015804,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State Management: While earlier versions or specific implementations relied on stateful behavior (where servers maintained context across multiple requests) , updated architectural specifications have moved toward stateless models where requests carry their own versioning and capabilities context .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.003 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.002591,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State Management: While earlier versions or specific implementations relied on stateful behavior (where servers maintained context across multiple requests) , updated architectural specifications have moved toward stateless models where requests carry their own versioning and capabilities context .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942868,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

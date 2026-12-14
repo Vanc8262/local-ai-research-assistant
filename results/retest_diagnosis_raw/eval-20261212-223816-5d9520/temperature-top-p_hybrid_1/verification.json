@@ -1,0 +1,732 @@
+{
+  "summary": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Temperature and top-p (nucleus) sampling are two distinct controls used in the LLM decoding pipeline to change how a model selects its next token from raw scores (logits) .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature reshapes the probability distribution; top_p then truncates whatever distribution it is handed.",
+          "reason": "The source explicitly states that temperature and top-p are not on the same axis and describes their distinct roles in the decoding pipeline.",
+          "combined": false,
+          "decider_p": 0.9947,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "One-line model: temperature changes how steep or flat the odds are. Top-p and top-k change how many tokens are eligible. They act on the same distribution but do different jobs, which is exactly why combining them carelessly backfires.",
+          "reason": "The source explicitly states that temperature and top-p perform different jobs and are distinct controls within the decoding process.",
+          "combined": false,
+          "decider_p": 0.9703,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Temperature and top-p (nucleus) sampling are two distinct controls used in the LLM decoding pipeline to change how a model selects its next token from raw scores (logits) [1, 2].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "They operate at different stages and perform fundamentally different mathematical functions .",
+      "citations": [
+        "1",
+        "2",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The order is what matters: temperature runs first, top_p runs on its output.\nTemperature divides every logit before the softmax.\nTop-p, also called nucleus sampling, takes the resulting distribution, sorts it, and keeps the smallest set of tokens whose probabilities sum to at least p. The rest are discarded and cannot be chosen at all.",
+          "reason": "The source explicitly states that temperature runs first and top_p runs on the resulting distribution, describing distinct mathematical operations for each.",
+          "combined": false,
+          "decider_p": 0.9984,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The forward pass emits raw logits, temperature scales them, top-k and top-p filter the candidates, softmax converts the survivors into probabilities, and a final draw picks the token. Change any stage and you change the output.",
+          "reason": "The source describes the sequential pipeline where temperature scales, and top-k/top-p filter candidates at distinct stages.",
+          "combined": false,
+          "decider_p": 0.9979,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Two different dials that both get described as controlling \"randomness\" — but they act on the token distribution in completely different ways, at completely different stages.",
+          "reason": "The source explicitly states that the two settings act in completely different ways and at completely different stages.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "They operate at different stages and perform fundamentally different mathematical functions [1, 2, 6].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Temperature works by scaling the raw logits before they are converted into probabilities by the softmax function .",
+      "citations": [
+        "1",
+        "2",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature divides every logit before the softmax.",
+          "reason": "The source explicitly states that temperature divides every logit before the softmax function is applied.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature scales the raw logits before the softmax turns them into probabilities.",
+          "reason": "The source explicitly states that temperature scales the raw logits before the softmax function is applied.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature works in LLMs as a scalar divisor applied to raw logit vectors immediately prior to the softmax exponential function.",
+          "reason": "The passage explicitly states that temperature acts as a scalar divisor on raw logit vectors before the softmax function.",
+          "combined": false,
+          "decider_p": 0.9986,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Temperature works by scaling the raw logits before they are converted into probabilities by the softmax function [1, 2, 14].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The Mechanism: Every logit is divided by a temperature value ($T$) .",
+      "citations": [
+        "1",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature divides every logit before the softmax.",
+          "reason": "The source explicitly states that temperature divides every logit before the softmax function is applied.",
+          "combined": false,
+          "decider_p": 0.9852,
+          "decider_error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Softmax with temperature is defined as p_i = exp(z_i / T) / ∐_j exp(z_j / T), where z_i is the logit for token i and T > 0. Dividing every logit by T scales the gaps between them.",
+          "reason": "The source explicitly defines the softmax function with temperature as dividing the logit by T.",
+          "combined": false,
+          "decider_p": 0.9911,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**The Mechanism:** Every logit is divided by a temperature value ($T$) [1, 15].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "When $T < 1$ (Lower Temperature): Dividing by a fraction magnifies the numerical gaps between logits .",
+      "citations": [
+        "4",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "At T < 1 , dividing the logits by a smaller number makes their differences larger.",
+          "reason": "The source explicitly states that when T is less than 1, the differences between logits become larger.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Lowering the divisor magnifies numerical gaps between top candidates into near-certain probabilities, whereas raising the divisor above `1.0` compresses those gaps and raises secondary vocabulary choices.",
+          "reason": "The source explicitly states that lowering the temperature (the divisor) magnifies numerical gaps between candidates.",
+          "combined": false,
+          "decider_p": 0.9504,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**When $T < 1$ (Lower Temperature):** Dividing by a fraction magnifies the numerical gaps between logits [4, 14].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This sharpens the probability distribution, causing the top-ranked tokens to capture a much larger share of the probability mass, making the output more deterministic and predictable .",
+      "citations": [
+        "1",
+        "4",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Below 1.0 the gaps between logits widen, so the leading token takes more of the probability mass and output gets more deterministic.",
+          "reason": "The source explicitly states that when temperature is below 1.0, the leading token takes more probability mass and the output becomes more deterministic.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "At T < 1 , dividing the logits by a smaller number makes their differences larger. The leading tokens receive more probability, and the tail receives less.",
+          "reason": "The source explains that a temperature less than 1 increases the differences between logits, causing leading tokens to receive more probability mass.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature 0.5: Divide logits by 0.5 (multiply by 2). The gap between A and B doubles. A becomes more dominant. Output becomes more deterministic and predictable.",
+          "reason": "The source explains that lower temperature sharpens the distribution, making the most likely token (A) more dominant and the output more deterministic.",
+          "combined": false,
+          "decider_p": 0.9931,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This sharpens the probability distribution, causing the top-ranked tokens to capture a much larger share of the probability mass, making the output more deterministic and predictable [1, 4, 7].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "As $T$ approaches 0, the distribution collapses entirely onto the single highest-scoring token, resulting in greedy decoding .",
+      "citations": [
+        "1",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "At exactly 0 the distribution collapses to the single highest logit and sampling becomes deterministic.",
+          "reason": "The source states that at T=0, the distribution collapses to the single highest logit, which results in deterministic sampling (a form of greedy decoding).",
+          "combined": false,
+          "decider_p": 0.9963,
+          "decider_error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "As T approaches 0 the distribution collapses onto the argmax, which is why engines treat T = 0 as greedy decoding rather than dividing by zero.",
+          "reason": "The source explicitly states that as T approaches 0, the distribution collapses onto the argmax and is treated as greedy decoding.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "As $T$ approaches 0, the distribution collapses entirely onto the single highest-scoring token, resulting in greedy decoding [1, 15].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "When $T > 1$ (Higher Temperature): Dividing by a number greater than 1 compresses the gaps between logits and flattens the distribution .",
+      "citations": [
+        "1",
+        "4",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Above 1.0 the gaps compress and the tail gets more mass.",
+          "reason": "the decider doubts it (p 0.45, confidence 0.01); The source explicitly states that when the temperature is above 1.0, the gaps between logits compress and the tail receives more mass, which indicates a flattening of the distribution.",
+          "combined": false,
+          "decider_p": 0.4475,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "At T > 1 , the differences are compressed, so probability spreads across more tokens.",
+          "reason": "The source explicitly states that when T > 1, the differences between logits are compressed, causing probability to spread across more tokens.",
+          "combined": false,
+          "decider_p": 0.9155,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Lowering the divisor magnifies numerical gaps between top candidates into near-certain probabilities, whereas raising the divisor above `1.0` compresses those gaps and raises secondary vocabulary choices.",
+          "reason": "The source states that raising the divisor above 1.0 compresses gaps and increases the probability of secondary choices, which flattens the distribution.",
+          "combined": false,
+          "decider_p": 0.8787,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**When $T > 1$ (Higher Temperature):** Dividing by a number greater than 1 compresses the gaps between logits and flattens the distribution [1, 4, 14].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Probability spreads outward toward lower-ranked tokens in the long tail, increasing creativity or randomness .",
+      "citations": [
+        "5",
+        "17"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "with T > 1 the gaps compress and probability spreads toward the long tail",
+          "reason": "The source states that when T > 1, probability spreads toward the long tail.",
+          "combined": false,
+          "decider_p": 0.8514,
+          "decider_error": ""
+        },
+        {
+          "index": "17",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "T > 1.0 (e.g., 1.5): Flattens the distribution, giving low-probability tokens a better chance. Increases creativity but also increases incoherence.",
+          "reason": "The passage explains that a temperature greater than 1.0 flattens the probability distribution, giving low-probability tokens a better chance, which increases creativity.",
+          "combined": false,
+          "decider_p": 0.9657,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Probability spreads outward toward lower-ranked tokens in the long tail, increasing creativity or randomness [5, 17].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Key Characteristic: Temperature never completely eliminates any token; even under low temperatures or in long tails, every token retains a non-zero, albeit minuscule, probability .",
+      "citations": [
+        "5",
+        "15"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Crucially, temperature never removes a token — even a wildly unlikely word keeps some sliver of probability.",
+          "reason": "The source explicitly states that temperature never removes a token and that even unlikely words retain a sliver of probability.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The key property for LLM temperature top-p tuning is that temperature never assigns zero probability. Every token keeps some mass, however tiny.",
+          "reason": "The source explicitly states that temperature never assigns zero probability and every token retains some mass.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Key Characteristic:** Temperature never completely eliminates any token; even under low temperatures or in long tails, every token retains a non-zero, albeit minuscule, probability [5, 15].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Top-p, or nucleus sampling, is a dynamic truncation method that acts *after* temperature has shaped the distribution .",
+      "citations": [
+        "1",
+        "3",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature reshapes the probability distribution; top_p then truncates whatever distribution it is handed.",
+          "reason": "The source explicitly states that temperature reshapes the distribution and top_p acts afterward by truncating it.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Order matters. Most stacks apply temperature first, which reshapes the distribution, then top-k and top-p filters.",
+          "reason": "The source explicitly states that temperature is applied first, followed by top-p filters.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "While temperature reshapes the entire distribution, top-p takes a different approach: it truncates the distribution dynamically, keeping only the tokens needed to reach cumulative probability \\(p\\) ( Holtzman et al., 2020 ).",
+          "reason": "The source states that temperature reshapes the distribution first, and then top-p truncates it.",
+          "combined": false,
+          "decider_p": 0.9892,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Top-p, or nucleus sampling, is a dynamic truncation method that acts *after* temperature has shaped the distribution [1, 3, 10].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The Mechanism: The model sorts all vocabulary tokens by probability in descending order and calculates their cumulative sum .",
+      "citations": [
+        "6",
+        "10",
+        "13"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Top-p (nucleus sampling): sort all tokens by probability, descending. Walk down the list summing probabilities until the running cumulative total reaches p (e.g. 0.9).",
+          "reason": "The source explicitly states that the process involves sorting tokens by probability in descending order and summing probabilities until a cumulative threshold is reached.",
+          "combined": false,
+          "decider_p": 0.9775,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The algorithm:\n1. Sort tokens by probability (descending)\n2. Compute cumulative sum",
+          "reason": "The source explicitly lists sorting tokens by probability (descending) and computing the cumulative sum as the first two steps of the algorithm.",
+          "combined": false,
+          "decider_p": 0.9568,
+          "decider_error": ""
+        },
+        {
+          "index": "13",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Top-p changes the truncation rule. Instead of: keep K tokens we say: keep the smallest set of tokens whose cumulative probability reaches p",
+          "reason": "The passage defines Top-p as keeping the smallest set of tokens whose cumulative probability reaches a specific threshold.",
+          "combined": false,
+          "decider_p": 0.9666,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**The Mechanism:** The model sorts all vocabulary tokens by probability in descending order and calculates their cumulative sum [6, 10, 13].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "It retains only the smallest set of tokens—the \"nucleus\"—whose cumulative probabilities add up to the threshold $p$ (e.g., $p = 0.90$ for 90% of the mass) .",
+      "citations": [
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "14",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "top_p picks the smallest subset of sorted tokens whose probabilities sum to at least p .",
+          "reason": "The passage explicitly states that top_p selects the smallest subset of tokens whose probabilities sum to at least p.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It retains only the smallest set of tokens—the \"nucleus\"—whose cumulative probabilities add up to the threshold $p$ (e.g., $p = 0.90$ for 90% of the mass) [14].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Dynamic Truncation: Everything falling outside this cumulative threshold is completely discarded (assigned a probability of zero and made ineligible for selection) .",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Top-p , also called nucleus sampling, takes the resulting distribution, sorts it, and keeps the smallest set of tokens whose probabilities sum to at least p. The rest are discarded and cannot be chosen at all.",
+          "reason": "The source states that tokens outside the cumulative probability threshold are discarded and cannot be chosen.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Keep exactly that set of tokens — the \"nucleus\" — and discard everything after it.",
+          "reason": "The source confirms that tokens outside the cumulative threshold are discarded entirely and are not included in the sampling pool.",
+          "combined": false,
+          "decider_p": 0.9404,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Dynamic Truncation:** Everything falling outside this cumulative threshold is completely discarded (assigned a probability of zero and made ineligible for selection) [1, 6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The size of this candidate pool adapts dynamically to the model's confidence: when the model is confident, a few top tokens quickly reach $p$ (making the nucleus tiny), but when the model is uncertain, probability is spread across many tokens, forcing the nucleus to expand automatically .",
+      "citations": [
+        "2",
+        "5",
+        "29"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Top-p, also called nucleus sampling, sizes the candidate pool by probability mass instead of by count. Starting from the most likely token, it adds tokens until their cumulative probability reaches the threshold p, then samples from just that set. When the model is confident, two or three tokens may already cover most of the mass, so the pool stays tiny. When the model is uncertain, the pool widens on its own.",
+          "reason": "The passage explicitly details how Top-P dynamically adjusts the candidate pool size based on the model's confidence.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Top-p, or nucleus sampling (Holtzman et al., ICLR 2020), fixes that by keeping the smallest set of tokens whose probabilities sum to at least p . That set — the \"nucleus\" — is large when probability is spread out and small when one token dominates.",
+          "reason": "The source explicitly states that the nucleus is large when probability is spread out and small when one token dominates.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": ""
+        },
+        {
+          "index": "29",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Why Nucleus Sampling Adapts Dynamically When the model is confident (say, \"The capital of France is ___ \"), the top 1 or 2 tokens might cover 90% of probability mass. The nucleus is tiny — maybe just 1 or 2 tokens — and the model stays focused. When the model is uncertain (say, continuing \"Once upon a time there was a ___ \"), probability might be spread across hundreds of plausible tokens. The nucleus expands to include more candidates, letting the model express its genuine uncertainty through varied outputs. This is the key insight: top-p is a confidence-adaptive filter. It narrows when the model is sure, broadens when the model is uncertain.",
+          "reason": "The passage explicitly states that Top-P adapts by narrowing the nucleus when the model is confident and expanding it when the model is uncertain.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The size of this candidate pool adapts dynamically to the model's confidence: when the model is confident, a few top tokens quickly reach $p$ (making the nucleus tiny), but when the model is uncertain, probability is spread across many tokens, forcing the nucleus to expand automatically [2, 5, 29].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Because most stacks apply temperature *before* top-p filtering, the two parameters are deeply intertwined .",
+      "citations": [
+        "1",
+        "3",
+        "25"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The order is what matters: temperature runs first, top_p runs on its output. So the size of the nucleus depends on the temperature.",
+          "reason": "The source confirms that temperature is applied before top-p and explains that this order causes the size of the nucleus to depend on the temperature.",
+          "combined": false,
+          "decider_p": 0.9828,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Order matters. Most stacks apply temperature first, which reshapes the distribution, then top-k and top-p filters. A higher temperature flattens probabilities, so the same p admits more tokens. This is why tuning temperature and top-p together is confusing, and why API guidance generally says to change one and leave the other.",
+          "reason": "the decider doubts it (p 0.02, confidence 0.84); The source explains that applying temperature first reshapes the distribution, making the two parameters interdependent and confusing to tune together.",
+          "combined": false,
+          "decider_p": 0.0227,
+          "decider_error": ""
+        },
+        {
+          "index": "25",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "So temperature changes which tokens make it into the nucleus, as the worked example shows.",
+          "reason": "The source confirms the intertwining effect when temperature is applied before top-p, but it does not state that most stacks follow this order.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Because most stacks apply temperature *before* top-p filtering, the two parameters are deeply intertwined [1, 3, 25].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Temperature reshapes the probability landscape first, and top-p then cuts across whatever distribution it receives .",
+      "citations": [
+        "1",
+        "12"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature reshapes the probability distribution; top_p then truncates whatever distribution it is handed.",
+          "reason": "The source explicitly states that temperature reshapes the distribution and top_p truncates the resulting distribution.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": ""
+        },
+        {
+          "index": "12",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Temperature first reshapes the probability distribution, making it sharper or flatter.\nTop Pee then draws a boundary around the chosen amount of that reshaped probability mass dot.",
+          "reason": "The source explicitly states that temperature reshapes the distribution first, and top-p then draws a boundary around the resulting probability mass.",
+          "combined": false,
+          "decider_p": 0.9976,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Temperature reshapes the probability landscape first, and top-p then cuts across whatever distribution it receives [1, 12].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Raising the temperature flattens the distribution, which means it takes more tokens to reach the cumulative probability threshold $p$, effectively widening the nucleus and allowing the model to consider a larger pool of candidates .",
+      "citations": [
+        "1",
+        "3",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Measured on a fixed set of logits, the same `top_p=0.9` lets the model choose from 1 token at temperature 0.2 and 5 tokens at temperature 1.8, a 5x swing from a parameter you did not touch.",
+          "reason": "The source provides a specific example showing that increasing the temperature from 0.2 to 1.8 increases the number of tokens considered by top_p=0.9.",
+          "combined": false,
+          "decider_p": 0.9792,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A higher temperature flattens probabilities, so the same p admits more tokens.",
+          "reason": "The source explicitly states that a higher temperature flattens probabilities, leading to the same p admitting more tokens.",
+          "combined": false,
+          "decider_p": 0.9804,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Pushed further: at very low T the top token can hold ~95% of the mass, so the nucleus is a single token; at high T the distribution is flat, so reaching 90% cumulative can require scooping up a large fraction of the vocabulary.\nTakeaway: higher temperature widens the nucleus, so it indirectly lets Nucleus Sampling consider more tokens.",
+          "reason": "The source explicitly states that high temperature flattens the distribution, requiring more tokens to reach the cumulative probability threshold, thereby widening the nucleus.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Raising the temperature flattens the distribution, which means it takes more tokens to reach the cumulative probability threshold $p$, effectively widening the nucleus and allowing the model to consider a larger pool of candidates [1, 3, 8].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Conversely, lowering the temperature sharpens the distribution so aggressively that the top token may single-handedly fulfill the $p$ threshold, rendering top-p largely redundant .",
+      "citations": [
+        "20",
+        "25"
+      ],
+      "checks": [
+        {
+          "index": "20",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passages show that temperature sharpens the distribution, but the examples provided still require multiple tokens to reach the top-p threshold.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "25",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A low temperature can make a generous top-p nearly irrelevant, because the top token dominates the nucleus anyway.",
+          "reason": "The source explicitly states that a low temperature can make top-p nearly irrelevant because the top token dominates the nucleus.",
+          "combined": false,
+          "decider_p": 0.9977,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Conversely, lowering the temperature sharpens the distribution so aggressively that the top token may single-handedly fulfill the $p$ threshold, rendering top-p largely redundant [20, 25].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    }
+  ]
+}

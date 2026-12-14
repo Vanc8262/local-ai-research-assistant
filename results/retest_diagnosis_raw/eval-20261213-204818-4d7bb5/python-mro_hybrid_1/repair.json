@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 15,
+    "uncited": 1,
+    "supported": 13,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.933,
+    "citation_accuracy": 0.929,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 23,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 23,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Python decides which parent class to search first (and the subsequent search path) by adhering to a specific set of rules and constraints defined by the C3 algorithm:",
+      "after": "Python decides which parent class to search first (and the subsequent search path) by adhering to a specific set of rules and constraints defined by the C3 algorithm: [7]",
+      "reason": "The passage explicitly lists the specific rules and constraints defined by the C3 algorithm that determine the search path."
+    },
+    {
+      "action": "removed",
+      "before": "A child class is always checked before any of its parent classes .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.78, confidence 0.25); The passage explicitly states this rule as part of the Method Resolution Order."
+    }
+  ]
+}

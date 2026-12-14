@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.909,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "The Aggregate Illusion: When researchers initially looked at the overall, aggregated admissions data, it appeared that male applicants were admitted at a significantly higher rate than female applicants (roughly 44% versus 35%), which strongly suggested gender discrimination , .",
+      "after": "**The Aggregate Illusion:** When researchers initially looked at the overall, aggregated admissions data, it appeared that male applicants were admitted at a significantly higher rate than female applicants (roughly 44% versus 35%), which strongly suggested gender discrimination [3].",
+      "reason": "The passages provide the specific aggregate statistics and conclusion mentioned in the claim."
+    }
+  ]
+}

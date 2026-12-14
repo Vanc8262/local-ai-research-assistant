@@ -1,0 +1,249 @@
+{
+  "summary": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The \"Lost in the Middle\" study finds that LLMs make the best use of relevant information located at the beginning and end of a long input context .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The ``Lost in the Middle'' phenomenon -- a U-shaped performance curve where LLMs retrieve well from the beginning and end of a context but fail in the middle",
+          "reason": "The source explicitly describes the phenomenon as a U-shaped curve where models perform well at the start and end of the context.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The \"Lost in the Middle\" study finds that LLMs make the best use of relevant information located at the beginning and end of a long input context [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "According to , the U-shaped performance curve where LLMs retrieve well from the beginning and end of a context but fail in the middle is widely attributed to learned Softmax artifacts or the distance-decay of positional encodings like RoPE.",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The ``Lost in the Middle'' phenomenon -- a U-shaped performance curve where LLMs retrieve well from the beginning and end of a context but fail in the middle -- is widely attributed to learned Softmax artifacts or the distance-decay of positional encodings like RoPE.",
+          "reason": "The passage explicitly states that the U-shaped performance curve described in the claim is widely attributed to those specific causes.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "According to [1], the U-shaped performance curve where LLMs retrieve well from the beginning and end of a context but fail in the middle is widely attributed to learned Softmax artifacts or the distance-decay of positional encodings like RoPE.",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Source makes a single, precise claim that the U-shape is already present at initialization, before any training or positional encoding takes effect.",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This paper makes a single, precise claim: \\emph{the U-shape is already present at initialization, before any training or positional encoding takes effect.}",
+          "reason": "The abstract explicitly states the paper's precise claim matches the user's assertion.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Source [1] makes a single, precise claim that the U-shape is already present at initialization, before any training or positional encoding takes effect.",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It is an inherent geometric property of the causal decoder with residual connections .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It is an inherent geometric property of the causal decoder with residual connections.",
+          "reason": "The abstract explicitly states that the U-shape phenomenon is an inherent geometric property of the causal decoder with residual connections.",
+          "combined": false,
+          "decider_p": 0.9931,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It is an inherent geometric property of the causal decoder with residual connections [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Between these extremes lies a factorial dead zone of order $\\mathcal{O}(1/(H{-}1)!)$, where $H$ is the network depth, making middle-context retrieval and training structurally hostile .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Between these extremes lies a factorial dead zone of order $\\mathcal{O}(1/(H{-}1)!)$, where $H$ is the network depth, making middle-context retrieval and training structurally hostile.",
+          "reason": "The source explicitly states the claim regarding the factorial dead zone order and its impact on middle-context retrieval.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Between these extremes lies a factorial dead zone of order $\\mathcal{O}(1/(H{-}1)!)$, where $H$ is the network depth, making middle-context retrieval and training structurally hostile [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Comparing initialized and pretrained networks, source shows that standard training does not overcome the topological valley, confirming that the U-shape persists as an architectural baseline under standard pretraining objectives.",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Comparing initialized and pretrained networks, we show that standard training does not overcome the topological valley, confirming that the U-shape persists as an architectural baseline under standard pretraining objectives.",
+          "reason": "The passage explicitly states that comparing initialized and pretrained networks confirms the persistence of the U-shape despite standard training.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Comparing initialized and pretrained networks, source [1] shows that standard training does not overcome the topological valley, confirming that the U-shape persists as an architectural baseline under standard pretraining objectives.",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "According to , the recency effect directly aligns with short-term memory demand in the training data, while the primacy effect is induced by the uniform long-term memory demand and is additionally influenced by the model's autoregressive properties and the formation of attention sinks.",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Our analysis reveals that while the recency effect directly aligns with short-term memory demand in the training data, the primacy effect is induced by the uniform long-term memory demand and is additionally influenced by the model's autoregressive properties and the formation of attention sinks.",
+          "reason": "The passage explicitly states the claim regarding recency and primacy effects matching the source text.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "According to [2], the recency effect directly aligns with short-term memory demand in the training data, while the primacy effect is induced by the uniform long-term memory demand and is additionally influenced by the model's autoregressive properties and the formation of attention sinks.",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This U-shaped performance curve emerges when LLMs are trained from scratch on two simple human memory paradigms simulating long-term and short-term memory demands .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Consistent with this view, we show that this U-shaped performance curve emerges when LLMs (GPT-2 and Llama variants) are trained from scratch on two simple human memory paradigms simulating long-term and short-term memory demands.",
+          "reason": "The passage explicitly states that the U-shaped curve emerges under the specific conditions described in the claim.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This U-shaped performance curve emerges when LLMs are trained from scratch on two simple human memory paradigms simulating long-term and short-term memory demands [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Source establishes a connection between lost-in-the-middle to LLMs' intrinsic attention bias, noting that LLMs exhibit a U-shaped attention bias where the tokens at the beginning and at the end of its input receive higher attention, regardless of their relevance.",
+      "citations": [
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In doing so, we establish a connection between lost-in-the-middle to LLMs' intrinsic attention bias: LLMs exhibit a U-shaped attention bias where the tokens at the beginning and at the end of its input receive higher attention, regardless of their relevance.",
+          "reason": "The passage explicitly states that the authors established a connection between the lost-in-the-middle problem and the described U-shaped attention bias.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Source [4] establishes a connection between lost-in-the-middle to LLMs' intrinsic attention bias, noting that LLMs exhibit a U-shaped attention bias where the tokens at the beginning and at the end of its input receive higher attention, regardless of their relevance.",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In contrast, source investigates whether the \"Lost in the Middle\" phenomenon exists for attribution and does not find this, indicating that evidence quality can predict response quality on datasets with simple responses, but not so for complex responses.",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We investigate whether the \"Lost in the Middle\" phenomenon exists for attribution , but do not find this. We also find that evidence quality can predict response quality on datasets with simple responses, but not so for complex responses, as models struggle with providing evidence for complex claims.",
+          "reason": "The passage explicitly states that the study investigated the 'Lost in the Middle' phenomenon for attribution, found no evidence of it, and confirmed that evidence quality predicts response quality for simple but not complex responses.",
+          "combined": false,
+          "decider_p": 0.9818,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In contrast, source [11] investigates whether the \"Lost in the Middle\" phenomenon exists for attribution and does not find this, indicating that evidence quality can predict response quality on datasets with simple responses, but not so for complex responses.",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

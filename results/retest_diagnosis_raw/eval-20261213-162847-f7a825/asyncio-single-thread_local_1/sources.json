@@ -1,0 +1,146 @@
+[
+ {
+  "title": "asyncio and free-threaded Python",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio-threading",
+  "snippet": "...\n...\nasyncio and free-threaded Python asyncio and free-threaded Python asyncio uses an event loop as a scheduler to enable highly efficient concurrency by switching between tasks to allow non-blocking I/O operations. This results in better performance for I/O-bound use cases. It also allows off-loading CPU-bound work to a thread or process pool, but that is still limited by the global interpreter lock in CPython. However, in free-threaded Python , the GIL is disabled and Python can run true m",
+  "full_content": "...\n...\nasyncio and free-threaded Python asyncio and free-threaded Python asyncio uses an event loop as a scheduler to enable highly efficient concurrency by switching between tasks to allow non-blocking I/O operations. This results in better performance for I/O-bound use cases. It also allows off-loading CPU-bound work to a thread or process pool, but that is still limited by the global interpreter lock in CPython. However, in free-threaded Python , the GIL is disabled and Python can run true multi-threaded code. This means that asyncio can now take advantage of multiple CPU cores without the limitations imposed by the GIL. Since Python 3.14, asyncio has first-class support for free-threaded Python\n...\neaded code. This means that asyncio can now take advantage of multiple CPU cores without the limitations imposed by the GIL. Since Python 3.14, asyncio has first-class support for free-threaded Python, and the implementation of asyncio is safe to use in a multi-threaded environment. A single event loop on one core can handle many connections concurrently, but the Python code that runs to handle each one still executes serially. Once requests involve a non-trivial amount of per-request computation, that handling becomes the bottleneck, and a single core can no longer keep up. Combining asyncio with threads is most useful here: by running an event loop per thread, the handling of different req\n...\ntion primitives provided by asyncio (like asyncio.Lock and asyncio.Event ) are not designed to be used across threads. If you need to synchronize between threads, you should use the synchronization primitives from the threading module instead. Using asyncio with threads asyncio supports running one event loop per thread, which allows you to take advantage of multiple CPU cores in a free-threaded Python environment. Each thread can run its own event loop, and tasks can be scheduled on those loops independently. Here’s an example of how to use asyncio with threads: import asyncio import threading async def worker(name: str) -> None: print(f\"Worker {name} starting\") await asyncio.sleep(1) print",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "asyncio and free-threaded Python",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio-threading",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "asyncio",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio",
+  "snippet": "...\n...\n network code. See also A conceptual overview of asyncio Explanation of the fundamentals of asyncio. asyncio provides a set of high-level APIs to: run Python coroutines concurrently and have full control over their execution; perform network IO and IPC ; control subprocesses ; distribute tasks via queues ; synchronize concurrent code; For introspection , asyncio provides APIs and tools for: inspecting the async call graph of tasks and futures; inspecting tasks in another running Python p",
+  "full_content": "...\n...\n network code. See also A conceptual overview of asyncio Explanation of the fundamentals of asyncio. asyncio provides a set of high-level APIs to: run Python coroutines concurrently and have full control over their execution; perform network IO and IPC ; control subprocesses ; distribute tasks via queues ; synchronize concurrent code; For introspection , asyncio provides APIs and tools for: inspecting the async call graph of tasks and futures; inspecting tasks in another running Python process with command-line tools ; Additionally, there are low-level APIs for library and framework developers to: create and manage event loops , which provide asynchronous APIs for networking , running subpro\n...\nith command-line tools ; Additionally, there are low-level APIs for library and framework developers to: create and manage event loops , which provide asynchronous APIs for networking , running subprocesses , handling OS signals , etc; implement efficient protocols using transports ; bridge callback-based libraries and code with async/await syntax. Availability : not WASI. This module does not work or is not available on WebAssembly. See WebAssembly platforms for more information. asyncio REPL You can experiment with an asyncio concurrent context in the REPL : $ python -m asyncio asyncio REPL ... Use \"await\" directly instead of \"asyncio.run()\". Type \"help\", \"copyright\", \"credits\" or \"license\n...\n in version 3.13: Uses PyREPL if possible, in which case PYTHONSTARTUP is also executed. Emits audit events. Reference High-level APIs Runners Coroutines and tasks Streams Synchronization Primitives Subprocesses Queues Exceptions Introspection APIs Call graph introspection Command-line introspection tools Low-level APIs Event loop Futures Transports and Protocols Policies Platform Support Extending Guides and Tutorials High-level API Index Low-level API Index Developing with asyncio asyncio and free-threaded Python Note The source code for asyncio can be found in Lib/asyncio/ . © 2001 Python Software Foundation Licensed under the PSF License. https://docs.python.org/3.15/library/asyncio.html",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "asyncio",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "I admit it: I like Python's asyncio - Michal Charemza",
+  "url": "https://charemza.name/blog/posts/python/asyncio/I-like-python-asyncio/",
+  "snippet": "Tasks A task is an asyncio thread of execution. Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received o…\n...\nyncio . create_task ( make_http_requests ( client , { 'some' : 'data' } ) ) task_2 = asyncio . create_task ( make_http_requests ( client , { 'more' : 'data' } ) ) await asyncio . gather ( task_1 , task_2 ) async def make_http_requests ( client , data ) : resp_1 = await client . post ( 'https://postman-echo.com/post' , data = data ) resp_2 ",
+  "full_content": "Tasks A task is an asyncio thread of execution. Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received o…\n...\nyncio . create_task ( make_http_requests ( client , { 'some' : 'data' } ) ) task_2 = asyncio . create_task ( make_http_requests ( client , { 'more' : 'data' } ) ) await asyncio . gather ( task_1 , task_2 ) async def make_http_requests ( client , data ) : resp_1 = await client . post ( 'https://postman-echo.com/post' , data = data ) resp_2 = await client . post ( 'https://postman-echo.com/post' , data = resp_1 . json ( ) ) asyncio . run ( async_main ( ) ) Tasks A task is an asyncio thread of execution. Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received on the network, other tasks can progress. This is in fact the whole point of asyncio. In \n...\nI admit it: I like Python's asyncio - Michal Charemza Python's asyncio gets a fair bit of bad press. Some of it I agree with, but there is one aspect of asyncio I like: the API needed for a lot of common tasks is actually fairly small and clear. Here's a small but fairly realistic program. It creates a pool of HTTP connections, and uses this to make two concurrent chains of requests. import asyncio import httpx async def async_main ( ) : async with httpx . AsyncClient ( ) as client : task_1 = asyncio . create_task ( make_http_requests ( client , { 'some' : 'data' } ) ) task_2 = asyncio . create_task ( make_http_requests ( client , { 'more' : 'data' } ) ) await asyncio . gather ( task_1 , tas\n...\nution. Multiple tasks can run concurrently: typically when a task is waiting for some data to be sent/received on the network, other tasks can progress. This is in fact the whole point of asyncio. In the above example, asyncio.run creates the first task, and during that task, each call to asyncio.create_task creates another task that runs concurrently. await my_function() If you see await my_function() it means two things: the current task will schedule my_function to run, and wait for it to finish; in the meantime other tasks can progress, typically during network I/O. asyncio.gather To wait for multiple tasks to finish, pass them to asyncio.gather , and await the result. async def my_funct",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "I admit it: I like Python's asyncio - Michal Charemza",
+   "source": "https://charemza.name/blog/posts/python/asyncio/I-like-python-asyncio/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Real World Gevent and Asyncio usecase",
+  "url": "https://stackoverflow.com/questions/58521927/real-world-gevent-and-asyncio-usecase",
+  "snippet": "After reading lots of article on the web, here are my understanding of concurrent programs- In python, if we have CPU bound task, then we can take advantage of the multiprocessing module (reason GIL). If we are doing network i/o or disk i/o then we can take advantage of multithreading. Before this, I tried to understand the basics behind this all and these are my thoughts about them- Synchronous in the multithreaded environment: Tasks get executed in different threads but wait for any other exec",
+  "full_content": "After reading lots of article on the web, here are my understanding of concurrent programs- In python, if we have CPU bound task, then we can take advantage of the multiprocessing module (reason GIL). If we are doing network i/o or disk i/o then we can take advantage of multithreading. Before this, I tried to understand the basics behind this all and these are my thoughts about them- Synchronous in the multithreaded environment: Tasks get executed in different threads but wait for any other executing tasks on any other thread. Asynchronous: Single-threaded: Tasks start executing without waiting for a different task to finish. At a given time a single task gets executed. Multithreaded: Tasks get executed in different threads without waiting for any tasks and independently finish off their executions. The asynchronous programming model helps us to achieve concurrency. The asynchronous programming model in a multi-threaded environment is a way to achieve parallelism. So my understanding boils down to threads, greenlets and coroutines run using event loop in asyncio library. We can achieve asyncio behavior using threads (if we leave thread os scheduling, context switch, and memory overhead) then where we can have benefits of all these 3 paradigms. Please provide some real and production level examples with an explanation of why they are using used. Thanks",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Real World Gevent and Asyncio usecase",
+   "source": "https://stackoverflow.com/questions/58521927/real-world-gevent-and-asyncio-usecase",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Narasimha1997/aio-eth",
+  "url": "https://github.com/Narasimha1997/aio-eth",
+  "snippet": "A simple python library that can be used to run large Web3 queries on Ethereum blockchain concurrently as per Ethereum JSON-RPC specification.\n...\nt can be allowed to be submitted at once by calling set_max_tasks method. By default it is set to 100. When we try to more tasks above this limit using push_task an exception is thrown. Example: async with aio_eth . EthAioAPI ( URL , max_tasks = 100 ) as api : ...... # set max task size api . set_max_tasks ( 500 ) ....... TODO: Support Web Sockets cha",
+  "full_content": "A simple python library that can be used to run large Web3 queries on Ethereum blockchain concurrently as per Ethereum JSON-RPC specification.\n...\nt can be allowed to be submitted at once by calling set_max_tasks method. By default it is set to 100. When we try to more tasks above this limit using push_task an exception is thrown. Example: async with aio_eth . EthAioAPI ( URL , max_tasks = 100 ) as api : ...... # set max task size api . set_max_tasks ( 500 ) ....... TODO: Support Web Sockets channel Contributing Please feel free to raise issues and submit PRs. About A simple python library that can be used to run large Web3 queries on Ethereum blockchain concurrently as per Ethereum JSON-RPC specification. Topics asyncio blockchain ethereum python3 web3 Resources Readme License Activity Stars 29 stars Watchers 1 watching Forks 1 fork R\n...\ne try to more tasks above this limit using push_task an exception is thrown. Example: async with aio_eth . EthAioAPI ( URL , max_tasks = 100 ) as api : ...... # set max task size api . set_max_tasks ( 500 ) ....... TODO: Support Web Sockets channel Contributing Please feel free to raise issues and submit PRs. About A simple python library that can be used to run large Web3 queries on Ethereum blockchain concurrently as per Ethereum JSON-RPC specification. Topics asyncio blockchain ethereum python3 web3 Resources Readme License Activity Stars 29 stars Watchers 1 watching Forks 1 fork Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\nkchain in a local database for faster Web2 queries. Features Provides interface for concurrent execution of large number of JSON-RPC queries Provides interface for batched execution of large number of JSON-RPC queries Provides complete flexibility to call any JSON-RPC method by allowing users to specify raw queries directly. Requirements: Python 3.6+ How to install: From source: git clone git@github.com:Narasimha1997/aio-eth.git cd aio-eth pip3 install -e . From PyPi : pip3 install aio-eth Examples: Run tasks concurrently: This method will create a socket for each task on the client-side and executes the JSON-RPC calls concurrently. Under the hood, this method uses aiohttp module. By this wa",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Narasimha1997/aio-eth",
+   "source": "https://github.com/Narasimha1997/aio-eth",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "How to create Python3 Asynchronous Web Requests with asyncio & aiohttp?",
+  "url": "https://stackoverflow.com/questions/64655186/how-to-create-python3-asynchronous-web-requests-with-asyncio-aiohttp",
+  "snippet": "I am struggling to wrap my head around the asyncio library. I thought you could simply define the sections of your code you want to run asynchronous, but in all the examples I have seen, people tend to define their main function as asynchronous. Here is the code that I have written: async def download_post(id, path): print(f\"Begin downloading {id}\") async with aiohttp.ClientSession() as session: async with session.get(f\"{apiurl}item/{id}.json?print=pretty\") as resp: json = await resp.json() cont",
+  "full_content": "I am struggling to wrap my head around the asyncio library. I thought you could simply define the sections of your code you want to run asynchronous, but in all the examples I have seen, people tend to define their main function as asynchronous. Here is the code that I have written: async def download_post(id, path): print(f\"Begin downloading {id}\") async with aiohttp.ClientSession() as session: async with session.get(f\"{apiurl}item/{id}.json?print=pretty\") as resp: json = await resp.json() content = await resp.text() print(f\"Done downloading {id}\") if json[\"type\"] == \"story\": print(f\"Begin writing to {id}.json\") with open(os.path.join(path, f\"{id}.json\"), \"w\") as file: file.write(content) print(f\"Done writing to {id}.json\") async def update_posts(path): myid = get_myid(path) if myid < maxid: # Database can be updated for id in range(myid+1, maxid): await download_post(id, path) def main(): if not os.path.exists(posts_dir): os.makedirs(posts_dir) path = os.path.join(os.getcwd(), posts_dir) loop = asyncio.get_event_loop() loop.run_until_complete(update_posts(path)) loop.close() #domain_counts(path) if __name__ == '__main__': main() The key here is that range(myid+1, maxid): is very large, and requests.get() takes a relatively long time. However, after trying to switch from requests to aiohttp with asyncio, I am still getting responces one-by-one as shown in the output below Begin downloading 1 Done downloading 1 Begin writing to 1.json Done writing to 1.json Begin downloading",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to create Python3 Asynchronous Web Requests with asyncio & aiohttp?",
+   "source": "https://stackoverflow.com/questions/64655186/how-to-create-python3-asynchronous-web-requests-with-asyncio-aiohttp",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "runtime-config/runtime-config-py",
+  "url": "https://github.com/runtime-config/runtime-config-py",
+  "snippet": "Library for updating settings at runtime for projects in python.\n...\ne (..., source = your_source ) Development Install deps poetry install --all-extras Tests Check the work of the library on several versions of Python at once using the command below: make test-multi-versions The simple test run is available through the command below: make test Style code For automatic code formatting and code verification, you need to use the command below: make lint About Library for updating settings at runti",
+  "full_content": "Library for updating settings at runtime for projects in python.\n...\ne (..., source = your_source ) Development Install deps poetry install --all-extras Tests Check the work of the library on several versions of Python at once using the command below: make test-multi-versions The simple test run is available through the command below: make test Style code For automatic code formatting and code verification, you need to use the command below: make lint About Library for updating settings at runtime for projects in python. Topics asyncio client-library feature-flags feature-toggles python3 runtime-config runtime-settings Resources Readme MIT license Activity Custom properties Stars 4 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Us\n...\n-all-extras Tests Check the work of the library on several versions of Python at once using the command below: make test-multi-versions The simple test run is available through the command below: make test Style code For automatic code formatting and code verification, you need to use the command below: make lint About Library for updating settings at runtime for projects in python. Topics asyncio client-library feature-flags feature-toggles python3 runtime-config runtime-settings Resources Readme MIT license Activity Custom properties Stars 4 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\nGitHub - runtime-config/runtime-config-py: Library for updating settings at runtime for projects in python. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 27 Commits 27 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows example example scripts scripts src/ runtime_config src/ runtime_config tests tests .envrc.example .envrc",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "runtime-config/runtime-config-py",
+   "source": "https://github.com/runtime-config/runtime-config-py",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "asyncio",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio",
+  "snippet": "...\n...\n in version 3.13: Uses PyREPL if possible, in which case PYTHONSTARTUP is also executed. Emits audit events. Reference High-level APIs Runners Coroutines and tasks Streams Synchronization Primitives Subprocesses Queues Exceptions Introspection APIs Call graph introspection Command-line introspection tools Low-level APIs Event loop Futures Transports and Protocols Policies Platform Support Extending Guides and Tutorials High-level API Index Low-level API Index Developing with asyncio asyn",
+  "full_content": "...\n...\n in version 3.13: Uses PyREPL if possible, in which case PYTHONSTARTUP is also executed. Emits audit events. Reference High-level APIs Runners Coroutines and tasks Streams Synchronization Primitives Subprocesses Queues Exceptions Introspection APIs Call graph introspection Command-line introspection tools Low-level APIs Event loop Futures Transports and Protocols Policies Platform Support Extending Guides and Tutorials High-level API Index Low-level API Index Developing with asyncio asyncio and free-threaded Python Note The source code for asyncio can be found in Lib/asyncio/ . © 2001 Python Software Foundation Licensed under the PSF License. https://docs.python.org/3.15/library/asyncio.html\n...\nasyncio asyncio — Asynchronous I/O Hello World! import asyncio async def main(): print('Hello ...') await asyncio.sleep(1) print('... World!') asyncio.run(main()) asyncio is a library to write concurrent code using the async/await syntax. asyncio is used as a foundation for multiple Python asynchronous frameworks that provide high-performance network and web-servers, database connection libraries, distributed task queues, etc. asyncio is often a perfect fit for IO-bound and high-level structured network code. See also A conceptual overview of asyncio Explanation of the fundamentals of asyncio. asyncio provides a set of high-level APIs to: run Python coroutines concurrently and have full cont\n...\n network code. See also A conceptual overview of asyncio Explanation of the fundamentals of asyncio. asyncio provides a set of high-level APIs to: run Python coroutines concurrently and have full control over their execution; perform network IO and IPC ; control subprocesses ; distribute tasks via queues ; synchronize concurrent code; For introspection , asyncio provides APIs and tools for: inspecting the async call graph of tasks and futures; inspecting tasks in another running Python process with command-line tools ; Additionally, there are low-level APIs for library and framework developers to: create and manage event loops , which provide asynchronous APIs for networking , running subpro",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "asyncio",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/library/asyncio",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

@@ -1,0 +1,110 @@
+{
+  "summary": {
+    "statements": 4,
+    "cited": 4,
+    "uncited": 0,
+    "supported": 4,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "For newly created objects, S3 supports \"read-after-first write\" consistency .",
+      "raw": "For newly created objects, S3 supports \"read-after-first write\" consistency [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, when overwriting an existing object, accessing the object by key alone will yield an eventually consistent result .",
+      "raw": "However, when overwriting an existing object, accessing the object by key alone will yield an eventually consistent result [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A caveat exists for new objects: if a HEAD or GET request is made to the key name before the object is created, Amazon S3 provides eventual consistency for read-after-write .",
+      "raw": "A caveat exists for new objects: if a HEAD or GET request is made to the key name before the object is created, Amazon S3 provides eventual consistency for read-after-write [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "AWS has offered read-after-write consistency since December 2020 .",
+      "raw": "AWS has offered read-after-write consistency since December 2020 [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "For newly created objects, S3 supports \"read-after-first write\" consistency .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961969,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, when overwriting an existing object, accessing the object by key alone will yield an eventually consistent result .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.907; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.906933,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A caveat exists for new objects: if a HEAD or GET request is made to the key name before the object is created, Amazon S3 provides eventual consistency for read-after-write .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971012,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "AWS has offered read-after-write consistency since December 2020 .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.980; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980397,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

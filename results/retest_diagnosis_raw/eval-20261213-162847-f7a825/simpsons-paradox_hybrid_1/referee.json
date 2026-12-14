@@ -1,0 +1,502 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.091,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Simpson\u2019s paradox is a statistical phenomenon in which a trend or relationship appears within different groups of data, but this trend disappears or completely reverses when the groups are combined (aggregated) into a single dataset , , .",
+      "raw": "Simpson\u2019s paradox is a statistical phenomenon in which a trend or relationship appears within different groups of data, but this trend disappears or completely reverses when the groups are combined (aggregated) into a single dataset [5], [10], [13].",
+      "citations": [
+        "5",
+        "10",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This paradox occurs largely due to confounding variables\u2014outside influences or lurking variables that affect both the independent and dependent variables , .",
+      "raw": "This paradox occurs largely due to confounding variables\u2014outside influences or lurking variables that affect both the independent and dependent variables [5], [9].",
+      "citations": [
+        "5",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It serves as a critical warning about the dangers of relying solely on aggregated data, as it shows how raw statistics can be easily misinterpreted, leading to flawed conclusions, misguided policies, or false accusations of bias , , .",
+      "raw": "It serves as a critical warning about the dangers of relying solely on aggregated data, as it shows how raw statistics can be easily misinterpreted, leading to flawed conclusions, misguided policies, or false accusations of bias [1], [9], [12].",
+      "citations": [
+        "1",
+        "9",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The most famous and widely cited real-world example used to illustrate Simpson's paradox is the 1973 University of California, Berkeley graduate admissions dataset , , .",
+      "raw": "The most famous and widely cited real-world example used to illustrate Simpson's paradox is the **1973 University of California, Berkeley graduate admissions dataset** [1], [2], [8].",
+      "citations": [
+        "1",
+        "2",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Aggregate View: When researchers initially examined the overall (pooled) admission data from 1973, it appeared that men were admitted at a substantially higher rate than women (45% for men versus 30% for women) .",
+      "raw": "The Aggregate View: When researchers initially examined the overall (pooled) admission data from 1973, it appeared that men were admitted at a substantially higher rate than women (45% for men versus 30% for women) [2][4][5].",
+      "citations": [
+        "2",
+        "4",
+        "5"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This major discrepancy prompted a lawsuit and widespread belief that the university was actively engaging in systemic gender discrimination against female applicants , , .",
+      "raw": "This major discrepancy prompted a lawsuit and widespread belief that the university was actively engaging in systemic gender discrimination against female applicants [1], [5], [8].",
+      "citations": [
+        "1",
+        "5",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Disaggregated View (The Paradox): However, when researchers (such as Peter Bickel and Eugene Hammel) broke the data down by individual departments, the trend completely reversed , , .",
+      "raw": "**The Disaggregated View (The Paradox):** However, when researchers (such as Peter Bickel and Eugene Hammel) broke the data down by individual departments, the trend completely reversed [1], [2], [14].",
+      "citations": [
+        "1",
+        "2",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Within individual departments, women actually had admission rates equal to or slightly *higher* than men (for instance, showing a slight or statistically significant bias *in favor* of women across the majority of departments) , , .",
+      "raw": "Within individual departments, women actually had admission rates equal to or slightly *higher* than men (for instance, showing a slight or statistically significant bias *in favor* of women across the majority of departments) [1], [4], [6].",
+      "citations": [
+        "1",
+        "4",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Cause of the Paradox: The paradox was driven by a confounding variable: department choice and application patterns , .",
+      "raw": "**The Cause of the Paradox:** The paradox was driven by a confounding variable: department choice and application patterns [2], [9].",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Women tended to apply in larger numbers to more competitive departments with lower overall acceptance rates (such as humanities or social sciences), whereas men applied in larger numbers to less competitive, more lenient departments with higher acceptance rates (such as certain STEM or natural science fields) .",
+      "raw": "Women tended to apply in larger numbers to more competitive departments with lower overall acceptance rates (such as humanities or social sciences), whereas men applied in larger numbers to less competitive, more lenient departments with higher acceptance rates (such as certain STEM or natural science fields) [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because the overall data pooled these different departments together, it obscured this crucial nuance, making it look like the university was biased when individual departments were actually fair or slightly favoring women , , .",
+      "raw": "Because the overall data pooled these different departments together, it obscured this crucial nuance, making it look like the university was biased when individual departments were actually fair or slightly favoring women [1], [2], [6].",
+      "citations": [
+        "1",
+        "2",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Simpson\u2019s paradox is a statistical phenomenon in which a trend or relationship appears within different groups of data, but this trend disappears or completely reverses when the groups are combined (aggregated) into a single dataset , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920158,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Simpson\u2019s paradox is a statistical phenomenon in which a trend or relationship appears within different groups of data, but this trend disappears or completely reverses when the groups are combined (aggregated) into a single dataset , , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96088,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Simpson\u2019s paradox is a statistical phenomenon in which a trend or relationship appears within different groups of data, but this trend disappears or completely reverses when the groups are combined (aggregated) into a single dataset , , .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.859; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.859366,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This paradox occurs largely due to confounding variables\u2014outside influences or lurking variables that affect both the independent and dependent variables , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.481; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.480795,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This paradox occurs largely due to confounding variables\u2014outside influences or lurking variables that affect both the independent and dependent variables , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.919; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.9193,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It serves as a critical warning about the dangers of relying solely on aggregated data, as it shows how raw statistics can be easily misinterpreted, leading to flawed conclusions, misguided policies, or false accusations of bias , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.91799,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It serves as a critical warning about the dangers of relying solely on aggregated data, as it shows how raw statistics can be easily misinterpreted, leading to flawed conclusions, misguided policies, or false accusations of bias , , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.427; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.427286,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It serves as a critical warning about the dangers of relying solely on aggregated data, as it shows how raw statistics can be easily misinterpreted, leading to flawed conclusions, misguided policies, or false accusations of bias , , .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.807; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.807194,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The most famous and widely cited real-world example used to illustrate Simpson's paradox is the 1973 University of California, Berkeley graduate admissions dataset , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966496,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The most famous and widely cited real-world example used to illustrate Simpson's paradox is the 1973 University of California, Berkeley graduate admissions dataset , , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 1973",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.368207,
+      "missing": [
+        "1973"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The most famous and widely cited real-world example used to illustrate Simpson's paradox is the 1973 University of California, Berkeley graduate admissions dataset , , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956885,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Aggregate View: When researchers initially examined the overall (pooled) admission data from 1973, it appeared that men were admitted at a substantially higher rate than women (45% for men versus 30% for women) .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.038 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.037579,
+      "missing": [
+        "1973",
+        "45",
+        "30"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Aggregate View: When researchers initially examined the overall (pooled) admission data from 1973, it appeared that men were admitted at a substantially higher rate than women (45% for men versus 30% for women) .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 1973",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.625619,
+      "missing": [
+        "1973"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Aggregate View: When researchers initially examined the overall (pooled) admission data from 1973, it appeared that men were admitted at a substantially higher rate than women (45% for men versus 30% for women) .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 45, 30",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.811956,
+      "missing": [
+        "45",
+        "30"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This major discrepancy prompted a lawsuit and widespread belief that the university was actively engaging in systemic gender discrimination against female applicants , , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.009 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.009456,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This major discrepancy prompted a lawsuit and widespread belief that the university was actively engaging in systemic gender discrimination against female applicants , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.590; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.590201,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This major discrepancy prompted a lawsuit and widespread belief that the university was actively engaging in systemic gender discrimination against female applicants , , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.865; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.864953,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Disaggregated View (The Paradox): However, when researchers (such as Peter Bickel and Eugene Hammel) broke the data down by individual departments, the trend completely reversed , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.584; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.584186,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Disaggregated View (The Paradox): However, when researchers (such as Peter Bickel and Eugene Hammel) broke the data down by individual departments, the trend completely reversed , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.907832,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Disaggregated View (The Paradox): However, when researchers (such as Peter Bickel and Eugene Hammel) broke the data down by individual departments, the trend completely reversed , , .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.887; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.886505,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Within individual departments, women actually had admission rates equal to or slightly *higher* than men (for instance, showing a slight or statistically significant bias *in favor* of women across the majority of departments) , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.891; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.890892,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Within individual departments, women actually had admission rates equal to or slightly *higher* than men (for instance, showing a slight or statistically significant bias *in favor* of women across the majority of departments) , , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.750; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.750013,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Within individual departments, women actually had admission rates equal to or slightly *higher* than men (for instance, showing a slight or statistically significant bias *in favor* of women across the majority of departments) , , .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.091 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.090679,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Cause of the Paradox: The paradox was driven by a confounding variable: department choice and application patterns , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.667; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.667003,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Cause of the Paradox: The paradox was driven by a confounding variable: department choice and application patterns , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.853; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.852639,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Women tended to apply in larger numbers to more competitive departments with lower overall acceptance rates (such as humanities or social sciences), whereas men applied in larger numbers to less competitive, more lenient departments with higher acceptance rates (such as certain STEM or natural science fields) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.754; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.754005,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the overall data pooled these different departments together, it obscured this crucial nuance, making it look like the university was biased when individual departments were actually fair or slightly favoring women , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954802,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the overall data pooled these different departments together, it obscured this crucial nuance, making it look like the university was biased when individual departments were actually fair or slightly favoring women , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916838,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the overall data pooled these different departments together, it obscured this crucial nuance, making it look like the university was biased when individual departments were actually fair or slightly favoring women , , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.895; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.894964,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

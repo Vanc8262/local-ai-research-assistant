@@ -1,0 +1,218 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Based on the \"Lost in the Middle\" study, large language models (LLMs) exhibit a distinct \"U-shaped\" performance curve regarding where they make the best use of relevant information within a long input context , .",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The experiments identify a U-shaped performance pattern, with models performing best when relevant information appears at the beginning or end of long contexts and degrading significantly when it appears in the middle, including in explicitly long-context models.",
+          "reason": "The passages explicitly state that the study found a U-shaped performance pattern related to the position of relevant information in long contexts.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "They found a U-shaped performance curve. Models did best when the needed information sat near the beginning or the end of the context and noticeably worse when it sat in the middle.",
+          "reason": "The source explicitly states that the study found a U-shaped performance curve related to the placement of relevant information.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Based on the \"Lost in the Middle\" study, large language models (LLMs) exhibit a distinct \"U-shaped\" performance curve regarding where they make the best use of relevant information within a long input context [1], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Best Performance at the Edges: Model performance and accuracy are highest when the relevant information is placed at the very beginning (demonstrating a primacy bias) or at the very end (demonstrating a recency bias) of the input context , , .",
+      "citations": [
+        "1",
+        "6",
+        "25"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "In particular, we observe that performance is often highest when relevant information occurs at the beginning or end of the input context, and significantly degrades when models must access relevant information in the middle of long contexts, even for explicitly long-context models.",
+          "reason": "The source supports that performance is highest at the beginning and end, but it does not mention the specific terms 'primacy bias' or 'recency bias'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Language models exhibit a significant 'U-shaped' performance curve in multi-document question answering, meaning performance is highest when relevant information is located at the very beginning (primacy bias) or very end (recency bias) of the input context.",
+          "reason": "The source explicitly states that performance is highest when information is at the beginning or end of the context.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "25",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Results show a distinctive U-shaped curve: primacy bias at the beginning and recency bias at the end.",
+          "reason": "The source directly states that model performance shows a U-shaped curve characterized by primacy bias at the beginning and recency bias at the end.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Best Performance at the Edges:** Model performance and accuracy are highest when the relevant information is placed at the very beginning (demonstrating a primacy bias) or at the very end (demonstrating a recency bias) of the input context [1], [6], [25].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Significant Degradation in the Middle: Performance drops sharply and becomes severely underutilized when models must access or retrieve relevant information located in the middle of extended contexts , , .",
+      "citations": [
+        "2",
+        "9",
+        "12"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Their key finding: \"performance is often highest when relevant information occurs at the beginning or end of the input context, and significantly degrades when models must access relevant information in the middle.\"",
+          "reason": "The source explicitly states that models experience significant degradation when accessing relevant information in the middle of the input context.",
+          "combined": false,
+          "decider_p": 0.9988,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In particular, we observe that performance is often highest when relevant information occurs at the beginning or end of the input context, and significantly degrades when models must access relevant information in the middle of long contexts, even for explicitly long-context models.",
+          "reason": "The source explicitly states that performance significantly degrades when models must retrieve relevant information located in the middle of long contexts.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "12",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "通过系统实验发现，当相关信息放置在长上下文的不同位置时，模型性能表现出显著的U形曲线：开头和结尾位置的信息被更好地利用，而中间位置的信息常被忽略。",
+          "reason": "the model's quote is not in the source: The source states that information in the middle of long contexts is often ignored, showing poor model performance there.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Significant Degradation in the Middle:** Performance drops sharply and becomes severely underutilized when models must access or retrieve relevant information located in the middle of extended contexts [2], [9], [12].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "In some instances, performance can even drop below a closed-book baseline when crucial text sits mid-prompt .",
+      "citations": [
+        "25"
+      ],
+      "checks": [
+        {
+          "index": "25",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In the middle, models often underperform even a closed-book baseline, meaning the long context can hurt performance if the crucial text sits mid-prompt.",
+          "reason": "The source explicitly states that models often underperform even a closed-book baseline when crucial text is placed in the middle of the prompt.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In some instances, performance can even drop below a closed-book baseline when crucial text sits mid-prompt [25].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Persistence in Long-Context Models: These positional limitations are not restricted to standard models; they persist even in models explicitly designed, trained, or built for long-context processing and larger window capacities , , .",
+      "citations": [
+        "1",
+        "2",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The experiments identify a U-shaped performance pattern, with models performing best when relevant information appears at the beginning or end of long contexts and degrading significantly when it appears in the middle, including in explicitly long-context models.",
+          "reason": "The source explicitly states that the positional degradation (U-shaped pattern) occurs even in models designed for long contexts.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This pattern persisted even in models specifically designed for long-context processing, suggesting systemic limitations in how these systems process mid-document information.",
+          "reason": "The source explicitly states that the positional limitation persisted even in models designed for long-context processing.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Extended-context models, despite their larger context windows, do not inherently demonstrate better utilization of the input context compared to their non-extended counterparts when the input fits within both models' windows. Their performance curves as a function of relevant information position are nearly identical, suggesting that simply increasing context length capacity does not resolve the positional bias issue.",
+          "reason": "The source states that extended-context models do not show better utilization of input compared to standard models despite their larger capacities.",
+          "combined": false,
+          "decider_p": 0.9946,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Persistence in Long-Context Models:** These positional limitations are not restricted to standard models; they persist even in models explicitly designed, trained, or built for long-context processing and larger window capacities [1], [2], [6].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    }
+  ]
+}

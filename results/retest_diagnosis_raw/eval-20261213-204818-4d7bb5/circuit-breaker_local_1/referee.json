@@ -1,0 +1,278 @@
+{
+  "summary": {
+    "statements": 12,
+    "cited": 12,
+    "uncited": 0,
+    "supported": 11,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.083,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The circuit breaker design pattern improves system resilience and fault tolerance in distributed systems by preventing cascading failures .",
+      "raw": "The circuit breaker design pattern improves system resilience and fault tolerance in distributed systems by preventing cascading failures [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It monitors service health and detects failures dynamically rather than relying solely on timeout-based methods .",
+      "raw": "It monitors service health and detects failures dynamically rather than relying solely on timeout-based methods [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a service fails repeatedly, the circuit breaker proactively identifies unresponsive services and prevents repeated attempts to call them .",
+      "raw": "When a service fails repeatedly, the circuit breaker proactively identifies unresponsive services and prevents repeated attempts to call them [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This mechanism stops further requests from being sent to a failing service, which allows the failing service time to recover while enhancing the user experience .",
+      "raw": "This mechanism stops further requests from being sent to a failing service, which allows the failing service time to recover while enhancing the user experience [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, if the error percentage exceeds a certain threshold, the circuit breaker transitions from a closed state to an open state .",
+      "raw": "Specifically, if the error percentage exceeds a certain threshold, the circuit breaker transitions from a closed state to an open state [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While in the open state, the circuit breaker short-circuits all requests made against that specific circuit-breaker .",
+      "raw": "While in the open state, the circuit breaker short-circuits all requests made against that specific circuit-breaker [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "After some amount of time, a single test request is let through in a half-open state to check for recovery .",
+      "raw": "After some amount of time, a single test request is let through in a half-open state to check for recovery [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If this test request succeeds, the circuit breaker transitions back to the closed state; if it fails, it returns to the open state for the duration of the sleep window .",
+      "raw": "If this test request succeeds, the circuit breaker transitions back to the closed state; if it fails, it returns to the open state for the duration of the sleep window [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Modern implementations track these three states\u2014Closed, Open, and Half-Open\u2014to protect entire service meshes from domino effects when downstream dependencies become unavailable .",
+      "raw": "Modern implementations track these three states\u2014Closed, Open, and Half-Open\u2014to protect entire service meshes from domino effects when downstream dependencies become unavailable [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By failing fast when a service becomes unavailable, the pattern ensures that the calling service can continue to operate without failure even if the dependency stops responding .",
+      "raw": "By failing fast when a service becomes unavailable, the pattern ensures that the calling service can continue to operate without failure even if the dependency stops responding [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, challenges exist where circuit breakers might misinterpret a partial failure as total system failure, potentially bringing down the entire system in sharded architectures .",
+      "raw": "However, challenges exist where circuit breakers might misinterpret a partial failure as total system failure, potentially bringing down the entire system in sharded architectures [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To mitigate this, the pattern is often used in conjunction with other patterns like retry, fallback, and timeout to enhance overall fault tolerance .",
+      "raw": "To mitigate this, the pattern is often used in conjunction with other patterns like retry, fallback, and timeout to enhance overall fault tolerance [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The circuit breaker design pattern improves system resilience and fault tolerance in distributed systems by preventing cascading failures .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971659,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It monitors service health and detects failures dynamically rather than relying solely on timeout-based methods .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.982; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.981941,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a service fails repeatedly, the circuit breaker proactively identifies unresponsive services and prevents repeated attempts to call them .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.662; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.662056,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This mechanism stops further requests from being sent to a failing service, which allows the failing service time to recover while enhancing the user experience .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.127 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.126712,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, if the error percentage exceeds a certain threshold, the circuit breaker transitions from a closed state to an open state .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963567,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While in the open state, the circuit breaker short-circuits all requests made against that specific circuit-breaker .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971453,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "After some amount of time, a single test request is let through in a half-open state to check for recovery .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940375,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If this test request succeeds, the circuit breaker transitions back to the closed state; if it fails, it returns to the open state for the duration of the sleep window .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.900442,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Modern implementations track these three states\u2014Closed, Open, and Half-Open\u2014to protect entire service meshes from domino effects when downstream dependencies become unavailable .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974012,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By failing fast when a service becomes unavailable, the pattern ensures that the calling service can continue to operate without failure even if the dependency stops responding .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.800; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.799941,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, challenges exist where circuit breakers might misinterpret a partial failure as total system failure, potentially bringing down the entire system in sharded architectures .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946702,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To mitigate this, the pattern is often used in conjunction with other patterns like retry, fallback, and timeout to enhance overall fault tolerance .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.912; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.912309,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

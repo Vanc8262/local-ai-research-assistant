@@ -1,0 +1,486 @@
+{
+  "summary": {
+    "statements": 12,
+    "cited": 12,
+    "uncited": 0,
+    "supported": 12,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Batch normalization is a technique used in neural networks to stabilize and accelerate training by standardizing the inputs to a layer , .",
+      "raw": "Batch normalization is a technique used in neural networks to stabilize and accelerate training by standardizing the inputs to a layer [12], [22].",
+      "citations": [
+        "12",
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Computation of Statistics: It computes the mean and variance of the inputs .",
+      "raw": "**Computation of Statistics:** It computes the mean and variance of the inputs [1, 5].",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Normalization: It normalizes the inputs by subtracting the mean and dividing by the square root of the variance (plus a small constant $\\epsilon$ for numerical stability), ensuring the inputs have a mean of zero and a variance of one .",
+      "raw": "**Normalization:** It normalizes the inputs by subtracting the mean and dividing by the square root of the variance (plus a small constant $\\epsilon$ for numerical stability), ensuring the inputs have a mean of zero and a variance of one [1, 5].",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Scaling and Shifting: To prevent the strict zero-mean and unit-variance constraint from limiting the network's representational capacity, it introduces two learnable parameters per feature: a scale parameter ($\\gamma$, gamma) and a shift parameter ($\\beta$, beta) .",
+      "raw": "**Scaling and Shifting:** To prevent the strict zero-mean and unit-variance constraint from limiting the network's representational capacity, it introduces two learnable parameters per feature: a scale parameter ($\\gamma$, gamma) and a shift parameter ($\\beta$, beta) [1][2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The final output is computed as $\\gamma \\times \\text{normalized\\_value} + \\beta$, allowing the network to adapt or even undo the normalization if it benefits performance .",
+      "raw": "The final output is computed as $\\gamma \\times \\text{normalized\\_value} + \\beta$, allowing the network to adapt or even undo the normalization if it benefits performance [1, 2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Batch normalization exhibits a crucial dual behavior, operating differently during training and inference :",
+      "raw": "Batch normalization exhibits a crucial dual behavior, operating differently during training and inference [1, 8, 17]:",
+      "citations": [
+        "1",
+        "8",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The layer calculates the mean and variance dynamically from the current mini-batch of data .",
+      "raw": "The layer calculates the mean and variance dynamically from the current mini-batch of data [2, 13].",
+      "citations": [
+        "2",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Simultaneously, it updates running estimates (exponential moving averages) of the population mean and variance across all training batches (using a tracked momentum value) .",
+      "raw": "Simultaneously, it updates running estimates (exponential moving averages) of the population mean and variance across all training batches (using a tracked momentum value) [2, 3, 20].",
+      "citations": [
+        "2",
+        "3",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Computing statistics per batch introduces a slight amount of regularization because each sample's normalization is influenced by its batch-mates .",
+      "raw": "Computing statistics per batch introduces a slight amount of regularization because each sample's normalization is influenced by its batch-mates [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Predictions are often made on single inputs or small batches where calculating batch statistics would result in a meaningless variance of zero, and where the output should ideally be deterministic rather than dependent on other concurrent inputs .",
+      "raw": "Predictions are often made on single inputs or small batches where calculating batch statistics would result in a meaningless variance of zero, and where the output should ideally be deterministic rather than dependent on other concurrent inputs [3, 9, 10].",
+      "citations": [
+        "3",
+        "9",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To solve this, batch normalization stops computing fresh batch statistics and instead uses the fixed, pre-computed running statistics (moving averages) accumulated during training .",
+      "raw": "To solve this, batch normalization stops computing fresh batch statistics and instead uses the fixed, pre-computed running statistics (moving averages) accumulated during training [2, 3, 4].",
+      "citations": [
+        "2",
+        "3",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This transforms the layer into a simple, deterministic linear/affine transformation, ensuring stable and consistent predictions regardless of batch size .",
+      "raw": "This transforms the layer into a simple, deterministic linear/affine transformation, ensuring stable and consistent predictions regardless of batch size [3, 4, 8].",
+      "citations": [
+        "3",
+        "4",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Batch normalization is a technique used in neural networks to stabilize and accelerate training by standardizing the inputs to a layer , .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.875; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.87451,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Batch normalization is a technique used in neural networks to stabilize and accelerate training by standardizing the inputs to a layer , .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.882; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.882264,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Computation of Statistics: It computes the mean and variance of the inputs .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.678; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.677502,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Computation of Statistics: It computes the mean and variance of the inputs .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925847,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Normalization: It normalizes the inputs by subtracting the mean and dividing by the square root of the variance (plus a small constant $\\epsilon$ for numerical stability), ensuring the inputs have a mean of zero and a variance of one .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.007 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.006755,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Normalization: It normalizes the inputs by subtracting the mean and dividing by the square root of the variance (plus a small constant $\\epsilon$ for numerical stability), ensuring the inputs have a mean of zero and a variance of one .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921492,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scaling and Shifting: To prevent the strict zero-mean and unit-variance constraint from limiting the network's representational capacity, it introduces two learnable parameters per feature: a scale parameter ($\\gamma$, gamma) and a shift parameter ($\\beta$, beta) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.898; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.897753,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scaling and Shifting: To prevent the strict zero-mean and unit-variance constraint from limiting the network's representational capacity, it introduces two learnable parameters per feature: a scale parameter ($\\gamma$, gamma) and a shift parameter ($\\beta$, beta) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.394; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.393928,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The final output is computed as $\\gamma \\times \\text{normalized\\_value} + \\beta$, allowing the network to adapt or even undo the normalization if it benefits performance .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950538,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The final output is computed as $\\gamma \\times \\text{normalized\\_value} + \\beta$, allowing the network to adapt or even undo the normalization if it benefits performance .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956441,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Batch normalization exhibits a crucial dual behavior, operating differently during training and inference :",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.983; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.983248,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Batch normalization exhibits a crucial dual behavior, operating differently during training and inference :",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963283,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Batch normalization exhibits a crucial dual behavior, operating differently during training and inference :",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976205,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The layer calculates the mean and variance dynamically from the current mini-batch of data .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940692,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The layer calculates the mean and variance dynamically from the current mini-batch of data .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94447,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Simultaneously, it updates running estimates (exponential moving averages) of the population mean and variance across all training batches (using a tracked momentum value) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.883; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.882809,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Simultaneously, it updates running estimates (exponential moving averages) of the population mean and variance across all training batches (using a tracked momentum value) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.880; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.879556,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Simultaneously, it updates running estimates (exponential moving averages) of the population mean and variance across all training batches (using a tracked momentum value) .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.580; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.580391,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Computing statistics per batch introduces a slight amount of regularization because each sample's normalization is influenced by its batch-mates .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939537,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Predictions are often made on single inputs or small batches where calculating batch statistics would result in a meaningless variance of zero, and where the output should ideally be deterministic rather than dependent on other concurrent inputs .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.834; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.83389,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Predictions are often made on single inputs or small batches where calculating batch statistics would result in a meaningless variance of zero, and where the output should ideally be deterministic rather than dependent on other concurrent inputs .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.413; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.413052,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Predictions are often made on single inputs or small batches where calculating batch statistics would result in a meaningless variance of zero, and where the output should ideally be deterministic rather than dependent on other concurrent inputs .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.215 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.21544,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To solve this, batch normalization stops computing fresh batch statistics and instead uses the fixed, pre-computed running statistics (moving averages) accumulated during training .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.885; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.88517,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To solve this, batch normalization stops computing fresh batch statistics and instead uses the fixed, pre-computed running statistics (moving averages) accumulated during training .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932213,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To solve this, batch normalization stops computing fresh batch statistics and instead uses the fixed, pre-computed running statistics (moving averages) accumulated during training .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.855; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.854517,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This transforms the layer into a simple, deterministic linear/affine transformation, ensuring stable and consistent predictions regardless of batch size .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.147 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.146565,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This transforms the layer into a simple, deterministic linear/affine transformation, ensuring stable and consistent predictions regardless of batch size .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.223; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.222795,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This transforms the layer into a simple, deterministic linear/affine transformation, ensuring stable and consistent predictions regardless of batch size .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.083 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.083118,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

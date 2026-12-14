@@ -1,0 +1,718 @@
+{
+  "summary": {
+    "statements": 20,
+    "cited": 20,
+    "uncited": 0,
+    "supported": 19,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.05,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Accuracy can be heavily misleading when one class is far rarer than the other\u2014a phenomenon known as the accuracy paradox (or false positive paradox) , .",
+      "raw": "Accuracy can be heavily misleading when one class is far rarer than the other\u2014a phenomenon known as the **accuracy paradox** (or false positive paradox) [3], [5].",
+      "citations": [
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because standard classifiers are designed to minimize overall errors, a model faced with extreme skew (e.g., where 98% or 99% of the instances belong to the majority class) can achieve an deceptively impressive accuracy\u2014such as 98% or 99%\u2014simply by predicting the majority class exclusively , , , .",
+      "raw": "Because standard classifiers are designed to minimize overall errors, a model faced with extreme skew (e.g., where 98% or 99% of the instances belong to the majority class) can achieve an deceptively impressive accuracy\u2014such as 98% or 99%\u2014simply by predicting the majority class exclusively [2], [5], [11], [13].",
+      "citations": [
+        "2",
+        "5",
+        "11",
+        "13"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In this scenario, the model registers a True Positive Rate (Recall) of 0% for the minority class, meaning it completely fails to detect what it was built to find (such as fraud, rare diseases, or critical anomalies) , , .",
+      "raw": "In this scenario, the model registers a True Positive Rate (Recall) of 0% for the minority class, meaning it completely fails to detect what it was built to find (such as fraud, rare diseases, or critical anomalies) [2], [5], [13].",
+      "citations": [
+        "2",
+        "5",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Accuracy fails because it lacks sensitivity to class-specific performance, rewarding a trivial or lazy model for merely getting the common, uninteresting cases right , , .",
+      "raw": "Accuracy fails because it lacks sensitivity to class-specific performance, rewarding a trivial or lazy model for merely getting the common, uninteresting cases right [3], [11], [13].",
+      "citations": [
+        "3",
+        "11",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To evaluate models properly under severe class imbalance, data scientists rely on a portfolio of alternative metrics rather than a single global accuracy score , :",
+      "raw": "To evaluate models properly under severe class imbalance, data scientists rely on a portfolio of alternative metrics rather than a single global accuracy score [2], [8]:",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Confusion Matrix: Essential for looking beyond a single number to inspect all four outcomes (True Positives, False Positives, True Negatives, and False Negatives), revealing the exact trade-offs and mistakes a model makes , , .",
+      "raw": "**Confusion Matrix:** Essential for looking beyond a single number to inspect all four outcomes (True Positives, False Positives, True Negatives, and False Negatives), revealing the exact trade-offs and mistakes a model makes [1], [2], [7].",
+      "citations": [
+        "1",
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Precision and Recall (Sensitivity): Recall measures how many of the actual minority cases were caught ($\\frac{TP}{TP + FN}$), while precision measures how many of the flagged positives were actually real ($\\frac{TP}{TP + FP}$) .",
+      "raw": "**Precision and Recall (Sensitivity):** Recall measures how many of the actual minority cases were caught ($\\frac{TP}{TP + FN}$), while precision measures how many of the flagged positives were actually real ($\\frac{TP}{TP + FP}$) [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Depending on the problem, one is prioritized: recall is favored when missing a positive is expensive (e.g., cancer, fraud), whereas precision is weighted higher when false alarms are costly .",
+      "raw": "Depending on the problem, one is prioritized: recall is favored when missing a positive is expensive (e.g., cancer, fraud), whereas precision is weighted higher when false alarms are costly [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "F1-Score: The harmonic mean of precision and recall .",
+      "raw": "**F1-Score:** The harmonic mean of precision and recall [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because the harmonic mean punishes extreme imbalances\u2014dropping near zero if either precision or recall fails\u2014it provides a much more robust single-number summary than accuracy .",
+      "raw": "Because the harmonic mean punishes extreme imbalances\u2014dropping near zero if either precision or recall fails\u2014it provides a much more robust single-number summary than accuracy [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Precision-Recall AUC (PR-AUC / AUPRC): More informative than ROC-AUC when the positive class is exceedingly rare, as ROC-AUC can remain overly optimistic under extreme skew , , , .",
+      "raw": "**Precision-Recall AUC (PR-AUC / AUPRC):** More informative than ROC-AUC when the positive class is exceedingly rare, as ROC-AUC can remain overly optimistic under extreme skew [1], [4], [9], [12].",
+      "citations": [
+        "1",
+        "4",
+        "9",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Matthews Correlation Coefficient (MCC): A balanced metric ranging from -1 to +1 that accounts for all four cells of the confusion matrix and only yields a high score when the model performs genuinely well across both majority and minority classes, regardless of distribution differences , .",
+      "raw": "**Matthews Correlation Coefficient (MCC):** A balanced metric ranging from -1 to +1 that accounts for all four cells of the confusion matrix and only yields a high score when the model performs genuinely well across both majority and minority classes, regardless of distribution differences [9], [13].",
+      "citations": [
+        "9",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Balanced Accuracy and Other Averages: Balanced accuracy averages recall across individual classes to prevent the majority class from dominating the evaluation , .",
+      "raw": "**Balanced Accuracy and Other Averages:** Balanced accuracy averages recall across individual classes to prevent the majority class from dominating the evaluation [2], [11].",
+      "citations": [
+        "2",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To fix underlying imbalance issues and improve minority-class detection, several technical remedies are applied during training and evaluation :",
+      "raw": "To fix underlying imbalance issues and improve minority-class detection, several technical remedies are applied during training and evaluation [3]:",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "*Oversampling (e.g., SMOTE - Synthetic Minority Over-sampling Technique):* Generates synthetic minority-class observations by interpolating between neighboring minority samples in feature space, helping the model attend to rare cases without needing new data collection , .",
+      "raw": "*Oversampling (e.g., SMOTE - Synthetic Minority Over-sampling Technique):* Generates synthetic minority-class observations by interpolating between neighboring minority samples in feature space, helping the model attend to rare cases without needing new data collection [1], [10].",
+      "citations": [
+        "1",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, it risks overfitting or inflating false positives if applied to noisy/overlapping classes , .",
+      "raw": "However, it risks overfitting or inflating false positives if applied to noisy/overlapping classes [1], [11].",
+      "citations": [
+        "1",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "*Undersampling:* Randomly reduces majority-class data to balance the classes; it is fast and simple, but throws away potentially useful majority data .",
+      "raw": "*Undersampling:* Randomly reduces majority-class data to balance the classes; it is fast and simple, but throws away potentially useful majority data [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Class Weighting: Integrates penalty weights directly into the loss function so that misclassifying the rare class incurs a higher penalty .",
+      "raw": "**Class Weighting:** Integrates penalty weights directly into the loss function so that misclassifying the rare class incurs a higher penalty [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This keeps all original data, avoids synthetic artifacts, and integrates cleanly with most algorithms .",
+      "raw": "This keeps all original data, avoids synthetic artifacts, and integrates cleanly with most algorithms [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Decision-Threshold Tuning: Because the default 0.5 classification threshold is rarely optimal under imbalance, shifting or tuning the threshold on a validation set is a cheap and effective way to boost minority recall (often significantly) without retraining the model , , .",
+      "raw": "**Decision-Threshold Tuning:** Because the default 0.5 classification threshold is rarely optimal under imbalance, shifting or tuning the threshold on a validation set is a cheap and effective way to boost minority recall (often significantly) without retraining the model [1], [8], [11].",
+      "citations": [
+        "1",
+        "8",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Accuracy can be heavily misleading when one class is far rarer than the other\u2014a phenomenon known as the accuracy paradox (or false positive paradox) , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.925; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.9248,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Accuracy can be heavily misleading when one class is far rarer than the other\u2014a phenomenon known as the accuracy paradox (or false positive paradox) , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.597; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.596585,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because standard classifiers are designed to minimize overall errors, a model faced with extreme skew (e.g., where 98% or 99% of the instances belong to the majority class) can achieve an deceptively impressive accuracy\u2014such as 98% or 99%\u2014simply by predicting the majority class exclusively , , , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 99",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.372145,
+      "missing": [
+        "99"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because standard classifiers are designed to minimize overall errors, a model faced with extreme skew (e.g., where 98% or 99% of the instances belong to the majority class) can achieve an deceptively impressive accuracy\u2014such as 98% or 99%\u2014simply by predicting the majority class exclusively , , , .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 98",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.893789,
+      "missing": [
+        "98"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because standard classifiers are designed to minimize overall errors, a model faced with extreme skew (e.g., where 98% or 99% of the instances belong to the majority class) can achieve an deceptively impressive accuracy\u2014such as 98% or 99%\u2014simply by predicting the majority class exclusively , , , .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 98, 99",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.809977,
+      "missing": [
+        "98",
+        "99"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because standard classifiers are designed to minimize overall errors, a model faced with extreme skew (e.g., where 98% or 99% of the instances belong to the majority class) can achieve an deceptively impressive accuracy\u2014such as 98% or 99%\u2014simply by predicting the majority class exclusively , , , .",
+      "index": "13",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 98, 99",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.50315,
+      "missing": [
+        "98",
+        "99"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In this scenario, the model registers a True Positive Rate (Recall) of 0% for the minority class, meaning it completely fails to detect what it was built to find (such as fraud, rare diseases, or critical anomalies) , , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 0",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.306778,
+      "missing": [
+        "0"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In this scenario, the model registers a True Positive Rate (Recall) of 0% for the minority class, meaning it completely fails to detect what it was built to find (such as fraud, rare diseases, or critical anomalies) , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933615,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In this scenario, the model registers a True Positive Rate (Recall) of 0% for the minority class, meaning it completely fails to detect what it was built to find (such as fraud, rare diseases, or critical anomalies) , , .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.481; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.481232,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Accuracy fails because it lacks sensitivity to class-specific performance, rewarding a trivial or lazy model for merely getting the common, uninteresting cases right , , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945531,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Accuracy fails because it lacks sensitivity to class-specific performance, rewarding a trivial or lazy model for merely getting the common, uninteresting cases right , , .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.635; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.635464,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Accuracy fails because it lacks sensitivity to class-specific performance, rewarding a trivial or lazy model for merely getting the common, uninteresting cases right , , .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933961,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To evaluate models properly under severe class imbalance, data scientists rely on a portfolio of alternative metrics rather than a single global accuracy score , :",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958659,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To evaluate models properly under severe class imbalance, data scientists rely on a portfolio of alternative metrics rather than a single global accuracy score , :",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955605,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Confusion Matrix: Essential for looking beyond a single number to inspect all four outcomes (True Positives, False Positives, True Negatives, and False Negatives), revealing the exact trade-offs and mistakes a model makes , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960666,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Confusion Matrix: Essential for looking beyond a single number to inspect all four outcomes (True Positives, False Positives, True Negatives, and False Negatives), revealing the exact trade-offs and mistakes a model makes , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941525,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Confusion Matrix: Essential for looking beyond a single number to inspect all four outcomes (True Positives, False Positives, True Negatives, and False Negatives), revealing the exact trade-offs and mistakes a model makes , , .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945005,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision and Recall (Sensitivity): Recall measures how many of the actual minority cases were caught ($\\frac{TP}{TP + FN}$), while precision measures how many of the flagged positives were actually real ($\\frac{TP}{TP + FP}$) .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932269,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Depending on the problem, one is prioritized: recall is favored when missing a positive is expensive (e.g., cancer, fraud), whereas precision is weighted higher when false alarms are costly .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970841,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "F1-Score: The harmonic mean of precision and recall .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952976,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the harmonic mean punishes extreme imbalances\u2014dropping near zero if either precision or recall fails\u2014it provides a much more robust single-number summary than accuracy .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974045,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision-Recall AUC (PR-AUC / AUPRC): More informative than ROC-AUC when the positive class is exceedingly rare, as ROC-AUC can remain overly optimistic under extreme skew , , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962065,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision-Recall AUC (PR-AUC / AUPRC): More informative than ROC-AUC when the positive class is exceedingly rare, as ROC-AUC can remain overly optimistic under extreme skew , , , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950516,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision-Recall AUC (PR-AUC / AUPRC): More informative than ROC-AUC when the positive class is exceedingly rare, as ROC-AUC can remain overly optimistic under extreme skew , , , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935714,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision-Recall AUC (PR-AUC / AUPRC): More informative than ROC-AUC when the positive class is exceedingly rare, as ROC-AUC can remain overly optimistic under extreme skew , , , .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.882; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.882299,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Matthews Correlation Coefficient (MCC): A balanced metric ranging from -1 to +1 that accounts for all four cells of the confusion matrix and only yields a high score when the model performs genuinely well across both majority and minority classes, regardless of distribution differences , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.774; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.773538,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Matthews Correlation Coefficient (MCC): A balanced metric ranging from -1 to +1 that accounts for all four cells of the confusion matrix and only yields a high score when the model performs genuinely well across both majority and minority classes, regardless of distribution differences , .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.865; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.865387,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Balanced Accuracy and Other Averages: Balanced accuracy averages recall across individual classes to prevent the majority class from dominating the evaluation , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.841; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.840898,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Balanced Accuracy and Other Averages: Balanced accuracy averages recall across individual classes to prevent the majority class from dominating the evaluation , .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.188 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.18774,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To fix underlying imbalance issues and improve minority-class detection, several technical remedies are applied during training and evaluation :",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.870; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.869839,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Oversampling (e.g., SMOTE - Synthetic Minority Over-sampling Technique):* Generates synthetic minority-class observations by interpolating between neighboring minority samples in feature space, helping the model attend to rare cases without needing new data collection , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.241; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.241498,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Oversampling (e.g., SMOTE - Synthetic Minority Over-sampling Technique):* Generates synthetic minority-class observations by interpolating between neighboring minority samples in feature space, helping the model attend to rare cases without needing new data collection , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.816; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.815843,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, it risks overfitting or inflating false positives if applied to noisy/overlapping classes , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.023 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.022634,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, it risks overfitting or inflating false positives if applied to noisy/overlapping classes , .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.819; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.818965,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Undersampling:* Randomly reduces majority-class data to balance the classes; it is fast and simple, but throws away potentially useful majority data .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.528; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.528301,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Class Weighting: Integrates penalty weights directly into the loss function so that misclassifying the rare class incurs a higher penalty .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.459; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.459095,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This keeps all original data, avoids synthetic artifacts, and integrates cleanly with most algorithms .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.885; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.884784,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Decision-Threshold Tuning: Because the default 0.5 classification threshold is rarely optimal under imbalance, shifting or tuning the threshold on a validation set is a cheap and effective way to boost minority recall (often significantly) without retraining the model , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.852; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.851782,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Decision-Threshold Tuning: Because the default 0.5 classification threshold is rarely optimal under imbalance, shifting or tuning the threshold on a validation set is a cheap and effective way to boost minority recall (often significantly) without retraining the model , , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.907835,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Decision-Threshold Tuning: Because the default 0.5 classification threshold is rarely optimal under imbalance, shifting or tuning the threshold on a validation set is a cheap and effective way to boost minority recall (often significantly) without retraining the model , , .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.846; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.845502,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,641 @@
+{
+  "summary": {
+    "statements": 17,
+    "cited": 17,
+    "uncited": 0,
+    "supported": 16,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.059,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "CPython uses a hybrid memory management strategy that combines reference counting as its primary mechanism with a cyclic garbage collector (GC) to handle edge cases that reference counting cannot resolve on its own , , .",
+      "raw": "CPython uses a hybrid memory management strategy that combines **reference counting** as its primary mechanism with a **cyclic garbage collector (GC)** to handle edge cases that reference counting cannot resolve on its own [1], [8], [11].",
+      "citations": [
+        "1",
+        "8",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "How it works: Every Python object has a reference count that tracks how many pointers or references point to it , .",
+      "raw": "**How it works:** Every Python object has a reference count that tracks how many pointers or references point to it [8], [9].",
+      "citations": [
+        "8",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This counter increments whenever a new reference is created and decrements when a reference is deleted or goes out of scope .",
+      "raw": "This counter increments whenever a new reference is created and decrements when a reference is deleted or goes out of scope [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Freeing memory: The moment an object\u2019s reference count drops to zero, CPython immediately deallocates its memory and releases any references that object was holding to other objects , .",
+      "raw": "**Freeing memory:** The moment an object\u2019s reference count drops to zero, CPython immediately deallocates its memory and releases any references that object was holding to other objects [3], [9].",
+      "citations": [
+        "3",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Limitation: Reference counting alone cannot handle circular (or cyclic) references\u2014situations where a group of objects reference each other (e.g., Object A references Object B, and Object B references Object A) , .",
+      "raw": "**The Limitation:** Reference counting alone cannot handle **circular (or cyclic) references**\u2014situations where a group of objects reference each other (e.g., Object A references Object B, and Object B references Object A) [2], [10].",
+      "citations": [
+        "2",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even if the program drops all external access to these objects, their internal references keep their reference counts above zero, preventing them from being cleared , .",
+      "raw": "Even if the program drops all external access to these objects, their internal references keep their reference counts above zero, preventing them from being cleared [2], [10].",
+      "citations": [
+        "2",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To solve the problem of unreachable reference cycles, CPython uses a complementary cyclic garbage collector (implemented via the `gc` module) , , .",
+      "raw": "To solve the problem of unreachable reference cycles, CPython uses a complementary cyclic garbage collector (implemented via the `gc` module) [2], [5], [10].",
+      "citations": [
+        "2",
+        "5",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Rather than tracking standard variables, the GC tracks container objects and organizes them using mechanisms like doubly-linked lists (in default builds) , , .",
+      "raw": "Rather than tracking standard variables, the GC tracks container objects and organizes them using mechanisms like doubly-linked lists (in default builds) [1], [6], [12].",
+      "citations": [
+        "1",
+        "6",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "CPython\u2019s cyclic garbage collector detects and clears unreachable groups of objects using a mark-and-sweep style cycle-detection algorithm , .",
+      "raw": "CPython\u2019s cyclic garbage collector detects and clears unreachable groups of objects using a mark-and-sweep style cycle-detection algorithm [6], [11].",
+      "citations": [
+        "6",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Initial Marking / Reference Copying: The collector copies each candidate object's true reference count into a temporary field (often called `gc_ref`) , .",
+      "raw": "**Initial Marking / Reference Copying:** The collector copies each candidate object's true reference count into a temporary field (often called `gc_ref`) [8], [9].",
+      "citations": [
+        "8",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Subtracting Internal References: It traverses the objects and subtracts references that originate *within* the collected generation (internal references pointing between the grouped objects), leaving behind a count of references coming strictly from *outside* the group , .",
+      "raw": "**Subtracting Internal References:** It traverses the objects and subtracts references that originate *within* the collected generation (internal references pointing between the grouped objects), leaving behind a count of references coming strictly from *outside* the group [8], [9].",
+      "citations": [
+        "8",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Objects whose temporary `gc_ref` drops to zero are marked as \"tentatively unreachable\" because their remaining references are entirely internal to the cycle , .",
+      "raw": "Objects whose temporary `gc_ref` drops to zero are marked as \"tentatively unreachable\" because their remaining references are entirely internal to the cycle [8], [11].",
+      "citations": [
+        "8",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Objects with a `gc_ref` greater than zero are recognized as directly or indirectly reachable from outside the cycle (such as via an active global or local variable) , .",
+      "raw": "Objects with a `gc_ref` greater than zero are recognized as directly or indirectly reachable from outside the cycle (such as via an active global or local variable) [8], [11].",
+      "citations": [
+        "8",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The collector then traces outward from these objects, moving any connected objects back to a \"reachable\" list .",
+      "raw": "The collector then traces outward from these objects, moving any connected objects back to a \"reachable\" list [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sweep / Deallocation Phase: Once unreachable objects and cycles are isolated from the reachable ones, the garbage collector deallocates them and frees their memory , .",
+      "raw": "**Sweep / Deallocation Phase:** Once unreachable objects and cycles are isolated from the reachable ones, the garbage collector deallocates them and frees their memory [6], [9].",
+      "citations": [
+        "6",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In default builds of CPython, this cyclic collector is optimized using a generational approach (spanning multiple generations like 0, 1, and 2) to minimize performance overhead, while alternative or free-threaded builds may utilize different heap-scanning strategies , , .",
+      "raw": "In default builds of CPython, this cyclic collector is optimized using a **generational** approach (spanning multiple generations like 0, 1, and 2) to minimize performance overhead, while alternative or free-threaded builds may utilize different heap-scanning strategies [1], [2], [12].",
+      "citations": [
+        "1",
+        "2",
+        "12"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, developers can bypass or assist the garbage collector manually using functions like `gc.collect()` or prevent cycles altogether by utilizing weak references (`weakref` module), which do not increment an object's reference count , .",
+      "raw": "Additionally, developers can bypass or assist the garbage collector manually using functions like `gc.collect()` or prevent cycles altogether by utilizing weak references (`weakref` module), which do not increment an object's reference count [5], [6].",
+      "citations": [
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "CPython uses a hybrid memory management strategy that combines reference counting as its primary mechanism with a cyclic garbage collector (GC) to handle edge cases that reference counting cannot resolve on its own , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.690; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.689599,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "CPython uses a hybrid memory management strategy that combines reference counting as its primary mechanism with a cyclic garbage collector (GC) to handle edge cases that reference counting cannot resolve on its own , , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.895; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.89509,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "CPython uses a hybrid memory management strategy that combines reference counting as its primary mechanism with a cyclic garbage collector (GC) to handle edge cases that reference counting cannot resolve on its own , , .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905033,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How it works: Every Python object has a reference count that tracks how many pointers or references point to it , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.826; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.826125,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How it works: Every Python object has a reference count that tracks how many pointers or references point to it , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.857; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.85743,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This counter increments whenever a new reference is created and decrements when a reference is deleted or goes out of scope .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.754; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.754329,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Freeing memory: The moment an object\u2019s reference count drops to zero, CPython immediately deallocates its memory and releases any references that object was holding to other objects , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.431; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.431293,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Freeing memory: The moment an object\u2019s reference count drops to zero, CPython immediately deallocates its memory and releases any references that object was holding to other objects , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.862; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.8624,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Limitation: Reference counting alone cannot handle circular (or cyclic) references\u2014situations where a group of objects reference each other (e.g., Object A references Object B, and Object B references Object A) , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910364,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Limitation: Reference counting alone cannot handle circular (or cyclic) references\u2014situations where a group of objects reference each other (e.g., Object A references Object B, and Object B references Object A) , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.785; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.785126,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even if the program drops all external access to these objects, their internal references keep their reference counts above zero, preventing them from being cleared , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.672; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.671585,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even if the program drops all external access to these objects, their internal references keep their reference counts above zero, preventing them from being cleared , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929403,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To solve the problem of unreachable reference cycles, CPython uses a complementary cyclic garbage collector (implemented via the `gc` module) , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92021,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To solve the problem of unreachable reference cycles, CPython uses a complementary cyclic garbage collector (implemented via the `gc` module) , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.927; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.926811,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To solve the problem of unreachable reference cycles, CPython uses a complementary cyclic garbage collector (implemented via the `gc` module) , , .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.133 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.133262,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than tracking standard variables, the GC tracks container objects and organizes them using mechanisms like doubly-linked lists (in default builds) , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.279; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.278816,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than tracking standard variables, the GC tracks container objects and organizes them using mechanisms like doubly-linked lists (in default builds) , , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.751; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.750986,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than tracking standard variables, the GC tracks container objects and organizes them using mechanisms like doubly-linked lists (in default builds) , , .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.919; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918971,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "CPython\u2019s cyclic garbage collector detects and clears unreachable groups of objects using a mark-and-sweep style cycle-detection algorithm , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.886; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.885757,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "CPython\u2019s cyclic garbage collector detects and clears unreachable groups of objects using a mark-and-sweep style cycle-detection algorithm , .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.067 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.066946,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Initial Marking / Reference Copying: The collector copies each candidate object's true reference count into a temporary field (often called `gc_ref`) , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.816; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.816223,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Initial Marking / Reference Copying: The collector copies each candidate object's true reference count into a temporary field (often called `gc_ref`) , .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack gc_ref",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.434413,
+      "missing": [
+        "gc_ref"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Subtracting Internal References: It traverses the objects and subtracts references that originate *within* the collected generation (internal references pointing between the grouped objects), leaving behind a count of references coming strictly from *outside* the group , .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.194 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.194056,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Subtracting Internal References: It traverses the objects and subtracts references that originate *within* the collected generation (internal references pointing between the grouped objects), leaving behind a count of references coming strictly from *outside* the group , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.731; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.731216,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Objects whose temporary `gc_ref` drops to zero are marked as \"tentatively unreachable\" because their remaining references are entirely internal to the cycle , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.534; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.533747,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Objects whose temporary `gc_ref` drops to zero are marked as \"tentatively unreachable\" because their remaining references are entirely internal to the cycle , .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack tentatively unreachable, gc_ref",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.385267,
+      "missing": [
+        "tentatively unreachable",
+        "gc_ref"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Objects with a `gc_ref` greater than zero are recognized as directly or indirectly reachable from outside the cycle (such as via an active global or local variable) , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.616; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.615674,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Objects with a `gc_ref` greater than zero are recognized as directly or indirectly reachable from outside the cycle (such as via an active global or local variable) , .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack gc_ref",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.793142,
+      "missing": [
+        "gc_ref"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The collector then traces outward from these objects, moving any connected objects back to a \"reachable\" list .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.788; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.788181,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sweep / Deallocation Phase: Once unreachable objects and cycles are isolated from the reachable ones, the garbage collector deallocates them and frees their memory , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.856; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.856194,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sweep / Deallocation Phase: Once unreachable objects and cycles are isolated from the reachable ones, the garbage collector deallocates them and frees their memory , .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.529; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.529068,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In default builds of CPython, this cyclic collector is optimized using a generational approach (spanning multiple generations like 0, 1, and 2) to minimize performance overhead, while alternative or free-threaded builds may utilize different heap-scanning strategies , , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.003 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.003296,
+      "missing": [
+        "0",
+        "1",
+        "2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In default builds of CPython, this cyclic collector is optimized using a generational approach (spanning multiple generations like 0, 1, and 2) to minimize performance overhead, while alternative or free-threaded builds may utilize different heap-scanning strategies , , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.018 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.017885,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In default builds of CPython, this cyclic collector is optimized using a generational approach (spanning multiple generations like 0, 1, and 2) to minimize performance overhead, while alternative or free-threaded builds may utilize different heap-scanning strategies , , .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.075 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.075394,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, developers can bypass or assist the garbage collector manually using functions like `gc.collect()` or prevent cycles altogether by utilizing weak references (`weakref` module), which do not increment an object's reference count , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, developers can bypass or assist the garbage collector manually using functions like `gc.collect()` or prevent cycles altogether by utilizing weak references (`weakref` module), which do not increment an object's reference count , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.881; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.880773,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

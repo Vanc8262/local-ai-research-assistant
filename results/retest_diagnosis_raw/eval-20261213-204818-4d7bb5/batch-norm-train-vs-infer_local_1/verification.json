@@ -1,0 +1,226 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "This process enables larger gradient steps, yields faster convergence, and may help bypass sharp local minima .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "BN avoids this problem by constantly correcting activations to be zero-mean and of unit standard deviation, which enables larger gradient steps, yields faster convergence and may help bypass sharp local minima.",
+          "reason": "The source explicitly states that Batch Normalization enables larger gradient steps, yields faster convergence, and may help bypass sharp local minima.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This process enables larger gradient steps, yields faster convergence, and may help bypass sharp local minima [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Without batch normalization, large gradient updates can result in diverging loss and activations growing uncontrollably with network depth, which limits possible learning rates .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For networks without BN we demonstrate how large gradient updates can result in diverging loss and activations growing uncontrollably with network depth, which limits possible learning rates.",
+          "reason": "The passage explicitly states that without batch normalization, large gradient updates cause diverging loss and uncontrolled activation growth, limiting learning rates.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Without batch normalization, large gradient updates can result in diverging loss and activations growing uncontrollably with network depth, which limits possible learning rates [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Batch normalization accelerates the training of deep models by centering and scaling activations within mini-batches .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Batch Normalization (BN) is capable of accelerating the training of deep models by centering and scaling activations within mini-batches.",
+          "reason": "The passage explicitly states the claim as its opening sentence.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Batch normalization accelerates the training of deep models by centering and scaling activations within mini-batches [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The technique uses the distribution of the summed input to a neuron over a mini-batch of training cases to compute a mean and variance which are then used to normalize the summed input to that neuron on each training case .",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A recently introduced technique called batch normalization uses the distribution of the summed input to a neuron over a mini-batch of training cases to compute a mean and variance which are then used to normalize the summed input to that neuron on each training case.",
+          "reason": "The passage explicitly describes the technique using batch statistics to normalize individual inputs as stated in the claim.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The technique uses the distribution of the summed input to a neuron over a mini-batch of training cases to compute a mean and variance which are then used to normalize the summed input to that neuron on each training case [11].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "At training time, batch normalization introduces dependence between mini-batch elements because it relies on mini-batch statistics .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Batch Normalization (BN) uses mini-batch statistics to normalize the activations during training, introducing dependence between mini-batch elements.",
+          "reason": "The source explicitly states that BN uses mini-batch statistics which introduces dependence between elements.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "At training time, batch normalization introduces dependence between mini-batch elements because it relies on mini-batch statistics [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In contrast, layer normalization performs exactly the same computation at training and test times, whereas batch normalization does not .",
+      "citations": [
+        "11"
+      ],
+      "checks": [
+        {
+          "index": "11",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Unlike batch normalization , layer normalization performs exactly the same computation at training and test times.",
+          "reason": "The passage explicitly states that unlike batch normalization, layer normalization performs the same computation at both training and test times.",
+          "combined": false,
+          "decider_p": 0.9949,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In contrast, layer normalization performs exactly the same computation at training and test times, whereas batch normalization does not [11].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "During inference (test time), batch normalization uses population statistics rather than mini-batch statistics, as the network has been trained and must use the normalization formula $\\hat{x} = \\frac{x - E[x]}{ \\sqrt{Var[x] + \\epsilon}}$ based on population estimates .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For this, once the network has been trained, we use the normalization $$\\hat{x} = \\frac{x - E[x]}{ \\sqrt{Var[x] + \\epsilon}}$$ using the population , rather than mini-batch,…",
+          "reason": "The passage explicitly states that after training, Batch Normalization uses population statistics rather than mini-batch statistics with the specified formula.",
+          "combined": false,
+          "decider_p": 0.9899,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "During inference (test time), batch normalization uses population statistics rather than mini-batch statistics, as the network has been trained and must use the normalization formula $\\hat{x} = \\frac{x - E[x]}{ \\sqrt{Var[x] + \\epsilon}}$ based on population estimates [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Statistics of NLP data across the batch dimension exhibit large fluctuations throughout training if batch normalization is naively implemented, leading to instability, which is why transformers often prefer layer normalization instead .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "According to the paper that provided the image linked above, \"statistics of NLP data across the batch dimension exhibit large fluctuations throughout training. This results in instability, if BN is naively implemented.\" ...",
+          "reason": "The source explicitly states that naive batch normalization causes instability due to fluctuating statistics across the batch dimension, supporting the claim.",
+          "combined": false,
+          "decider_p": 0.8593,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Statistics of NLP data across the batch dimension exhibit large fluctuations throughout training if batch normalization is naively implemented, leading to instability, which is why transformers often prefer layer normalization instead [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "For spiking neural networks, a re-parameterization technique is proposed to fold the trained batch normalization into the firing threshold so that it will not introduce any extra time burden in the inference .",
+      "citations": [
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "To eliminate the induced time cost of MPBN, we also propose a training-inference-decoupled re-parameterization technique to fold the trained MPBN into the firing threshold. With the re-parameterization technique, the MPBN will not introduce any extra time burden in the inference.",
+          "reason": "The source explicitly states that the proposed re-parameterization technique folds the batch normalization into the firing threshold to avoid extra time burden during inference.",
+          "combined": false,
+          "decider_p": 0.9636,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For spiking neural networks, a re-parameterization technique is proposed to fold the trained batch normalization into the firing threshold so that it will not introduce any extra time burden in the inference [10].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "summary": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The Ragas framework is a suite of metrics designed for the reference-free evaluation of Retrieval Augmented Generation (RAG) pipelines , .",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We introduce RAGAs (Retrieval Augmented Generation Assessment), a framework for reference-free evaluation of Retrieval Augmented Generation (RAG) pipelines.",
+          "reason": "The source defines RAGAs as a framework designed for the reference-free evaluation of RAG pipelines.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "We introduce Ragas (Retrieval Augmented Generation Assessment), a framework for reference-free evaluation of Retrieval Augmented Generation (RAG) pipelines.",
+          "reason": "The source explicitly defines Ragas as a framework for reference-free evaluation of RAG pipelines.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Ragas framework is a suite of metrics designed for the reference-free evaluation of Retrieval Augmented Generation (RAG) pipelines [4], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "It implements four core RAG metrics , , .",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It implements the four core RAG metrics and wires the DeepEval suite into GitHub Actions so regressions are blocked before they merge.",
+          "reason": "The source explicitly states that the framework implements the four core RAG metrics.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It implements the four core RAG metrics and wires the DeepEval suite into GitHub Actions so regressions are blocked before they merge.",
+          "reason": "The source explicitly states that the framework implements the four core RAG metrics.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It implements the four core RAG metrics and wires the DeepEval suite into GitHub Actions so regressions are blocked before they merge.",
+          "reason": "The source explicitly states that the framework implements the four core RAG metrics.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It implements four core RAG metrics [1], [2], [3].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "The core metrics used by the Ragas framework are context precision, context recall, answer faithfulness, and answer relevancy .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Using the RAGAS framework, we systematically compare performance across four core metrics: context precision, context recall, answer faithfulness, and answer relevancy.",
+          "reason": "The source explicitly states that the RAGAS framework uses these four metrics to compare performance.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The core metrics used by the Ragas framework are context precision, context recall, answer faithfulness, and answer relevancy [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "These metrics evaluate several dimensions of RAG architectures , :",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "With RAGAs, we introduce a suite of metrics that can evaluate these different dimensions without relying on ground truth human annotations.",
+          "reason": "The source explicitly states that RAGAs introduces metrics to evaluate the different dimensions of RAG architectures.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "With Ragas, we put forward a suite of metrics which can be used to evaluate these different dimensions without having to rely on ground truth human annotations.",
+          "reason": "the model's quote is not in the source: The source states that Ragas provides a suite of metrics to evaluate the different dimensions of RAG architectures.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "These metrics evaluate several dimensions of RAG architectures [4], [5]:",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "The ability of the retrieval system to identify relevant and focused context passages , .",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Evaluating RAG architectures is challenging due to several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages faithfully, and the quality of the generation itself.",
+          "reason": "The source explicitly lists the ability of the retrieval system to identify relevant and focused context passages as a dimension of RAG evaluation.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "the ability of the retrieval system to identify relevant and focused context passages",
+          "reason": "The source explicitly lists this ability as one of the dimensions considered when evaluating RAG architectures.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The ability of the retrieval system to identify relevant and focused context passages [4], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The ability of the LLM to exploit context passages in a faithful way , .",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "the ability of the LLM to exploit such passages faithfully",
+          "reason": "The source explicitly lists the ability of the LLM to exploit context passages faithfully as one of the dimensions considered when evaluating RAG architectures.",
+          "combined": false,
+          "decider_p": 0.9967,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "the ability of the LLM to exploit such passages in a faithful way",
+          "reason": "The source lists this ability as one of the dimensions considered when evaluating RAG architectures.",
+          "combined": false,
+          "decider_p": 0.9941,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The ability of the LLM to exploit context passages in a faithful way [4], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The quality of the generation itself , .",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Evaluating RAG architectures is challenging due to several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages faithfully, and the quality of the generation itself.",
+          "reason": "The source explicitly lists the quality of the generation itself as one of the dimensions considered when evaluating RAG architectures.",
+          "combined": false,
+          "decider_p": 0.9925,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Evaluating RAG architectures is, however, challenging because there are several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages in a faithful way, or the quality of the generation itself.",
+          "reason": "The source explicitly lists the quality of the generation itself as one of the dimensions used to evaluate RAG architectures.",
+          "combined": false,
+          "decider_p": 0.9742,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The quality of the generation itself [4], [5].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Faithfulness",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Faithfulness generation Is the answer supported by the retrieved context?",
+          "reason": "The source explicitly lists Faithfulness as one of the four core RAG metrics and defines it as checking if the answer is supported by the retrieved context.",
+          "combined": false,
+          "decider_p": 0.8749,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Faithfulness [1]",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Answer relevancy ,",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Answer relevancy generation Does the answer address the question?",
+          "reason": "The source explicitly lists 'Answer relevancy' as one of the four core RAG metrics.",
+          "combined": false,
+          "decider_p": 0.9093,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Using the RAGAS framework, we systematically compare performance across four core metrics: context precision, context recall, answer faithfulness, and answer relevancy.",
+          "reason": "The source explicitly lists 'answer relevancy' as one of the four core metrics evaluated using the RAGAS framework.",
+          "combined": false,
+          "decider_p": 0.9877,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Answer relevancy [1], [8]",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Context precision and context recall",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Using the RAGAS framework, we systematically compare performance across four core metrics: context precision, context recall, answer faithfulness, and answer relevancy.",
+          "reason": "The source explicitly lists context precision and context recall as core metrics evaluated using the RAGAS framework.",
+          "combined": false,
+          "decider_p": 0.9923,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Context precision and context recall [8]",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It is noted that standard RAG metrics penalize correct refusals .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "1. Standard RAG metrics penalise correct refusals.",
+          "reason": "The source explicitly states that standard RAG metrics penalize correct refusals.",
+          "combined": false,
+          "decider_p": 0.9964,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It is noted that standard RAG metrics penalize correct refusals [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

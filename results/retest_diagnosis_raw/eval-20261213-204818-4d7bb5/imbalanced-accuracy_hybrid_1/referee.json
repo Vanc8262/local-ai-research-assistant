@@ -1,0 +1,660 @@
+{
+  "summary": {
+    "statements": 17,
+    "cited": 17,
+    "uncited": 0,
+    "supported": 17,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Accuracy is calculated as the total number of correct predictions divided by the total number of predictions .",
+      "raw": "Accuracy is calculated as the total number of correct predictions divided by the total number of predictions [1][2][3].",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When one class is extremely rare (such as 0.1% fraudulent transactions or rare diseases), accuracy becomes deeply misleading because it is heavily dominated by the majority class .",
+      "raw": "When one class is extremely rare (such as 0.1% fraudulent transactions or rare diseases), accuracy becomes deeply misleading because it is heavily dominated by the majority class [1, 2, 3].",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Swamped Numerators: The massive volume of True Negatives (TN) dwarfs all other values in the confusion matrix, rendering crucial metrics like True Positives (TP) and False Negatives (FN) virtually weightless in the final accuracy calculation .",
+      "raw": "**Swamped Numerators:** The massive volume of True Negatives (TN) dwarfs all other values in the confusion matrix, rendering crucial metrics like True Positives (TP) and False Negatives (FN) virtually weightless in the final accuracy calculation [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Concealed Risk: High aggregate accuracy completely hides the model's actual performance where the risk resides, creating a false sense of security for high-impact decisions like fraud detection or medical diagnosis .",
+      "raw": "**Concealed Risk:** High aggregate accuracy completely hides the model's actual performance where the risk resides, creating a false sense of security for high-impact decisions like fraud detection or medical diagnosis [2, 7].",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Confusion Matrix: Rather than hiding results in a single average, a confusion matrix displays the explicit counts of True Positives, True Negatives, False Positives, and False Negatives, allowing a direct look at per-class behavior .",
+      "raw": "**Confusion Matrix:** Rather than hiding results in a single average, a confusion matrix displays the explicit counts of True Positives, True Negatives, False Positives, and False Negatives, allowing a direct look at per-class behavior [2, 5, 13].",
+      "citations": [
+        "2",
+        "5",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Precision: Measures how many of the items predicted as positive were actually positive ($TP / (TP + FP)$) .",
+      "raw": "**Precision:** Measures how many of the items predicted as positive were actually positive ($TP / (TP + FP)$) [2][9].",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This is vital when false alarms (false positives) are costly or erode trust .",
+      "raw": "This is vital when false alarms (false positives) are costly or erode trust [2, 9].",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Recall (Sensitivity / True Positive Rate): Measures how many of the actual positive cases the model successfully detected ($TP / (TP + FN)$) .",
+      "raw": "**Recall (Sensitivity / True Positive Rate):** Measures how many of the actual positive cases the model successfully detected ($TP / (TP + FN)$) [2][9].",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This is critical when missing a positive case (false negative) is catastrophic, such as in cancer screening or fraud detection .",
+      "raw": "This is critical when missing a positive case (false negative) is catastrophic, such as in cancer screening or fraud detection [2, 9].",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Balanced Accuracy: Averages sensitivity (recall) and specificity, ensuring that each class is given equal weight regardless of its size (e.g., a completely failing classifier scores 50% rather than 99%) .",
+      "raw": "**Balanced Accuracy:** Averages sensitivity (recall) and specificity, ensuring that each class is given equal weight regardless of its size (e.g., a completely failing classifier scores 50% rather than 99%) [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Matthews Correlation Coefficient (MCC): Considers all four cells of the confusion matrix (TP, TN, FP, FN) and yields a high score only if the model performs well across all categories, making it robust to extreme skew .",
+      "raw": "**Matthews Correlation Coefficient (MCC):** Considers all four cells of the confusion matrix (TP, TN, FP, FN) and yields a high score only if the model performs well across all categories, making it robust to extreme skew [5, 11, 13, 15].",
+      "citations": [
+        "5",
+        "11",
+        "13",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Precision-Recall AUC (PR-AUC): While standard ROC-AUC can remain overly optimistic under severe imbalance because of a massive true negative rate, PR-AUC focuses directly on minority class performance and precision-recall trade-offs .",
+      "raw": "**Precision-Recall AUC (PR-AUC):** While standard ROC-AUC can remain overly optimistic under severe imbalance because of a massive true negative rate, PR-AUC focuses directly on minority class performance and precision-recall trade-offs [1, 3, 5].",
+      "citations": [
+        "1",
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Business-Driven Metrics: Ultimately, statistical metrics are often supplemented or replaced by domain-specific measures such as fraud prevented, revenue uplift, cost saved, or risk minimized .",
+      "raw": "**Business-Driven Metrics:** Ultimately, statistical metrics are often supplemented or replaced by domain-specific measures such as fraud prevented, revenue uplift, cost saved, or risk minimized [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Resampling Techniques: Rebalancing the training data through oversampling (e.g., duplicating minority class examples or using methods like SMOTE) or undersampling forces the model to pay more attention to underrepresented cases, though they must be carefully validated to avoid overfitting or distorting data properties .",
+      "raw": "**Resampling Techniques:** Rebalancing the training data through oversampling (e.g., duplicating minority class examples or using methods like SMOTE) or undersampling forces the model to pay more attention to underrepresented cases, though they must be carefully validated to avoid overfitting or distorting data properties [5, 8, 18].",
+      "citations": [
+        "5",
+        "8",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Cost-Sensitive Learning: Adjusting the algorithm to heavily penalize misclassifications of the minority class, allowing the model to adapt to unequal error costs without requiring complete data retraining .",
+      "raw": "**Cost-Sensitive Learning:** Adjusting the algorithm to heavily penalize misclassifications of the minority class, allowing the model to adapt to unequal error costs without requiring complete data retraining [8, 10, 11].",
+      "citations": [
+        "8",
+        "10",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Stratified Sampling: Utilizing stratified splits during cross-validation ensures that the rare class ratio is properly preserved across training and testing subsets .",
+      "raw": "**Stratified Sampling:** Utilizing stratified splits during cross-validation ensures that the rare class ratio is properly preserved across training and testing subsets [5, 12].",
+      "citations": [
+        "5",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Threshold Tuning: Modifying the decision threshold rather than relying on default cutoffs to better align model behavior with business priorities and specific error-cost tradeoffs .",
+      "raw": "**Threshold Tuning:** Modifying the decision threshold rather than relying on default cutoffs to better align model behavior with business priorities and specific error-cost tradeoffs [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Accuracy is calculated as the total number of correct predictions divided by the total number of predictions .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930032,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Accuracy is calculated as the total number of correct predictions divided by the total number of predictions .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.305; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.30544,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Accuracy is calculated as the total number of correct predictions divided by the total number of predictions .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.072 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.072139,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When one class is extremely rare (such as 0.1% fraudulent transactions or rare diseases), accuracy becomes deeply misleading because it is heavily dominated by the majority class .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956284,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When one class is extremely rare (such as 0.1% fraudulent transactions or rare diseases), accuracy becomes deeply misleading because it is heavily dominated by the majority class .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 0.1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.651135,
+      "missing": [
+        "0.1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When one class is extremely rare (such as 0.1% fraudulent transactions or rare diseases), accuracy becomes deeply misleading because it is heavily dominated by the majority class .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 0.1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.914542,
+      "missing": [
+        "0.1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Swamped Numerators: The massive volume of True Negatives (TN) dwarfs all other values in the confusion matrix, rendering crucial metrics like True Positives (TP) and False Negatives (FN) virtually weightless in the final accuracy calculation .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.879; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.878546,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Concealed Risk: High aggregate accuracy completely hides the model's actual performance where the risk resides, creating a false sense of security for high-impact decisions like fraud detection or medical diagnosis .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.527; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.52691,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Concealed Risk: High aggregate accuracy completely hides the model's actual performance where the risk resides, creating a false sense of security for high-impact decisions like fraud detection or medical diagnosis .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.129 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.129183,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Confusion Matrix: Rather than hiding results in a single average, a confusion matrix displays the explicit counts of True Positives, True Negatives, False Positives, and False Negatives, allowing a direct look at per-class behavior .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955587,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Confusion Matrix: Rather than hiding results in a single average, a confusion matrix displays the explicit counts of True Positives, True Negatives, False Positives, and False Negatives, allowing a direct look at per-class behavior .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.915527,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Confusion Matrix: Rather than hiding results in a single average, a confusion matrix displays the explicit counts of True Positives, True Negatives, False Positives, and False Negatives, allowing a direct look at per-class behavior .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930165,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision: Measures how many of the items predicted as positive were actually positive ($TP / (TP + FP)$) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.394; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.393751,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision: Measures how many of the items predicted as positive were actually positive ($TP / (TP + FP)$) .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.640; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.640052,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This is vital when false alarms (false positives) are costly or erode trust .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.303; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.303227,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This is vital when false alarms (false positives) are costly or erode trust .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.885; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.884611,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Recall (Sensitivity / True Positive Rate): Measures how many of the actual positive cases the model successfully detected ($TP / (TP + FN)$) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.856; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.856139,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Recall (Sensitivity / True Positive Rate): Measures how many of the actual positive cases the model successfully detected ($TP / (TP + FN)$) .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.886; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.886245,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This is critical when missing a positive case (false negative) is catastrophic, such as in cancer screening or fraud detection .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.844; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.844491,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This is critical when missing a positive case (false negative) is catastrophic, such as in cancer screening or fraud detection .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955633,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Balanced Accuracy: Averages sensitivity (recall) and specificity, ensuring that each class is given equal weight regardless of its size (e.g., a completely failing classifier scores 50% rather than 99%) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944069,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Matthews Correlation Coefficient (MCC): Considers all four cells of the confusion matrix (TP, TN, FP, FN) and yields a high score only if the model performs well across all categories, making it robust to extreme skew .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.791; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.791057,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Matthews Correlation Coefficient (MCC): Considers all four cells of the confusion matrix (TP, TN, FP, FN) and yields a high score only if the model performs well across all categories, making it robust to extreme skew .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.739; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.739494,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Matthews Correlation Coefficient (MCC): Considers all four cells of the confusion matrix (TP, TN, FP, FN) and yields a high score only if the model performs well across all categories, making it robust to extreme skew .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.696; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.69578,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Matthews Correlation Coefficient (MCC): Considers all four cells of the confusion matrix (TP, TN, FP, FN) and yields a high score only if the model performs well across all categories, making it robust to extreme skew .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.663; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.662616,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision-Recall AUC (PR-AUC): While standard ROC-AUC can remain overly optimistic under severe imbalance because of a massive true negative rate, PR-AUC focuses directly on minority class performance and precision-recall trade-offs .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930365,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision-Recall AUC (PR-AUC): While standard ROC-AUC can remain overly optimistic under severe imbalance because of a massive true negative rate, PR-AUC focuses directly on minority class performance and precision-recall trade-offs .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.316; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.315971,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Precision-Recall AUC (PR-AUC): While standard ROC-AUC can remain overly optimistic under severe imbalance because of a massive true negative rate, PR-AUC focuses directly on minority class performance and precision-recall trade-offs .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.538; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.537581,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Business-Driven Metrics: Ultimately, statistical metrics are often supplemented or replaced by domain-specific measures such as fraud prevented, revenue uplift, cost saved, or risk minimized .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94519,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Resampling Techniques: Rebalancing the training data through oversampling (e.g., duplicating minority class examples or using methods like SMOTE) or undersampling forces the model to pay more attention to underrepresented cases, though they must be carefully validated to avoid overfitting or distorting data properties .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.839; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.838588,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Resampling Techniques: Rebalancing the training data through oversampling (e.g., duplicating minority class examples or using methods like SMOTE) or undersampling forces the model to pay more attention to underrepresented cases, though they must be carefully validated to avoid overfitting or distorting data properties .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.297; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.297134,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Resampling Techniques: Rebalancing the training data through oversampling (e.g., duplicating minority class examples or using methods like SMOTE) or undersampling forces the model to pay more attention to underrepresented cases, though they must be carefully validated to avoid overfitting or distorting data properties .",
+      "index": "18",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.101 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.101469,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cost-Sensitive Learning: Adjusting the algorithm to heavily penalize misclassifications of the minority class, allowing the model to adapt to unequal error costs without requiring complete data retraining .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.126 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.126097,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cost-Sensitive Learning: Adjusting the algorithm to heavily penalize misclassifications of the minority class, allowing the model to adapt to unequal error costs without requiring complete data retraining .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.310; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.309836,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cost-Sensitive Learning: Adjusting the algorithm to heavily penalize misclassifications of the minority class, allowing the model to adapt to unequal error costs without requiring complete data retraining .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933726,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stratified Sampling: Utilizing stratified splits during cross-validation ensures that the rare class ratio is properly preserved across training and testing subsets .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936793,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stratified Sampling: Utilizing stratified splits during cross-validation ensures that the rare class ratio is properly preserved across training and testing subsets .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.666; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.666274,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Threshold Tuning: Modifying the decision threshold rather than relying on default cutoffs to better align model behavior with business priorities and specific error-cost tradeoffs .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929001,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

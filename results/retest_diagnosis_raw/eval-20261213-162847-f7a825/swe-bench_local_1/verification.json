@@ -1,0 +1,88 @@
+{
+  "summary": {
+    "claims": 3,
+    "uncited": 0,
+    "supported": 3,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "SWE-Bench is a widely used benchmark for evaluating the code generation capabilities of coding agents .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "As a widely used benchmark for evaluating the code generation capabilities of these agents, SWE-Bench uses real-world problems based on GitHub issues and their corresponding pull requests.",
+          "reason": "The source explicitly identifies SWE-Bench as a widely used benchmark for evaluating code generation capabilities of agents.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "SWE-Bench is a widely used benchmark for evaluating the code generation capabilities of coding agents [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It uses real-world problems that are based on GitHub issues and their corresponding pull requests .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "As a widely used benchmark for evaluating the code generation capabilities of these agents, SWE-Bench uses real-world problems based on GitHub issues and their corresponding pull requests.",
+          "reason": "The source explicitly states that SWE-Bench utilizes real-world problems derived from GitHub issues and pull requests.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It uses real-world problems that are based on GitHub issues and their corresponding pull requests [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "These repository-level coding benchmarks usually treat coding tasks as a holistic, binary prediction problem, for example, whether they are resolved or unresolved .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Yet they usually treat coding tasks as a holistic, binary prediction problem (e.g., resolved or unresolved), neglecting fine-grained agent capabilities such as repository understanding, context retrieval, code localization, and bug diagnosis.",
+          "reason": "The passage explicitly states that repository-level coding benchmarks treat tasks as holistic, binary problems like resolved or unresolved.",
+          "combined": false,
+          "decider_p": 0.9989,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "These repository-level coding benchmarks usually treat coding tasks as a holistic, binary prediction problem, for example, whether they are resolved or unresolved [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

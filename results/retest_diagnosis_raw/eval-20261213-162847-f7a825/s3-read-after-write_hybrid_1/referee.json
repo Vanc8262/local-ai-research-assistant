@@ -1,0 +1,498 @@
+{
+  "summary": {
+    "statements": 10,
+    "cited": 10,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Today, Amazon S3 provides automatic strong read-after-write consistency for all object operations (including PUTs for new objects, overwrite PUTs, DELETEs, and LIST operations) across all AWS regions, storage classes, and at no additional cost .",
+      "raw": "Today, Amazon S3 provides automatic **strong read-after-write consistency** for all object operations (including PUTs for new objects, overwrite PUTs, DELETEs, and LIST operations) across all AWS regions, storage classes, and at no additional cost [1, 2, 7, 13].",
+      "citations": [
+        "1",
+        "2",
+        "7",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This guarantees that after a successful write operation completes, any subsequent read or list request will immediately and reliably return the latest version of the object or bucket state without any propagation delay, lag, or risk of returning stale data .",
+      "raw": "This guarantees that after a successful write operation completes, any subsequent read or list request will immediately and reliably return the latest version of the object or bucket state without any propagation delay, lag, or risk of returning stale data [1, 4, 12].",
+      "citations": [
+        "1",
+        "4",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This represents a major shift from how Amazon S3 operated prior to December 1, 2020 .",
+      "raw": "This represents a major shift from how Amazon S3 operated prior to **December 1, 2020** [1, 5, 11].",
+      "citations": [
+        "1",
+        "5",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Before December 2020: S3 relied on an eventual consistency model for overwrite PUTs and DELETEs .",
+      "raw": "**Before December 2020:** S3 relied on an eventual consistency model for overwrite PUTs and DELETEs [2, 5, 13].",
+      "citations": [
+        "2",
+        "5",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While brand-new object PUTs were generally read-after-write consistent (with minor caveats), overwriting an existing object or deleting it meant that a subsequent read could briefly return stale data or the old version, and list operations might not immediately reflect the changes .",
+      "raw": "While brand-new object PUTs were generally read-after-write consistent (with minor caveats), overwriting an existing object or deleting it meant that a subsequent read could briefly return stale data or the old version, and list operations might not immediately reflect the changes [1, 5, 12].",
+      "citations": [
+        "1",
+        "5",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because of this, developers frequently had to implement complex workarounds\u2014such as artificial sleep timers, retry loops, and read-your-own-write logic\u2014to handle race conditions caused by replication lag .",
+      "raw": "Because of this, developers frequently had to implement complex workarounds\u2014such as artificial sleep timers, retry loops, and read-your-own-write logic\u2014to handle race conditions caused by replication lag [3, 5, 8, 9].",
+      "citations": [
+        "3",
+        "5",
+        "8",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Since December 1, 2020: AWS updated S3 to deliver strong consistency natively and automatically for all applications without impacting performance, availability, or requiring any configuration changes .",
+      "raw": "**Since December 1, 2020:** AWS updated S3 to deliver strong consistency natively and automatically for all applications without impacting performance, availability, or requiring any configuration changes [1, 11, 12, 13].",
+      "citations": [
+        "1",
+        "11",
+        "12",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This update effectively eliminated an entire category of race-condition bugs and allowed developers to safely strip out legacy retry-and-wait hacks from their codebases .",
+      "raw": "This update effectively eliminated an entire category of race-condition bugs and allowed developers to safely strip out legacy retry-and-wait hacks from their codebases [1, 3, 8, 9].",
+      "citations": [
+        "1",
+        "3",
+        "8",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, critical analysis of the model notes that while object operations are strongly consistent, certain metadata elements\u2014such as bucket-level settings (bucket creation, deletion, or versioning configurations) and Cross-Region Replication\u2014maintain eventual or asynchronous behavior by design .",
+      "raw": "However, critical analysis of the model notes that while object operations are strongly consistent, certain metadata elements\u2014such as bucket-level settings (bucket creation, deletion, or versioning configurations) and Cross-Region Replication\u2014maintain eventual or asynchronous behavior by design [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, strong consistency within S3 does not turn the object store into a transactional database .",
+      "raw": "Furthermore, strong consistency within S3 does not turn the object store into a transactional database [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Today, Amazon S3 provides automatic strong read-after-write consistency for all object operations (including PUTs for new objects, overwrite PUTs, DELETEs, and LIST operations) across all AWS regions, storage classes, and at no additional cost .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.663; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.663467,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Today, Amazon S3 provides automatic strong read-after-write consistency for all object operations (including PUTs for new objects, overwrite PUTs, DELETEs, and LIST operations) across all AWS regions, storage classes, and at no additional cost .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.116 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.116145,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Today, Amazon S3 provides automatic strong read-after-write consistency for all object operations (including PUTs for new objects, overwrite PUTs, DELETEs, and LIST operations) across all AWS regions, storage classes, and at no additional cost .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.279; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.279176,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Today, Amazon S3 provides automatic strong read-after-write consistency for all object operations (including PUTs for new objects, overwrite PUTs, DELETEs, and LIST operations) across all AWS regions, storage classes, and at no additional cost .",
+      "index": "13",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.070 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.069673,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This guarantees that after a successful write operation completes, any subsequent read or list request will immediately and reliably return the latest version of the object or bucket state without any propagation delay, lag, or risk of returning stale data .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.858; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.85794,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This guarantees that after a successful write operation completes, any subsequent read or list request will immediately and reliably return the latest version of the object or bucket state without any propagation delay, lag, or risk of returning stale data .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.555; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.555197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This guarantees that after a successful write operation completes, any subsequent read or list request will immediately and reliably return the latest version of the object or bucket state without any propagation delay, lag, or risk of returning stale data .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.448; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.447687,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This represents a major shift from how Amazon S3 operated prior to December 1, 2020 .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97129,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This represents a major shift from how Amazon S3 operated prior to December 1, 2020 .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971413,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This represents a major shift from how Amazon S3 operated prior to December 1, 2020 .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.896; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.896014,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Before December 2020: S3 relied on an eventual consistency model for overwrite PUTs and DELETEs .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962396,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Before December 2020: S3 relied on an eventual consistency model for overwrite PUTs and DELETEs .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.875; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.875383,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Before December 2020: S3 relied on an eventual consistency model for overwrite PUTs and DELETEs .",
+      "index": "13",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.057 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.057347,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While brand-new object PUTs were generally read-after-write consistent (with minor caveats), overwriting an existing object or deleting it meant that a subsequent read could briefly return stale data or the old version, and list operations might not immediately reflect the changes .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.847; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.847022,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While brand-new object PUTs were generally read-after-write consistent (with minor caveats), overwriting an existing object or deleting it meant that a subsequent read could briefly return stale data or the old version, and list operations might not immediately reflect the changes .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.832; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.832437,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While brand-new object PUTs were generally read-after-write consistent (with minor caveats), overwriting an existing object or deleting it meant that a subsequent read could briefly return stale data or the old version, and list operations might not immediately reflect the changes .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.066 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.065627,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because of this, developers frequently had to implement complex workarounds\u2014such as artificial sleep timers, retry loops, and read-your-own-write logic\u2014to handle race conditions caused by replication lag .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.133 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.132743,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because of this, developers frequently had to implement complex workarounds\u2014such as artificial sleep timers, retry loops, and read-your-own-write logic\u2014to handle race conditions caused by replication lag .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.510; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.509577,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because of this, developers frequently had to implement complex workarounds\u2014such as artificial sleep timers, retry loops, and read-your-own-write logic\u2014to handle race conditions caused by replication lag .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.829; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.829077,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because of this, developers frequently had to implement complex workarounds\u2014such as artificial sleep timers, retry loops, and read-your-own-write logic\u2014to handle race conditions caused by replication lag .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.075 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.074921,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Since December 1, 2020: AWS updated S3 to deliver strong consistency natively and automatically for all applications without impacting performance, availability, or requiring any configuration changes .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.893; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.89286,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Since December 1, 2020: AWS updated S3 to deliver strong consistency natively and automatically for all applications without impacting performance, availability, or requiring any configuration changes .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.893; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.893072,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Since December 1, 2020: AWS updated S3 to deliver strong consistency natively and automatically for all applications without impacting performance, availability, or requiring any configuration changes .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.713744,
+      "missing": [
+        "1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Since December 1, 2020: AWS updated S3 to deliver strong consistency natively and automatically for all applications without impacting performance, availability, or requiring any configuration changes .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.621; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.620755,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This update effectively eliminated an entire category of race-condition bugs and allowed developers to safely strip out legacy retry-and-wait hacks from their codebases .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959715,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This update effectively eliminated an entire category of race-condition bugs and allowed developers to safely strip out legacy retry-and-wait hacks from their codebases .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.705; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.705225,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This update effectively eliminated an entire category of race-condition bugs and allowed developers to safely strip out legacy retry-and-wait hacks from their codebases .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957268,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This update effectively eliminated an entire category of race-condition bugs and allowed developers to safely strip out legacy retry-and-wait hacks from their codebases .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.848; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.847927,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, critical analysis of the model notes that while object operations are strongly consistent, certain metadata elements\u2014such as bucket-level settings (bucket creation, deletion, or versioning configurations) and Cross-Region Replication\u2014maintain eventual or asynchronous behavior by design .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.829; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.82859,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, strong consistency within S3 does not turn the object store into a transactional database .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.904; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90427,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

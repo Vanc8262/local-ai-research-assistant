@@ -1,0 +1,509 @@
+{
+  "summary": {
+    "statements": 13,
+    "cited": 13,
+    "uncited": 0,
+    "supported": 12,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.077,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "SWE-bench is designed to measure repository-level software engineering capabilities and real-world problem-solving, rather than isolated code completion or small, synthetic function generation (such as HumanEval) .",
+      "raw": "SWE-bench is designed to measure repository-level software engineering capabilities and real-world problem-solving, rather than isolated code completion or small, synthetic function generation (such as HumanEval) [2, 5].",
+      "citations": [
+        "2",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The full repository codebase at the specific commit state from right before the bug was fixed or the feature request was handled .",
+      "raw": "The full repository codebase at the specific commit state from right before the bug was fixed or the feature request was handled [3, 9, 13].",
+      "citations": [
+        "3",
+        "9",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The original, natural-language GitHub issue description, which functions as a bug report, question, or feature request .",
+      "raw": "The original, natural-language GitHub issue description, which functions as a bug report, question, or feature request [3, 13, 17].",
+      "citations": [
+        "3",
+        "13",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Access to tools that allow the agent to autonomously navigate through complex codebases, read files, execute code, and write changes .",
+      "raw": "Access to tools that allow the agent to autonomously navigate through complex codebases, read files, execute code, and write changes [3, 16].",
+      "citations": [
+        "3",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To complete a task, the agent must reason across multiple files, locate the root cause of the issue, and produce a code patch (a set of file edits/diffs) that resolves the problem .",
+      "raw": "To complete a task, the agent must reason across multiple files, locate the root cause of the issue, and produce a code patch (a set of file edits/diffs) that resolves the problem [3, 5, 16].",
+      "citations": [
+        "3",
+        "5",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The submitted patch is subsequently evaluated inside an isolated Docker container by running the repository's test suite .",
+      "raw": "The submitted patch is subsequently evaluated inside an isolated Docker container by running the repository's test suite [3, 18].",
+      "citations": [
+        "3",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The agent succeeds only if its patch passes both the specific tests added to prove the fix (fail-to-pass tests) and the pre-existing regression tests (pass-to-pass tests) without breaking unrelated functionality .",
+      "raw": "The agent succeeds only if its patch passes both the specific tests added to prove the fix (fail-to-pass tests) and the pre-existing regression tests (pass-to-pass tests) without breaking unrelated functionality [1, 8, 15].",
+      "citations": [
+        "1",
+        "8",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The tasks for SWE-bench are derived from real-world software engineering data rather than artificial prompts .",
+      "raw": "The tasks for SWE-bench are derived from real-world software engineering data rather than artificial prompts [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Real GitHub Issues and Pull Requests: The benchmark's data pipeline works backward by scraping tens of thousands of pull requests from open-source repositories to find instances where a merged pull request successfully resolved a GitHub issue and modified test files .",
+      "raw": "**Real GitHub Issues and Pull Requests:** The benchmark's data pipeline works backward by scraping tens of thousands of pull requests from open-source repositories to find instances where a merged pull request successfully resolved a GitHub issue and modified test files [1, 3, 4].",
+      "citations": [
+        "1",
+        "3",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Mature Python Repositories: The original dataset features 2,294 tasks drawn from 12 popular, large-scale Python repositories (such as Django, scikit-learn, SymPy, Matplotlib, pytest, Sphinx, and Flask) .",
+      "raw": "**Mature Python Repositories:** The original dataset features 2,294 tasks drawn from 12 popular, large-scale Python repositories (such as Django, scikit-learn, SymPy, Matplotlib, pytest, Sphinx, and Flask) [3, 11, 12].",
+      "citations": [
+        "3",
+        "11",
+        "12"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These codebases span years of real-world engineering decisions and complex interdependencies .",
+      "raw": "These codebases span years of real-world engineering decisions and complex interdependencies [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Changes made to non-test source files become the reference human solution (the \"gold patch\"), while changes made to test files become the test patch used to grade the agent's work .",
+      "raw": "Changes made to non-test source files become the reference human solution (the \"gold patch\"), while changes made to test files become the test patch used to grade the agent's work [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A task is only validated and admitted into the dataset if it is genuinely solvable and the repository's tests reliably discriminate a correct fix .",
+      "raw": "A task is only validated and admitted into the dataset if it is genuinely solvable and the repository's tests reliably discriminate a correct fix [1, 4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "SWE-bench is designed to measure repository-level software engineering capabilities and real-world problem-solving, rather than isolated code completion or small, synthetic function generation (such as HumanEval) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928798,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SWE-bench is designed to measure repository-level software engineering capabilities and real-world problem-solving, rather than isolated code completion or small, synthetic function generation (such as HumanEval) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.791; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.791495,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The full repository codebase at the specific commit state from right before the bug was fixed or the feature request was handled .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.641; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.640526,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The full repository codebase at the specific commit state from right before the bug was fixed or the feature request was handled .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.696; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.696443,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The full repository codebase at the specific commit state from right before the bug was fixed or the feature request was handled .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.811; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.811032,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The original, natural-language GitHub issue description, which functions as a bug report, question, or feature request .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.858; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.857774,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The original, natural-language GitHub issue description, which functions as a bug report, question, or feature request .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.583; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.582516,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The original, natural-language GitHub issue description, which functions as a bug report, question, or feature request .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.627; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.627385,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Access to tools that allow the agent to autonomously navigate through complex codebases, read files, execute code, and write changes .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.857; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.85749,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Access to tools that allow the agent to autonomously navigate through complex codebases, read files, execute code, and write changes .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.871; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.871029,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To complete a task, the agent must reason across multiple files, locate the root cause of the issue, and produce a code patch (a set of file edits/diffs) that resolves the problem .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.564; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.563947,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To complete a task, the agent must reason across multiple files, locate the root cause of the issue, and produce a code patch (a set of file edits/diffs) that resolves the problem .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.486; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.485583,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To complete a task, the agent must reason across multiple files, locate the root cause of the issue, and produce a code patch (a set of file edits/diffs) that resolves the problem .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.847; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.846823,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The submitted patch is subsequently evaluated inside an isolated Docker container by running the repository's test suite .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.271; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.270594,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The submitted patch is subsequently evaluated inside an isolated Docker container by running the repository's test suite .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.979353,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The agent succeeds only if its patch passes both the specific tests added to prove the fix (fail-to-pass tests) and the pre-existing regression tests (pass-to-pass tests) without breaking unrelated functionality .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964541,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The agent succeeds only if its patch passes both the specific tests added to prove the fix (fail-to-pass tests) and the pre-existing regression tests (pass-to-pass tests) without breaking unrelated functionality .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.877; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.876556,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The agent succeeds only if its patch passes both the specific tests added to prove the fix (fail-to-pass tests) and the pre-existing regression tests (pass-to-pass tests) without breaking unrelated functionality .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940455,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The tasks for SWE-bench are derived from real-world software engineering data rather than artificial prompts .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.985; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.984666,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Real GitHub Issues and Pull Requests: The benchmark's data pipeline works backward by scraping tens of thousands of pull requests from open-source repositories to find instances where a merged pull request successfully resolved a GitHub issue and modified test files .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.492; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.49233,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Real GitHub Issues and Pull Requests: The benchmark's data pipeline works backward by scraping tens of thousands of pull requests from open-source repositories to find instances where a merged pull request successfully resolved a GitHub issue and modified test files .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.517; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.516521,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Real GitHub Issues and Pull Requests: The benchmark's data pipeline works backward by scraping tens of thousands of pull requests from open-source repositories to find instances where a merged pull request successfully resolved a GitHub issue and modified test files .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.855; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.85502,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mature Python Repositories: The original dataset features 2,294 tasks drawn from 12 popular, large-scale Python repositories (such as Django, scikit-learn, SymPy, Matplotlib, pytest, Sphinx, and Flask) .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.174 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.174177,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mature Python Repositories: The original dataset features 2,294 tasks drawn from 12 popular, large-scale Python repositories (such as Django, scikit-learn, SymPy, Matplotlib, pytest, Sphinx, and Flask) .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.083 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.0832,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mature Python Repositories: The original dataset features 2,294 tasks drawn from 12 popular, large-scale Python repositories (such as Django, scikit-learn, SymPy, Matplotlib, pytest, Sphinx, and Flask) .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.005 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.004945,
+      "missing": [
+        "2294"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These codebases span years of real-world engineering decisions and complex interdependencies .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955993,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Changes made to non-test source files become the reference human solution (the \"gold patch\"), while changes made to test files become the test patch used to grade the agent's work .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945424,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A task is only validated and admitted into the dataset if it is genuinely solvable and the repository's tests reliably discriminate a correct fix .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971082,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A task is only validated and admitted into the dataset if it is genuinely solvable and the repository's tests reliably discriminate a correct fix .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.865; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.864785,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

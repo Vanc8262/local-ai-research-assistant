@@ -1,0 +1,164 @@
+[
+ {
+  "title": "SOLID",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/SOLID",
+  "snippet": "...\n...\nce: Loose coupling : Reduces dependencies between modules, making the code more flexible and easier to test. Flexibility: Enables changes to implementations without affecting clients. Maintainability : Makes code easier to understand and modify. [ 11 ] [ 4 ] See also Code reuse GRASP (object-oriented design) Inheritance (object-oriented programming) List of software development philosophies References ^ a b Metz, Sandi (May 2009). \"SOLID Object-Oriented Design\" . YouTube . Archived from ",
+  "full_content": "...\n...\nce: Loose coupling : Reduces dependencies between modules, making the code more flexible and easier to test. Flexibility: Enables changes to implementations without affecting clients. Maintainability : Makes code easier to understand and modify. [ 11 ] [ 4 ] See also Code reuse GRASP (object-oriented design) Inheritance (object-oriented programming) List of software development philosophies References ^ a b Metz, Sandi (May 2009). \"SOLID Object-Oriented Design\" . YouTube . Archived from the original on 2021-12-21 . Retrieved 2019-08-13 . Talk given at the 2009 Gotham Ruby Conference. ^ Martin, Robert C. \"Principles Of OOD\" . ButUncleBob.com . Archived from the original on Sep 10, 2014 . Retr\n...\ninal on 2021-12-21 . Retrieved 2019-08-13 . Talk given at the 2009 Gotham Ruby Conference. ^ Martin, Robert C. \"Principles Of OOD\" . ButUncleBob.com . Archived from the original on Sep 10, 2014 . Retrieved 2014-07-17 . . (Note the reference to \"the first five principles\", although the acronym is not used in this article.) Dates back to at least 2003. ^ a b Martin, Robert C. (13 Feb 2009). \"Getting a SOLID start\" . Uncle Bob Consulting LLC (Google Sites) . Archived from the original on Sep 17, 2013 . Retrieved 2013-08-19 . ^ a b c d Martin, Robert C. (2000). \"Design Principles and Design Patterns\" (PDF) . objectmentor.com . Archived from the original on 2015-09-06. ^ Martin, Robert (2018). Cl\n...\nSOLID This article is about software programming principles. For the fundamental state of matter, see Solid . For other uses, see Solid (disambiguation) . SOLID Principles Single responsibility Open–closed Liskov substitution Interface segregation Dependency inversion In object-oriented programming and functional programming , SOLID is a mnemonic acronym for five principles intended to make source code more understandable, flexible, and maintainable . Although the principles apply to object-oriented programming, they also form a core philosophy for methodologies such as agile software development and adaptive software development . [ 1 ] Software engineer and instructor Robert C. Martin [ 2 ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SOLID",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/SOLID",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Beginning SOLID Principles and Design Patterns for ASP.NET Developers",
+  "url": "https://doi.org/10.1007/978-1-4842-1848-8",
+  "snippet": "This book teaches you all the essential knowledge required to learn and apply time-proven SOLID principles of object-oriented design and important design patterns in ASP.NET Core 1.0 (formerly ASP.NET\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "full_content": "This book teaches you all the essential knowledge required to learn and apply time-proven SOLID principles of object-oriented design and important design patterns in ASP.NET Core 1.0 (formerly ASP.NET\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Beginning SOLID Principles and Design Patterns for ASP.NET Developers",
+   "source": "https://doi.org/10.1007/978-1-4842-1848-8",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "bespoyasov/solidbook",
+  "url": "https://github.com/bespoyasov/solidbook",
+  "snippet": "Book about the SOLID principles and object-oriented software design.\n...\nGitHub - bespoyasov/solidbook: Book about the SOLID principles and object-oriented software design. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more ",
+  "full_content": "Book about the SOLID principles and object-oriented software design.\n...\nGitHub - bespoyasov/solidbook: Book about the SOLID principles and object-oriented software design. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1,001 Commits 1,001 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows components components context/ quiz context/ quiz docs docs layouts layouts localStorage localStorage model\n...\nх Эту книжку написали: Саша Беспоясов — разработчик в 0+X , соавтор Тяжеловато , бывший преподаватель в Нетологии ; Артём Самофалов — ведущий фронтенд-разработчик в Social Discovery Ventures , бывший преподаватель в LoftSchool . ...И контрибьюторы проекта ❤️ Лицензии Текст и иллюстрации книги распространяются под лицензией CC BY-NC-SA 4.0 . Вы можете дополнять, менять и использовать их в проектах на некоммерческой основе при сохранении лицензии и указании авторов. Исходный код проекта распространяется под лицензией MIT . About Book about the SOLID principles and object-oriented software design. solidbook.vercel.app Topics book dependency-injection di dip isp lsp ocp oop oop-principles solid \n...\nоры проекта ❤️ Лицензии Текст и иллюстрации книги распространяются под лицензией CC BY-NC-SA 4.0 . Вы можете дополнять, менять и использовать их в проектах на некоммерческой основе при сохранении лицензии и указании авторов. Исходный код проекта распространяется под лицензией MIT . About Book about the SOLID principles and object-oriented software design. solidbook.vercel.app Topics book dependency-injection di dip isp lsp ocp oop oop-principles solid srp ts tutorial tutorial-exercises typescript Resources Readme MIT, License licenses found Activity Stars 655 stars Watchers 10 watching Forks 57 forks Report repository Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "bespoyasov/solidbook",
+   "source": "https://github.com/bespoyasov/solidbook",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Solid modeling",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Solid_modeling",
+  "snippet": "\n...\nes for design data reuse. Parametric feature based modeling is frequently combined with constructive binary solid geometry (CSG) to fully describe systems of complex objects in engineering. History of solid modelers The historical development of solid modelers has to be seen in context of the whole history of CAD , the key milestones being the development of the research system BUILD followed by its commercial spin-off Romulus which went on to influence the development of Parasolid , ACIS a",
+  "full_content": "\n...\nes for design data reuse. Parametric feature based modeling is frequently combined with constructive binary solid geometry (CSG) to fully describe systems of complex objects in engineering. History of solid modelers The historical development of solid modelers has to be seen in context of the whole history of CAD , the key milestones being the development of the research system BUILD followed by its commercial spin-off Romulus which went on to influence the development of Parasolid , ACIS and Solid Modeling Solutions . One of the first CAD developers in the Commonwealth of Independent States (CIS), ASCON began internal development of its own solid modeler in the 1990s. [ 9 ] In November 2012\n...\nSolid modeling Solid modeling (or solid modelling ) is a consistent set of principles for mathematical and computer modeling of three-dimensional shapes (solids) . Solid modeling is distinguished within the broader related areas of geometric modeling and computer graphics , such as 3D modeling , by its emphasis on physical fidelity. [ 1 ] Together, the principles of geometric and solid modeling form the foundation of 3D- computer-aided design , and in general, support the creation, exchange, visualization, animation, interrogation, and annotation of digital models of physical objects. Overview The use of solid modeling techniques allows for the automation process of several difficult enginee\n...\nnd from the GPM project which contributed, among other things, hybrid modeling techniques at the beginning of the 1980s. This is also when the Programming Language of Solid Modeling PLaSM was conceived at the University of Rome. Computer-aided design Main article: Computer-aided design The modeling of solids is only the minimum requirement of a CAD system's capabilities . Solid modelers have become commonplace in engineering departments in the last ten years due to faster computers and competitive software pricing. Solid modeling software creates a virtual 3D representation of components for machine design and analysis. [ 11 ] A typical graphical user interface includes programmable macros, ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Solid modeling",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Solid_modeling",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Object-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review",
+  "url": "https://doi.org/10.70882/josrar.2026.v3i5.322",
+  "snippet": "The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-Oriented Programming (OOP) design principles in distributed environments. This scoping discussion synthesizes empirical evidence from 47 peer-reviewed studies published between 2020 and 2026 to evaluate how core OOP principles - encapsulation, inheritance, polymorphism, abstraction, and SOLID guidelines - translate to microservices a",
+  "full_content": "The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-Oriented Programming (OOP) design principles in distributed environments. This scoping discussion synthesizes empirical evidence from 47 peer-reviewed studies published between 2020 and 2026 to evaluate how core OOP principles - encapsulation, inheritance, polymorphism, abstraction, and SOLID guidelines - translate to microservices and cloud-based architectures. We assessed 156 full-text articles, and included 47 studies meeting quality criteria. Findings indicate that OOP principles remain highly relevant for microservices design, particularly SOLID's Single Responsibility Principle (aligned with bounded contexts), Dependency Inversion (enabling loose coupling), and Interface Segregation (supporting API design). However, challenges emerge in distributed settings, including network-induced latency, service granularity trade-offs, and the tension between object encapsulation and cross-service data consistency. We identify five key patterns where OOP principles successfully integrate with microservices: Domain-Driven Design aggregates, Repository pattern for data access, Factory pattern for service instantiation, Strategy pattern for polymorphic behavior, and CQRS for separation of concerns. The review reveals significant gaps in empirical validation, with only 12% and 23% of studies including quantitative and qualitative performance metrics. We conclude that OOP principles provide valuable conceptual foundations for microservices architecture but require reinterpretation at system boundaries rather than direct application. Future research should prioritize empirical studies comparing OOP-based versus functional or procedural microservices implementations across scalability, maintainability, and operational efficiency dimensions.\n...\nObject-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review | Journal of Science Research and Reviews Object-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review Authors Sunday C. Agu Benson Idahosa University Author Chetachi A. Ngwoke Benson Idahosa University Author DOI: https://doi.org/10.70882/josrar.2026.v3i5.322 Keywords: Design Patterns, Microservices Architecture, Object-Oriented Design, SOLID Principles, Scoping Review Abstract The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-\n...\nrinciples, Scoping Review Abstract The evolution of software architecture from monolithic systems to microservices and cloud-native deployments has reignited debates regarding the relevance of Object-Oriented Programming (OOP) design principles in distributed environments. This scoping discussion synthesizes empirical evidence from 47 peer-reviewed studies published between 2020 and 2026 to evaluate how core OOP principles - encapsulation, inheritance, polymorphism, abstraction, and SOLID guidelines - translate to microservices and cloud-based architectures. We assessed 156 full-text articles, and included 47 studies meeting quality criteria. Findings indicate that OOP principles remain high\n...\ng/10.1109/TSE.2024.3385835 Sadhana, P. (2023). Implementing Microservices Architecture with Object-Oriented Programming (OOP) and Design Patterns. International Journal for Multidisciplinary Research (IJFMR). 5(2), https://www.ijfmr.com/papers/2023/2/37229.pdf Sidath, W. & Indika, P. (2022). Taxonomical Classification and Systematic Review on Microservices. International Journal of Engineering Trends and Technology (IJETT). 70(3), pp 222-233. https://doi.org/10.14445/22315381/IJETT-V70I3P225 Abhishek, P. (2026). SOLID Principles in Cloud-Native Microservices — What Actually Works in Production? https://www.linkedin.com/posts/abhishekpandaofficial_azurearc ...[cut 37 chars]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Object-Oriented Design Principles in Microservices and Cloud-Based Software Architecture: A Scoping Review",
+   "source": "https://doi.org/10.70882/josrar.2026.v3i5.322",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Solid Energy",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Solid_Energy",
+  "snippet": "\n...\nvenue of $200 million and a review of its operations. [ 19 ] On 25 October 2012, Solid Energy confirmed it was moth-balling the Spring Creek Mine and that 220 miners would be made redundant. [ 20 ] Solid Energy's annual report for the financial year ended June 2012 was released in November and showed a loss of $40 million, a decline of 146% from the profit for 2011. [ 21 ] In December 2012, workers at mines owned by Solid Energy were repeatedly rejecting pay cuts and reductions in hours. [ ",
+  "full_content": "\n...\nvenue of $200 million and a review of its operations. [ 19 ] On 25 October 2012, Solid Energy confirmed it was moth-balling the Spring Creek Mine and that 220 miners would be made redundant. [ 20 ] Solid Energy's annual report for the financial year ended June 2012 was released in November and showed a loss of $40 million, a decline of 146% from the profit for 2011. [ 21 ] In December 2012, workers at mines owned by Solid Energy were repeatedly rejecting pay cuts and reductions in hours. [ 22 ] Solid made 235 employees redundant at the Spring Creek mine, and reduced the workforce at the Christchurch head office by 163 positions, [ 23 ] as well as cutting 60 jobs at the Huntly East mine. [ 24\n...\nSolid made 235 employees redundant at the Spring Creek mine, and reduced the workforce at the Christchurch head office by 163 positions, [ 23 ] as well as cutting 60 jobs at the Huntly East mine. [ 24 ] In January 2013, workers at the Stockton Mine agreed to reduced hours and pay after months of negotiations with owners Solid Energy, who had dis-established several hundred jobs in the previous year. [ 25 ] On 4 February 2013, board Chairman Mark Ford announced that Don Elder had resigned as Chief Executive and that Garry Diack would be the interim CEO until a permanent CEO was appointed. [ 26 ] On 22 February 2013, Solid Energy stated that its half-year result would include a further \"signif\n...\nNorth Island market; Greenbriar , owned by the Palmer MH Group, a privately owned South Island resources group – for the New Vale and Ohai coal mines in Southland; Birchfield Coal Mines Limited , a West Coast mining business, for the Strongman and Liverpool mines on the West Coast. [ 4 ] The sales were completed in the first half of 2017. [ 4 ] Lignite conversion proposals In 2010, Solid Energy was promoting a number of 'lignite conversion' projects. Solid Energy believed that its proposed projects \"could unlock the vast potential of Southland’s multi-billion tonne lignite deposits by making them into high value products\". [ 34 ] In January 2011, Southland Chamber of Commerce chief executive",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Solid Energy",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Solid_Energy",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "nottinghamcollege/HTML-Email-Boilerplate-Redux",
+  "url": "https://github.com/nottinghamcollege/HTML-Email-Boilerplate-Redux",
+  "snippet": "A rewrite of the original HTML email boilerplate (originally written by Sean Powell) that keeps up with the latest developments of email clients, providing a solid foundation for our email campaigns, and yours too!\n...\nML Email Boilerplate Redux A HTML Email Boilerplate is designed to create a solid foundation for any email campaign by fixing various email client quirks from the beginning (saving headaches later!), as well as providing a good starting point for building your own email campaigns/",
+  "full_content": "A rewrite of the original HTML email boilerplate (originally written by Sean Powell) that keeps up with the latest developments of email clients, providing a solid foundation for our email campaigns, and yours too!\n...\nML Email Boilerplate Redux A HTML Email Boilerplate is designed to create a solid foundation for any email campaign by fixing various email client quirks from the beginning (saving headaches later!), as well as providing a good starting point for building your own email campaigns/templates. There are various email boilerplate templates around, however Central College Nottingham has adapted its own email boilerplate template based on a variety of sources as well our own additions based on our own research and development. We regularly review changes in email client behaviour and aim to keep our boilerplate constantly up to date with the latest developments and changes in the email world. We r\n...\nGitHub - nottinghamcollege/HTML-Email-Boilerplate-Redux: A rewrite of the original HTML email boilerplate (originally written by Sean Powell) that keeps up with the latest developments of email clients, providing a solid foundation for our email campaigns, and yours too! · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 523 Commits 523 Commits Folders and files Name Name Last commit me\n...\no refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 523 Commits 523 Commits Folders and files Name Name Last commit message Last commit date app app .boilerplate.defaults .boilerplate.defaults .gitignore .gitignore CONTRIBUTORS.md CONTRIBUTORS.md LICENSE LICENSE README.md README.md USAGE.md USAGE.md circle.yml circle.yml gulpfile.js gulpfile.js package.json package.json View all files Repository files navigation HTML Email Boilerplate Redux A HTML Email Boilerplate is designed to create a solid foundation for any email campaign by fixing various email client quirks from the beginning (saving headaches later!), ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "nottinghamcollege/HTML-Email-Boilerplate-Redux",
+   "source": "https://github.com/nottinghamcollege/HTML-Email-Boilerplate-Redux",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "khanshifaul/bloub-solid",
+  "url": "https://github.com/khanshifaul/bloub-solid",
+  "snippet": "SolidJS bloub avatar component with ears/mouth/antenna (fork/extension of NorbertBodziony/bloub, originally by jeremy-prt)\n...\nGitHub - khanshifaul/bloub-solid: SolidJS bloub avatar component with ears/mouth/antenna (fork/extension of NorbertBodziony/bloub, originally by jeremy-prt) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or wind",
+  "full_content": "SolidJS bloub avatar component with ears/mouth/antenna (fork/extension of NorbertBodziony/bloub, originally by jeremy-prt)\n...\nGitHub - khanshifaul/bloub-solid: SolidJS bloub avatar component with ears/mouth/antenna (fork/extension of NorbertBodziony/bloub, originally by jeremy-prt) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date .claude .claude .github/ workflows .github/ workflows docs docs public public src src tests tests to\n...\ncolor = \"#3b93f0\" expression = \"heureux\" state = \"wink\" / > The plush entry is separate so its code/assets stay out of the main bundle. What's included Complete avatar engine ( engine.sample(t) is a pure function of time) Measured state transitions, shapes, colours, expressions, cycles, and gaze helpers Ears, mouth, and antenna rendering (including filled/open mouth expressions and animated notification details) @khanshifaul/bloub (flat bot) and @khanshifaul/bloub/plush entries Not included: the original demo/editor app UI, export dialogs, video encoder, or app translations. solid-js and @solidjs/web are peer dependencies. Development (source) bun install bun run build:package # full project\n...\n original demo/editor app UI, export dialogs, video encoder, or app translations. solid-js and @solidjs/web are peer dependencies. Development (source) bun install bun run build:package # full project: bun run build Credits Jérémy Perret (jeremy-prt) — original creator of the bloub avatar recreation and measurements (Vue/original project). Norbert Bodziony (norbert_bodziony / NorbertBodziony) — SolidJS port and package lineage ( @norbert_bodziony/bloub ) that this package builds upon. khanshifaul — ears/mouth/antenna additions, demo deployment, and this package release. License MIT. See LICENSE . Not affiliated with, endorsed by, or connected to x.ai. \"Grok\" and \"x.ai\" belong to their respec",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "khanshifaul/bloub-solid",
+   "source": "https://github.com/khanshifaul/bloub-solid",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "2026 United States House of Representatives election ratings",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/2026_United_States_House_of_Representatives_election_ratings",
+  "snippet": "...\n...\near terms and was last elected in 2024). Numerous federal, state, and local elections , including the 2026 U.S. Senate elections , will also be held on this date. Election ratings Latest published ratings for competitive seats Several sites and individuals publish ratings of competitive seats. The seats listed below are considered competitive (not \"safe\" or \"solid\") by at least one of the rating groups. These ratings are based upon factors such as the strength of the incumbent (if the in",
+  "full_content": "...\n...\near terms and was last elected in 2024). Numerous federal, state, and local elections , including the 2026 U.S. Senate elections , will also be held on this date. Election ratings Latest published ratings for competitive seats Several sites and individuals publish ratings of competitive seats. The seats listed below are considered competitive (not \"safe\" or \"solid\") by at least one of the rating groups. These ratings are based upon factors such as the strength of the incumbent (if the incumbent is running for re-election), the strength of the candidates, and the partisan history of the district (the Cook Partisan Voting Index (CPVI) is one example of this metric). Each rating describes the l\n...\nes used): very slight advantage Lean : significant, but not overwhelming advantage Likely : strong, but not certain advantage Safe or Solid : outcome is nearly certain The following are the latest published ratings for competitive seats. Constituency Incumbent Ratings District CPVI [ 1 ] Incumbent Last result [ 2 ] Cook June 18, 2026 [ 3 ] IE June 11, 2026 [ 4 ] Sabato June 3, 2026 [ 5 ] WH June 11, 2026 [ 6 ] Econ. June 11, 2026 [ 7 ] [ a ] VoteHub June 10, 2026 [ 8 ] [ b ] ST June 17, 2026 [ 9 ] Alabama 2 R+7 [ c ] Shomari Figures 54.6% D Likely R (flip) Likely R (flip) Likely R (flip) Tilt R (flip) Tossup Tilt R (flip) Tossup Alaska at-large R+6 Nick Begich III 51.3% R Likely R Likely R L\n...\n2026 United States House of Representatives election ratings 2026 United States House of Representatives election ratings The 2026 United States House of Representatives elections will be held on November 3, 2026, to elect representatives from all 435 congressional districts across each of the 50 U.S. states . Five of the six non-voting delegates from the District of Columbia and the inhabited U.S. territories will also be elected (Puerto Rico's delegate, the Resident Commissioner, serves four year terms and was last elected in 2024). Numerous federal, state, and local elections , including the 2026 U.S. Senate elections , will also be held on this date. Election ratings Latest published rat",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "2026 United States House of Representatives election ratings",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/2026_United_States_House_of_Representatives_election_ratings",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ }
+]

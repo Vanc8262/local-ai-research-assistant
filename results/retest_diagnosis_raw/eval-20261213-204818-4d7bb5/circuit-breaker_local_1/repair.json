@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.917,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 12,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "By failing fast when a service becomes unavailable, the pattern ensures that the calling service can continue to operate without failure even if the dependency stops responding .",
+      "after": "By failing fast when a service becomes unavailable, the pattern ensures that the calling service can continue to operate without failure even if the dependency stops responding [5].",
+      "reason": "The passage explicitly states that the circuit breaker pattern ensures the system continues by failing fast when dependencies stop responding."
+    }
+  ]
+}

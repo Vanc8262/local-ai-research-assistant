@@ -1,0 +1,320 @@
+{
+  "summary": {
+    "statements": 14,
+    "cited": 14,
+    "uncited": 0,
+    "supported": 14,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Apple's MLX framework is a machine learning framework specifically designed for Apple silicon devices to facilitate easier research, experimentation, and prototyping .",
+      "raw": "Apple's MLX framework is a machine learning framework specifically designed for Apple silicon devices to facilitate easier research, experimentation, and prototyping [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is an array framework for machine learning research on Apple silicon, brought to you by Apple machine learning research .",
+      "raw": "It is an array framework for machine learning research on Apple silicon, brought to you by Apple machine learning research [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework supports quantization and fine-tuning on Apple Silicon's unified memory architecture .",
+      "raw": "The framework supports quantization and fine-tuning on Apple Silicon's unified memory architecture [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "MLX provides higher-level packages like mlx.nn and mlx.optimizers with APIs that closely follow PyTorch to simplify building more complex models .",
+      "raw": "MLX provides higher-level packages like mlx.nn and mlx.optimizers with APIs that closely follow PyTorch to simplify building more complex models [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It features familiar APIs including a Python API that closely follows NumPy and fully featured C++, C, and Swift APIs that closely mirror the Python API .",
+      "raw": "It features familiar APIs including a Python API that closely follows NumPy and fully featured C++, C, and Swift APIs that closely mirror the Python API [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The library supports composable function transformations .",
+      "raw": "The library supports composable function transformations [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "MLX offers lazy evaluation and composable function transforms to enable efficient SNN research on Apple Silicon hardware .",
+      "raw": "MLX offers lazy evaluation and composable function transforms to enable efficient SNN research on Apple Silicon hardware [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It allows for near-instant memory access between the CPU and GPU without the traditional PCIe bottleneck, enabling extremely fast training and inference directly on a MacBook without cloud compute .",
+      "raw": "It allows for near-instant memory access between the CPU and GPU without the traditional PCIe bottleneck, enabling extremely fast training and inference directly on a MacBook without cloud compute [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By leveraging the advanced architecture and capabilities of Apple Silicon, MLX facilitates efficient and more accessible on-device ML applications within Apple's ecosystem .",
+      "raw": "By leveraging the advanced architecture and capabilities of Apple Silicon, MLX facilitates efficient and more accessible on-device ML applications within Apple's ecosystem [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The feature of Apple silicon Macs that makes them well suited to running LLMs locally is the unified memory architecture .",
+      "raw": "The feature of Apple silicon Macs that makes them well suited to running LLMs locally is the unified memory architecture [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This architecture allows for near-instant memory access between the CPU and GPU without the traditional PCIe bottleneck .",
+      "raw": "This architecture allows for near-instant memory access between the CPU and GPU without the traditional PCIe bottleneck [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Projects utilizing the MLX framework leverage this unified memory on Apple Silicon (M-series chips) .",
+      "raw": "Projects utilizing the MLX framework leverage this unified memory on Apple Silicon (M-series chips) [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The unified memory architecture is supported by the MLX framework for fine-tuning and quantization processes .",
+      "raw": "The unified memory architecture is supported by the MLX framework for fine-tuning and quantization processes [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By leveraging the advanced architecture and capabilities of Apple Silicon, MLX enables seamless execution of transformer models directly sourced from Hugging Face .",
+      "raw": "By leveraging the advanced architecture and capabilities of Apple Silicon, MLX enables seamless execution of transformer models directly sourced from Hugging Face [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Apple's MLX framework is a machine learning framework specifically designed for Apple silicon devices to facilitate easier research, experimentation, and prototyping .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976932,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is an array framework for machine learning research on Apple silicon, brought to you by Apple machine learning research .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943034,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework supports quantization and fine-tuning on Apple Silicon's unified memory architecture .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965019,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MLX provides higher-level packages like mlx.nn and mlx.optimizers with APIs that closely follow PyTorch to simplify building more complex models .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950037,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It features familiar APIs including a Python API that closely follows NumPy and fully featured C++, C, and Swift APIs that closely mirror the Python API .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967405,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The library supports composable function transformations .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959224,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MLX offers lazy evaluation and composable function transforms to enable efficient SNN research on Apple Silicon hardware .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93824,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It allows for near-instant memory access between the CPU and GPU without the traditional PCIe bottleneck, enabling extremely fast training and inference directly on a MacBook without cloud compute .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965928,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By leveraging the advanced architecture and capabilities of Apple Silicon, MLX facilitates efficient and more accessible on-device ML applications within Apple's ecosystem .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943362,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The feature of Apple silicon Macs that makes them well suited to running LLMs locally is the unified memory architecture .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.981; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.981308,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This architecture allows for near-instant memory access between the CPU and GPU without the traditional PCIe bottleneck .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969333,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Projects utilizing the MLX framework leverage this unified memory on Apple Silicon (M-series chips) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940843,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The unified memory architecture is supported by the MLX framework for fine-tuning and quantization processes .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955851,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By leveraging the advanced architecture and capabilities of Apple Silicon, MLX enables seamless execution of transformer models directly sourced from Hugging Face .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933898,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "summary": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Reflexion provides an LLM agent with the capacity to learn from its own errors .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reflexion gives an LLM agent the ability to learn from its own mistakes without gradient updates or fine-tuning.",
+          "reason": "The source explicitly states that Reflexion allows an LLM agent to learn from its own mistakes.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Reflexion provides an LLM agent with the capacity to learn from its own errors [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This capability is achieved through self-reflection and self-improvement , .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Production-ready implementation of Reflexion (self-reflection + self-improvement) for language agents.",
+          "reason": "The source explicitly states that the implementation of Reflexion uses self-reflection and self-improvement.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Production-ready implementation of Reflexion (self-reflection + self-improvement) for language agents.",
+          "reason": "The source explicitly states that the implementation of Reflexion is based on self-reflection and self-improvement.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This capability is achieved through self-reflection and self-improvement [1], [2].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The framework allows the agent to learn from its mistakes without requiring gradient updates or fine-tuning .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Reflexion gives an LLM agent the ability to learn from its own mistakes without gradient updates or fine-tuning .",
+          "reason": "The source explicitly states that Reflexion allows the agent to learn from its mistakes without requiring gradient updates or fine-tuning.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The framework allows the agent to learn from its mistakes without requiring gradient updates or fine-tuning [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The agent receives the question, the submitted answer, the failed reasoning or trajectory, and binary feedback indicating whether the answer is incorrect .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It receives only: the question, the failed reasoning or trajectory, the submitted answer, binary feedback: Answer is INCORRECT. This avoids leaking the correct answer into the next trial.",
+          "reason": "The passages explicitly list the components the agent receives, matching the claim.",
+          "combined": false,
+          "decider_p": 0.9811,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The agent receives the question, the submitted answer, the failed reasoning or trajectory, and binary feedback indicating whether the answer is incorrect [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This process utilizes self-evaluation and iterative refinement , .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Bolt self-evaluation and iterative refinement onto any LLM framework with minimal code changes.",
+          "reason": "The source explicitly states that the implementation bolts self-evaluation and iterative refinement onto LLM frameworks.",
+          "combined": false,
+          "decider_p": 0.9922,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Bolt self-evaluation and iterative refinement onto any LLM framework with minimal code changes.",
+          "reason": "The source explicitly states that the process bolts self-evaluation and iterative refinement onto LLM frameworks.",
+          "combined": false,
+          "decider_p": 0.9922,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This process utilizes self-evaluation and iterative refinement [1], [2].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

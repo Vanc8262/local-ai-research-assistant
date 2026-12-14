@@ -1,0 +1,203 @@
+{
+  "summary": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "The Twelve-Factor App methodology states that configuration should be stored in the environment rather than in the codebase .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "III Config Configuration that varies between deployments should be stored in the environment.",
+          "reason": "The source explicitly states that configuration varying between deployments should be stored in the environment.",
+          "combined": false,
+          "decider_p": 0.9858,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The Twelve-Factor App methodology states that configuration should be stored in the environment rather than in the codebase [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It also treats all backing services, such as data stores and message queues, as attached resources that can be detached by the execution environment .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "IV Backing services All backing services are treated as attached resources and attached and detached by the execution environment.",
+          "reason": "The passage explicitly states that backing services are treated as attached resources that can be detached by the execution environment.",
+          "combined": false,
+          "decider_p": 0.973,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It also treats all backing services, such as data stores and message queues, as attached resources that can be detached by the execution environment [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Additionally, the methodology dictates that applications should be deployed as one or more stateless processes with persisted data stored on a backing service .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "VI Processes Applications should be deployed as one or more stateless processes with persisted data stored on a backing service.",
+          "reason": "The source explicitly states the exact wording of the claim in section VI.",
+          "combined": false,
+          "decider_p": 0.9969,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Additionally, the methodology dictates that applications should be deployed as one or more stateless processes with persisted data stored on a backing service [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Regarding authorship, the provided sources describe the methodology but do not explicitly name the specific individuals who wrote the original Twelve-Factor App guidelines .",
+      "citations": [
+        "2",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "With twelve-factor pattern we can come close to create micro-services that can reduce cost of development, have maximum portability when deploying on different environment, are cloud ready and most importantly scale up.",
+          "reason": "the decider doubts it (p 0.76, confidence 0.21); The passage describes the methodology of the twelve-factor pattern without explicitly naming the original authors.",
+          "combined": false,
+          "decider_p": 0.7644,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "A twelve-factor app is an application that follows the methodology described at 12factor.net.",
+          "reason": "the decider doubts it (p 0.69, confidence 0.11); The passage confirms the sources describe the methodology but does not name the authors within the text.",
+          "combined": false,
+          "decider_p": 0.6909,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2+4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[4] A twelve-factor app is an application that follows the methodology described at 12factor.net. | [4] A Twelve-Factor application, as defined by 12factor.net , has characteristics that are ideal for developing individual microservices.",
+          "reason": "The sources describe the methodology via 12factor.net without naming the specific individuals who authored the original guidelines.",
+          "combined": true,
+          "decider_p": 0.9331,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Regarding authorship, the provided sources describe the methodology but do not explicitly name the specific individuals who wrote the original Twelve-Factor App guidelines [2][4].",
+      "verdict": "supported",
+      "support": "0 of 2 (together)"
+    },
+    {
+      "text": "Some sources note that the twelve factors are cited as a baseline from which developers can adapt or extend their own architectures .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The twelve factors are however cited as a baseline from which to adapt or extend.",
+          "reason": "The source explicitly states that the twelve factors serve as a baseline for adaptation and extension.",
+          "combined": false,
+          "decider_p": 0.9971,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Some sources note that the twelve factors are cited as a baseline from which developers can adapt or extend their own architectures [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Another source indicates that Spring Boot frameworks can help create applications that are twelve-factor compliant .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Spring.io provide a rich underlying framework, which can help in creating applications that are twelve-factor compliance, with Spring Boot they took it to a whole new level.",
+          "reason": "The source explicitly states that Spring Boot helps create twelve-factor compliant applications.",
+          "combined": false,
+          "decider_p": 0.9701,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Another source indicates that Spring Boot frameworks can help create applications that are twelve-factor compliant [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Finally, some critiques suggest that the relevance of the concept might be specific to Heroku while others propose alternative architectures .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Criticism and adaptation An Nginx architect argued that the relevance of the Twelve-Factor app concept is somewhat specific to Heroku, while introducing their own (Nginx's) proposed architecture for microservices.",
+          "reason": "The passage directly states that an Nginx architect argued the concept's relevance is specific to Heroku while proposing an alternative architecture.",
+          "combined": false,
+          "decider_p": 0.998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Finally, some critiques suggest that the relevance of the concept might be specific to Heroku while others propose alternative architectures [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

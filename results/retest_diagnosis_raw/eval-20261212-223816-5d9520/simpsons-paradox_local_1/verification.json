@@ -1,0 +1,160 @@
+{
+  "summary": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Simpson's Paradox is described as a fascinating and dangerous phenomenon in data analysis .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson’s Paradox is one of the most fascinating and dangerous phenomena in data analysis.",
+          "reason": "The source explicitly states that Simpson's Paradox is one of the most fascinating and dangerous phenomena in data analysis.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Simpson's Paradox is described as a fascinating and dangerous phenomenon in data analysis [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "It occurs when a trend appears in different groups of data, but that trend disappears or reverses when those groups are combined .",
+      "citations": [
+        "1",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "It occurs when a trend appears in different groups of data but disappears or reverses when these groups are combined.",
+          "reason": "The source provides this exact definition of Simpson's Paradox.",
+          "combined": false,
+          "decider_p": 0.9991,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Simpson’s paradox is the name given to a phenomenon observed when a significant trend appears in several different sub-populations of observational data but disappears or is even reversed when these sub-populations are combined together.",
+          "reason": "The source provides a direct definition of Simpson's paradox that matches the claim.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "It occurs when a trend appears in different groups of data, but that trend disappears or reverses when those groups are combined [1, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "This paradox can lead to completely wrong conclusions if surface-level statistics are not examined .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This paradox can lead to completely wrong conclusions if we don’t look beyond surface-level statistics.",
+          "reason": "The source explicitly states that the paradox can lead to wrong conclusions if surface-level statistics are not examined.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This paradox can lead to completely wrong conclusions if surface-level statistics are not examined [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Specifically, the direction of an association at the population level may be reversed within the subgroups that comprise that population .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The direction of an association at the population-level may be reversed within the subgroups comprising that population—a striking observation called Simpson's paradox.",
+          "reason": "The source explicitly states that the direction of an association at the population level may be reversed within subgroups.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Specifically, the direction of an association at the population level may be reversed within the subgroups that comprise that population [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The classic real-world dataset used to illustrate this paradox is UC Berkeley’s 1973 graduate admissions data .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates, but when examined by department, women actually had equal or higher admission rates than men.",
+          "reason": "The source explicitly identifies the UC Berkeley 1973 graduate admissions data as the classic example of the paradox.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The classic real-world dataset used to illustrate this paradox is UC Berkeley’s 1973 graduate admissions data [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "In this data, women appeared to be discriminated against in the overall admission rates, but when the data was examined by department, women actually had equal or higher admission rates than men .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The classic example comes from UC Berkeley’s 1973 graduate admissions data, where women appeared to be discriminated against in the overall admission rates, but when examined by department, women actually had equal or higher admission rates than men.",
+          "reason": "The source provides the exact scenario described in the claim regarding the admissions data.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In this data, women appeared to be discriminated against in the overall admission rates, but when the data was examined by department, women actually had equal or higher admission rates than men [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

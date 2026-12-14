@@ -1,0 +1,146 @@
+[
+ {
+  "title": "method resolution order - how does C3 algorithm for mro in pytho…",
+  "url": "https://stackoverflow.com/a/59508555",
+  "snippet": "2 Answers 2 The way C3 works is well documented here. But we can work through it for your specific example to see why you get the result you do. The line…",
+  "full_content": "2 Answers 2 The way C3 works is well documented here. But we can work through it for your specific example to see why you get the result you do. The line…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "method resolution order - how does C3 algorithm for mro in pytho…",
+   "source": "https://stackoverflow.com/a/59508555",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "why does python require the preservation of the order in multiple inheritance?",
+  "url": "https://stackoverflow.com/questions/59972378/why-does-python-require-the-preservation-of-the-order-in-multiple-inheritance",
+  "snippet": "Python now uses c3 linearization method to determine the method resolution order (MRO). The MRO needs to be consistent with the local multiple-inheritance order. The algorithm adds a local parents list to check the consistency. (see https://en.wikipedia.org/wiki/C3_linearization ) My question is, why do we need this feature? What are the advantages of doing so? For example: class A: pass class B(A): pass class C(A,B): pass # failed because of inconsistent mro class C(B,A): pass # passed Why don'",
+  "full_content": "Python now uses c3 linearization method to determine the method resolution order (MRO). The MRO needs to be consistent with the local multiple-inheritance order. The algorithm adds a local parents list to check the consistency. (see https://en.wikipedia.org/wiki/C3_linearization ) My question is, why do we need this feature? What are the advantages of doing so? For example: class A: pass class B(A): pass class C(A,B): pass # failed because of inconsistent mro class C(B,A): pass # passed Why don't we treat C(A,B) just in the same way as C(B,A)?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "why does python require the preservation of the order in multiple inheritance?",
+   "source": "https://stackoverflow.com/questions/59972378/why-does-python-require-the-preservation-of-the-order-in-multiple-inheritance",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Python multiple inheritance and MRO",
+  "url": "https://stackoverflow.com/questions/41825723/python-multiple-inheritance-and-mro",
+  "snippet": "I'm currently studying for a python exam but I don't understand MRO and linearization in Python 3 yet. class F: pass class G: pass class H: pass class E(G,H): pass class D(E,F): pass class C(E,G): pass class B(C,H): pass class A(D,B,E): pass For example in one assignment theres a question whether it is possible for E to occur BEFORE C in the linearization of class A. How do I determine whether it is possible? How could one describe the linearization algorithm (C3) as easy as possible? I'd be rea",
+  "full_content": "I'm currently studying for a python exam but I don't understand MRO and linearization in Python 3 yet. class F: pass class G: pass class H: pass class E(G,H): pass class D(E,F): pass class C(E,G): pass class B(C,H): pass class A(D,B,E): pass For example in one assignment theres a question whether it is possible for E to occur BEFORE C in the linearization of class A. How do I determine whether it is possible? How could one describe the linearization algorithm (C3) as easy as possible? I'd be really thankful for all kinds of explanations and resources on this, as I'm having a hard time understanding linearization in Python. Thanks a lot in advance!",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Python multiple inheritance and MRO",
+   "source": "https://stackoverflow.com/questions/41825723/python-multiple-inheritance-and-mro",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "The C3 linearization algorithm for method resolution in multiple…",
+  "url": "http://cs.stackexchange.com/a/80111",
+  "snippet": "C is a class that inherits directly from B1 , ..., Bn , in this order. < and > are list delimiters. + is the list-concatenation operator. merge merges its…",
+  "full_content": "C is a class that inherits directly from B1 , ..., Bn , in this order. < and > are list delimiters. + is the list-concatenation operator. merge merges its…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The C3 linearization algorithm for method resolution in multiple…",
+   "source": "http://cs.stackexchange.com/a/80111",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "pilosus/c3linear",
+  "url": "https://github.com/pilosus/c3linear",
+  "snippet": "Naive C3 linearization algorithm tutorial\n...\n Last commit date c3linear c3linear tests tests .gitignore .gitignore LICENSE LICENSE README.md README.md requirements.txt requirements.txt setup.cfg setup.cfg setup.py setup.py View all files Repository files navigation C3 Linearization Algorithm c3linear is a naïve implementation of C3 linearization algorithm. C3 used in Python 2.3+ for Method Resolution Order . See Raymond Hettinger's Python’s super() considered super! for more information. Motiva",
+  "full_content": "Naive C3 linearization algorithm tutorial\n...\n Last commit date c3linear c3linear tests tests .gitignore .gitignore LICENSE LICENSE README.md README.md requirements.txt requirements.txt setup.cfg setup.cfg setup.py setup.py View all files Repository files navigation C3 Linearization Algorithm c3linear is a naïve implementation of C3 linearization algorithm. C3 used in Python 2.3+ for Method Resolution Order . See Raymond Hettinger's Python’s super() considered super! for more information. Motivation The project has come to life as a byproduct of debugging an overcomplicated hierarchy of mixin classes. I thought I knew how exactly MRO is computed, but it turned out I didn't. I've tried to keep the code idiomatic and easy to follow at the\n...\nct of debugging an overcomplicated hierarchy of mixin classes. I thought I knew how exactly MRO is computed, but it turned out I didn't. I've tried to keep the code idiomatic and easy to follow at the expense of performance. The project is really took a couple of hours to complete. Although I didn't care about time complexity and didn't check correctness as thoroughly as I should, I think the project may help someone who wants to learn how Python's Method Resolution Order works. Usage Library Get the code and install it with python setup.py install (Python 3.6+ required) Import from c3linear.mro import mro Check against built-in MRO: > >> class A : pass > >> class B ( A ): pass > >> mro ( B \n...\ng Install dependencies: pip install -e . (Optional) Install extra packages: pip install -e .[extra] Run tests with: python setup.py test Run flake8 for PEP8 compliance testing: python setup.py flake8 Run mypy : mypy c3linear/ Contributing If you've found a bug, please open an issue describing the problem first. Licence The project is licensed under MIT License. For further information see LINCENSE file. About Naive C3 linearization algorithm tutorial Topics algorithms inheritance mro python tutorial Resources Readme MIT license Activity Stars 9 stars Watchers 1 watching Forks 1 fork Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "pilosus/c3linear",
+   "source": "https://github.com/pilosus/c3linear",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "federicobond/c3-linearization",
+  "url": "https://github.com/federicobond/c3-linearization",
+  "snippet": "A package for doing Solidity and Python-style C3-linearization in ECMAScript\n...\n: [ ] , 'C' : [ 'D' ] , 'D' : [ ] } ) // { // 'A': ['A', 'B', 'C', 'D'], // 'B': ['B'], // 'C': ['C', 'D'], // 'D': ['D'] // } Important notes Solidity does linearization from right to left (you write the parents from most base-like to most derived). This is exactly the reverse as in Python, where you put the most derived classes to the left. To get correct results with Solidity, set the reverse option to true. line",
+  "full_content": "A package for doing Solidity and Python-style C3-linearization in ECMAScript\n...\n: [ ] , 'C' : [ 'D' ] , 'D' : [ ] } ) // { // 'A': ['A', 'B', 'C', 'D'], // 'B': ['B'], // 'C': ['C', 'D'], // 'D': ['D'] // } Important notes Solidity does linearization from right to left (you write the parents from most base-like to most derived). This is exactly the reverse as in Python, where you put the most derived classes to the left. To get correct results with Solidity, set the reverse option to true. linearize ( 'A' : [ 'B' , 'C' ] , { reverse : true } ) Python is also a bit more strict in the cases that it accepts. For accurate Python MRO, set the python option to true. linearize ( 'A' : [ 'B' , 'C' ] , { python : true } ) Author Federico Bond License MIT About A package for doin\n...\nerived classes to the left. To get correct results with Solidity, set the reverse option to true. linearize ( 'A' : [ 'B' , 'C' ] , { reverse : true } ) Python is also a bit more strict in the cases that it accepts. For accurate Python MRO, set the python option to true. linearize ( 'A' : [ 'B' , 'C' ] , { python : true } ) Author Federico Bond License MIT About A package for doing Solidity and Python-style C3-linearization in ECMAScript Topics algorithm c3 linearization mro nodejs python solidity Resources Readme MIT license Activity Stars 17 stars Watchers 3 watching Forks 2 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\n Folders and files Name Name Last commit message Last commit date test test .eslintrc .eslintrc .gitignore .gitignore .travis.yml .travis.yml CHANGELOG.md CHANGELOG.md LICENSE LICENSE README.md README.md index.js index.js package-lock.json package-lock.json package.json package.json View all files Repository files navigation c3-linearization A package for doing Python-style C3-linearization in ECMAScript. Usage import { linearize } from 'c3-linearization' linearize ( { 'A' : [ 'B' , 'C' ] , 'B' : [ ] , 'C' : [ 'D' ] , 'D' : [ ] } ) // { // 'A': ['A', 'B', 'C', 'D'], // 'B': ['B'], // 'C': ['C', 'D'], // 'D': ['D'] // } Important notes Solidity does linearization from right to left (you write",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "federicobond/c3-linearization",
+   "source": "https://github.com/federicobond/c3-linearization",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "maksimr/c3mro",
+  "url": "https://github.com/maksimr/c3mro",
+  "snippet": "Множественное наследование с использованием алгоритма C3(MRO) на JavaScript\n...\nName Name Last commit message Last commit date js js test test .editorconfig .editorconfig .gitignore .gitignore .travis.yml .travis.yml Gruntfile.js Gruntfile.js Readme.md Readme.md karma.conf.js karma.conf.js package.json package.json View all files Repository files navigation C3-Линеаризация (Method Resolution Order - MRO ) Алгоритм, используемый преимущественно для получения устойчивой линеаризации иерархии множе",
+  "full_content": "Множественное наследование с использованием алгоритма C3(MRO) на JavaScript\n...\nName Name Last commit message Last commit date js js test test .editorconfig .editorconfig .gitignore .gitignore .travis.yml .travis.yml Gruntfile.js Gruntfile.js Readme.md Readme.md karma.conf.js karma.conf.js package.json package.json View all files Repository files navigation C3-Линеаризация (Method Resolution Order - MRO ) Алгоритм, используемый преимущественно для получения устойчивой линеаризации иерархии множественного наследования в объектно-ориентированном программировании. Данная линеаризация используется для определения порядка, в котором должны наследоваться методы. Линеаризация Линеаризация класса C - список родительских классов класса C , включая сам класс C . Порядок начинаетс\n...\n class A ( X , Y ): pass class B ( Y , X ): pass class C ( A , B ): fail Представление иерархии, примера выше, в виде графа ----------- | | | O | | / \\ | - X Y / | / | / | / |/ A B \\ / ? L[A] = [A, X, Y, O] L[B] = [B, Y, X, O] L[C] = [A, B, X, Y, O] - не монотонна! Монотонность MRO монотонно когда следующее заявление является истинным (true): Если C1 предшествует C2 в линеаризации C , тогда C1 предшествует C2 в линеаризации любого производного класса от класса C . Получение монотонной линеаризации Введем несколько простых обозначений: C1 C2 ... CN - список классов [C1, C2, ..., CN] head = C1 - head первый элемент списка tail = C2 ... CN - tail остальная часть списка C + (C1 C2 ... CN) = C C1\n...\n C: L[B] = B + merge(DO, EO, DE) = B D E O L[C] = C + merge(DO, FO, DF) = C D F O Теперь мы можем рассчитать линеаризацию для A: L[A] = A + merge(L[B], L[C], BC) = A + merge(BDEO, CDFO, BC) = A + B merge(DEO, CDFO, C) = A + B + C merge(DEO, DFO) ... = A + B + C + D + E + F + O Монотонность для C и B сохранилась L[C] - монотонна _ ___ _ | | | | L[A] = A B C D E F O |___|_|___| L[B] - монотонна Ссылки Python Documentation Habrahabr (Python) About Множественное наследование с использованием алгоритма C3(MRO) на JavaScript Resources Readme Activity Stars 4 stars Watchers 1 watching Forks 1 fork Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "maksimr/c3mro",
+   "source": "https://github.com/maksimr/c3mro",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Creating a genetic algorithm crossover function for 1:1 maps",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/47643/creating-a-genetic-algorithm-crossover-function-for-1-1-maps",
+  "snippet": "...this in\n...\nto decide whether or not it will be included in the off-spring. Therefore you just need to code up a fair coin flip at each position to decide whether to swap the value of the two parents or not to generate the two offsprings. Example python code is shown below. import random def uniform_crossover(parent1, parent2): if len(parent1) != len(parent2): raise ValueError(\"Parents must have the same number of genes.\") child1 = {} child2 = {} for key in parent1.keys(): if random.randint(0",
+  "full_content": "...this in\n...\nto decide whether or not it will be included in the off-spring. Therefore you just need to code up a fair coin flip at each position to decide whether to swap the value of the two parents or not to generate the two offsprings. Example python code is shown below. import random def uniform_crossover(parent1, parent2): if len(parent1) != len(parent2): raise ValueError(\"Parents must have the same number of genes.\") child1 = {} child2 = {} for key in parent1.keys(): if random.randint(0, 1) == 0: child1[key] = parent1[key] child2[key] = parent2[key] else: child1[key] = parent2[key] child2[key] = parent1[key] return child1, child2 One example result is expected as: # Example usage parent1 = {'A': 1\n...\nnt1.values()) random_values = random.sample(f_values, 2) value_1 = random_values[0] key_1_1 = get_key_by_value(parent1, value_1) value_2 = random_values[1] key_1_2 = get_key_by_value(parent1, value_2) key_2_1 = get_key_by_value(parent2, value_1) key_2_2 = get_key_by_value(parent2, value_2) child1 = parent1.copy() child1[key_1_1] = value_2 child1[key_1_2] = value_1 child2 = parent2.copy() child2[key_2_1] = value_2 child2[key_2_2] = value_1 return child1, child2 I imagine I can implement multi-point crossover similarly. But how can I implement uniform crossover or blend crossover? python genetic-algorithms genetic-programming crossover-operators edited Jan 01 '25 at 18:00 Paul Reiners asked Ja\n...\nnt crossover similarly. But how can I implement uniform crossover or blend crossover? python genetic-algorithms genetic-programming crossover-operators edited Jan 01 '25 at 18:00 Paul Reiners asked Jan 01 '25 at 15:51 Paul Reiners 55 7 1 Can you please explain what your objective here is, i.e. what exactly do you want to optimise? The crossover and mutation depends on what you want to do. You could just switch some mappings, but, without more context, it's difficult to say what is reasonable in your case. Could you provide more info about your actual problem? Moreover, why is an individual a function? What does it represent your case? If you can share that, it could be useful. – nbro Jan 03 ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Creating a genetic algorithm crossover function for 1:1 maps",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/47643/creating-a-genetic-algorithm-crossover-function-for-1-1-maps",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

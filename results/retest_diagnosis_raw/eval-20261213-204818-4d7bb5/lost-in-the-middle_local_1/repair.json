@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 1,
+    "unchecked": 1,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.9,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 1
+  },
+  "after": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "This U-shaped performance curve emerges when LLMs are trained from scratch on two simple human memory paradigms simulating long-term and short-term memory demands.",
+      "after": "This U-shaped performance curve emerges when LLMs are trained from scratch on two simple human memory paradigms simulating long-term and short-term memory demands [2].",
+      "reason": "The passage explicitly states that the U-shaped curve emerges under the specific conditions described in the claim."
+    },
+    {
+      "action": "removed",
+      "before": "Causal masking forces a logarithmic divergence of gradient influence at the start of the prompt (the Primacy Tail), while residual connections create an isolated $\\mathcal{O}(1)$ anchor at the final token (the Recency Delta) .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The source text explicitly states the claim regarding causal masking and residual connections."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "statements": 3,
+    "cited": 3,
+    "uncited": 0,
+    "supported": 2,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.0,
+    "errors_through": 0.333,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The provided sources do not specify what the 'L' in the SOLID object-oriented design principles requires .",
+      "raw": "The provided sources do not specify what the 'L' in the SOLID object-oriented design principles requires [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "One source references a talk given at the 2009 Gotham Ruby Conference regarding \"SOLID Object-Oriented Design\" .",
+      "raw": "One source references a talk given at the 2009 Gotham Ruby Conference regarding \"SOLID Object-Oriented Design\" [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Martin is cited in the provided texts in connection with \"SOLID Object-Oriented Design\" .",
+      "raw": "Martin is cited in the provided texts in connection with \"SOLID Object-Oriented Design\" [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The provided sources do not specify what the 'L' in the SOLID object-oriented design principles requires .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.326; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.326033,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "One source references a talk given at the 2009 Gotham Ruby Conference regarding \"SOLID Object-Oriented Design\" .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951034,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Martin is cited in the provided texts in connection with \"SOLID Object-Oriented Design\" .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack SOLID Object-Oriented Design",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.89968,
+      "missing": [
+        "SOLID Object-Oriented Design"
+      ],
+      "quote_unmatched": false
+    }
+  ]
+}

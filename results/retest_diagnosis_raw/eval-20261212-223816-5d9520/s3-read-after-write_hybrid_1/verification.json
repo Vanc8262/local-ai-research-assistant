@@ -1,0 +1,424 @@
+{
+  "summary": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Today, Amazon S3 provides automatic strong read-after-write consistency for all object operations—including `PUT` (both brand-new uploads and overwrites), `DELETE`, `GET`, `LIST`, and operations on object metadata, tags, and ACLs .",
+      "citations": [
+        "1",
+        "2",
+        "4",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It covers PUTs of new objects, overwrites of existing objects, DELETEs, and LIST operations — the entire set that used to be eventually consistent is now strongly consistent.",
+          "reason": "The source confirms strong consistency for PUT, overwrites, DELETE, and LIST operations, but does not explicitly mention metadata, tags, or ACL operations.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Since December 2020 this applies automatically to all GET, PUT, LIST, and tag/ACL/metadata operations, in every Region, with no extra cost or configuration.",
+          "reason": "The passages confirm that since December 2020, S3 provides automatic strong read-after-write consistency for all specified operations.",
+          "combined": false,
+          "decider_p": 0.9855,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This strong consistency model means that once an object write (PUT, POST, DELETE) or overwrite is successfully completed, any subsequent read request (GET, HEAD, LIST) for that object or its metadata will return the latest version of that object. This applies to all regions, all storage classes, and all operations.",
+          "reason": "The source explicitly states that strong consistency applies to all operations and metadata.",
+          "combined": false,
+          "decider_p": 0.9974,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The documentation states that S3 provides strong read-after-write consistency for PUT and DELETE requests of objects in all AWS Regions, including overwrites. Read operations on object metadata, tags, and ACLs are strongly consistent too.",
+          "reason": "The source supports PUT, DELETE, metadata, tags, and ACL consistency but does not explicitly mention GET or LIST operations.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Today, Amazon S3 provides automatic **strong read-after-write consistency** for all object operations—including `PUT` (both brand-new uploads and overwrites), `DELETE`, `GET`, `LIST`, and operations on object metadata, tags, and ACLs [1, 2, 4, 7].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "This guarantee applies globally to all AWS Regions and buckets at no additional cost and without requiring any configuration changes .",
+      "citations": [
+        "2",
+        "4",
+        "8",
+        "9",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "S3 guarantees strong read-after-write consistency: a GET issued after a successful PUT always returns the latest object. Since December 2020 this applies automatically to all GET, PUT, LIST, and tag/ACL/metadata operations, in every Region, with no extra cost or configuration.",
+          "reason": "The passage explicitly states the guarantee applies in every region, at no extra cost, and automatically without configuration.",
+          "combined": false,
+          "decider_p": 0.9763,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "This applies to all regions, all storage classes, and all operations.\n\nThe exact levers you control are primarily related to object operations themselves. You don’t directly configure S3’s consistency model; it’s a fundamental property of the service.",
+          "reason": "The source confirms the guarantee applies to all regions and does not require configuration changes, but it does not mention that the guarantee is free of additional cost.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "AWS announced the change on 1 December 2020. It applied automatically to all buckets in all Regions, including the AWS GovCloud (US) and China Regions, with no change to performance or availability and no extra charge.",
+          "reason": "The passage explicitly states the change applied automatically to all regions and buckets with no extra charge.",
+          "combined": false,
+          "decider_p": 0.9599,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "On December 1, 2020, AWS switched S3 to strong read-after-write consistency for all applications. Nobody had to opt in or change code, and AWS made the change with no loss of performance or availability and at no additional cost. Every existing bucket got the stronger guarantee on the same day.",
+          "reason": "The source confirms the change was automatic, free, and applied to all existing buckets.",
+          "combined": false,
+          "decider_p": 0.9017,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Amazon S3 automatically provides strong read-after-write consistency for all PUT (new uploads or overwrites) and DELETE requests across all AWS Regions.",
+          "reason": "The passages confirm the guarantee applies to all AWS Regions and is automatic, but they do not mention that it is at no additional cost.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This guarantee applies globally to all AWS Regions and buckets at no additional cost and without requiring any configuration changes [2][4][8][9][10].",
+      "verdict": "supported",
+      "support": "3 of 5"
+    },
+    {
+      "text": "Consequently, once a write or delete operation is successfully acknowledged, any subsequent read or list request executed immediately afterward is guaranteed to return the latest version of the object or accurately reflect the added or deleted keys .",
+      "citations": [
+        "1",
+        "3",
+        "4",
+        "5",
+        "10"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "After a successful write, the very next read of that object — from any process, anywhere — is guaranteed to return the latest version. The same guarantee extends to listing a bucket right after writing into it.",
+          "reason": "The source confirms that since December 2020, S3 provides strong read-after-write consistency for both object reads and list operations.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Since December 2020, S3 provides strong read-after-write consistency for all operations — PUTs, DELETEs, and LIST operations — at no extra cost.\n\nThis means:\n- Write an object → immediately readable\n- Delete an object → immediately gone from LIST\n- Overwrite an object → next GET returns the new version",
+          "reason": "The source explicitly states that S3 provides strong read-after-write consistency for all operations, guaranteeing immediate visibility of changes.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "What most people don’t realize is that while S3 provides strong read-after-write consistency for new objects and overwritten objects , it does not provide strong consistency for deleted objects .",
+          "reason": "The source supports the claim for writes but explicitly states that strong consistency is not guaranteed for deleted objects.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "After a successful write of a new object or an overwrite of an existing object, any subsequent read request immediately receives the latest version of the object. S3 also provides strong consistency for list operations, so after a write, you can immediately perform a listing of the objects in a bucket with all changes reflected.",
+          "reason": "The source states that subsequent read requests immediately receive the latest version and list operations reflect all changes immediately after a successful write.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Immediate Visibility: Any successful `GET` or `LIST` request initiated after a write operation returns the updated data or reflects the newly added/deleted key immediately.",
+          "reason": "The source explicitly states that any successful GET or LIST request after a write operation returns updated data or reflects changes immediately.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Consequently, once a write or delete operation is successfully acknowledged, any subsequent read or list request executed immediately afterward is guaranteed to return the latest version of the object or accurately reflect the added or deleted keys [1, 3, 4, 5, 10].",
+      "verdict": "supported",
+      "support": "4 of 5"
+    },
+    {
+      "text": "However, certain bucket-level settings (such as bucket creation, deletion, or versioning configurations) and cross-region replication remain eventually consistent or asynchronous .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Bucket-level settings (versioning, bucket creation/deletion, ListBuckets) → still eventually consistent.\nCross-Region Replication → asynchronous by design, not instant, even with S3 Replication Time Control turned on.",
+          "reason": "The source explicitly states that bucket-level settings and cross-region replication are eventually consistent or asynchronous.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "However, certain bucket-level settings (such as bucket creation, deletion, or versioning configurations) and cross-region replication remain eventually consistent or asynchronous [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Before December 1, 2020: S3 operated under an eventual consistency model for overwrite `PUT`s and `DELETE`s .",
+      "citations": [
+        "3",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Before December 2020, S3 had eventual consistency for overwrite PUTs and DELETEs — meaning you could read stale data immediately after a write.",
+          "reason": "The source explicitly states that S3 used eventual consistency for overwrite PUTs and DELETE operations before December 2020.",
+          "combined": false,
+          "decider_p": 0.9812,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Operation | Before December 1, 2020 | Since December 1, 2020 |\n| PUT overwriting an existing key | Eventually consistent — old or new data possible on a read right after | Strongly consistent | [...] |\n| DELETE of an object | Eventually consistent — object could still appear briefly | Strongly consistent |",
+          "reason": "The table explicitly states that both overwriting PUT and DELETE operations were eventually consistent before December 1, 2020.",
+          "combined": false,
+          "decider_p": 0.9993,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Before December 1, 2020:** S3 operated under an eventual consistency model for overwrite `PUT`s and `DELETE`s [3, 6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "While brand-new object `PUT`s were generally read-after-write consistent (with minor caveats), overwriting an existing object or deleting one meant that immediate subsequent reads could briefly return stale or older versions of the data until the updates propagated .",
+      "citations": [
+        "1",
+        "3",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "before that, overwriting or deleting an object could briefly return the old version if you read it right after.",
+          "reason": "The source confirms that prior to the change, overwriting or deleting an object could result in stale reads.",
+          "combined": false,
+          "decider_p": 0.9972,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Before December 2020, S3 had eventual consistency for overwrite PUTs and DELETEs — meaning you could read stale data immediately after a write.",
+          "reason": "The source confirms that before December 2020, overwrite PUTs and DELETE operations resulted in eventual consistency, allowing stale reads.",
+          "combined": false,
+          "decider_p": 0.9431,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Operation | Before December 1, 2020 |\n|---|---| \n| PUT of a brand-new key | Read-after-write consistent (with the pre-existence-check caveat above) |\n| PUT overwriting an existing key | Eventually consistent — old or new data possible on a read right after |\n| DELETE of an object | Eventually consistent — object could still appear briefly |",
+          "reason": "The table explicitly details that before December 1, 2020, new PUT operations were read-after-write consistent, while overwrites and deletes were eventually consistent.",
+          "combined": false,
+          "decider_p": 0.9994,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "While brand-new object `PUT`s were generally read-after-write consistent (with minor caveats), overwriting an existing object or deleting one meant that immediate subsequent reads could briefly return stale or older versions of the data until the updates propagated [1, 3, 6].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "This model forced developers to build workarounds, such as retry logic or custom tracking mechanisms, to handle race conditions .",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The earlier eventual-consistency model — and the read-your-own-write workarounds built around it — no longer applies.",
+          "reason": "The source explicitly states that the previous eventual-consistency model required developers to build workarounds.",
+          "combined": false,
+          "decider_p": 0.9764,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Old codebases may still have unnecessary retry loops from the eventual consistency era — worth cleaning up.",
+          "reason": "The source mentions that old codebases used retry loops due to the previous eventual consistency model.",
+          "combined": false,
+          "decider_p": 0.9183,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This model forced developers to build workarounds, such as retry logic or custom tracking mechanisms, to handle race conditions [2, 3].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "On December 1, 2020: AWS updated S3 to deliver strong read-after-write consistency automatically for all applications across all regions .",
+      "citations": [
+        "1",
+        "5",
+        "8",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "On December 1, 2020, AWS announced that S3 now delivers strong read-after-write consistency automatically, for every request type, with no changes required on your end.\nIt applies automatically to every bucket , old and new, in every region — including AWS GovCloud (US) and the AWS China regions.",
+          "reason": "The source explicitly states the date, the feature (strong read-after-write consistency), and its automatic application across all regions.",
+          "combined": false,
+          "decider_p": 0.9924,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Amazon S3 now delivers strong read-after-write consistency automatically for all applications",
+          "reason": "The source states the announcement was posted on Dec 2, 2020, and explicitly limits automatic strong consistency to China regions.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "AWS announced the change on 1 December 2020. It applied automatically to all buckets in all Regions, including the AWS GovCloud (US) and China Regions, with no change to performance or availability and no extra charge.",
+          "reason": "The passage confirms the date, the automatic application, and the scope across all regions.",
+          "combined": false,
+          "decider_p": 0.8622,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "On December 1, 2020, AWS switched S3 to strong read-after-write consistency for all applications. Nobody had to opt in or change code, and AWS made the change with no loss of performance or availability and at no additional cost. Every existing bucket got the stronger guarantee on the same day.",
+          "reason": "The source confirms the date, consistency type, and automatic nature, but does not explicitly state that the change applied across all regions.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**On December 1, 2020:** AWS updated S3 to deliver strong read-after-write consistency automatically for all applications across all regions [1, 5, 8, 9].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "This transition eliminated the legacy eventual consistency behavior for object updates and removals without impacting system performance or availability, effectively removing a major class of application race-condition bugs .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Since December 2020, Amazon S3 gives every read strong read-after-write consistency, automatically, for every operation (PUT, overwrite, DELETE, and LIST) — before that, overwriting or deleting an object could briefly return the old version if you read it right after. For almost all day-to-day use this removes a whole category of race-condition bugs, but it does not turn S3 into a transactional database.",
+          "reason": "The passage confirms the transition to strong consistency for updates and removals, states there is no trade-off in performance or availability, and notes the removal of a whole category of race-condition bugs.",
+          "combined": false,
+          "decider_p": 0.9223,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "This replaced the previous eventual consistency model and eliminates a class of bugs where applications retried reads too early.",
+          "reason": "The source confirms the replacement of the eventual consistency model and the elimination of a class of bugs.",
+          "combined": false,
+          "decider_p": 0.9541,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This transition eliminated the legacy eventual consistency behavior for object updates and removals without impacting system performance or availability, effectively removing a major class of application race-condition bugs [1, 2].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    }
+  ]
+}

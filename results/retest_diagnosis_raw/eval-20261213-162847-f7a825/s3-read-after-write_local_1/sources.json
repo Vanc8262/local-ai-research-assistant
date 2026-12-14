@@ -1,0 +1,146 @@
+[
+ {
+  "title": "How does bucket versioning affect S3's read-after-write consistency guarantee?",
+  "url": "https://stackoverflow.com/questions/40368530/how-does-bucket-versioning-affect-s3s-read-after-write-consistency-guarantee",
+  "snippet": "While S3 supports \"read-after-first write\" consistency for newly created objects, I wanted to understand how bucket versioning might affect the consistency guarantees—specifically, when accessing a document using a key and a version. Here's my current understanding of the consistency guarantees offered by S3 gathered from official AWS documentation: put (new) then get = strong (with one caveat; see below) put (overwrite) then get = eventual put then list = eventual delete = eventual Obviously wh",
+  "full_content": "While S3 supports \"read-after-first write\" consistency for newly created objects, I wanted to understand how bucket versioning might affect the consistency guarantees—specifically, when accessing a document using a key and a version. Here's my current understanding of the consistency guarantees offered by S3 gathered from official AWS documentation: put (new) then get = strong (with one caveat; see below) put (overwrite) then get = eventual put then list = eventual delete = eventual Obviously when overwriting an existing object (regardless) of bucket versioning, when I access the object by key alone, I'll get an eventually consistent result. But if I access the object by key and version, what happens? Is there any AWS documentation that point to defined behavior? My question is highly related to this question but with one exception: the concept of negative caching from the following caveat. The AWS docs state (emphasis mine): Amazon S3 provides read-after-write consistency for PUTS of new objects in your S3 bucket in all regions with one caveat. The caveat is that if you make a HEAD or GET request to the key name (to find if the object exists) before creating the object, Amazon S3 provides eventual consistency for read-after-write. When I request an object from S3 located at key@version which doesn't exist, I then create/put that object, and immediately following I issue a request for that same key@version , what is the behavior?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How does bucket versioning affect S3's read-after-write consistency guarantee?",
+   "source": "https://stackoverflow.com/questions/40368530/how-does-bucket-versioning-affect-s3s-read-after-write-consistency-guarantee",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Amazon S3 Glacier",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Amazon_S3_Glacier",
+  "snippet": "\n...\nt 24, 2012). \"Could the tech beneath Amazon's Glacier revolutionise data storage?\" . ZDNet . Retrieved June 18, 2015 . ^ \"Former S3 employee here. I was on my way out of the company just after the stora... | Hacker News\" . News.ycombinator.com . Retrieved June 18, 2015 . ^ Gallagher, Sean (November 9, 2015). \"How Facebook puts petabytes of old cat pix on ice in the name of sustainability\" . Ars Technica . ^ \"Amazon Glacier: 99.999999999% durability long-term storage, for a penny a gig\" . Ex",
+  "full_content": "\n...\nt 24, 2012). \"Could the tech beneath Amazon's Glacier revolutionise data storage?\" . ZDNet . Retrieved June 18, 2015 . ^ \"Former S3 employee here. I was on my way out of the company just after the stora... | Hacker News\" . News.ycombinator.com . Retrieved June 18, 2015 . ^ Gallagher, Sean (November 9, 2015). \"How Facebook puts petabytes of old cat pix on ice in the name of sustainability\" . Ars Technica . ^ \"Amazon Glacier: 99.999999999% durability long-term storage, for a penny a gig\" . ExtremeTech. August 21, 2012 . Retrieved June 18, 2015 . ^ Paul Cooper (November 9, 2013). \"One of tech's most elusive mysteries: The secret of Amazon Glacier\" . IT ProPortal . Archived from the original on \n...\nspeculation. Amazon officially states in their S3 FAQS: [ 5 ] Q: What is the backend infrastructure supporting the S3 Glacier Flexible Retrieval and S3 Glacier Deep Archive storage class? We prefer to focus on the customer outcomes of performance, durability, availability, and security. However, this question is often asked by our customers. We use a number of different technologies which allow us to offer the prices we do to our customers. Our services are built using common data storage technologies specifically assembled into purpose-built, cost-optimized systems using AWS-developed software. The S3 Glacier storage classes benefit from our ability to optimize the sequence of inputs and ou\n...\nthat the storage is based on cheap optical disks such as Blu-ray , based on hints from public sources. [ 14 ] Cost Glacier has at least four costs associated. The following prices reflect East Coast USA as of 2026 in USD, and is representative of how pricing is segmented into categories and their relative differences. Other regions may have different prices. [ 15 ] A per-file upload fee of 5 cents per 1,000 files A per-month storage fee of $0.00099/GB or about $1/TB A thaw fee. Standard is 0.02 per GB (12 hour guarantee). Bulk is 0.0025/GB (48 hour guarantee). An egress (download) fee of 0.09 per GB. The prices for monthly storage have dropped over time: when Glacier launched in 2012, the st",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Amazon S3 Glacier",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Amazon_S3_Glacier",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "An Evaluation of Amazon's Grid Computing Services: EC2, S3, and SQS",
+  "url": "http://nrs.harvard.edu/urn-3:HUL.InstRepos:24829568",
+  "snippet": "Amazon.com’s Elastic Compute Cloud (EC2), Simple Storage Service (S3) and Simple Queue Service (SQS) offer enterprise-class computing, storage and coordination facilities to any organization or individual in the world with a valid credit card. This paper details our experience working with these commodity grid computing services between November 2006 and May 2007, including an analysis of the overall system’s API and ease-of-use; an analysis of EC2’s management and security facilities; an end-to",
+  "full_content": "Amazon.com’s Elastic Compute Cloud (EC2), Simple Storage Service (S3) and Simple Queue Service (SQS) offer enterprise-class computing, storage and coordination facilities to any organization or individual in the world with a valid credit card. This paper details our experience working with these commodity grid computing services between November 2006 and May 2007, including an analysis of the overall system’s API and ease-of-use; an analysis of EC2’s management and security facilities; an end-to-end performance analysis of S3’s throughput and latency as observed from Amazon’s EC2 cluster and other locations on the Internet; and an analysis of the SQS operation and performance. We conclude with a report of our experience moving a large-scale re-search application from dedicated hardware to the Amazon offering. We find that this collection of Amazon Web Services (AWS) has great promise but are hobbled by service consistency problems, the lack of a Service Level Agreement (SLA), and a problematic Web Services Licensing Agreement (WSLA).",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "An Evaluation of Amazon's Grid Computing Services: EC2, S3, and SQS",
+   "source": "http://nrs.harvard.edu/urn-3:HUL.InstRepos:24829568",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "yashsheth46/MobileCloudCache",
+  "url": "https://github.com/yashsheth46/MobileCloudCache",
+  "snippet": "Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded\n...\noud computing to the mobile environment. The code provides an intermediate brokering facility to aggregate files from multiplemobile devices and upload them in a single transaction. It also smartly schedules these uploads as per the urgency of the file, likely to be accessed and also based on a user le",
+  "full_content": "Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded\n...\noud computing to the mobile environment. The code provides an intermediate brokering facility to aggregate files from multiplemobile devices and upload them in a single transaction. It also smartly schedules these uploads as per the urgency of the file, likely to be accessed and also based on a user level billing model. The code is completely written in java, along with the front-end Android app. About Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded Resources Readme Activity Stars 0 stars Watchers 3 watching Forks 1 fork Report repository Releases P\n...\n brokering facility to aggregate files from multiplemobile devices and upload them in a single transaction. It also smartly schedules these uploads as per the urgency of the file, likely to be accessed and also based on a user level billing model. The code is completely written in java, along with the front-end Android app. About Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded Resources Readme Activity Stars 0 stars Watchers 3 watching Forks 1 fork Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - yashsheth46/MobileCloudCache: Mobile Cloud upload service that schedules file uploads to Amazon S3 via an Android app and provides an upload guarantee and email confirmation once the scheduled file is successfully uploaded · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date Source Code Source Code",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "yashsheth46/MobileCloudCache",
+   "source": "https://github.com/yashsheth46/MobileCloudCache",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "S3",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/language/backend/s3",
+  "snippet": "\n...\nant to control access to reading the state file. If state locking is enabled, the lock file ( <key>.tflock ) must also be included in the access controls. Amazon S3 supports fine-grained access control on a per-object-path basis using IAM policy. A full description of S3's access control mechanism is beyond the scope of this guide, but an example IAM policy granting access to only a single state object within an S3 bucket is shown below: { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\":",
+  "full_content": "\n...\nant to control access to reading the state file. If state locking is enabled, the lock file ( <key>.tflock ) must also be included in the access controls. Amazon S3 supports fine-grained access control on a per-object-path basis using IAM policy. A full description of S3's access control mechanism is beyond the scope of this guide, but an example IAM policy granting access to only a single state object within an S3 bucket is shown below: { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": \"s3:ListBucket\", \"Resource\": \"arn:aws:s3:::example-bucket\", \"Condition\": { \"StringEquals\": { \"s3:prefix\": \"path/to/state\" } } }, { \"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutO\n...\nS3 S3 Stores the state as a given key in a given bucket on Amazon S3 . This backend also supports state locking which can be enabled by setting the use_lockfile argument to true . Warning! It is highly recommended that you enable Bucket Versioning on the S3 bucket to allow for state recovery in the case of accidental deletions and human error. Example Configuration terraform { backend \"s3\" { bucket = \"mybucket\" key = \"path/to/my/key\" region = \"us-east-1\" } } This assumes we have a bucket created called mybucket . The Terraform state is written to the key path/to/my/key . Note that for the access credentials we recommend using a partial configuration . State Storage The S3 backend stores stat\n...\n called mybucket . The Terraform state is written to the key path/to/my/key . Note that for the access credentials we recommend using a partial configuration . State Storage The S3 backend stores state data in an S3 object at the path set by the key parameter in the S3 bucket indicated by the bucket parameter. Using the example shown above, the state would be stored at the path path/to/my/key in the bucket mybucket . When using workspaces , the state for the default workspace is stored at the location described above. Other workspaces are stored using the path <workspace_key_prefix>/<workspace_name>/<key> . The default workspace key prefix is env: and it can be configured using the parameter",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "S3",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/language/backend/s3",
+   "engine": "kiwix:devdocs_en_terraform_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3",
+  "url": "https://doi.org/10.1145/3477132.3483540",
+  "snippet": "This paper reports our experience applying lightweight formal methods to validate the correctness of ShardStore, a new key-value storage node implementation for the Amazon S3 cloud object storage service. By \"lightweight formal methods\" we mean a pragmatic approach to verifying the correctness of a production storage node that is under ongoing feature development by a full-time engineering team. We do not aim to achieve full formal verification, but instead emphasize automation, usability, and t",
+  "full_content": "This paper reports our experience applying lightweight formal methods to validate the correctness of ShardStore, a new key-value storage node implementation for the Amazon S3 cloud object storage service. By \"lightweight formal methods\" we mean a pragmatic approach to verifying the correctness of a production storage node that is under ongoing feature development by a full-time engineering team. We do not aim to achieve full formal verification, but instead emphasize automation, usability, and the ability to continually ensure correctness as both software and its specification evolve over time. Our approach decomposes correctness into independent properties, each checked by the most appropriate tool, and develops executable reference models as specifications to be checked against the implementation. Our work has prevented 16 issues from reaching production, including subtle crash consistency and concurrency problems, and has been extended by non-formal-methods experts to check new features and properties as ShardStore has evolved.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3",
+   "source": "https://doi.org/10.1145/3477132.3483540",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "s3fs-fuse/s3fs-fuse",
+  "url": "https://github.com/s3fs-fuse/s3fs-fuse",
+  "snippet": "FUSE-based file system backed by Amazon S3\n...\n . s3fs makes you operate files and directories in S3 bucket like a local file system. s3fs preserves the native object format for files, allowing use of other tools like AWS CLI . Features large subset of POSIX including reading/writing files, directories, symlinks, mode, uid/gid, and extended attributes compatible with Amazon S3, and other S3-based object stores allows random writes and appends large files via multi-part upload renames via server-",
+  "full_content": "FUSE-based file system backed by Amazon S3\n...\n . s3fs makes you operate files and directories in S3 bucket like a local file system. s3fs preserves the native object format for files, allowing use of other tools like AWS CLI . Features large subset of POSIX including reading/writing files, directories, symlinks, mode, uid/gid, and extended attributes compatible with Amazon S3, and other S3-based object stores allows random writes and appends large files via multi-part upload renames via server-side copy optional server-side encryption data integrity via MD5 hashes in-memory metadata caching local disk data caching user-specified regions, including Amazon GovCloud authenticate via v2 or v4 signatures Installation Many systems provide pre\n...\nT_ACCESS_KEY > /etc/passwd-s3fs chmod 600 /etc/passwd-s3fs Note2: You may also need to make sure netfs service is start on boot Limitations Generally S3 cannot offer the same performance or semantics as a local file system. More specifically: random writes or appends to files require rewriting the entire object, optimized with multi-part upload copy metadata operations such as listing directories have poor performance due to network latency non-AWS providers may have eventual consistency so reads can temporarily yield stale data (AWS offers read-after-write consistency since Dec 2020 ) no atomic renames of files or directories no coordination between multiple clients mounting the same bucket\n...\ns can temporarily yield stale data (AWS offers read-after-write consistency since Dec 2020 ) no atomic renames of files or directories no coordination between multiple clients mounting the same bucket no hard links inotify detects only local modifications, not external ones by other clients or tools References CSI for S3 - Kubernetes CSI driver docker-s3fs-client - Docker image containing s3fs goofys - similar to s3fs but has better performance and less POSIX compatibility s3backer - mount an S3 bucket as a single file S3Proxy - combine with s3fs to mount Backblaze B2, EMC Atmos, Microsoft Azure, and OpenStack Swift buckets s3ql - similar to s3fs but uses its own object format YAS3FS - simil",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "s3fs-fuse/s3fs-fuse",
+   "source": "https://github.com/s3fs-fuse/s3fs-fuse",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "tpyo/amazon-s3-php-class",
+  "url": "https://github.com/tpyo/amazon-s3-php-class",
+  "snippet": "A standalone Amazon S3 (REST) client for PHP 5/CURL\n...\n Last commit message Last commit date .gitignore .gitignore README.md README.md S3.php S3.php composer.json composer.json example-cloudfront.php example-cloudfront.php example-form.php example-form.php example-wrapper.php example-wrapper.php example.php example.php View all files Repository files navigation Amazon S3 PHP Class Usage OO method (e,g; $s3->getObject(...)): $ s3 = new S3 ( $ awsAccessKey , $ awsSecretKey ); Statically (e,g; S3:",
+  "full_content": "A standalone Amazon S3 (REST) client for PHP 5/CURL\n...\n Last commit message Last commit date .gitignore .gitignore README.md README.md S3.php S3.php composer.json composer.json example-cloudfront.php example-cloudfront.php example-form.php example-form.php example-wrapper.php example-wrapper.php example.php example.php View all files Repository files navigation Amazon S3 PHP Class Usage OO method (e,g; $s3->getObject(...)): $ s3 = new S3 ( $ awsAccessKey , $ awsSecretKey ); Statically (e,g; S3::getObject(...)): S3 :: setAuth ( $ awsAccessKey , $ awsSecretKey ); Object Operations Uploading objects Put an object from a file: S3 :: putObject ( S3 :: inputFile ( $ file , false ), $ bucketName , $ uploadName , S3 :: ACL_PUBLIC_READ ) Put an object fr\n...\nucket , $ srcName , $ bucketName , $ saveName , $ metaHeaders = array (), $ requestHeaders = array ()) Delete an object: S3 :: deleteObject ( $ bucketName , $ uploadName ) Bucket Operations Get a list of buckets: S3 ::listBuckets() // Simple bucket list S3 :: listBuckets ( true ) // Detailed bucket list Create a bucket: S3 :: putBucket ( $ bucketName ) Get the contents of a bucket: S3 :: getBucket ( $ bucketName ) Delete an empty bucket: S3 :: deleteBucket ( $ bucketName ) About A standalone Amazon S3 (REST) client for PHP 5/CURL Topics amazon-s3 aws aws-s3 libcurl s3 Resources Readme Activity Stars 1.0k stars Watchers 78 watching Forks 477 forks Report repository Releases Packages Used by C\n...\nrray (), $ requestHeaders = array ()) Delete an object: S3 :: deleteObject ( $ bucketName , $ uploadName ) Bucket Operations Get a list of buckets: S3 ::listBuckets() // Simple bucket list S3 :: listBuckets ( true ) // Detailed bucket list Create a bucket: S3 :: putBucket ( $ bucketName ) Get the contents of a bucket: S3 :: getBucket ( $ bucketName ) Delete an empty bucket: S3 :: deleteBucket ( $ bucketName ) About A standalone Amazon S3 (REST) client for PHP 5/CURL Topics amazon-s3 aws aws-s3 libcurl s3 Resources Readme Activity Stars 1.0k stars Watchers 78 watching Forks 477 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "tpyo/amazon-s3-php-class",
+   "source": "https://github.com/tpyo/amazon-s3-php-class",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

@@ -1,0 +1,36 @@
+{
+  "before": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 17,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 1,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.944,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0
+  },
+  "after": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 17,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 1,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "*Random Forest* usually builds deeper trees because its bagging mechanism naturally helps control variance without sacrificing individual tree complexity .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.07, confidence 0.65); The passage states that Random Forest trains hundreds of deep trees to reduce variance.; the decider doubts it (p 0.01, confidence 0.94); The source states that Random Forest typically uses deeper trees and its main statistical tendency is to reduce variance.; the decider doubts it (p 0.35, confidence 0.07); The source explicitly states that Random Forest trains deep trees and uses averaging to reduce variance."
+    }
+  ]
+}

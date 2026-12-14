@@ -1,0 +1,135 @@
+{
+  "summary": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Python determines which parent class to search first by using the C3 linearization method to establish the method resolution order (MRO) .",
+      "citations": [
+        "2",
+        "5",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Python now uses c3 linearization method to determine the method resolution order (MRO).",
+          "reason": "The passage states that Python uses the C3 linearization method to determine the MRO, which dictates the order in which parent classes are searched.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "C3 used in Python 2.3+ for Method Resolution Order.",
+          "reason": "The source confirms that C3 is the algorithm used by Python to determine the Method Resolution Order.",
+          "combined": false,
+          "decider_p": 0.9983,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Алгоритм, используемый преимущественно для получения устойчивой линеаризации иерархии множественного наследования в объектно-ориентированном программировании. Данная линеаризация используется для определения порядка, в котором должны наследоваться методы.",
+          "reason": "The source confirms that C3 is used for Method Resolution Order (MRO) but does not specify that this mechanism belongs to Python.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Python determines which parent class to search first by using the C3 linearization method to establish the method resolution order (MRO) [2, 5, 7].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "According to , Python now employs the C3 linearization method specifically to determine the method resolution order (MRO).",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Python now uses c3 linearization method to determine the method resolution order (MRO).",
+          "reason": "The source explicitly states that Python uses the C3 linearization method to determine the method resolution order.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "According to [2], Python now employs the C3 linearization method specifically to determine the method resolution order (MRO).",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The MRO must be consistent with the local multiple-inheritance order, and the algorithm incorporates a local parents list to verify this consistency .",
+      "citations": [
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The MRO needs to be consistent with the local multiple-inheritance order. The algorithm adds a local parents list to check the consistency.",
+          "reason": "The source explicitly states that MRO must be consistent with local multiple-inheritance order and that the algorithm uses a local parents list to check this consistency.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The MRO must be consistent with the local multiple-inheritance order, and the algorithm incorporates a local parents list to verify this consistency [2].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "This C3 algorithm is used predominantly to obtain a stable linearization of a multiple inheritance hierarchy in object-oriented programming .",
+      "citations": [
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "C3-Линеаризация (Method Resolution Order - MRO ) Алгоритм, используемый преимущественно для получения устойчивой линеаризации иерархии множественного наследования в объектно-ориентированном программировании.",
+          "reason": "The source explicitly states the purpose of the C3 algorithm is for obtaining a stable linearization of a multiple inheritance hierarchy.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This C3 algorithm is used predominantly to obtain a stable linearization of a multiple inheritance hierarchy in object-oriented programming [7].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

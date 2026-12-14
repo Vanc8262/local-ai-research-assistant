@@ -1,0 +1,554 @@
+{
+  "summary": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Analytics queries typically run significantly faster on Apache Parquet files than on CSV files due to several core architectural advantages of columnar storage and file organization:",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Apache Parquet stores columns together instead of rows, enabling 10-100x faster analytics queries and 5-10x better compression than CSV",
+          "reason": "The source explicitly states that Parquet enables significantly faster analytics queries due to its columnar storage architecture.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Analytics queries typically run significantly faster on Apache Parquet files than on CSV files due to several core architectural advantages of columnar storage and file organization: [9]",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Columnar Storage and Projection Efficiency: CSV is a row-oriented text format where data is stored row by row .",
+      "citations": [
+        "12",
+        "20"
+      ],
+      "checks": [
+        {
+          "index": "12",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source describes Parquet as columnar but does not explicitly state that CSV is row-oriented.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "20",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "CSV files store data row by row in plain text.",
+          "reason": "The source explicitly states that CSV files store data row by row.",
+          "combined": false,
+          "decider_p": 0.9191,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Columnar Storage and Projection Efficiency:** CSV is a row-oriented text format where data is stored row by row [12, 20].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "Consequently, to answer a query that only touches a few fields out of a wide table, a query engine reading a CSV file must scan and parse every single row and column, resulting in massive I/O overhead .",
+      "citations": [
+        "1",
+        "3",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In practical terms, Parquet files are typically several times smaller than the same data in CSV (DuckDB’s TPC-H benchmark found Parquet files 5 times smaller), and queries against Parquet run significantly faster, since the query engine reads only the relevant columns instead of scanning every row and field in the file.",
+          "reason": "The source explicitly states that Parquet avoids scanning every row and field, implying CSV must do so.",
+          "combined": false,
+          "decider_p": 0.9961,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passages explain why Parquet is efficient (columnar storage and skipping columns) but do not explicitly state that CSV must scan and parse every single row and column.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Even if only the “Department” and “Salary” columns are needed, every single row is accessed and read. This causes unnecessary I/O operations retrieving data from irrelevant columns.",
+          "reason": "The passage explains that in row-oriented storage like CSV, even when only specific columns are required, the engine must access and read every row, causing I/O overhead.",
+          "combined": false,
+          "decider_p": 0.989,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Consequently, to answer a query that only touches a few fields out of a wide table, a query engine reading a CSV file must scan and parse every single row and column, resulting in massive I/O overhead [1, 3, 16].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "In contrast, Apache Parquet is a columnar storage format that groups all values for a single column together on disk .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Unlike row-based storage formats such as CSV or JSON, Parquet groups all values for a single column together on disk.",
+          "reason": "The passage explicitly states that Parquet groups all values for a single column together on disk.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "In contrast, Apache Parquet is a columnar storage format that groups all values for a single column together on disk [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "When an analytical query requests specific columns, the Parquet reader can pull only those required column chunks and completely ignore the rest, reducing disk and network I/O by 80% to 95% .",
+      "citations": [
+        "1",
+        "3",
+        "9",
+        "21"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "unsupported",
+          "missing_facts": [
+            "80%",
+            "95%"
+          ],
+          "quote": "AWS reports that converting data to a columnar format such as Parquet cuts per-query costs by 30% to 90% on Amazon [...]",
+          "reason": "The source mentions a cost reduction of 30% to 90% but does not specify an 80% to 95% reduction in disk and network I/O.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [
+            "80%",
+            "95%"
+          ],
+          "quote": "When a query asks for three columns out of a wide table with two hundred fields, a Parquet reader pulls only those three columns and ignores the rest.",
+          "reason": "The passages confirm that Parquet readers pull only required columns but do not provide the specific quantitative reduction of 80% to 95% in I/O.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "I/O Overhead\nReads only requested columns\n80% - 95% reduction in disk / network I/O",
+          "reason": "The table explicitly states that reading only requested columns results in an 80% - 95% reduction in disk/network I/O.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "21",
+          "verdict": "partial",
+          "missing_facts": [
+            "80%",
+            "95%"
+          ],
+          "quote": "In Parquet, each column is stored and compressed on its own, so the engine can open just those two column chunks.",
+          "reason": "The source confirms that Parquet allows reading only required column chunks, but it does not provide the specific I/O reduction percentages (80% to 95%).",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "When an analytical query requests specific columns, the Parquet reader can pull only those required column chunks and completely ignore the rest, reducing disk and network I/O by 80% to 95% [1, 3, 9, 21].",
+      "verdict": "supported",
+      "support": "1 of 4"
+    },
+    {
+      "text": "Advanced Compression and Specialized Encodings: Because CSV lacks built-in compression and stores heterogeneous data types together in rows, files grow much larger .",
+      "citations": [
+        "2",
+        "16",
+        "20"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "CSV : Stores data in rows, which means every value is repeated fully, often resulting in larger files.",
+          "reason": "The source confirms that CSV stores data in rows, leading to data repetition and larger file sizes, and notes that CSV lacks compression.",
+          "combined": false,
+          "decider_p": 0.9931,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Row-based formats do not compress as efficiently as columnar formats because they store heterogeneous data types together.",
+          "reason": "The source explains that heterogeneous data types prevent efficient compression, but it does not explicitly state that this causes files to grow much larger.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "20",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "CSV files store data row by row in plain text. That makes them easy to open in Excel or load into basic databases, but it also makes them inefficient for large-scale analytics. CSV offers no built-in compression, so files grow quickly, and queries must scan every field.",
+          "reason": "The source states that CSV lacks built-in compression and stores data row by row, leading to files growing quickly.",
+          "combined": false,
+          "decider_p": 0.9922,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Advanced Compression and Specialized Encodings:** Because CSV lacks built-in compression and stores heterogeneous data types together in rows, files grow much larger [2, 16, 20].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Parquet stores homogeneous data types together within columns, enabling specialized encodings like dictionary encoding and run-length encoding (RLE), alongside robust compression codecs .",
+      "citations": [
+        "6",
+        "16"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Efficient Compression: The uniformity of data within a column allows for specialized encoding (like dictionary and RLE) that significantly reduces file size.",
+          "reason": "The source explicitly states that the uniformity of data within a column enables specialized encodings like dictionary and RLE.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "16",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Columnar formats, on the other hand, store homogeneous data types together, allowing for more effective compression algorithms that reduce storage costs and improve read performance.",
+          "reason": "The source confirms that homogeneous storage enables effective compression but does not mention specific encodings like dictionary encoding or RLE.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Parquet stores homogeneous data types together within columns, enabling specialized encodings like dictionary encoding and run-length encoding (RLE), alongside robust compression codecs [6, 16].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "This allows Parquet files to be significantly smaller (often several times smaller than equivalent CSVs) .",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In practical terms, Parquet files are typically several times smaller than the same data in CSV (DuckDB’s TPC-H benchmark found Parquet files 5 times smaller), and queries against Parquet run significantly faster, since the query engine reads only the relevant columns instead of scanning every row and field in the file.",
+          "reason": "The source explicitly states that Parquet files are typically several times smaller than CSV data, citing a specific benchmark.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In DuckDB’s TPC-H benchmarks at scale factor 20, Parquet files were 5x smaller than equivalent CSV files (3.2 GB vs 16 GB)",
+          "reason": "The source provides specific benchmarks showing Parquet files are 5x smaller than CSV files.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This allows Parquet files to be significantly smaller (often several times smaller than equivalent CSVs) [1, 2].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Smaller file sizes mean fewer bytes need to be transferred from disk during query execution .",
+      "citations": [
+        "6",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Smaller files mean less storage cost and, more importantly, less data to read from disk, leading to faster queries.",
+          "reason": "The source explicitly states that smaller files result in less data needing to be read from disk.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Better compression means smaller files, lower storage costs, and less data to transfer during query execution.",
+          "reason": "The source explicitly states that smaller files result in less data needing to be transferred during query execution.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Smaller file sizes mean fewer bytes need to be transferred from disk during query execution [6, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Predicate Pushdown and Data Skipping: Parquet files store built-in metadata and statistics (such as minimum and maximum values for each column in every row group) within the file footer .",
+      "citations": [
+        "4",
+        "5",
+        "22"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "At the end of the file sits the footer : the schema with every column's type, the location of each column chunk, and statistics such as the minimum and maximum value per column chunk.",
+          "reason": "The passage explicitly states that the file footer contains statistics such as the minimum and maximum value per column chunk.",
+          "combined": false,
+          "decider_p": 0.9782,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Parquet stores min/max statistics for each column in every row group (in the footer metadata): [...]",
+          "reason": "The passage explicitly states that Parquet stores min/max statistics for each column in every row group within the footer metadata.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "22",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The footer is stored at the end of the file and contains the metadata you need to read surgically: the offset (where to seek), size (how much to read), and statistics (min/max/nulls) for every column chunk in every row group.",
+          "reason": "The passage explicitly states that the file footer contains metadata and statistics, including min/max values, for every column chunk in every row group.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Predicate Pushdown and Data Skipping:** Parquet files store built-in metadata and statistics (such as minimum and maximum values for each column in every row group) within the file footer [4, 5, 22].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "This structure enables features like *predicate pushdown* and *row-group skipping*, where the query engine evaluates filter conditions against the metadata and entirely bypasses or skips massive sections of the file that do not match the query criteria .",
+      "citations": [
+        "4",
+        "5",
+        "7",
+        "22"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The reader checks the hour against those ranges, skips the nine row groups that cannot contain it, and decodes just the time and temperature columns from the one that can.",
+          "reason": "The passage explicitly describes how the reader uses metadata (ranges) to perform predicate pushdown and skip entire row groups.",
+          "combined": false,
+          "decider_p": 0.9985,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Predicate pushdown skips entire row groups using min/max metadata",
+          "reason": "The source explicitly states that predicate pushdown skips entire row groups using min/max metadata stored in the file.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Column statistics help skip row groups that cannot match a filter.",
+          "reason": "The source explicitly states that column statistics enable the skipping of row groups that do not match a filter.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "22",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Predicate pushdown lets you skip entire row groups without reading them.",
+          "reason": "The passage explicitly states that predicate pushdown allows skipping entire row groups based on statistics.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "This structure enables features like *predicate pushdown* and *row-group skipping*, where the query engine evaluates filter conditions against the metadata and entirely bypasses or skips massive sections of the file that do not match the query criteria [4, 5, 7, 22].",
+      "verdict": "supported",
+      "support": "4 of 4"
+    },
+    {
+      "text": "CSV files generally lack these built-in optimizations, forcing engines to read entire files or unindexed structures .",
+      "citations": [
+        "4",
+        "15",
+        "20"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For analytics, yes. Parquet is columnar, compressed, typed, and carries statistics that let readers skip data, so it is smaller on disk and much faster to query. CSV is better for small files, human-readable exports, and systems that only accept CSV.",
+          "reason": "The source contrasts Parquet's ability to use statistics to skip data with CSV's limitations, implying CSV lacks these optimizations.",
+          "combined": false,
+          "decider_p": 0.9328,
+          "decider_error": ""
+        },
+        {
+          "index": "15",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Therefore, this query will stress the filter pushdown, which is supported by the Parquet reader but not the CSV reader, and the projection pushdown, which is supported by both.",
+          "reason": "the decider doubts it (p 0.67, confidence 0.09); The source explicitly states that CSV readers lack optimizations like filter pushdown.",
+          "combined": false,
+          "decider_p": 0.6707,
+          "decider_error": ""
+        },
+        {
+          "index": "20",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "CSV offers no built-in compression, so files grow quickly, and queries must scan every field.",
+          "reason": "The source explicitly states that CSV lacks built-in compression and requires queries to scan every field.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "CSV files generally lack these built-in optimizations, forcing engines to read entire files or unindexed structures [4, 15, 20].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "CPU Cache Efficiency: Storing contiguous arrays in a columnar format aligns better with CPU cache lines, leading to optimal processing efficiency during aggregation loops compared to row-based formats .",
+      "citations": [
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "| Metric | Row-Oriented (CSV / JSON) | Columnar (Apache Parquet) | Impact on Analytics |\n| CPU Cache Efficiency | Poor (L1/L2 cache filled with discarded attributes) | Optimal (Contiguous arrays match CPU cache lines) | Up to 10x faster aggregation loops |",
+          "reason": "The source explicitly states that columnar formats are optimal because contiguous arrays match CPU cache lines, leading to faster aggregation loops.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**CPU Cache Efficiency:** Storing contiguous arrays in a columnar format aligns better with CPU cache lines, leading to optimal processing efficiency during aggregation loops compared to row-based formats [9].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Benchmarks consistently reflect these performance differences: analytical workloads (such as DuckDB TPC-H benchmarks) run roughly 7 to 10 times faster on Parquet than on CSV, with complex joins and specific aggregations completing exponentially faster on Parquet .",
+      "citations": [
+        "1",
+        "2",
+        "4"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "In the same DuckDB TPC-H benchmark, analytical queries ran 7 to 10 times faster on Parquet than CSV, with a complex join completing in 2 seconds on Parquet versus 20 seconds on CSV.",
+          "reason": "The source supports the 7 to 10 times faster claim and the specific join example, but it does not use the term 'exponentially faster'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "In DuckDB’s TPC-H benchmarks at scale factor 20, Parquet files were 5x smaller than equivalent CSV files (3.2 GB vs 16 GB) and ran analytical queries 7-10x faster, with complex joins completing in 2 seconds on Parquet versus 20 seconds on CSV.",
+          "reason": "The source provides specific figures from DuckDB TPC-H benchmarks showing 7-10x faster analytical queries and faster complex joins on Parquet.",
+          "combined": false,
+          "decider_p": 0.9972,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Query CSV CSV + gzip Parquet (Snappy) Parquet (ZSTD)\nFull read, 10 columns 749 809 69 75 mean(temperature) 129 764 8.6 9.4 Group by site 154 765 23.3 28.0 One-hour time window 665 797 7.0 10.1",
+          "reason": "The source provides specific speed comparisons (e.g., 6.6x to 10.8x faster for certain queries) but does not mention DuckDB TPC-H benchmarks or use the term 'exponentially faster'.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Benchmarks consistently reflect these performance differences: analytical workloads (such as DuckDB TPC-H benchmarks) run roughly 7 to 10 times faster on Parquet than on CSV, with complex joins and specific aggregations completing exponentially faster on Parquet [1, 2, 4].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    }
+  ]
+}

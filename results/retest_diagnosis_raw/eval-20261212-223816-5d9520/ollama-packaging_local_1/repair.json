@@ -1,0 +1,36 @@
+{
+  "before": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.857,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "after": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "Ollama models are packaged in the GGUF format, which is used in the popular llama.cpp and ollama frameworks .",
+      "after": "GGUF is used in the popular llama.cpp and ollama frameworks [3].",
+      "reason": "The source states that GGUF is a quantization method used by the frameworks, but it does not explicitly state that Ollama models are packaged in the GGUF format."
+    }
+  ]
+}

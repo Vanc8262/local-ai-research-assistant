@@ -1,0 +1,665 @@
+{
+  "summary": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Anthropic's Model Context Protocol (MCP) is an open standard designed to connect AI assistants and applications (such as the Claude Desktop app or AI-powered IDEs) seamlessly to external data systems, tools, and resources .",
+      "citations": [
+        "1",
+        "2",
+        "3",
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Anthropic have released a new open standard for connecting \"AI assistants to the systems where data lives\".",
+          "reason": "The source confirms the protocol is an open standard designed to connect AI assistants to data systems seamlessly.",
+          "combined": false,
+          "decider_p": 0.9906,
+          "decider_error": ""
+        },
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol (MCP) is an open standard designed to provide a universal method for AI models, primarily LLMs, to interact with external data sources and tools.",
+          "reason": "the decider doubts it (p 0.41, confidence 0.02); The source explicitly states that MCP is an open standard designed to allow AI models to interact with external data sources and tools.",
+          "combined": false,
+          "decider_p": 0.411,
+          "decider_error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol (MCP) is an open standard that enables AI applications to connect seamlessly with external data sources, tools, and systems.",
+          "reason": "The source confirms MCP is an open standard for connecting AI to external resources, but it does not mention Anthropic as the creator.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Model Context Protocol (MCP) is an open protocol created by Anthropic to standardize how AI models connect to external data sources and tools.",
+          "reason": "The source explicitly defines MCP as an open protocol created by Anthropic to standardize connections to external data sources and tools.",
+          "combined": false,
+          "decider_p": 0.9636,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Anthropic's Model Context Protocol (MCP) is an open standard designed to connect AI assistants and applications (such as the Claude Desktop app or AI-powered IDEs) seamlessly to external data systems, tools, and resources [1, 2, 3, 5].",
+      "verdict": "supported",
+      "support": "2 of 4"
+    },
+    {
+      "text": "Rather than requiring developers to build and maintain custom, fragmented integrations for every combination of AI model and data source, MCP acts as a universal standard (often compared to a \"USB for AI\") to solve this integration complexity .",
+      "citations": [
+        "3",
+        "9",
+        "10",
+        "14"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The context protocol addresses a critical challenge in building AI agents: the \"N×M integration problem.\" Without a standardized protocol, each AI application must integrate directly with every external service, creating N×M separate integrations where N represents the number of tools and M represents the number of clients. This approach quickly becomes impossible to scale. The Model Context Protocol MCP solves this by requiring each client and each MCP server to implement the protocol just once, reducing total integrations from N×M to N+M.",
+          "reason": "The source supports the claim that MCP is a universal standard that solves integration complexity, but it does not mention the 'USB for AI' analogy.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Standard for AI Connectivity MCP is a universal, open standard designed to connect AI systems with external data and tools. Its core purpose, as Anthropic describes, is to replace fragmented integrations with a single protocol, enabling developers to build secure, two-way connections between their AI and any external functionality required to complete a task. Think of it as a “USB for AI,” standardizing how AI models interact with tools, databases, and actions, regardless of their source.",
+          "reason": "The passages explicitly state that MCP is a universal standard designed to replace fragmented integrations and is compared to a \"USB for AI.\"",
+          "combined": false,
+          "decider_p": 1.0,
+          "decider_error": ""
+        },
+        {
+          "index": "10",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It provides a universal, open standard for connecting AI systems with data sources, replacing fragmented integrations with a single protocol.",
+          "reason": "The source confirms MCP is a universal standard that replaces fragmented integrations, but it does not mention the 'USB for AI' comparison.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "14",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The MCP is intended to solve the \"MxN\" problem: the combinatorial difficulty of integrating M different LLMs with N different tools. Instead, MCP provides a standard protocol that LLM vendors and tool builders can follow.",
+          "reason": "The source supports the claim that MCP solves the integration complexity and acts as a standard, but it does not mention the 'USB for AI' comparison.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Rather than requiring developers to build and maintain custom, fragmented integrations for every combination of AI model and data source, MCP acts as a universal standard (often compared to a \"USB for AI\") to solve this integration complexity [3, 9, 10, 14].",
+      "verdict": "supported",
+      "support": "1 of 4"
+    },
+    {
+      "text": "The protocol operates using a structured architecture involving three core software layers :",
+      "citations": [
+        "4",
+        "7",
+        "9"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The protocol uses JSON-RPC 2.0 messages to establish communication between:\n* Hosts: LLM applications that initiate connections\n* Clients: Connectors within the host application\n* Servers: Services that provide context and capabilities [...]",
+          "reason": "The source defines the three core interacting components of the protocol: Hosts, Clients, and Servers.",
+          "combined": false,
+          "decider_p": 0.9966,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "How MCP works: hosts, clients, and servers\n- Host. The AI application the user interacts with, for example Claude Code, Cursor, or a custom agent you built.\n- Client. A connector inside the host. The host creates one client for each server it talks to.\n- Server. A program that exposes capabilities. It might wrap a database, a file system, a SaaS product, or your own HTTP API.",
+          "reason": "The passages explicitly define the three core components of the architecture: Host, Client, and Server.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": ""
+        },
+        {
+          "index": "9",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MCP operates on a client-server architecture, consisting of three key components:\n- Host: The AI system itself (e.g., AI applications, LLM agents, Claude Desktop).\n- Client: The connection handler between the host and servers.\n- Server: Any program exposing capabilities or data to the host (e.g., local files, databases, APIs).",
+          "reason": "The source explicitly states that the protocol operates on a client-server architecture consisting of three key components.",
+          "combined": false,
+          "decider_p": 0.999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The protocol operates using a structured architecture involving three core software layers [4, 7, 9]:",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Hosts: The underlying AI applications or environments that coordinate capabilities and interact with the user (e.g., Claude Desktop, Claude Code, or IDEs) .",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The Role of MCP Hosts MCP hosts provide the AI application layer that coordinates MCP clients and server capabilities. Examples include Claude Desktop, Claude Code, AI-powered IDEs, and other platforms where AI agents operate.",
+          "reason": "The source explicitly defines MCP hosts as the AI application layer that coordinates capabilities and lists the examples provided in the claim.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Host. The AI application the user interacts with, for example Claude Code, Cursor, or a custom agent you built.",
+          "reason": "The source explicitly defines the Host as the AI application the user interacts with, providing relevant examples.",
+          "combined": false,
+          "decider_p": 0.9555,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Hosts:** The underlying AI applications or environments that coordinate capabilities and interact with the user (e.g., Claude Desktop, Claude Code, or IDEs) [3, 7].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Clients: Connectors embedded within the host application that manage 1-to-1 connections with each available MCP server .",
+      "citations": [
+        "3",
+        "5",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each client typically maintains a one-to-one connection with an MCP server and manages lifecycle, authentication, and transport details through a structu",
+          "reason": "The source states that MCP clients are components within host applications and maintain a one-to-one connection with an MCP server.",
+          "combined": false,
+          "decider_p": 0.8759,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Inside the host, an MCP client component manages 1-to-1 connections with each available MCP server.",
+          "reason": "The source explicitly states that the MCP client component, which is inside the host, manages 1-to-1 connections with each available MCP server.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Client. A connector inside the host. The host creates one client for each server it talks to.",
+          "reason": "The source defines the client as a connector inside the host and confirms the 1-to-1 connection requirement.",
+          "combined": false,
+          "decider_p": 0.9546,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Clients:** Connectors embedded within the host application that manage 1-to-1 connections with each available MCP server [3, 5, 7].",
+      "verdict": "supported",
+      "support": "3 of 3"
+    },
+    {
+      "text": "Servers: Independent programs or micro-services that \"translate\" external data sources, databases, local file systems, or APIs into the protocol’s standardized format .",
+      "citations": [
+        "1",
+        "5",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source mentions that MCP servers connect to data sources but does not explicitly define their function as translating data into the protocol's standardized format.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Each MCP server is basically a little program that “translates” a specific data source or service into the protocol’s standards.",
+          "reason": "The source explicitly states that MCP servers are programs that translate specific data sources or services into the protocol's standards.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Server. A program that exposes capabilities. It might wrap a database, a file system, a SaaS product, or your own HTTP API.",
+          "reason": "The source defines a server as a program that wraps external data sources like databases, file systems, and APIs.",
+          "combined": false,
+          "decider_p": 0.9875,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Servers:** Independent programs or micro-services that \"translate\" external data sources, databases, local file systems, or APIs into the protocol’s standardized format [1, 5, 7].",
+      "verdict": "supported",
+      "support": "2 of 3"
+    },
+    {
+      "text": "Communication between MCP clients and servers is bidirectional, message-driven, and stateful, relying on the lightweight JSON-RPC 2.0 protocol .",
+      "citations": [
+        "3",
+        "4",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Client-server communication in the Model Context Protocol is bidirectional and message-driven using JSON-RPC 2.0 over the transport layer.",
+          "reason": "the decider doubts it (p 0.02, confidence 0.85); The source confirms the communication is bidirectional, message-driven, and uses JSON-RPC 2.0, and also mentions stateful communication.",
+          "combined": false,
+          "decider_p": 0.0209,
+          "decider_error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Key Details Base Protocol JSON-RPC message format\nStateful connections",
+          "reason": "The source confirms the use of JSON-RPC 2.0 messages and explicitly lists 'Stateful connections' under Key Details.",
+          "combined": false,
+          "decider_p": 0.8984,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Regardless of transport, every message follows the JSON-RPC 2.0 specification, keeping formats predictable across languages and making diagnostics straightforward with standard logs and inspection tools.",
+          "reason": "The source confirms the message-driven nature and the use of JSON-RPC 2.0, but it does not mention whether the communication is stateful.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Communication between MCP clients and servers is **bidirectional, message-driven, and stateful**, relying on the lightweight **JSON-RPC 2.0** protocol [3, 4, 8].",
+      "verdict": "supported",
+      "support": "1 of 3"
+    },
+    {
+      "text": "Transport Layers: Messages can travel across different channels depending on whether the server is local or remote .",
+      "citations": [
+        "5",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These messages can travel over different channels (transports): MCP supports both STDIO communication (ideal when the server runs locally, using standard input/output) and HTTP with SSE (Server-Sent Events) for networked scenarios.",
+          "reason": "The source specifies that STDIO is used for local servers and HTTP/SSE is used for networked scenarios.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Transport Layer MCP supports multiple transports depending on where components run. On a single machine, stdio provides simple input/output streams that work well for desktop use, CLI tooling, and local development. For remote scenarios, HTTP is used, typically with Server-Sent Events for streaming responses, with streamable-HTTP as a current industry standard.",
+          "reason": "The passage explicitly states that transport depends on where components run and provides examples of stdio for local and HTTP for remote scenarios.",
+          "combined": false,
+          "decider_p": 0.9998,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Transport Layers:** Messages can travel across different channels depending on whether the server is local or remote [5, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "For local setups (such as a program accessing files on a computer), MCP supports STDIO (standard input/output) .",
+      "citations": [
+        "5"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These messages can travel over different channels (transports): MCP supports both STDIO communication (ideal when the server runs locally, using standard input/output) and HTTP with SSE (Server-Sent Events) for networked scenarios.",
+          "reason": "The source explicitly states that MCP supports STDIO communication for local servers.",
+          "combined": false,
+          "decider_p": 0.9999,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For local setups (such as a program accessing files on a computer), MCP supports **STDIO** (standard input/output) [5].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "For networked or remote scenarios, it uses HTTP with Server-Sent Events (SSE) or streamable HTTP to stream responses .",
+      "citations": [
+        "5",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "5",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "These messages can travel over different channels (transports): MCP supports both STDIO communication (ideal when the server runs locally, using standard input/output) and HTTP with SSE (Server-Sent Events) for networked scenarios.",
+          "reason": "The source explicitly states that MCP uses HTTP with SSE for networked scenarios.",
+          "combined": false,
+          "decider_p": 0.9992,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "For remote scenarios, HTTP is used, typically with Server-Sent Events for streaming responses, with streamable-HTTP as a current industry standard.",
+          "reason": "The source explicitly states that for remote scenarios, HTTP is used with Server-Sent Events or streamable-HTTP for streaming responses.",
+          "combined": false,
+          "decider_p": 0.9996,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For networked or remote scenarios, it uses **HTTP with Server-Sent Events (SSE)** or streamable HTTP to stream responses [5, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "Regardless of the transport method, the message format and semantics remain identical .",
+      "citations": [
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Regardless of transport, every message follows the JSON-RPC 2.0 specification, keeping formats predictable across languages and making diagnostics straightforward with standard logs and inspection tools. [...] Because the protocol surface is the same, switching transports does not change tool contracts, error semantics, or how requests and responses are traced.",
+          "reason": "The source states that regardless of transport, messages follow the JSON-RPC 2.0 specification and that switching transports does not change error semantics or tool contracts.",
+          "combined": false,
+          "decider_p": 0.9968,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Regardless of the transport method, the message format and semantics remain identical [8].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Capabilities and Discovery: When the host launches, its MCP client connects to configured servers and uses a standard capability exchange to enumerate available features and establish protocol version compatibility .",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Protocol Version Compatibility: The protocol includes mechanisms for negotiating version compatibility, ensuring smooth interoperability between clients and servers even as the standard evolves.",
+          "reason": "The passages confirm version compatibility and client-server connection but do not mention a 'standard capability exchange' for enumerating features.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "It starts with discovery. When the host launches, its MCP client connects to the configured servers – PostgreSQL and email in this case – and enumerates their capabilities through a standard capability exchange defined by the protocol.",
+          "reason": "The passage supports the discovery process and capability enumeration but does not mention establishing protocol version compatibility.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": ""
+        },
+        {
+          "index": "2+8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[8] When the host launches, its MCP client connects to the configured servers – PostgreSQL and email in this case – and enumerates their capabilities through a standard capability exchange defined by the protocol. | [2] Protocol Version Compatibility: The protocol includes mechanisms for negotiating version compatibility, ensuring smooth interoperability between clients and servers even as the standard evolves.",
+          "reason": "Source 8 describes the host launching, the client connecting, and the capability exchange for enumeration, while Source 2 confirms the mechanism for establishing protocol version compatibility.",
+          "combined": true,
+          "decider_p": 0.9939,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Capabilities and Discovery:** When the host launches, its MCP client connects to configured servers and uses a standard capability exchange to enumerate available features and establish protocol version compatibility [2, 8].",
+      "verdict": "supported",
+      "support": "0 of 2 (together)"
+    },
+    {
+      "text": "Primitives (Core Message Types): Interactions are standardized using core message primitives :",
+      "citations": [
+        "2",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Primitives: A well-defined set of core message types that standardize interactions between clients and servers.",
+          "reason": "The source explicitly states that primitives are a well-defined set of core message types that standardize interactions.",
+          "combined": false,
+          "decider_p": 0.9995,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The MCP spec defines a set of JSON-RPC messages for communication between Clients and Servers; these messages implement building blocks called primitives.",
+          "reason": "The source states that the MCP specification uses JSON-RPC messages to implement building blocks called primitives.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Primitives (Core Message Types):** Interactions are standardized using core message primitives [2, 6]:",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "*Server-side primitives* include Resources (data and context for the model to read), Prompts (templated workflows), and Tools (executable functions for the AI model) .",
+      "citations": [
+        "4",
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "4",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Servers offer any of the following features to clients:\n* Resources: Context and data, for the user or the AI model to use\n* Prompts: Templated messages and workflows for users\n* Tools: Functions for the AI model to execute",
+          "reason": "The source explicitly lists Resources, Prompts, and Tools as features offered by servers, matching the definitions provided in the claim.",
+          "combined": false,
+          "decider_p": 0.9959,
+          "decider_error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Servers support three primitives: Prompts, Resources, and Tools; Clients support two: Roots and Sampling.\nPrompts are instructions or templates for instructions. Resources are structured data which can be included in the LLM prompt context. Tools are \"executable functions\" which LLMs can call to retrieve information or perform action",
+          "reason": "The source explicitly lists the three server primitives and provides definitions matching the claim's descriptions for Prompts, Resources, and Tools.",
+          "combined": false,
+          "decider_p": 0.9982,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Server-side primitives* include **Resources** (data and context for the model to read), **Prompts** (templated workflows), and **Tools** (executable functions for the AI model) [4, 6].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "*Client-side primitives* include Roots (filesystem entry points giving servers access to client-side files) and Sampling (allowing servers to request completions/generations from a client-side LLM) .",
+      "citations": [
+        "6"
+      ],
+      "checks": [
+        {
+          "index": "6",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The MCP spec defines a set of JSON-RPC messages for communication between Clients and Servers; these messages implement building blocks called primitives . Servers support three primitives: Prompts, Resources, and Tools; Clients support two: Roots and Sampling. Roots are an entry point into a filesystem and give Servers access to files on the Client side. Sampling lets Servers request \"completions\" or \"generations\" from a Client-side LLM.",
+          "reason": "The source explicitly states that Clients support Roots and Sampling and provides the exact definitions for both primitives.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "*Client-side primitives* include **Roots** (filesystem entry points giving servers access to client-side files) and **Sampling** (allowing servers to request completions/generations from a client-side LLM) [6].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "Execution Flow: The language model never communicates directly with the server; instead, the host and its clients stay in total control .",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "The MCP host aggregates prompts, conversation state, and client responses to orchestrate multi-tool workflows.",
+          "reason": "the decider doubts it (p 0.06, confidence 0.67); The MCP host and clients are described as coordinating and orchestrating the interaction, implying the language model does not communicate directly with the server.",
+          "combined": false,
+          "decider_p": 0.0597,
+          "decider_error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The model never talks to the server directly. The host stays in control of what gets called and what the user sees, which is the whole point of the separation.",
+          "reason": "The source explicitly states that the model does not communicate directly with the server and that the host maintains control.",
+          "combined": false,
+          "decider_p": 0.9997,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "**Execution Flow:** The language model never communicates directly with the server; instead, the host and its clients stay in total control [3, 7].",
+      "verdict": "supported",
+      "support": "1 of 2"
+    },
+    {
+      "text": "For example, when an AI determines it needs to run a task (such as a database query), the client serializes this intent into a structured JSON-RPC request and sends it over the transport layer to the corresponding MCP server .",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "Client-server communication in the Model Context Protocol is bidirectional and message-driven using JSON-RPC 2.0 over the transport layer. MCP clients call methods to fetch resources or invoke tools, while MCP servers return results, stream partial outputs, and send notifications with relevant information.",
+          "reason": "The passages state that MCP clients use JSON-RPC over the transport layer to call methods to fetch resources or invoke tools.",
+          "combined": false,
+          "decider_p": 0.9793,
+          "decider_error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "The AI determines it must run a database query, constructs a JSON-RPC request that includes the SQL and parameters, and sends it to the PostgreSQL MCP server using the agreed transport.",
+          "reason": "The passage explicitly states that the AI constructs a JSON-RPC request for a database query and sends it using the agreed transport to the MCP server.",
+          "combined": false,
+          "decider_p": 0.9987,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "For example, when an AI determines it needs to run a task (such as a database query), the client serializes this intent into a structured JSON-RPC request and sends it over the transport layer to the corresponding MCP server [3, 8].",
+      "verdict": "supported",
+      "support": "2 of 2"
+    },
+    {
+      "text": "The server processes the request, performs the action against its data source, and returns results, partial output streams, or notifications back to the client .",
+      "citations": [
+        "3"
+      ],
+      "checks": [
+        {
+          "index": "3",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "MCP clients call methods to fetch resources or invoke tools, while MCP servers return results, stream partial outputs, and send notifications with relevant information.",
+          "reason": "The passage explicitly states that MCP servers return results, stream partial outputs, and send notifications back to the client.",
+          "combined": false,
+          "decider_p": 0.9764,
+          "decider_error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The server processes the request, performs the action against its data source, and returns results, partial output streams, or notifications back to the client [3].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    }
+  ]
+}

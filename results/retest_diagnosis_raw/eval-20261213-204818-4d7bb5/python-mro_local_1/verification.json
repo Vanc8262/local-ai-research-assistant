@@ -1,0 +1,148 @@
+{
+  "summary": {
+    "claims": 2,
+    "uncited": 0,
+    "supported": 2,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "claims": [
+    {
+      "text": "Source discusses method resolution order (MRO) in the context of a single base class and mentions that a metaclass can define `mro()` to provide a custom tuple for `__mro__` .",
+      "citations": [
+        "1"
+      ],
+      "checks": [
+        {
+          "index": "1",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "A metaclass can define mro() , which will provide a custom tuple for the __mro__ of child classes to contain when defined.",
+          "reason": "The passage explicitly states that a metaclass can define mro() to provide a custom tuple for __mro__, supporting the claim.",
+          "combined": false,
+          "decider_p": 0.9752,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "Source discusses method resolution order (MRO) in the context of a single base class and mentions that a metaclass can define `mro()` to provide a custom tuple for `__mro__` [1].",
+      "verdict": "supported",
+      "support": "1 of 1"
+    },
+    {
+      "text": "The remaining sources address topics such as genetic algorithm crossover operators , parenthesis checking algorithms , C++ exception wrapping with SWIG , mythological stories involving pythons , statistical hypothesis testing reports , hyperparameter tuning with grid search , and web scraping projects , none of which describe Python's multiple inheritance resolution mechanism.",
+      "citations": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "checks": [
+        {
+          "index": "2",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The source discusses implementing crossover operators like uniform crossover but does not mention Python's multiple inheritance resolution mechanism.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "3",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "none of which describe Python's multiple inheritance resolution mechanism.",
+          "reason": "the model's quote is not in the source: The claim states that the source covers specific topics but does not discuss Python's multiple inheritance resolution mechanism, which aligns with the description of the source as a parenthesis checker.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "4",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The provided passages discuss creating wrappers for C++ exceptions in Python but do not mention genetic algorithms, parenthesis checking, mythological stories, statistical hypothesis testing, hyperparameter tuning, or web scraping.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "5",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The provided passages describe mythological stories involving pythons and do not mention genetic algorithms, C++, or multiple inheritance resolution mechanisms.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "6",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "Topics data-analysis effect-size hypothesis-testing python statistics",
+          "reason": "the decider doubts it (p 0.39, confidence 0.03); The passage confirms the source covers hypothesis testing and Python statistics while omitting the other unrelated topics listed in the claim.",
+          "combined": false,
+          "decider_p": 0.3911,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "7",
+          "verdict": "partial",
+          "missing_facts": [],
+          "quote": "none of which describe Python's multiple inheritance resolution mechanism.",
+          "reason": "the model's quote is not in the source: The passage confirms the listed topics are about hyperparameter tuning via grid search and does not mention multiple inheritance resolution.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "8",
+          "verdict": "unsupported",
+          "missing_facts": [],
+          "quote": "",
+          "reason": "The passages discuss web scraping and appointment scheduling but contain no mention of genetic algorithms, parenthesis checking, C++, myths, statistics, hyperparameters, or multiple inheritance.",
+          "combined": false,
+          "decider_p": null,
+          "decider_error": "",
+          "error": ""
+        },
+        {
+          "index": "2+3+4+5+6+7+8",
+          "verdict": "supported",
+          "missing_facts": [],
+          "quote": "[2] python genetic-algorithms genetic-programming crossover-operators | [3] About This repository is of an algorithm that decides if a string is correct or incorrect depending on the pattern of the parenthesis. | [4] Situation I want to create a Python language binding for a C++ API using SWIG. Some of the API functions may throw exceptions. | [5] One day, the elder wife's daughter goes to work in the paddy fields and shoos away the birds, when she hears a voice in the forest telling the girl a snake will marry her. | [6] Hypothesis testing on 486 students: assumption checks decide the test, every result reported with an effect size. | [7] In machine learning, grid search refers to multiple runs to find the optimal value of parameter(s)/hyperparameter(s) of a model | [8] About Web scraping of the site MyAnimeList in order to build a search engine on the anime list based on a query over the description of it.",
+          "reason": "The provided passages confirm that the listed sources cover genetic algorithm crossover operators, parenthesis checking algorithms, C++ exception wrapping with SWIG, mythological stories involving pythons, statistical hypothesis testing reports, hyperparameter tuning with grid search, and web scraping projects respectively.",
+          "combined": true,
+          "decider_p": 0.8353,
+          "decider_error": "",
+          "error": ""
+        }
+      ],
+      "inherited": false,
+      "raw": "The remaining sources address topics such as genetic algorithm crossover operators [2], parenthesis checking algorithms [3], C++ exception wrapping with SWIG [4], mythological stories involving pythons [5], statistical hypothesis testing reports [6], hyperparameter tuning with grid search [7], and web scraping projects [8], none of which describe Python's multiple inheritance resolution mechanism.",
+      "verdict": "supported",
+      "support": "0 of 7 (together)"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "before": {
+    "claims": 15,
+    "uncited": 1,
+    "supported": 13,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.933,
+    "citation_accuracy": 0.929,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "after": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Ollama packages and serves models on a local machine through an architecture that combines container-like registries, explicit configuration text files, standardized weight containers, and a background server.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "Inference Engine: Ollama primarily runs models through a backend derived from llama.cpp (which directly utilizes the GGML/GGUF tensor framework and can interact natively with Go or C++ layers) , , , .",
+      "after": "**Inference Engine:** Ollama primarily runs models through a backend derived from **llama.cpp** (which directly utilizes the GGML/GGUF tensor framework and can interact natively with Go or C++ layers) [26].",
+      "reason": "The passages confirm that Ollama is a Go application that wraps the C++ inference engine llama.cpp, which uses the GGUF format."
+    }
+  ]
+}

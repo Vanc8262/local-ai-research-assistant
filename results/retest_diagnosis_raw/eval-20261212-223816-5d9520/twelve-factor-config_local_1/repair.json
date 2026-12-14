@@ -1,0 +1,36 @@
+{
+  "before": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.8,
+    "dangling_citations": 2,
+    "doubted": 2,
+    "decider_errors": 0
+  },
+  "after": {
+    "claims": 4,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 2,
+    "doubted": 0,
+    "decider_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The variables in the configuration might change with different app versions, including additions, removals, or modifications . specifies that a twelve-factor application must have deployment-specific configuration stored in environment variables and not in the code .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.43, confidence 0.01); The source states that twelve-factor apps use environment variables for configuration and that these variables can change with different app versions.; The source supports the requirement for environment variables but does not mention that configuration variables change with different app versions.; the decider doubts it (p 0.62, confidence 0.04); The sources confirm that configuration variables can change across versions and that twelve-factor applications must use environment variables for deployment-specific configuration."
+    }
+  ]
+}

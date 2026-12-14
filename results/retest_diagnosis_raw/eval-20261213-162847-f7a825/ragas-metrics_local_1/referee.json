@@ -1,0 +1,409 @@
+{
+  "summary": {
+    "statements": 17,
+    "cited": 17,
+    "uncited": 0,
+    "supported": 15,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.118,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The Ragas framework uses a suite of metrics to evaluate both the retrieval and generation stages of a RAG pipeline .",
+      "raw": "The Ragas framework uses a suite of metrics to evaluate both the retrieval and generation stages of a RAG pipeline [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These metrics evaluate different dimensions of RAG architectures, such as the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit context faithfully, and the quality of the generation itself .",
+      "raw": "These metrics evaluate different dimensions of RAG architectures, such as the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit context faithfully, and the quality of the generation itself [4, 5].",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework includes retrieval evaluation metrics that score whether the retriever returned the right chunks in the right order, which checks whether the right chunks came back .",
+      "raw": "The framework includes retrieval evaluation metrics that score whether the retriever returned the right chunks in the right order, which checks whether the right chunks came back [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Context Precision",
+      "raw": "**Context Precision** [1]",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Context Recall",
+      "raw": "**Context Recall [3]**",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Context Entities Recall",
+      "raw": "**Context Entities Recall** [1]",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Noise Sensitivity",
+      "raw": "**Noise Sensitivity** [1]",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Recall@K and MRR",
+      "raw": "**Recall@K and MRR** [8]",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Generation metrics check whether the answer used the retrieved context well .",
+      "raw": "Generation metrics check whether the answer used the retrieved context well [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These metrics assess the quality of the generation and how the LLM exploits the passages .",
+      "raw": "These metrics assess the quality of the generation and how the LLM exploits the passages [4, 5].",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Faithfulness: This is one generation metric that checks whether the LLM exploited passages faithfully .",
+      "raw": "**Faithfulness:** This is one generation metric that checks whether the LLM exploited passages faithfully [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Faithfulness can decompose an answer into atomic statements and verify each against the retrieved context .",
+      "raw": "Faithfulness can decompose an answer into atomic statements and verify each against the retrieved context [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Answer Relevancy / Response Relevancy: These metrics are used to check the quality of the generation .",
+      "raw": "**Answer Relevancy / Response Relevancy:** These metrics are used to check the quality of the generation [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "One implementation of ResponseRelevancy generates questions from the answer and compares embeddings .",
+      "raw": "One implementation of ResponseRelevancy generates questions from the answer and compares embeddings [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Factual Correctness: This is a metric that checks answers against a reference .",
+      "raw": "**Factual Correctness:** This is a metric that checks answers against a reference [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Groundedness: This is listed as a generation metric .",
+      "raw": "**Groundedness:** This is listed as a generation metric [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Noise Sensitivity: This is also listed as a generation metric .",
+      "raw": "**Noise Sensitivity:** This is also listed as a generation metric [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The Ragas framework uses a suite of metrics to evaluate both the retrieval and generation stages of a RAG pipeline .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909918,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These metrics evaluate different dimensions of RAG architectures, such as the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit context faithfully, and the quality of the generation itself .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93974,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These metrics evaluate different dimensions of RAG architectures, such as the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit context faithfully, and the quality of the generation itself .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942357,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework includes retrieval evaluation metrics that score whether the retriever returned the right chunks in the right order, which checks whether the right chunks came back .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.91419,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Context Precision",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.660; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.660178,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Context Recall",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.651; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.651071,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Context Entities Recall",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.338; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.338382,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Noise Sensitivity",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.206 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.205908,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Recall@K and MRR",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.660; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.660271,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Generation metrics check whether the answer used the retrieved context well .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.879; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.87918,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These metrics assess the quality of the generation and how the LLM exploits the passages .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.901516,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These metrics assess the quality of the generation and how the LLM exploits the passages .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.903497,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Faithfulness: This is one generation metric that checks whether the LLM exploited passages faithfully .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.597; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.597454,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Faithfulness can decompose an answer into atomic statements and verify each against the retrieved context .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966874,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Answer Relevancy / Response Relevancy: These metrics are used to check the quality of the generation .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.626; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.626244,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "One implementation of ResponseRelevancy generates questions from the answer and compares embeddings .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925754,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Factual Correctness: This is a metric that checks answers against a reference .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920586,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Groundedness: This is listed as a generation metric .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940779,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Noise Sensitivity: This is also listed as a generation metric .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.105 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.10532,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

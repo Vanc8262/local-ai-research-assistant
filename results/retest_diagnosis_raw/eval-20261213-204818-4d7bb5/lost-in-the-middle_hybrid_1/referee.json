@@ -1,0 +1,366 @@
+{
+  "summary": {
+    "statements": 7,
+    "cited": 7,
+    "uncited": 0,
+    "supported": 6,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.143,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "According to the \"Lost in the Middle\" study, large language models (LLMs) do not make uniform or robust use of information across extended input contexts .",
+      "raw": "According to the \"Lost in the Middle\" study, large language models (LLMs) do not make uniform or robust use of information across extended input contexts [3, 10, 14].",
+      "citations": [
+        "3",
+        "10",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead, when the position of relevant information is varied within a long prompt, model accuracy follows a distinct \"U-shaped\" performance curve .",
+      "raw": "Instead, when the position of relevant information is varied within a long prompt, model accuracy follows a distinct \"U-shaped\" performance curve [1, 5, 6].",
+      "citations": [
+        "1",
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Beginning and End (Highest Performance): Models make the best use of relevant information when it is placed at the very beginning of the input context (exhibiting a *primacy bias*) or at the very end of the input context (exhibiting a *recency bias*) .",
+      "raw": "**The Beginning and End (Highest Performance):** Models make the best use of relevant information when it is placed at the very beginning of the input context (exhibiting a *primacy bias*) or at the very end of the input context (exhibiting a *recency bias*) [1, 5, 6].",
+      "citations": [
+        "1",
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Middle (Significant Degradation): Performance degrades substantially when models are required to access, retrieve, or reason over relevant information situated in the middle of long contexts .",
+      "raw": "**The Middle (Significant Degradation):** Performance degrades substantially when models are required to access, retrieve, or reason over relevant information situated in the middle of long contexts [1, 3, 5].",
+      "citations": [
+        "1",
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In tasks like multi-document question answering and key-value retrieval, accuracy can drop sharply (with some architectures seeing drops of 20% to 40%) when the crucial facts are buried in the center of the prompt .",
+      "raw": "In tasks like multi-document question answering and key-value retrieval, accuracy can drop sharply (with some architectures seeing drops of 20% to 40%) when the crucial facts are buried in the center of the prompt [5, 10, 22].",
+      "citations": [
+        "5",
+        "10",
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Crucially, the study demonstrated that this limitation is not resolved simply by using models explicitly built or trained for long-context processing (such as extended-context versions of GPT-3.5 or Claude) .",
+      "raw": "Crucially, the study demonstrated that this limitation is not resolved simply by using models explicitly built or trained for long-context processing (such as extended-context versions of GPT-3.5 or Claude) [1, 4, 14].",
+      "citations": [
+        "1",
+        "4",
+        "14"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even with larger nominal context windows, these models still suffer from the same positional bias and U-shaped performance drop when information is placed in the middle .",
+      "raw": "Even with larger nominal context windows, these models still suffer from the same positional bias and U-shaped performance drop when information is placed in the middle [4, 7, 22].",
+      "citations": [
+        "4",
+        "7",
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "According to the \"Lost in the Middle\" study, large language models (LLMs) do not make uniform or robust use of information across extended input contexts .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939049,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "According to the \"Lost in the Middle\" study, large language models (LLMs) do not make uniform or robust use of information across extended input contexts .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack Lost in the Middle",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.984958,
+      "missing": [
+        "Lost in the Middle"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "According to the \"Lost in the Middle\" study, large language models (LLMs) do not make uniform or robust use of information across extended input contexts .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972565,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead, when the position of relevant information is varied within a long prompt, model accuracy follows a distinct \"U-shaped\" performance curve .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949161,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead, when the position of relevant information is varied within a long prompt, model accuracy follows a distinct \"U-shaped\" performance curve .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956451,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead, when the position of relevant information is varied within a long prompt, model accuracy follows a distinct \"U-shaped\" performance curve .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950047,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Beginning and End (Highest Performance): Models make the best use of relevant information when it is placed at the very beginning of the input context (exhibiting a *primacy bias*) or at the very end of the input context (exhibiting a *recency bias*) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962336,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Beginning and End (Highest Performance): Models make the best use of relevant information when it is placed at the very beginning of the input context (exhibiting a *primacy bias*) or at the very end of the input context (exhibiting a *recency bias*) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960062,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Beginning and End (Highest Performance): Models make the best use of relevant information when it is placed at the very beginning of the input context (exhibiting a *primacy bias*) or at the very end of the input context (exhibiting a *recency bias*) .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948318,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Middle (Significant Degradation): Performance degrades substantially when models are required to access, retrieve, or reason over relevant information situated in the middle of long contexts .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950566,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Middle (Significant Degradation): Performance degrades substantially when models are required to access, retrieve, or reason over relevant information situated in the middle of long contexts .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.907; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.907102,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Middle (Significant Degradation): Performance degrades substantially when models are required to access, retrieve, or reason over relevant information situated in the middle of long contexts .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961653,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In tasks like multi-document question answering and key-value retrieval, accuracy can drop sharply (with some architectures seeing drops of 20% to 40%) when the crucial facts are buried in the center of the prompt .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.779; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.778547,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In tasks like multi-document question answering and key-value retrieval, accuracy can drop sharply (with some architectures seeing drops of 20% to 40%) when the crucial facts are buried in the center of the prompt .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.145 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.145329,
+      "missing": [
+        "20",
+        "40"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In tasks like multi-document question answering and key-value retrieval, accuracy can drop sharply (with some architectures seeing drops of 20% to 40%) when the crucial facts are buried in the center of the prompt .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939903,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Crucially, the study demonstrated that this limitation is not resolved simply by using models explicitly built or trained for long-context processing (such as extended-context versions of GPT-3.5 or Claude) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack GPT-3.5",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.874,
+      "missing": [
+        "GPT-3.5"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Crucially, the study demonstrated that this limitation is not resolved simply by using models explicitly built or trained for long-context processing (such as extended-context versions of GPT-3.5 or Claude) .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack GPT-3.5",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.807338,
+      "missing": [
+        "GPT-3.5"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Crucially, the study demonstrated that this limitation is not resolved simply by using models explicitly built or trained for long-context processing (such as extended-context versions of GPT-3.5 or Claude) .",
+      "index": "14",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack GPT-3.5",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.41205,
+      "missing": [
+        "GPT-3.5"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even with larger nominal context windows, these models still suffer from the same positional bias and U-shaped performance drop when information is placed in the middle .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959875,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even with larger nominal context windows, these models still suffer from the same positional bias and U-shaped performance drop when information is placed in the middle .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971615,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even with larger nominal context windows, these models still suffer from the same positional bias and U-shaped performance drop when information is placed in the middle .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.656; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.655513,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

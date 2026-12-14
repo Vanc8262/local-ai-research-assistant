@@ -1,0 +1,42 @@
+{
+  "before": {
+    "claims": 16,
+    "uncited": 1,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 0.938,
+    "citation_accuracy": 0.933,
+    "dangling_citations": 0,
+    "doubted": 5,
+    "decider_errors": 0
+  },
+  "after": {
+    "claims": 15,
+    "uncited": 0,
+    "supported": 15,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 5,
+    "decider_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "$$\\mathcal{L}(C) = [C] + \\text{merge}(\\mathcal{L}(B_1), \\mathcal{L}(B_2), \\dots, \\mathcal{L}(B_n), [B_1, B_2, \\dots, B_n])$$",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "Furthermore, a class always comes before its own superclasses .",
+      "after": "Furthermore, a class always comes before its own superclasses [1].",
+      "reason": "The source explicitly states this as Property 1 of the MRO algorithm and provides a code example demonstrating it."
+    }
+  ]
+}
