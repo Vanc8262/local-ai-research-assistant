@@ -1,0 +1,678 @@
+{
+  "summary": {
+    "statements": 14,
+    "cited": 14,
+    "uncited": 0,
+    "supported": 13,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.667,
+    "errors_through": 0.071,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Mixture-of-Experts (MoE) language models use a routing mechanism (often called a gating network) to decide which experts process each token .",
+      "raw": "Mixture-of-Experts (MoE) language models use a routing mechanism (often called a gating network) to decide which experts process each token [3, 5, 12].",
+      "citations": [
+        "3",
+        "5",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Depending on the routing paradigm implemented, this decision is made through one of two primary approaches: Token-Choice Routing or Expert Choice Routing .",
+      "raw": "Depending on the routing paradigm implemented, this decision is made through one of two primary approaches: **Token-Choice Routing** or **Expert Choice Routing** [1, 3, 15].",
+      "citations": [
+        "1",
+        "3",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In the vast majority of production MoE systems (such as Mixtral, DeepSeek, and Qwen), token-choice routing is utilized .",
+      "raw": "In the vast majority of production MoE systems (such as Mixtral, DeepSeek, and Qwen), **token-choice routing** is utilized [1, 4, 16].",
+      "citations": [
+        "1",
+        "4",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Scoring: The router (typically a small linear layer followed by a softmax function) takes a token\u2019s hidden-state representation and multiplies it by a learned weight matrix to produce a score or probability distribution across all available experts .",
+      "raw": "**Scoring:** The router (typically a small linear layer followed by a softmax function) takes a token\u2019s hidden-state representation and multiplies it by a learned weight matrix to produce a score or probability distribution across all available experts [1, 3, 5, 6].",
+      "citations": [
+        "1",
+        "3",
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Selection: The model selects the top-$k$ experts with the highest scores or probabilities for that specific token .",
+      "raw": "**Selection:** The model selects the top-$k$ experts with the highest scores or probabilities for that specific token [1, 5, 7].",
+      "citations": [
+        "1",
+        "5",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In most systems, $k$ is set to 1 or 2 (though some modern architectures may activate up to 8) .",
+      "raw": "In most systems, $k$ is set to 1 or 2 (though some modern architectures may activate up to 8) [1, 3, 4, 5].",
+      "citations": [
+        "1",
+        "3",
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Execution & Mixing: Only the selected $k$ experts process the token independently, while all other experts remain idle .",
+      "raw": "**Execution & Mixing:** Only the selected $k$ experts process the token independently, while all other experts remain idle [3, 4, 8].",
+      "citations": [
+        "3",
+        "4",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The outputs of the chosen experts are then combined into a weighted sum using the router's normalized scores as mixing weights .",
+      "raw": "The outputs of the chosen experts are then combined into a weighted sum using the router's normalized scores as mixing weights [3, 4, 7].",
+      "citations": [
+        "3",
+        "4",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While intuitive, token-choice routing has a notable vulnerability known as \"expert collapse\" or load-imbalancing, where all tokens might disproportionately route to a small subset of \"favorite\" experts, leaving others underutilized .",
+      "raw": "While intuitive, token-choice routing has a notable vulnerability known as \"expert collapse\" or load-imbalancing, where all tokens might disproportionately route to a small subset of \"favorite\" experts, leaving others underutilized [8, 16].",
+      "citations": [
+        "8",
+        "16"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To naturally resolve load-balancing issues without requiring auxiliary loss functions, Zhou et al .",
+      "raw": "To naturally resolve load-balancing issues without requiring auxiliary loss functions, Zhou et al [1][3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "(2022) proposed Expert Choice routing .",
+      "raw": "(2022) proposed **Expert Choice routing** [1, 3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Flipping the Direction: Instead of tokens choosing which experts they want to visit, each expert selects the top-$k$ tokens it wants to process from a given batch based on a token-to-expert score matrix .",
+      "raw": "**Flipping the Direction:** Instead of tokens choosing which experts they want to visit, **each expert selects the top-$k$ tokens** it wants to process from a given batch based on a token-to-expert score matrix [1, 2, 3, 11].",
+      "citations": [
+        "1",
+        "2",
+        "3",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequences: This guarantees that every expert receives an even, predetermined capacity of tokens by construction, eliminating dropped-token buffer overflows and load-balancing tuning .",
+      "raw": "**Consequences:** This guarantees that every expert receives an even, predetermined capacity of tokens by construction, eliminating dropped-token buffer overflows and load-balancing tuning [1, 3, 19].",
+      "citations": [
+        "1",
+        "3",
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, the trade-off is that per-token compute becomes variable, as individual tokens might be processed by zero, one, or multiple experts depending on how many experts happen to select them .",
+      "raw": "However, the trade-off is that per-token compute becomes variable, as individual tokens might be processed by zero, one, or multiple experts depending on how many experts happen to select them [2, 19].",
+      "citations": [
+        "2",
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Mixture-of-Experts (MoE) language models use a routing mechanism (often called a gating network) to decide which experts process each token .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.755; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.75487,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mixture-of-Experts (MoE) language models use a routing mechanism (often called a gating network) to decide which experts process each token .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.640; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.640052,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mixture-of-Experts (MoE) language models use a routing mechanism (often called a gating network) to decide which experts process each token .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972229,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Depending on the routing paradigm implemented, this decision is made through one of two primary approaches: Token-Choice Routing or Expert Choice Routing .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.871; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.871311,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Depending on the routing paradigm implemented, this decision is made through one of two primary approaches: Token-Choice Routing or Expert Choice Routing .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.926091,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Depending on the routing paradigm implemented, this decision is made through one of two primary approaches: Token-Choice Routing or Expert Choice Routing .",
+      "index": "15",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.059 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.059308,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In the vast majority of production MoE systems (such as Mixtral, DeepSeek, and Qwen), token-choice routing is utilized .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.049 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.049284,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In the vast majority of production MoE systems (such as Mixtral, DeepSeek, and Qwen), token-choice routing is utilized .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.036 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.035534,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In the vast majority of production MoE systems (such as Mixtral, DeepSeek, and Qwen), token-choice routing is utilized .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.863; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.862642,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scoring: The router (typically a small linear layer followed by a softmax function) takes a token\u2019s hidden-state representation and multiplies it by a learned weight matrix to produce a score or probability distribution across all available experts .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.429; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.428509,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scoring: The router (typically a small linear layer followed by a softmax function) takes a token\u2019s hidden-state representation and multiplies it by a learned weight matrix to produce a score or probability distribution across all available experts .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.814; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.814439,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scoring: The router (typically a small linear layer followed by a softmax function) takes a token\u2019s hidden-state representation and multiplies it by a learned weight matrix to produce a score or probability distribution across all available experts .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.832; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.83244,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scoring: The router (typically a small linear layer followed by a softmax function) takes a token\u2019s hidden-state representation and multiplies it by a learned weight matrix to produce a score or probability distribution across all available experts .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.684; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.68429,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Selection: The model selects the top-$k$ experts with the highest scores or probabilities for that specific token .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.860; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.859895,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Selection: The model selects the top-$k$ experts with the highest scores or probabilities for that specific token .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.886; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.885765,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Selection: The model selects the top-$k$ experts with the highest scores or probabilities for that specific token .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.863; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.86279,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In most systems, $k$ is set to 1 or 2 (though some modern architectures may activate up to 8) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.033 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.03329,
+      "missing": [
+        "8"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In most systems, $k$ is set to 1 or 2 (though some modern architectures may activate up to 8) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.773; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.773398,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In most systems, $k$ is set to 1 or 2 (though some modern architectures may activate up to 8) .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.064 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.064014,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In most systems, $k$ is set to 1 or 2 (though some modern architectures may activate up to 8) .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.114 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.114094,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Execution & Mixing: Only the selected $k$ experts process the token independently, while all other experts remain idle .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.818; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.818342,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Execution & Mixing: Only the selected $k$ experts process the token independently, while all other experts remain idle .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.799; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.798771,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Execution & Mixing: Only the selected $k$ experts process the token independently, while all other experts remain idle .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.876; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.876197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The outputs of the chosen experts are then combined into a weighted sum using the router's normalized scores as mixing weights .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.765; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.765202,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The outputs of the chosen experts are then combined into a weighted sum using the router's normalized scores as mixing weights .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.644; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.643869,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The outputs of the chosen experts are then combined into a weighted sum using the router's normalized scores as mixing weights .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922802,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While intuitive, token-choice routing has a notable vulnerability known as \"expert collapse\" or load-imbalancing, where all tokens might disproportionately route to a small subset of \"favorite\" experts, leaving others underutilized .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack expert collapse",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.76476,
+      "missing": [
+        "expert collapse"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While intuitive, token-choice routing has a notable vulnerability known as \"expert collapse\" or load-imbalancing, where all tokens might disproportionately route to a small subset of \"favorite\" experts, leaving others underutilized .",
+      "index": "16",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack expert collapse, favorite",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.383774,
+      "missing": [
+        "expert collapse",
+        "favorite"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To naturally resolve load-balancing issues without requiring auxiliary loss functions, Zhou et al .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.876; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.875634,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To naturally resolve load-balancing issues without requiring auxiliary loss functions, Zhou et al .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.795; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.794941,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "(2022) proposed Expert Choice routing .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.803; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.802827,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "(2022) proposed Expert Choice routing .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930487,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Flipping the Direction: Instead of tokens choosing which experts they want to visit, each expert selects the top-$k$ tokens it wants to process from a given batch based on a token-to-expert score matrix .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.639; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.639127,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Flipping the Direction: Instead of tokens choosing which experts they want to visit, each expert selects the top-$k$ tokens it wants to process from a given batch based on a token-to-expert score matrix .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.779; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.779067,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Flipping the Direction: Instead of tokens choosing which experts they want to visit, each expert selects the top-$k$ tokens it wants to process from a given batch based on a token-to-expert score matrix .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.736; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.73552,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Flipping the Direction: Instead of tokens choosing which experts they want to visit, each expert selects the top-$k$ tokens it wants to process from a given batch based on a token-to-expert score matrix .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94149,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequences: This guarantees that every expert receives an even, predetermined capacity of tokens by construction, eliminating dropped-token buffer overflows and load-balancing tuning .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.061 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.061228,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequences: This guarantees that every expert receives an even, predetermined capacity of tokens by construction, eliminating dropped-token buffer overflows and load-balancing tuning .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.887; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.88704,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequences: This guarantees that every expert receives an even, predetermined capacity of tokens by construction, eliminating dropped-token buffer overflows and load-balancing tuning .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.392; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.392288,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, the trade-off is that per-token compute becomes variable, as individual tokens might be processed by zero, one, or multiple experts depending on how many experts happen to select them .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.827; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.827059,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, the trade-off is that per-token compute becomes variable, as individual tokens might be processed by zero, one, or multiple experts depending on how many experts happen to select them .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.635; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.635161,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

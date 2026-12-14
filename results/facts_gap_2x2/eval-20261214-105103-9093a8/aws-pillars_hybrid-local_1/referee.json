@@ -1,0 +1,251 @@
+{
+  "summary": {
+    "statements": 7,
+    "cited": 7,
+    "uncited": 0,
+    "supported": 5,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.833,
+    "errors_through": 0.286,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Based on the provided sources, older versions of the AWS Well-Architected Framework contained five pillars , but the current framework consists of six pillars (with sustainability being added later) .",
+      "raw": "Based on the provided sources, older versions of the AWS Well-Architected Framework contained five pillars [3], but the current framework consists of **six pillars** (with sustainability being added later) [1, 5].",
+      "citations": [
+        "3",
+        "1",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Operational Excellence: This pillar covers the ability to support development and run workloads effectively, gain insight into their operations, and continuously improve supporting processes and procedures to deliver business value .",
+      "raw": "**Operational Excellence:** This pillar covers the ability to support development and run workloads effectively, gain insight into their operations, and continuously improve supporting processes and procedures to deliver business value [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Security: This pillar focuses on protecting information, systems, and assets, while delivering business value through risk assessments and mitigation strategies (implied by the framework's focus on secure infrastructure and risk evaluation) .",
+      "raw": "**Security:** This pillar focuses on protecting information, systems, and assets, while delivering business value through risk assessments and mitigation strategies (implied by the framework's focus on secure infrastructure and risk evaluation) [1, 5].",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Reliability: This pillar covers the ability of a system to recover gracefully from infrastructure or service disruptions, dynamically acquire computing resources to meet demand, and mitigate disruptions such as misconfigurations or transient network issues (incorporating concepts like scalability) .",
+      "raw": "**Reliability:** This pillar covers the ability of a system to recover gracefully from infrastructure or service disruptions, dynamically acquire computing resources to meet demand, and mitigate disruptions such as misconfigurations or transient network issues (incorporating concepts like scalability) [1, 5].",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Performance Efficiency: This pillar focuses on using computing resources efficiently to meet system requirements, and maintaining that efficiency as demand changes and technologies evolve .",
+      "raw": "**Performance Efficiency:** This pillar focuses on using computing resources efficiently to meet system requirements, and maintaining that efficiency as demand changes and technologies evolve [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Cost Optimization: This pillar involves running systems to deliver business value at the lowest possible price point, eliminating unnecessary costs, and managing and measuring financial efficiency .",
+      "raw": "**Cost Optimization:** This pillar involves running systems to deliver business value at the lowest possible price point, eliminating unnecessary costs, and managing and measuring financial efficiency [1, 5].",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sustainability: Added more recently to the framework, this pillar focuses on minimizing the environmental impacts of running cloud workloads, addressing areas such as energy efficiency and reducing the carbon footprint of cloud infrastructure .",
+      "raw": "**Sustainability:** Added more recently to the framework, this pillar focuses on minimizing the environmental impacts of running cloud workloads, addressing areas such as energy efficiency and reducing the carbon footprint of cloud infrastructure [1, 5].",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Based on the provided sources, older versions of the AWS Well-Architected Framework contained five pillars , but the current framework consists of six pillars (with sustainability being added later) .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.015 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.015346,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Based on the provided sources, older versions of the AWS Well-Architected Framework contained five pillars , but the current framework consists of six pillars (with sustainability being added later) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.089 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.08855,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Based on the provided sources, older versions of the AWS Well-Architected Framework contained five pillars , but the current framework consists of six pillars (with sustainability being added later) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.636; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.636461,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Operational Excellence: This pillar covers the ability to support development and run workloads effectively, gain insight into their operations, and continuously improve supporting processes and procedures to deliver business value .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963148,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Security: This pillar focuses on protecting information, systems, and assets, while delivering business value through risk assessments and mitigation strategies (implied by the framework's focus on secure infrastructure and risk evaluation) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.182 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.181999,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Security: This pillar focuses on protecting information, systems, and assets, while delivering business value through risk assessments and mitigation strategies (implied by the framework's focus on secure infrastructure and risk evaluation) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.477; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.476937,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reliability: This pillar covers the ability of a system to recover gracefully from infrastructure or service disruptions, dynamically acquire computing resources to meet demand, and mitigate disruptions such as misconfigurations or transient network issues (incorporating concepts like scalability) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.084 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.084041,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reliability: This pillar covers the ability of a system to recover gracefully from infrastructure or service disruptions, dynamically acquire computing resources to meet demand, and mitigate disruptions such as misconfigurations or transient network issues (incorporating concepts like scalability) .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.048 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.047901,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Performance Efficiency: This pillar focuses on using computing resources efficiently to meet system requirements, and maintaining that efficiency as demand changes and technologies evolve .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969586,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cost Optimization: This pillar involves running systems to deliver business value at the lowest possible price point, eliminating unnecessary costs, and managing and measuring financial efficiency .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.530; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.529609,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cost Optimization: This pillar involves running systems to deliver business value at the lowest possible price point, eliminating unnecessary costs, and managing and measuring financial efficiency .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.213 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.213403,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sustainability: Added more recently to the framework, this pillar focuses on minimizing the environmental impacts of running cloud workloads, addressing areas such as energy efficiency and reducing the carbon footprint of cloud infrastructure .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.056 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.055625,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sustainability: Added more recently to the framework, this pillar focuses on minimizing the environmental impacts of running cloud workloads, addressing areas such as energy efficiency and reducing the carbon footprint of cloud infrastructure .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.126 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.126049,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,769 @@
+{
+  "summary": {
+    "statements": 19,
+    "cited": 19,
+    "uncited": 0,
+    "supported": 15,
+    "not_supported": 4,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.211,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "In `llama.cpp`, the GGUF quantization types Q4_K_M, Q5_K_M, and Q8_0 represent different methods and target bit widths for compressing neural network weights to save file size and memory (RAM/VRAM) .",
+      "raw": "In `llama.cpp`, the GGUF quantization types **Q4_K_M**, **Q5_K_M**, and **Q8_0** represent different methods and target bit widths for compressing neural network weights to save file size and memory (RAM/VRAM) [1, 2, 7].",
+      "citations": [
+        "1",
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Letter and Number Prefix (Q4, Q5, Q8): This indicates the baseline bit-width used to store most of the weights .",
+      "raw": "**The Letter and Number Prefix (Q4, Q5, Q8):** This indicates the baseline bit-width used to store most of the weights [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Fewer bits result in smaller files but higher precision loss .",
+      "raw": "Fewer bits result in smaller files but higher precision loss [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The \"K\" Designation (K-quants): `Q4_K_M` and `Q5_K_M` belong to the \"K-quant\" family .",
+      "raw": "**The \"K\" Designation (K-quants):** `Q4_K_M` and `Q5_K_M` belong to the \"K-quant\" family [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Introduced in llama.cpp, K-quants group weights into larger \"super-blocks\" (such as 256 weights) and quantize the scaling factors of smaller sub-blocks within them to save space .",
+      "raw": "Introduced in llama.cpp, K-quants group weights into larger \"super-blocks\" (such as 256 weights) and quantize the scaling factors of smaller sub-blocks within them to save space [1, 4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The \"_0\" Suffix (Q8_0): Unlike K-quants, `Q8_0` uses a legacy uniform quantization method where all weights are blocked identically (e.g., blocks of 32 weights) with simple scaling factors, without secondary quantization of the scales .",
+      "raw": "**The \"_0\" Suffix (Q8_0):** Unlike K-quants, `Q8_0` uses a legacy uniform quantization method where all weights are blocked identically (e.g., blocks of 32 weights) with simple scaling factors, without secondary quantization of the scales [1, 4, 7].",
+      "citations": [
+        "1",
+        "4",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The choice between these formats is a direct trade-off between memory consumption (file size and VRAM usage) and output quality (measured via perplexity degradation relative to the unquantized 16-bit float / F16 baseline) .",
+      "raw": "The choice between these formats is a direct trade-off between memory consumption (file size and VRAM usage) and output quality (measured via perplexity degradation relative to the unquantized 16-bit float / F16 baseline) [2, 6].",
+      "citations": [
+        "2",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Size: Roughly 4.58 GiB for an 8B model (averaging ~4.89 bits per weight) .",
+      "raw": "**Size:** Roughly 4.58 GiB for an 8B model (averaging ~4.89 bits per weight) [3, 6].",
+      "citations": [
+        "3",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Quality: Yields a modest perplexity increase (approx. +0.18 over F16 for Llama 3.1 8B) .",
+      "raw": "**Quality:** Yields a modest perplexity increase (approx. +0.18 over F16 for Llama 3.1 8B) [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Trade-off: It is widely considered the best overall balance for speed and quality, serving as the standard default for normal use and memory-constrained setups .",
+      "raw": "**Trade-off:** It is widely considered the best overall balance for speed and quality, serving as the standard default for normal use and memory-constrained setups [2, 4, 7, 9].",
+      "citations": [
+        "2",
+        "4",
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Size: Roughly 5.33 GiB for an 8B model (~5.70 bits per weight)\u2014about 16% larger than Q4_K_M .",
+      "raw": "**Size:** Roughly 5.33 GiB for an 8B model (~5.70 bits per weight)\u2014about 16% larger than Q4_K_M [1, 3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Its perplexity increase is only about +0.06 over F16, cutting the quality loss of Q4_K_M by roughly two-thirds for a 16% increase in memory .",
+      "raw": "Its perplexity increase is only about +0.06 over F16, cutting the quality loss of Q4_K_M by roughly two-thirds for a 16% increase in memory [2, 3, 6].",
+      "citations": [
+        "2",
+        "3",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Trade-off: It is heavily praised as a \"quality-focused default\" or \"the step-up that earns its VRAM\" if you have spare memory headroom, offering diminishing returns compared to Q4_K_M without paying the heavy tax of larger formats .",
+      "raw": "**Trade-off:** It is heavily praised as a \"quality-focused default\" or \"the step-up that earns its VRAM\" if you have spare memory headroom, offering diminishing returns compared to Q4_K_M without paying the heavy tax of larger formats [3, 7, 9].",
+      "citations": [
+        "3",
+        "7",
+        "9"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Size: Roughly 7.95 GiB for an 8B model (~8.5 bits per weight)\u2014nearly double the size of Q4_K_M .",
+      "raw": "**Size:** Roughly 7.95 GiB for an 8B model (~8.5 bits per weight)\u2014nearly double the size of Q4_K_M [1, 3, 5].",
+      "citations": [
+        "1",
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Quality: Practically lossless, with a negligible perplexity increase (approx. +0.002 to +0.003 over F16) .",
+      "raw": "**Quality:** Practically lossless, with a negligible perplexity increase (approx. +0.002 to +0.003 over F16) [2, 5].",
+      "citations": [
+        "2",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "\u67cf Trade-off: From a practical inference perspective, several sources critically note that Q8_0 is often \"overpriced\" in storage .",
+      "raw": "\u67cf **Trade-off:** From a practical inference perspective, several sources critically note that **Q8_0 is often \"overpriced\" in storage** [5][9][10].",
+      "citations": [
+        "5",
+        "9",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because the quality gap between Q5_K_M/Q6_K and Q8_0 is microscopic for most 7B+ models, the massive jump in file size and VRAM usage is usually \"not worth the size premium\" for daily use .",
+      "raw": "Because the quality gap between Q5_K_M/Q6_K and Q8_0 is microscopic for most 7B+ models, the massive jump in file size and VRAM usage is usually \"not worth the size premium\" for daily use [5, 9, 10].",
+      "citations": [
+        "5",
+        "9",
+        "10"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "VRAM spent on a Q8_0 quant is often better utilized by running a *larger* model at a lower precision (e.g., running a 13B model at Q4_K_M instead of a 7B model at Q8_0) .",
+      "raw": "VRAM spent on a Q8_0 quant is often better utilized by running a *larger* model at a lower precision (e.g., running a 13B model at Q4_K_M instead of a 7B model at Q8_0) [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Q8_0 is best reserved for debugging, benchmarking, or as a base file if you plan to re-quantize .",
+      "raw": "Q8_0 is best reserved for debugging, benchmarking, or as a base file if you plan to re-quantize [5, 7, 9].",
+      "citations": [
+        "5",
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "In `llama.cpp`, the GGUF quantization types Q4_K_M, Q5_K_M, and Q8_0 represent different methods and target bit widths for compressing neural network weights to save file size and memory (RAM/VRAM) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.773; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.772595,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In `llama.cpp`, the GGUF quantization types Q4_K_M, Q5_K_M, and Q8_0 represent different methods and target bit widths for compressing neural network weights to save file size and memory (RAM/VRAM) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.828; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.827643,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In `llama.cpp`, the GGUF quantization types Q4_K_M, Q5_K_M, and Q8_0 represent different methods and target bit widths for compressing neural network weights to save file size and memory (RAM/VRAM) .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.883; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.883037,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Letter and Number Prefix (Q4, Q5, Q8): This indicates the baseline bit-width used to store most of the weights .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack Q5",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.888393,
+      "missing": [
+        "Q5"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Fewer bits result in smaller files but higher precision loss .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.604; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.603664,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The \"K\" Designation (K-quants): `Q4_K_M` and `Q5_K_M` belong to the \"K-quant\" family .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack Designation (K-quants): `Q4_K_M` and `Q5_K_M` belong to the",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.89926,
+      "missing": [
+        "Designation (K-quants): `Q4_K_M` and `Q5_K_M` belong to the"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Introduced in llama.cpp, K-quants group weights into larger \"super-blocks\" (such as 256 weights) and quantize the scaling factors of smaller sub-blocks within them to save space .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.819; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.819224,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Introduced in llama.cpp, K-quants group weights into larger \"super-blocks\" (such as 256 weights) and quantize the scaling factors of smaller sub-blocks within them to save space .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.845; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.844728,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The \"_0\" Suffix (Q8_0): Unlike K-quants, `Q8_0` uses a legacy uniform quantization method where all weights are blocked identically (e.g., blocks of 32 weights) with simple scaling factors, without secondary quantization of the scales .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.481; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.480976,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The \"_0\" Suffix (Q8_0): Unlike K-quants, `Q8_0` uses a legacy uniform quantization method where all weights are blocked identically (e.g., blocks of 32 weights) with simple scaling factors, without secondary quantization of the scales .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.594; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.594226,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The \"_0\" Suffix (Q8_0): Unlike K-quants, `Q8_0` uses a legacy uniform quantization method where all weights are blocked identically (e.g., blocks of 32 weights) with simple scaling factors, without secondary quantization of the scales .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.093 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.092652,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The choice between these formats is a direct trade-off between memory consumption (file size and VRAM usage) and output quality (measured via perplexity degradation relative to the unquantized 16-bit float / F16 baseline) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.882; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.882008,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The choice between these formats is a direct trade-off between memory consumption (file size and VRAM usage) and output quality (measured via perplexity degradation relative to the unquantized 16-bit float / F16 baseline) .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 16-bit",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.884551,
+      "missing": [
+        "16-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Size: Roughly 4.58 GiB for an 8B model (averaging ~4.89 bits per weight) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.893; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.893097,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Size: Roughly 4.58 GiB for an 8B model (averaging ~4.89 bits per weight) .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.896; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.896433,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Quality: Yields a modest perplexity increase (approx. +0.18 over F16 for Llama 3.1 8B) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.814; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.814221,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Trade-off: It is widely considered the best overall balance for speed and quality, serving as the standard default for normal use and memory-constrained setups .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.318; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.318133,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Trade-off: It is widely considered the best overall balance for speed and quality, serving as the standard default for normal use and memory-constrained setups .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.610; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.609645,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Trade-off: It is widely considered the best overall balance for speed and quality, serving as the standard default for normal use and memory-constrained setups .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.512; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.512163,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Trade-off: It is widely considered the best overall balance for speed and quality, serving as the standard default for normal use and memory-constrained setups .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.803; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.803331,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Size: Roughly 5.33 GiB for an 8B model (~5.70 bits per weight)\u2014about 16% larger than Q4_K_M .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.321; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.320523,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Size: Roughly 5.33 GiB for an 8B model (~5.70 bits per weight)\u2014about 16% larger than Q4_K_M .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.775; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.774621,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Its perplexity increase is only about +0.06 over F16, cutting the quality loss of Q4_K_M by roughly two-thirds for a 16% increase in memory .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.388; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.388249,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Its perplexity increase is only about +0.06 over F16, cutting the quality loss of Q4_K_M by roughly two-thirds for a 16% increase in memory .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.796; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.796335,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Its perplexity increase is only about +0.06 over F16, cutting the quality loss of Q4_K_M by roughly two-thirds for a 16% increase in memory .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 0.06",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.234347,
+      "missing": [
+        "0.06"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Trade-off: It is heavily praised as a \"quality-focused default\" or \"the step-up that earns its VRAM\" if you have spare memory headroom, offering diminishing returns compared to Q4_K_M without paying the heavy tax of larger formats .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.187 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.186921,
+      "missing": [
+        "quality-focused default"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Trade-off: It is heavily praised as a \"quality-focused default\" or \"the step-up that earns its VRAM\" if you have spare memory headroom, offering diminishing returns compared to Q4_K_M without paying the heavy tax of larger formats .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.149 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.14855,
+      "missing": [
+        "quality-focused default",
+        "the step-up that earns its VRAM"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Trade-off: It is heavily praised as a \"quality-focused default\" or \"the step-up that earns its VRAM\" if you have spare memory headroom, offering diminishing returns compared to Q4_K_M without paying the heavy tax of larger formats .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.157 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.156849,
+      "missing": [
+        "quality-focused default",
+        "the step-up that earns its VRAM"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Size: Roughly 7.95 GiB for an 8B model (~8.5 bits per weight)\u2014nearly double the size of Q4_K_M .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.369; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.369411,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Size: Roughly 7.95 GiB for an 8B model (~8.5 bits per weight)\u2014nearly double the size of Q4_K_M .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.544; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.543699,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Size: Roughly 7.95 GiB for an 8B model (~8.5 bits per weight)\u2014nearly double the size of Q4_K_M .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.114 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.114088,
+      "missing": [
+        "7.95"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Quality: Practically lossless, with a negligible perplexity increase (approx. +0.002 to +0.003 over F16) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.530; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.530393,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Quality: Practically lossless, with a negligible perplexity increase (approx. +0.002 to +0.003 over F16) .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.064 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.064417,
+      "missing": [
+        "0.002",
+        "0.003"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "\u67cf Trade-off: From a practical inference perspective, several sources critically note that Q8_0 is often \"overpriced\" in storage .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.057 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.056936,
+      "missing": [
+        "overpriced"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "\u67cf Trade-off: From a practical inference perspective, several sources critically note that Q8_0 is often \"overpriced\" in storage .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.463; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.462824,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "\u67cf Trade-off: From a practical inference perspective, several sources critically note that Q8_0 is often \"overpriced\" in storage .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.016 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.015649,
+      "missing": [
+        "overpriced"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the quality gap between Q5_K_M/Q6_K and Q8_0 is microscopic for most 7B+ models, the massive jump in file size and VRAM usage is usually \"not worth the size premium\" for daily use .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack not worth the size premium",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.384874,
+      "missing": [
+        "not worth the size premium"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the quality gap between Q5_K_M/Q6_K and Q8_0 is microscopic for most 7B+ models, the massive jump in file size and VRAM usage is usually \"not worth the size premium\" for daily use .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack not worth the size premium",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.800082,
+      "missing": [
+        "not worth the size premium"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the quality gap between Q5_K_M/Q6_K and Q8_0 is microscopic for most 7B+ models, the massive jump in file size and VRAM usage is usually \"not worth the size premium\" for daily use .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.017 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.016569,
+      "missing": [
+        "not worth the size premium",
+        "7B"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "VRAM spent on a Q8_0 quant is often better utilized by running a *larger* model at a lower precision (e.g., running a 13B model at Q4_K_M instead of a 7B model at Q8_0) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953034,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Q8_0 is best reserved for debugging, benchmarking, or as a base file if you plan to re-quantize .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.171 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.170649,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Q8_0 is best reserved for debugging, benchmarking, or as a base file if you plan to re-quantize .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.095 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.095444,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Q8_0 is best reserved for debugging, benchmarking, or as a base file if you plan to re-quantize .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.822; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.821831,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.952,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "While default values like `k1 = 1.2` and `b = 0.75` work well across most corpora, these are treated as defaults rather than optimal values for every situation .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The source explicitly states that the default values for k1 and b are not optimal and that the model provides no specific guidance on setting them, supporting the claim entirely."
+    }
+  ]
+}

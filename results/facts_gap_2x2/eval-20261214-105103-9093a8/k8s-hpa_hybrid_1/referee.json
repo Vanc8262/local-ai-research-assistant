@@ -1,0 +1,368 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.091,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run by periodically querying metric sources (such as the resource metrics API for CPU and memory, or a custom metrics API) , averaging the values across all targeted pods, and applying a mathematical formula .",
+      "raw": "The Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run by periodically querying metric sources (such as the resource metrics API for CPU and memory, or a custom metrics API) [2, 10], averaging the values across all targeted pods, and applying a mathematical formula [2, 3, 5].",
+      "citations": [
+        "2",
+        "10",
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Every sync period (which defaults to 15 seconds), the HPA controller computes the desired number of replicas using the following formula :",
+      "raw": "Every sync period (which defaults to 15 seconds), the HPA controller computes the desired number of replicas using the following formula [2]:",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "$$\\text{desiredReplicas} = \\lceil \\text{currentReplicas} \\times \\left(\\frac{\\text{currentMetricValue}}{\\text{desiredMetricValue}}\\right) \\rceil$$",
+      "raw": "$$\\text{desiredReplicas} = \\lceil \\text{currentReplicas} \\times \\left(\\frac{\\text{currentMetricValue}}{\\text{desiredMetricValue}}\\right) \\rceil$$ [3]",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ratio Calculation: The controller takes the mean (average) of the utilization or raw metric value across all targeted pods and divides it by the target value .",
+      "raw": "**Ratio Calculation:** The controller takes the mean (average) of the utilization or raw metric value across all targeted pods and divides it by the target value [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If it is lower than the target value, the ratio is less than $1.0$ and the HPA scales down .",
+      "raw": "If it is lower than the target value, the ratio is less than $1.0$ and the HPA scales down [3, 7].",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Rounding: The result is rounded up to the next integer using the ceiling ($\\lceil \\rceil$) function .",
+      "raw": "**Rounding:** The result is rounded up to the next integer using the ceiling ($\\lceil \\rceil$) function [2, 5].",
+      "citations": [
+        "2",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Multiple Metrics: If multiple metrics are specified in the HPA configuration, the controller calculates the desired replica count independently for each metric and selects the maximum value as the final target count .",
+      "raw": "**Multiple Metrics:** If multiple metrics are specified in the HPA configuration, the controller calculates the desired replica count independently for each metric and selects the maximum value as the final target count [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Clamping to Limits: The calculated value is strictly clamped between the `minReplicas` and `maxReplicas` boundaries defined in the HPA manifest .",
+      "raw": "**Clamping to Limits:** The calculated value is strictly clamped between the `minReplicas` and `maxReplicas` boundaries defined in the HPA manifest [2, 5].",
+      "citations": [
+        "2",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Tolerance Threshold: To prevent unnecessary jitter and minor fluctuations, the control plane skips any scaling action if the calculated usage ratio is sufficiently close to $1.0$ (falling within a default tolerance of 10%, or $0.1$) .",
+      "raw": "**Tolerance Threshold:** To prevent unnecessary jitter and minor fluctuations, the control plane skips any scaling action if the calculated usage ratio is sufficiently close to $1.0$ (falling within a default tolerance of 10%, or $0.1$) [2, 3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Scale-up: Typically acts immediately (with a default scale-up stabilization window of 0 seconds) and can add capacity rapidly based on configured policies .",
+      "raw": "**Scale-up:** Typically acts immediately (with a default scale-up stabilization window of 0 seconds) and can add capacity rapidly based on configured policies [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Scale-down: To prevent rapid oscillations when loads dip briefly, scale-down operations look at the highest recommendation observed over a stabilization window (which defaults to 300 seconds / 5 minutes), ensuring that capacity is released gradually rather than abruptly .",
+      "raw": "**Scale-down:** To prevent rapid oscillations when loads dip briefly, scale-down operations look at the highest recommendation observed over a stabilization window (which defaults to 300 seconds / 5 minutes), ensuring that capacity is released gradually rather than abruptly [2, 5].",
+      "citations": [
+        "2",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run by periodically querying metric sources (such as the resource metrics API for CPU and memory, or a custom metrics API) , averaging the values across all targeted pods, and applying a mathematical formula .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.700; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.699746,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run by periodically querying metric sources (such as the resource metrics API for CPU and memory, or a custom metrics API) , averaging the values across all targeted pods, and applying a mathematical formula .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.606; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.606204,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run by periodically querying metric sources (such as the resource metrics API for CPU and memory, or a custom metrics API) , averaging the values across all targeted pods, and applying a mathematical formula .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943341,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run by periodically querying metric sources (such as the resource metrics API for CPU and memory, or a custom metrics API) , averaging the values across all targeted pods, and applying a mathematical formula .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.169 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.168511,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Every sync period (which defaults to 15 seconds), the HPA controller computes the desired number of replicas using the following formula :",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960571,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$$\\text{desiredReplicas} = \\lceil \\text{currentReplicas} \\times \\left(\\frac{\\text{currentMetricValue}}{\\text{desiredMetricValue}}\\right) \\rceil$$",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922126,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ratio Calculation: The controller takes the mean (average) of the utilization or raw metric value across all targeted pods and divides it by the target value .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923018,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If it is lower than the target value, the ratio is less than $1.0$ and the HPA scales down .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.715; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.715293,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If it is lower than the target value, the ratio is less than $1.0$ and the HPA scales down .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908753,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rounding: The result is rounded up to the next integer using the ceiling ($\\lceil \\rceil$) function .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908645,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rounding: The result is rounded up to the next integer using the ceiling ($\\lceil \\rceil$) function .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.709; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.708924,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Multiple Metrics: If multiple metrics are specified in the HPA configuration, the controller calculates the desired replica count independently for each metric and selects the maximum value as the final target count .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.983; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.982768,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Clamping to Limits: The calculated value is strictly clamped between the `minReplicas` and `maxReplicas` boundaries defined in the HPA manifest .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.874; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.873922,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Clamping to Limits: The calculated value is strictly clamped between the `minReplicas` and `maxReplicas` boundaries defined in the HPA manifest .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.900278,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Tolerance Threshold: To prevent unnecessary jitter and minor fluctuations, the control plane skips any scaling action if the calculated usage ratio is sufficiently close to $1.0$ (falling within a default tolerance of 10%, or $0.1$) .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 1.0",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.871768,
+      "missing": [
+        "1.0"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Tolerance Threshold: To prevent unnecessary jitter and minor fluctuations, the control plane skips any scaling action if the calculated usage ratio is sufficiently close to $1.0$ (falling within a default tolerance of 10%, or $0.1$) .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 10",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.903808,
+      "missing": [
+        "10"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scale-up: Typically acts immediately (with a default scale-up stabilization window of 0 seconds) and can add capacity rapidly based on configured policies .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958287,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scale-down: To prevent rapid oscillations when loads dip briefly, scale-down operations look at the highest recommendation observed over a stabilization window (which defaults to 300 seconds / 5 minutes), ensuring that capacity is released gradually rather than abruptly .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.770; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.769736,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scale-down: To prevent rapid oscillations when loads dip briefly, scale-down operations look at the highest recommendation observed over a stabilization window (which defaults to 300 seconds / 5 minutes), ensuring that capacity is released gradually rather than abruptly .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 300, 5",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.539055,
+      "missing": [
+        "300",
+        "5"
+      ],
+      "quote_unmatched": false
+    }
+  ]
+}

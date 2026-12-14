@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 15,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.933,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 15,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Additionally, ClusterKV achieves up to a 2 times speedup in latency and a 2.5 times improvement in decoding throughput compared to state-of-the-art recallable KV compression methods .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.49, confidence 0.00); The passage explicitly states the exact metrics of 2x latency speedup and 2.5x throughput improvement compared to state-of-the-art methods."
+    }
+  ]
+}

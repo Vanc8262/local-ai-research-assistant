@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 33,
+    "uncited": 0,
+    "supported": 31,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.939,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 33,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 32,
+    "uncited": 0,
+    "supported": 32,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 32,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "State locking is enabled by default for backends that support it, protecting operations like `terraform apply`, `terraform destroy`, and `terraform plan` when using the `-out` flag .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.51, confidence 0.00); The passage explicitly states that state locking is enabled by default for supporting backends, which aligns with the claim."
+    },
+    {
+      "action": "rewritten",
+      "before": "Locking is optimistic coordination around the state write path where Terraform asks the backend to create or acquire a lock record before and after a Terraform plan or apply .",
+      "after": "Locking is optimistic coordination around the state write path where Terraform asks the backend to create or acquire a lock record before a Terraform plan or apply [24].",
+      "reason": "the decider doubts it (p 0.32, confidence 0.09); The passage explicitly defines locking as optimistic coordination around the state write path and describes the mechanism of acquiring a lock record before operations."
+    }
+  ]
+}

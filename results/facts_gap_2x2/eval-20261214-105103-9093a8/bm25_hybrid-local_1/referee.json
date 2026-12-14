@@ -1,0 +1,327 @@
+{
+  "summary": {
+    "statements": 10,
+    "cited": 10,
+    "uncited": 0,
+    "supported": 8,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.2,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Okapi BM25 (where \"BM\" stands for \"Best Matching\") is a probabilistic ranking function widely used in information retrieval and search engines to estimate the relevance of documents to a given search query .",
+      "raw": "Okapi BM25 (where \"BM\" stands for \"Best Matching\") is a probabilistic ranking function widely used in information retrieval and search engines to estimate the relevance of documents to a given search query [3, 4, 8].",
+      "citations": [
+        "3",
+        "4",
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As a bag-of-words retrieval function, it calculates an overall relevance score by evaluating the query terms present in each document, regardless of term proximity .",
+      "raw": "As a bag-of-words retrieval function, it calculates an overall relevance score by evaluating the query terms present in each document, regardless of term proximity [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The BM25 score is computed by summing the contributions of individual query terms based on three primary signals :",
+      "raw": "The BM25 score is computed by summing the contributions of individual query terms based on three primary signals [1]:",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Term Frequency (TF): Documents that mention a query term more frequently generally receive higher scores .",
+      "raw": "**Term Frequency (TF):** Documents that mention a query term more frequently generally receive higher scores [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "BM25 applies a sublinear term frequency normalization formula to prevent a single term from unfairly dominating the score after a certain threshold .",
+      "raw": "BM25 applies a sublinear term frequency normalization formula to prevent a single term from unfairly dominating the score after a certain threshold [1, 2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Inverse Document Frequency (IDF): Rare terms are given higher weights than common terms, ensuring that distinctive words contribute more to the relevance score .",
+      "raw": "**Inverse Document Frequency (IDF):** Rare terms are given higher weights than common terms, ensuring that distinctive words contribute more to the relevance score [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Document Length Normalization: It adjusts for the fact that longer documents tend to contain more words (and potentially more term occurrences) by factoring in the document's length relative to the average document length in the corpus .",
+      "raw": "**Document Length Normalization:** It adjusts for the fact that longer documents tend to contain more words (and potentially more term occurrences) by factoring in the document's length relative to the average document length in the corpus [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The BM25 formula includes two primary tunable tuning parameters, $k_1$ and $b$, which allow the algorithm to be adapted across different datasets, document types, and search workloads :",
+      "raw": "The BM25 formula includes two primary tunable tuning parameters, $k_1$ and $b$, which allow the algorithm to be adapted across different datasets, document types, and search workloads [1, 8]:",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traditionally treated as a term-independent constant (with default values often around $1.2$), advanced approaches have also explored estimating $k_1$ dynamically and term-specifically .",
+      "raw": "Traditionally treated as a term-independent constant (with default values often around $1.2$), advanced approaches have also explored estimating $k_1$ dynamically and term-specifically [2, 6].",
+      "citations": [
+        "2",
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It determines the strength with which a document\u2019s length\u2014measured against the average document length of the corpus ($\\text{avgdl}$)\u2014is penalized or normalized .",
+      "raw": "It determines the strength with which a document\u2019s length\u2014measured against the average document length of the corpus ($\\text{avgdl}$)\u2014is penalized or normalized [1, 8].",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Okapi BM25 (where \"BM\" stands for \"Best Matching\") is a probabilistic ranking function widely used in information retrieval and search engines to estimate the relevance of documents to a given search query .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack stands for",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.913218,
+      "missing": [
+        "stands for"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Okapi BM25 (where \"BM\" stands for \"Best Matching\") is a probabilistic ranking function widely used in information retrieval and search engines to estimate the relevance of documents to a given search query .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack stands for",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.890524,
+      "missing": [
+        "stands for"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Okapi BM25 (where \"BM\" stands for \"Best Matching\") is a probabilistic ranking function widely used in information retrieval and search engines to estimate the relevance of documents to a given search query .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack stands for",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.380574,
+      "missing": [
+        "stands for"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As a bag-of-words retrieval function, it calculates an overall relevance score by evaluating the query terms present in each document, regardless of term proximity .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932265,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The BM25 score is computed by summing the contributions of individual query terms based on three primary signals :",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937084,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Term Frequency (TF): Documents that mention a query term more frequently generally receive higher scores .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954248,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BM25 applies a sublinear term frequency normalization formula to prevent a single term from unfairly dominating the score after a certain threshold .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.349; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.349052,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BM25 applies a sublinear term frequency normalization formula to prevent a single term from unfairly dominating the score after a certain threshold .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.030 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.030443,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Inverse Document Frequency (IDF): Rare terms are given higher weights than common terms, ensuring that distinctive words contribute more to the relevance score .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945191,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Document Length Normalization: It adjusts for the fact that longer documents tend to contain more words (and potentially more term occurrences) by factoring in the document's length relative to the average document length in the corpus .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.872; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.871952,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The BM25 formula includes two primary tunable tuning parameters, $k_1$ and $b$, which allow the algorithm to be adapted across different datasets, document types, and search workloads :",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.781539,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The BM25 formula includes two primary tunable tuning parameters, $k_1$ and $b$, which allow the algorithm to be adapted across different datasets, document types, and search workloads :",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.660; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.66049,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditionally treated as a term-independent constant (with default values often around $1.2$), advanced approaches have also explored estimating $k_1$ dynamically and term-specifically .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.035 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.034992,
+      "missing": [
+        "k_1",
+        "1.2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditionally treated as a term-independent constant (with default values often around $1.2$), advanced approaches have also explored estimating $k_1$ dynamically and term-specifically .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.013 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.012912,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It determines the strength with which a document\u2019s length\u2014measured against the average document length of the corpus ($\\text{avgdl}$)\u2014is penalized or normalized .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.413; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.412924,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It determines the strength with which a document\u2019s length\u2014measured against the average document length of the corpus ($\\text{avgdl}$)\u2014is penalized or normalized .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.848; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.847503,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

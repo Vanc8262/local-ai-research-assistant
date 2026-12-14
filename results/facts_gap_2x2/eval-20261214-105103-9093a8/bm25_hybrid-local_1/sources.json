@@ -1,0 +1,146 @@
+[
+ {
+  "title": "What is BM25? Formula, Ranking Factors, and Example",
+  "url": "https://www.paradedb.com/learn/search-concepts/bm25",
+  "snippet": "Understand the BM25 ranking algorithm, its formula, term frequency, inverse document frequency, and length normalization with a worked example.\n...\nnce value for the document. In simplified form, BM25 can be thought of as: score = ∑ IDF × adjusted_term_frequency \\text{score} = \\sum \\text{IDF} \\times \\text{adjusted\\_term\\_frequency} score = ∑ IDF × adjusted_term_frequency where the adjusted term frequency reduces the impact of very frequent terms and normalizes for document length. The full BM25 ",
+  "full_content": "Understand the BM25 ranking algorithm, its formula, term frequency, inverse document frequency, and length normalization with a worked example.\n...\nnce value for the document. In simplified form, BM25 can be thought of as: score = ∑ IDF × adjusted_term_frequency \\text{score} = \\sum \\text{IDF} \\times \\text{adjusted\\_term\\_frequency} score = ∑ IDF × adjusted_term_frequency where the adjusted term frequency reduces the impact of very frequent terms and normalizes for document length. The full BM25 formula is slightly more complex. It includes tunable parameters k 1 k₁ k 1 ​ (how quickly term frequency saturates) and b b b (how strongly document length is normalized). These controls make BM25 adaptable across different datasets and document types. Why BM25 Works Well BM25 has three key strengths which have allowed it to stay relevant for so\n...\nt length is normalized). These controls make BM25 adaptable across different datasets and document types. Why BM25 Works Well BM25 has three key strengths which have allowed it to stay relevant for so long: Simplicity: easy to understand and implement. Efficiency: fast enough to run in real-time over large datasets. Explainability: each part of the score can be traced to a clear factor. Because of these traits, BM25 remains the baseline for relevance in modern search systems. When to Use BM25 BM25 excels in retrieval workloads where specific keywords carry significant information. For example: Searching for a brand name in a product catalog Looking up a stock ticker in a trading app Matching\n...\nbreaking the search query into individual terms. For each term, it scores how well every document matches based on three main signals: Term frequency (TF): documents that mention a query term more often score higher. Inverse document frequency (IDF): rare terms are weighted more than common ones. Document length normalization: shorter documents are preferred to long ones that mention the term in passing. Each term contributes its own score, and BM25 sums those scores to produce an overall relevance value for the document. In simplified form, BM25 can be thought of as: score = ∑ IDF × adjusted_term_frequency \\text{score} = \\sum \\text{IDF} \\times \\text{adjusted\\_term\\_frequency} score = ∑ IDF ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is BM25? Formula, Ranking Factors, and Example",
+   "source": "https://www.paradedb.com/learn/search-concepts/bm25",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Adaptive term frequency normalization for BM25",
+  "url": "https://doi.org/10.1145/2063576.2063871",
+  "snippet": "A key component of BM25 contributing to its success is its sub linear term frequency (TF) normalization formula. The scale and shape of this TF normalization component is controlled by a parameter k1, which is generally set to a term-independent constant. We hypothesize and show empirically that in order to optimize retrieval performance, this parameter should be set in a term-specific way. Following this intuition, we propose an information gain measure to directly estimate the contributions of",
+  "full_content": "A key component of BM25 contributing to its success is its sub linear term frequency (TF) normalization formula. The scale and shape of this TF normalization component is controlled by a parameter k1, which is generally set to a term-independent constant. We hypothesize and show empirically that in order to optimize retrieval performance, this parameter should be set in a term-specific way. Following this intuition, we propose an information gain measure to directly estimate the contributions of repeated term occurrences, which is then exploited to fit the BM25 function to predict a term-specific k1. Our experiment results show that the proposed approach, without needing any training data, can efficiently and automatically estimate a term-specific k1, and is more effective and robust than the standard BM25.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Adaptive term frequency normalization for BM25",
+   "source": "https://doi.org/10.1145/2063576.2063871",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Okapi BM25",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Okapi_BM25",
+  "snippet": "...\n...\nlevance saturation and length normalization. BM25F defines each type of field as a stream , applying a per-stream weighting to scale each stream against the calculated score. BM25+ [ 7 ] is an extension of BM25. BM25+ was developed to address one deficiency of the standard BM25 in which the component of term frequency normalization by document length is not properly lower-bounded; as a result of this deficiency, long documents which do match the query term can often be scored unfairly by",
+  "full_content": "...\n...\nlevance saturation and length normalization. BM25F defines each type of field as a stream , applying a per-stream weighting to scale each stream against the calculated score. BM25+ [ 7 ] is an extension of BM25. BM25+ was developed to address one deficiency of the standard BM25 in which the component of term frequency normalization by document length is not properly lower-bounded; as a result of this deficiency, long documents which do match the query term can often be scored unfairly by BM25 as having a similar relevancy to shorter documents that do not contain the query term at all. The scoring formula of BM25+ only has one additional free parameter δ {\\displaystyle \\delta } (a default val\n...\nby the IDF component of BM25. Modifications At the extreme values of the coefficient b BM25 turns into ranking functions known as BM11 (for b = 1 {\\displaystyle b=1} ) and BM15 (for b = 0 {\\displaystyle b=0} ). [ 4 ] BM25F [ 5 ] [ 2 ] (or the BM25 model with Extension to Multiple Weighted Fields [ 6 ] ) is a modification of BM25 in which the document is considered to be composed from several fields (such as headlines, main text, anchor text) with possibly different degrees of importance, term relevance saturation and length normalization. BM25F defines each type of field as a stream , applying a per-stream weighting to scale each stream against the calculated score. BM25+ [ 7 ] is an extensi\n...\nmation retrieval system, implemented at London 's City University [ 1 ] in the 1980s and 1990s. BM25 and its newer variants, e.g. BM25F (a version of BM25 that can take document structure and anchor text into account), represent TF-IDF -like retrieval functions used in document retrieval . [ 2 ] The ranking function BM25 is a bag-of-words retrieval function that ranks a set of documents based on the query terms appearing in each document, regardless of their proximity within the document. It is a family of scoring functions with slightly different components and parameters. One of the most prominent instantiations of the function is as follows. Given a query Q , containing keywords q 1 , . .",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Okapi BM25",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Okapi_BM25",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Okapi BM25",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Okapi_BM25",
+  "snippet": "...\n...\nmation retrieval system, implemented at London 's City University [ 1 ] in the 1980s and 1990s. BM25 and its newer variants, e.g. BM25F (a version of BM25 that can take document structure and anchor text into account), represent TF-IDF -like retrieval functions used in document retrieval . [ 2 ] The ranking function BM25 is a bag-of-words retrieval function that ranks a set of documents based on the query terms appearing in each document, regardless of their proximity within the document",
+  "full_content": "...\n...\nmation retrieval system, implemented at London 's City University [ 1 ] in the 1980s and 1990s. BM25 and its newer variants, e.g. BM25F (a version of BM25 that can take document structure and anchor text into account), represent TF-IDF -like retrieval functions used in document retrieval . [ 2 ] The ranking function BM25 is a bag-of-words retrieval function that ranks a set of documents based on the query terms appearing in each document, regardless of their proximity within the document. It is a family of scoring functions with slightly different components and parameters. One of the most prominent instantiations of the function is as follows. Given a query Q , containing keywords q 1 , . .\n...\nOkapi BM25 In information retrieval , Okapi BM25 ( BM is an abbreviation of best matching ) is a ranking function used by search engines to estimate the relevance of documents to a given search query. It is based on the probabilistic retrieval framework developed in the 1970s and 1980s by Stephen E. Robertson , Karen Spärck Jones , and others. The name of the actual ranking function is BM25 . The fuller name, Okapi BM25 , includes the name of the first system to use it, which was the Okapi information retrieval system, implemented at London 's City University [ 1 ] in the 1980s and 1990s. BM25 and its newer variants, e.g. BM25F (a version of BM25 that can take document structure and anchor t\n...\na family of scoring functions with slightly different components and parameters. One of the most prominent instantiations of the function is as follows. Given a query Q , containing keywords q 1 , . . . , q n {\\displaystyle q_{1},...,q_{n}} , the BM25 score of a document D is: score ( D , Q ) = ∑ i = 1 n IDF ( q i ) ⋅ f ( q i , D ) ⋅ ( k 1 + 1 ) f ( q i , D ) + k 1 ⋅ ( 1 − b + b ⋅ | D | avgdl ) {\\displaystyle {\\text{score}}(D,Q)=\\sum _{i=1}^{n}{\\text{IDF}}(q_{i})\\cdot {\\frac {f(q_{i},D)\\cdot (k_{1}+1)}{f(q_{i},D)+k_{1}\\cdot \\left(1-b+b\\cdot {\\frac {|D|}{\\text{avgdl}}}\\right)}}} where f ( q i , D ) {\\displaystyle f(q_{i},D)} is the number of times that the keyword q i {\\displaystyle q_{i}} oc",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Okapi BM25",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Okapi_BM25",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "TF-IDF and BM25 Are Exact KL Divergences",
+  "url": "https://arxiv.org/abs/2609.14016",
+  "snippet": "TF-IDF and BM25 are two of the most widely used methods for scoring query-document relevance, yet neither has a standard probabilistic derivation that justifies it as a statistical method within a unified framework. We address this gap by showing that both scoring methods admit an exact interpretation as Kullback-Leibler divergences between two probability models. We treat the BM25 variant that includes the plus 1 correction in the IDF term, which is the one used in practice, and also discuss th",
+  "full_content": "TF-IDF and BM25 are two of the most widely used methods for scoring query-document relevance, yet neither has a standard probabilistic derivation that justifies it as a statistical method within a unified framework. We address this gap by showing that both scoring methods admit an exact interpretation as Kullback-Leibler divergences between two probability models. We treat the BM25 variant that includes the plus 1 correction in the IDF term, which is the one used in practice, and also discuss the original BM25 formulation without that correction. The resulting framework provides a common theoretical basis for TF-IDF and BM25, clarifies what they measure, and allows them to be compared theoretically with other information retrieval methods rather than only experimentally.\n...\nelevance, yet neither has a standard probabilistic derivation that justifies it as a statistical method within a unified framework. We address this gap by showing that both scoring methods admit an exact interpretation as Kullback-Leibler divergences between two probability models. We treat the BM25 variant that includes the plus 1 correction in the IDF term, which is the one used in practice, and also discuss the original BM25 formulation without that correction. The resulting framework provides a common theoretical basis for TF-IDF and BM25, clarifies what they measure, and allows them to be compared theoretically with other information retrieval methods rather than only experimentally. Co\n...\n[2609.14016] TF-IDF and BM25 Are Exact KL Divergences Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Information Retrieval arXiv:2609.14016 (cs) [Submitted on 12 Sep 2026] Title: TF-IDF and BM25 Are Exact KL Divergences Authors: Ivan Silajev View a PDF of the paper titled TF-IDF and BM25 Are Exact KL Divergences, by Ivan Silajev View PDF HTML (experimental) Abstract: TF-IDF and BM25 are two of the most widely used methods for scoring query-document relevance, yet neither has a standard probabilistic derivation that justifies it as a statistical method within a unified framework. We address this gap by showing that both scoring methods admit an ex\n...\ns a common theoretical basis for TF-IDF and BM25, clarifies what they measure, and allows them to be compared theoretically with other information retrieval methods rather than only experimentally. Comments: 5 pages Subjects: Information Retrieval (cs.IR) ; Computation and Language (cs.CL) Cite as: arXiv:2609.14016 [cs.IR] (or arXiv:2609.14016v1 [cs.IR] for this version) https://doi.org/10.48550/arXiv.2609.14016 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Ivan Silajev [ view email ] [v1] Sat, 12 Sep 2026 16:02:02 UTC (35 KB) Full-text links: Access Paper: View a PDF of the paper titled TF-IDF and BM25 Are Exact KL Divergences, by Ivan Silajev View PDF HTML (exp",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "TF-IDF and BM25 Are Exact KL Divergences",
+   "source": "https://arxiv.org/abs/2609.14016",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "joseperezaguera/tantivy-bm25-issue-401-data",
+  "url": "https://github.com/joseperezaguera/tantivy-bm25-issue-401-data",
+  "snippet": "Reproducible BM25 k1/b grid search across two short-text e-commerce catalogs. Companion code for tantivy issue #401.\n...\nnctuation-to-space), same metrics (MRR, NDCG@10), same grid (k1 ∈ {0.3, 0.5, 0.7, 1.0, 1.2, 1.5, 2.0} × b ∈ {0.0, 0.25, 0.5, 0.75, 1.0}), same scorer ( rank_bm25.BM25Okapi ). Methodology notes Scorer: rank_bm25.BM25Okapi (Python implementation of the classical Robertson–Walker formulation with explicit k1, b parameters). We did not implement BM25 ourselves; the goal is paramet",
+  "full_content": "Reproducible BM25 k1/b grid search across two short-text e-commerce catalogs. Companion code for tantivy issue #401.\n...\nnctuation-to-space), same metrics (MRR, NDCG@10), same grid (k1 ∈ {0.3, 0.5, 0.7, 1.0, 1.2, 1.5, 2.0} × b ∈ {0.0, 0.25, 0.5, 0.75, 1.0}), same scorer ( rank_bm25.BM25Okapi ). Methodology notes Scorer: rank_bm25.BM25Okapi (Python implementation of the classical Robertson–Walker formulation with explicit k1, b parameters). We did not implement BM25 ourselves; the goal is parameter-sensitivity analysis, not a new scoring variant. Indexing: single text field per document (the short title field). No concatenation with descriptions or attributes — that would conflate the length-normalization question with the field-weighting question. Ground truth: binary relevance. WANDS labels treated as Exact =\n...\nGitHub - joseperezaguera/tantivy-bm25-issue-401-data: Reproducible BM25 k1/b grid search across two short-text e-commerce catalogs. Companion code for tantivy issue #401. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date charts charts results results .gitignore .gitignore LICENSE LICENSE README.md README.m\n...\nons menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date charts charts results results .gitignore .gitignore LICENSE LICENSE README.md README.md bm25_grid_wands.py bm25_grid_wands.py build_combined_chart.py build_combined_chart.py download_wands.sh download_wands.sh View all files Repository files navigation tantivy-bm25-issue-401-data Companion code and data for the comment posted on quickwit-oss/tantivy#401 : \"A class of search workloads where the default BM25 length-norm breaks structurally: short-text catalog search.\" The comment argues that the inherited Lucene defaults ( k1=1.2, b=0.75 ) are theoretically miscalibrated for catalo",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "joseperezaguera/tantivy-bm25-issue-401-data",
+   "source": "https://github.com/joseperezaguera/tantivy-bm25-issue-401-data",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "coqueiroz/laboratorio-bm25",
+  "url": "https://github.com/coqueiroz/laboratorio-bm25",
+  "snippet": "Laboratorio pratico de rank BM25 (upload de documentos, busca multi-termo, sliders k1/b) - evolucao do codigo-base da aula de Recuperacao de Informacao/PLN, UNIPE\n...\n Confira os documentos carregados (nome, tamanho em palavras e caracteres). Pesquise — digite uma palavra ou frase no campo \"🔎 Pesquisar nos documentos\" (ex.: gato cachorro cozinha ). Ajuste os sliders k1 e b e observe o ranking recalcular automaticamente. A tabela de ranking mostra Documento, Tamanho e Score BM25, ordenados do mai",
+  "full_content": "Laboratorio pratico de rank BM25 (upload de documentos, busca multi-termo, sliders k1/b) - evolucao do codigo-base da aula de Recuperacao de Informacao/PLN, UNIPE\n...\n Confira os documentos carregados (nome, tamanho em palavras e caracteres). Pesquise — digite uma palavra ou frase no campo \"🔎 Pesquisar nos documentos\" (ex.: gato cachorro cozinha ). Ajuste os sliders k1 e b e observe o ranking recalcular automaticamente. A tabela de ranking mostra Documento, Tamanho e Score BM25, ordenados do maior para o menor, com o vencedor destacado. Abra \"🔍 Detalhamento do cálculo\" para ver TF, DF, IDF e o score de cada termo da consulta, por documento. Use \"📄 Visualizar documento\" para ler um trecho do conteúdo de qualquer documento do ranking. A seção \"📚 Entenda o BM25\", no fim da página, explica os conceitos por trás do algoritmo. 📍 Onde o BM25 é calculado Toda a l\n...\ndocumento\" para ler um trecho do conteúdo de qualquer documento do ranking. A seção \"📚 Entenda o BM25\", no fim da página, explica os conceitos por trás do algoritmo. 📍 Onde o BM25 é calculado Toda a lógica de ranqueamento está na função calcular_bm25() em app.py . Ela é a evolução direta do laço for nome, texto in docs.items(): ... do código-base: def calcular_bm25 ( docs_tokens : dict , termos_query : list , k1 : float , b : float ) -> tuple : N = len ( docs_tokens ) dl = { nome : len ( tokens ) for nome , tokens in docs_tokens . items ()} avgdl = sum ( dl . values ()) / N if N else 0.0 df_por_termo = {...} # em quantos documentos cada termo aparece idf_por_termo = {...} # mesma fórmula de \n...\ne todos os parágrafos e também de células de tabelas (comum em manuais/relatórios). Apenas .docx (formato moderno do Word) é suportado — o formato antigo .doc não é lido por essa biblioteca. Tanto pypdf quanto python-docx são usados somente para extrair o texto bruto dos arquivos — todo o cálculo de relevância continua sendo feito pela implementação manual do BM25, sem nenhuma biblioteca de busca/ranking pronta. Cada arquivo passa por validações antes de entrar no índice: tamanho máximo (10 MB), texto não vazio, texto com pelo menos uma palavra reconhecível após a tokenização. Arquivos que falham em qualquer verificação são ignorados com um aviso amigável (não travam a aplicação), e o restan",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "coqueiroz/laboratorio-bm25",
+   "source": "https://github.com/coqueiroz/laboratorio-bm25",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "What \" binary selection\" exists in BM25?",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/130836/what-binary-selection-exists-in-bm25",
+  "snippet": "...{\n...\n terms in the query (plus idf). Where is the binary selection? What 2 things are choosing from? Wouldn't k=0 not give us 1 for the weighted tf ? Why does he say plus idf while the nlp information-retrieval similar-documents scoring asked Nov 28 '24 at 17:52 heretoinfinity 165 6 1 Answers 1 5 $\\texttt{BM25}$ (Best Matching 25), is a (probabilistic) ranking function widely used in information retrieval. It assigns scores to documents based on their relevance to a query, considering factor",
+  "full_content": "...{\n...\n terms in the query (plus idf). Where is the binary selection? What 2 things are choosing from? Wouldn't k=0 not give us 1 for the weighted tf ? Why does he say plus idf while the nlp information-retrieval similar-documents scoring asked Nov 28 '24 at 17:52 heretoinfinity 165 6 1 Answers 1 5 $\\texttt{BM25}$ (Best Matching 25), is a (probabilistic) ranking function widely used in information retrieval. It assigns scores to documents based on their relevance to a query, considering factors such as term frequency (TF), inverse document frequency (IDF), and document length normalisation. Here I will discuss the concept of binary selection within $\\texttt{BM25}$ , its implications, and its relati\n...\n term frequency (TF), inverse document frequency (IDF), and document length normalisation. Here I will discuss the concept of binary selection within $\\texttt{BM25}$ , its implications, and its relation to preprocessing and post-retrieval steps, while addressing the OP's specific questions. Definition of $\\texttt{BM25}$ The $\\texttt{BM25}$ score of a document $D$ for a query $Q$ is calculated as: $$ \\texttt{$\\texttt{BM25}$}(D, Q) = \\sum_{t \\in Q} \\texttt{IDF}(t) \\cdot \\frac{f(t, D) \\cdot (k_1 + 1)}{f(t, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{|D|}{\\texttt{avgDL}}\\right)} $$ Where: $f(t, D)$ : Frequency of term $t$ in document $D$ . $|D|$ : Length of the document. $\\texttt{avgDL}$ : Averag\n...\n1)}{f(t, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{|D|}{\\texttt{avgDL}}\\right)} $$ Where: $f(t, D)$ : Frequency of term $t$ in document $D$ . $|D|$ : Length of the document. $\\texttt{avgDL}$ : Average document length in the corpus. $k_1$ and $b$ : Tuning parameters, where $k_1$ controls term frequency saturation, and $b$ adjusts the effect of document length normalisation. $\\texttt{IDF}(t)$ : Inverse document frequency, defined as: $$ \\texttt{IDF}(t) = \\log \\frac{N - n(t) + 0.5}{n(t) + 0.5} $$ Here: $N$ : Total number of documents in the corpus. $n(t)$ : Number of documents containing the term $t$ . The additive 0.5 in IDF smooths extreme cases where $n(t)$ is very small or large, preventin",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What \" binary selection\" exists in BM25?",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/130836/what-binary-selection-exists-in-bm25",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

@@ -1,0 +1,698 @@
+{
+  "summary": {
+    "statements": 32,
+    "cited": 32,
+    "uncited": 0,
+    "supported": 32,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Terraform state is the record that maps the resources declared in configuration code to the actual objects existing in a cloud provider, along with their metadata and dependency relationships .",
+      "raw": "Terraform state is the record that maps the resources declared in configuration code to the actual objects existing in a cloud provider, along with their metadata and dependency relationships [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It maintains a fast, complete picture of managed infrastructure, including the mapping between logical names and provider IDs that many cloud APIs cannot reconstruct on their own .",
+      "raw": "It maintains a fast, complete picture of managed infrastructure, including the mapping between logical names and provider IDs that many cloud APIs cannot reconstruct on their own [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The state file enables Terraform to detect infrastructure drift by comparing the recorded state against the live environment during a refresh .",
+      "raw": "The state file enables Terraform to detect infrastructure drift by comparing the recorded state against the live environment during a refresh [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Without state locking, multiple engineers or CI jobs running `terraform apply` against the same state simultaneously could interleave writes and corrupt the file, or make conflicting changes based on stale data .",
+      "raw": "Without state locking, multiple engineers or CI jobs running `terraform apply` against the same state simultaneously could interleave writes and corrupt the file, or make conflicting changes based on stale data [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking prevents two Terraform operations from writing to the same state at the same time to avoid such conflicts .",
+      "raw": "State locking prevents two Terraform operations from writing to the same state at the same time to avoid such conflicts [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a backend supports locking, Terraform acquires a lock before any operation that could write state and releases it when finished .",
+      "raw": "When a backend supports locking, Terraform acquires a lock before any operation that could write state and releases it when finished [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Without locking, two concurrent `terraform apply` commands can read the same state, make different changes, and write back their versions, resulting in the second write silently discarding the first .",
+      "raw": "Without locking, two concurrent `terraform apply` commands can read the same state, make different changes, and write back their versions, resulting in the second write silently discarding the first [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "One operation can overwrite another's changes if state locking is absent, leading to unintended resource modifications or errors .",
+      "raw": "One operation can overwrite another's changes if state locking is absent, leading to unintended resource modifications or errors [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking operates by checking if the state file is locked before executing any operation and waiting if a lock is detected .",
+      "raw": "State locking operates by checking if the state file is locked before executing any operation and waiting if a lock is detected [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Only one operation can modify the state at any given time, ensuring exclusive access and preventing unintended changes .",
+      "raw": "Only one operation can modify the state at any given time, ensuring exclusive access and preventing unintended changes [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Before any operation that could write to the state, Terraform acquires a lock so that if someone else already holds the lock, your operation will wait or fail .",
+      "raw": "Before any operation that could write to the state, Terraform acquires a lock so that if someone else already holds the lock, your operation will wait or fail [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking is a critical safety mechanism that prevents concurrent modifications that can corrupt your infrastructure state .",
+      "raw": "State locking is a critical safety mechanism that prevents concurrent modifications that can corrupt your infrastructure state [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If two people do this simultaneously without proper locking, you'll corrupt your state .",
+      "raw": "If two people do this simultaneously without proper locking, you'll corrupt your state [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Without locking, two concurrent applies can both read the same state, make different changes, and write back their versions, where the second write wins and resources get lost .",
+      "raw": "Without locking, two concurrent applies can both read the same state, make different changes, and write back their versions, where the second write wins and resources get lost [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Two concurrent operations on the same state baseline independently process plans on resource changes, but the second process overwrites the changes recorded by the first process when sending its data .",
+      "raw": "Two concurrent operations on the same state baseline independently process plans on resource changes, but the second process overwrites the changes recorded by the first process when sending its data [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Simultaneous attempts by users or automation pipelines to modify infrastructure may cause race conditions and metadata corruption .",
+      "raw": "Simultaneous attempts by users or automation pipelines to modify infrastructure may cause race conditions and metadata corruption [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If two execution threads modify state files at the exact same millisecond, the final written state will omit resources created by one of the threads, producing untracked infrastructure artifacts .",
+      "raw": "If two execution threads modify state files at the exact same millisecond, the final written state will omit resources created by one of the threads, producing untracked infrastructure artifacts [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Engineer A's changes could be overwritten by Engineer B's, or worse, some of the modifications might be partially applied, resulting in an inconsistent state .",
+      "raw": "Engineer A's changes could be overwritten by Engineer B's, or worse, some of the modifications might be partially applied, resulting in an inconsistent state [16].",
+      "citations": [
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking ensures that only one user can make changes to the state file at a time, thus avoiding race conditions and conflicting updates .",
+      "raw": "State locking ensures that only one user can make changes to the state file at a time, thus avoiding race conditions and conflicting updates [16].",
+      "citations": [
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In a collaborative team environment, state locking ensures that only one person or process can make changes to a Terraform state file at a time, thereby avoiding conflicts and overwrites .",
+      "raw": "In a collaborative team environment, state locking ensures that only one person or process can make changes to a Terraform state file at a time, thereby avoiding conflicts and overwrites [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking plays a crucial role in preventing simultaneous updates to the state file, which could otherwise corrupt it .",
+      "raw": "State locking plays a crucial role in preventing simultaneous updates to the state file, which could otherwise corrupt it [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Before Terraform makes any change, it grabs a lock, and while that lock is held, any other run that tries to start is told to wait .",
+      "raw": "Before Terraform makes any change, it grabs a lock, and while that lock is held, any other run that tries to start is told to wait [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking stops this concurrent modification scenario so that only one operation writes at a time, keeping the state file clean .",
+      "raw": "State locking stops this concurrent modification scenario so that only one operation writes at a time, keeping the state file clean [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking is a feature of state backends used to prohibit two or more Terraform operations from simultaneously modifying the state file .",
+      "raw": "State locking is a feature of state backends used to prohibit two or more Terraform operations from simultaneously modifying the state file [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If you allow multiple Terraform operations to update the same state file at the same time, you end up with a corrupt state file that needs to be recovered .",
+      "raw": "If you allow multiple Terraform operations to update the same state file at the same time, you end up with a corrupt state file that needs to be recovered [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking prevents two operations from writing to the same state file at the same time, which is one of the most common causes of state corruption .",
+      "raw": "State locking prevents two operations from writing to the same state file at the same time, which is one of the most common causes of state corruption [28].",
+      "citations": [
+        "28"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Without coordination, you get classic race conditions where two processes read state version N, both compute diffs, both write their updates, and one set of changes disappears .",
+      "raw": "Without coordination, you get classic race conditions where two processes read state version N, both compute diffs, both write their updates, and one set of changes disappears [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of a file with a mutex, distributed coordination requires a database with graph semantics and read-subgraph, lock-subgraph, update-rows operations .",
+      "raw": "Instead of a file with a mutex, distributed coordination requires a database with graph semantics and read-subgraph, lock-subgraph, update-rows operations [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Locking is optimistic coordination around the state write path where Terraform asks the backend to create or acquire a lock record before a Terraform plan or apply .",
+      "raw": "Locking is optimistic coordination around the state write path where Terraform asks the backend to create or acquire a lock record before a Terraform plan or apply [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Concurrent state modifications can corrupt state and lead to infrastructure inconsistencies .",
+      "raw": "Concurrent state modifications can corrupt state and lead to infrastructure inconsistencies [30].",
+      "citations": [
+        "30"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Without locking, two operators running Terraform simultaneously could experience issues where some infrastructure changes overwrite others .",
+      "raw": "Without locking, two operators running Terraform simultaneously could experience issues where some infrastructure changes overwrite others [30].",
+      "citations": [
+        "30"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking protects these operations to ensure consistency .",
+      "raw": "State locking protects these operations to ensure consistency [30].",
+      "citations": [
+        "30"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Terraform state is the record that maps the resources declared in configuration code to the actual objects existing in a cloud provider, along with their metadata and dependency relationships .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95144,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It maintains a fast, complete picture of managed infrastructure, including the mapping between logical names and provider IDs that many cloud APIs cannot reconstruct on their own .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959411,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The state file enables Terraform to detect infrastructure drift by comparing the recorded state against the live environment during a refresh .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972689,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without state locking, multiple engineers or CI jobs running `terraform apply` against the same state simultaneously could interleave writes and corrupt the file, or make conflicting changes based on stale data .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966304,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking prevents two Terraform operations from writing to the same state at the same time to avoid such conflicts .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957905,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a backend supports locking, Terraform acquires a lock before any operation that could write state and releases it when finished .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945994,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without locking, two concurrent `terraform apply` commands can read the same state, make different changes, and write back their versions, resulting in the second write silently discarding the first .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946426,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "One operation can overwrite another's changes if state locking is absent, leading to unintended resource modifications or errors .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923343,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking operates by checking if the state file is locked before executing any operation and waiting if a lock is detected .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973356,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Only one operation can modify the state at any given time, ensuring exclusive access and preventing unintended changes .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974002,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Before any operation that could write to the state, Terraform acquires a lock so that if someone else already holds the lock, your operation will wait or fail .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962766,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking is a critical safety mechanism that prevents concurrent modifications that can corrupt your infrastructure state .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948772,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If two people do this simultaneously without proper locking, you'll corrupt your state .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.912; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.911598,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without locking, two concurrent applies can both read the same state, make different changes, and write back their versions, where the second write wins and resources get lost .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950851,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Two concurrent operations on the same state baseline independently process plans on resource changes, but the second process overwrites the changes recorded by the first process when sending its data .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927552,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Simultaneous attempts by users or automation pipelines to modify infrastructure may cause race conditions and metadata corruption .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952268,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If two execution threads modify state files at the exact same millisecond, the final written state will omit resources created by one of the threads, producing untracked infrastructure artifacts .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922432,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Engineer A's changes could be overwritten by Engineer B's, or worse, some of the modifications might be partially applied, resulting in an inconsistent state .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949714,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking ensures that only one user can make changes to the state file at a time, thus avoiding race conditions and conflicting updates .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974584,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In a collaborative team environment, state locking ensures that only one person or process can make changes to a Terraform state file at a time, thereby avoiding conflicts and overwrites .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970869,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking plays a crucial role in preventing simultaneous updates to the state file, which could otherwise corrupt it .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977556,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Before Terraform makes any change, it grabs a lock, and while that lock is held, any other run that tries to start is told to wait .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959916,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking stops this concurrent modification scenario so that only one operation writes at a time, keeping the state file clean .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945785,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking is a feature of state backends used to prohibit two or more Terraform operations from simultaneously modifying the state file .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940072,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If you allow multiple Terraform operations to update the same state file at the same time, you end up with a corrupt state file that needs to be recovered .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905283,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking prevents two operations from writing to the same state file at the same time, which is one of the most common causes of state corruption .",
+      "index": "28",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947709,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without coordination, you get classic race conditions where two processes read state version N, both compute diffs, both write their updates, and one set of changes disappears .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976335,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of a file with a mutex, distributed coordination requires a database with graph semantics and read-subgraph, lock-subgraph, update-rows operations .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970885,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Locking is optimistic coordination around the state write path where Terraform asks the backend to create or acquire a lock record before a Terraform plan or apply .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940092,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Concurrent state modifications can corrupt state and lead to infrastructure inconsistencies .",
+      "index": "30",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949806,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without locking, two operators running Terraform simultaneously could experience issues where some infrastructure changes overwrite others .",
+      "index": "30",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948801,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking protects these operations to ensure consistency .",
+      "index": "30",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935571,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

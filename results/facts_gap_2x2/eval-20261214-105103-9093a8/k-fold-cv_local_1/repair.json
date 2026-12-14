@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.9,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "By tearing on such a dataset, you will get poor accuracy if random sampling does not maintain class balance .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.47, confidence 0.00); The passage explicitly states that using such a dataset results in poor accuracy."
+    },
+    {
+      "action": "removed",
+      "before": "On average, e-fold cross-validation required 4 fewer folds than 10-fold cross-validation, reducing evaluation time, computational resources, and energy use by about 40% .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.61, confidence 0.04); The passage explicitly states the exact statistics regarding the reduction in folds and resources."
+    }
+  ]
+}

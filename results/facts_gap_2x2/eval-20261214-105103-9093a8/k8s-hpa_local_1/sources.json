@@ -1,0 +1,164 @@
+[
+ {
+  "title": "HorizontalPodAutoscaler",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+  "snippet": "...\n...\nd number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler. lastScaleTime Time lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, used by the autoscaler to control how often the number of pods is changed. observedGeneration integer observedGeneration is the most recent generation observed by this autoscaler. HorizontalPodAutoscalerList HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects. Field De",
+  "full_content": "...\n...\nd number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler. lastScaleTime Time lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, used by the autoscaler to control how often the number of pods is changed. observedGeneration integer observedGeneration is the most recent generation observed by this autoscaler. HorizontalPodAutoscalerList HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects. Field Description apiVersion string APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized val\n...\nsig-architecture/api-conventions.md#spec-and-status. status HorizontalPodAutoscalerStatus status is the current information about the autoscaler. HorizontalPodAutoscalerSpec HorizontalPodAutoscalerSpec describes the desired functionality of the HorizontalPodAutoscaler. Field Description behavior HorizontalPodAutoscalerBehavior behavior configures the scaling behavior of the target in both Up and Down directions (scaleUp and scaleDown fields respectively). If not set, the default HPAScalingRules for scale up and scale down are used. maxReplicas * integer maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up. It cannot be less that minReplicas. metrics \n...\nfor scale up and scale down are used. maxReplicas * integer maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up. It cannot be less that minReplicas. metrics MetricSpec array metrics contains the specifications for which to use to calculate the desired replica count (the maximum replica count across all metrics will be used). The desired replica count is calculated multiplying the ratio between the target value and the current value by the current number of pods. Ergo, metrics used must decrease as the pod count is increased, and vice-versa. See the individual metric source types for more information about how each type of metric must respond. If not",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HorizontalPodAutoscaler",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "stefanprodan/k8s-prom-hpa",
+  "url": "https://github.com/stefanprodan/k8s-prom-hpa",
+  "snippet": "Kubernetes Horizontal Pod Autoscaler with Prometheus custom metrics\n...\ny registering themselves as API add-ons. The Custom Metrics API along with the aggregation layer made it possible for monitoring systems like Prometheus to expose application-specific metrics to the HPA controller. The Horizontal Pod Autoscaler is implemented as a control loop that periodically queries the Resource Metrics API for core metrics like CPU/memory and the Custom Metrics API for application-specific metrics. What ",
+  "full_content": "Kubernetes Horizontal Pod Autoscaler with Prometheus custom metrics\n...\ny registering themselves as API add-ons. The Custom Metrics API along with the aggregation layer made it possible for monitoring systems like Prometheus to expose application-specific metrics to the HPA controller. The Horizontal Pod Autoscaler is implemented as a control loop that periodically queries the Resource Metrics API for core metrics like CPU/memory and the Custom Metrics API for application-specific metrics. What follows is a step-by-step guide on configuring HPA v2 for Kubernetes 1.9 or later. You will install the Metrics Server add-on that supplies the core metrics and then you'll use a demo app to showcase pod autoscaling based on CPU and memory usage. In the second part of the\n...\nbectl create -f ./podinfo/podinfo-hpa.yaml After a couple of seconds the HPA controller contacts the metrics server and then fetches the CPU and memory usage: kubectl get hpa NAME REFERENCE TARGETS MINPODS MAXPODS REPLICAS AGE podinfo Deployment/podinfo 2826240 / 200Mi, 15% / 80% 2 10 2 5m In order to increase the CPU usage, run a load test with rakyll/hey : # install hey go get -u github.com/rakyll/hey # do 10K requests hey -n 10000 -q 10 -c 5 http:// < K8S_PUBLIC_IP > :31198/ You can monitor the HPA events with: $ kubectl describe hpa Events: Type Reason Age From Message ---- ------ ---- ---- ------- Normal SuccessfulRescale 7m horizontal-pod-autoscaler New size: 4 ; reason: cpu resource u\n...\nrrent rate of requests per second the deployment will never get to the max value of 10 pods. Three replicas are enough to keep the RPS under 10 per each pod. After the load tests finishes, the HPA down scales the deployment to it's initial replicas: Events: Type Reason Age From Message ---- ------ ---- ---- ------- Normal SuccessfulRescale 5m horizontal-pod-autoscaler New size: 3; reason: pods metric http_requests above target Normal SuccessfulRescale 21s horizontal-pod-autoscaler New size: 2; reason: All metrics below target You may have noticed that the autoscaler doesn't react immediately to usage spikes. By default the metrics sync happens once every 30 seconds and scaling up/down can on",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "stefanprodan/k8s-prom-hpa",
+   "source": "https://github.com/stefanprodan/k8s-prom-hpa",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "How to Use Kubernetes Horizontal Pod Autoscaler? - GeeksforGeeks",
+  "url": "https://www.geeksforgeeks.org/how-to-use-kubernetes-horizontal-pod-autoscaler/",
+  "snippet": "The process of automatically scaling in and scaling out of resources is called Autoscaling. There are three different types of autoscalers in Kubernetes: …\n...\nHow to Use Kubernetes Horizontal Pod Autoscaler? - GeeksforGeeks Courses Tutorials Interview Prep DevOps Cloud Computing Git AWS Docker Kubernetes Microsoft Azure Google Cloud Platform Python Golang Operating System Computer Network How to Use Kubernetes Horizontal Pod Autoscaler? Last Updated : 23 Jul, 2025 The process of automatically s",
+  "full_content": "The process of automatically scaling in and scaling out of resources is called Autoscaling. There are three different types of autoscalers in Kubernetes: …\n...\nHow to Use Kubernetes Horizontal Pod Autoscaler? - GeeksforGeeks Courses Tutorials Interview Prep DevOps Cloud Computing Git AWS Docker Kubernetes Microsoft Azure Google Cloud Platform Python Golang Operating System Computer Network How to Use Kubernetes Horizontal Pod Autoscaler? Last Updated : 23 Jul, 2025 The process of automatically scaling in and scaling out of resources is called Autoscaling. There are three different types of autoscalers in Kubernetes: cluster autoscalers, horizontal pod autoscalers, and vertical pod autoscalers. In this article, we're going to see Horizontal Pod Autoscaler. Application running workload can be scaled manually by changing the replicas field in the work\n...\ns a resource called Horizontal Pod Autoscaler that can monitor pods and scale them automatically as soon as it detects an increase in CPU or memory usage (Based on a defined metric). Horizontal Pod Autoscaling is the process of automatically scaling the number of pod replicas managed by a controller based on the usage of the defined metric, which is managed by the Horizontal Pod Autoscaler Kubernetes resource to match the demand. How does a HorizontalPodAutoscaler work? A HorizontalPodAutoscaler (HPA) in Kubernetes is a tool that automatically adjusts the number of pod replicas in a deployment, replica set, or stateful set based on observed CPU utilization (or other select metrics). Here's a\n...\nautoscalers, and vertical pod autoscalers. In this article, we're going to see Horizontal Pod Autoscaler. Application running workload can be scaled manually by changing the replicas field in the workload manifest file. Although manual scaling is okay for times when you can anticipate load spikes in advance or when the load changes gradually over long periods of time, requiring manual intervention to handle sudden, unpredictable traffic increases isn’t ideal. To solve this problem, Kubernetes has a resource called Horizontal Pod Autoscaler that can monitor pods and scale them automatically as soon as it detects an increase in CPU or memory usage (Based on a defined metric). Horizontal Pod Au",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to Use Kubernetes Horizontal Pod Autoscaler? - GeeksforGeeks",
+   "source": "https://www.geeksforgeeks.org/how-to-use-kubernetes-horizontal-pod-autoscaler/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "ReplicationController",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/core/replication-controller-v1/index",
+  "snippet": "...to labels on\n...\nsidered available. Defaults to 0 (pod will be considered available as soon as it is ready) replicas integer Replicas is the number of desired replicas. This is a pointer to distinguish between explicit zero and unspecified. Defaults to 1. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller selector object Selector is a label query over pods that should match the Replicas count. If Selector is empty, it is ",
+  "full_content": "...to labels on\n...\nsidered available. Defaults to 0 (pod will be considered available as soon as it is ready) replicas integer Replicas is the number of desired replicas. This is a pointer to distinguish between explicit zero and unspecified. Defaults to 1. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller selector object Selector is a label query over pods that should match the Replicas count. If Selector is empty, it is defaulted to the labels present on the Pod template. Label keys and values that must match in order to be controlled by this replication controller, if empty defaulted to labels on Pod template. More info: https://kubern\n...\nels present on the Pod template. Label keys and values that must match in order to be controlled by this replication controller, if empty defaulted to labels on Pod template. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors template PodTemplateSpec Template is the object that describes the pod that will be created if insufficient replicas are detected. This takes precedence over a TemplateRef. The only allowed template.spec.restartPolicy value is \"Always\". More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template ReplicationControllerStatus ReplicationControllerStatus represents the current stat\n...\nis \"Always\". More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template ReplicationControllerStatus ReplicationControllerStatus represents the current status of a replication controller. Field Description availableReplicas integer The number of available replicas (ready for at least minReadySeconds) for this replication controller. conditions ReplicationControllerCondition array patch strategy: merge on key type Represents the latest available observations of a replication controller's current state. fullyLabeledReplicas integer The number of pods that have labels matching the labels of the pod template of the replication controller. observedGener",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ReplicationController",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/core/replication-controller-v1/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "learnk8s/spring-boot-k8s-hpa",
+  "url": "https://github.com/learnk8s/spring-boot-k8s-hpa",
+  "snippet": "Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes\n...\n Prometheus adapter. In production, you should generate your own secrets and (possibly) not check them into version control. If you wish to run metrics and custom metrics server in production, you should check out the following resources: Metrics server How to install Prometheus and the Promtheus Adapter About Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes ",
+  "full_content": "Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes\n...\n Prometheus adapter. In production, you should generate your own secrets and (possibly) not check them into version control. If you wish to run metrics and custom metrics server in production, you should check out the following resources: Metrics server How to install Prometheus and the Promtheus Adapter About Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes learnk8s.io/blog/scaling-spring-boot-microservices Topics autoscaling docker-container kubernetes spring-boot Resources Readme Activity Custom properties Stars 321 stars Watchers 32 watching Forks 130 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that\n...\nIn production, you should generate your own secrets and (possibly) not check them into version control. If you wish to run metrics and custom metrics server in production, you should check out the following resources: Metrics server How to install Prometheus and the Promtheus Adapter About Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes learnk8s.io/blog/scaling-spring-boot-microservices Topics autoscaling docker-container kubernetes spring-boot Resources Readme Activity Custom properties Stars 321 stars Watchers 32 watching Forks 130 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\nGitHub - learnk8s/spring-boot-k8s-hpa: Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 30 Commits 30 Commits Folders and files Name Name Last commit message Last commit date kube kube monitoring monitoring src src .gitignore .gitignore Dockerfile Dockerfile README.md README.md docker-compose.y",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "learnk8s/spring-boot-k8s-hpa",
+   "source": "https://github.com/learnk8s/spring-boot-k8s-hpa",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "What Is Kubernetes Horizontal Pod Autoscaler (HPA)?",
+  "url": "https://granulate.io/blog/kubernetes-autoscaling-the-hpa/",
+  "snippet": "Autoscaling with Kubernetes HPA: How It Works with Examples A Kubernetes cluster is made up of one or more virtual machines called nodes. In Kubernetes, a…\n...\nIntel Inside - Built for AI Skip To Main Content The future of quantum computing, built together Combining Intel's quantum innovations and Classiq's pioneering development platform to accelerate the development of quantum applications. Read more More than a partnership As an AI partner of the San Francisco 49ers, Intel is helping shape wh",
+  "full_content": "Autoscaling with Kubernetes HPA: How It Works with Examples A Kubernetes cluster is made up of one or more virtual machines called nodes. In Kubernetes, a…\n...\nIntel Inside - Built for AI Skip To Main Content The future of quantum computing, built together Combining Intel's quantum innovations and Classiq's pioneering development platform to accelerate the development of quantum applications. Read more More than a partnership As an AI partner of the San Francisco 49ers, Intel is helping shape what’s next for the game, on and off the field. See the innovations Intel® Xeon® 6+ processors Meet the future of network performance Get high-density, power-efficient performance for AI-ready networking and 5G core. Explore the capabilities Innovation at full throttle Intel and McLaren Racing are teaming up to push the boundaries of what’s possible. See what’\n...\ncient performance for AI-ready networking and 5G core. Explore the capabilities Innovation at full throttle Intel and McLaren Racing are teaming up to push the boundaries of what’s possible. See what’s driving it The future of quantum computing, built together Combining Intel's quantum innovations and Classiq's pioneering development platform to accelerate the development of quantum applications. Read more Quantum Quantum 49ers 49ers Efficiency Efficiency McLaren Racing McLaren Racing See the latest news Innovation Googlebook with Intel Inside® launches Discover the Googlebook built on a trusted Intel platform. See press release Leadership Intel is helping power America’s next era As America\n...\n Efficiency Efficiency McLaren Racing McLaren Racing See the latest news Innovation Googlebook with Intel Inside® launches Discover the Googlebook built on a trusted Intel platform. See press release Leadership Intel is helping power America’s next era As America turns 250, Intel is investing in U.S. manufacturing and AI readiness to strengthen global competitiveness. Read the story Partnership Intel named Official Compute Partner of McLaren Racing Intel compute is driving breakthrough performance for McLaren Racing. See press release We break barriers so builders can move faster, from prototype to global scale. That’s the power of Intel Inside® Downloads Product Specs Support Developer Zone",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What Is Kubernetes Horizontal Pod Autoscaler (HPA)?",
+   "source": "https://granulate.io/blog/kubernetes-autoscaling-the-hpa/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "lfl06/cpu-thread-scaling-2026",
+  "url": "https://github.com/lfl06/cpu-thread-scaling-2026",
+  "snippet": "Reproducible PBKDF2 thread-scaling study: code, 675 raw timing measurements, runtime metadata and analysis instructions.\n...\nGitHub - lfl06/cpu-thread-scaling-2026: Reproducible PBKDF2 thread-scaling study: code, 675 raw timing measurements, runtime metadata and analysis instructions. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or wi",
+  "full_content": "Reproducible PBKDF2 thread-scaling study: code, 675 raw timing measurements, runtime metadata and analysis instructions.\n...\nGitHub - lfl06/cpu-thread-scaling-2026: Reproducible PBKDF2 thread-scaling study: code, 675 raw timing measurements, runtime metadata and analysis instructions. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 10 Commits 10 Commits Folders and files Name Name Last commit message Last commit date analysis analysis data data src src METHOD_NOTES.txt METHOD_NOTES.txt README.md README.md SH\n...\n implementation; this is not an independent PBKDF2 implementation check. The known-answer test is a separate startup check. Follow-up sessions share seed 2026 and therefore the same pair/mode schedule. They are separate sessions, not 18 independently randomized repeats, and are never pooled with the original dataset. Fresh includes pool creation and shutdown. Prewarmed excludes them and adds an untimed warm-up. It has one measured batch per pool, so this does not estimate isolated creation overhead or long-term reuse. No core placement, utilization, temperature, frequency or power telemetry was collected. No significance tests are claimed; bootstrap intervals are descriptive and within-sessi\n...\nrafting and formatting. Claude (Anthropic) performed the post hoc analysis (src/regime_analysis.py, src/bootstrap_ci.py), recomputed the reported values from the raw data, checked references against their original sources and edited the final manuscript. The author proposed the topic, ran the experiments, reported the operating conditions and takes responsibility for the claims. The same declaration appears in the manuscript. Reviewer-accessible evidence repository: https://github.com/lfl06/cpu-thread-scaling-2026 Use GitHub's Code > Download ZIP to obtain this directory structure, then run src/analyze.py. The manuscript links to this repository. Local PDF attachments are an additional conve",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "lfl06/cpu-thread-scaling-2026",
+   "source": "https://github.com/lfl06/cpu-thread-scaling-2026",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "liudong6/icemce2026-pde-solver-benchmark",
+  "url": "https://github.com/liudong6/icemce2026-pde-solver-benchmark",
+  "snippet": "Reproducible finite-difference benchmark for solver selection and CPU/GPU stencil scaling in heat-conduction simulation.\n...\nGitHub - liudong6/icemce2026-pde-solver-benchmark: Reproducible finite-difference benchmark for solver selection and CPU/GPU stencil scaling in heat-conduction simulation. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on anothe",
+  "full_content": "Reproducible finite-difference benchmark for solver selection and CPU/GPU stencil scaling in heat-conduction simulation.\n...\nGitHub - liudong6/icemce2026-pde-solver-benchmark: Reproducible finite-difference benchmark for solver selection and CPU/GPU stencil scaling in heat-conduction simulation. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 8 Commits 8 Commits Folders and files Name Name Last commit message Last commit date experiments experiments paper paper results results src/ pdescale src/ pdescale sub\n...\nnd performance scaling. Published benchmark-data baseline: GitHub release: https://github.com/liudong6/icemce2026-pde-solver-benchmark/releases/tag/v1.1-icemce2026-submission Zenodo archived version (v4): https://doi.org/10.5281/zenodo.22668106 Baseline version: https://doi.org/10.5281/zenodo.22303525 The revision retains the baseline evidence and adds a controlled matched-field and forcing audit. New raw data are in results/raw/counterfactual ; the release and version DOI above identify that previously published extension and its manuscript, before the local 20 September revision. MANIFEST.sha256 records each packaged snapshot. The extension uses exact matching of scalar coefficient descrip\n...\ny pilot solves are also retained, including failures. It gives measured counterexamples to invariant-only solver choice, not a new Krylov/AMG algorithm or an online selector. The original decision map remains a separate monitored-implementation baseline. Run python experiments/analyze_counterfactual.py and python experiments/analyze_portfolio.py to regenerate both extension stages from the recorded CSV files. See controlled reproduction instructions for the full sequential experiment commands and timing boundaries. The descriptive rank-correlation table and iteration-scaling plot remain in the supplementary outputs. Manuscript Primary conference manuscript: paper/icemce2026_iop_manuscript.do",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "liudong6/icemce2026-pde-solver-benchmark",
+   "source": "https://github.com/liudong6/icemce2026-pde-solver-benchmark",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "GuillermoW93/CKS-prep",
+  "url": "https://github.com/GuillermoW93/CKS-prep",
+  "snippet": "Prepping for Kubernetes CKS (v1.34) #2026\n...\nGitHub - GuillermoW93/CKS-prep: Prepping for Kubernetes CKS (v1.34) #2026 · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 15 Commits 15 Commit",
+  "full_content": "Prepping for Kubernetes CKS (v1.34) #2026\n...\nGitHub - GuillermoW93/CKS-prep: Prepping for Kubernetes CKS (v1.34) #2026 · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 15 Commits 15 Commits Folders and files Name Name Last commit message Last commit date Exam-questions Exam-questions Killerkoda Killerkoda KodeKloud KodeKloud Mockexams Mockexams README.md README.md curriculum.txt curriculum.txt study-resources.txt study-resources.t\n...\nage Last commit date Exam-questions Exam-questions Killerkoda Killerkoda KodeKloud KodeKloud Mockexams Mockexams README.md README.md curriculum.txt curriculum.txt study-resources.txt study-resources.txt View all files Repository files navigation CKS Practice Pack #2026 I passed my exam by practising these questions on my homelab. This repository contains a collection of practical, hands-on scenarios designed to help you prepare for the Certified Kubernetes Security Specialist (CKS) exam ☸️ These exercises are built for a self-hosted kubeadm cluster (e.g., running on Proxmox with Istio/Cilium) and cover the core domains of the CKS curriculum, from cluster setup and hardening to runtime securi\n...\n podSelector : {} # Apply to all pods policyTypes : - Egress egress : - to : - ipBlock : cidr : 0.0.0.0/0 except : - 169.254.169.254/32 # Block metadata endpoint This policy allows egress to all destinations except the metadata IP. Apply this to every namespace containing application workloads. Verification: # From within a pod, attempt metadata access kubectl exec -it < pod-name > -- curl --max-time 2 [http://169.254.169.254/latest/meta-data/](http://169.254.169.254/latest/meta-data/) # Expected: Connection timeout (not \"Connection refused\") Binary Verification Before Deployment Supply chain attacks targeting Kubernetes binaries represent a sophisticated threat. If an attacker compromises t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GuillermoW93/CKS-prep",
+   "source": "https://github.com/GuillermoW93/CKS-prep",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ }
+]

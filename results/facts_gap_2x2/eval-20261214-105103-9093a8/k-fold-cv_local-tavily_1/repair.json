@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 17,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.895,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "K-fold cross-validation is a resampling technique used to evaluate the performance of a machine learning model .",
+      "after": "K-fold cross-validation is a resampling technique used to evaluate the performance of a machine learning model [3].",
+      "reason": "The passage explicitly states the definition matches the claim."
+    },
+    {
+      "action": "cited",
+      "before": "This process repeats K times so that every observation is used for validation exactly once .",
+      "after": "This process repeats K times so that every observation is used for validation exactly once [2].",
+      "reason": "The passage explicitly states that the process repeats K times so every observation serves as test data exactly once."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 24,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 3,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.792,
+    "dangling_citations": 0,
+    "doubted": 9,
+    "decider_errors": 0,
+    "decider_calls": 39,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 7,
+    "decider_errors": 0,
+    "decider_calls": 37,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Every operation processes data right away and returns a materialised intermediate result (such as a `DataFrame`) .",
+      "after": "",
+      "reason": "The source states that in lazy mode operations do not process data right away and do not return a materialized result until .collect() is called.; The source explicitly states that Lazy operations are 'declarative' and computation is triggered only by '.collect()', contradicting the claim that every operation processes data right away."
+    },
+    {
+      "action": "removed",
+      "before": "Because the full pipeline is visible beforehand, Polars can apply powerful performance optimizations such as :",
+      "after": "",
+      "reason": "the model's quote is not in the source: The source explicitly lists these specific optimizations as capabilities enabled by the visibility of the full pipeline in the Lazy API.; the decider doubts it (p 0.77, confidence 0.23); The source explicitly states that the full pipeline visibility allows for optimizations like predicate pushdown and projection pushdown which can speed up pipelines significantly.; a quote is not in its source; The sources collectively confirm that the full pipeline visibility enables specific optimizations like predicate and projection pushdown, which are executed via the collect action."
+    },
+    {
+      "action": "removed",
+      "before": "Because every step executes immediately, it is easier to debug line-by-line .",
+      "after": "",
+      "reason": "The source states that LazyFrame has higher debugging difficulty requiring execution plans, whereas the claim asserts it is easier to debug line-by-line."
+    },
+    {
+      "action": "removed",
+      "before": "Lazy API: Declarative in nature—you tell Polars *what* you want rather than *how* to do it .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.76, confidence 0.20); The source explicitly states that Lazy operations are declarative where you tell Polars what you want rather than how, contrasting it with immediate execution."
+    },
+    {
+      "action": "removed",
+      "before": "While exceptionally powerful, debugging can sometimes require inspecting or viewing the underlying execution plan .",
+      "after": "",
+      "reason": "its rewrite failed too: the model's quote is not in the source: The source explicitly states that debugging Lazy frames requires viewing the execution plan."
+    }
+  ]
+}

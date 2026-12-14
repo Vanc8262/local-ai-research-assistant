@@ -1,0 +1,738 @@
+{
+  "summary": {
+    "statements": 18,
+    "cited": 18,
+    "uncited": 0,
+    "supported": 17,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.667,
+    "errors_through": 0.056,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "In Large Language Model (LLM) inference, the KV cache (key-value cache) is a dedicated space in high-speed GPU memory used to store the intermediate Key ($K$) and Value ($V$) vectors computed during the self-attention layers for previously processed tokens , .",
+      "raw": "In Large Language Model (LLM) inference, the **KV cache (key-value cache)** is a dedicated space in high-speed GPU memory used to store the intermediate Key ($K$) and Value ($V$) vectors computed during the self-attention layers for previously processed tokens [6], [10].",
+      "citations": [
+        "6",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During autoregressive text generation, the model produces text one token at a time .",
+      "raw": "During autoregressive text generation, the model produces text one token at a time [10][12].",
+      "citations": [
+        "10",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each new token must \"attend\" to all preceding tokens in the sequence , .",
+      "raw": "Each new token must \"attend\" to all preceding tokens in the sequence [10], [12].",
+      "citations": [
+        "10",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Without a KV cache, generating the $N$-th token requires the model to recompute the attention projections and hidden states for the entire sequence from scratch, leading to a redundant quadratic complexity of $O(N^2)$ in compute , , .",
+      "raw": "Without a KV cache, generating the $N$-th token requires the model to recompute the attention projections and hidden states for the entire sequence from scratch, leading to a redundant quadratic complexity of $O(N^2)$ in compute [2], [8], [11].",
+      "citations": [
+        "2",
+        "8",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "With a KV cache, the model avoids this repeated work .",
+      "raw": "With a KV cache, the model avoids this repeated work [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a new token is generated, the model computes only its specific query, key, and value vectors, appends the new key and value to the cache, and reuses the cached history for the attention calculation .",
+      "raw": "When a new token is generated, the model computes only its specific query, key, and value vectors, appends the new key and value to the cache, and reuses the cached history for the attention calculation [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This reduces the computational complexity of generating the $N$-th token to linear time ($O(N)$) , .",
+      "raw": "This reduces the computational complexity of generating the $N$-th token to linear time ($O(N)$) [2], [11].",
+      "citations": [
+        "2",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The KV cache is a classic engineering illustration of trading GPU memory (VRAM) for GPU compute speed , , :",
+      "raw": "The KV cache is a classic engineering illustration of trading **GPU memory (VRAM) for GPU compute speed** [2], [11], [13]:",
+      "citations": [
+        "2",
+        "11",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By retaining historical keys and values in memory, the KV cache transforms each generation step's projections from a heavy matrix-matrix multiplication into a lightweight matrix-vector multiplication .",
+      "raw": "By retaining historical keys and values in memory, the KV cache transforms each generation step's projections from a heavy matrix-matrix multiplication into a lightweight matrix-vector multiplication [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It eliminates redundant calculations, dropping generation latency drastically and making real-time, responsive text generation and conversational AI practical , .",
+      "raw": "It eliminates redundant calculations, dropping generation latency drastically and making real-time, responsive text generation and conversational AI practical [6], [7].",
+      "citations": [
+        "6",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This massive speedup comes at a heavy cost to GPU memory , .",
+      "raw": "This massive speedup comes at a heavy cost to GPU memory [2], [3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The size of the KV cache is not static; it grows linearly with the sequence length (context length), the model's architecture (number of layers and attention heads), and the concurrency level (number of active requests/users being served simultaneously) , , , .",
+      "raw": "The size of the KV cache is not static; it grows linearly with the sequence length (context length), the model's architecture (number of layers and attention heads), and the concurrency level (number of active requests/users being served simultaneously) [1], [3], [10], [12].",
+      "citations": [
+        "1",
+        "3",
+        "10",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "$$\\text{2} \\times \\text{layers} \\times \\text{KV heads} \\times \\text{head dimension} \\times \\text{tokens} \\times \\text{bytes per element}$$",
+      "raw": "$$\\text{2} \\times \\text{layers} \\times \\text{KV heads} \\times \\text{head dimension} \\times \\text{tokens} \\times \\text{bytes per element}$$ [1]",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because the GPU must read the entire growing KV cache from VRAM at every single generation step to compute attention, the system's performance bottleneck shifts .",
+      "raw": "Because the GPU must read the entire growing KV cache from VRAM at every single generation step to compute attention, the system's performance bottleneck shifts [2][5][6].",
+      "citations": [
+        "2",
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While the model saves arithmetic operations (FLOPs), it becomes heavily memory-bandwidth-bound , , .",
+      "raw": "While the model saves arithmetic operations (FLOPs), it becomes heavily memory-bandwidth-bound [2], [5], [6].",
+      "citations": [
+        "2",
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The GPU's arithmetic units can end up sitting idle, waiting for the massive KV cache to stream in from memory, which caps context lengths and restricts how many concurrent users a GPU can serve , .",
+      "raw": "The GPU's arithmetic units can end up sitting idle, waiting for the massive KV cache to stream in from memory, which caps context lengths and restricts how many concurrent users a GPU can serve [2], [5].",
+      "citations": [
+        "2",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because the KV cache often consumes more memory than the model weights themselves during long-context or high-concurrency workloads, modern inference engines rely on advanced optimization techniques .",
+      "raw": "Because the KV cache often consumes more memory than the model weights themselves during long-context or high-concurrency workloads, modern inference engines rely on advanced optimization techniques [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These include KV cache quantization (compressing vectors into lower-precision formats like 8-bit or 4-bit to reduce memory footprint and bandwidth costs) , , and PagedAttention (allocating KV cache memory dynamically in small, non-contiguous blocks to prevent massive memory waste from pre-allocating worst-case sequence lengths) , , , .",
+      "raw": "These include **KV cache quantization** (compressing vectors into lower-precision formats like 8-bit or 4-bit to reduce memory footprint and bandwidth costs) [1], [4], [5] and **PagedAttention** (allocating KV cache memory dynamically in small, non-contiguous blocks to prevent massive memory waste from pre-allocating worst-case sequence lengths) [2], [3], [11], [12].",
+      "citations": [
+        "1",
+        "4",
+        "5",
+        "2",
+        "3",
+        "11",
+        "12"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "In Large Language Model (LLM) inference, the KV cache (key-value cache) is a dedicated space in high-speed GPU memory used to store the intermediate Key ($K$) and Value ($V$) vectors computed during the self-attention layers for previously processed tokens , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.877; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.877496,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In Large Language Model (LLM) inference, the KV cache (key-value cache) is a dedicated space in high-speed GPU memory used to store the intermediate Key ($K$) and Value ($V$) vectors computed during the self-attention layers for previously processed tokens , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.700; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.700113,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During autoregressive text generation, the model produces text one token at a time .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.807; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.806621,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During autoregressive text generation, the model produces text one token at a time .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.91012,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each new token must \"attend\" to all preceding tokens in the sequence , .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90203,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each new token must \"attend\" to all preceding tokens in the sequence , .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.869; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.86944,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without a KV cache, generating the $N$-th token requires the model to recompute the attention projections and hidden states for the entire sequence from scratch, leading to a redundant quadratic complexity of $O(N^2)$ in compute , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.892; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.891595,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without a KV cache, generating the $N$-th token requires the model to recompute the attention projections and hidden states for the entire sequence from scratch, leading to a redundant quadratic complexity of $O(N^2)$ in compute , , .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack N2",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.401876,
+      "missing": [
+        "N2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without a KV cache, generating the $N$-th token requires the model to recompute the attention projections and hidden states for the entire sequence from scratch, leading to a redundant quadratic complexity of $O(N^2)$ in compute , , .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack N2",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.839636,
+      "missing": [
+        "N2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "With a KV cache, the model avoids this repeated work .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936087,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a new token is generated, the model computes only its specific query, key, and value vectors, appends the new key and value to the cache, and reuses the cached history for the attention calculation .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.889; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.88925,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This reduces the computational complexity of generating the $N$-th token to linear time ($O(N)$) , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928811,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This reduces the computational complexity of generating the $N$-th token to linear time ($O(N)$) , .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935055,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The KV cache is a classic engineering illustration of trading GPU memory (VRAM) for GPU compute speed , , :",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917921,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The KV cache is a classic engineering illustration of trading GPU memory (VRAM) for GPU compute speed , , :",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94706,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The KV cache is a classic engineering illustration of trading GPU memory (VRAM) for GPU compute speed , , :",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929288,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By retaining historical keys and values in memory, the KV cache transforms each generation step's projections from a heavy matrix-matrix multiplication into a lightweight matrix-vector multiplication .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951051,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It eliminates redundant calculations, dropping generation latency drastically and making real-time, responsive text generation and conversational AI practical , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.872676,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It eliminates redundant calculations, dropping generation latency drastically and making real-time, responsive text generation and conversational AI practical , .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.874; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.874387,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This massive speedup comes at a heavy cost to GPU memory , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.857; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.85714,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This massive speedup comes at a heavy cost to GPU memory , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.867; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.867161,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The size of the KV cache is not static; it grows linearly with the sequence length (context length), the model's architecture (number of layers and attention heads), and the concurrency level (number of active requests/users being served simultaneously) , , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.567; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.56676,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The size of the KV cache is not static; it grows linearly with the sequence length (context length), the model's architecture (number of layers and attention heads), and the concurrency level (number of active requests/users being served simultaneously) , , , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942842,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The size of the KV cache is not static; it grows linearly with the sequence length (context length), the model's architecture (number of layers and attention heads), and the concurrency level (number of active requests/users being served simultaneously) , , , .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.046 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.045961,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The size of the KV cache is not static; it grows linearly with the sequence length (context length), the model's architecture (number of layers and attention heads), and the concurrency level (number of active requests/users being served simultaneously) , , , .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.096 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.095774,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$$\\text{2} \\times \\text{layers} \\times \\text{KV heads} \\times \\text{head dimension} \\times \\text{tokens} \\times \\text{bytes per element}$$",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.782; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.781532,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the GPU must read the entire growing KV cache from VRAM at every single generation step to compute attention, the system's performance bottleneck shifts .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.278; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.277838,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the GPU must read the entire growing KV cache from VRAM at every single generation step to compute attention, the system's performance bottleneck shifts .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.919528,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the GPU must read the entire growing KV cache from VRAM at every single generation step to compute attention, the system's performance bottleneck shifts .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.428; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.428229,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the model saves arithmetic operations (FLOPs), it becomes heavily memory-bandwidth-bound , , .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945917,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the model saves arithmetic operations (FLOPs), it becomes heavily memory-bandwidth-bound , , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.633; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.632928,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the model saves arithmetic operations (FLOPs), it becomes heavily memory-bandwidth-bound , , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.737; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.736604,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The GPU's arithmetic units can end up sitting idle, waiting for the massive KV cache to stream in from memory, which caps context lengths and restricts how many concurrent users a GPU can serve , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.028 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.028248,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The GPU's arithmetic units can end up sitting idle, waiting for the massive KV cache to stream in from memory, which caps context lengths and restricts how many concurrent users a GPU can serve , .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.887; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.88706,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the KV cache often consumes more memory than the model weights themselves during long-context or high-concurrency workloads, modern inference engines rely on advanced optimization techniques .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.832; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.83153,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These include KV cache quantization (compressing vectors into lower-precision formats like 8-bit or 4-bit to reduce memory footprint and bandwidth costs) , , and PagedAttention (allocating KV cache memory dynamically in small, non-contiguous blocks to prevent massive memory waste from pre-allocating worst-case sequence lengths) , , , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 8-bit, 4-bit",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.433223,
+      "missing": [
+        "8-bit",
+        "4-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These include KV cache quantization (compressing vectors into lower-precision formats like 8-bit or 4-bit to reduce memory footprint and bandwidth costs) , , and PagedAttention (allocating KV cache memory dynamically in small, non-contiguous blocks to prevent massive memory waste from pre-allocating worst-case sequence lengths) , , , .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.019 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.019139,
+      "missing": [
+        "8-bit",
+        "4-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These include KV cache quantization (compressing vectors into lower-precision formats like 8-bit or 4-bit to reduce memory footprint and bandwidth costs) , , and PagedAttention (allocating KV cache memory dynamically in small, non-contiguous blocks to prevent massive memory waste from pre-allocating worst-case sequence lengths) , , , .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.127 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.126678,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These include KV cache quantization (compressing vectors into lower-precision formats like 8-bit or 4-bit to reduce memory footprint and bandwidth costs) , , and PagedAttention (allocating KV cache memory dynamically in small, non-contiguous blocks to prevent massive memory waste from pre-allocating worst-case sequence lengths) , , , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.012 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.012172,
+      "missing": [
+        "8-bit",
+        "4-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These include KV cache quantization (compressing vectors into lower-precision formats like 8-bit or 4-bit to reduce memory footprint and bandwidth costs) , , and PagedAttention (allocating KV cache memory dynamically in small, non-contiguous blocks to prevent massive memory waste from pre-allocating worst-case sequence lengths) , , , .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.013 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.013204,
+      "missing": [
+        "8-bit",
+        "4-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These include KV cache quantization (compressing vectors into lower-precision formats like 8-bit or 4-bit to reduce memory footprint and bandwidth costs) , , and PagedAttention (allocating KV cache memory dynamically in small, non-contiguous blocks to prevent massive memory waste from pre-allocating worst-case sequence lengths) , , , .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 8-bit, 4-bit",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.896482,
+      "missing": [
+        "8-bit",
+        "4-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These include KV cache quantization (compressing vectors into lower-precision formats like 8-bit or 4-bit to reduce memory footprint and bandwidth costs) , , and PagedAttention (allocating KV cache memory dynamically in small, non-contiguous blocks to prevent massive memory waste from pre-allocating worst-case sequence lengths) , , , .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.009 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.009012,
+      "missing": [
+        "8-bit",
+        "4-bit"
+      ],
+      "quote_unmatched": false
+    }
+  ]
+}

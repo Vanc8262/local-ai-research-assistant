@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 26,
+    "uncited": 1,
+    "supported": 24,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.962,
+    "citation_accuracy": 0.96,
+    "dangling_citations": 0,
+    "doubted": 9,
+    "decider_errors": 0,
+    "decider_calls": 61,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 24,
+    "uncited": 0,
+    "supported": 24,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 6,
+    "decider_errors": 0,
+    "decider_calls": 58,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Direct Preference Optimization (DPO) differs from traditional Reinforcement Learning from Human Feedback (RLHF) using Proximal Policy Optimization (PPO) across several key dimensions, encompassing architectural design, training stability, compute overhead, and data interaction:",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "removed",
+      "before": "It is sensitive to numerous hyperparameters—such as the KL penalty coefficient, reward scaling, clipping ratios, learning rates, and batch sizes—which can easily lead to training collapse, reward hacking, or severe policy drift .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.58, confidence 0.02); The passage explicitly states that RLHF/PPO requires careful tuning of reward scale and KL coefficient due to being 'finicky', while DPO is stable, directly supporting the claim about sensitivity to these hyperparameters.; the decider doubts it (p 0.74, confidence 0.17); The passage explicitly states that PPO is sensitive to hyperparameters like the KL coefficient and reward scaling, and can collapse if tuned incorrectly, which directly supports the claim.; The passages describe DPO as simpler, faster, and more stable than PPO-based RLHF without mentioning sensitivity to specific hyperparameters like clipping ratios or reward scaling.; the decider doubts it (p 0.31, confidence 0.11); The table explicitly lists 'unstable RL updates' and 'excessive policy drift' as main failure modes for PPO-based RLHF, which corresponds to the claim about sensitivity leading to these issues.; The source confirms sensitivity to the listed hyperparameters and risks like collapse, but attributes these issues to PPO/RLHF rather than the general method implied by the claim.; The source confirms that RLHF/PPO is less stable and sensitive to issues like reward hacking compared to DPO.; a quote is not in its source; Sources 5 and 16 explicitly confirm that PPO/RLHF is sensitive to the listed hyperparameters (KL penalty, clipping ratio, learning rate, batch size) and can lead to collapse, while Source 5 also mentions reward scaling."
+    }
+  ]
+}

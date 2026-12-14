@@ -1,0 +1,146 @@
+[
+ {
+  "title": "HorizontalPodAutoscaler",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+  "snippet": "...\n...\nion window (i.e., the highest recommendation for the last 300sec is used). scaleUp HPAScalingRules scaleUp is scaling policy for scaling Up. If not set, the default value is the higher of: * increase no more than 4 pods per 60 seconds * double the number of pods per 60 seconds No stabilization is used. HorizontalPodAutoscalerCondition HorizontalPodAutoscalerCondition describes the state of a HorizontalPodAutoscaler at a certain point. Field Description lastTransitionTime Time lastTransit",
+  "full_content": "...\n...\nion window (i.e., the highest recommendation for the last 300sec is used). scaleUp HPAScalingRules scaleUp is scaling policy for scaling Up. If not set, the default value is the higher of: * increase no more than 4 pods per 60 seconds * double the number of pods per 60 seconds No stabilization is used. HorizontalPodAutoscalerCondition HorizontalPodAutoscalerCondition describes the state of a HorizontalPodAutoscaler at a certain point. Field Description lastTransitionTime Time lastTransitionTime is the last time the condition transitioned from one status to another message string message is a human-readable explanation containing details about the transition reason string reason is the reason\n...\nnt value of a resource metric known to Kubernetes, as specified in requests and limits, describing each pod in the current scale target (e.g. CPU or memory). Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the \"pods\" source. Field Description current * MetricValueStatus current contains the current value for the given metric name * string name is the name of the resource in question. © 2026 The Kubernetes Authors | Documentation Distributed under CC BY 4.0 Copyright © 2026 The Linux Foundation ®. All rights reserved. https://kubernetes.io/docs/reference/kubernetes-api/autoscaling/horizontal-pod-autoscaler-v2/\n...\nHorizontalPodAutoscaler HorizontalPodAutoscaler HorizontalPodAutoscaler is the configuration for a horizontal pod autoscaler, which automatically manages the replica count of any resource implementing the scale subresource based on the metrics specified. apiVersion: autoscaling/v2 import \"k8s.io/api/autoscaling/v2\" HorizontalPodAutoscaler HorizontalPodAutoscaler is the configuration for a horizontal pod autoscaler, which automatically manages the replica count of any resource implementing the scale subresource based on the metrics specified. Field Description apiVersion string APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schem",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HorizontalPodAutoscaler",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "What Is Kubernetes Horizontal Pod Autoscaler (HPA)?",
+  "url": "https://granulate.io/blog/kubernetes-autoscaling-the-hpa/",
+  "snippet": "Autoscaling with Kubernetes HPA: How It Works with Examples A Kubernetes cluster is made up of one or more virtual machines called nodes. In Kubernetes, a…\n...\nIntel Inside - Built for AI Skip To Main Content The future of quantum computing, built together Combining Intel's quantum innovations and Classiq's pioneering development platform to accelerate the development of quantum applications. Read more More than a partnership As an AI partner of the San Francisco 49ers, Intel is helping shape wh",
+  "full_content": "Autoscaling with Kubernetes HPA: How It Works with Examples A Kubernetes cluster is made up of one or more virtual machines called nodes. In Kubernetes, a…\n...\nIntel Inside - Built for AI Skip To Main Content The future of quantum computing, built together Combining Intel's quantum innovations and Classiq's pioneering development platform to accelerate the development of quantum applications. Read more More than a partnership As an AI partner of the San Francisco 49ers, Intel is helping shape what’s next for the game, on and off the field. See the innovations Intel® Xeon® 6+ processors Meet the future of network performance Get high-density, power-efficient performance for AI-ready networking and 5G core. Explore the capabilities Innovation at full throttle Intel and McLaren Racing are teaming up to push the boundaries of what’s possible. See what’\n...\ncient performance for AI-ready networking and 5G core. Explore the capabilities Innovation at full throttle Intel and McLaren Racing are teaming up to push the boundaries of what’s possible. See what’s driving it The future of quantum computing, built together Combining Intel's quantum innovations and Classiq's pioneering development platform to accelerate the development of quantum applications. Read more Quantum Quantum 49ers 49ers Efficiency Efficiency McLaren Racing McLaren Racing See the latest news Innovation Googlebook with Intel Inside® launches Discover the Googlebook built on a trusted Intel platform. See press release Leadership Intel is helping power America’s next era As America\n...\n Efficiency Efficiency McLaren Racing McLaren Racing See the latest news Innovation Googlebook with Intel Inside® launches Discover the Googlebook built on a trusted Intel platform. See press release Leadership Intel is helping power America’s next era As America turns 250, Intel is investing in U.S. manufacturing and AI readiness to strengthen global competitiveness. Read the story Partnership Intel named Official Compute Partner of McLaren Racing Intel compute is driving breakthrough performance for McLaren Racing. See press release We break barriers so builders can move faster, from prototype to global scale. That’s the power of Intel Inside® Downloads Product Specs Support Developer Zone",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What Is Kubernetes Horizontal Pod Autoscaler (HPA)?",
+   "source": "https://granulate.io/blog/kubernetes-autoscaling-the-hpa/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "How to Use Kubernetes Horizontal Pod Autoscaler? - GeeksforGeeks",
+  "url": "https://www.geeksforgeeks.org/how-to-use-kubernetes-horizontal-pod-autoscaler/",
+  "snippet": "The process of automatically scaling in and scaling out of resources is called Autoscaling. There are three different types of autoscalers in Kubernetes: …\n...\nHow to Use Kubernetes Horizontal Pod Autoscaler? - GeeksforGeeks Courses Tutorials Interview Prep DevOps Cloud Computing Git AWS Docker Kubernetes Microsoft Azure Google Cloud Platform Python Golang Operating System Computer Network How to Use Kubernetes Horizontal Pod Autoscaler? Last Updated : 23 Jul, 2025 The process of automatically s",
+  "full_content": "The process of automatically scaling in and scaling out of resources is called Autoscaling. There are three different types of autoscalers in Kubernetes: …\n...\nHow to Use Kubernetes Horizontal Pod Autoscaler? - GeeksforGeeks Courses Tutorials Interview Prep DevOps Cloud Computing Git AWS Docker Kubernetes Microsoft Azure Google Cloud Platform Python Golang Operating System Computer Network How to Use Kubernetes Horizontal Pod Autoscaler? Last Updated : 23 Jul, 2025 The process of automatically scaling in and scaling out of resources is called Autoscaling. There are three different types of autoscalers in Kubernetes: cluster autoscalers, horizontal pod autoscalers, and vertical pod autoscalers. In this article, we're going to see Horizontal Pod Autoscaler. Application running workload can be scaled manually by changing the replicas field in the work\n...\ns a resource called Horizontal Pod Autoscaler that can monitor pods and scale them automatically as soon as it detects an increase in CPU or memory usage (Based on a defined metric). Horizontal Pod Autoscaling is the process of automatically scaling the number of pod replicas managed by a controller based on the usage of the defined metric, which is managed by the Horizontal Pod Autoscaler Kubernetes resource to match the demand. How does a HorizontalPodAutoscaler work? A HorizontalPodAutoscaler (HPA) in Kubernetes is a tool that automatically adjusts the number of pod replicas in a deployment, replica set, or stateful set based on observed CPU utilization (or other select metrics). Here's a\n...\nautoscalers, and vertical pod autoscalers. In this article, we're going to see Horizontal Pod Autoscaler. Application running workload can be scaled manually by changing the replicas field in the workload manifest file. Although manual scaling is okay for times when you can anticipate load spikes in advance or when the load changes gradually over long periods of time, requiring manual intervention to handle sudden, unpredictable traffic increases isn’t ideal. To solve this problem, Kubernetes has a resource called Horizontal Pod Autoscaler that can monitor pods and scale them automatically as soon as it detects an increase in CPU or memory usage (Based on a defined metric). Horizontal Pod Au",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to Use Kubernetes Horizontal Pod Autoscaler? - GeeksforGeeks",
+   "source": "https://www.geeksforgeeks.org/how-to-use-kubernetes-horizontal-pod-autoscaler/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "HorizontalPodAutoscaler",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+  "snippet": "...\n...\nd number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler. lastScaleTime Time lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, used by the autoscaler to control how often the number of pods is changed. observedGeneration integer observedGeneration is the most recent generation observed by this autoscaler. HorizontalPodAutoscalerList HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects. Field De",
+  "full_content": "...\n...\nd number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler. lastScaleTime Time lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, used by the autoscaler to control how often the number of pods is changed. observedGeneration integer observedGeneration is the most recent generation observed by this autoscaler. HorizontalPodAutoscalerList HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects. Field Description apiVersion string APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized val\n...\nsig-architecture/api-conventions.md#spec-and-status. status HorizontalPodAutoscalerStatus status is the current information about the autoscaler. HorizontalPodAutoscalerSpec HorizontalPodAutoscalerSpec describes the desired functionality of the HorizontalPodAutoscaler. Field Description behavior HorizontalPodAutoscalerBehavior behavior configures the scaling behavior of the target in both Up and Down directions (scaleUp and scaleDown fields respectively). If not set, the default HPAScalingRules for scale up and scale down are used. maxReplicas * integer maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up. It cannot be less that minReplicas. metrics \n...\nfor scale up and scale down are used. maxReplicas * integer maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up. It cannot be less that minReplicas. metrics MetricSpec array metrics contains the specifications for which to use to calculate the desired replica count (the maximum replica count across all metrics will be used). The desired replica count is calculated multiplying the ratio between the target value and the current value by the current number of pods. Ergo, metrics used must decrease as the pod count is increased, and vice-versa. See the individual metric source types for more information about how each type of metric must respond. If not",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HorizontalPodAutoscaler",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "stefanprodan/k8s-prom-hpa",
+  "url": "https://github.com/stefanprodan/k8s-prom-hpa",
+  "snippet": "Kubernetes Horizontal Pod Autoscaler with Prometheus custom metrics\n...\ny registering themselves as API add-ons. The Custom Metrics API along with the aggregation layer made it possible for monitoring systems like Prometheus to expose application-specific metrics to the HPA controller. The Horizontal Pod Autoscaler is implemented as a control loop that periodically queries the Resource Metrics API for core metrics like CPU/memory and the Custom Metrics API for application-specific metrics. What ",
+  "full_content": "Kubernetes Horizontal Pod Autoscaler with Prometheus custom metrics\n...\ny registering themselves as API add-ons. The Custom Metrics API along with the aggregation layer made it possible for monitoring systems like Prometheus to expose application-specific metrics to the HPA controller. The Horizontal Pod Autoscaler is implemented as a control loop that periodically queries the Resource Metrics API for core metrics like CPU/memory and the Custom Metrics API for application-specific metrics. What follows is a step-by-step guide on configuring HPA v2 for Kubernetes 1.9 or later. You will install the Metrics Server add-on that supplies the core metrics and then you'll use a demo app to showcase pod autoscaling based on CPU and memory usage. In the second part of the\n...\nbectl create -f ./podinfo/podinfo-hpa.yaml After a couple of seconds the HPA controller contacts the metrics server and then fetches the CPU and memory usage: kubectl get hpa NAME REFERENCE TARGETS MINPODS MAXPODS REPLICAS AGE podinfo Deployment/podinfo 2826240 / 200Mi, 15% / 80% 2 10 2 5m In order to increase the CPU usage, run a load test with rakyll/hey : # install hey go get -u github.com/rakyll/hey # do 10K requests hey -n 10000 -q 10 -c 5 http:// < K8S_PUBLIC_IP > :31198/ You can monitor the HPA events with: $ kubectl describe hpa Events: Type Reason Age From Message ---- ------ ---- ---- ------- Normal SuccessfulRescale 7m horizontal-pod-autoscaler New size: 4 ; reason: cpu resource u\n...\nrrent rate of requests per second the deployment will never get to the max value of 10 pods. Three replicas are enough to keep the RPS under 10 per each pod. After the load tests finishes, the HPA down scales the deployment to it's initial replicas: Events: Type Reason Age From Message ---- ------ ---- ---- ------- Normal SuccessfulRescale 5m horizontal-pod-autoscaler New size: 3; reason: pods metric http_requests above target Normal SuccessfulRescale 21s horizontal-pod-autoscaler New size: 2; reason: All metrics below target You may have noticed that the autoscaler doesn't react immediately to usage spikes. By default the metrics sync happens once every 30 seconds and scaling up/down can on",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "stefanprodan/k8s-prom-hpa",
+   "source": "https://github.com/stefanprodan/k8s-prom-hpa",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "learnk8s/spring-boot-k8s-hpa",
+  "url": "https://github.com/learnk8s/spring-boot-k8s-hpa",
+  "snippet": "Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes\n...\n Prometheus adapter. In production, you should generate your own secrets and (possibly) not check them into version control. If you wish to run metrics and custom metrics server in production, you should check out the following resources: Metrics server How to install Prometheus and the Promtheus Adapter About Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes ",
+  "full_content": "Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes\n...\n Prometheus adapter. In production, you should generate your own secrets and (possibly) not check them into version control. If you wish to run metrics and custom metrics server in production, you should check out the following resources: Metrics server How to install Prometheus and the Promtheus Adapter About Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes learnk8s.io/blog/scaling-spring-boot-microservices Topics autoscaling docker-container kubernetes spring-boot Resources Readme Activity Custom properties Stars 321 stars Watchers 32 watching Forks 130 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that\n...\nIn production, you should generate your own secrets and (possibly) not check them into version control. If you wish to run metrics and custom metrics server in production, you should check out the following resources: Metrics server How to install Prometheus and the Promtheus Adapter About Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes learnk8s.io/blog/scaling-spring-boot-microservices Topics autoscaling docker-container kubernetes spring-boot Resources Readme Activity Custom properties Stars 321 stars Watchers 32 watching Forks 130 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\nGitHub - learnk8s/spring-boot-k8s-hpa: Autoscaling Spring Boot with the Horizontal Pod Autoscaler and custom metrics on Kubernetes · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 30 Commits 30 Commits Folders and files Name Name Last commit message Last commit date kube kube monitoring monitoring src src .gitignore .gitignore Dockerfile Dockerfile README.md README.md docker-compose.y",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "learnk8s/spring-boot-k8s-hpa",
+   "source": "https://github.com/learnk8s/spring-boot-k8s-hpa",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "HorizontalPodAutoscaler",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+  "snippet": "...\n...\nsig-architecture/api-conventions.md#spec-and-status. status HorizontalPodAutoscalerStatus status is the current information about the autoscaler. HorizontalPodAutoscalerSpec HorizontalPodAutoscalerSpec describes the desired functionality of the HorizontalPodAutoscaler. Field Description behavior HorizontalPodAutoscalerBehavior behavior configures the scaling behavior of the target in both Up and Down directions (scaleUp and scaleDown fields respectively). If not set, the default HPAScali",
+  "full_content": "...\n...\nsig-architecture/api-conventions.md#spec-and-status. status HorizontalPodAutoscalerStatus status is the current information about the autoscaler. HorizontalPodAutoscalerSpec HorizontalPodAutoscalerSpec describes the desired functionality of the HorizontalPodAutoscaler. Field Description behavior HorizontalPodAutoscalerBehavior behavior configures the scaling behavior of the target in both Up and Down directions (scaleUp and scaleDown fields respectively). If not set, the default HPAScalingRules for scale up and scale down are used. maxReplicas * integer maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up. It cannot be less that minReplicas. metrics \n...\nalerCondition array patch strategy: merge on key type conditions is the set of conditions required for this autoscaler to scale its target, and indicates whether or not those conditions are met. currentMetrics MetricStatus array currentMetrics is the last read state of the metrics used by this autoscaler. currentReplicas integer currentReplicas is current number of replicas of pods managed by this autoscaler, as last seen by the autoscaler. desiredReplicas * integer desiredReplicas is the desired number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler. lastScaleTime Time lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, \n...\n tolerance is the tolerance on the ratio between the current and desired metric value under which no updates are made to the desired number of replicas (e.g. 0.01 for 1%). Must be greater than or equal to zero. If not set, the default cluster-wide tolerance is applied (by default 10%). For example, if autoscaling is configured with a memory consumption target of 100Mi, and scale-down and scale-up tolerances of 5% and 1% respectively, scaling will be triggered when the actual consumption falls below 95Mi or exceeds 101Mi. This is an beta field and requires the HPAConfigurableTolerance feature gate to be enabled. HorizontalPodAutoscalerBehavior HorizontalPodAutoscalerBehavior configures the sc",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HorizontalPodAutoscaler",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "ReplicationController",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/core/replication-controller-v1/index",
+  "snippet": "...to labels on\n...\nsidered available. Defaults to 0 (pod will be considered available as soon as it is ready) replicas integer Replicas is the number of desired replicas. This is a pointer to distinguish between explicit zero and unspecified. Defaults to 1. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller selector object Selector is a label query over pods that should match the Replicas count. If Selector is empty, it is ",
+  "full_content": "...to labels on\n...\nsidered available. Defaults to 0 (pod will be considered available as soon as it is ready) replicas integer Replicas is the number of desired replicas. This is a pointer to distinguish between explicit zero and unspecified. Defaults to 1. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller selector object Selector is a label query over pods that should match the Replicas count. If Selector is empty, it is defaulted to the labels present on the Pod template. Label keys and values that must match in order to be controlled by this replication controller, if empty defaulted to labels on Pod template. More info: https://kubern\n...\nels present on the Pod template. Label keys and values that must match in order to be controlled by this replication controller, if empty defaulted to labels on Pod template. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors template PodTemplateSpec Template is the object that describes the pod that will be created if insufficient replicas are detected. This takes precedence over a TemplateRef. The only allowed template.spec.restartPolicy value is \"Always\". More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template ReplicationControllerStatus ReplicationControllerStatus represents the current stat\n...\nis \"Always\". More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template ReplicationControllerStatus ReplicationControllerStatus represents the current status of a replication controller. Field Description availableReplicas integer The number of available replicas (ready for at least minReadySeconds) for this replication controller. conditions ReplicationControllerCondition array patch strategy: merge on key type Represents the latest available observations of a replication controller's current state. fullyLabeledReplicas integer The number of pods that have labels matching the labels of the pod template of the replication controller. observedGener",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ReplicationController",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/core/replication-controller-v1/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

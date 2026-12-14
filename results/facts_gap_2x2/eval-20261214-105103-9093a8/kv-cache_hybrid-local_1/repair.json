@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 7,
+    "uncited": 2,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.714,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Specifically, storing past keys and values allows the model to avoid recomputing attention for previous tokens.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "removed",
+      "before": "Without it, generating long contents or handling multi-round interactions would require repeatedly recalculating attention vectors for all preceding tokens from scratch, drastically increasing latency.",
+      "after": "",
+      "reason": "no likely source supports it"
+    }
+  ]
+}

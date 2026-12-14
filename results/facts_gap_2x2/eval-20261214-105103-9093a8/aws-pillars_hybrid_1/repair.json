@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.929,
+    "dangling_citations": 0,
+    "doubted": 7,
+    "decider_errors": 0,
+    "decider_calls": 27,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 5,
+    "decider_errors": 0,
+    "decider_calls": 25,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "It covers three core capabilities: *foundations* (service quotas, network topology, resource sizing), *change management* (auto-scaling, immutable deployments), and *failure management* (backups, disaster recovery testing, and high availability across multiple availability zones) , .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.11, confidence 0.50); The passages explicitly list the three core capabilities and their specific sub-components matching the claim.; The source lists Reliability pillars like scaling and AZs but does not mention 'foundations', 'change management', or specific terms like 'immutable deployments' and 'service quotas'. ; the decider doubts it (p 0.02, confidence 0.88); The sources collectively define the three core capabilities and list the exact examples provided in the claim."
+    }
+  ]
+}

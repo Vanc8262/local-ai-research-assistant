@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.929,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "PPO employs sparse, sentence-level rewards within a traditional deep reinforcement learning scenario .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.73, confidence 0.16); The passage explicitly states that PPO is used to learn from sparse, sentence-level rewards in the classical RLHF framework."
+    }
+  ]
+}

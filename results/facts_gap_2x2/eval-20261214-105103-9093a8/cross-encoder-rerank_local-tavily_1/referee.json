@@ -1,0 +1,421 @@
+{
+  "summary": {
+    "statements": 18,
+    "cited": 18,
+    "uncited": 0,
+    "supported": 16,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.111,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "A cross-encoder reranker adds a second stage to a retrieval pipeline that reorders candidates fetched by a fast bi-encoder retriever to improve precision .",
+      "raw": "A cross-encoder reranker adds a second stage to a retrieval pipeline that reorders candidates fetched by a fast bi-encoder retriever to improve precision [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of comparing separate embeddings, it takes the concatenated query-chunk pair as input and processes both texts through a transformer together, allowing full attention between query tokens and chunk tokens .",
+      "raw": "Instead of comparing separate embeddings, it takes the concatenated query-chunk pair as input and processes both texts through a transformer together, allowing full attention between query tokens and chunk tokens [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This joint processing enables the model to catch nuances such as negation, disambiguation via subordinate clauses, and specific constraints that a bi-encoder misses due to its pre-compressed vector representation .",
+      "raw": "This joint processing enables the model to catch nuances such as negation, disambiguation via subordinate clauses, and specific constraints that a bi-encoder misses due to its pre-compressed vector representation [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By scoring each (query, document) pair jointly, the reranker recovers the precision that a bi-encoder structurally cannot achieve because it cannot precompute document vectors .",
+      "raw": "By scoring each (query, document) pair jointly, the reranker recovers the precision that a bi-encoder structurally cannot achieve because it cannot precompute document vectors [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The reranker typically improves answer quality by 10% to 25% on faithfulness and relevance metrics and can improve precision by 15 to 30% .",
+      "raw": "The reranker typically improves answer quality by 10% to 25% on faithfulness and relevance metrics and can improve precision by 15 to 30% [1][2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It serves as a high-precision-per-unit-compute stage that addresses production RAG precision failures by placing a specialized neural reranker between initial candidate retrieval and LLM context injection .",
+      "raw": "It serves as a high-precision-per-unit-compute stage that addresses production RAG precision failures by placing a specialized neural reranker between initial candidate retrieval and LLM context injection [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The architecture allows systems to keep fast retrieval at scale using a bi-encoder while paying extra compute only on the top-k candidates to achieve deep semantic understanding .",
+      "raw": "The architecture allows systems to keep fast retrieval at scale using a bi-encoder while paying extra compute only on the top-k candidates to achieve deep semantic understanding [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This two-stage approach gives a good balance between retrieval quality, latency, and cost by letting the bi-encoder find the haystack's promising corner and the cross-encoder find the needle in it .",
+      "raw": "This two-stage approach gives a good balance between retrieval quality, latency, and cost by letting the bi-encoder find the haystack's promising corner and the cross-encoder find the needle in it [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A cross-encoder reranker effectively captures detailed query\u2013document interactions and performs strongly out-of-the-box with minimal tuning .",
+      "raw": "A cross-encoder reranker effectively captures detailed query\u2013document interactions and performs strongly out-of-the-box with minimal tuning [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It eliminates the information bottleneck of bi-encoders by feeding the query and candidate passage simultaneously into a single transformer encoder for full cross-attention .",
+      "raw": "It eliminates the information bottleneck of bi-encoders by feeding the query and candidate passage simultaneously into a single transformer encoder for full cross-attention [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The reranker re-scores and reorders the fused candidate set before downstream consumers see the results, providing a calibrated relevance score for gates or assembly steps .",
+      "raw": "The reranker re-scores and reorders the fused candidate set before downstream consumers see the results, providing a calibrated relevance score for gates or assembly steps [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Applying a reranker on top of vector search is one of the highest-impact quality improvements for a RAG pipeline because it narrows down a relatively large retrieved set to a smaller, more accurate shortlist .",
+      "raw": "Applying a reranker on top of vector search is one of the highest-impact quality improvements for a RAG pipeline because it narrows down a relatively large retrieved set to a smaller, more accurate shortlist [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While adding a cross-encoder reranker adds roughly 20 to 150 milliseconds of GPU latency per request, it substantially improves answer faithfulness and top-k precision by scoring every candidate passage jointly with the user query .",
+      "raw": "While adding a cross-encoder reranker adds roughly 20 to 150 milliseconds of GPU latency per request, it substantially improves answer faithfulness and top-k precision by scoring every candidate passage jointly with the user query [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The reranker focuses on deep reading comprehension across a small candidate shortlist rather than scanning millions of vectors like a stage-one retriever .",
+      "raw": "The reranker focuses on deep reading comprehension across a small candidate shortlist rather than scanning millions of vectors like a stage-one retriever [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It overcomes the limitations where two documents sharing vocabulary might sit closer to a query than the document that actually contains the answer .",
+      "raw": "It overcomes the limitations where two documents sharing vocabulary might sit closer to a query than the document that actually contains the answer [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By positioning a specialized neural reranker between initial candidate retrieval and LLM context injection, production systems achieve significant improvements in Normalized Discounted Cumulative Gain (NDCG@10) with minimal latency overhead .",
+      "raw": "By positioning a specialized neural reranker between initial candidate retrieval and LLM context injection, production systems achieve significant improvements in Normalized Discounted Cumulative Gain (NDCG@10) with minimal latency overhead [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The reranker is particularly useful when queries are complex, the corpus is dense, or the RAG returns correct but occasionally off-target responses .",
+      "raw": "The reranker is particularly useful when queries are complex, the corpus is dense, or the RAG returns correct but occasionally off-target responses [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is essential for ensuring the most accurate, relevant facts consistently reach the top of the context window delivered to the LLM .",
+      "raw": "It is essential for ensuring the most accurate, relevant facts consistently reach the top of the context window delivered to the LLM [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "A cross-encoder reranker adds a second stage to a retrieval pipeline that reorders candidates fetched by a fast bi-encoder retriever to improve precision .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95572,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of comparing separate embeddings, it takes the concatenated query-chunk pair as input and processes both texts through a transformer together, allowing full attention between query tokens and chunk tokens .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973498,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This joint processing enables the model to catch nuances such as negation, disambiguation via subordinate clauses, and specific constraints that a bi-encoder misses due to its pre-compressed vector representation .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956875,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By scoring each (query, document) pair jointly, the reranker recovers the precision that a bi-encoder structurally cannot achieve because it cannot precompute document vectors .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.175 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.174694,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The reranker typically improves answer quality by 10% to 25% on faithfulness and relevance metrics and can improve precision by 15 to 30% .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 30",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.419563,
+      "missing": [
+        "30"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The reranker typically improves answer quality by 10% to 25% on faithfulness and relevance metrics and can improve precision by 15 to 30% .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.015 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.014975,
+      "missing": [
+        "25"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It serves as a high-precision-per-unit-compute stage that addresses production RAG precision failures by placing a specialized neural reranker between initial candidate retrieval and LLM context injection .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.627; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.626626,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The architecture allows systems to keep fast retrieval at scale using a bi-encoder while paying extra compute only on the top-k candidates to achieve deep semantic understanding .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.358; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.357864,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This two-stage approach gives a good balance between retrieval quality, latency, and cost by letting the bi-encoder find the haystack's promising corner and the cross-encoder find the needle in it .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.780; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.78049,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A cross-encoder reranker effectively captures detailed query\u2013document interactions and performs strongly out-of-the-box with minimal tuning .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92058,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It eliminates the information bottleneck of bi-encoders by feeding the query and candidate passage simultaneously into a single transformer encoder for full cross-attention .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976167,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The reranker re-scores and reorders the fused candidate set before downstream consumers see the results, providing a calibrated relevance score for gates or assembly steps .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.805; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.804598,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Applying a reranker on top of vector search is one of the highest-impact quality improvements for a RAG pipeline because it narrows down a relatively large retrieved set to a smaller, more accurate shortlist .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.881; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.880826,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While adding a cross-encoder reranker adds roughly 20 to 150 milliseconds of GPU latency per request, it substantially improves answer faithfulness and top-k precision by scoring every candidate passage jointly with the user query .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967387,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The reranker focuses on deep reading comprehension across a small candidate shortlist rather than scanning millions of vectors like a stage-one retriever .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968299,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It overcomes the limitations where two documents sharing vocabulary might sit closer to a query than the document that actually contains the answer .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927868,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By positioning a specialized neural reranker between initial candidate retrieval and LLM context injection, production systems achieve significant improvements in Normalized Discounted Cumulative Gain (NDCG@10) with minimal latency overhead .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977412,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The reranker is particularly useful when queries are complex, the corpus is dense, or the RAG returns correct but occasionally off-target responses .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957981,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is essential for ensuring the most accurate, relevant facts consistently reach the top of the context window delivered to the LLM .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.924424,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

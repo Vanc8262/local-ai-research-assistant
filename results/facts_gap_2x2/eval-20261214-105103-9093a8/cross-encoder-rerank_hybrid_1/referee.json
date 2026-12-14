@@ -1,0 +1,633 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.091,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Adding a cross-encoder reranker to a retrieval pipeline introduces a crucial second-stage precision refinement step, shifting the architecture from a single-pass vector search to a two-stage \"retrieve-and-rerank\" pattern .",
+      "raw": "Adding a cross-encoder reranker to a retrieval pipeline introduces a crucial **second-stage precision refinement** step, shifting the architecture from a single-pass vector search to a two-stage \"retrieve-and-rerank\" pattern [1, 14, 16].",
+      "citations": [
+        "1",
+        "14",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike standard bi-encoders (which encode queries and document chunks independently and compare their vector embeddings via cosine similarity or dot products), a cross-encoder takes the query and a candidate chunk *together*, concatenating them into a single input processed simultaneously through a transformer's cross-attention layers .",
+      "raw": "Unlike standard bi-encoders (which encode queries and document chunks independently and compare their vector embeddings via cosine similarity or dot products), a cross-encoder takes the query and a candidate chunk *together*, concatenating them into a single input processed simultaneously through a transformer's cross-attention layers [1, 2, 8, 13, 16].",
+      "citations": [
+        "1",
+        "2",
+        "8",
+        "13",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This allows every token in the query to directly attend to every token in the document, capturing deep semantic relationships, nuances, contradictions, and conditional constraints that standalone vector embeddings miss .",
+      "raw": "This allows every token in the query to directly attend to every token in the document, capturing deep semantic relationships, nuances, contradictions, and conditional constraints that standalone vector embeddings miss [3, 9, 13].",
+      "citations": [
+        "3",
+        "9",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Operationally, the reranker acts as a bridge between initial candidate retrieval and the Large Language Model (LLM) context window :",
+      "raw": "Operationally, the reranker acts as a bridge between initial candidate retrieval and the Large Language Model (LLM) context window [11]:",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Stage 1 (Broad Recall): A fast, lightweight retriever (such as a bi-encoder vector search, BM25, or hybrid search) quickly sweeps a large corpus to fetch a broad shortlist of candidates (e.g., top 30 to 200 chunks) .",
+      "raw": "**Stage 1 (Broad Recall):** A fast, lightweight retriever (such as a bi-encoder vector search, BM25, or hybrid search) quickly sweeps a large corpus to fetch a broad shortlist of candidates (e.g., top 30 to 200 chunks) [1, 4, 5, 8, 17].",
+      "citations": [
+        "1",
+        "4",
+        "5",
+        "8",
+        "17"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Stage 2 (Precision Reranking): The cross-encoder evaluates each (query, candidate) pair from that shortlist, generates precise relevance scores, reorders (reshuffles) the items, and selects the absolute best top-$K$ passages (e.g., top 5 to 10) to pass along to the LLM .",
+      "raw": "**Stage 2 (Precision Reranking):** The cross-encoder evaluates each (query, candidate) pair from that shortlist, generates precise relevance scores, reorders (reshuffles) the items, and selects the absolute best top-$K$ passages (e.g., top 5 to 10) to pass along to the LLM [1, 3, 4, 5, 14].",
+      "citations": [
+        "1",
+        "3",
+        "4",
+        "5",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Better Grounding and Fewer Hallucinations: Because the LLM receives cleaner, highly relevant context devoid of misleading distractor chunks, it suffers fewer hallucinations and provides greater answer faithfulness .",
+      "raw": "**Better Grounding and Fewer Hallucinations:** Because the LLM receives cleaner, highly relevant context devoid of misleading distractor chunks, it suffers fewer hallucinations and provides greater answer faithfulness [6, 7, 9, 12, 13, 15].",
+      "citations": [
+        "6",
+        "7",
+        "9",
+        "12",
+        "13",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Scalability Limitations: Because a cross-encoder cannot pre-compute or pre-encode document vectors ahead of time, running it across thousands or millions of raw documents at query time is computationally intractable ($O(N)$ transformer forward passes) .",
+      "raw": "**Scalability Limitations:** Because a cross-encoder cannot pre-compute or pre-encode document vectors ahead of time, running it across thousands or millions of raw documents at query time is computationally intractable ($O(N)$ transformer forward passes) [1, 4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This necessitates the aforementioned two-stage design .",
+      "raw": "This necessitates the aforementioned two-stage design [1, 4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Latency Impact: Evaluating candidate pairs adds roughly 20 to 300 milliseconds of latency per request (depending on hardware like GPUs, batch sizes, and the size of the initial candidate pool) .",
+      "raw": "**Latency Impact:** Evaluating candidate pairs adds roughly 20 to 300 milliseconds of latency per request (depending on hardware like GPUs, batch sizes, and the size of the initial candidate pool) [1, 2, 6, 12, 15].",
+      "citations": [
+        "1",
+        "2",
+        "6",
+        "12",
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, this overhead is widely considered acceptable for enterprise knowledge bases and production RAG systems given the accuracy payoff .",
+      "raw": "However, this overhead is widely considered acceptable for enterprise knowledge bases and production RAG systems given the accuracy payoff [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Adding a cross-encoder reranker to a retrieval pipeline introduces a crucial second-stage precision refinement step, shifting the architecture from a single-pass vector search to a two-stage \"retrieve-and-rerank\" pattern .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack retrieve-and-rerank",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948102,
+      "missing": [
+        "retrieve-and-rerank"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Adding a cross-encoder reranker to a retrieval pipeline introduces a crucial second-stage precision refinement step, shifting the architecture from a single-pass vector search to a two-stage \"retrieve-and-rerank\" pattern .",
+      "index": "14",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack retrieve-and-rerank",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933622,
+      "missing": [
+        "retrieve-and-rerank"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Adding a cross-encoder reranker to a retrieval pipeline introduces a crucial second-stage precision refinement step, shifting the architecture from a single-pass vector search to a two-stage \"retrieve-and-rerank\" pattern .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.885; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.884886,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike standard bi-encoders (which encode queries and document chunks independently and compare their vector embeddings via cosine similarity or dot products), a cross-encoder takes the query and a candidate chunk *together*, concatenating them into a single input processed simultaneously through a transformer's cross-attention layers .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.844; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.843877,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike standard bi-encoders (which encode queries and document chunks independently and compare their vector embeddings via cosine similarity or dot products), a cross-encoder takes the query and a candidate chunk *together*, concatenating them into a single input processed simultaneously through a transformer's cross-attention layers .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.831; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.830559,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike standard bi-encoders (which encode queries and document chunks independently and compare their vector embeddings via cosine similarity or dot products), a cross-encoder takes the query and a candidate chunk *together*, concatenating them into a single input processed simultaneously through a transformer's cross-attention layers .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945349,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike standard bi-encoders (which encode queries and document chunks independently and compare their vector embeddings via cosine similarity or dot products), a cross-encoder takes the query and a candidate chunk *together*, concatenating them into a single input processed simultaneously through a transformer's cross-attention layers .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.826; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.825545,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike standard bi-encoders (which encode queries and document chunks independently and compare their vector embeddings via cosine similarity or dot products), a cross-encoder takes the query and a candidate chunk *together*, concatenating them into a single input processed simultaneously through a transformer's cross-attention layers .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.757; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.757192,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This allows every token in the query to directly attend to every token in the document, capturing deep semantic relationships, nuances, contradictions, and conditional constraints that standalone vector embeddings miss .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.211 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.210681,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This allows every token in the query to directly attend to every token in the document, capturing deep semantic relationships, nuances, contradictions, and conditional constraints that standalone vector embeddings miss .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.915773,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This allows every token in the query to directly attend to every token in the document, capturing deep semantic relationships, nuances, contradictions, and conditional constraints that standalone vector embeddings miss .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.558; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.55759,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Operationally, the reranker acts as a bridge between initial candidate retrieval and the Large Language Model (LLM) context window :",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.895; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.894599,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 1 (Broad Recall): A fast, lightweight retriever (such as a bi-encoder vector search, BM25, or hybrid search) quickly sweeps a large corpus to fetch a broad shortlist of candidates (e.g., top 30 to 200 chunks) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.025 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.024557,
+      "missing": [
+        "BM25",
+        "200"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 1 (Broad Recall): A fast, lightweight retriever (such as a bi-encoder vector search, BM25, or hybrid search) quickly sweeps a large corpus to fetch a broad shortlist of candidates (e.g., top 30 to 200 chunks) .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 30",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.39996,
+      "missing": [
+        "30"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 1 (Broad Recall): A fast, lightweight retriever (such as a bi-encoder vector search, BM25, or hybrid search) quickly sweeps a large corpus to fetch a broad shortlist of candidates (e.g., top 30 to 200 chunks) .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.041 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.040846,
+      "missing": [
+        "30"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 1 (Broad Recall): A fast, lightweight retriever (such as a bi-encoder vector search, BM25, or hybrid search) quickly sweeps a large corpus to fetch a broad shortlist of candidates (e.g., top 30 to 200 chunks) .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.099 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.0993,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 1 (Broad Recall): A fast, lightweight retriever (such as a bi-encoder vector search, BM25, or hybrid search) quickly sweeps a large corpus to fetch a broad shortlist of candidates (e.g., top 30 to 200 chunks) .",
+      "index": "17",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.091 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.090957,
+      "missing": [
+        "200"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 2 (Precision Reranking): The cross-encoder evaluates each (query, candidate) pair from that shortlist, generates precise relevance scores, reorders (reshuffles) the items, and selects the absolute best top-$K$ passages (e.g., top 5 to 10) to pass along to the LLM .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.797; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.796712,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 2 (Precision Reranking): The cross-encoder evaluates each (query, candidate) pair from that shortlist, generates precise relevance scores, reorders (reshuffles) the items, and selects the absolute best top-$K$ passages (e.g., top 5 to 10) to pass along to the LLM .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.112 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.111511,
+      "missing": [
+        "5",
+        "10"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 2 (Precision Reranking): The cross-encoder evaluates each (query, candidate) pair from that shortlist, generates precise relevance scores, reorders (reshuffles) the items, and selects the absolute best top-$K$ passages (e.g., top 5 to 10) to pass along to the LLM .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.785; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.78463,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 2 (Precision Reranking): The cross-encoder evaluates each (query, candidate) pair from that shortlist, generates precise relevance scores, reorders (reshuffles) the items, and selects the absolute best top-$K$ passages (e.g., top 5 to 10) to pass along to the LLM .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 5",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.721675,
+      "missing": [
+        "5"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stage 2 (Precision Reranking): The cross-encoder evaluates each (query, candidate) pair from that shortlist, generates precise relevance scores, reorders (reshuffles) the items, and selects the absolute best top-$K$ passages (e.g., top 5 to 10) to pass along to the LLM .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.467; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.466865,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Better Grounding and Fewer Hallucinations: Because the LLM receives cleaner, highly relevant context devoid of misleading distractor chunks, it suffers fewer hallucinations and provides greater answer faithfulness .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.438; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.437653,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Better Grounding and Fewer Hallucinations: Because the LLM receives cleaner, highly relevant context devoid of misleading distractor chunks, it suffers fewer hallucinations and provides greater answer faithfulness .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.185 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.185076,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Better Grounding and Fewer Hallucinations: Because the LLM receives cleaner, highly relevant context devoid of misleading distractor chunks, it suffers fewer hallucinations and provides greater answer faithfulness .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.789; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.788742,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Better Grounding and Fewer Hallucinations: Because the LLM receives cleaner, highly relevant context devoid of misleading distractor chunks, it suffers fewer hallucinations and provides greater answer faithfulness .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.635; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.634646,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Better Grounding and Fewer Hallucinations: Because the LLM receives cleaner, highly relevant context devoid of misleading distractor chunks, it suffers fewer hallucinations and provides greater answer faithfulness .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.235; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.235152,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Better Grounding and Fewer Hallucinations: Because the LLM receives cleaner, highly relevant context devoid of misleading distractor chunks, it suffers fewer hallucinations and provides greater answer faithfulness .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.720; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.719819,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scalability Limitations: Because a cross-encoder cannot pre-compute or pre-encode document vectors ahead of time, running it across thousands or millions of raw documents at query time is computationally intractable ($O(N)$ transformer forward passes) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.505; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.504861,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scalability Limitations: Because a cross-encoder cannot pre-compute or pre-encode document vectors ahead of time, running it across thousands or millions of raw documents at query time is computationally intractable ($O(N)$ transformer forward passes) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.794; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.794281,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This necessitates the aforementioned two-stage design .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.919; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918932,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This necessitates the aforementioned two-stage design .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.863; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.863488,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Latency Impact: Evaluating candidate pairs adds roughly 20 to 300 milliseconds of latency per request (depending on hardware like GPUs, batch sizes, and the size of the initial candidate pool) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.105 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.10507,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Latency Impact: Evaluating candidate pairs adds roughly 20 to 300 milliseconds of latency per request (depending on hardware like GPUs, batch sizes, and the size of the initial candidate pool) .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.464; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.46374,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Latency Impact: Evaluating candidate pairs adds roughly 20 to 300 milliseconds of latency per request (depending on hardware like GPUs, batch sizes, and the size of the initial candidate pool) .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.004 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.003852,
+      "missing": [
+        "20",
+        "300"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Latency Impact: Evaluating candidate pairs adds roughly 20 to 300 milliseconds of latency per request (depending on hardware like GPUs, batch sizes, and the size of the initial candidate pool) .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.042 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.042478,
+      "missing": [
+        "300"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Latency Impact: Evaluating candidate pairs adds roughly 20 to 300 milliseconds of latency per request (depending on hardware like GPUs, batch sizes, and the size of the initial candidate pool) .",
+      "index": "15",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.029 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.029209,
+      "missing": [
+        "300"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, this overhead is widely considered acceptable for enterprise knowledge bases and production RAG systems given the accuracy payoff .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936808,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

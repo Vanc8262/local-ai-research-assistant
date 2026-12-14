@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 1,
+    "supported": 13,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.929,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 31,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 32,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "The GPTQ and AWQ quantization methods for Large Language Models (LLMs) differ fundamentally in their core mechanics, optimization philosophies, and operational characteristics:",
+      "after": "The GPTQ and AWQ quantization methods for Large Language Models (LLMs) differ fundamentally in their core mechanics, optimization philosophies, and operational characteristics: [2]",
+      "reason": "The text explicitly contrasts GPTQ's error-minimization approach with AWQ's activation-aware salient weight protection strategy."
+    }
+  ]
+}

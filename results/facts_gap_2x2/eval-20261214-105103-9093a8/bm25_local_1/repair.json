@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 3,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.643,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 12,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "The name BM25 stands for Best Matching 25, and it is part of a family of scoring functions with slightly different components and parameters .",
+      "after": "It is a family of scoring functions with slightly different components and parameters [5].",
+      "reason": "The source states that BM25 is part of a family of scoring functions but does not define the acronym as standing for 'Best Matching 25'."
+    },
+    {
+      "action": "cited",
+      "before": "The parameter k1 controls how quickly term frequency saturates in the scoring calculation .",
+      "after": "The parameter k1 controls how quickly term frequency saturates in the scoring calculation [7].",
+      "reason": "The source explicitly states that k1 controls term frequency saturation."
+    },
+    {
+      "action": "removed",
+      "before": "The parameter b adjusts the effect of document length normalization, controlling how strongly shorter documents are preferred over long ones that mention a term in passing .",
+      "after": "",
+      "reason": "The passages describe the function of length normalization but do not mention or define a specific parameter named 'b'."
+    },
+    {
+      "action": "removed",
+      "before": "When b equals 1, BM25 turns into the ranking function known as BM11, and when b equals 0, it becomes BM15 .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The source explicitly states that setting b to 1 yields BM11 and setting b to 0 yields BM15."
+    },
+    {
+      "action": "cited",
+      "before": "These tunable parameters allow the function to reduce the impact of very frequent terms and normalize for document length effectively .",
+      "after": "These tunable parameters allow the function to reduce the impact of very frequent terms and normalize for document length effectively [2].",
+      "reason": "The passage explicitly states that the mechanism involving tunable parameters achieves the reduction of frequent terms and normalization for document length."
+    }
+  ]
+}

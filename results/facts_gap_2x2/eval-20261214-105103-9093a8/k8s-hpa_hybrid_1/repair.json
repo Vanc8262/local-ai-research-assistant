@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 13,
+    "uncited": 1,
+    "supported": 10,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.923,
+    "citation_accuracy": 0.833,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "$$\\text{desiredReplicas} = \\lceil \\text{currentReplicas} \\times \\left(\\frac{\\text{currentMetricValue}}{\\text{desiredMetricValue}}\\right) \\rceil$$",
+      "after": "$$\\text{desiredReplicas} = \\lceil \\text{currentReplicas} \\times \\left(\\frac{\\text{currentMetricValue}}{\\text{desiredMetricValue}}\\right) \\rceil$$ [3]",
+      "reason": "The source explicitly provides the mathematical formula for desiredReplicas that matches the claim."
+    },
+    {
+      "action": "removed",
+      "before": "If the current metric exceeds the target value, the ratio is greater than $1.0$ and the HPA scales up .",
+      "after": "",
+      "reason": "source does not mention 1.0; The passage explicitly states that when the current metric exceeds the target value, the ratio is greater than 1.0, which causes the HPA to scale up."
+    },
+    {
+      "action": "removed",
+      "before": "For example, if a deployment running 3 pods has an average CPU usage of 80% against a target of 50%, the calculation is $3 \\times (80 / 50) = 4.8$, which rounds up to 5 desired replicas .",
+      "after": "",
+      "reason": "source does not mention 4.8; The passage explicitly states the calculation and result matching the claim."
+    }
+  ]
+}

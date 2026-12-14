@@ -1,0 +1,572 @@
+{
+  "summary": {
+    "statements": 13,
+    "cited": 13,
+    "uncited": 0,
+    "supported": 12,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.333,
+    "errors_through": 0.077,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The AWS Well-Architected Framework is structured around six foundational pillars designed to help cloud architects and engineers build and operate secure, high-performing, resilient, and efficient systems , , .",
+      "raw": "The AWS Well-Architected Framework is structured around **six foundational pillars** designed to help cloud architects and engineers build and operate secure, high-performing, resilient, and efficient systems [7], [27], [30].",
+      "citations": [
+        "7",
+        "27",
+        "30"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it covers: This pillar focuses on running, monitoring, and continuously improving supporting processes and systems , .",
+      "raw": "**What it covers:** This pillar focuses on running, monitoring, and continuously improving supporting processes and systems [1], [14].",
+      "citations": [
+        "1",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It covers areas such as automating changes, defining operational standards, responding to events, and managing failures .",
+      "raw": "It covers areas such as automating changes, defining operational standards, responding to events, and managing failures [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Key concepts include performing operations as code (using tools like Infrastructure as Code), making frequent small and reversible changes, anticipating failure through game days and chaos engineering, and learning from operational events through post-incident reviews , , , , .",
+      "raw": "Key concepts include performing operations as code (using tools like Infrastructure as Code), making frequent small and reversible changes, anticipating failure through game days and chaos engineering, and learning from operational events through post-incident reviews [1], [3], [5], [17], [23].",
+      "citations": [
+        "1",
+        "3",
+        "5",
+        "17",
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it covers: This pillar is dedicated to protecting information, systems, and assets while delivering business value through risk assessments and mitigation strategies , , .",
+      "raw": "**What it covers:** This pillar is dedicated to protecting information, systems, and assets while delivering business value through risk assessments and mitigation strategies [3], [19], [20].",
+      "citations": [
+        "3",
+        "19",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is the most comprehensive pillar in the framework and covers key areas such as identity and access management (IAM), data protection (encryption at rest and in transit), infrastructure protection, detective controls, and incident response planning , , .",
+      "raw": "It is the most comprehensive pillar in the framework [19] and covers key areas such as identity and access management (IAM), data protection (encryption at rest and in transit), infrastructure protection, detective controls, and incident response planning [11], [12], [20].",
+      "citations": [
+        "19",
+        "11",
+        "12",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it covers: Reliability ensures that a workload performs its intended function correctly and consistently throughout its lifecycle, handling dynamic elasticity and recovering automatically from infrastructure or service disruptions , , .",
+      "raw": "**What it covers:** Reliability ensures that a workload performs its intended function correctly and consistently throughout its lifecycle, handling dynamic elasticity and recovering automatically from infrastructure or service disruptions [12], [19], [20].",
+      "citations": [
+        "12",
+        "19",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it covers: This pillar focuses on using compute, storage, database, and networking resources efficiently to maintain system responsiveness as demand evolves and technology changes , .",
+      "raw": "**What it covers:** This pillar focuses on using compute, storage, database, and networking resources efficiently to maintain system responsiveness as demand evolves and technology changes [5], [20].",
+      "citations": [
+        "5",
+        "20"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It covers selecting the right resource types and sizes for workloads, monitoring performance to identify bottlenecks, making informed trade-offs between cost and performance, and adopting serverless architectures or the latest technologies to optimize resource utilization , .",
+      "raw": "It covers selecting the right resource types and sizes for workloads, monitoring performance to identify bottlenecks, making informed trade-offs between cost and performance, and adopting serverless architectures or the latest technologies to optimize resource utilization [4], [20].",
+      "citations": [
+        "4",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it covers: This pillar centers on delivering business value at the lowest price point by avoiding unnecessary expenses , .",
+      "raw": "**What it covers:** This pillar centers on delivering business value at the lowest price point by avoiding unnecessary expenses [1], [20].",
+      "citations": [
+        "1",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It covers assessing resource utilization, analyzing and attributing expenditure (via tools like consolidated billing and cost explorers), matching supply with demand, right-sizing resources, and utilizing cost-effective pricing models like spot instances or reserved capacity , .",
+      "raw": "It covers assessing resource utilization, analyzing and attributing expenditure (via tools like consolidated billing and cost explorers), matching supply with demand, right-sizing resources, and utilizing cost-effective pricing models like spot instances or reserved capacity [1], [20].",
+      "citations": [
+        "1",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it covers: The sustainability pillar addresses minimizing the environmental impact of running cloud workloads , , .",
+      "raw": "**What it covers:** The sustainability pillar addresses minimizing the environmental impact of running cloud workloads [1], [8], [20].",
+      "citations": [
+        "1",
+        "8",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It focuses heavily on maximizing resource utilization\u2014such as consolidating workloads onto fully utilized hosts rather than running multiple underutilized ones\u2014as the most direct method to reduce power consumption and carbon footprints , .",
+      "raw": "It focuses heavily on maximizing resource utilization\u2014such as consolidating workloads onto fully utilized hosts rather than running multiple underutilized ones\u2014as the most direct method to reduce power consumption and carbon footprints [8], [20].",
+      "citations": [
+        "8",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The AWS Well-Architected Framework is structured around six foundational pillars designed to help cloud architects and engineers build and operate secure, high-performing, resilient, and efficient systems , , .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949074,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The AWS Well-Architected Framework is structured around six foundational pillars designed to help cloud architects and engineers build and operate secure, high-performing, resilient, and efficient systems , , .",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.894; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.894388,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The AWS Well-Architected Framework is structured around six foundational pillars designed to help cloud architects and engineers build and operate secure, high-performing, resilient, and efficient systems , , .",
+      "index": "30",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.872; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.872006,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: This pillar focuses on running, monitoring, and continuously improving supporting processes and systems , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.882; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.881622,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: This pillar focuses on running, monitoring, and continuously improving supporting processes and systems , .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.789; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.789481,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It covers areas such as automating changes, defining operational standards, responding to events, and managing failures .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.91775,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Key concepts include performing operations as code (using tools like Infrastructure as Code), making frequent small and reversible changes, anticipating failure through game days and chaos engineering, and learning from operational events through post-incident reviews , , , , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.034 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.034087,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Key concepts include performing operations as code (using tools like Infrastructure as Code), making frequent small and reversible changes, anticipating failure through game days and chaos engineering, and learning from operational events through post-incident reviews , , , , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.722; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.721987,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Key concepts include performing operations as code (using tools like Infrastructure as Code), making frequent small and reversible changes, anticipating failure through game days and chaos engineering, and learning from operational events through post-incident reviews , , , , .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.161 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.160663,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Key concepts include performing operations as code (using tools like Infrastructure as Code), making frequent small and reversible changes, anticipating failure through game days and chaos engineering, and learning from operational events through post-incident reviews , , , , .",
+      "index": "17",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.169 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.169095,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Key concepts include performing operations as code (using tools like Infrastructure as Code), making frequent small and reversible changes, anticipating failure through game days and chaos engineering, and learning from operational events through post-incident reviews , , , , .",
+      "index": "23",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.034 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.034109,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: This pillar is dedicated to protecting information, systems, and assets while delivering business value through risk assessments and mitigation strategies , , .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953817,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: This pillar is dedicated to protecting information, systems, and assets while delivering business value through risk assessments and mitigation strategies , , .",
+      "index": "19",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.096 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.095919,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: This pillar is dedicated to protecting information, systems, and assets while delivering business value through risk assessments and mitigation strategies , , .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.584; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.584268,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is the most comprehensive pillar in the framework and covers key areas such as identity and access management (IAM), data protection (encryption at rest and in transit), infrastructure protection, detective controls, and incident response planning , , .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.863; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.863138,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is the most comprehensive pillar in the framework and covers key areas such as identity and access management (IAM), data protection (encryption at rest and in transit), infrastructure protection, detective controls, and incident response planning , , .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.125 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.1253,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is the most comprehensive pillar in the framework and covers key areas such as identity and access management (IAM), data protection (encryption at rest and in transit), infrastructure protection, detective controls, and incident response planning , , .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.347; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.347267,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is the most comprehensive pillar in the framework and covers key areas such as identity and access management (IAM), data protection (encryption at rest and in transit), infrastructure protection, detective controls, and incident response planning , , .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.248; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.247553,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: Reliability ensures that a workload performs its intended function correctly and consistently throughout its lifecycle, handling dynamic elasticity and recovering automatically from infrastructure or service disruptions , , .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.590; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.590427,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: Reliability ensures that a workload performs its intended function correctly and consistently throughout its lifecycle, handling dynamic elasticity and recovering automatically from infrastructure or service disruptions , , .",
+      "index": "19",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.136 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.135591,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: Reliability ensures that a workload performs its intended function correctly and consistently throughout its lifecycle, handling dynamic elasticity and recovering automatically from infrastructure or service disruptions , , .",
+      "index": "20",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.082 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.081608,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: This pillar focuses on using compute, storage, database, and networking resources efficiently to maintain system responsiveness as demand evolves and technology changes , .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.173 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.17307,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: This pillar focuses on using compute, storage, database, and networking resources efficiently to maintain system responsiveness as demand evolves and technology changes , .",
+      "index": "20",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.129 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.129218,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It covers selecting the right resource types and sizes for workloads, monitoring performance to identify bottlenecks, making informed trade-offs between cost and performance, and adopting serverless architectures or the latest technologies to optimize resource utilization , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.247; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.247177,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It covers selecting the right resource types and sizes for workloads, monitoring performance to identify bottlenecks, making informed trade-offs between cost and performance, and adopting serverless architectures or the latest technologies to optimize resource utilization , .",
+      "index": "20",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.042 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.041825,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: This pillar centers on delivering business value at the lowest price point by avoiding unnecessary expenses , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.213 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.21277,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: This pillar centers on delivering business value at the lowest price point by avoiding unnecessary expenses , .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.583; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.582955,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It covers assessing resource utilization, analyzing and attributing expenditure (via tools like consolidated billing and cost explorers), matching supply with demand, right-sizing resources, and utilizing cost-effective pricing models like spot instances or reserved capacity , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.045 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.044934,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It covers assessing resource utilization, analyzing and attributing expenditure (via tools like consolidated billing and cost explorers), matching supply with demand, right-sizing resources, and utilizing cost-effective pricing models like spot instances or reserved capacity , .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.413; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.412799,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: The sustainability pillar addresses minimizing the environmental impact of running cloud workloads , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943172,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: The sustainability pillar addresses minimizing the environmental impact of running cloud workloads , , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965181,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it covers: The sustainability pillar addresses minimizing the environmental impact of running cloud workloads , , .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962615,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It focuses heavily on maximizing resource utilization\u2014such as consolidating workloads onto fully utilized hosts rather than running multiple underutilized ones\u2014as the most direct method to reduce power consumption and carbon footprints , .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.839; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.838784,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It focuses heavily on maximizing resource utilization\u2014such as consolidating workloads onto fully utilized hosts rather than running multiple underutilized ones\u2014as the most direct method to reduce power consumption and carbon footprints , .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.367; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.366965,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

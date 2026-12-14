@@ -1,0 +1,214 @@
+{
+  "before": {
+    "claims": 30,
+    "uncited": 30,
+    "supported": 0,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.0,
+    "citation_accuracy": null,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 0,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "The AWS Well-Architected Framework consists of six pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability.",
+      "after": "The AWS Well-Architected Framework consists of six pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability [5].",
+      "reason": "The passage explicitly lists the same six pillars mentioned in the claim."
+    },
+    {
+      "action": "cited",
+      "before": "Operational Excellence focuses on running and monitoring systems to deliver business value while continually improving supporting processes and procedures.",
+      "after": "**Operational Excellence** focuses on running and monitoring systems to deliver business value while continually improving supporting processes and procedures [7].",
+      "reason": "The source explicitly defines the Operational Excellence pillar with the exact wording used in the claim."
+    },
+    {
+      "action": "cited",
+      "before": "It emphasizes automating changes using Infrastructure as Code (IaC) and automated deployments to minimize human error and maximize efficiency.",
+      "after": "It emphasizes automating changes using Infrastructure as Code (IaC) and automated deployments to minimize human error and maximize efficiency [1].",
+      "reason": "The passage explicitly states that automating changes via IaC minimizes human error and maximizes efficiency."
+    },
+    {
+      "action": "removed",
+      "before": "Teams should set up monitoring and alerting systems to proactively identify and respond to issues, ensuring they can detect and respond to incidents quickly.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "Best practices include conducting post-incident reviews, maintaining centralized operational metrics and logs, and having runbooks for common tasks.",
+      "after": "Best practices include conducting post-incident reviews, maintaining centralized operational metrics and logs, and having runbooks for common tasks [2].",
+      "reason": "The source explicitly lists all three specific best practices mentioned in the claim within the assessment criteria for Operational Excellence."
+    },
+    {
+      "action": "cited",
+      "before": "The goal is to make small, reversible changes and to ensure that operations support evolution over time in response to changing business context and customer needs.",
+      "after": "The goal is to make small, reversible changes and to ensure that operations support evolution over time in response to changing business context and customer needs [6].",
+      "reason": "The source explicitly lists 'Make frequent, small, reversible changes' as a design principle and states that operations should support evolution over time in response to change."
+    },
+    {
+      "action": "cited",
+      "before": "Security prioritizes safeguarding information, systems, and assets by assessing risk and developing mitigation planning strategies.",
+      "after": "**Security** prioritizes safeguarding information, systems, and assets by assessing risk and developing mitigation planning strategies [1].",
+      "reason": "The passage explicitly states the claim as written."
+    },
+    {
+      "action": "removed",
+      "before": "It involves protecting data at rest and in transit through encryption and adhering to compliance requirements regarding data residency and localization.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "The pillar enforces the principle of least privilege, granting users and services only the necessary access levels, and requires strong identity foundations via centralized mechanisms like IAM.",
+      "after": "The pillar enforces the principle of least privilege, granting users and services only the necessary access levels, and requires strong identity foundations via centralized mechanisms like IAM [2].",
+      "reason": "The source explicitly states that the Security pillar requires implementing a strong identity foundation and using the principle of least privilege for all IAM policies."
+    },
+    {
+      "action": "removed",
+      "before": "Organizations must implement detective controls, infrastructure protection, application security, and incident response plans.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "Static credentials must be avoided, and there must be a robust system for tracking, logging, and alerting user access.",
+      "after": "Static credentials must be avoided, and there must be a robust system for tracking, logging, and alerting user access [19].",
+      "reason": "The source explicitly states that static credentials must be avoided and requires a strong system for tracking, logging, and alerting user access."
+    },
+    {
+      "action": "cited",
+      "before": "Reliability ensures that a workload performs its intended function correctly and consistently when expected throughout its total lifecycle.",
+      "after": "**Reliability** ensures that a workload performs its intended function correctly and consistently when expected throughout its total lifecycle [2].",
+      "reason": "The passage explicitly states the definition of reliability matches the claim, including the total lifecycle aspect."
+    },
+    {
+      "action": "removed",
+      "before": "It includes the ability to operate and test workloads during normal conditions and failure scenarios.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "removed",
+      "before": "To achieve this, systems are designed so that one failure does not take the whole system down by distributing components across multiple Availability Zones and Regions.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "Comprehensive disaster recovery and business continuity plans are developed, and mechanisms are implemented to detect and respond to failures automatically.",
+      "after": "Comprehensive disaster recovery and business continuity plans are developed, and mechanisms are implemented to detect and respond to failures automatically [20].",
+      "reason": "The source explicitly lists both developing comprehensive plans and implementing automatic failure detection mechanisms under the Reliability pillar."
+    },
+    {
+      "action": "removed",
+      "before": "Change management processes are put in place to minimize the risk of disruptions.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "Performance Efficiency focuses on using computing, storage, database, and network resources efficiently to meet system requirements and maintain efficiency as demand changes and technologies evolve.",
+      "after": "**Performance Efficiency** focuses on using computing, storage, database, and network resources efficiently to meet system requirements and maintain efficiency as demand changes and technologies evolve [7].",
+      "reason": "The passage explicitly defines the pillar with nearly identical wording to the claim."
+    },
+    {
+      "action": "removed",
+      "before": "Workloads select the appropriate AWS services and instance types for their specific needs and enable latency-based routing.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "removed",
+      "before": "Solutions often combine multiple approaches, such as serverless computing or caching, to optimize resource utilization and reduce operational overhead.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "removed",
+      "before": "Monitoring and logging are implemented to track system performance and identify bottlenecks, allowing for informed trade-offs between performance and cost.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "removed",
+      "before": "Cost Optimization includes the ability to run systems to deliver business value at the lowest price point without undermining business requirements.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "Teams analyze and attribute expenditure, match supply and demand, and delete unused resources to avoid unnecessary costs.",
+      "after": "Teams analyze and attribute expenditure, match supply and demand, and delete unused resources to avoid unnecessary costs [11].",
+      "reason": "The passage explicitly lists all actions mentioned in the claim under the Cost Optimization pillar."
+    },
+    {
+      "action": "cited",
+      "before": "Decisions consider business value, engineering effort, licensing, support, data transfer, and operational risk.",
+      "after": "Decisions consider business value, engineering effort, licensing, support, data transfer, and operational risk [8].",
+      "reason": "The source explicitly lists all factors mentioned in the claim within the section on Cost Optimization."
+    },
+    {
+      "action": "cited",
+      "before": "Unit economics, such as cost per transaction or order, are monitored to show how efficiency changes as the business grows.",
+      "after": "Unit economics, such as cost per transaction or order, are monitored to show how efficiency changes as the business grows [8].",
+      "reason": "The source explicitly states that unit economics like cost per transaction demonstrate how efficiency changes as the business grows."
+    },
+    {
+      "action": "removed",
+      "before": "Right-sizing instances before and after migrations is practiced to ensure resources align with actual usage.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "Sustainability guides teams in reducing the environmental impact of cloud workloads.",
+      "after": "**Sustainability** guides teams in reducing the environmental impact of cloud workloads [8].",
+      "reason": "The passage explicitly states that the sustainability pillar's purpose is to guide teams in reducing the environmental impact of cloud workloads."
+    },
+    {
+      "action": "cited",
+      "before": "Core practices involve measuring and tracking the environmental impact, understanding that direct reduction comes from maximizing resource utilization rather than running underutilized hosts.",
+      "after": "Core practices involve measuring and tracking the environmental impact, understanding that direct reduction comes from maximizing resource utilization rather than running underutilized hosts [9].",
+      "reason": "The source explicitly states that reducing environmental impact involves maximizing resource utilization rather than running underutilized hosts."
+    },
+    {
+      "action": "cited",
+      "before": "Teams establish clear sustainability goals and implement strategies to achieve them.",
+      "after": "Teams establish clear sustainability goals and implement strategies to achieve them [5].",
+      "reason": "The source explicitly lists 'Establish sustainability goals' as a design principle within the Sustainability pillar."
+    },
+    {
+      "action": "removed",
+      "before": "This includes staying up-to-date with new efficient hardware and software offerings that promote sustainability and adopting life cycle policies to delete unneeded data.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "cited",
+      "before": "The pillar treats sustainability as a full component of the framework rather than an appendix, aiming to reduce resource intensity per useful outcome.",
+      "after": "The pillar treats sustainability as a full component of the framework rather than an appendix, aiming to reduce resource intensity per useful outcome [14].",
+      "reason": "The passage explicitly states that sustainability is a full pillar and defines its goal as reducing resource intensity per useful outcome."
+    }
+  ]
+}

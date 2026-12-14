@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 23,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 5,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.783,
+    "dangling_citations": 0,
+    "doubted": 5,
+    "decider_errors": 0,
+    "decider_calls": 32,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 29,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "For example, `Q4` operates roughly around 4 bits per weight, `Q5` around 5 bits, and `Q8` at 8 bits .",
+      "after": "",
+      "reason": "The source provides specific bit widths for Q8 (8.50) and Q5 (5.70) but does not list Q4 in the comparison table or text, only stating generally that 'Q4 is 4-bit'. "
+    },
+    {
+      "action": "removed",
+      "before": "The \"_M\" suffix stands for \"Medium,\" indicating a mixed-precision configuration where certain important tensors are assigned a slightly higher bit-depth (e.g., using Q6_K mixes for specific layers) to protect model quality .",
+      "after": "",
+      "reason": "The source defines the suffix meanings as levels of 'mixed-precision aggression' rather than explicitly stating that '_M' stands for 'Medium' to assign higher bit-depth tensors.; the decider doubts it (p 0.36, confidence 0.06); The source explicitly defines the suffix notation as indicating the number of tensors assigned a higher-precision type.; a quote is not in its source; Sources 3 and 8 collectively confirm that the 'M' suffix denotes a medium mixed-precision configuration protecting sensitive tensors like attention values with higher bit-depth (e.g., Q6_K) while using lower precision elsewhere."
+    },
+    {
+      "action": "cited",
+      "before": "Quality: Yields a modest perplexity increase (approx. +0.18 over F16 for Llama 3.1 8B) .",
+      "after": "**Quality:** Yields a modest perplexity increase (approx. +0.18 over F16 for Llama 3.1 8B) [3].",
+      "reason": "The source explicitly states the exact perplexity increase figure for the specified model and format."
+    },
+    {
+      "action": "removed",
+      "before": "While it introduces more rounding error than higher quants, the degradation is minor for everyday tasks .",
+      "after": "",
+      "reason": "The source states that the perceptual quality difference between F16 and Q4_K_M is small for most practical tasks and mentions 1-3% performance degradation, but does not explicitly mention 'rounding error' in relation to this specific comparison."
+    },
+    {
+      "action": "removed",
+      "before": "Quality: Substantially reduces quantization noise.",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage states that the described methods 'make this work far better than plain rounding,' which directly supports the claim that the technique substantially reduces quantization noise.; The table shows Q8_0 has a much smaller perplexity delta (+0.01) compared to Q4_K_M (+0.18), indicating substantially less noise relative to FP16, but the text explicitly states Q4_K_M reduces noise by 66% relative to Q5_K_M, not that it reduces noise substantially relative to full precision.; the decider doubts it (p 0.29, confidence 0.14); The text states that moving to Q5_K_M significantly reduces the perplexity increase (a measure of quality loss/noise) compared to Q4_K_M.; the decider doubts it (p 0.09, confidence 0.56); The sources collectively state that reducing bit precision introduces noise and provide specific data showing that moving to higher precision formats substantially reduces this noise (perplexity increase)."
+    }
+  ]
+}

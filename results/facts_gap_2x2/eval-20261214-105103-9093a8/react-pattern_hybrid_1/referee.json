@@ -1,0 +1,650 @@
+{
+  "summary": {
+    "statements": 13,
+    "cited": 13,
+    "uncited": 0,
+    "supported": 13,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The ReAct (Reasoning and Acting) prompting pattern is a foundational framework and control flow convention used for LLM agents .",
+      "raw": "The **ReAct (Reasoning and Acting) prompting pattern** is a foundational framework and control flow convention used for LLM agents [10, 21, 27].",
+      "citations": [
+        "10",
+        "21",
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "First introduced in a 2022 research paper by Yao et al., ReAct fuses two previously distinct concepts: internal chain-of-thought (CoT) reasoning and external action execution (such as tool or API calls) .",
+      "raw": "First introduced in a 2022 research paper by Yao et al., ReAct fuses two previously distinct concepts: internal chain-of-thought (CoT) reasoning and external action execution (such as tool or API calls) [14, 20, 28].",
+      "citations": [
+        "14",
+        "20",
+        "28"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of generating an answer in a single, isolated pass\u2014which often leads to hallucinations when the model lacks necessary data\u2014ReAct guides the model through an iterative, multi-step loop .",
+      "raw": "Instead of generating an answer in a single, isolated pass\u2014which often leads to hallucinations when the model lacks necessary data\u2014ReAct guides the model through an iterative, multi-step loop [4, 9, 14].",
+      "citations": [
+        "4",
+        "9",
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The ReAct pattern operates through a repeating cycle of three core phases (often supplemented by planning, reflection, and final answer steps) :",
+      "raw": "The ReAct pattern operates through a repeating cycle of three core phases (often supplemented by planning, reflection, and final answer steps) [11, 17, 26]:",
+      "citations": [
+        "11",
+        "17",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Thought: The model engages in an internal monologue or natural language reasoning trace to analyze the current state, plan its next steps, identify sub-goals, and determine which tool or information is required .",
+      "raw": "**Thought:** The model engages in an internal monologue or natural language reasoning trace to analyze the current state, plan its next steps, identify sub-goals, and determine which tool or information is required [5, 11, 16, 20].",
+      "citations": [
+        "5",
+        "11",
+        "16",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This explicitly surfaces chain-of-thought reasoning within the agent loop .",
+      "raw": "This explicitly surfaces chain-of-thought reasoning within the agent loop [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Action: Based on its reasoning, the model executes a structured command to interact with the external environment or tools (such as invoking an API, running a search query, or using a calculator) .",
+      "raw": "**Action:** Based on its reasoning, the model executes a structured command to interact with the external environment or tools (such as invoking an API, running a search query, or using a calculator) [4, 5, 21].",
+      "citations": [
+        "4",
+        "5",
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Observation: The environment or tool returns a result (data, an error message, or an API response) which is then fed back into the model's context for the next cycle .",
+      "raw": "**Observation:** The environment or tool returns a result (data, an error message, or an API response) which is then fed back into the model's context for the next cycle [5, 16].",
+      "citations": [
+        "5",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This cycle repeats continuously\u2014*Thought \u2192 Action \u2192 Observation \u2192 Thought*\u2014until the agent determines it has sufficient information to formulate a final answer .",
+      "raw": "This cycle repeats continuously\u2014*Thought \u2192 Action \u2192 Observation \u2192 Thought*\u2014until the agent determines it has sufficient information to formulate a final answer [10, 17, 19].",
+      "citations": [
+        "10",
+        "17",
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Grounding and Reduced Hallucinations: By forcing the model to retrieve real-world data via external tools rather than relying entirely on its internal memory, ReAct grounds its reasoning and drastically cuts down on confident fabrication .",
+      "raw": "**Grounding and Reduced Hallucinations:** By forcing the model to retrieve real-world data via external tools rather than relying entirely on its internal memory, ReAct grounds its reasoning and drastically cuts down on confident fabrication [1, 14, 26].",
+      "citations": [
+        "1",
+        "14",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traceability and Debugability: Because the model externalizes its step-by-step reasoning and tool calls, the entire trajectory is transparent, making it much easier for developers to debug than a opaque single-pass output .",
+      "raw": "**Traceability and Debugability:** Because the model externalizes its step-by-step reasoning and tool calls, the entire trajectory is transparent, making it much easier for developers to debug than a opaque single-pass output [1, 26].",
+      "citations": [
+        "1",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Dynamic Adaptation and Error Recovery: Each observation updates the model's understanding, allowing it to course-correct mid-task if a tool errors or if initial approaches fail .",
+      "raw": "**Dynamic Adaptation and Error Recovery:** Each observation updates the model's understanding, allowing it to course-correct mid-task if a tool errors or if initial approaches fail [1, 16, 26].",
+      "citations": [
+        "1",
+        "16",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While classic implementations rely on explicit system prompts, few-shot examples, or custom formatting strings to teach models how to structure their `Thought`, `Action`, and `Observation` text blocks , many modern agent frameworks (such as LangChain, LangGraph, and native LLM function-calling capabilities) abstract these loops under the hood .",
+      "raw": "While classic implementations rely on explicit system prompts, few-shot examples, or custom formatting strings to teach models how to structure their `Thought`, `Action`, and `Observation` text blocks [2, 8, 20], many modern agent frameworks (such as LangChain, LangGraph, and native LLM function-calling capabilities) abstract these loops under the hood [4, 10, 14, 26].",
+      "citations": [
+        "2",
+        "8",
+        "20",
+        "4",
+        "10",
+        "14",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The ReAct (Reasoning and Acting) prompting pattern is a foundational framework and control flow convention used for LLM agents .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.825; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.825337,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The ReAct (Reasoning and Acting) prompting pattern is a foundational framework and control flow convention used for LLM agents .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.827; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.826881,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The ReAct (Reasoning and Acting) prompting pattern is a foundational framework and control flow convention used for LLM agents .",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.589; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.588523,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "First introduced in a 2022 research paper by Yao et al., ReAct fuses two previously distinct concepts: internal chain-of-thought (CoT) reasoning and external action execution (such as tool or API calls) .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.560; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.560037,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "First introduced in a 2022 research paper by Yao et al., ReAct fuses two previously distinct concepts: internal chain-of-thought (CoT) reasoning and external action execution (such as tool or API calls) .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95817,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "First introduced in a 2022 research paper by Yao et al., ReAct fuses two previously distinct concepts: internal chain-of-thought (CoT) reasoning and external action execution (such as tool or API calls) .",
+      "index": "28",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944453,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of generating an answer in a single, isolated pass\u2014which often leads to hallucinations when the model lacks necessary data\u2014ReAct guides the model through an iterative, multi-step loop .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.913; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.913192,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of generating an answer in a single, isolated pass\u2014which often leads to hallucinations when the model lacks necessary data\u2014ReAct guides the model through an iterative, multi-step loop .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.833; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.833323,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of generating an answer in a single, isolated pass\u2014which often leads to hallucinations when the model lacks necessary data\u2014ReAct guides the model through an iterative, multi-step loop .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93706,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The ReAct pattern operates through a repeating cycle of three core phases (often supplemented by planning, reflection, and final answer steps) :",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.324; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.323606,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The ReAct pattern operates through a repeating cycle of three core phases (often supplemented by planning, reflection, and final answer steps) :",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.531; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.531019,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The ReAct pattern operates through a repeating cycle of three core phases (often supplemented by planning, reflection, and final answer steps) :",
+      "index": "26",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.063 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.063216,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Thought: The model engages in an internal monologue or natural language reasoning trace to analyze the current state, plan its next steps, identify sub-goals, and determine which tool or information is required .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.655; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.654954,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Thought: The model engages in an internal monologue or natural language reasoning trace to analyze the current state, plan its next steps, identify sub-goals, and determine which tool or information is required .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.637; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.636557,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Thought: The model engages in an internal monologue or natural language reasoning trace to analyze the current state, plan its next steps, identify sub-goals, and determine which tool or information is required .",
+      "index": "16",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.094 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.094166,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Thought: The model engages in an internal monologue or natural language reasoning trace to analyze the current state, plan its next steps, identify sub-goals, and determine which tool or information is required .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.561; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.560808,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This explicitly surfaces chain-of-thought reasoning within the agent loop .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962235,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Action: Based on its reasoning, the model executes a structured command to interact with the external environment or tools (such as invoking an API, running a search query, or using a calculator) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.850; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.850426,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Action: Based on its reasoning, the model executes a structured command to interact with the external environment or tools (such as invoking an API, running a search query, or using a calculator) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.823; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.82253,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Action: Based on its reasoning, the model executes a structured command to interact with the external environment or tools (such as invoking an API, running a search query, or using a calculator) .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.913; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.913153,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Observation: The environment or tool returns a result (data, an error message, or an API response) which is then fed back into the model's context for the next cycle .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.861; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.860634,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Observation: The environment or tool returns a result (data, an error message, or an API response) which is then fed back into the model's context for the next cycle .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.924083,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This cycle repeats continuously\u2014*Thought \u2192 Action \u2192 Observation \u2192 Thought*\u2014until the agent determines it has sufficient information to formulate a final answer .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.813; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.812663,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This cycle repeats continuously\u2014*Thought \u2192 Action \u2192 Observation \u2192 Thought*\u2014until the agent determines it has sufficient information to formulate a final answer .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.762; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.762293,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This cycle repeats continuously\u2014*Thought \u2192 Action \u2192 Observation \u2192 Thought*\u2014until the agent determines it has sufficient information to formulate a final answer .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.841; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.841137,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Grounding and Reduced Hallucinations: By forcing the model to retrieve real-world data via external tools rather than relying entirely on its internal memory, ReAct grounds its reasoning and drastically cuts down on confident fabrication .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.080 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.080429,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Grounding and Reduced Hallucinations: By forcing the model to retrieve real-world data via external tools rather than relying entirely on its internal memory, ReAct grounds its reasoning and drastically cuts down on confident fabrication .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910409,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Grounding and Reduced Hallucinations: By forcing the model to retrieve real-world data via external tools rather than relying entirely on its internal memory, ReAct grounds its reasoning and drastically cuts down on confident fabrication .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.845; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.84487,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traceability and Debugability: Because the model externalizes its step-by-step reasoning and tool calls, the entire trajectory is transparent, making it much easier for developers to debug than a opaque single-pass output .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.774; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.774127,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traceability and Debugability: Because the model externalizes its step-by-step reasoning and tool calls, the entire trajectory is transparent, making it much easier for developers to debug than a opaque single-pass output .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.452; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.452433,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Dynamic Adaptation and Error Recovery: Each observation updates the model's understanding, allowing it to course-correct mid-task if a tool errors or if initial approaches fail .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.229; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.228604,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Dynamic Adaptation and Error Recovery: Each observation updates the model's understanding, allowing it to course-correct mid-task if a tool errors or if initial approaches fail .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.842; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.841733,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Dynamic Adaptation and Error Recovery: Each observation updates the model's understanding, allowing it to course-correct mid-task if a tool errors or if initial approaches fail .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.395; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.394574,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic implementations rely on explicit system prompts, few-shot examples, or custom formatting strings to teach models how to structure their `Thought`, `Action`, and `Observation` text blocks , many modern agent frameworks (such as LangChain, LangGraph, and native LLM function-calling capabilities) abstract these loops under the hood .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.099 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.098712,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic implementations rely on explicit system prompts, few-shot examples, or custom formatting strings to teach models how to structure their `Thought`, `Action`, and `Observation` text blocks , many modern agent frameworks (such as LangChain, LangGraph, and native LLM function-calling capabilities) abstract these loops under the hood .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.183 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.183353,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic implementations rely on explicit system prompts, few-shot examples, or custom formatting strings to teach models how to structure their `Thought`, `Action`, and `Observation` text blocks , many modern agent frameworks (such as LangChain, LangGraph, and native LLM function-calling capabilities) abstract these loops under the hood .",
+      "index": "20",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.030 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.029675,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic implementations rely on explicit system prompts, few-shot examples, or custom formatting strings to teach models how to structure their `Thought`, `Action`, and `Observation` text blocks , many modern agent frameworks (such as LangChain, LangGraph, and native LLM function-calling capabilities) abstract these loops under the hood .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.136 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.136214,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic implementations rely on explicit system prompts, few-shot examples, or custom formatting strings to teach models how to structure their `Thought`, `Action`, and `Observation` text blocks , many modern agent frameworks (such as LangChain, LangGraph, and native LLM function-calling capabilities) abstract these loops under the hood .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.279; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.278934,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic implementations rely on explicit system prompts, few-shot examples, or custom formatting strings to teach models how to structure their `Thought`, `Action`, and `Observation` text blocks , many modern agent frameworks (such as LangChain, LangGraph, and native LLM function-calling capabilities) abstract these loops under the hood .",
+      "index": "14",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.105 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.104517,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While classic implementations rely on explicit system prompts, few-shot examples, or custom formatting strings to teach models how to structure their `Thought`, `Action`, and `Observation` text blocks , many modern agent frameworks (such as LangChain, LangGraph, and native LLM function-calling capabilities) abstract these loops under the hood .",
+      "index": "26",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.140 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.140033,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

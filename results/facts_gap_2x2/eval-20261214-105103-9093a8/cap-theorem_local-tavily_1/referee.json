@@ -1,0 +1,215 @@
+{
+  "summary": {
+    "statements": 9,
+    "cited": 9,
+    "uncited": 0,
+    "supported": 9,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The CAP theorem states that any distributed data store can provide at most two of the following three guarantees simultaneously: consistency, availability, and partition tolerance .",
+      "raw": "The CAP theorem states that any distributed data store can provide at most two of the following three guarantees simultaneously: consistency, availability, and partition tolerance [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, it is impossible for a distributed data store to simultaneously provide more than two of these three guarantees .",
+      "raw": "Specifically, it is impossible for a distributed data store to simultaneously provide more than two of these three guarantees [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In the presence of a network partition, where messages are dropped or delayed between nodes, a system must choose between preserving consistency or availability, but not both .",
+      "raw": "In the presence of a network partition, where messages are dropped or delayed between nodes, a system must choose between preserving consistency or availability, but not both [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During a network partition, the system must choose between returning potentially stale data (which maintains availability but sacrifices consistency) or refusing to respond (which maintains consistency but sacrifices availability) .",
+      "raw": "During a network partition, the system must choose between returning potentially stale data (which maintains availability but sacrifices consistency) or refusing to respond (which maintains consistency but sacrifices availability) [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For example, if a system prioritizes consistency and partition tolerance (CP), it will refuse to serve requests that it cannot guarantee are consistent, effectively sacrificing availability during a partition .",
+      "raw": "For example, if a system prioritizes consistency and partition tolerance (CP), it will refuse to serve requests that it cannot guarantee are consistent, effectively sacrificing availability during a partition [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, if a system prioritizes availability and partition tolerance (AP), it will remain available despite partitions but cannot guarantee that all nodes have the latest data, thus sacrificing immediate consistency .",
+      "raw": "Conversely, if a system prioritizes availability and partition tolerance (AP), it will remain available despite partitions but cannot guarantee that all nodes have the latest data, thus sacrificing immediate consistency [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The theorem asserts that no distributed system is safe from network failures, thus network partitioning generally has to be tolerated, leaving designers with the choice between consistency or availability .",
+      "raw": "The theorem asserts that no distributed system is safe from network failures, thus network partitioning generally has to be tolerated, leaving designers with the choice between consistency or availability [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While some systems like single-node databases can provide both consistency and availability, this combination is theoretically impossible in a distributed setting where partitions occur .",
+      "raw": "While some systems like single-node databases can provide both consistency and availability, this combination is theoretically impossible in a distributed setting where partitions occur [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Therefore, the core statement of the CAP theorem is that a distributed system cannot simultaneously guarantee full consistency, full availability, and full partition tolerance in the event of network failures or communication outages .",
+      "raw": "Therefore, the core statement of the CAP theorem is that a distributed system cannot simultaneously guarantee full consistency, full availability, and full partition tolerance in the event of network failures or communication outages [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The CAP theorem states that any distributed data store can provide at most two of the following three guarantees simultaneously: consistency, availability, and partition tolerance .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.868; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.867775,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, it is impossible for a distributed data store to simultaneously provide more than two of these three guarantees .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965581,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In the presence of a network partition, where messages are dropped or delayed between nodes, a system must choose between preserving consistency or availability, but not both .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950502,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During a network partition, the system must choose between returning potentially stale data (which maintains availability but sacrifices consistency) or refusing to respond (which maintains consistency but sacrifices availability) .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978865,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, if a system prioritizes consistency and partition tolerance (CP), it will refuse to serve requests that it cannot guarantee are consistent, effectively sacrificing availability during a partition .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947393,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, if a system prioritizes availability and partition tolerance (AP), it will remain available despite partitions but cannot guarantee that all nodes have the latest data, thus sacrificing immediate consistency .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941083,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The theorem asserts that no distributed system is safe from network failures, thus network partitioning generally has to be tolerated, leaving designers with the choice between consistency or availability .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917897,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While some systems like single-node databases can provide both consistency and availability, this combination is theoretically impossible in a distributed setting where partitions occur .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942943,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Therefore, the core statement of the CAP theorem is that a distributed system cannot simultaneously guarantee full consistency, full availability, and full partition tolerance in the event of network failures or communication outages .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953636,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

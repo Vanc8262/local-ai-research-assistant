@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Adaptive term frequency normalization for BM25",
+  "url": "https://doi.org/10.1145/2063576.2063871",
+  "snippet": "A key component of BM25 contributing to its success is its sub linear term frequency (TF) normalization formula. The scale and shape of this TF normalization component is controlled by a parameter k1, which is generally set to a term-independent constant. We hypothesize and show empirically that in order to optimize retrieval performance, this parameter should be set in a term-specific way. Following this intuition, we propose an information gain measure to directly estimate the contributions of",
+  "full_content": "A key component of BM25 contributing to its success is its sub linear term frequency (TF) normalization formula. The scale and shape of this TF normalization component is controlled by a parameter k1, which is generally set to a term-independent constant. We hypothesize and show empirically that in order to optimize retrieval performance, this parameter should be set in a term-specific way. Following this intuition, we propose an information gain measure to directly estimate the contributions of repeated term occurrences, which is then exploited to fit the BM25 function to predict a term-specific k1. Our experiment results show that the proposed approach, without needing any training data, can efficiently and automatically estimate a term-specific k1, and is more effective and robust than the standard BM25.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Adaptive term frequency normalization for BM25",
+   "source": "https://doi.org/10.1145/2063576.2063871",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "What is BM25? Formula, Ranking Factors, and Example",
+  "url": "https://www.paradedb.com/learn/search-concepts/bm25",
+  "snippet": "Understand the BM25 ranking algorithm, its formula, term frequency, inverse document frequency, and length normalization with a worked example.\n...\n search systems like Elasticsearch and Solr , and Tantivy-based search systems like ParadeDB . Even though it's over 30 years old, BM25 remains the default ranking algorithm in most search engines because it’s simple, explainable, and performs well in practice. How BM25 Works It's important to note that BM25 is what’s known as a bag-of-words retrieva",
+  "full_content": "Understand the BM25 ranking algorithm, its formula, term frequency, inverse document frequency, and length normalization with a worked example.\n...\n search systems like Elasticsearch and Solr , and Tantivy-based search systems like ParadeDB . Even though it's over 30 years old, BM25 remains the default ranking algorithm in most search engines because it’s simple, explainable, and performs well in practice. How BM25 Works It's important to note that BM25 is what’s known as a bag-of-words retrieval function. It doesn’t look at term order, phrase structure, or proximity: only at which words appear and how frequently they occur. BM25 starts by breaking the search query into individual terms. For each term, it scores how well every document matches based on three main signals: Term frequency (TF): documents that mention a query term more oft\n...\nbreaking the search query into individual terms. For each term, it scores how well every document matches based on three main signals: Term frequency (TF): documents that mention a query term more often score higher. Inverse document frequency (IDF): rare terms are weighted more than common ones. Document length normalization: shorter documents are preferred to long ones that mention the term in passing. Each term contributes its own score, and BM25 sums those scores to produce an overall relevance value for the document. In simplified form, BM25 can be thought of as: score = ∑ IDF × adjusted_term_frequency \\text{score} = \\sum \\text{IDF} \\times \\text{adjusted\\_term\\_frequency} score = ∑ IDF \n...\nnce value for the document. In simplified form, BM25 can be thought of as: score = ∑ IDF × adjusted_term_frequency \\text{score} = \\sum \\text{IDF} \\times \\text{adjusted\\_term\\_frequency} score = ∑ IDF × adjusted_term_frequency where the adjusted term frequency reduces the impact of very frequent terms and normalizes for document length. The full BM25 formula is slightly more complex. It includes tunable parameters k 1 k₁ k 1 ​ (how quickly term frequency saturates) and b b b (how strongly document length is normalized). These controls make BM25 adaptable across different datasets and document types. Why BM25 Works Well BM25 has three key strengths which have allowed it to stay relevant for so",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is BM25? Formula, Ranking Factors, and Example",
+   "source": "https://www.paradedb.com/learn/search-concepts/bm25",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "What is BM25? Formula, Ranking Factors, and Example",
+  "url": "https://www.paradedb.com/learn/search-concepts/bm25",
+  "snippet": "Understand the BM25 ranking algorithm, its formula, term frequency, inverse document frequency, and length normalization with a worked example.\n...\nnce value for the document. In simplified form, BM25 can be thought of as: score = ∑ IDF × adjusted_term_frequency \\text{score} = \\sum \\text{IDF} \\times \\text{adjusted\\_term\\_frequency} score = ∑ IDF × adjusted_term_frequency where the adjusted term frequency reduces the impact of very frequent terms and normalizes for document length. The full BM25 ",
+  "full_content": "Understand the BM25 ranking algorithm, its formula, term frequency, inverse document frequency, and length normalization with a worked example.\n...\nnce value for the document. In simplified form, BM25 can be thought of as: score = ∑ IDF × adjusted_term_frequency \\text{score} = \\sum \\text{IDF} \\times \\text{adjusted\\_term\\_frequency} score = ∑ IDF × adjusted_term_frequency where the adjusted term frequency reduces the impact of very frequent terms and normalizes for document length. The full BM25 formula is slightly more complex. It includes tunable parameters k 1 k₁ k 1 ​ (how quickly term frequency saturates) and b b b (how strongly document length is normalized). These controls make BM25 adaptable across different datasets and document types. Why BM25 Works Well BM25 has three key strengths which have allowed it to stay relevant for so\n...\nt length is normalized). These controls make BM25 adaptable across different datasets and document types. Why BM25 Works Well BM25 has three key strengths which have allowed it to stay relevant for so long: Simplicity: easy to understand and implement. Efficiency: fast enough to run in real-time over large datasets. Explainability: each part of the score can be traced to a clear factor. Because of these traits, BM25 remains the baseline for relevance in modern search systems. When to Use BM25 BM25 excels in retrieval workloads where specific keywords carry significant information. For example: Searching for a brand name in a product catalog Looking up a stock ticker in a trading app Matching\n...\nbreaking the search query into individual terms. For each term, it scores how well every document matches based on three main signals: Term frequency (TF): documents that mention a query term more often score higher. Inverse document frequency (IDF): rare terms are weighted more than common ones. Document length normalization: shorter documents are preferred to long ones that mention the term in passing. Each term contributes its own score, and BM25 sums those scores to produce an overall relevance value for the document. In simplified form, BM25 can be thought of as: score = ∑ IDF × adjusted_term_frequency \\text{score} = \\sum \\text{IDF} \\times \\text{adjusted\\_term\\_frequency} score = ∑ IDF ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is BM25? Formula, Ranking Factors, and Example",
+   "source": "https://www.paradedb.com/learn/search-concepts/bm25",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "joseperezaguera/tantivy-bm25-issue-401-data",
+  "url": "https://github.com/joseperezaguera/tantivy-bm25-issue-401-data",
+  "snippet": "Reproducible BM25 k1/b grid search across two short-text e-commerce catalogs. Companion code for tantivy issue #401.\n...\nnctuation-to-space), same metrics (MRR, NDCG@10), same grid (k1 ∈ {0.3, 0.5, 0.7, 1.0, 1.2, 1.5, 2.0} × b ∈ {0.0, 0.25, 0.5, 0.75, 1.0}), same scorer ( rank_bm25.BM25Okapi ). Methodology notes Scorer: rank_bm25.BM25Okapi (Python implementation of the classical Robertson–Walker formulation with explicit k1, b parameters). We did not implement BM25 ourselves; the goal is paramet",
+  "full_content": "Reproducible BM25 k1/b grid search across two short-text e-commerce catalogs. Companion code for tantivy issue #401.\n...\nnctuation-to-space), same metrics (MRR, NDCG@10), same grid (k1 ∈ {0.3, 0.5, 0.7, 1.0, 1.2, 1.5, 2.0} × b ∈ {0.0, 0.25, 0.5, 0.75, 1.0}), same scorer ( rank_bm25.BM25Okapi ). Methodology notes Scorer: rank_bm25.BM25Okapi (Python implementation of the classical Robertson–Walker formulation with explicit k1, b parameters). We did not implement BM25 ourselves; the goal is parameter-sensitivity analysis, not a new scoring variant. Indexing: single text field per document (the short title field). No concatenation with descriptions or attributes — that would conflate the length-normalization question with the field-weighting question. Ground truth: binary relevance. WANDS labels treated as Exact =\n...\nRelevance Framework: BM25 and Beyond . Foundations and Trends in Information Retrieval, 3(4), 333–389. Trotman, A., Puurula, A., & Burgess, B. (2014). Improvements to BM25 and Language Models Examined . ADCS 2014, 58–66 (Best Paper). Kamphuis, C., de Vries, A. P., Boytsov, L., & Lin, J. (2020). Which BM25 Do You Mean? A Large-Scale Reproducibility Study of Scoring Variants . ECIR 2020. About Reproducible BM25 k1/b grid search across two short-text e-commerce catalogs. Companion code for tantivy issue #401. Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\n where the default BM25 length-norm breaks structurally: short-text catalog search.\" The comment argues that the inherited Lucene defaults ( k1=1.2, b=0.75 ) are theoretically miscalibrated for catalogs with short, narrowly-distributed document lengths (e-commerce product titles, movies, named entities, etc.) and provides empirical evidence from a 35-configuration BM25Okapi grid search across two independent short-text e-commerce corpora. Headline result Corpus σ/μ Best b (MRR) Best k1 (MRR) MRR best MRR Lucene defaults Δ MRR A — Spanish grocery (anonymous, 4,326 products, 500 judged queries) 0.26 0.0 irrelevant 0.6165 0.6120 +0.45 pp (+0.7%) B — WANDS public (Wayfair furniture, 42,994 produ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "joseperezaguera/tantivy-bm25-issue-401-data",
+   "source": "https://github.com/joseperezaguera/tantivy-bm25-issue-401-data",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Okapi BM25",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Okapi_BM25",
+  "snippet": "...\n...\nmation retrieval system, implemented at London 's City University [ 1 ] in the 1980s and 1990s. BM25 and its newer variants, e.g. BM25F (a version of BM25 that can take document structure and anchor text into account), represent TF-IDF -like retrieval functions used in document retrieval . [ 2 ] The ranking function BM25 is a bag-of-words retrieval function that ranks a set of documents based on the query terms appearing in each document, regardless of their proximity within the document",
+  "full_content": "...\n...\nmation retrieval system, implemented at London 's City University [ 1 ] in the 1980s and 1990s. BM25 and its newer variants, e.g. BM25F (a version of BM25 that can take document structure and anchor text into account), represent TF-IDF -like retrieval functions used in document retrieval . [ 2 ] The ranking function BM25 is a bag-of-words retrieval function that ranks a set of documents based on the query terms appearing in each document, regardless of their proximity within the document. It is a family of scoring functions with slightly different components and parameters. One of the most prominent instantiations of the function is as follows. Given a query Q , containing keywords q 1 , . .\n...\nby the IDF component of BM25. Modifications At the extreme values of the coefficient b BM25 turns into ranking functions known as BM11 (for b = 1 {\\displaystyle b=1} ) and BM15 (for b = 0 {\\displaystyle b=0} ). [ 4 ] BM25F [ 5 ] [ 2 ] (or the BM25 model with Extension to Multiple Weighted Fields [ 6 ] ) is a modification of BM25 in which the document is considered to be composed from several fields (such as headlines, main text, anchor text) with possibly different degrees of importance, term relevance saturation and length normalization. BM25F defines each type of field as a stream , applying a per-stream weighting to scale each stream against the calculated score. BM25+ [ 7 ] is an extensi\n...\nOkapi BM25 In information retrieval , Okapi BM25 ( BM is an abbreviation of best matching ) is a ranking function used by search engines to estimate the relevance of documents to a given search query. It is based on the probabilistic retrieval framework developed in the 1970s and 1980s by Stephen E. Robertson , Karen Spärck Jones , and others. The name of the actual ranking function is BM25 . The fuller name, Okapi BM25 , includes the name of the first system to use it, which was the Okapi information retrieval system, implemented at London 's City University [ 1 ] in the 1980s and 1990s. BM25 and its newer variants, e.g. BM25F (a version of BM25 that can take document structure and anchor t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Okapi BM25",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Okapi_BM25",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Integrating the Probabilistic Models BM25/BM25F into Lucene",
+  "url": "http://arxiv.org/abs/0911.5046",
+  "snippet": "This document describes the BM25 and BM25F implementation using the Lucene Java Framework. Both models have stood out at TREC by their performance and are considered as state-of-the-art in the IR community. BM25 is applied to retrieval on plain text documents, that is for documents that do not contain fields, while BM25F is applied to documents with structure.\n...\n[0911.5046] Integrating the Probabilistic Models BM25/BM25F into Lucene Skip to main content Search arXiv Press Enter to search · Adv",
+  "full_content": "This document describes the BM25 and BM25F implementation using the Lucene Java Framework. Both models have stood out at TREC by their performance and are considered as state-of-the-art in the IR community. BM25 is applied to retrieval on plain text documents, that is for documents that do not contain fields, while BM25F is applied to documents with structure.\n...\n[0911.5046] Integrating the Probabilistic Models BM25/BM25F into Lucene Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Information Retrieval arXiv:0911.5046 (cs) [Submitted on 26 Nov 2009 ( v1 ), last revised 1 Dec 2009 (this version, v2)] Title: Integrating the Probabilistic Models BM25/BM25F into Lucene Authors: Joaquín Pérez-Iglesias , José R. Pérez-Agüera , Víctor Fresno , Yuval Z. Feinstein View a PDF of the paper titled Integrating the Probabilistic Models BM25/BM25F into Lucene, by Joaqu\\'in P\\'erez-Iglesias and 2 other authors View PDF HTML (experimental) Abstract: This document describes the BM25 and BM25F implementation using the Lucene\n...\nistic Models BM25/BM25F into Lucene, by Joaqu\\'in P\\'erez-Iglesias and 2 other authors View PDF HTML (experimental) Abstract: This document describes the BM25 and BM25F implementation using the Lucene Java Framework. Both models have stood out at TREC by their performance and are considered as state-of-the-art in the IR community. BM25 is applied to retrieval on plain text documents, that is for documents that do not contain fields, while BM25F is applied to documents with structure. Comments: Software can be downloaded from: this http URL Subjects: Information Retrieval (cs.IR) ACM classes: H.3.3; H.3.4 Cite as: arXiv:0911.5046 [cs.IR] (or arXiv:0911.5046v2 [cs.IR] for this version) https:/\n...\noftware can be downloaded from: this http URL Subjects: Information Retrieval (cs.IR) ACM classes: H.3.3; H.3.4 Cite as: arXiv:0911.5046 [cs.IR] (or arXiv:0911.5046v2 [cs.IR] for this version) https://doi.org/10.48550/arXiv.0911.5046 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Joaquín Pérez-Iglesias [ view email ] [v1] Thu, 26 Nov 2009 10:27:14 UTC (19 KB) [v2] Tue, 1 Dec 2009 13:41:05 UTC (19 KB) Full-text links: Access Paper: View a PDF of the paper titled Integrating the Probabilistic Models BM25/BM25F into Lucene, by Joaqu\\'in P\\'erez-Iglesias and 2 other authors View PDF HTML (experimental) TeX Source view license Additional Features Audio Summary Current ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Integrating the Probabilistic Models BM25/BM25F into Lucene",
+   "source": "http://arxiv.org/abs/0911.5046",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "What \" binary selection\" exists in BM25?",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/130836/what-binary-selection-exists-in-bm25",
+  "snippet": "...{\n...\n terms in the query (plus idf). Where is the binary selection? What 2 things are choosing from? Wouldn't k=0 not give us 1 for the weighted tf ? Why does he say plus idf while the nlp information-retrieval similar-documents scoring asked Nov 28 '24 at 17:52 heretoinfinity 165 6 1 Answers 1 5 $\\texttt{BM25}$ (Best Matching 25), is a (probabilistic) ranking function widely used in information retrieval. It assigns scores to documents based on their relevance to a query, considering factor",
+  "full_content": "...{\n...\n terms in the query (plus idf). Where is the binary selection? What 2 things are choosing from? Wouldn't k=0 not give us 1 for the weighted tf ? Why does he say plus idf while the nlp information-retrieval similar-documents scoring asked Nov 28 '24 at 17:52 heretoinfinity 165 6 1 Answers 1 5 $\\texttt{BM25}$ (Best Matching 25), is a (probabilistic) ranking function widely used in information retrieval. It assigns scores to documents based on their relevance to a query, considering factors such as term frequency (TF), inverse document frequency (IDF), and document length normalisation. Here I will discuss the concept of binary selection within $\\texttt{BM25}$ , its implications, and its relati\n...\n term frequency (TF), inverse document frequency (IDF), and document length normalisation. Here I will discuss the concept of binary selection within $\\texttt{BM25}$ , its implications, and its relation to preprocessing and post-retrieval steps, while addressing the OP's specific questions. Definition of $\\texttt{BM25}$ The $\\texttt{BM25}$ score of a document $D$ for a query $Q$ is calculated as: $$ \\texttt{$\\texttt{BM25}$}(D, Q) = \\sum_{t \\in Q} \\texttt{IDF}(t) \\cdot \\frac{f(t, D) \\cdot (k_1 + 1)}{f(t, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{|D|}{\\texttt{avgDL}}\\right)} $$ Where: $f(t, D)$ : Frequency of term $t$ in document $D$ . $|D|$ : Length of the document. $\\texttt{avgDL}$ : Averag\n...\n1)}{f(t, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{|D|}{\\texttt{avgDL}}\\right)} $$ Where: $f(t, D)$ : Frequency of term $t$ in document $D$ . $|D|$ : Length of the document. $\\texttt{avgDL}$ : Average document length in the corpus. $k_1$ and $b$ : Tuning parameters, where $k_1$ controls term frequency saturation, and $b$ adjusts the effect of document length normalisation. $\\texttt{IDF}(t)$ : Inverse document frequency, defined as: $$ \\texttt{IDF}(t) = \\log \\frac{N - n(t) + 0.5}{n(t) + 0.5} $$ Here: $N$ : Total number of documents in the corpus. $n(t)$ : Number of documents containing the term $t$ . The additive 0.5 in IDF smooths extreme cases where $n(t)$ is very small or large, preventin",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What \" binary selection\" exists in BM25?",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/130836/what-binary-selection-exists-in-bm25",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Document Major Construction of BM25 Postings in leCore",
+  "url": "https://doi.org/10.5281/zenodo.23520786",
+  "snippet": "Sparse retrieval implementations can spend substantial indexing time examining term and document combinations that never occur. This paper evaluates a document-major postings construction change in leCore's BM25 implementation. The change traverses observed terms within each document instead of probing every document for every vocabulary term. A preserved offline experiment compared four exact source revisions on 808 overlapping chunks of a pinned Rust repository, with ten source questions and f",
+  "full_content": "Sparse retrieval implementations can spend substantial indexing time examining term and document combinations that never occur. This paper evaluates a document-major postings construction change in leCore's BM25 implementation. The change traverses observed terms within each document instead of probing every document for every vocabulary term. A preserved offline experiment compared four exact source revisions on 808 overlapping chunks of a pinned Rust repository, with ten source questions and fixed retrieval parameters. The isolated document-major revision reduced median full index construction time from 915.70 to 217.11 milliseconds across five recorded fits per version, a ratio of medians of 4.22. It produced bit-identical postings and query score arrays to the baseline on the recorded corpus and questions. Full evidence coverage within the top three chunks remained eight of ten questions. A separate query-term-frequency correction and a later upstream snapshot are reported independently to avoid attributing their behavior to the traversal change. The result supports a specific implementation optimization on one machine and corpus. It does not establish a new retrieval algorithm, a retrieval-quality improvement, or a general speedup across datasets and systems. Preparation of this report was assisted by Codex. The research programme is directed toward human agency, financial inclusion, and evidence-based accountability. Intended social benefits are distinguished from measured technical results in the manuscript. The manuscript and newly authored analysis are offered under CC BY 4.0. Any supplied source files retain the license terms stated in the supplement; the record license does not replace third-party source licenses.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Document Major Construction of BM25 Postings in leCore",
+   "source": "https://doi.org/10.5281/zenodo.23520786",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

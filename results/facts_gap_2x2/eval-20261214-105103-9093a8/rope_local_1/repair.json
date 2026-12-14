@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.95,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Standard RoPE exhibits more concentrated activations on semantically relevant objects and better respects local object boundaries when adapted with multi-directional extensions .",
+      "after": "",
+      "reason": "The source attributes the benefits described in the claim to Spiral RoPE, whereas the claim incorrectly attributes them to Standard RoPE adapted with multi-directional extensions."
+    }
+  ]
+}

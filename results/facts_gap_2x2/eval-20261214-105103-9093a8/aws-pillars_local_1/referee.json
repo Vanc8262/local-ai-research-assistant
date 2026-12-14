@@ -1,0 +1,238 @@
+{
+  "summary": {
+    "statements": 10,
+    "cited": 10,
+    "uncited": 0,
+    "supported": 9,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.1,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The six pillars of the AWS Well-Architected Framework are Security, Operational Excellence, Reliability, Performance Efficiency, Cost Optimization, and Sustainability .",
+      "raw": "The six pillars of the AWS Well-Architected Framework are Security, Operational Excellence, Reliability, Performance Efficiency, Cost Optimization, and Sustainability [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These six pillars are essential because they address all key aspects of cloud architecture .",
+      "raw": "These six pillars are essential because they address all key aspects of cloud architecture [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework includes Sustainability as a pillar added in 2021 .",
+      "raw": "The framework includes Sustainability as a pillar added in 2021 [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Prior to October 20, 2022, the framework consisted of five pillars: operational excellence, security, reliability, performance efficiency, and cost optimization .",
+      "raw": "Prior to October 20, 2022, the framework consisted of five pillars: operational excellence, security, reliability, performance efficiency, and cost optimization [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sustainability is noted as the one most people forget among the six pillars .",
+      "raw": "Sustainability is noted as the one most people forget among the six pillars [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Scalability is not a distinct pillar but lives within Reliability .",
+      "raw": "Scalability is not a distinct pillar but lives within Reliability [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The six individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document .",
+      "raw": "The six individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "New questions were added to the Security and Cost Optimization pillars in April 2023 .",
+      "raw": "New questions were added to the Security and Cost Optimization pillars in April 2023 [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "June 1, 2018 updates moved Operational Excellence to the front of the pillars and rewrote it so it frames other pillars .",
+      "raw": "June 1, 2018 updates moved Operational Excellence to the front of the pillars and rewrote it so it frames other pillars [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "November 1, 2017 updated the Framework to include the operational excellence pillar .",
+      "raw": "November 1, 2017 updated the Framework to include the operational excellence pillar [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The six pillars of the AWS Well-Architected Framework are Security, Operational Excellence, Reliability, Performance Efficiency, Cost Optimization, and Sustainability .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974046,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These six pillars are essential because they address all key aspects of cloud architecture .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970539,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework includes Sustainability as a pillar added in 2021 .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963207,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Prior to October 20, 2022, the framework consisted of five pillars: operational excellence, security, reliability, performance efficiency, and cost optimization .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 20",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.553057,
+      "missing": [
+        "20"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sustainability is noted as the one most people forget among the six pillars .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97715,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scalability is not a distinct pillar but lives within Reliability .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976403,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The six individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972584,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "New questions were added to the Security and Cost Optimization pillars in April 2023 .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.981; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.981189,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "June 1, 2018 updates moved Operational Excellence to the front of the pillars and rewrote it so it frames other pillars .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953524,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "November 1, 2017 updated the Framework to include the operational excellence pillar .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.855; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.854801,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

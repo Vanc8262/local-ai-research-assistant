@@ -1,0 +1,182 @@
+[
+ {
+  "title": "Hands-On Tutorial on Performance Measure of Stratified K-Fold Cr…",
+  "url": "https://analyticsindiamag.com/hands-on-tutorial-on-performance-measure-of-stratified-k-fold-cross-validation/",
+  "snippet": "The most used validation technique is K-Fold Cross-validation which involves splitting the training dataset into k folds. The first k-1 folds are used fo…\n...\nHands-On Tutorial on Performance Measure of Stratified K-Fold Cross-Validation Skip to content Hands-On Tutorial on Performance Measure of Stratified K-Fold Cross-Validation Listen 9 min Share Key takeaways K-Fold Cross-validation is a widely used technique for evaluating model performance by dividing the dataset into multiple folds. Strat",
+  "full_content": "The most used validation technique is K-Fold Cross-validation which involves splitting the training dataset into k folds. The first k-1 folds are used fo…\n...\nHands-On Tutorial on Performance Measure of Stratified K-Fold Cross-Validation Skip to content Hands-On Tutorial on Performance Measure of Stratified K-Fold Cross-Validation Listen 9 min Share Key takeaways K-Fold Cross-validation is a widely used technique for evaluating model performance by dividing the dataset into multiple folds. Stratified K-Fold ensures class distribution is maintained across training and testing datasets, improving model accuracy. Random sampling can lead to imbalanced class distributions, which negatively affects the accuracy of classification models. Performance metrics are crucial for assessing the robustness and effectiveness of machine learning models. Takeaways \n...\n accuracy is changed, and this will be changing to any value of random_state due to the fact that we can not observe the right accuracy of the model. As its name justifies, it samples the data without taking care of the distribution of classes. Say you are dealing with binary classification out of 100% dataset 70% belong to class 0 and remaining to class 1; for this balance, if you do random sampling, there is a high chance of getting different class distributions between training and testing. By tearing on such a dataset, you will get poor accuracy. The most used validation technique is K-Fold Cross-validation which involves splitting the training dataset into k folds. The first k-1 folds a\n...\ny tearing on such a dataset, you will get poor accuracy. The most used validation technique is K-Fold Cross-validation which involves splitting the training dataset into k folds. The first k-1 folds are used for training, and the remaining fold is held for testing, which is repeated for K-folds. A total of K folds are fit and evaluated, and the mean accuracy for all these folds is returned. This process has shown an optimistic result for balanced classification tasks, but it fails for imbalance classes. This is due to cross-validation, which also splits the data randomly without taking care of the class imbalance. So the solution is not to split the data randomly, but it should be split in a",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Hands-On Tutorial on Performance Measure of Stratified K-Fold Cr…",
+   "source": "https://analyticsindiamag.com/hands-on-tutorial-on-performance-measure-of-stratified-k-fold-cross-validation/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "k-fold cross-validation: model selection or variation in models when using k-fold cross validation",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/28420/k-fold-cross-validation-model-selection-or-variation-in-models-when-using-k-fo",
+  "snippet": "...\n...\nk-fold cross-validation: model selection or variation in models when using k-fold cross validation - Data Science Stack Exchange k-fold cross-validation: model selection or variation in models when using k-fold cross validation Asked Feb 28 '18 at 18:49 Active Apr 03 '20 at 20:05 Viewed 2,470 times 1 I am new to machine learning, though I have a background in statistics. But I had a question about $k$-fold cross-validation. So I understand the basic idea that we divide the dataset into $",
+  "full_content": "...\n...\nk-fold cross-validation: model selection or variation in models when using k-fold cross validation - Data Science Stack Exchange k-fold cross-validation: model selection or variation in models when using k-fold cross validation Asked Feb 28 '18 at 18:49 Active Apr 03 '20 at 20:05 Viewed 2,470 times 1 I am new to machine learning, though I have a background in statistics. But I had a question about $k$-fold cross-validation. So I understand the basic idea that we divide the dataset into $k$ partitions and then train a model on $k-1$ partitions while testing on the $k$th partition that was left out. So we don't want to train the model over the entire dataset, but instead over just our $k-1$ pa\n...\ne $\\beta_{0...p}$s will change. So when we test the model against the testing partition, we are not testing the same model each time--because the parameter coefficients are different. Given that the $\\beta$s change for each fold, how do we choose which model to use? And once we choose a model, do we need to test only this model for the $k-fold$ cross-validation, for otherwise we are testing different models and then averaging their prediction error. Any clarification would be appreciated. cross-validation asked Feb 28 '18 at 18:49 krishnab 183 1 9 1 Isn't it correct that you keep on training the same model repetitively until the errors become minimised on validation sets? – Aditya Feb 28 '18\n...\nvalidation asked Feb 28 '18 at 18:49 krishnab 183 1 9 1 Isn't it correct that you keep on training the same model repetitively until the errors become minimised on validation sets? – Aditya Feb 28 '18 at 19:23 @Aditya so in my mind the model is a set of predictors $X$ and a set of coefficients $\\beta$. I use the upper case in the sense of vector notation. So say you have fold-1 out of 10-fold cross-validation, then you train over partitions 2-10 and you leave out 1. If you do fold-2, then you train over partitions 1 and 3-10, right. So when you leave data out, there will be some variation in the $\\beta$ vector with each fold, even if the set of predictors remains the same. So that is why I a",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "k-fold cross-validation: model selection or variation in models when using k-fold cross validation",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/28420/k-fold-cross-validation-model-selection-or-variation-in-models-when-using-k-fo",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Caret - Repeated K-fold cross-validation vs Nested K-fold cross validation, repeated n-times",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/189364/caret-repeated-k-fold-cross-validation-vs-nested-k-fold-cross-validation-repea",
+  "snippet": "...\n...\nCaret - Repeated K-fold cross-validation vs Nested K-fold cross validation, repeated n-times - Cross Validated Caret - Repeated K-fold cross-validation vs Nested K-fold cross validation, repeated n-times Asked Jan 05 '16 at 14:14 Active Sep 20 '24 at 09:22 Viewed 5,275 times 20 The caret package is a brilliant R library for building multiple machine learning models, and has several functions for model building and evaluation. For parameter tuning and model training, the caret package off",
+  "full_content": "...\n...\nCaret - Repeated K-fold cross-validation vs Nested K-fold cross validation, repeated n-times - Cross Validated Caret - Repeated K-fold cross-validation vs Nested K-fold cross validation, repeated n-times Asked Jan 05 '16 at 14:14 Active Sep 20 '24 at 09:22 Viewed 5,275 times 20 The caret package is a brilliant R library for building multiple machine learning models, and has several functions for model building and evaluation. For parameter tuning and model training, the caret package offers ‘repeatedcv’ as one of the methods. As a good practice, parameter tuning might be performed using nested K-fold cross validation which works as follows: Partition the training set into ‘K’ subsets In each\n...\neatedcv’ as one of the methods. As a good practice, parameter tuning might be performed using nested K-fold cross validation which works as follows: Partition the training set into ‘K’ subsets In each iteration, take ‘K minus 1’ subsets for model training, and keep 1 subset (holdout set) for model testing. Further partition the ‘K minus 1’ training set into ‘K’ subsets, and iteratively use the new ‘K minus 1’ subset and the ‘validation set’ for parameter tuning (grid search). The best parameter identified in this step is used to test on the holdout set in step 2. On the other hand, I assume, the repeated K-fold cross-validation might repeat the step 1 and 2 repetitively as many times we choo\n...\nidentified in this step is used to test on the holdout set in step 2. On the other hand, I assume, the repeated K-fold cross-validation might repeat the step 1 and 2 repetitively as many times we choose to find model variance. However, going through the algorithm in the caret manual it looks like the ‘repeatedcv’ method might perform nested K-fold cross validation as well, in addition to repeating cross validation. My questions are: Is my understating about the caret ‘repeatedcv’ method correct? If not, could you please give an example of using nested K-fold cross validation, with ‘repeatedcv’ method using the caret package? Edit: Different cross validation strategies are explained and compa",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Caret - Repeated K-fold cross-validation vs Nested K-fold cross validation, repeated n-times",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/189364/caret-repeated-k-fold-cross-validation-vs-nested-k-fold-cross-validation-repea",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "SadmanSakib93/Stratified-k-fold-cross-validation-Image-classification-keras",
+  "url": "https://github.com/SadmanSakib93/Stratified-k-fold-cross-validation-Image-classification-keras",
+  "snippet": "This python program demonstrates image classification with stratified k-fold cross validation technique.\n...\nGitHub - SadmanSakib93/Stratified-k-fold-cross-validation-Image-classification-keras: This python program demonstrates image classification with stratified k-fold cross validation technique. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on ano",
+  "full_content": "This python program demonstrates image classification with stratified k-fold cross validation technique.\n...\nGitHub - SadmanSakib93/Stratified-k-fold-cross-validation-Image-classification-keras: This python program demonstrates image classification with stratified k-fold cross validation technique. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 16 Commits 16 Commits Folders and files Name Name Last commit message Last commit date DS.zip DS.zip README.md README.md stratified_K_fold_CV.ipynb\n...\nle Code Open more actions menu Latest commit History 16 Commits 16 Commits Folders and files Name Name Last commit message Last commit date DS.zip DS.zip README.md README.md stratified_K_fold_CV.ipynb stratified_K_fold_CV.ipynb View all files Repository files navigation Image Classification using Stratified-k-fold-cross-validation This python program demonstrates image classification with stratified k-fold cross validation technique. Libraries required are keras, sklearn and tensorflow. The DS.zip file contains a sample dataset that I have collected from Kaggle.com. It consists of three folders (Train, Test, and Validation) and each of these three folders consists of folders according to cla\n...\nllowing paper where I used a similar approach: https://www.researchgate.net/publication/344343833_DL-CRC_Deep_Learning-based_Chest_Radiograph_Classification_for_COVID-19_Detection_A_Novel_Approach About This python program demonstrates image classification with stratified k-fold cross validation technique. Topics cnn-keras convolutional-neural-networks cross-validation deep-learning image-classification keras-neural-networks machine-learning medical-image-analysis medical-image-processing stratified-cross-validation Resources Readme Activity Stars 39 stars Watchers 1 watching Forks 13 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SadmanSakib93/Stratified-k-fold-cross-validation-Image-classification-keras",
+   "source": "https://github.com/SadmanSakib93/Stratified-k-fold-cross-validation-Image-classification-keras",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "kentmacdonald2/k-Folds-Cross-Validation-Example-Python",
+  "url": "https://github.com/kentmacdonald2/k-Folds-Cross-Validation-Example-Python",
+  "snippet": "Companion code from k-folds cross validation tutorial on kmdatascience.com\n...\nGitHub - kentmacdonald2/k-Folds-Cross-Validation-Example-Python: Companion code from k-folds cross validation tutorial on kmdatascience.com · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} m",
+  "full_content": "Companion code from k-folds cross validation tutorial on kmdatascience.com\n...\nGitHub - kentmacdonald2/k-Folds-Cross-Validation-Example-Python: Companion code from k-folds cross validation tutorial on kmdatascience.com · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 4 Commits 4 Commits Folders and files Name Name Last commit message Last commit date README.md README.md cross_validation_example.py cross_validation_example.py iris_data.csv iris_data.csv View all files Repository files navigation k-Folds-Cross-Validation-Example-Python Simple example of k-folds cross validation in python using sklearn classification libraries and pandas dataframes Blog Post: http://www.kmdatascience.com/2017/07/k-folds-cross-validation-in-python.html About Companion code from k-folds cross validation tutorial on kmdatascience.com www.kmdatascience.com/2017/07/k-folds-cross-validation-in-python.html Resources Readme Activity Stars 10 stars Watchers 2 watching Forks 8 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "kentmacdonald2/k-Folds-Cross-Validation-Example-Python",
+   "source": "https://github.com/kentmacdonald2/k-Folds-Cross-Validation-Example-Python",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Testing Machine Learning Algorithms with K-Fold Cross Validation",
+  "url": "http://fr.talend.com/blog/2017/05/15/testing-machine-learning-algorithms-with-k-fold-cross-validation",
+  "snippet": "\n...\nBlog: Data Analytics & Integration Insights | Qlik Qlik Blog Trending AI Needs to Know What Your Data Means, and Whether to Trust It Sam Pierson Read More The Next Question Matters More Than the First Answer Brendan Grady Read More Trust, Traceability, and Choice: What We Believe Our 2026 IDC MarketScape Leader Recognition Means for Your Data Matt Hayes Read More Interested in Learning More? Subscribe today to stay informed and get regular updates from Qlik Subscribe",
+  "full_content": "\n...\nBlog: Data Analytics & Integration Insights | Qlik Qlik Blog Trending AI Needs to Know What Your Data Means, and Whether to Trust It Sam Pierson Read More The Next Question Matters More Than the First Answer Brendan Grady Read More Trust, Traceability, and Choice: What We Believe Our 2026 IDC MarketScape Leader Recognition Means for Your Data Matt Hayes Read More Interested in Learning More? Subscribe today to stay informed and get regular updates from Qlik Subscribe",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Testing Machine Learning Algorithms with K-Fold Cross Validation",
+   "source": "http://fr.talend.com/blog/2017/05/15/testing-machine-learning-algorithms-with-k-fold-cross-validation",
+   "engine": "hackernews",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "False cross validation points",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/506345/false-cross-validation-points",
+  "snippet": "...\n...\nrained with k-fold cross validation will never overfit. Now I am not sure of the process is repeated k times or k - 1 times... I searched over the internet but did not get any unambiguous answer to that. Also when I checked some articles, it says at Can K-fold cross validation cause overfitting? that ... It cannot \"cause\" overfitting in the sense of causality. However, there is no guarantee that k-fold cross-validation removes overfitting Again, I am not able to conclusively decide if th",
+  "full_content": "...\n...\nrained with k-fold cross validation will never overfit. Now I am not sure of the process is repeated k times or k - 1 times... I searched over the internet but did not get any unambiguous answer to that. Also when I checked some articles, it says at Can K-fold cross validation cause overfitting? that ... It cannot \"cause\" overfitting in the sense of causality. However, there is no guarantee that k-fold cross-validation removes overfitting Again, I am not able to conclusively decide if that last point is false or not. Can any guru here help me in identifying the incorrect statements from the above list and give some insight why they are incorrect? cross-validation model overfitting asked Jan \n...\npoint is false or not. Can any guru here help me in identifying the incorrect statements from the above list and give some insight why they are incorrect? cross-validation model overfitting asked Jan 24 '21 at 17:14 PKTN100 1 1 Answers 1 1 First of all, I have to say that I find the wording quite ambiguous. cross validation process : IMHO this can refer to at least 3 different processes/steps: dealing with one \"fold\": in that case, the \"process\" of training on k - 1 folds and testing the left out kth fold is repeated k times in a complete \"run\" of k-fold cross validation. However, cross validation process may refer to such a complete \"run\". runs may be repeated with a different fold assignem\n...\nFalse cross validation points - Cross Validated False cross validation points Asked Jan 24 '21 at 17:14 Active Jan 25 '21 at 13:27 Viewed 2,216 times 0 So I have a practice test I am attending on K-folds and it asks me to select the false statements regarding K-fold cross validation: Which of the following are incorrect about k-fold cross validation? You repeat the cross validation process ‘k’ times. Each ‘kth’ fold is used as the validation data once. You repeat the process k-1 times. A model trained with k-fold cross validation will never overfit. Now I am not sure of the process is repeated k times or k - 1 times... I searched over the internet but did not get any unambiguous answer to th",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "False cross validation points",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/506345/false-cross-validation-points",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Explain \"validation\" process of repeated k-fold cross-validation?",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/142386/explain-validation-process-of-repeated-k-fold-cross-validation",
+  "snippet": "...\n...\nations/repetitions of the cross validation? – cbeleites Mar 19 '15 at 07:27 Also could you please link where you found the explanation for caret ? – cbeleites Mar 19 '15 at 07:36 1 Answers 1 5 Typically, cross validation uses the average performance (not weighted) as result. Cross validation in itself does not do any selection. One main idea behind cross validation is to reduce variance by averaging over more tests - selecting does the opposite and would lead to increased variance. So no",
+  "full_content": "...\n...\nations/repetitions of the cross validation? – cbeleites Mar 19 '15 at 07:27 Also could you please link where you found the explanation for caret ? – cbeleites Mar 19 '15 at 07:36 1 Answers 1 5 Typically, cross validation uses the average performance (not weighted) as result. Cross validation in itself does not do any selection. One main idea behind cross validation is to reduce variance by averaging over more tests - selecting does the opposite and would lead to increased variance. So no particular model or iteration is chosen, the $i k$ models built during the cross validation process are just seen as surrogates to the \"real\" model which is trained separately on all $n$ cases. The $i k$ set\n...\nExplain \"validation\" process of repeated k-fold cross-validation? - Cross Validated Explain \"validation\" process of repeated k-fold cross-validation? Asked Mar 18 '15 at 22:04 Active Mar 20 '15 at 18:06 Viewed 3,209 times 4 My understanding is currently that the canonical repeated k-fold cross-validation (CV) process might do the following if $n=100$ observations in sample, $k=5$ folds, $i= 10$ iterations ( see iteration 1 here ), our $model=$ linear regression, and our interest is prediction: Validation using $n=100$: (i1) random $n_{train}=80$ (4/5 ((k-1)/k) * 100) used by OLS to estimate the true values of p parameters; then validate p parameters on other $n_{validate}=20$; For k1,.. k5: \n...\nR^2_{validate}$ on $n_{validate}=20$. *But what does CV do with this \"folds * iterations\" matrix of $k*i=50$ rows?* Prediction: Which parameter estimates, from our 50 rows, does CV use to make $\\hat y$ on our $n=100$ observations in sample? Part 2: The caret package in R allows the following if $(n,k,i,model)$ same as above and $train= 0.75$: training: $n_{train}=$ random 75 test: $n_{test}=$ other 25 Validation using $n_{train}=$ random 75: Perform canonical process above for i iterations on $n_{train}=$ random 75 (thus 4/5 = $n_{train}=60$, and 1/5 = $n_{validate}=15$); Create matrix as above and do something with this matrix. But what does CV then do with $n_{test}=25$ that remains unused",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Explain \"validation\" process of repeated k-fold cross-validation?",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/142386/explain-validation-process-of-repeated-k-fold-cross-validation",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Model Evaluation, Model Selection, and Algorithm Selection in Machine Learning",
+  "url": "https://huggingface.co/papers/1811.12808",
+  "snippet": "The correct use of model evaluation, model selection, and algorithm selection techniques is vital in academic machine learning research as well as in many industrial settings. This article reviews different techniques that can be used for each of these three subtasks and discusses the main advantages and disadvantages of each technique with references to theoretical and empirical studies. Further, recommendations are given to encourage best yet feasible practices in research and applications of ",
+  "full_content": "The correct use of model evaluation, model selection, and algorithm selection techniques is vital in academic machine learning research as well as in many industrial settings. This article reviews different techniques that can be used for each of these three subtasks and discusses the main advantages and disadvantages of each technique with references to theoretical and empirical studies. Further, recommendations are given to encourage best yet feasible practices in research and applications of machine learning. Common methods such as the holdout method for model evaluation and selection are covered, which are not recommended when working with small datasets. Different flavors of the bootstrap technique are introduced for estimating the uncertainty of performance estimates, as an alternative to confidence intervals via normal approximation if bootstrapping is computationally feasible. Common cross-validation techniques such as leave-one-out cross-validation and k-fold cross-validation are reviewed, the bias-variance trade-off for choosing k is discussed, and practical tips for the optimal choice of k are given based on empirical evidence. Different statistical tests for algorithm comparisons are presented, and strategies for dealing with multiple comparisons such as omnibus tests and multiple-comparison corrections are discussed. Finally, alternative methods for algorithm selection, such as the combined F-test 5x2 cross-validation and nested cross-validation, are recommended for comparing machine learning algorithms when datasets are small.\n...\nrning. Common methods such as the holdout method for model evaluation and selection are covered, which are not recommended when working with small datasets. Different flavors of the bootstrap technique are introduced for estimating the uncertainty of performance estimates, as an alternative to confidence intervals via normal approximation if bootstrapping is computationally feasible. Common cross-validation techniques such as leave-one-out cross-validation and k-fold cross-validation are reviewed, the bias-variance trade-off for choosing k is discussed, and practical tips for the optimal choice of k are given based on empirical evidence. Different statistical tests for algorithm comparisons \n...\n use of model evaluation, model selection, and algorithm selection techniques is vital in academic machine learning research as well as in many industrial settings. This article reviews different techniques that can be used for each of these three subtasks and discusses the main advantages and disadvantages of each technique with references to theoretical and empirical studies. Further, recommendations are given to encourage best yet feasible practices in research and applications of machine learning. Common methods such as the holdout method for model evaluation and selection are covered, which are not recommended when working with small datasets. Different flavors of the bootstrap techniqu\n...\nPaper page - Model Evaluation, Model Selection, and Algorithm Selection in Machine Learning Papers arxiv:1811.12808 Copy markdown Model Evaluation, Model Selection, and Algorithm Selection in Machine Learning Published on Nov 13, 2018 Upvote - Authors: Sebastian Raschka Abstract The article reviews various techniques for model evaluation, selection, and algorithm selection, discussing their advantages, disadvantages, and optimal use cases. Generated by Qwen/Qwen2.5-Coder-32B-Instruct The correct use of model evaluation, model selection, and algorithm selection techniques is vital in academic machine learning research as well as in many industrial settings. This article reviews different tech",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Model Evaluation, Model Selection, and Algorithm Selection in Machine Learning",
+   "source": "https://huggingface.co/papers/1811.12808",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "From Theory to Practice: Implementing and Evaluating e-Fold Cross-Validation",
+  "url": "http://arxiv.org/abs/2410.09463v2",
+  "snippet": "This paper introduces e-fold cross-validation, an energy-efficient alternative to k-fold cross-validation. It dynamically adjusts the number of folds based on a stopping criterion. The criterion checks after each fold whether the standard deviation of the evaluated folds has consistently decreased or remained stable. Once met, the process stops early. We tested e-fold cross-validation on 15 datasets and 10 machine-learning algorithms. On average, it required 4 fewer folds than 10-fold cross-vali",
+  "full_content": "This paper introduces e-fold cross-validation, an energy-efficient alternative to k-fold cross-validation. It dynamically adjusts the number of folds based on a stopping criterion. The criterion checks after each fold whether the standard deviation of the evaluated folds has consistently decreased or remained stable. Once met, the process stops early. We tested e-fold cross-validation on 15 datasets and 10 machine-learning algorithms. On average, it required 4 fewer folds than 10-fold cross-validation, reducing evaluation time, computational resources, and energy use by about 40%. Performance differences between e-fold and 10-fold cross-validation were less than 2% for larger datasets. More complex models showed even smaller discrepancies. In 96% of iterations, the results were within the confidence interval, confirming statistical significance. E-fold cross-validation offers a reliable and efficient alternative to k-fold, reducing computational costs while maintaining comparable accuracy.\n...\nation on 15 datasets and 10 machine-learning algorithms. On average, it required 4 fewer folds than 10-fold cross-validation, reducing evaluation time, computational resources, and energy use by about 40%. Performance differences between e-fold and 10-fold cross-validation were less than 2% for larger datasets. More complex models showed even smaller discrepancies. In 96% of iterations, the results were within the confidence interval, confirming statistical significance. E-fold cross-validation offers a reliable and efficient alternative to k-fold, reducing computational costs while maintaining comparable accuracy. Subjects: Machine Learning (cs.LG) ; Artificial Intelligence (cs.AI) Cite as:\n...\ne: Implementing and Evaluating e-Fold Cross-Validation, by Christopher Mahlich and 2 other authors View PDF Abstract: This paper introduces e-fold cross-validation, an energy-efficient alternative to k-fold cross-validation. It dynamically adjusts the number of folds based on a stopping criterion. The criterion checks after each fold whether the standard deviation of the evaluated folds has consistently decreased or remained stable. Once met, the process stops early. We tested e-fold cross-validation on 15 datasets and 10 machine-learning algorithms. On average, it required 4 fewer folds than 10-fold cross-validation, reducing evaluation time, computational resources, and energy use by about\n...\nPapers Recommenders and Search Tools Link to Influence Flower Influence Flower ( What are Influence Flowers? ) Core recommender toggle CORE Recommender ( What is CORE? ) IArxiv recommender toggle IArxiv Recommender ( What is IArxiv? ) Author Venue Institution Topic About arXivLabs arXivLabs: experimental projects with community collaborators arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website. Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "From Theory to Practice: Implementing and Evaluating e-Fold Cross-Validation",
+   "source": "http://arxiv.org/abs/2410.09463v2",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ }
+]

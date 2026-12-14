@@ -1,0 +1,446 @@
+{
+  "summary": {
+    "statements": 20,
+    "cited": 20,
+    "uncited": 0,
+    "supported": 19,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.05,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "ReAct-based prompting is an advanced strategy that empowers Large Language Models (LLMs) to solve complex tasks traditionally requiring reinforcement learning .",
+      "raw": "ReAct-based prompting is an advanced strategy that empowers Large Language Models (LLMs) to solve complex tasks traditionally requiring reinforcement learning [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Some methods such as ReAct-based prompting have gained popularity for claiming to enhance sequential decision-making abilities of agentic LLMs .",
+      "raw": "Some methods such as ReAct-based prompting have gained popularity for claiming to enhance sequential decision-making abilities of agentic LLMs [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This pattern involves generating reasoning steps followed by actions in a sequential manner to guide the model through task-oriented dialogue or other complex processes .",
+      "raw": "This pattern involves generating reasoning steps followed by actions in a sequential manner to guide the model through task-oriented dialogue or other complex processes [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, systematic variations to the input prompt reveal that performance is minimally influenced by the \"interleaving reasoning trace with action execution\" or the content of the generated reasoning traces in ReAct, contrary to original claims and common usage .",
+      "raw": "However, systematic variations to the input prompt reveal that performance is minimally influenced by the \"interleaving reasoning trace with action execution\" or the content of the generated reasoning traces in ReAct, contrary to original claims and common usage [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead, the performance of LLMs is driven by the similarity between input example tasks and queries .",
+      "raw": "Instead, the performance of LLMs is driven by the similarity between input example tasks and queries [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This mechanism implicitly forces the prompt designer to provide instance-specific examples which significantly increases the cognitive burden on the human .",
+      "raw": "This mechanism implicitly forces the prompt designer to provide instance-specific examples which significantly increases the cognitive burden on the human [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Our investigation shows that the perceived reasoning abilities of LLMs stem from the exemplar-query similarity and approximate retrieval rather than any inherent reasoning abilities .",
+      "raw": "Our investigation shows that the perceived reasoning abilities of LLMs stem from the exemplar-query similarity and approximate retrieval rather than any inherent reasoning abilities [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While ReAct-based LLMs severely underperform state-of-the-art approaches on success rate in simulation, this difference becomes less pronounced in human evaluation .",
+      "raw": "While ReAct-based LLMs severely underperform state-of-the-art approaches on success rate in simulation, this difference becomes less pronounced in human evaluation [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Moreover, compared to the baseline, humans report higher subjective satisfaction with ReAct-LLM despite its lower success rate, most likely thanks to its natural and confidently phrased responses .",
+      "raw": "Moreover, compared to the baseline, humans report higher subjective satisfaction with ReAct-LLM despite its lower success rate, most likely thanks to its natural and confidently phrased responses [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Prompts are instructions given to an LLM to enforce rules, automate processes, and ensure specific qualities of generated output .",
+      "raw": "Prompts are instructions given to an LLM to enforce rules, automate processes, and ensure specific qualities of generated output [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Prompt patterns are a knowledge transfer method analogous to software patterns since they provide reusable solutions to common problems faced in a particular context .",
+      "raw": "Prompt patterns are a knowledge transfer method analogous to software patterns since they provide reusable solutions to common problems faced in a particular context [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Step-by-step reasoning is widely used to enhance the reasoning ability of large language models (LLMs) in complex problems .",
+      "raw": "Step-by-step reasoning is widely used to enhance the reasoning ability of large language models (LLMs) in complex problems [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Evaluating the quality of reasoning traces is crucial for understanding and improving LLM reasoning .",
+      "raw": "Evaluating the quality of reasoning traces is crucial for understanding and improving LLM reasoning [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Existing benchmarks evaluate models in a one-shot setting, requiring full solution generation in a single response, unlike humans, who work in interactive environments step-by-step .",
+      "raw": "Existing benchmarks evaluate models in a one-shot setting, requiring full solution generation in a single response, unlike humans, who work in interactive environments step-by-step [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Spatial-Gym introduces a Gymnasium environment that isolates spatial constraint reasoning by testing pathfinding in 2D-grid puzzles as a sequential decision task with optional backtracking .",
+      "raw": "Spatial-Gym introduces a Gymnasium environment that isolates spatial constraint reasoning by testing pathfinding in 2D-grid puzzles as a sequential decision task with optional backtracking [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Step-by-step format helps weaker models by removing formatting errors but hurts stronger models by constraining global planning .",
+      "raw": "Step-by-step format helps weaker models by removing formatting errors but hurts stronger models by constraining global planning [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Backtracking improves episode completion, but increases solve rate only for weaker models; stronger models rarely backtrack and do not benefit from it .",
+      "raw": "Backtracking improves episode completion, but increases solve rate only for weaker models; stronger models rarely backtrack and do not benefit from it [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Extended chain-of-thought reasoning retains a 3-5x accuracy advantage over standard inference even in the step-by-step setting .",
+      "raw": "Extended chain-of-thought reasoning retains a 3-5x accuracy advantage over standard inference even in the step-by-step setting [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Evaluation criteria for step-by-step reasoning remain highly unstandardized, leading to fragmented efforts in developing metrics and meta-evaluation benchmarks .",
+      "raw": "Evaluation criteria for step-by-step reasoning remain highly unstandardized, leading to fragmented efforts in developing metrics and meta-evaluation benchmarks [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A survey proposes a taxonomy of evaluation criteria with four top-level categories: groundedness, validity, coherence, and utility .",
+      "raw": "A survey proposes a taxonomy of evaluation criteria with four top-level categories: groundedness, validity, coherence, and utility [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "ReAct-based prompting is an advanced strategy that empowers Large Language Models (LLMs) to solve complex tasks traditionally requiring reinforcement learning .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946948,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Some methods such as ReAct-based prompting have gained popularity for claiming to enhance sequential decision-making abilities of agentic LLMs .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934739,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This pattern involves generating reasoning steps followed by actions in a sequential manner to guide the model through task-oriented dialogue or other complex processes .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.187 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.187084,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, systematic variations to the input prompt reveal that performance is minimally influenced by the \"interleaving reasoning trace with action execution\" or the content of the generated reasoning traces in ReAct, contrary to original claims and common usage .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921145,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead, the performance of LLMs is driven by the similarity between input example tasks and queries .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959017,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This mechanism implicitly forces the prompt designer to provide instance-specific examples which significantly increases the cognitive burden on the human .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943869,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Our investigation shows that the perceived reasoning abilities of LLMs stem from the exemplar-query similarity and approximate retrieval rather than any inherent reasoning abilities .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.915; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.915309,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While ReAct-based LLMs severely underperform state-of-the-art approaches on success rate in simulation, this difference becomes less pronounced in human evaluation .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921676,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Moreover, compared to the baseline, humans report higher subjective satisfaction with ReAct-LLM despite its lower success rate, most likely thanks to its natural and confidently phrased responses .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.896; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.895502,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Prompts are instructions given to an LLM to enforce rules, automate processes, and ensure specific qualities of generated output .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953892,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Prompt patterns are a knowledge transfer method analogous to software patterns since they provide reusable solutions to common problems faced in a particular context .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954393,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Step-by-step reasoning is widely used to enhance the reasoning ability of large language models (LLMs) in complex problems .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944081,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Evaluating the quality of reasoning traces is crucial for understanding and improving LLM reasoning .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951113,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Existing benchmarks evaluate models in a one-shot setting, requiring full solution generation in a single response, unlike humans, who work in interactive environments step-by-step .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.9172,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Spatial-Gym introduces a Gymnasium environment that isolates spatial constraint reasoning by testing pathfinding in 2D-grid puzzles as a sequential decision task with optional backtracking .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946341,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Step-by-step format helps weaker models by removing formatting errors but hurts stronger models by constraining global planning .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95822,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Backtracking improves episode completion, but increases solve rate only for weaker models; stronger models rarely backtrack and do not benefit from it .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932704,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Extended chain-of-thought reasoning retains a 3-5x accuracy advantage over standard inference even in the step-by-step setting .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938957,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Evaluation criteria for step-by-step reasoning remain highly unstandardized, leading to fragmented efforts in developing metrics and meta-evaluation benchmarks .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959008,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A survey proposes a taxonomy of evaluation criteria with four top-level categories: groundedness, validity, coherence, and utility .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968888,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}
