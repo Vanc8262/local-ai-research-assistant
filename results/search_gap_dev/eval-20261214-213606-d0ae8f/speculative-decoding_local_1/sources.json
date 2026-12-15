@@ -1,0 +1,344 @@
+[
+ {
+  "title": "Speculative Decoding: 20-50% Faster LLM Inference",
+  "url": "https://www.glukhov.org/llm-performance/optimization/speculative-decoding/",
+  "snippet": "Speculative decoding speeds up LLM inference 20-50% with zero quality loss. Draft-verify mechanics, EAGLE-3, P-EAGLE, n-gram, MTP, and setup for llama.cpp, vLLM, SGLang, TensorRT-LLM.\n...\neds retraining. Key metrics to monitor: Acceptance rate per request (should be stable around your baseline) Tokens per second with vs without speculative decoding (the actual speedup) Verification time as percentage of cycle time (should be 42-95%) Draft model forward pass time (should be < 20% of target model ",
+  "full_content": "Speculative decoding speeds up LLM inference 20-50% with zero quality loss. Draft-verify mechanics, EAGLE-3, P-EAGLE, n-gram, MTP, and setup for llama.cpp, vLLM, SGLang, TensorRT-LLM.\n...\neds retraining. Key metrics to monitor: Acceptance rate per request (should be stable around your baseline) Tokens per second with vs without speculative decoding (the actual speedup) Verification time as percentage of cycle time (should be 42-95%) Draft model forward pass time (should be < 20% of target model time) If your acceptance rate drops below 40%, disable speculative decoding for that request. The overhead is not worth it. Practical Setup Engine choice matters as much as draft strategy — see Ollama vs vLLM vs LM Studio and other local runtimes for how each runtime handles batching, API compatibility, and throughput before you pick a speculative decoding path. llama.cpp For general s\n...\nd at high batch sizes. VRAM usage increases by the draft model’s footprint (1-4 GB for standalone drafts, minimal for n-gram/EAGLE). Cloud inference: At $2-4/hr per H100, speculative decoding reduces per-request latency without increasing per-token cost. For batch processing where you’re already saturating the GPU, the cost benefit is minimal — you’re paying for the same GPU time either way. When speculative decoding saves money: Interactive applications where you charge per request and want to reduce time-to-first-token. A 2x speedup means your users wait half as long, and you can serve more requests per second on the same hardware. When it doesn’t: Batch processing where you’re already max\n...\nreduce time-to-first-token. A 2x speedup means your users wait half as long, and you can serve more requests per second on the same hardware. When it doesn’t: Batch processing where you’re already maximizing GPU utilization. The extra compute from speculative decoding doesn’t increase throughput — it just changes the latency profile. What’s Next Speculative decoding is maturing from research novelty to production standard. The frontier is pushing beyond the current limitations: Model-level parallel generation: speculative decoding pushes multiple tokens per forward pass at the inference layer without touching the output distribution. Diffusion language models take a structurally different be",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative Decoding: 20-50% Faster LLM Inference",
+   "source": "https://www.glukhov.org/llm-performance/optimization/speculative-decoding/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Speculative Decoding: Faster LLM Inference | Levelop",
+  "url": "https://levelop.dev/blog/speculative-decoding-speed-up-llm-inference",
+  "snippet": "Speculative decoding cuts LLM latency 2-3x with identical output. How draft and target models work, vLLM setup, and when it helps or hurts.\n...\nhmarked at batch size one, got excited about a 2.4x speedup, then watched it evaporate in production. Speculative decoding shines for latency-sensitive, low-concurrency serving. If your goal is maximum throughput under heavy load, look harder at batching before you reach for speculation. Frequently Asked Questions What is speculative decoding in simple t",
+  "full_content": "Speculative decoding cuts LLM latency 2-3x with identical output. How draft and target models work, vLLM setup, and when it helps or hurts.\n...\nhmarked at batch size one, got excited about a 2.4x speedup, then watched it evaporate in production. Speculative decoding shines for latency-sensitive, low-concurrency serving. If your goal is maximum throughput under heavy load, look harder at batching before you reach for speculation. Frequently Asked Questions What is speculative decoding in simple terms? + Speculative decoding is a technique that speeds up LLM text generation by having a small fast model guess several tokens ahead, then having the large model verify all those guesses at once. Correct guesses are kept and the first wrong one is fixed, so the final output matches what the large model would have produced on its own. Does s\n...\nter. How does speculative decoding work with temperature and sampling? + It works transparently. The correction step preserves the target model's sampling distribution, so temperature, top-p, and other sampling settings behave exactly as they would without speculation. You do not change your sampling code to use it. How much faster is speculative decoding? + Typical reported speedups are 2x to 3x for latency-sensitive, low-concurrency generation, and newer methods push higher on some benchmarks. The actual gain depends on the acceptance rate, the task, and your batch size. Predictable text and low concurrency see the biggest wins. What is the difference between speculative decoding and specu\n...\nd have produced on its own. I spent a while assuming this was too good to be true. Faster generation with the same quality sounds like a free lunch, and free lunches usually hide a catch. The catch here is real but small, and once it clicks, the whole idea feels obvious. This post walks through what speculative decoding is, how it works, how much speedup you should actually expect, and where it quietly fails. This is a companion to our main guide on LLM inference optimization , which covers the full landscape of techniques. Here we go deep on just one of them. Why token-by-token generation is so slow To understand what speculative decoding fixes, you have to understand the thing it works aro",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative Decoding: Faster LLM Inference | Levelop",
+   "source": "https://levelop.dev/blog/speculative-decoding-speed-up-llm-inference",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Boosting LLM Inference Speed Using Speculative Decoding",
+  "url": "https://towardsdatascience.com/boosting-llm-inference-speed-using-speculative-decoding-0cb0bf36d001/",
+  "snippet": "Each forward pass produces a new token generated by the LLM There are a few different methods for speculative decoding. The technique described in this article uses the two model approach.",
+  "full_content": "Each forward pass produces a new token generated by the LLM There are a few different methods for speculative decoding. The technique described in this article uses the two model approach.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Boosting LLM Inference Speed Using Speculative Decoding",
+   "source": "https://towardsdatascience.com/boosting-llm-inference-speed-using-speculative-decoding-0cb0bf36d001/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Inference Acceleration for AI Agent Loops: Speculative Decoding, KV ...",
+  "url": "https://zylos.ai/research/2026-04-03-inference-acceleration-ai-agent-loops/",
+  "snippet": "A deep dive into the inference-level techniques that reduce latency and cost in production AI agent systems — covering speculative decoding variants, KV cache strategies, prefill-decode disaggregation, and the emerging category of speculative tool execution.\n...\ntems : KV transfer between prefill and decode workers over network adds latency. For short-context requests where transfer overhead exceeds prefill time, disaggregation can hurt rather than help. Conclusion Inference acceleration for AI ",
+  "full_content": "A deep dive into the inference-level techniques that reduce latency and cost in production AI agent systems — covering speculative decoding variants, KV cache strategies, prefill-decode disaggregation, and the emerging category of speculative tool execution.\n...\ntems : KV transfer between prefill and decode workers over network adds latency. For short-context requests where transfer overhead exceeds prefill time, disaggregation can hurt rather than help. Conclusion Inference acceleration for AI agent loops has moved decisively from academic exploration to production infrastructure in 2025–2026. EAGLE-3 is a managed cloud feature on major providers. Prompt caching is on by default. Disaggregated serving is in experimental vLLM releases. Speculative tool execution has demonstrated near-50% task latency reductions in targeted benchmarks. The compounding effect of layering these techniques — cheaper prefill, faster decode, overlapped tool execution — tr\n...\nexecution has demonstrated near-50% task latency reductions in targeted benchmarks. The compounding effect of layering these techniques — cheaper prefill, faster decode, overlapped tool execution — transforms the economics of running autonomous agents at scale. What previously required expensive GPU clusters and careful request batching can now be achieved at a fraction of the cost with the same hardware, simply by understanding and applying these inference-level optimizations. Sources: NVIDIA: An Introduction to Speculative Decoding EAGLE-3: Scaling up Inference Acceleration (arXiv 2503.01840) SuffixDecoding: Extreme Speculative Decoding for Emerging AI Applications (NeurIPS 2025 Spotlight)\n...\nhat feel unacceptably slow, while token costs accumulate at 100:1 input-to-output ratios. Three families of techniques have emerged to close this gap: speculative decoding (generate draft tokens cheaply, verify in parallel), KV cache reuse (avoid recomputing shared prefixes across agent turns), and prefill-decode disaggregation (split the compute graph so the two phases don't interfere). A fourth, newer category — speculative tool execution — applies speculative reasoning at the agent-action level rather than the token level, overlapping tool calls with LLM decoding. In 2025 these moved from research curiosities to production defaults. EAGLE-3 ships in vLLM and Google Vertex AI. KV-aware rou",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Inference Acceleration for AI Agent Loops: Speculative Decoding, KV ...",
+   "source": "https://zylos.ai/research/2026-04-03-inference-acceleration-ai-agent-loops/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "[2502.10424] QuantSpec: Self-Speculative Decoding with Hierarchical ...",
+  "url": "https://arxiv.org/abs/2502.10424",
+  "snippet": "To address these challenges, we propose a novel self-speculative decoding framework, QuantSpec, where the draft model shares the architecture of the target model but employs a hierarchical 4-bit quantized KV cache and 4-bit quantized weights for acceleration.\n...\n[2502.10424] QuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2502.10424 (cs) [Submitted on 5 F",
+  "full_content": "To address these challenges, we propose a novel self-speculative decoding framework, QuantSpec, where the draft model shares the architecture of the target model but employs a hierarchical 4-bit quantized KV cache and 4-bit quantized weights for acceleration.\n...\n[2502.10424] QuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2502.10424 (cs) [Submitted on 5 Feb 2025] Title: QuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache Authors: Rishabh Tiwari , Haocheng Xi , Aditya Tomar , Coleman Hooper , Sehoon Kim , Maxwell Horton , Mahyar Najibi , Michael W. Mahoney , Kurt Keutzer , Amir Gholami View a PDF of the paper titled QuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache, by Rishabh Tiwari and 9 other authors View PDF HTML (experimental) Abstract: Large Language Models (L\n...\ntized weights for acceleration. QuantSpec maintains high acceptance rates ($>$90%) and reliably provides consistent end-to-end speedups upto $\\sim2.5\\times$, outperforming other self-speculative decoding methods that use sparse KV cache for long-context LLM inference. QuantSpec also reduces the memory requirements by $\\sim 1.3\\times$ compared to these alternatives. Subjects: Machine Learning (cs.LG) ; Artificial Intelligence (cs.AI) Cite as: arXiv:2502.10424 [cs.LG] (or arXiv:2502.10424v1 [cs.LG] for this version) https://doi.org/10.48550/arXiv.2502.10424 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Rishabh Tiwari [ view email ] [v1] Wed, 5 Feb 2025 20:43:48 UTC\n...\n] for this version) https://doi.org/10.48550/arXiv.2502.10424 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Rishabh Tiwari [ view email ] [v1] Wed, 5 Feb 2025 20:43:48 UTC (10,216 KB) Full-text links: Access Paper: View a PDF of the paper titled QuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache, by Rishabh Tiwari and 9 other authors View PDF HTML (experimental) TeX Source view license Additional Features Audio Summary Current browse context: cs.LG < prev | next > new | recent | 2025-02 Change to browse by: cs cs.AI References & Citations SciX Google Scholar Semantic Scholar export BibTeX citation Loading... BibTeX formatted citation × load",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2502.10424] QuantSpec: Self-Speculative Decoding with Hierarchical ...",
+   "source": "https://arxiv.org/abs/2502.10424",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "QuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache",
+  "url": "https://proceedings.mlr.press/v267/tiwari25b.html",
+  "snippet": "Large Language Models (LLMs) are increasingly being deployed on edge devices for long-context settings, creating a growing need for fast and efficient long-context inference. In these scenarios, the Key-Value (KV) cache is the primary bottleneck in terms of both GPU memory and latency, as the full KV cache must be loaded for each decoding step. While speculative decoding is a widely accepted technique to accelerate autoregressive decoding, existing methods often struggle to achieve significant s",
+  "full_content": "Large Language Models (LLMs) are increasingly being deployed on edge devices for long-context settings, creating a growing need for fast and efficient long-context inference. In these scenarios, the Key-Value (KV) cache is the primary bottleneck in terms of both GPU memory and latency, as the full KV cache must be loaded for each decoding step. While speculative decoding is a widely accepted technique to accelerate autoregressive decoding, existing methods often struggle to achieve significant speedups due to inefficient KV cache optimization strategies and result in low acceptance rates. To address these challenges, we propose a novel self-speculative decoding framework, QuantSpec, where the draft model shares the architecture of the target model but employs a hierarchical 4-bit quantized KV cache and 4-bit quantized weights for acceleration. QuantSpec maintains high acceptance rates ($>$90%) and reliably provides consistent end-to-end speedups upto $\\sim2.5\\times$, outperforming other self-speculative decoding methods that use sparse KV cache for long-context LLM inference. QuantSpec also reduces the memory requirements by $\\sim 1.3\\times$ compared to these alternatives.\n...\nQuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache [ edit ] QuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache Rishabh Tiwari, Haocheng Xi, Aditya Tomar, Coleman Richard Charles Hooper, Sehoon Kim, Maxwell Horton, Mahyar Najibi, Michael W. Mahoney, Kurt Keutzer, Amir Gholami Proceedings of the 42nd International Conference on Machine Learning , PMLR 267:59668-59686, 2025. Abstract Large Language Models (LLMs) are increasingly being deployed on edge devices for long-context settings, creating a growing need for fast and efficient long-context inference. In these scenarios, the Key-Value (KV) cache is the primary bottleneck in terms of both GPU mem\n...\ncontext LLM inference. QuantSpec also reduces the memory requirements by $\\sim 1.3\\times$ compared to these alternatives. Cite this Paper BibTeX @InProceedings{pmlr-v267-tiwari25b, title = {{Q}uant{S}pec: Self-Speculative Decoding with Hierarchical Quantized {KV} Cache}, author = {Tiwari, Rishabh and Xi, Haocheng and Tomar, Aditya and Hooper, Coleman Richard Charles and Kim, Sehoon and Horton, Maxwell and Najibi, Mahyar and Mahoney, Michael W. and Keutzer, Kurt and Gholami, Amir}, booktitle = {Proceedings of the 42nd International Conference on Machine Learning}, pages = {59668--59686}, year = {2025}, editor = {Singh, Aarti and Fazel, Maryam and Hsu, Daniel and Lacoste-Julien, Simon and Berk\n...\nedups upto $\\sim2.5\\times$, outperforming other self-speculative decoding methods that use sparse KV cache for long-context LLM inference. QuantSpec also reduces the memory requirements by $\\sim 1.3\\times$ compared to these alternatives.} } Copy to Clipboard Download Endnote %0 Conference Paper %T QuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache %A Rishabh Tiwari %A Haocheng Xi %A Aditya Tomar %A Coleman Richard Charles Hooper %A Sehoon Kim %A Maxwell Horton %A Mahyar Najibi %A Michael W. Mahoney %A Kurt Keutzer %A Amir Gholami %B Proceedings of the 42nd International Conference on Machine Learning %C Proceedings of Machine Learning Research %D 2025 %E Aarti Singh %E",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "QuantSpec: Self-Speculative Decoding with Hierarchical Quantized KV Cache",
+   "source": "https://proceedings.mlr.press/v267/tiwari25b.html",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Co-Designing AI Models Using Speculative Decoding for Faster LLM ...",
+  "url": "https://developer.nvidia.com/blog/co-designing-ai-models-using-speculative-decoding-for-faster-llm-inference/",
+  "snippet": "This post is the third in a series on AI model co-design. It explores how to accelerate LLM inference while maintaining accuracy using speculative decoding and offers five guidelines for selecting…\n...\n-performance inference. Powered by NVIDIA Nemotron. AI-generated content may summarize information incompletely. Verify important information. Learn more This post is the third in a series on AI model co-design. It explores how to accelerate LLM inference while maintaining accuracy using speculati",
+  "full_content": "This post is the third in a series on AI model co-design. It explores how to accelerate LLM inference while maintaining accuracy using speculative decoding and offers five guidelines for selecting…\n...\n-performance inference. Powered by NVIDIA Nemotron. AI-generated content may summarize information incompletely. Verify important information. Learn more This post is the third in a series on AI model co-design. It explores how to accelerate LLM inference while maintaining accuracy using speculative decoding and offers five guidelines for selecting draft length and draft mechanism across the Pareto frontier. For a discussion of how model design choices impact both throughput and interactivity without sacrificing accuracy, see AI Model Co-Design: Hardware-Friendly LLM Design (Part 1). For an explanation of how group size (query heads per KV head), head dimension, and sequence length shape the\n...\nthout sacrificing accuracy, see AI Model Co-Design: Hardware-Friendly LLM Design (Part 1). For an explanation of how group size (query heads per KV head), head dimension, and sequence length shape the performance of dense attention, see Co-Designing AI Model Attention for Fast, Interactive Long-Context Inference (Part 2). What is speculative decoding? Speculative decoding is a technique for accelerating the autoregressive decoding phase of LLM inference by predicting multiple tokens per iteration. A small draft model first predicts several likely next tokens. These tokens are then verified in parallel with a single pass through the larger target model. Figure 1. Speculative decoding moves LL\n...\nCo-Designing AI Models Using Speculative Decoding for Faster LLM Inference | NVIDIA Technical Blog Technical Blog Subscribe Related Resources Developer Tools & Techniques Co-Designing AI Models Using Speculative Decoding for Faster LLM Inference Sep 02, 2026 By Tiyasa Mitra , Maximilian Golub , Maor Ashkenazi , Samkit Jain , Nidhi Bhatia and Bita Darvish Rouhani Like Discuss (0) L T F R E AI-Generated Summary Speculative decoding accelerates LLM inference by having a small draft model propose multiple tokens that a larger target model verifies in parallel, reducing decoding iterations while preserving output accuracy. Five guidelines help select the optimal draft length and mechanism across ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Co-Designing AI Models Using Speculative Decoding for Faster LLM ...",
+   "source": "https://developer.nvidia.com/blog/co-designing-ai-models-using-speculative-decoding-for-faster-llm-inference/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Co-Designing AI Models Using Speculative Decoding for Faster LLM ...",
+  "url": "https://developer.nvidia.com/blog/co-designing-ai-models-using-speculative-decoding-for-faster-llm-inference/",
+  "snippet": "This post is the third in a series on AI model co-design. It explores how to accelerate LLM inference while maintaining accuracy using speculative decoding and offers five guidelines for selecting…\n...\nget model with many layers, both overheads are negligible, but as \\(L_\\mathrm{target}\\) decreases, the draft overhead becomes significant. For small models at low latency, therefore, DFlash or DSpark can be the optimal choice even with lower \\(AL\\). To navigate the tradeoff between \\(AL\\) and draf",
+  "full_content": "This post is the third in a series on AI model co-design. It explores how to accelerate LLM inference while maintaining accuracy using speculative decoding and offers five guidelines for selecting…\n...\nget model with many layers, both overheads are negligible, but as \\(L_\\mathrm{target}\\) decreases, the draft overhead becomes significant. For small models at low latency, therefore, DFlash or DSpark can be the optimal choice even with lower \\(AL\\). To navigate the tradeoff between \\(AL\\) and draft latency, it is crucial to benchmark both accurately. In the context of speculative decoding, this means benchmarking with realistic prompts and covering a wide set of task domains. We recommend SPEED-Bench for \\(AL\\) measurements and high performance inference frameworks such as NVIDIA TensorRT LLM to quantify draft overhead. Beyond inference performance, draft training scope and costs deserve con\n...\nthout sacrificing accuracy, see AI Model Co-Design: Hardware-Friendly LLM Design (Part 1). For an explanation of how group size (query heads per KV head), head dimension, and sequence length shape the performance of dense attention, see Co-Designing AI Model Attention for Fast, Interactive Long-Context Inference (Part 2). What is speculative decoding? Speculative decoding is a technique for accelerating the autoregressive decoding phase of LLM inference by predicting multiple tokens per iteration. A small draft model first predicts several likely next tokens. These tokens are then verified in parallel with a single pass through the larger target model. Figure 1. Speculative decoding moves LL\n...\nomputer Engineering from the University of British Columbia, and a bachelor’s degree in Electrical Engineering from the University of Washington. View all posts by Maximilian Golub About Maor Ashkenazi Maor Ashkenazi is a team leader and senior researcher at NVIDIA, focusing on LLM inference algorithms. His recent work centers on speculative decoding, bridging model research and inference systems to deliver practical end-to-end speedups. Maor has completed his doctoral studies in Computer Science at Ben-Gurion University of the Negev. He also holds a master's degree in Computer Science and a bachelor’s degree in Software Engineering, awarded summa cum laude. View all posts by Maor Ashkenazi ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Co-Designing AI Models Using Speculative Decoding for Faster LLM ...",
+   "source": "https://developer.nvidia.com/blog/co-designing-ai-models-using-speculative-decoding-for-faster-llm-inference/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Speculative Decoding — TensorRT LLM",
+  "url": "https://nvidia.github.io/TensorRT-LLM/examples/llm_speculative_decoding.html",
+  "snippet": "1fromtypingimportOptional 2 3importclick 4 5fromtensorrt_llmimportLLM,SamplingParams,logger 6fromtensorrt_llm._utilsimportget_sm_version 7fromtensorrt_ll…\n...\n ) 44 45 kv_cache_config = KvCacheConfig ( free_gpu_memory_fraction = 0.8 ) 46 47 llm = LLM ( 48 model = \"meta-llama/Llama-3.1-8B-Instruct\" , 49 speculative_config = spec_config , 50 kv_cache_config = kv_cache_config , 51 ) 52 53 for prompt in prompts : 54 response = llm . generate ( prompt , SamplingParams ( max_tokens = 10 )) 55 print ( ",
+  "full_content": "1fromtypingimportOptional 2 3importclick 4 5fromtensorrt_llmimportLLM,SamplingParams,logger 6fromtensorrt_llm._utilsimportget_sm_version 7fromtensorrt_ll…\n...\n ) 44 45 kv_cache_config = KvCacheConfig ( free_gpu_memory_fraction = 0.8 ) 46 47 llm = LLM ( 48 model = \"meta-llama/Llama-3.1-8B-Instruct\" , 49 speculative_config = spec_config , 50 kv_cache_config = kv_cache_config , 51 ) 52 53 for prompt in prompts : 54 response = llm . generate ( prompt , SamplingParams ( max_tokens = 10 )) 55 print ( response . outputs [ 0 ] . text ) 56 57 58 def run_ngram (): 59 spec_config = NGramDecodingConfig ( 60 max_draft_len = 3 , 61 max_matching_ngram_size = 3 , 62 is_keep_all = True , 63 is_use_oldest = True , 64 is_public_pool = True , 65 ) 66 67 llm = LLM ( 68 model = \"meta-llama/Llama-3.1-8B-Instruct\" , 69 speculative_config = spec_config , 70 # ngram doesn'\n...\nof France?\" , 12 \"What is the future of AI?\" , 13 ] 14 15 16 def run_MTP ( model : Optional [ str ] = None ): 17 sm_version = get_sm_version () 18 if sm_version < 90 : 19 logger . warning ( 20 f \"Skipping the MTP example: it requires the DeepSeek MLA \" 21 \"generation FMHA kernel, which is only available on \" 22 f \"Hopper+ (SM>=90). Detected SM { sm_version } .\" ) 23 return 24 25 spec_config = MTPDecodingConfig ( use_relaxed_acceptance_for_thinking = True , 26 relaxed_topk = 10 , 27 relaxed_delta = 0.01 ) 28 29 llm = LLM ( 30 # You can change this to a local model path if you have the model downloaded 31 model = model or \"nvidia/DeepSeek-R1-FP4\" , 32 speculative_config = spec_config , 33 ) 34\n...\n = 0.01 ) 28 29 llm = LLM ( 30 # You can change this to a local model path if you have the model downloaded 31 model = model or \"nvidia/DeepSeek-R1-FP4\" , 32 speculative_config = spec_config , 33 ) 34 35 for prompt in prompts : 36 response = llm . generate ( prompt , SamplingParams ( max_tokens = 10 )) 37 print ( response . outputs [ 0 ] . text ) 38 39 40 def run_Eagle3 (): 41 spec_config = Eagle3DecodingConfig ( 42 max_draft_len = 3 , 43 speculative_model = \"yuhuili/EAGLE3-LLaMA3.1-Instruct-8B\" ) 44 45 kv_cache_config = KvCacheConfig ( free_gpu_memory_fraction = 0.8 ) 46 47 llm = LLM ( 48 model = \"meta-llama/Llama-3.1-8B-Instruct\" , 49 speculative_config = spec_config , 50 kv_cache_config =",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative Decoding — TensorRT LLM",
+   "source": "https://nvidia.github.io/TensorRT-LLM/examples/llm_speculative_decoding.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter LLM Serving",
+  "url": "https://doi.org/10.1145/3748173.3779188",
+  "snippet": "Large Language Models (LLMs) have revolutionized natural language processing tasks, but their deployment in datacenter environments faces significant challenges due to the massive memory requirements of key-value (KV) caches. During the autoregressive decoding process, KV caches consume substantial GPU memory, limiting batch sizes and overall system throughput. To address these challenges, we propose CXL-SpecKV, a novel disaggregated KV-cache architecture that leverages Compute Express Link (CXL",
+  "full_content": "Large Language Models (LLMs) have revolutionized natural language processing tasks, but their deployment in datacenter environments faces significant challenges due to the massive memory requirements of key-value (KV) caches. During the autoregressive decoding process, KV caches consume substantial GPU memory, limiting batch sizes and overall system throughput. To address these challenges, we propose CXL-SpecKV, a novel disaggregated KV-cache architecture that leverages Compute Express Link (CXL) interconnects and FPGA accelerators to enable efficient speculative execution and memory disaggregation. Our approach introduces three key innovations: (i) a CXL-based memory disaggregation framework that offloads KV-caches to remote FPGA memory with low latency, (ii) a speculative KV-cache prefetching mechanism that predicts and preloads future tokens' cache entries, and (iii) an FPGA-accelerated KV-cache compression and decompression engine that reduces memory bandwidth requirements by up to 4×. When evaluated on state-of-the-art LLM models, CXL-SpecKV achieves up to 3.2× higher throughput compared to GPU-only baselines, while reducing memory costs by 2.8× and maintaining accuracy. Our system demonstrates that intelligent memory disaggregation combined with speculative execution can effectively address the memory wall challenge in large-scale LLM serving.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter LLM Serving",
+   "source": "https://doi.org/10.1145/3748173.3779188",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter ...",
+  "url": "https://arxiv.org/pdf/2512.11920",
+  "snippet": "To address these challenges, we propose CXL-SpecKV, a novel disaggregated KV-cache architecture that leverages Compute Express Link (CXL) interconnects and FPGA accelerators to enable efficient speculative execution and memory disaggregation.",
+  "full_content": "To address these challenges, we propose CXL-SpecKV, a novel disaggregated KV-cache architecture that leverages Compute Express Link (CXL) interconnects and FPGA accelerators to enable efficient speculative execution and memory disaggregation.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter ...",
+   "source": "https://arxiv.org/pdf/2512.11920",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter ...",
+  "url": "https://arxiv.org/abs/2512.11920",
+  "snippet": "To address these challenges, we propose \\textbf {CXL-SpecKV}, a novel disaggregated KV-cache architecture that leverages Compute Express Link (CXL) interconnects and FPGA accelerators to enable efficient speculative execution and memory disaggregation.\n...\nLiu and Yanxuan Yu View PDF HTML (experimental) Abstract: Large Language Models (LLMs) have revolutionized natural language processing tasks, but their deployment in datacenter environments faces significant challenges due to the massive memor",
+  "full_content": "To address these challenges, we propose \\textbf {CXL-SpecKV}, a novel disaggregated KV-cache architecture that leverages Compute Express Link (CXL) interconnects and FPGA accelerators to enable efficient speculative execution and memory disaggregation.\n...\nLiu and Yanxuan Yu View PDF HTML (experimental) Abstract: Large Language Models (LLMs) have revolutionized natural language processing tasks, but their deployment in datacenter environments faces significant challenges due to the massive memory requirements of key-value (KV) caches. During the autoregressive decoding process, KV caches consume substantial GPU memory, limiting batch sizes and overall system throughput. To address these challenges, we propose \\textbf{CXL-SpecKV}, a novel disaggregated KV-cache architecture that leverages Compute Express Link (CXL) interconnects and FPGA accelerators to enable efficient speculative execution and memory disaggregation. Our approach introduces th\n...\n[2512.11920] CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter LLM Serving Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Artificial Intelligence arXiv:2512.11920 (cs) [Submitted on 11 Dec 2025] Title: CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter LLM Serving Authors: Dong Liu , Yanxuan Yu View a PDF of the paper titled CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter LLM Serving, by Dong Liu and Yanxuan Yu View PDF HTML (experimental) Abstract: Large Language Models (LLMs) have revolutionized natural language processing tasks, but their deployment in datacenter environments faces sign\n...\nated KV-cache architecture that leverages Compute Express Link (CXL) interconnects and FPGA accelerators to enable efficient speculative execution and memory disaggregation. Our approach introduces three key innovations: (i) a CXL-based memory disaggregation framework that offloads KV-caches to remote FPGA memory with low latency, (ii) a speculative KV-cache prefetching mechanism that predicts and preloads future tokens' cache entries, and (iii) an FPGA-accelerated KV-cache compression and decompression engine that reduces memory bandwidth requirements by up to 4$\\times$. When evaluated on state-of-the-art LLM models, CXL-SpecKV achieves up to 3.2$\\times$ higher throughput compared to GPU-on",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter ...",
+   "source": "https://arxiv.org/abs/2512.11920",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter ...",
+  "url": "https://dl.acm.org/doi/10.1145/3748173.3779188",
+  "snippet": "To address these challenges, we propose CXL-SpecKV, a novel disaggregated KV-cache architecture that leverages Compute Express Link (CXL) interconnects and FPGA accelerators to enable efficient speculative execution and memory disaggregation.",
+  "full_content": "To address these challenges, we propose CXL-SpecKV, a novel disaggregated KV-cache architecture that leverages Compute Express Link (CXL) interconnects and FPGA accelerators to enable efficient speculative execution and memory disaggregation.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter ...",
+   "source": "https://dl.acm.org/doi/10.1145/3748173.3779188",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter ...",
+  "url": "https://arxiv.org/pdf/2512.11920",
+  "snippet": "CXL provides high-bandwidth, low-latency cache-coherent memory sharing, while FPGAs offer customizable acceleration. We propose CXL-SpecKV, combining CXL memory disaggregation with FPGA-accelerated speculative execution. By predicting and preloading KV-cache entries through CXL, we overcome GPU memory limits while maintaining low latency.",
+  "full_content": "CXL provides high-bandwidth, low-latency cache-coherent memory sharing, while FPGAs offer customizable acceleration. We propose CXL-SpecKV, combining CXL memory disaggregation with FPGA-accelerated speculative execution. By predicting and preloading KV-cache entries through CXL, we overcome GPU memory limits while maintaining low latency.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CXL-SpecKV: A Disaggregated FPGA Speculative KV-Cache for Datacenter ...",
+   "source": "https://arxiv.org/pdf/2512.11920",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ },
+ {
+  "title": "Why does LLM inference cost scale in both input tokens and output tokens?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/41352/why-does-llm-inference-cost-scale-in-both-input-tokens-and-output-tokens",
+  "snippet": "...\n...\nicks can be used?)? There does seem to be some research on this . Hypothesis 2 and 3 seem wrong based on my surface-level understanding of the Transformer architecture. I've tried a few open-source LLMs locally and neither on those nor ChatGPT have I noticed any difference in latency based on how much text was in the context window. But I haven't done actual rigorous benchmarking yet. The reason this is relevant is due to document lookup-based applications. Looking at the OpenAI cookbook",
+  "full_content": "...\n...\nicks can be used?)? There does seem to be some research on this . Hypothesis 2 and 3 seem wrong based on my surface-level understanding of the Transformer architecture. I've tried a few open-source LLMs locally and neither on those nor ChatGPT have I noticed any difference in latency based on how much text was in the context window. But I haven't done actual rigorous benchmarking yet. The reason this is relevant is due to document lookup-based applications. Looking at the OpenAI cookbook for Q&A using embeddings , I can see that: most of the token usage seems to come from the long Wikipedia article pasted into the context the price per query is quite prohibitive to frequent usage: For gpt-3.\n...\nhich has dimension N_INPUT * N_INPUT , but is only multiplied on the right by V which has first dimension N_INPUT . In the NNs that I'd learned about previously, N_INPUT is the second dimension so even if one were to put in a variable input, all of the hidden layers would still be fixed-size. Particularly what I did not realize is that the \"context window\" is not actually a part of the model ( except in the positional encoding ). It seems to be purely a training time / inference time restriction. edited Jul 21 '23 at 02:43 llllvvuu answered Jul 21 '23 at 02:36 llllvvuu 208 2 7 Linked 5 Why do transformers have a fixed input length? 4 How do Transformer decoders handle arbitrary length input?\n...\nWhy does LLM inference cost scale in both input tokens and output tokens? - Artificial Intelligence Stack Exchange Why does LLM inference cost scale in both input tokens and output tokens? Asked Jul 19 '23 at 02:55 Active Jul 21 '23 at 02:43 Viewed 3,569 times 0 EDIT This question was flawed. See my answer with help from commenters. Original question This question has been asked in other forums [1] [2] but I'm not sure I understand the claims, which are (EDIT: the following are based on my faulty assumption that pad tokens are added up to the maximum context window): Each forward pass takes less resources when more of the context window is padding. Forward passes are run on the input tokens.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Why does LLM inference cost scale in both input tokens and output tokens?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/41352/why-does-llm-inference-cost-scale-in-both-input-tokens-and-output-tokens",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "15"
+ },
+ {
+  "title": "LLM-as-a-Judge",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/LLM-as-a-Judge",
+  "snippet": "...\n...\ntember 2025 . ^ \"LLM Juries for Evaluation\" . Comet . 2025 . Retrieved 18 September 2025 . Large language models (LLMs) List of LLMs AI Companies Benchmarks List of chatbots Foundation model Generative AI Concepts Language model NLP NLG Computational linguistics Foundation model Small language model Reasoning model GPT Transformer Attention KV cache Context window Tokenization Word embedding Parameter Hyperparameter Autoregression Mixture of experts (MoE) Inference Model compression Know",
+  "full_content": "...\n...\ntember 2025 . ^ \"LLM Juries for Evaluation\" . Comet . 2025 . Retrieved 18 September 2025 . Large language models (LLMs) List of LLMs AI Companies Benchmarks List of chatbots Foundation model Generative AI Concepts Language model NLP NLG Computational linguistics Foundation model Small language model Reasoning model GPT Transformer Attention KV cache Context window Tokenization Word embedding Parameter Hyperparameter Autoregression Mixture of experts (MoE) Inference Model compression Knowledge distillation Speculative decoding PagedAttention Neural scaling law Multimodality Training, prompting, and alignment Self-supervised learning Supervised learning Fine-tuning Instruction tuning RLHF Cons\n...\ner semantic understanding, but at the cost of interpretability. Beyond the interpretability there may be other issues with LLM evaluators. [ 2 ] For instance, if an LLM has generated an output, the evaluation of the output with the same LLM may yield a distorted evaluation, \"LLM narcissism\". [ 2 ] [ 3 ] Typically, a more powerful LLM is employed to evaluate the outputs of smaller or less capable language models—for example, using GPT-4 to assess the performance of a 13-billion-parameter LLaMA model. [ 4 ] Recent research has also explored leveraging multiple LLM evaluators to improve fairness and scalability, [ 5 ] and the idea of “LLM juries” has been proposed as a practical mechanism to mi\n...\nstillation Speculative decoding PagedAttention Neural scaling law Multimodality Training, prompting, and alignment Self-supervised learning Supervised learning Fine-tuning Instruction tuning RLHF Constitutional AI AI alignment AI safety Mechanistic interpretability Prompt engineering In-context learning Chain-of-thought prompting RAG Prompt injection Adversarial machine learning Hallucination Stochastic parrot Glitch token Models Early and encoder models Word2vec Seq2seq GloVe BERT XLNet T5 GPT series GPT GPT-1 GPT-2 GPT-3 GPT-4 GPT-4.1 GPT-4.5 GPT-4o GPT-5 GPT-5.5 Codex OpenAI o1 OpenAI o3 OpenAI o4-mini Other model families BLOOM Chinchilla Claude DBRX Gemini Gemma GPT-J PanGu Granite Jais",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "LLM-as-a-Judge",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/LLM-as-a-Judge",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "16"
+ },
+ {
+  "title": "Vicuna LLM",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Vicuna_LLM",
+  "snippet": "...\n...\n 30 March 2023. ^ \"Vicuna LLM Commercially Available, New v1.5 Update Improves Context Length\" . ^ \"lmsys/vicuna-13b-v1.5 · Hugging Face\" . huggingface.co . 18 July 2023. ^ \"The LLM Index: Vicuna | Sapling\" . sapling.ai . ^ \"FastChat\" . October 29, 2023 – via GitHub. ^ \"How to Train and Deploy Vicuna and FastChat LLMs | Width.ai\" . www.width.ai . ^ Peng, Baolin; Li, Chunyuan; He, Pengcheng; Galley, Michel; Gao, Jianfeng (2023). \"Instruction Tuning with GPT-4\". arXiv : 2304.03277 [ cs.CL ",
+  "full_content": "...\n...\n 30 March 2023. ^ \"Vicuna LLM Commercially Available, New v1.5 Update Improves Context Length\" . ^ \"lmsys/vicuna-13b-v1.5 · Hugging Face\" . huggingface.co . 18 July 2023. ^ \"The LLM Index: Vicuna | Sapling\" . sapling.ai . ^ \"FastChat\" . October 29, 2023 – via GitHub. ^ \"How to Train and Deploy Vicuna and FastChat LLMs | Width.ai\" . www.width.ai . ^ Peng, Baolin; Li, Chunyuan; He, Pengcheng; Galley, Michel; Gao, Jianfeng (2023). \"Instruction Tuning with GPT-4\". arXiv : 2304.03277 [ cs.CL ]. ^ Zheng, Lianmin; Chiang, Wei-Lin; Sheng, Ying; Zhuang, Siyuan; Wu, Zhanghao; Zhuang, Yonghao; Lin, Zi; Li, Zhuohan; Li, Dacheng; Xing, Eric P.; Zhang, Hao; Gonzalez, Joseph E.; Stoica, Ion (2023). \"Judgin\n...\ntional linguistics Foundation model Small language model Reasoning model GPT Transformer Attention KV cache Context window Tokenization Word embedding Parameter Hyperparameter Autoregression Mixture of experts (MoE) Inference Model compression Knowledge distillation Speculative decoding PagedAttention Neural scaling law Multimodality Training, prompting, and alignment Self-supervised learning Supervised learning Fine-tuning Instruction tuning RLHF Constitutional AI AI alignment AI safety Mechanistic interpretability Prompt engineering In-context learning Chain-of-thought prompting RAG Prompt injection Adversarial machine learning Hallucination Stochastic parrot Glitch token Models Early and \n...\nMixtral Nemotron PaLM Phi Qwen Xiaomi MiMo Chatbots and assistants Amazon Q ChatGPT Character.ai Claude DeepSeek Doubao Ernie Bot Gemini GLM Grok Microsoft Copilot Meta AI Perplexity AI Sparrow You.com Agents, coding, and applications AI agent Intelligent agent AutoGPT CrewAI LangChain Manus Model Context Protocol Agent2Agent OpenAI Codex Vibe coding Code generation Question answering Machine translation Text summarization Chatbot Virtual assistant LLMs in higher education Software PyTorch TensorFlow Hugging Face Inference engine llama.cpp Ollama SGLang TensorRT-LLM vLLM ONNX OpenVINO Vector database ChromaDB Deep learning software Open-source AI software Hardware and infrastructure AI data ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Vicuna LLM",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Vicuna_LLM",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "17"
+ },
+ {
+  "title": "Vicuna LLM",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Vicuna_LLM",
+  "snippet": "...\n...\ntional linguistics Foundation model Small language model Reasoning model GPT Transformer Attention KV cache Context window Tokenization Word embedding Parameter Hyperparameter Autoregression Mixture of experts (MoE) Inference Model compression Knowledge distillation Speculative decoding PagedAttention Neural scaling law Multimodality Training, prompting, and alignment Self-supervised learning Supervised learning Fine-tuning Instruction tuning RLHF Constitutional AI AI alignment AI safety",
+  "full_content": "...\n...\ntional linguistics Foundation model Small language model Reasoning model GPT Transformer Attention KV cache Context window Tokenization Word embedding Parameter Hyperparameter Autoregression Mixture of experts (MoE) Inference Model compression Knowledge distillation Speculative decoding PagedAttention Neural scaling law Multimodality Training, prompting, and alignment Self-supervised learning Supervised learning Fine-tuning Instruction tuning RLHF Constitutional AI AI alignment AI safety Mechanistic interpretability Prompt engineering In-context learning Chain-of-thought prompting RAG Prompt injection Adversarial machine learning Hallucination Stochastic parrot Glitch token Models Early and \n...\nng, Lianmin; Chiang, Wei-Lin; Sheng, Ying; Zhuang, Siyuan; Wu, Zhanghao; Zhuang, Yonghao; Lin, Zi; Li, Zhuohan; Li, Dacheng; Xing, Eric P.; Zhang, Hao; Gonzalez, Joseph E.; Stoica, Ion (2023). \"Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena\". arXiv : 2306.05685 [ cs.CL ]. ^ \"Vicuna - Open-Source AI Chatbot\" . External links [1] Test bed Large language models (LLMs) List of LLMs AI Companies Benchmarks List of chatbots Foundation model Generative AI Concepts Language model NLP NLG Computational linguistics Foundation model Small language model Reasoning model GPT Transformer Attention KV cache Context window Tokenization Word embedding Parameter Hyperparameter Autoregression Mixture o\n...\nMixtral Nemotron PaLM Phi Qwen Xiaomi MiMo Chatbots and assistants Amazon Q ChatGPT Character.ai Claude DeepSeek Doubao Ernie Bot Gemini GLM Grok Microsoft Copilot Meta AI Perplexity AI Sparrow You.com Agents, coding, and applications AI agent Intelligent agent AutoGPT CrewAI LangChain Manus Model Context Protocol Agent2Agent OpenAI Codex Vibe coding Code generation Question answering Machine translation Text summarization Chatbot Virtual assistant LLMs in higher education Software PyTorch TensorFlow Hugging Face Inference engine llama.cpp Ollama SGLang TensorRT-LLM vLLM ONNX OpenVINO Vector database ChromaDB Deep learning software Open-source AI software Hardware and infrastructure AI data ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Vicuna LLM",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Vicuna_LLM",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "18"
+ },
+ {
+  "title": "Speculative Decoding: 20-50% Faster LLM Inference",
+  "url": "https://www.glukhov.org/llm-performance/optimization/speculative-decoding/",
+  "snippet": "Speculative decoding speeds up LLM inference 20-50% with zero quality loss. Draft-verify mechanics, EAGLE-3, P-EAGLE, n-gram, MTP, and setup for llama.cpp, vLLM, SGLang, TensorRT-LLM.\n...\nradeoffs, and practical setup across llama.cpp, vLLM, SGLang, and TensorRT-LLM. How Autoregressive Decoding Works (and Why It’s Slow) Before you can understand speculative decoding, you need to understand the autoregressive constraint it works around. Standard autoregressive generation processes tokens sequenti",
+  "full_content": "Speculative decoding speeds up LLM inference 20-50% with zero quality loss. Draft-verify mechanics, EAGLE-3, P-EAGLE, n-gram, MTP, and setup for llama.cpp, vLLM, SGLang, TensorRT-LLM.\n...\nradeoffs, and practical setup across llama.cpp, vLLM, SGLang, and TensorRT-LLM. How Autoregressive Decoding Works (and Why It’s Slow) Before you can understand speculative decoding, you need to understand the autoregressive constraint it works around. Standard autoregressive generation processes tokens sequentially: Run a forward pass through the model with the current context. Sample the next token from the output distribution. Append the token to the context. Repeat. Each step requires a full forward pass — loading weights from VRAM, computing attention across the entire context, and producing a single token. For a model with 70B parameters, this takes roughly 30-50ms per token on an H100.\n...\n. The model reuses tokens from its own generation history to propose continuations, particularly effective for coding workloads where patterns repeat within the same context window. MTP (Multi-Token Prediction) MTP is a specialized form of speculative decoding built directly into certain model checkpoints. Qwen 3.6 ships both standard and MTP-enabled GGUF variants. How it differs: MTP heads are baked into the model architecture during training. The model carries extra prediction heads that propose multiple future tokens in a single forward pass. There’s no separate draft model — the MTP heads are part of the target model itself. Tradeoffs: No draft model to manage — MTP is activated with --s\n...\neds retraining. Key metrics to monitor: Acceptance rate per request (should be stable around your baseline) Tokens per second with vs without speculative decoding (the actual speedup) Verification time as percentage of cycle time (should be 42-95%) Draft model forward pass time (should be < 20% of target model time) If your acceptance rate drops below 40%, disable speculative decoding for that request. The overhead is not worth it. Practical Setup Engine choice matters as much as draft strategy — see Ollama vs vLLM vs LM Studio and other local runtimes for how each runtime handles batching, API compatibility, and throughput before you pick a speculative decoding path. llama.cpp For general s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative Decoding: 20-50% Faster LLM Inference",
+   "source": "https://www.glukhov.org/llm-performance/optimization/speculative-decoding/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "19"
+ }
+]

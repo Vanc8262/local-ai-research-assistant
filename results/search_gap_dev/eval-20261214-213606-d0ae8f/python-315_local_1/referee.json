@@ -1,0 +1,847 @@
+{
+  "summary": {
+    "statements": 39,
+    "cited": 39,
+    "uncited": 0,
+    "supported": 38,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.026,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Python 3.15.0 is the newest major release of the Python programming language, and it contains many new features and optimisations compared to Python 3.14, in 5,643 commits from 1,012 contributors .",
+      "raw": "Python 3.15.0 is the newest major release of the Python programming language, and it contains many new features and optimisations compared to Python 3.14, in 5,643 commits from 1,012 contributors [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Major new features of the 3.15 series include PEP 810 which provides explicit lazy imports for faster startup times .",
+      "raw": "Major new features of the 3.15 series include PEP 810 which provides explicit lazy imports for faster startup times [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Another major feature is PEP 814 which adds the frozendict built-in type .",
+      "raw": "Another major feature is PEP 814 which adds the frozendict built-in type [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 661 adds the sentinel built-in type to the language .",
+      "raw": "PEP 661 adds the sentinel built-in type to the language [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 798 introduces unpacking in comprehensions .",
+      "raw": "PEP 798 introduces unpacking in comprehensions [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Starting from Python 3.15, the language uses UTF-8 as the default encoding according to PEP 686 .",
+      "raw": "Starting from Python 3.15, the language uses UTF-8 as the default encoding according to PEP 686 [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Package startup configuration files are introduced via PEP 829 .",
+      "raw": "Package startup configuration files are introduced via PEP 829 [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The experimental JIT compiler has been significantly upgraded, with 7-8% geometric mean performance improvement on x86-64 Linux over the standard interpreter .",
+      "raw": "The experimental JIT compiler has been significantly upgraded, with 7-8% geometric mean performance improvement on x86-64 Linux over the standard interpreter [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On AArch64 macOS, the upgrade provides an 11-12% speedup over the tail-calling interpreter .",
+      "raw": "On AArch64 macOS, the upgrade provides an 11-12% speedup over the tail-calling interpreter [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Interpreter improvements also include PEP 800 which allows disjoint bases in the type system .",
+      "raw": "Interpreter improvements also include PEP 800 which allows disjoint bases in the type system [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "C API improvements include PEP 803, 820, and 793 which provide stable ABI for free-threaded builds and related C API .",
+      "raw": "C API improvements include PEP 803, 820, and 793 which provide stable ABI for free-threaded builds and related C API [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A new PyBytesWriter C API to create a Python bytes object is added via PEP 782 .",
+      "raw": "A new PyBytesWriter C API to create a Python bytes object is added via PEP 782 [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Protection against finalization in the C API is introduced via PEP 788 .",
+      "raw": "Protection against finalization in the C API is introduced via PEP 788 [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Build changes include PEP 831 which enables frame pointers by default for improved system-level observability .",
+      "raw": "Build changes include PEP 831 which enables frame pointers by default for improved system-level observability [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For official Windows 64-bit binaries, the tail-calling interpreter is now used .",
+      "raw": "For official Windows 64-bit binaries, the tail-calling interpreter is now used [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Official macOS binaries now install free-threading support by default .",
+      "raw": "Official macOS binaries now install free-threading support by default [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Pending removal in Python 3.15 includes setting __cached__ on a module while failing to set __spec__.cached .",
+      "raw": "Pending removal in Python 3.15 includes setting __cached__ on a module while failing to set __spec__.cached [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In Python 3.15, __cached__ will cease to be set or taken into consideration by the import system or standard library .",
+      "raw": "In Python 3.15, __cached__ will cease to be set or taken into consideration by the import system or standard library [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The undocumented ctypes.SetPointerType() function has been deprecated since Python 3.13 .",
+      "raw": "The undocumented ctypes.SetPointerType() function has been deprecated since Python 3.13 [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The obsolete and rarely used CGIHTTPRequestHandler has been deprecated since Python 3.13 .",
+      "raw": "The obsolete and rarely used CGIHTTPRequestHandler has been deprecated since Python 3.13 [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The --cgi flag to the python -m http.server command-line interface has been deprecated since Python 3.13 .",
+      "raw": "The --cgi flag to the python -m http.server command-line interface has been deprecated since Python 3.13 [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The load_module() method in importlib is deprecated and users should use exec_module() instead .",
+      "raw": "The load_module() method in importlib is deprecated and users should use exec_module() instead [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The pathlib.PurePath.is_reserved() method has been deprecated since Python 3.13 .",
+      "raw": "The pathlib.PurePath.is_reserved() method has been deprecated since Python 3.13 [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The platform.java_ver() function has been deprecated since Python 3.13 .",
+      "raw": "The platform.java_ver() function has been deprecated since Python 3.13 [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Legacy C API options such as PyConfig_Get(\"legacy_windows_stdio\") are replaced by PyConfig.legacy_windows_stdio .",
+      "raw": "Legacy C API options such as PyConfig_Get(\"legacy_windows_stdio\") are replaced by PyConfig.legacy_windows_stdio [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Py_FileSystemDefaultEncoding is replaced by PyConfig.filesystem_encoding .",
+      "raw": "Py_FileSystemDefaultEncoding is replaced by PyConfig.filesystem_encoding [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Py_FileSystemDefaultEncodeErrors is replaced by PyConfig.filesystem_errors .",
+      "raw": "Py_FileSystemDefaultEncodeErrors is replaced by PyConfig.filesystem_errors [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Py_UTF8Mode is replaced by PyPreConfig.utf8_mode .",
+      "raw": "Py_UTF8Mode is replaced by PyPreConfig.utf8_mode [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PyImport_ImportModuleNoBlock() is replaced by PyImport_ImportModule() .",
+      "raw": "PyImport_ImportModuleNoBlock() is replaced by PyImport_ImportModule() [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PyWeakref_GetObject() and PyWeakref_GET_OBJECT() are replaced by PyWeakref_GetRef() .",
+      "raw": "PyWeakref_GetObject() and PyWeakref_GET_OBJECT() are replaced by PyWeakref_GetRef() [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PyUnicode_AsDecodedObject() and PyUnicode_AsEncodedObject() are replaced by PyCodec_Decode() and PyCodec_Encode() respectively .",
+      "raw": "PyUnicode_AsDecodedObject() and PyUnicode_AsEncodedObject() are replaced by PyCodec_Decode() and PyCodec_Encode() respectively [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PyUnicode_AsDecodedUnicode() and PyUnicode_AsEncodedUnicode() are replaced by PyCodec_Decode() and PyCodec_Encode() respectively .",
+      "raw": "PyUnicode_AsDecodedUnicode() and PyUnicode_AsEncodedUnicode() are replaced by PyCodec_Decode() and PyCodec_Encode() respectively [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Since Python 3.15+, the bare import statement can perform lazy imports without the lazy keyword .",
+      "raw": "Since Python 3.15+, the bare import statement can perform lazy imports without the lazy keyword [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The import_module() function returns only a ModuleType regardless of lazy settings .",
+      "raw": "The import_module() function returns only a ModuleType regardless of lazy settings [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The __lazy_import__() function returns a LazyImportType or a ModuleType depending on lazy settings .",
+      "raw": "The __lazy_import__() function returns a LazyImportType or a ModuleType depending on lazy settings [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The modulefinder utility recognizes explicit imports but there is no official confirmation that it supports Python 3.15's new explicit lazy imports .",
+      "raw": "The modulefinder utility recognizes explicit imports but there is no official confirmation that it supports Python 3.15's new explicit lazy imports [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python 3.15.3 is the third maintenance release of 3.15, containing around 423 bugfixes, build improvements and documentation changes from 169 contributors since 3.15.2 .",
+      "raw": "Python 3.15.3 is the third maintenance release of 3.15, containing around 423 bugfixes, build improvements and documentation changes from 169 contributors since 3.15.2 [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python 3.15's JIT is about 11-12% faster on macOS AArch64 than the tail calling interpreter .",
+      "raw": "Python 3.15's JIT is about 11-12% faster on macOS AArch64 than the tail calling interpreter [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On x86-64 Linux, the 3.15 alpha JIT is about 5-6% faster than the standard interpreter .",
+      "raw": "On x86-64 Linux, the 3.15 alpha JIT is about 5-6% faster than the standard interpreter [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Python 3.15.0 is the newest major release of the Python programming language, and it contains many new features and optimisations compared to Python 3.14, in 5,643 commits from 1,012 contributors .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.840; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.839751,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Major new features of the 3.15 series include PEP 810 which provides explicit lazy imports for faster startup times .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944413,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Another major feature is PEP 814 which adds the frozendict built-in type .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929726,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 661 adds the sentinel built-in type to the language .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932168,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 798 introduces unpacking in comprehensions .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934804,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Starting from Python 3.15, the language uses UTF-8 as the default encoding according to PEP 686 .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968909,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Package startup configuration files are introduced via PEP 829 .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949085,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The experimental JIT compiler has been significantly upgraded, with 7-8% geometric mean performance improvement on x86-64 Linux over the standard interpreter .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933387,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On AArch64 macOS, the upgrade provides an 11-12% speedup over the tail-calling interpreter .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955091,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Interpreter improvements also include PEP 800 which allows disjoint bases in the type system .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.707; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.706709,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "C API improvements include PEP 803, 820, and 793 which provide stable ABI for free-threaded builds and related C API .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916236,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A new PyBytesWriter C API to create a Python bytes object is added via PEP 782 .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978791,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Protection against finalization in the C API is introduced via PEP 788 .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958554,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Build changes include PEP 831 which enables frame pointers by default for improved system-level observability .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966898,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For official Windows 64-bit binaries, the tail-calling interpreter is now used .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960074,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Official macOS binaries now install free-threading support by default .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977838,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Pending removal in Python 3.15 includes setting __cached__ on a module while failing to set __spec__.cached .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945263,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In Python 3.15, __cached__ will cease to be set or taken into consideration by the import system or standard library .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963291,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The undocumented ctypes.SetPointerType() function has been deprecated since Python 3.13 .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96714,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The obsolete and rarely used CGIHTTPRequestHandler has been deprecated since Python 3.13 .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929266,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The --cgi flag to the python -m http.server command-line interface has been deprecated since Python 3.13 .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975941,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The load_module() method in importlib is deprecated and users should use exec_module() instead .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951161,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The pathlib.PurePath.is_reserved() method has been deprecated since Python 3.13 .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack pathlib.PurePath.is_reserved",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.808278,
+      "missing": [
+        "pathlib.PurePath.is_reserved"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The platform.java_ver() function has been deprecated since Python 3.13 .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96924,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Legacy C API options such as PyConfig_Get(\"legacy_windows_stdio\") are replaced by PyConfig.legacy_windows_stdio .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.473; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.473496,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Py_FileSystemDefaultEncoding is replaced by PyConfig.filesystem_encoding .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959518,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Py_FileSystemDefaultEncodeErrors is replaced by PyConfig.filesystem_errors .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.925; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.924697,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Py_UTF8Mode is replaced by PyPreConfig.utf8_mode .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.794; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.793502,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PyImport_ImportModuleNoBlock() is replaced by PyImport_ImportModule() .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971232,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PyWeakref_GetObject() and PyWeakref_GET_OBJECT() are replaced by PyWeakref_GetRef() .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966337,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PyUnicode_AsDecodedObject() and PyUnicode_AsEncodedObject() are replaced by PyCodec_Decode() and PyCodec_Encode() respectively .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951148,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PyUnicode_AsDecodedUnicode() and PyUnicode_AsEncodedUnicode() are replaced by PyCodec_Decode() and PyCodec_Encode() respectively .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941049,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Since Python 3.15+, the bare import statement can perform lazy imports without the lazy keyword .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963699,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The import_module() function returns only a ModuleType regardless of lazy settings .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971922,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The __lazy_import__() function returns a LazyImportType or a ModuleType depending on lazy settings .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.913708,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The modulefinder utility recognizes explicit imports but there is no official confirmation that it supports Python 3.15's new explicit lazy imports .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.751; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.750728,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python 3.15.3 is the third maintenance release of 3.15, containing around 423 bugfixes, build improvements and documentation changes from 169 contributors since 3.15.2 .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937906,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python 3.15's JIT is about 11-12% faster on macOS AArch64 than the tail calling interpreter .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935083,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On x86-64 Linux, the 3.15 alpha JIT is about 5-6% faster than the standard interpreter .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96239,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 4,
+    "partial": 4,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.444,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 6,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "A cross-encoder reranker adds deep semantic accuracy by taking a concatenated query-document pair as input and passing it through a transformer encoder to project the [CLS] token representation into a scalar relevance score .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage explicitly describes the cross-encoder architecture and process mentioned in the claim."
+    },
+    {
+      "action": "removed",
+      "before": "By performing late interaction where the query and document embeddings are processed together rather than independently, cross-encoders achieve high accuracy suitable for document ranking in question answering tasks .",
+      "after": "",
+      "reason": "The passages state that cross-encoders process query and document embeddings together ('deep interaction'), but they explicitly describe ColBERT's 'late interaction' method as computing embeddings independently before scoring, meaning the claim incorrectly attributes ColBERT's late interaction processing style to cross-encoders."
+    },
+    {
+      "action": "removed",
+      "before": "Cross-encoders enable the retrieval pipeline to make slow but effective models efficient enough at query time by reducing the number of comparisons needed after an initial fast filtering stage .",
+      "after": "",
+      "reason": "The source supports the general mechanism of retrieve-and-rerank pipelines but does not explicitly mention 'cross-encoders' as the specific type of model being made efficient."
+    },
+    {
+      "action": "removed",
+      "before": "They serve as a sophisticated model that improves relevance and accuracy over initial retrieval methods which may lack deeper semantic understanding .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.66, confidence 0.08); The text explicitly states that a sophisticated model is used for re-ranking to improve relevance and accuracy."
+    },
+    {
+      "action": "rewritten",
+      "before": "The inclusion of a cross-encoder reranking stage helps mitigate retrieval failures where hybrid search or vector searches alone miss key facts needed to answer user questions .",
+      "after": "The inclusion of a cross-encoder reranking stage helps mitigate retrieval failures [5].",
+      "reason": "the decider doubts it (p 0.73, confidence 0.15); The passage explicitly states that the older RAG architecture suffers from high retrieval failure rates, implying that the newer multi-stage systems (which include cross-encoder reranking) are necessary to mitigate these failures."
+    }
+  ]
+}

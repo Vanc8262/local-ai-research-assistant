@@ -1,0 +1,322 @@
+at_s,label,ram_available_mb,ram_used_mb,swap_used_mb,llama_server_mb,top
+1,,2322,13991,139,6661,llama-server.exe 6661; vmmem 1620; claude.exe 528; MsMpEng.exe 420
+1,python-315 local run 1,8986,7328,139,0,vmmem 1620; claude.exe 534; MsMpEng.exe 421; claude.exe 266
+16,python-315 local run 1: research,3831,12482,139,5151,llama-server.exe 5151; vmmem 1620; claude.exe 488; MsMpEng.exe 437
+31,python-315 local run 1: research,2254,14059,164,6594,llama-server.exe 6594; vmmem 1508; claude.exe 492; MsMpEng.exe 431
+46,python-315 local run 1: research,2106,14207,164,6654,llama-server.exe 6654; vmmem 1509; claude.exe 492; MsMpEng.exe 416
+61,python-315 local run 1: verify,2462,13851,164,6653,llama-server.exe 6653; vmmem 1509; claude.exe 492; MsMpEng.exe 417
+77,python-315 local run 1: verify,2371,13943,164,6605,llama-server.exe 6605; vmmem 1509; claude.exe 490; MsMpEng.exe 417
+92,python-315 local run 1: verify,2288,14025,164,6658,llama-server.exe 6658; vmmem 1509; claude.exe 498; MsMpEng.exe 442
+107,python-315 local run 1: verify,2375,13938,164,6659,llama-server.exe 6659; vmmem 1510; MsMpEng.exe 493; claude.exe 488
+122,python-315 local run 1: verify,2377,13936,164,6659,llama-server.exe 6659; vmmem 1510; claude.exe 489; MsMpEng.exe 437
+137,python-315 local run 1: repair,2361,13952,164,6647,llama-server.exe 6647; vmmem 1510; claude.exe 495; MsMpEng.exe 440
+144,python-315 local run 1,2355,13959,164,6647,llama-server.exe 6647; vmmem 1510; claude.exe 498; MsMpEng.exe 441
+145,lora-vs-qlora local run 1,8984,7330,164,0,vmmem 1510; claude.exe 498; MsMpEng.exe 441; claude.exe 262
+153,lora-vs-qlora local run 1: research,8474,7839,164,368,vmmem 1510; claude.exe 497; MsMpEng.exe 422; llama-server.exe 368
+168,lora-vs-qlora local run 1: research,2166,14147,171,6644,llama-server.exe 6644; vmmem 1512; claude.exe 497; MsMpEng.exe 413
+183,lora-vs-qlora local run 1: research,2159,14154,171,6654,llama-server.exe 6654; vmmem 1512; claude.exe 498; MsMpEng.exe 412
+198,lora-vs-qlora local run 1: verify,2379,13935,171,6663,llama-server.exe 6663; vmmem 1512; claude.exe 498; MsMpEng.exe 414
+213,lora-vs-qlora local run 1: verify,2391,13922,171,6664,llama-server.exe 6664; vmmem 1512; claude.exe 489; MsMpEng.exe 413
+228,lora-vs-qlora local run 1: verify,2384,13929,171,6665,llama-server.exe 6665; vmmem 1512; claude.exe 490; MsMpEng.exe 413
+244,lora-vs-qlora local run 1: repair,2447,13866,171,6613,llama-server.exe 6613; vmmem 1512; claude.exe 490; MsMpEng.exe 413
+254,lora-vs-qlora local run 1,2392,13921,171,6667,llama-server.exe 6667; vmmem 1513; claude.exe 489; MsMpEng.exe 415
+255,aws-pillars local run 1,9029,7284,171,0,vmmem 1513; claude.exe 489; MsMpEng.exe 415; claude.exe 262
+259,aws-pillars local run 1: research,8909,7405,171,0,vmmem 1513; claude.exe 489; MsMpEng.exe 415; claude.exe 263
+274,aws-pillars local run 1: research,2215,14098,171,6585,llama-server.exe 6585; vmmem 1519; claude.exe 485; MsMpEng.exe 416
+289,aws-pillars local run 1: research,2182,14131,171,6591,llama-server.exe 6591; vmmem 1520; claude.exe 483; MsMpEng.exe 415
+304,aws-pillars local run 1: research,2221,14093,171,6599,llama-server.exe 6599; vmmem 1521; claude.exe 484; MsMpEng.exe 414
+319,aws-pillars local run 1: research,2121,14192,171,6652,llama-server.exe 6652; vmmem 1521; claude.exe 484; MsMpEng.exe 416
+335,aws-pillars local run 1: verify,2455,13858,171,6553,llama-server.exe 6553; vmmem 1521; claude.exe 484; MsMpEng.exe 417
+350,aws-pillars local run 1: verify,2379,13934,171,6657,llama-server.exe 6657; vmmem 1521; claude.exe 484; MsMpEng.exe 416
+365,aws-pillars local run 1: verify,2629,13684,171,6588,llama-server.exe 6588; vmmem 1493; claude.exe 467; MsMpEng.exe 413
+380,aws-pillars local run 1: verify,2619,13694,171,6535,llama-server.exe 6535; vmmem 1496; claude.exe 468; MsMpEng.exe 414
+395,aws-pillars local run 1: verify,2507,13806,171,6589,llama-server.exe 6589; vmmem 1497; claude.exe 468; MsMpEng.exe 415
+410,aws-pillars local run 1: verify,2651,13662,171,6486,llama-server.exe 6486; vmmem 1500; claude.exe 468; MsMpEng.exe 413
+425,aws-pillars local run 1: verify,2509,13804,171,6590,llama-server.exe 6590; vmmem 1502; claude.exe 468; MsMpEng.exe 414
+441,aws-pillars local run 1: verify,8849,7464,171,355,vmmem 1503; claude.exe 469; MsMpEng.exe 415; llama-server.exe 355
+456,aws-pillars local run 1: repair,2408,13905,171,6648,llama-server.exe 6648; vmmem 1505; claude.exe 469; MsMpEng.exe 416
+471,aws-pillars local run 1: repair,2454,13859,171,6655,llama-server.exe 6655; vmmem 1506; claude.exe 470; MsMpEng.exe 414
+482,aws-pillars local run 1,2443,13870,171,6657,llama-server.exe 6657; vmmem 1506; claude.exe 470; MsMpEng.exe 414
+483,gguf-quants local run 1,9112,7201,171,0,vmmem 1506; claude.exe 470; MsMpEng.exe 415; claude.exe 262
+486,gguf-quants local run 1: research,8951,7362,171,0,vmmem 1507; claude.exe 470; MsMpEng.exe 415; claude.exe 262
+501,gguf-quants local run 1: research,2246,14067,171,6585,llama-server.exe 6585; vmmem 1508; claude.exe 471; MsMpEng.exe 415
+516,gguf-quants local run 1: research,2168,14145,171,6646,llama-server.exe 6646; vmmem 1509; claude.exe 470; MsMpEng.exe 416
+532,gguf-quants local run 1: research,2275,14038,171,6547,llama-server.exe 6547; vmmem 1513; claude.exe 470; MsMpEng.exe 414
+547,gguf-quants local run 1: research,2161,14152,171,6654,llama-server.exe 6654; vmmem 1513; claude.exe 470; MsMpEng.exe 415
+562,gguf-quants local run 1: verify,2481,13832,171,6603,llama-server.exe 6603; vmmem 1513; claude.exe 471; MsMpEng.exe 414
+577,gguf-quants local run 1: verify,2456,13857,171,6604,llama-server.exe 6604; vmmem 1514; claude.exe 471; MsMpEng.exe 401
+592,gguf-quants local run 1: verify,2434,13880,171,6659,llama-server.exe 6659; vmmem 1514; claude.exe 471; MsMpEng.exe 413
+607,gguf-quants local run 1: verify,2431,13882,171,6556,llama-server.exe 6556; vmmem 1516; claude.exe 471; MsMpEng.exe 414
+622,gguf-quants local run 1: verify,2503,13811,171,6557,llama-server.exe 6557; vmmem 1517; claude.exe 472; MsMpEng.exe 415
+638,gguf-quants local run 1: repair,2408,13906,171,6661,llama-server.exe 6661; vmmem 1518; claude.exe 472; MsMpEng.exe 401
+653,gguf-quants local run 1: repair,2406,13908,171,6663,llama-server.exe 6663; vmmem 1518; claude.exe 473; MsMpEng.exe 412
+668,gguf-quants local run 1: repair,2504,13810,171,6611,llama-server.exe 6611; vmmem 1518; claude.exe 473; MsMpEng.exe 412
+683,gguf-quants local run 1: repair,2422,13891,171,6666,llama-server.exe 6666; vmmem 1518; claude.exe 473; MsMpEng.exe 414
+693,gguf-quants local run 1,2426,13887,171,6666,llama-server.exe 6666; vmmem 1518; claude.exe 473; MsMpEng.exe 414
+694,self-rag local run 1,9117,7196,171,0,vmmem 1518; claude.exe 473; MsMpEng.exe 414; claude.exe 261
+698,self-rag local run 1: research,8952,7362,171,0,vmmem 1518; claude.exe 473; MsMpEng.exe 408; claude.exe 261
+713,self-rag local run 1: research,2343,13970,201,6584,llama-server.exe 6584; vmmem 1413; claude.exe 473; MsMpEng.exe 413
+729,self-rag local run 1: research,2262,14051,201,6647,llama-server.exe 6647; vmmem 1415; claude.exe 473; MsMpEng.exe 413
+744,self-rag local run 1: research,2255,14059,201,6656,llama-server.exe 6656; vmmem 1415; claude.exe 473; MsMpEng.exe 414
+759,self-rag local run 1: verify,2536,13777,201,6655,llama-server.exe 6655; vmmem 1415; claude.exe 474; MsMpEng.exe 400
+774,self-rag local run 1: verify,2545,13769,201,6606,llama-server.exe 6606; vmmem 1415; claude.exe 475; MsMpEng.exe 411
+789,self-rag local run 1: verify,2546,13767,201,6607,llama-server.exe 6607; vmmem 1415; claude.exe 475; MsMpEng.exe 412
+804,self-rag local run 1: verify,2499,13815,201,6661,llama-server.exe 6661; vmmem 1415; claude.exe 476; MsMpEng.exe 411
+819,self-rag local run 1: verify,2535,13778,201,6608,llama-server.exe 6608; vmmem 1417; claude.exe 475; MsMpEng.exe 399
+835,self-rag local run 1: repair,2474,13840,201,6663,llama-server.exe 6663; vmmem 1426; claude.exe 475; MsMpEng.exe 412
+847,self-rag local run 1,2439,13875,201,6663,llama-server.exe 6663; vmmem 1426; claude.exe 475; MsMpEng.exe 412
+847,bm25 local run 1,9127,7186,201,0,vmmem 1426; claude.exe 475; MsMpEng.exe 412; claude.exe 261
+850,bm25 local run 1: research,9028,7285,201,0,vmmem 1426; claude.exe 477; MsMpEng.exe 412; claude.exe 262
+865,bm25 local run 1: research,2260,14053,201,6585,llama-server.exe 6585; vmmem 1435; claude.exe 478; MsMpEng.exe 413
+880,bm25 local run 1: research,2299,14015,201,6543,llama-server.exe 6543; vmmem 1437; claude.exe 478; MsMpEng.exe 407
+895,bm25 local run 1: research,2192,14122,201,6656,llama-server.exe 6656; vmmem 1438; claude.exe 480; MsMpEng.exe 411
+910,bm25 local run 1: research,2194,14119,201,6653,llama-server.exe 6653; vmmem 1438; claude.exe 483; MsMpEng.exe 413
+925,bm25 local run 1: verify,2460,13853,201,6608,llama-server.exe 6608; vmmem 1438; claude.exe 481; MsMpEng.exe 413
+941,bm25 local run 1: verify,2444,13869,201,6660,llama-server.exe 6660; vmmem 1438; claude.exe 481; MsMpEng.exe 406
+956,bm25 local run 1: verify,2507,13806,201,6608,llama-server.exe 6608; vmmem 1438; claude.exe 480; MsMpEng.exe 413
+971,bm25 local run 1: verify,2435,13878,201,6663,llama-server.exe 6663; vmmem 1438; claude.exe 479; MsMpEng.exe 413
+986,bm25 local run 1: verify,2388,13926,201,6664,llama-server.exe 6664; vmmem 1439; claude.exe 480; MsMpEng.exe 413
+1001,bm25 local run 1: verify,2442,13871,201,6661,llama-server.exe 6661; vmmem 1439; claude.exe 480; MsMpEng.exe 405
+1016,bm25 local run 1: repair,2499,13814,201,6562,llama-server.exe 6562; vmmem 1439; claude.exe 480; MsMpEng.exe 412
+1027,bm25 local run 1,2397,13917,201,6666,llama-server.exe 6666; vmmem 1439; claude.exe 480; MsMpEng.exe 413
+1027,hnsw local run 1,9074,7240,201,0,vmmem 1439; claude.exe 480; MsMpEng.exe 413; claude.exe 263
+1032,hnsw local run 1: research,8978,7336,201,0,vmmem 1439; claude.exe 480; MsMpEng.exe 412; claude.exe 262
+1047,hnsw local run 1: research,2250,14063,201,6585,llama-server.exe 6585; vmmem 1439; claude.exe 482; MsMpEng.exe 413
+1062,hnsw local run 1: research,2230,14083,201,6643,llama-server.exe 6643; vmmem 1439; claude.exe 483; MsMpEng.exe 408
+1077,hnsw local run 1: research,2205,14108,201,6654,llama-server.exe 6654; vmmem 1440; claude.exe 484; MsMpEng.exe 412
+1092,hnsw local run 1: verify,2535,13778,201,6604,llama-server.exe 6604; vmmem 1440; claude.exe 482; MsMpEng.exe 412
+1107,hnsw local run 1: verify,2495,13818,201,6555,llama-server.exe 6555; vmmem 1440; claude.exe 485; MsMpEng.exe 413
+1118,hnsw local run 1,2415,13898,201,6659,llama-server.exe 6659; vmmem 1440; claude.exe 484; MsMpEng.exe 409
+1119,flash-attention local run 1,9087,7226,201,0,vmmem 1440; claude.exe 484; MsMpEng.exe 412; claude.exe 263
+1122,flash-attention local run 1: research,8969,7344,201,0,vmmem 1440; claude.exe 484; MsMpEng.exe 412; claude.exe 263
+1138,flash-attention local run 1: research,2209,14105,201,6591,llama-server.exe 6591; vmmem 1441; claude.exe 482; MsMpEng.exe 413
+1153,flash-attention local run 1: research,2178,14136,201,6652,llama-server.exe 6652; vmmem 1441; claude.exe 481; MsMpEng.exe 415
+1168,flash-attention local run 1: research,2173,14140,201,6656,llama-server.exe 6656; vmmem 1441; claude.exe 482; MsMpEng.exe 426
+1183,flash-attention local run 1: research,2176,14137,201,6653,llama-server.exe 6653; vmmem 1441; claude.exe 481; MsMpEng.exe 409
+1198,flash-attention local run 1: research,2174,14139,201,6662,llama-server.exe 6662; vmmem 1441; claude.exe 482; MsMpEng.exe 412
+1213,flash-attention local run 1: verify,2411,13902,201,6664,llama-server.exe 6664; vmmem 1441; claude.exe 481; MsMpEng.exe 414
+1229,flash-attention local run 1: verify,2520,13794,201,6612,llama-server.exe 6612; vmmem 1441; claude.exe 483; MsMpEng.exe 413
+1244,flash-attention local run 1: verify,2424,13889,201,6665,llama-server.exe 6665; vmmem 1441; claude.exe 483; MsMpEng.exe 407
+1259,flash-attention local run 1: verify,2594,13719,201,6595,llama-server.exe 6595; vmmem 1412; claude.exe 472; MsMpEng.exe 411
+1274,flash-attention local run 1: verify,2591,13722,201,6596,llama-server.exe 6596; vmmem 1413; claude.exe 471; MsMpEng.exe 414
+1289,flash-attention local run 1: verify,2587,13727,201,6597,llama-server.exe 6597; vmmem 1416; claude.exe 471; MsMpEng.exe 413
+1304,flash-attention local run 1: repair,2660,13653,201,6495,llama-server.exe 6495; vmmem 1418; claude.exe 472; MsMpEng.exe 405
+1315,flash-attention local run 1,2560,13753,201,6598,llama-server.exe 6598; vmmem 1419; claude.exe 471; MsMpEng.exe 413
+1316,rope local run 1,9139,7174,201,0,vmmem 1419; claude.exe 471; MsMpEng.exe 413; claude.exe 264
+1319,rope local run 1: research,9003,7310,201,0,vmmem 1419; claude.exe 472; MsMpEng.exe 412; claude.exe 264
+1335,rope local run 1: research,2304,14009,201,6585,llama-server.exe 6585; vmmem 1424; claude.exe 472; MsMpEng.exe 414
+1350,rope local run 1: research,2220,14094,201,6648,llama-server.exe 6648; vmmem 1431; claude.exe 472; MsMpEng.exe 413
+1365,rope local run 1: research,2229,14085,201,6656,llama-server.exe 6656; vmmem 1432; claude.exe 473; MsMpEng.exe 407
+1380,rope local run 1: verify,2494,13819,201,6610,llama-server.exe 6610; vmmem 1434; claude.exe 473; MsMpEng.exe 413
+1395,rope local run 1: verify,2444,13869,201,6662,llama-server.exe 6662; vmmem 1434; claude.exe 473; MsMpEng.exe 413
+1410,rope local run 1: verify,2443,13870,201,6660,llama-server.exe 6660; vmmem 1436; claude.exe 473; MsMpEng.exe 412
+1426,rope local run 1: verify,2554,13759,201,6608,llama-server.exe 6608; vmmem 1436; claude.exe 473; MsMpEng.exe 407
+1441,rope local run 1: verify,2460,13854,201,6661,llama-server.exe 6661; vmmem 1436; claude.exe 473; MsMpEng.exe 413
+1456,rope local run 1: repair,2453,13860,201,6662,llama-server.exe 6662; vmmem 1436; claude.exe 475; MsMpEng.exe 413
+1457,rope local run 1,2387,13926,201,6662,llama-server.exe 6662; vmmem 1436; claude.exe 475; MsMpEng.exe 413
+1458,kv-cache local run 1,9059,7254,201,0,vmmem 1436; claude.exe 475; MsMpEng.exe 413; claude.exe 264
+1471,kv-cache local run 1: research,2432,13882,201,6417,llama-server.exe 6417; vmmem 1436; claude.exe 473; MsMpEng.exe 413
+1486,kv-cache local run 1: research,2218,14095,201,6645,llama-server.exe 6645; vmmem 1382; claude.exe 469; MsMpEng.exe 412
+1501,kv-cache local run 1: research,2237,14076,201,6648,llama-server.exe 6648; vmmem 1389; claude.exe 470; MsMpEng.exe 412
+1516,kv-cache local run 1: research,2192,14121,201,6660,llama-server.exe 6660; vmmem 1390; claude.exe 471; MsMpEng.exe 412
+1532,kv-cache local run 1: verify,2507,13807,201,6609,llama-server.exe 6609; vmmem 1391; claude.exe 471; MsMpEng.exe 412
+1547,kv-cache local run 1: verify,2504,13809,201,6610,llama-server.exe 6610; vmmem 1393; claude.exe 471; MsMpEng.exe 413
+1562,kv-cache local run 1: verify,2443,13870,201,6665,llama-server.exe 6665; vmmem 1393; claude.exe 471; MsMpEng.exe 413
+1577,kv-cache local run 1: repair,2402,13911,201,6666,llama-server.exe 6666; vmmem 1393; claude.exe 472; MsMpEng.exe 413
+1592,kv-cache local run 1: repair,2453,13860,201,6669,llama-server.exe 6669; vmmem 1393; claude.exe 472; MsMpEng.exe 414
+1604,kv-cache local run 1,2446,13867,201,6669,llama-server.exe 6669; vmmem 1394; claude.exe 472; MsMpEng.exe 409
+1605,speculative-decoding local run 1,9110,7203,201,0,vmmem 1394; claude.exe 472; MsMpEng.exe 413; claude.exe 264
+1607,speculative-decoding local run 1: research,8972,7341,201,0,vmmem 1394; claude.exe 472; MsMpEng.exe 413; claude.exe 264
+1622,speculative-decoding local run 1: research,2278,14035,201,6585,llama-server.exe 6585; vmmem 1399; claude.exe 478; MsMpEng.exe 414
+1638,speculative-decoding local run 1: research,2170,14143,201,6646,llama-server.exe 6646; vmmem 1400; claude.exe 480; MsMpEng.exe 414
+1653,speculative-decoding local run 1: research,2285,14028,201,6550,llama-server.exe 6550; vmmem 1402; claude.exe 481; MsMpEng.exe 414
+1668,speculative-decoding local run 1: research,2164,14149,201,6662,llama-server.exe 6662; vmmem 1402; claude.exe 481; MsMpEng.exe 412
+1683,speculative-decoding local run 1: verify,2422,13892,201,6667,llama-server.exe 6667; vmmem 1403; claude.exe 481; MsMpEng.exe 413
+1698,speculative-decoding local run 1: verify,2481,13832,201,6615,llama-server.exe 6615; vmmem 1404; claude.exe 477; MsMpEng.exe 414
+1713,speculative-decoding local run 1: verify,2431,13882,201,6669,llama-server.exe 6669; vmmem 1404; claude.exe 476; MsMpEng.exe 412
+1729,speculative-decoding local run 1: verify,2517,13796,200,6567,llama-server.exe 6567; vmmem 1413; claude.exe 477; MsMpEng.exe 413
+1741,speculative-decoding local run 1,2388,13926,200,6671,llama-server.exe 6671; vmmem 1413; claude.exe 477; MsMpEng.exe 414
+1742,moe-routing local run 1,9073,7240,200,0,vmmem 1413; claude.exe 477; MsMpEng.exe 414; claude.exe 264
+1744,moe-routing local run 1: research,9001,7312,200,0,vmmem 1413; claude.exe 477; MsMpEng.exe 413; claude.exe 264
+1759,moe-routing local run 1: research,2232,14081,200,6585,llama-server.exe 6585; vmmem 1414; claude.exe 478; MsMpEng.exe 413
+1774,moe-routing local run 1: research,2166,14148,200,6648,llama-server.exe 6648; vmmem 1414; claude.exe 478; MsMpEng.exe 414
+1789,moe-routing local run 1: research,2133,14181,200,6658,llama-server.exe 6658; vmmem 1414; claude.exe 477; MsMpEng.exe 412
+1804,moe-routing local run 1: verify,2315,13998,200,6715,llama-server.exe 6715; vmmem 1414; claude.exe 478; MsMpEng.exe 413
+1811,moe-routing local run 1,2331,13982,200,6666,llama-server.exe 6666; vmmem 1414; claude.exe 478; MsMpEng.exe 412
+1811,dpo local run 1,9030,7284,200,0,vmmem 1414; claude.exe 479; MsMpEng.exe 413; claude.exe 265
+1820,dpo local run 1: research,8440,7874,200,310,vmmem 1414; claude.exe 479; MsMpEng.exe 414; llama-server.exe 310
+1835,dpo local run 1: research,2206,14107,200,6585,llama-server.exe 6585; vmmem 1415; claude.exe 479; MsMpEng.exe 414
+1850,dpo local run 1: research,2255,14059,200,6544,llama-server.exe 6544; vmmem 1415; claude.exe 478; MsMpEng.exe 411
+1865,dpo local run 1: research,2146,14167,200,6658,llama-server.exe 6658; vmmem 1415; claude.exe 479; MsMpEng.exe 413
+1880,dpo local run 1: verify,2436,13877,200,6607,llama-server.exe 6607; vmmem 1415; claude.exe 479; MsMpEng.exe 414
+1895,dpo local run 1: verify,2381,13933,200,6662,llama-server.exe 6662; vmmem 1415; claude.exe 476; MsMpEng.exe 414
+1910,dpo local run 1: verify,2395,13918,200,6662,llama-server.exe 6662; vmmem 1415; claude.exe 469; MsMpEng.exe 411
+1926,dpo local run 1: verify,2382,13931,200,6663,llama-server.exe 6663; vmmem 1415; claude.exe 470; MsMpEng.exe 414
+1941,dpo local run 1: verify,2485,13828,200,6560,llama-server.exe 6560; vmmem 1415; claude.exe 471; MsMpEng.exe 414
+1956,dpo local run 1: repair,2492,13821,200,6560,llama-server.exe 6560; vmmem 1415; claude.exe 471; MsMpEng.exe 413
+1971,dpo local run 1: repair,2402,13912,200,6665,llama-server.exe 6665; vmmem 1415; claude.exe 470; MsMpEng.exe 411
+1979,dpo local run 1,2397,13916,200,6665,llama-server.exe 6665; vmmem 1415; claude.exe 470; MsMpEng.exe 413
+1980,react-pattern local run 1,9068,7246,200,0,vmmem 1415; claude.exe 470; MsMpEng.exe 414; claude.exe 265
+1986,react-pattern local run 1: research,8868,7446,200,0,vmmem 1415; claude.exe 470; MsMpEng.exe 414; claude.exe 265
+2001,react-pattern local run 1: research,2221,14092,200,6585,llama-server.exe 6585; vmmem 1426; claude.exe 471; MsMpEng.exe 413
+2017,react-pattern local run 1: research,2119,14194,200,6640,llama-server.exe 6640; vmmem 1431; claude.exe 471; MsMpEng.exe 414
+2032,react-pattern local run 1: research,2132,14181,200,6653,llama-server.exe 6653; vmmem 1431; claude.exe 471; MsMpEng.exe 409
+2047,react-pattern local run 1: research,2119,14195,200,6652,llama-server.exe 6652; vmmem 1431; claude.exe 471; MsMpEng.exe 411
+2062,react-pattern local run 1: research,2145,14168,200,6653,llama-server.exe 6653; vmmem 1431; claude.exe 471; MsMpEng.exe 413
+2077,react-pattern local run 1: research,2112,14202,200,6653,llama-server.exe 6653; vmmem 1431; claude.exe 471; MsMpEng.exe 413
+2092,react-pattern local run 1: research,2141,14172,200,6654,llama-server.exe 6654; vmmem 1431; claude.exe 475; MsMpEng.exe 411
+2107,react-pattern local run 1: research,2114,14199,200,6655,llama-server.exe 6655; vmmem 1431; claude.exe 475; MsMpEng.exe 412
+2123,react-pattern local run 1: verify,2367,13946,200,6659,llama-server.exe 6659; vmmem 1431; claude.exe 475; MsMpEng.exe 412
+2138,react-pattern local run 1: verify,2361,13953,200,6663,llama-server.exe 6663; vmmem 1431; claude.exe 473; MsMpEng.exe 414
+2153,react-pattern local run 1: verify,2394,13919,200,6660,llama-server.exe 6660; vmmem 1431; claude.exe 473; MsMpEng.exe 410
+2168,react-pattern local run 1: verify,2516,13797,200,6590,llama-server.exe 6590; vmmem 1408; claude.exe 464; MsMpEng.exe 413
+2183,react-pattern local run 1: verify,2543,13770,200,6591,llama-server.exe 6591; vmmem 1409; claude.exe 466; MsMpEng.exe 412
+2198,react-pattern local run 1: verify,2485,13828,200,6591,llama-server.exe 6591; vmmem 1410; claude.exe 465; MsMpEng.exe 413
+2213,react-pattern local run 1: verify,2526,13788,200,6591,llama-server.exe 6591; vmmem 1414; claude.exe 466; MsMpEng.exe 410
+2229,react-pattern local run 1: verify,2563,13750,200,6539,llama-server.exe 6539; vmmem 1415; claude.exe 465; MsMpEng.exe 412
+2244,react-pattern local run 1: verify,2477,13836,200,6638,llama-server.exe 6638; vmmem 1416; claude.exe 466; MsMpEng.exe 412
+2259,react-pattern local run 1: verify,2410,13903,200,6643,llama-server.exe 6643; vmmem 1417; claude.exe 466; MsMpEng.exe 414
+2274,react-pattern local run 1: verify,2407,13906,200,6644,llama-server.exe 6644; vmmem 1418; claude.exe 467; MsMpEng.exe 410
+2289,react-pattern local run 1: verify,2399,13914,200,6648,llama-server.exe 6648; vmmem 1418; claude.exe 466; MsMpEng.exe 413
+2304,react-pattern local run 1: verify,2397,13917,200,6653,llama-server.exe 6653; vmmem 1418; claude.exe 468; MsMpEng.exe 412
+2319,react-pattern local run 1: verify,2391,13923,200,6652,llama-server.exe 6652; vmmem 1419; claude.exe 467; MsMpEng.exe 413
+2335,react-pattern local run 1: verify,2392,13921,200,6653,llama-server.exe 6653; vmmem 1420; claude.exe 467; MsMpEng.exe 412
+2350,react-pattern local run 1: verify,2438,13875,200,6602,llama-server.exe 6602; vmmem 1420; claude.exe 472; MsMpEng.exe 413
+2365,react-pattern local run 1: verify,7268,9045,200,2030,llama-server.exe 2030; vmmem 1421; claude.exe 472; MsMpEng.exe 412
+2380,react-pattern local run 1: verify,2483,13830,200,6588,llama-server.exe 6588; vmmem 1421; claude.exe 470; MsMpEng.exe 416
+2395,react-pattern local run 1: verify,2454,13859,200,6588,llama-server.exe 6588; vmmem 1421; claude.exe 471; MsMpEng.exe 410
+2410,react-pattern local run 1: verify,2394,13919,200,6643,llama-server.exe 6643; vmmem 1421; claude.exe 473; MsMpEng.exe 411
+2426,react-pattern local run 1: verify,2393,13920,200,6646,llama-server.exe 6646; vmmem 1421; claude.exe 473; MsMpEng.exe 412
+2441,react-pattern local run 1: verify,2444,13869,200,6594,llama-server.exe 6594; vmmem 1422; claude.exe 472; MsMpEng.exe 413
+2456,react-pattern local run 1: verify,2392,13921,200,6648,llama-server.exe 6648; vmmem 1422; claude.exe 472; MsMpEng.exe 410
+2471,react-pattern local run 1: repair,2433,13880,200,6601,llama-server.exe 6601; vmmem 1422; claude.exe 473; MsMpEng.exe 413
+2486,react-pattern local run 1: repair,2374,13939,200,6658,llama-server.exe 6658; vmmem 1422; claude.exe 470; MsMpEng.exe 412
+2501,react-pattern local run 1: repair,2398,13916,200,6662,llama-server.exe 6662; vmmem 1422; claude.exe 471; MsMpEng.exe 413
+2516,react-pattern local run 1: repair,2371,13943,200,6668,llama-server.exe 6668; vmmem 1422; claude.exe 472; MsMpEng.exe 411
+2532,react-pattern local run 1: repair,2371,13942,200,6668,llama-server.exe 6668; vmmem 1422; claude.exe 473; MsMpEng.exe 411
+2547,react-pattern local run 1: repair,2351,13963,200,6645,llama-server.exe 6645; vmmem 1422; claude.exe 472; MsMpEng.exe 412
+2562,react-pattern local run 1: repair,2376,13937,200,6652,llama-server.exe 6652; vmmem 1422; claude.exe 472; MsMpEng.exe 412
+2577,react-pattern local run 1: repair,2337,13976,200,6657,llama-server.exe 6657; vmmem 1423; claude.exe 473; MsMpEng.exe 410
+2592,react-pattern local run 1: repair,2421,13892,200,6657,llama-server.exe 6657; vmmem 1423; claude.exe 475; MsMpEng.exe 413
+2598,react-pattern local run 1,2346,13968,200,6661,llama-server.exe 6661; vmmem 1423; claude.exe 476; MsMpEng.exe 413
+2599,free-threaded-python local run 1,9037,7276,200,0,vmmem 1423; claude.exe 476; MsMpEng.exe 413; claude.exe 266
+2607,free-threaded-python local run 1: research,8416,7898,200,301,vmmem 1423; claude.exe 475; MsMpEng.exe 414; llama-server.exe 301
+2623,free-threaded-python local run 1: research,2171,14142,200,6585,llama-server.exe 6585; vmmem 1431; claude.exe 476; MsMpEng.exe 413
+2638,free-threaded-python local run 1: research,2101,14212,200,6638,llama-server.exe 6638; vmmem 1432; claude.exe 474; MsMpEng.exe 412
+2653,free-threaded-python local run 1: research,2115,14199,200,6647,llama-server.exe 6647; vmmem 1432; claude.exe 477; MsMpEng.exe 413
+2668,free-threaded-python local run 1: verify,2326,13988,200,6650,llama-server.exe 6650; vmmem 1432; claude.exe 474; MsMpEng.exe 413
+2683,free-threaded-python local run 1: verify,2354,13959,200,6651,llama-server.exe 6651; vmmem 1432; claude.exe 474; MsMpEng.exe 413
+2698,free-threaded-python local run 1: verify,2368,13945,200,6598,llama-server.exe 6598; vmmem 1432; claude.exe 475; MsMpEng.exe 413
+2713,free-threaded-python local run 1: repair,2323,13991,200,6652,llama-server.exe 6652; vmmem 1432; claude.exe 475; MsMpEng.exe 414
+2725,free-threaded-python local run 1,2344,13969,200,6652,llama-server.exe 6652; vmmem 1432; claude.exe 477; MsMpEng.exe 413
+2726,pandas-arrow local run 1,9007,7306,200,0,vmmem 1432; claude.exe 477; MsMpEng.exe 414; claude.exe 264
+2729,pandas-arrow local run 1: research,8872,7441,200,0,vmmem 1432; claude.exe 477; MsMpEng.exe 413; claude.exe 264
+2744,pandas-arrow local run 1: research,2223,14091,226,6585,llama-server.exe 6585; vmmem 1433; claude.exe 479; MsMpEng.exe 415
+2759,pandas-arrow local run 1: research,2177,14137,226,6585,llama-server.exe 6585; vmmem 1433; claude.exe 479; MsMpEng.exe 413
+2774,pandas-arrow local run 1: research,2222,14091,226,6585,llama-server.exe 6585; vmmem 1433; claude.exe 477; MsMpEng.exe 413
+2789,pandas-arrow local run 1: research,2165,14148,226,6643,llama-server.exe 6643; vmmem 1434; claude.exe 476; MsMpEng.exe 414
+2804,pandas-arrow local run 1: research,2256,14057,226,6544,llama-server.exe 6544; vmmem 1434; claude.exe 468; MsMpEng.exe 414
+2819,pandas-arrow local run 1: verify,2400,13913,226,6653,llama-server.exe 6653; vmmem 1434; claude.exe 468; MsMpEng.exe 412
+2835,pandas-arrow local run 1: verify,2408,13905,226,6654,llama-server.exe 6654; vmmem 1434; claude.exe 470; MsMpEng.exe 413
+2850,pandas-arrow local run 1: verify,2409,13904,226,6654,llama-server.exe 6654; vmmem 1434; claude.exe 469; MsMpEng.exe 414
+2865,pandas-arrow local run 1: repair,2380,13934,226,6654,llama-server.exe 6654; vmmem 1434; claude.exe 469; MsMpEng.exe 414
+2871,pandas-arrow local run 1,2401,13912,226,6656,llama-server.exe 6656; vmmem 1434; claude.exe 469; MsMpEng.exe 413
+2872,polars-lazy local run 1,9078,7235,226,0,vmmem 1434; claude.exe 470; MsMpEng.exe 413; claude.exe 263
+2880,polars-lazy local run 1: research,8508,7805,226,369,vmmem 1434; claude.exe 470; MsMpEng.exe 414; llama-server.exe 369
+2895,polars-lazy local run 1: research,2209,14104,226,6585,llama-server.exe 6585; vmmem 1434; claude.exe 471; MsMpEng.exe 414
+2910,polars-lazy local run 1: research,2189,14124,226,6591,llama-server.exe 6591; vmmem 1434; claude.exe 470; MsMpEng.exe 415
+2926,polars-lazy local run 1: research,2127,14186,226,6645,llama-server.exe 6645; vmmem 1435; claude.exe 470; MsMpEng.exe 414
+2941,polars-lazy local run 1: research,2131,14182,226,6654,llama-server.exe 6654; vmmem 1435; claude.exe 470; MsMpEng.exe 412
+2956,polars-lazy local run 1: verify,2369,13944,226,6659,llama-server.exe 6659; vmmem 1435; claude.exe 470; MsMpEng.exe 412
+2971,polars-lazy local run 1: verify,2432,13882,226,6604,llama-server.exe 6604; vmmem 1435; claude.exe 470; MsMpEng.exe 412
+2986,polars-lazy local run 1: verify,2381,13932,226,6658,llama-server.exe 6658; vmmem 1435; claude.exe 470; MsMpEng.exe 400
+3001,polars-lazy local run 1,2349,13964,226,6658,llama-server.exe 6658; vmmem 1435; claude.exe 471; MsMpEng.exe 414
+3001,polars-lazy local run 1,2349,13964,226,6658,llama-server.exe 6658; vmmem 1435; claude.exe 471; MsMpEng.exe 414
+3002,cap-theorem local run 1,9017,7296,226,0,vmmem 1435; claude.exe 471; MsMpEng.exe 414; claude.exe 264
+3016,cap-theorem local run 1: research,2180,14134,226,6590,llama-server.exe 6590; vmmem 1435; claude.exe 471; MsMpEng.exe 414
+3032,cap-theorem local run 1: research,2111,14202,226,6649,llama-server.exe 6649; vmmem 1435; claude.exe 470; MsMpEng.exe 414
+3047,cap-theorem local run 1: research,2194,14120,226,6549,llama-server.exe 6549; vmmem 1435; claude.exe 471; MsMpEng.exe 407
+3062,cap-theorem local run 1: verify,2390,13923,226,6590,llama-server.exe 6590; vmmem 1412; claude.exe 465; MsMpEng.exe 412
+3077,cap-theorem local run 1: verify,2530,13783,226,6594,llama-server.exe 6594; vmmem 1417; claude.exe 467; MsMpEng.exe 413
+3092,cap-theorem local run 1: verify,2489,13824,226,6594,llama-server.exe 6594; vmmem 1417; claude.exe 467; MsMpEng.exe 413
+3101,cap-theorem local run 1,2443,13871,226,6595,llama-server.exe 6595; vmmem 1420; claude.exe 470; MsMpEng.exe 413
+3102,k8s-hpa local run 1,9061,7252,226,0,vmmem 1420; claude.exe 467; MsMpEng.exe 414; claude.exe 262
+3107,k8s-hpa local run 1: research,8771,7542,226,0,vmmem 1422; claude.exe 468; MsMpEng.exe 411; claude.exe 262
+3123,k8s-hpa local run 1: research,2209,14105,226,6585,llama-server.exe 6585; vmmem 1423; claude.exe 467; MsMpEng.exe 412
+3138,k8s-hpa local run 1: research,2155,14158,226,6585,llama-server.exe 6585; vmmem 1425; claude.exe 468; MsMpEng.exe 413
+3153,k8s-hpa local run 1: research,2210,14104,257,6645,llama-server.exe 6645; vmmem 1325; claude.exe 467; MsMpEng.exe 413
+3168,k8s-hpa local run 1: research,2211,14102,226,6647,llama-server.exe 6647; vmmem 1326; claude.exe 469; MsMpEng.exe 405
+3183,k8s-hpa local run 1: research,2338,13976,226,6551,llama-server.exe 6551; vmmem 1327; claude.exe 468; MsMpEng.exe 411
+3198,k8s-hpa local run 1: verify,2416,13897,226,6663,llama-server.exe 6663; vmmem 1327; claude.exe 470; MsMpEng.exe 413
+3213,k8s-hpa local run 1: verify,2576,13737,226,6561,llama-server.exe 6561; vmmem 1327; claude.exe 468; MsMpEng.exe 414
+3229,k8s-hpa local run 1: verify,2531,13782,226,6612,llama-server.exe 6612; vmmem 1327; claude.exe 469; MsMpEng.exe 406
+3236,k8s-hpa local run 1,2453,13860,226,6665,llama-server.exe 6665; vmmem 1327; claude.exe 470; MsMpEng.exe 413
+3237,terraform-state local run 1,9128,7185,226,0,vmmem 1327; claude.exe 470; MsMpEng.exe 413; claude.exe 266
+3244,terraform-state local run 1: research,8913,7400,226,0,vmmem 1327; claude.exe 469; MsMpEng.exe 413; claude.exe 266
+3259,terraform-state local run 1: research,2245,14068,226,6584,llama-server.exe 6584; vmmem 1328; claude.exe 470; MsMpEng.exe 413
+3274,terraform-state local run 1: research,2261,14052,226,6593,llama-server.exe 6593; vmmem 1329; claude.exe 469; MsMpEng.exe 414
+3289,terraform-state local run 1: research,2163,14151,226,6648,llama-server.exe 6648; vmmem 1329; claude.exe 469; MsMpEng.exe 405
+3304,terraform-state local run 1: research,2208,14106,226,6649,llama-server.exe 6649; vmmem 1329; claude.exe 469; MsMpEng.exe 413
+3320,terraform-state local run 1: research,2195,14118,199,6654,llama-server.exe 6654; vmmem 1329; claude.exe 470; MsMpEng.exe 413
+3335,terraform-state local run 1: verify,2479,13834,199,6652,llama-server.exe 6652; vmmem 1329; claude.exe 471; MsMpEng.exe 414
+3350,terraform-state local run 1: verify,2523,13791,199,6552,llama-server.exe 6552; vmmem 1329; claude.exe 471; MsMpEng.exe 411
+3365,terraform-state local run 1: verify,2532,13781,199,6602,llama-server.exe 6602; vmmem 1329; claude.exe 473; MsMpEng.exe 411
+3376,terraform-state local run 1,2406,13908,199,6656,llama-server.exe 6656; vmmem 1329; claude.exe 471; MsMpEng.exe 412
+3377,shap local run 1,9082,7231,199,0,vmmem 1329; claude.exe 471; MsMpEng.exe 413; claude.exe 264
+3380,shap local run 1: research,8958,7355,199,0,vmmem 1329; claude.exe 471; MsMpEng.exe 413; claude.exe 264
+3395,shap local run 1: research,2229,14084,199,6585,llama-server.exe 6585; vmmem 1330; claude.exe 471; MsMpEng.exe 415
+3410,shap local run 1: research,2178,14136,199,6649,llama-server.exe 6649; vmmem 1331; claude.exe 472; MsMpEng.exe 411
+3426,shap local run 1: research,2157,14156,199,6662,llama-server.exe 6662; vmmem 1331; claude.exe 472; MsMpEng.exe 413
+3441,shap local run 1: research,2147,14167,199,6661,llama-server.exe 6661; vmmem 1331; claude.exe 469; MsMpEng.exe 412
+3456,shap local run 1: verify,2378,13935,199,6664,llama-server.exe 6664; vmmem 1331; claude.exe 470; MsMpEng.exe 413
+3471,shap local run 1: verify,2493,13821,199,6611,llama-server.exe 6611; vmmem 1331; claude.exe 470; MsMpEng.exe 401
+3486,shap local run 1: verify,2392,13922,199,6665,llama-server.exe 6665; vmmem 1331; claude.exe 471; MsMpEng.exe 412
+3501,shap local run 1: verify,2394,13920,199,6665,llama-server.exe 6665; vmmem 1331; claude.exe 471; MsMpEng.exe 413
+3517,shap local run 1: verify,2441,13872,199,6665,llama-server.exe 6665; vmmem 1331; claude.exe 471; MsMpEng.exe 414
+3532,shap local run 1: verify,2434,13880,199,6562,llama-server.exe 6562; vmmem 1380; claude.exe 471; MsMpEng.exe 403
+3545,shap local run 1,2313,14000,199,6667,llama-server.exe 6667; vmmem 1380; claude.exe 472; MsMpEng.exe 414
+3546,k-fold-cv local run 1,9002,7311,199,0,vmmem 1380; claude.exe 472; MsMpEng.exe 414; claude.exe 266
+3547,k-fold-cv local run 1: research,8936,7377,199,0,vmmem 1380; claude.exe 472; MsMpEng.exe 414; claude.exe 266
+3562,k-fold-cv local run 1: research,2168,14145,199,6585,llama-server.exe 6585; vmmem 1385; claude.exe 472; MsMpEng.exe 414
+3577,k-fold-cv local run 1: research,2172,14141,199,6540,llama-server.exe 6540; vmmem 1397; claude.exe 471; MsMpEng.exe 415
+3592,k-fold-cv local run 1: research,2109,14204,223,6653,llama-server.exe 6653; vmmem 1369; claude.exe 471; MsMpEng.exe 401
+3607,k-fold-cv local run 1: verify,2427,13886,221,6552,llama-server.exe 6552; vmmem 1369; claude.exe 475; MsMpEng.exe 414
+3623,k-fold-cv local run 1: verify,2388,13926,221,6603,llama-server.exe 6603; vmmem 1369; claude.exe 477; MsMpEng.exe 415
+3638,k-fold-cv local run 1: verify,2342,13971,221,6604,llama-server.exe 6604; vmmem 1369; claude.exe 477; MsMpEng.exe 416
+3653,k-fold-cv local run 1: verify,2339,13974,221,6657,llama-server.exe 6657; vmmem 1369; claude.exe 475; MsMpEng.exe 406
+3668,k-fold-cv local run 1: verify,2355,13958,221,6609,llama-server.exe 6609; vmmem 1370; claude.exe 477; MsMpEng.exe 416
+3683,k-fold-cv local run 1: repair,2337,13976,221,6661,llama-server.exe 6661; vmmem 1370; claude.exe 478; MsMpEng.exe 415
+3687,k-fold-cv local run 1,2339,13974,221,6661,llama-server.exe 6661; vmmem 1370; claude.exe 478; MsMpEng.exe 415
+3687,hyde local run 1,8988,7325,201,0,vmmem 1326; claude.exe 478; MsMpEng.exe 416; MemCompression 271
+3698,hyde local run 1: research,5347,10966,201,3641,llama-server.exe 3641; vmmem 1326; claude.exe 475; MsMpEng.exe 417
+3714,hyde local run 1: research,2133,14180,201,6648,llama-server.exe 6648; vmmem 1327; claude.exe 475; MsMpEng.exe 404
+3729,hyde local run 1: research,2094,14219,201,6658,llama-server.exe 6658; vmmem 1323; claude.exe 474; MsMpEng.exe 413
+3744,hyde local run 1: verify,2355,13958,201,6661,llama-server.exe 6661; vmmem 1324; claude.exe 475; MsMpEng.exe 414
+3759,hyde local run 1: verify,2326,13987,201,6661,llama-server.exe 6661; vmmem 1324; claude.exe 475; MsMpEng.exe 415
+3774,hyde local run 1: verify,2365,13948,201,6609,llama-server.exe 6609; vmmem 1324; claude.exe 475; MsMpEng.exe 411
+3784,hyde local run 1,2822,13491,201,6662,llama-server.exe 6662; vmmem 1324; claude.exe 475; MsMpEng.exe 414
+3785,cross-encoder-rerank local run 1,9519,6794,201,0,vmmem 1324; claude.exe 475; MsMpEng.exe 415; MemCompression 271
+3789,cross-encoder-rerank local run 1: research,9348,6965,201,0,vmmem 1324; claude.exe 475; MsMpEng.exe 415; MemCompression 271
+3805,cross-encoder-rerank local run 1: research,2680,13633,201,6585,llama-server.exe 6585; vmmem 1324; claude.exe 476; MsMpEng.exe 410
+3820,cross-encoder-rerank local run 1: research,2600,13713,201,6644,llama-server.exe 6644; vmmem 1326; claude.exe 476; MsMpEng.exe 412
+3835,cross-encoder-rerank local run 1: research,2621,13692,201,6649,llama-server.exe 6649; vmmem 1326; claude.exe 476; MsMpEng.exe 402
+3850,cross-encoder-rerank local run 1: verify,2827,13487,201,6666,llama-server.exe 6666; vmmem 1308; claude.exe 475; MsMpEng.exe 411
+3865,cross-encoder-rerank local run 1: verify,2829,13484,201,6669,llama-server.exe 6669; vmmem 1308; claude.exe 476; MsMpEng.exe 410
+3880,cross-encoder-rerank local run 1: repair,2854,13460,201,6669,llama-server.exe 6669; vmmem 1306; claude.exe 472; MsMpEng.exe 411
+3895,cross-encoder-rerank local run 1: repair,2857,13456,201,6671,llama-server.exe 6671; vmmem 1306; claude.exe 473; MsMpEng.exe 405
+3911,cross-encoder-rerank local run 1: repair,2957,13356,201,6571,llama-server.exe 6571; vmmem 1306; claude.exe 471; MsMpEng.exe 410
+3926,cross-encoder-rerank local run 1: repair,2863,13450,201,6675,llama-server.exe 6675; vmmem 1306; claude.exe 474; MsMpEng.exe 411
+3927,cross-encoder-rerank local run 1,2859,13454,201,6675,llama-server.exe 6675; vmmem 1306; claude.exe 474; MsMpEng.exe 410
+3927,gptq-awq local run 1,9543,6770,201,0,vmmem 1306; claude.exe 475; MsMpEng.exe 411; MemCompression 272
+3941,gptq-awq local run 1: research,2866,13448,201,6422,llama-server.exe 6422; vmmem 1304; claude.exe 476; MsMpEng.exe 411
+3956,gptq-awq local run 1: research,2645,13669,201,6651,llama-server.exe 6651; vmmem 1304; claude.exe 475; MsMpEng.exe 405
+3971,gptq-awq local run 1: research,2903,13410,200,6486,llama-server.exe 6486; vmmem 1275; claude.exe 463; MsMpEng.exe 410
+3986,gptq-awq local run 1: verify,3085,13229,199,6541,llama-server.exe 6541; vmmem 1276; claude.exe 463; MsMpEng.exe 409
+4001,gptq-awq local run 1: verify,3109,13205,199,6543,llama-server.exe 6543; vmmem 1279; claude.exe 463; MsMpEng.exe 410
+4016,gptq-awq local run 1: verify,3016,13297,199,6597,llama-server.exe 6597; vmmem 1279; claude.exe 463; MsMpEng.exe 403
+4032,gptq-awq local run 1: repair,2973,13341,199,6598,llama-server.exe 6598; vmmem 1279; claude.exe 463; MsMpEng.exe 410
+4047,gptq-awq local run 1: repair,3014,13299,199,6599,llama-server.exe 6599; vmmem 1279; claude.exe 463; MsMpEng.exe 411
+4062,gptq-awq local run 1: repair,3004,13310,199,6599,llama-server.exe 6599; vmmem 1280; claude.exe 465; MsMpEng.exe 411
+4077,gptq-awq local run 1: repair,2992,13321,199,6599,llama-server.exe 6599; vmmem 1282; claude.exe 471; MsMpEng.exe 404
+4083,gptq-awq local run 1,2933,13380,199,6600,llama-server.exe 6600; vmmem 1282; claude.exe 470; MsMpEng.exe 409
+4083,gptq-awq local run 1,2932,13382,199,6600,llama-server.exe 6600; vmmem 1282; claude.exe 470; MsMpEng.exe 409

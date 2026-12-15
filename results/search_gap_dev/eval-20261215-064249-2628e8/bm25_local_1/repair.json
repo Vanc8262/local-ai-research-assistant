@@ -1,0 +1,58 @@
+{
+  "before": {
+    "claims": 30,
+    "uncited": 0,
+    "supported": 26,
+    "partial": 3,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.867,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 27,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 29,
+    "uncited": 0,
+    "supported": 29,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 29,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "It measures term frequency and document relevance more accurately than the traditional TF-IDF approach .",
+      "after": "It measures term frequency and document relevance more accurately than the traditional TF-IDF approach [14].",
+      "reason": "The passage explicitly states that BM25 offers a more balanced estimation of relevance compared to TF-IDF due to adjustments in term frequency handling."
+    },
+    {
+      "action": "cited",
+      "before": "The default `k₁ = 1.2` sits at the low end of the range reported as reasonably good across many experiments (`1.2 < k₁ < 2`) .",
+      "after": "The default `k₁ = 1.2` sits at the low end of the range reported as reasonably good across many experiments (`1.2 < k₁ < 2`) [3].",
+      "reason": "The passage explicitly states that the default k1=1.2 is at the low end of the reasonable range 1.2 < k1 < 2."
+    },
+    {
+      "action": "removed",
+      "before": "For sparse corpora with low term frequencies, lower `k₁` values minimize overemphasis on rare repetitions .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The text explicitly states that lower k1 values minimize overemphasis on rare repetitions for sparse corpora."
+    },
+    {
+      "action": "cited",
+      "before": "In collections with highly varied document lengths, higher `b` values enhance normalization to prevent bias toward longer documents .",
+      "after": "In collections with highly varied document lengths, higher `b` values enhance normalization to prevent bias toward longer documents [3].",
+      "reason": "The source explicitly states that the parameter 'b' controls document-length normalization to address bias toward long documents."
+    }
+  ]
+}

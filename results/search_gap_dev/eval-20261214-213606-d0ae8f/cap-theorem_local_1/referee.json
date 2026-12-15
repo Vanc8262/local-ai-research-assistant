@@ -1,0 +1,257 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 11,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The CAP theorem states that a distributed system can deliver on only two of three desired characteristics: consistency, availability, and partition tolerance .",
+      "raw": "The CAP theorem states that a distributed system can deliver on only two of three desired characteristics: consistency, availability, and partition tolerance [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It explains that when a network partition occurs, a distributed system can provide either consistency or availability, but not both simultaneously .",
+      "raw": "It explains that when a network partition occurs, a distributed system can provide either consistency or availability, but not both simultaneously [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The theorem asserts that no distributed system is safe from network failures, thus network partitioning generally has to be tolerated .",
+      "raw": "The theorem asserts that no distributed system is safe from network failures, thus network partitioning generally has to be tolerated [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a network partition failure happens, the system must decide whether to cancel the operation to ensure consistency or proceed with the operation to provide availability, though this risks inconsistency .",
+      "raw": "When a network partition failure happens, the system must decide whether to cancel the operation to ensure consistency or proceed with the operation to provide availability, though this risks inconsistency [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If consistency is chosen over availability, the system will return an error or a timeout if particular information cannot be guaranteed to be up to date due to network partitioning .",
+      "raw": "If consistency is chosen over availability, the system will return an error or a timeout if particular information cannot be guaranteed to be up to date due to network partitioning [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, if availability is chosen, every request received by a non-failing node in the system must result in a response, without the guarantee that it contains the most recent version of the data .",
+      "raw": "Conversely, if availability is chosen, every request received by a non-failing node in the system must result in a response, without the guarantee that it contains the most recent version of the data [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The theorem applies similar logic to distributed systems where one must pick two out of the three options, much like picking two out of \"Cheap, Fast, and Good\" .",
+      "raw": "The theorem applies similar logic to distributed systems where one must pick two out of the three options, much like picking two out of \"Cheap, Fast, and Good\" [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because partitions cannot be avoided in practical distributed systems, a system delivering both consistency and availability (CA) effectively cannot exist in a truly distributed environment .",
+      "raw": "Because partitions cannot be avoided in practical distributed systems, a system delivering both consistency and availability (CA) effectively cannot exist in a truly distributed environment [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Therefore, the CAP theorem represents a very strong limit on providing both availability and consistency in any distributed system .",
+      "raw": "Therefore, the CAP theorem represents a very strong limit on providing both availability and consistency in any distributed system [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In practice, this means that during a network partition, a CP system stops serving requests it cannot answer consistently, causing clients on the minority side to get errors while the data stays correct .",
+      "raw": "In practice, this means that during a network partition, a CP system stops serving requests it cannot answer consistently, causing clients on the minority side to get errors while the data stays correct [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "An AP system, however, continues to operate despite arbitrary numbers of messages being dropped or delayed, ensuring availability but potentially returning stale data .",
+      "raw": "An AP system, however, continues to operate despite arbitrary numbers of messages being dropped or delayed, ensuring availability but potentially returning stale data [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The CAP theorem states that a distributed system can deliver on only two of three desired characteristics: consistency, availability, and partition tolerance .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973011,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It explains that when a network partition occurs, a distributed system can provide either consistency or availability, but not both simultaneously .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961296,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The theorem asserts that no distributed system is safe from network failures, thus network partitioning generally has to be tolerated .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964586,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a network partition failure happens, the system must decide whether to cancel the operation to ensure consistency or proceed with the operation to provide availability, though this risks inconsistency .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977806,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If consistency is chosen over availability, the system will return an error or a timeout if particular information cannot be guaranteed to be up to date due to network partitioning .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.9595,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, if availability is chosen, every request received by a non-failing node in the system must result in a response, without the guarantee that it contains the most recent version of the data .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.886; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.886155,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The theorem applies similar logic to distributed systems where one must pick two out of the three options, much like picking two out of \"Cheap, Fast, and Good\" .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966934,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because partitions cannot be avoided in practical distributed systems, a system delivering both consistency and availability (CA) effectively cannot exist in a truly distributed environment .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.924409,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Therefore, the CAP theorem represents a very strong limit on providing both availability and consistency in any distributed system .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946032,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In practice, this means that during a network partition, a CP system stops serving requests it cannot answer consistently, causing clients on the minority side to get errors while the data stays correct .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90005,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "An AP system, however, continues to operate despite arbitrary numbers of messages being dropped or delayed, ensuring availability but potentially returning stale data .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.520; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.520493,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

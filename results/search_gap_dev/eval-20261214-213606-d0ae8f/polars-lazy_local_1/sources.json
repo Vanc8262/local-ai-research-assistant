@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Lazy API - Polars user guide",
+  "url": "https://docs.pola.rs/user-guide/concepts/lazy-api/",
+  "snippet": "Lazy API Polars supports two modes of operation: lazy and eager. The examples so far have used the eager API, in which the query is executed immediately. In the lazy API, the query is only evaluated once it is collected. Deferring the execution to the last minute can have significant performance advantages and is why the lazy API is preferred in most cases. Let us demonstrate this with an example:\n...\nect () ? ; println! ( \"{df}\" ); These will significantly lower the load on memory & CPU thus al",
+  "full_content": "Lazy API Polars supports two modes of operation: lazy and eager. The examples so far have used the eager API, in which the query is executed immediately. In the lazy API, the query is only evaluated once it is collected. Deferring the execution to the last minute can have significant performance advantages and is why the lazy API is preferred in most cases. Let us demonstrate this with an example:\n...\nect () ? ; println! ( \"{df}\" ); These will significantly lower the load on memory & CPU thus allowing you to fit bigger datasets in memory and process them faster. Once the query is defined you call collect to inform Polars that you want to execute it. You can learn more about the lazy API in its dedicated chapter . Eager API In many cases the eager API is actually calling the lazy API under the hood and immediately collecting the result. This has the benefit that within the query itself optimization(s) made by the query planner can still take place. When to use which In general, the lazy API should be preferred unless you are either interested in the intermediate results or are doing explor\n...\nLazy API - Polars user guide Skip to content Lazy API Polars supports two modes of operation: lazy and eager. The examples so far have used the eager API, in which the query is executed immediately. In the lazy API, the query is only evaluated once it is collected . Deferring the execution to the last minute can have significant performance advantages and is why the lazy API is preferred in most cases. Let us demonstrate this with an example: Python read_csv df = pl . read_csv ( \"docs/assets/data/iris.csv\" ) df_small = df . filter ( pl . col ( \"sepal_length\" ) > 5 ) df_agg = df_small . group_by ( \"species\" ) . agg ( pl . col ( \"sepal_width\" ) . mean ()) print ( df_agg ) In this example we us\n...\na/iris.csv\" ) df_small = df . filter ( pl . col ( \"sepal_length\" ) > 5 ) df_agg = df_small . group_by ( \"species\" ) . agg ( pl . col ( \"sepal_width\" ) . mean ()) print ( df_agg ) In this example we use the eager API to: Read the iris dataset . Filter the dataset based on sepal length. Calculate the mean of the sepal width per species. Every step is executed immediately returning the intermediate results. This can be very wasteful as we might do work or load extra data that is not being used. If we instead used the lazy API and waited on execution until all the steps are defined then the query planner could perform various optimizations. In this case: Predicate pushdown: Apply filters as earl",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Lazy API - Polars user guide",
+   "source": "https://docs.pola.rs/user-guide/concepts/lazy-api/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Polars Lazy vs Eager API: When to Use - PyTutorial",
+  "url": "https://pytutorial.com/polars-lazy-vs-eager-api-when-to-use/",
+  "snippet": "Learn when to use Polars Lazy vs Eager API. This guide explains performance, use cases, and examples for efficient data processing.\n...\nPolars Lazy vs Eager API: When to Use Close Last modified: May 11, 2026 Polars Lazy vs Eager API: When to Use Polars is a fast DataFrame library for Python. It offers two APIs: Eager and Lazy . Each serves a different purpose. Choosing the right one can make your code faster and cleaner. In this guide, you will learn the key differences. You will see when to use",
+  "full_content": "Learn when to use Polars Lazy vs Eager API. This guide explains performance, use cases, and examples for efficient data processing.\n...\nPolars Lazy vs Eager API: When to Use Close Last modified: May 11, 2026 Polars Lazy vs Eager API: When to Use Polars is a fast DataFrame library for Python. It offers two APIs: Eager and Lazy . Each serves a different purpose. Choosing the right one can make your code faster and cleaner. In this guide, you will learn the key differences. You will see when to use each API. We will also show code examples with outputs. By the end, you will know which approach fits your workflow. What Is the Eager API? The Eager API executes operations immediately. When you run a method, Polars computes the result right away. This is similar to how pandas works. Eager execution is simple to debug. You can inspe\n...\nry │ │ --- ┆ --- │ │ str ┆ i64 │ ╞═════════╪════════╡ │ Bob ┆ 60000 │ │ Charlie ┆ 70000 │ └─────────┴────────┘ The result is the same. But the process is different. The query plan is optimized before execution. Key Differences Here are the main points to consider: Execution timing: Eager runs immediately. Lazy runs on .collect() . Optimization: Lazy can reorder operations. Eager cannot. Memory: Lazy uses less memory for large data. Eager loads everything. Debugging: Eager is easier to debug step by step. Chaining: Both support method chaining. Lazy is more efficient. When to Use Eager API Use the Eager API when: You are exploring data interactively. Your dataset is small (fits in memory). Yo\n...\nverhead may not be worth it for tiny datasets. Chaining many .collect() calls: This defeats lazy optimization. Debugging Tips Debugging lazy queries can be tricky. Use these methods: .explain() to see the query plan. .show_graph() to visualize plan (requires graphviz). Use .collect() early to inspect intermediate results. # See the query plan plan = lf.filter(pl.col(\"age\") > 28).select([\"name\"]).explain() print(plan) SELECT [col(\"name\")] FROM FILTER [(col(\"age\")) > (28)] FROM DataFrame Conclusion Choosing between Polars Lazy and Eager API depends on your task. Use Eager for quick exploration and small data. Use Lazy for large datasets and complex pipelines. Both APIs are fast and clean. Lazy",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Polars Lazy vs Eager API: When to Use - PyTutorial",
+   "source": "https://pytutorial.com/polars-lazy-vs-eager-api-when-to-use/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Lazy - Polars user guide - GitHub Pages",
+  "url": "https://docs.pola.rs/user-guide/lazy/",
+  "snippet": "Lazy The Lazy chapter is a guide for working with LazyFrames. It covers the functionalities like how to use it and how to optimise it. You can also find more information about the query plan or gain more insight in the streaming capabilities. Using lazy API Optimisations Schemas Query plan Execution Sources & Sinks GPU Support\n...\nLazy - Polars user guide Skip to content Lazy The Lazy chapter is a guide for working with LazyFrames . It covers the functionalities like how to use it and how to opt",
+  "full_content": "Lazy The Lazy chapter is a guide for working with LazyFrames. It covers the functionalities like how to use it and how to optimise it. You can also find more information about the query plan or gain more insight in the streaming capabilities. Using lazy API Optimisations Schemas Query plan Execution Sources & Sinks GPU Support\n...\nLazy - Polars user guide Skip to content Lazy The Lazy chapter is a guide for working with LazyFrames . It covers the functionalities like how to use it and how to optimise it. You can also find more information about the query plan or gain more insight in the streaming capabilities. Using lazy API Optimisations Schemas Query plan Execution Sources & Sinks GPU Support",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Lazy - Polars user guide - GitHub Pages",
+   "source": "https://docs.pola.rs/user-guide/lazy/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "How to show full column width of a Polars dataframe?",
+  "url": "https://stackoverflow.com/questions/75929721/how-to-show-full-column-width-of-a-polars-dataframe",
+  "snippet": "I'm trying to display the full width of column in polars dataframe. Given the following polars dataframe: import polars as pl df = pl.DataFrame({ 'column_1': ['TF-IDF embeddings are done on the initial corpus, with no additional N-Gram representations or further preprocessing', 'In the eager API, the expression is evaluated immediately. The eager API produces results immediately after execution, similar to pandas. The lazy API is similar to Spark, where a plan is formed upon execution of a query",
+  "full_content": "I'm trying to display the full width of column in polars dataframe. Given the following polars dataframe: import polars as pl df = pl.DataFrame({ 'column_1': ['TF-IDF embeddings are done on the initial corpus, with no additional N-Gram representations or further preprocessing', 'In the eager API, the expression is evaluated immediately. The eager API produces results immediately after execution, similar to pandas. The lazy API is similar to Spark, where a plan is formed upon execution of a query, but the plan does not actually access the data until the collect method is called to execute the query in parallel across all CPU cores. In simple terms: Lazy execution means that an expression is not immediately evaluated.'], 'column_2': ['Document clusterings may misrepresent the visualization of document clusterings due to dimensionality reduction (visualization is pleasing for its own sake - rather than for prediction/inference)', 'Polars has two APIs, eager and lazy. In the eager API, the expression is evaluated immediately. The eager API produces results immediately after execution, similar to pandas. The lazy API is similar to Spark, where a plan is formed upon execution of a query, but the plan does not actually access the data until the collect method is called to execute the query in parallel across all CPU cores. In simple terms: Lazy execution means that an expression is not immediately evaluated.'] }) I tried the following: pl.Config.set_fmt_str_lengths = 200 pl.Config.s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to show full column width of a Polars dataframe?",
+   "source": "https://stackoverflow.com/questions/75929721/how-to-show-full-column-width-of-a-polars-dataframe",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "api-evangelist/polars",
+  "url": "https://github.com/api-evangelist/polars",
+  "snippet": "Polars — independent third-party profile of a public API surface, by API Evangelist. Polars is a blazingly fast, open-source DataFrame library and query engine written in Rust, with first-party bindings for Python, Rust, Node.js, and R. It provides lazy and eager execution, streaming for larger-than-memory datasets, automatic query optimization, mu\n...\nGitHub - api-evangelist/polars: Polars — independent third-party profile of a public API surface, by API Evangelist. Polars is a blazingly fast, ",
+  "full_content": "Polars — independent third-party profile of a public API surface, by API Evangelist. Polars is a blazingly fast, open-source DataFrame library and query engine written in Rust, with first-party bindings for Python, Rust, Node.js, and R. It provides lazy and eager execution, streaming for larger-than-memory datasets, automatic query optimization, mu\n...\nGitHub - api-evangelist/polars: Polars — independent third-party profile of a public API surface, by API Evangelist. Polars is a blazingly fast, open-source DataFrame library and query engine written in Rust, with first-party bindings for Python, Rust, Node.js, and R. It provides lazy and eager execution, streaming for larger-than-memory datasets, automatic query optimization, mu · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Op\n...\nanother tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date .gitignore .gitignore README.md README.md View all files Repository files navigation Polars About this repository This is not our API. This repository is an independent, third-party profile of a company's publicly available API surface, maintained by API Evangelist . API Evangelist does not operate, host, resell, or support this company's APIs, and is not affiliated wit\n...\nom so your team can see the same surface we did, and we will take the listing down on request while you work through it. Full detail: Where this data comes from Polars is a blazingly fast, open-source DataFrame library and query engine written in Rust, with first-party bindings for Python, Rust, Node.js, and R. It provides lazy and eager execution, streaming for larger-than-memory datasets, automatic query optimization, multi-threading, and the Apache Arrow columnar memory format. Polars Cloud extends the same DataFrame API to managed and on-premise distributed compute with zero code changes. The project is developed by pola-rs and backed by Accel and Bain Capital Ventures. Areas: Company · ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "api-evangelist/polars",
+   "source": "https://github.com/api-evangelist/polars",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Lazy vs. eager execution — Python array API standard 2023.12 doc…",
+  "url": "https://data-apis.org/array-api/latest/design_topics/lazy_eager.html",
+  "snippet": "While the execution model for implementations is out of scope of this standard, there are a few aspects of lazy (or graph-based) execution as contrasted …\n...\nLazy vs. eager execution — Python array API standard 2025.12 documentation Skip to content Lazy vs. eager execution ¶ While the execution model for implementations is out of scope of this standard, there are a few aspects of lazy (or graph-based) execution as contrasted to eager execution that may have an impact on the prescribed semantics",
+  "full_content": "While the execution model for implementations is out of scope of this standard, there are a few aspects of lazy (or graph-based) execution as contrasted …\n...\nLazy vs. eager execution — Python array API standard 2025.12 documentation Skip to content Lazy vs. eager execution ¶ While the execution model for implementations is out of scope of this standard, there are a few aspects of lazy (or graph-based) execution as contrasted to eager execution that may have an impact on the prescribed semantics of individual APIs, and will therefore show up in the API specification. One important difference is data-dependent or value-dependent behavior, as described in Data-dependent output shapes . Because such behavior is hard to implement, implementers may choose to omit such APIs from their library. Another difference is when the Python language itself prescr\n...\nin Data-dependent output shapes . Because such behavior is hard to implement, implementers may choose to omit such APIs from their library. Another difference is when the Python language itself prescribes that a specific type must be returned. For those cases, it is not possible to return a lazy/delayed kind of object to avoid computing a value. This is the case for five dunder methods: __bool__ , __int__ , __float__ , __complex__ and __index__ . Each implementation has only two choices when one of these methods is called: Compute a value of the required type (a Python scalar of type bool , int , float or complex ), or Raise an exception. When an implementation is 100% lazy, for example when\n...\nible and hence such an implementation has no choice but to raise an exception. For a “mostly lazy” implementation, it may make sense to trigger execution instead - but it is not required to, both choices are valid. A common code construct where this happens is conditional logic, e.g.: vals = compute_something () if all ( vals ): # The if-statement will make Python call the __bool__ method # on the result of `all(vals)`. do_something_else () Note that the API does not contain control flow constructs, as of now, that would allow avoiding the implicit __bool__ call in the example above. The only control flow-like function is where , but there’s no function like cond to replace an if -statement.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Lazy vs. eager execution — Python array API standard 2023.12 doc…",
+   "source": "https://data-apis.org/array-api/latest/design_topics/lazy_eager.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "GPU virtualization",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/GPU_virtualization",
+  "snippet": "...\n...\nss-through. Each technique presents different trade-offs regarding virtual machine to GPU consolidation ratio , graphics acceleration , rendering fidelity and feature support, portability to different hardware, isolation between virtual machines, and support for suspending/resuming and live migration . [ 1 ] [ 4 ] [ 5 ] [ 6 ] API remoting In API remoting or API forwarding, calls to graphical APIs from guest applications are forwarded to the host by remote procedure call , and the host th",
+  "full_content": "...\n...\nss-through. Each technique presents different trade-offs regarding virtual machine to GPU consolidation ratio , graphics acceleration , rendering fidelity and feature support, portability to different hardware, isolation between virtual machines, and support for suspending/resuming and live migration . [ 1 ] [ 4 ] [ 5 ] [ 6 ] API remoting In API remoting or API forwarding, calls to graphical APIs from guest applications are forwarded to the host by remote procedure call , and the host then executes graphical commands from multiple guests using the host's GPU as a single user. [ 1 ] It may be considered a form of paravirtualization when combined with device emulation. [ 7 ] This technique all\n...\ntes graphical commands from multiple guests using the host's GPU as a single user. [ 1 ] It may be considered a form of paravirtualization when combined with device emulation. [ 7 ] This technique allows sharing GPU resources between multiple guests and the host when the GPU does not support hardware-assisted virtualization. It is conceptually simple to implement, but it has several disadvantages: [ 1 ] In pure API remoting, there is little isolation between virtual machines when accessing graphical APIs; isolation can be improved using paravirtualization Performance ranges from 86% to as low as 12% of native performance in applications that issue a large number of drawing calls per frame A \n...\nGPU virtualization GPU virtualization refers to technologies that allow the use of a GPU to accelerate graphics or GPGPU applications running on a virtual machine . GPU virtualization is used in various applications such as desktop virtualization , [ 1 ] cloud gaming [ 2 ] and computational science (e.g. hydrodynamics simulations). [ 3 ] GPU virtualization implementations generally involve one or more of the following techniques: device emulation, API remoting, fixed pass-through and mediated pass-through. Each technique presents different trade-offs regarding virtual machine to GPU consolidation ratio , graphics acceleration , rendering fidelity and feature support, portability to different",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GPU virtualization",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/GPU_virtualization",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "questions/tagged/gpu_page=10",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/gpu_page%3D10",
+  "snippet": "...[\n...\ng 237 1 5 11 0 votes 1 answer Performance gain of GPU when learning DNNs Currently, I learn deep neural networks on my CPU (i7-6700K) using TensorFlow without AVX2 enabled. The networks need about 3 weeks to be learned. Therefore, I am searching for a (cheap) way to speed up this process. Is it better to compile… gpu hardware asked Feb 19 '20 at 14:37 Xafer 51 4 0 votes 0 answers Which GPU instance to opt for in Google Cloud? I am looking to rent a GPU instance in Google Cloud for casua",
+  "full_content": "...[\n...\ng 237 1 5 11 0 votes 1 answer Performance gain of GPU when learning DNNs Currently, I learn deep neural networks on my CPU (i7-6700K) using TensorFlow without AVX2 enabled. The networks need about 3 weeks to be learned. Therefore, I am searching for a (cheap) way to speed up this process. Is it better to compile… gpu hardware asked Feb 19 '20 at 14:37 Xafer 51 4 0 votes 0 answers Which GPU instance to opt for in Google Cloud? I am looking to rent a GPU instance in Google Cloud for casual deep learning model training purposes and wondered about the differences between the available Nvidia Tesla versions which are Nvidia Tesla T4 Nvidia Tesla P4 Nvidia Tesla V100 Nvidia… deep-learning gpu goog\n...\narning model training purposes and wondered about the differences between the available Nvidia Tesla versions which are Nvidia Tesla T4 Nvidia Tesla P4 Nvidia Tesla V100 Nvidia… deep-learning gpu google-cloud asked Dec 14 '19 at 06:00 mausamsion 1,332 1 10 15 0 votes 1 answer Speed of training decrease by adding more GPUs I am using the distributed Tensorflow with Mirror Strategy. I am training the VGG16 based on custom Estimator. However, by increasing the number of GPUs time of training is increased. As I check, the GPUs Utilization is about 100% and it seems the… tensorflow gpu distributed asked Sep 03 '19 at 07:12 skh251 1 1 0 votes 1 answer CUDA 8.0 is compatible with my GeForce GTX 670\n...\nd May 22 '20 at 17:26 slim 115 6 0 votes 0 answers How to run list comprehensions on GPU? Is there a way to run complex list comprehensions like the following on GPU? [[x[index] if x[index]>len(x) else x[index]-1 for x in slice] if (len(slice)==1) else slice for slice,index in zip(slices,indices)] To what degree is it Possible? Do I have… numpy performance gpu asked Apr 29 '20 at 18:05 Ishmael89 91 1 1 3 0 votes 1 answer How many neural networks can a GPU run simultaneously? I am developing an application that would take feed from multiple IP cameras and run 3 different neural networks on it. I want to determine the number of such IP cameras that can I process parallelly on my GPU. deep-lear",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "questions/tagged/gpu_page=10",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/gpu_page%3D10",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

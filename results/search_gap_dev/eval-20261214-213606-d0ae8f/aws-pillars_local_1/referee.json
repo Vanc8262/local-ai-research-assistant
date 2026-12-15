@@ -1,0 +1,866 @@
+{
+  "summary": {
+    "statements": 40,
+    "cited": 40,
+    "uncited": 0,
+    "supported": 39,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.025,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The AWS Well-Architected Framework consists of six pillars: operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability .",
+      "raw": "The AWS Well-Architected Framework consists of six pillars: operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These six pillars cover the core qualities expected from modern cloud-based systems, including being secure, reliable, efficient, cost-effective, and sustainable .",
+      "raw": "These six pillars cover the core qualities expected from modern cloud-based systems, including being secure, reliable, efficient, cost-effective, and sustainable [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework helps developers build and deploy applications faster, lower risk, and make informed decisions following AWS best practices .",
+      "raw": "The framework helps developers build and deploy applications faster, lower risk, and make informed decisions following AWS best practices [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each pillar provides guidance on key concepts, design principles, and architectural best practices for designing and running workloads in the cloud .",
+      "raw": "Each pillar provides guidance on key concepts, design principles, and architectural best practices for designing and running workloads in the cloud [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework gives teams a common language for risk, cost, resilience, security, and business value .",
+      "raw": "The framework gives teams a common language for risk, cost, resilience, security, and business value [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It codifies best practices that have emerged from designing, building, and reviewing thousands of workloads on AWS .",
+      "raw": "It codifies best practices that have emerged from designing, building, and reviewing thousands of workloads on AWS [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Using the framework allows you to consistently measure your architectures against best practices .",
+      "raw": "Using the framework allows you to consistently measure your architectures against best practices [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It provides a consistent approach for evaluating architectures against the qualities you expect from cloud-based systems .",
+      "raw": "It provides a consistent approach for evaluating architectures against the qualities you expect from cloud-based systems [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework documents a set of foundational questions that help you to understand if a specific architecture aligns well with cloud best practices .",
+      "raw": "The framework documents a set of foundational questions that help you to understand if a specific architecture aligns well with cloud best practices [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It offers remediation that would be required to achieve those qualities .",
+      "raw": "It offers remediation that would be required to achieve those qualities [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework treats architecture as a living artifact, encouraging users to update documentation, diagrams, and decision records as the architecture evolves .",
+      "raw": "The framework treats architecture as a living artifact, encouraging users to update documentation, diagrams, and decision records as the architecture evolves [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Users can track improvements over time by conducting reviews at milestones and comparing results across review cycles .",
+      "raw": "Users can track improvements over time by conducting reviews at milestones and comparing results across review cycles [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework helps identify risks in a technology portfolio by reviewing workloads against best practices .",
+      "raw": "The framework helps identify risks in a technology portfolio by reviewing workloads against best practices [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It establishes a common language for discussing architectural decisions across teams .",
+      "raw": "It establishes a common language for discussing architectural decisions across teams [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Technology leaders gain visibility into risks in their technology portfolio and can identify where investment in shared capabilities will have the greatest impact .",
+      "raw": "Technology leaders gain visibility into risks in their technology portfolio and can identify where investment in shared capabilities will have the greatest impact [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework supports incremental changes before full commitment .",
+      "raw": "The framework supports incremental changes before full commitment [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "There are six pillars, and scalability is not a separate pillar but lives within Reliability .",
+      "raw": "There are six pillars, and scalability is not a separate pillar but lives within Reliability [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even a single workload, such as an S3 bucket, generates meaningful architectural questions across all six pillars .",
+      "raw": "Even a single workload, such as an S3 bucket, generates meaningful architectural questions across all six pillars [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework turns cloud architecture from opinion-based design into structured, evidence-based decision-making .",
+      "raw": "The framework turns cloud architecture from opinion-based design into structured, evidence-based decision-making [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Best practices became the core unit of guidance when the framework was refreshed .",
+      "raw": "Best practices became the core unit of guidance when the framework was refreshed [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "New lenses were introduced to guide customers who began building with generative and agentic AI .",
+      "raw": "New lenses were introduced to guide customers who began building with generative and agentic AI [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In 2026, the framework continues to change to help customers build and run secure, resilient, efficient, and sustainable workloads in the cloud .",
+      "raw": "In 2026, the framework continues to change to help customers build and run secure, resilient, efficient, and sustainable workloads in the cloud [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Updates to the framework reorganize it into Well-Architected Cloud Foundations and Well-Architected Cloud Workloads .",
+      "raw": "Updates to the framework reorganize it into Well-Architected Cloud Foundations and Well-Architected Cloud Workloads [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Account- and organization-level best practices apply across the entire environment, so customers want to assess them once and then focus each review on workloads .",
+      "raw": "Account- and organization-level best practices apply across the entire environment, so customers want to assess them once and then focus each review on workloads [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document .",
+      "raw": "The individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "All pillar guidance is now accessible from one location, reducing navigation overhead and making cross-pillar relationships easier to identify .",
+      "raw": "All pillar guidance is now accessible from one location, reducing navigation overhead and making cross-pillar relationships easier to identify [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Nearly all best practices have been updated to a new standardized format and template .",
+      "raw": "Nearly all best practices have been updated to a new standardized format and template [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Most best practices have received new and up-to-date content, and all best practices have been refreshed or tweaked .",
+      "raw": "Most best practices have received new and up-to-date content, and all best practices have been refreshed or tweaked [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A new concepts section has been added that introduces key terminology and mental models used throughout the framework .",
+      "raw": "A new concepts section has been added that introduces key terminology and mental models used throughout the framework [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Cloud Foundations provides guidance on establishing the foundational capabilities needed before applying pillar-specific best practices .",
+      "raw": "Cloud Foundations provides guidance on establishing the foundational capabilities needed before applying pillar-specific best practices [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Cloud Workloads consolidates all workload-specific content under a section that provides guidance on best practices that can be continually evaluated and tracked in your AWS workloads .",
+      "raw": "Cloud Workloads consolidates all workload-specific content under a section that provides guidance on best practices that can be continually evaluated and tracked in your AWS workloads [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "New questions have been added to the Security and Cost Optimization pillars .",
+      "raw": "New questions have been added to the Security and Cost Optimization pillars [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The latest version of the framework was updated on November 16, 2026 .",
+      "raw": "The latest version of the framework was updated on November 16, 2026 [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The AWS Well-Architected Tool supports workload definition, pillar-by-pillar review, risk identification, improvement plan generation, and milestone tracking .",
+      "raw": "The AWS Well-Architected Tool supports workload definition, pillar-by-pillar review, risk identification, improvement plan generation, and milestone tracking [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The tool surfaces risk and forces users to justify decisions .",
+      "raw": "The tool surfaces risk and forces users to justify decisions [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Risks identified by the tool are classified by severity as High, Medium, or Low .",
+      "raw": "Risks identified by the tool are classified by severity as High, Medium, or Low [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "An improvement plan can be generated that prioritizes high-risk items and maps each to AWS best practices .",
+      "raw": "An improvement plan can be generated that prioritizes high-risk items and maps each to AWS best practices [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A milestone can be saved to baseline the workload so future reviews can measure real progress .",
+      "raw": "A milestone can be saved to baseline the workload so future reviews can measure real progress [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Activity must be visible through CloudTrail and CloudWatch (logging, metrics, alerts) under the Operational Excellence pillar .",
+      "raw": "Activity must be visible through CloudTrail and CloudWatch (logging, metrics, alerts) under the Operational Excellence pillar [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The workload can be recovered after failure under the Reliability pillar .",
+      "raw": "The workload can be recovered after failure under the Reliability pillar [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The AWS Well-Architected Framework consists of six pillars: operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94616,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These six pillars cover the core qualities expected from modern cloud-based systems, including being secure, reliable, efficient, cost-effective, and sustainable .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.188 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.188145,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework helps developers build and deploy applications faster, lower risk, and make informed decisions following AWS best practices .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95907,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each pillar provides guidance on key concepts, design principles, and architectural best practices for designing and running workloads in the cloud .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.785; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.785482,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework gives teams a common language for risk, cost, resilience, security, and business value .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969375,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It codifies best practices that have emerged from designing, building, and reviewing thousands of workloads on AWS .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976462,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Using the framework allows you to consistently measure your architectures against best practices .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975477,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It provides a consistent approach for evaluating architectures against the qualities you expect from cloud-based systems .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.979438,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework documents a set of foundational questions that help you to understand if a specific architecture aligns well with cloud best practices .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974893,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It offers remediation that would be required to achieve those qualities .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935641,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework treats architecture as a living artifact, encouraging users to update documentation, diagrams, and decision records as the architecture evolves .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976224,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Users can track improvements over time by conducting reviews at milestones and comparing results across review cycles .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.982; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.982108,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework helps identify risks in a technology portfolio by reviewing workloads against best practices .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973653,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It establishes a common language for discussing architectural decisions across teams .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976045,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Technology leaders gain visibility into risks in their technology portfolio and can identify where investment in shared capabilities will have the greatest impact .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932116,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework supports incremental changes before full commitment .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973453,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "There are six pillars, and scalability is not a separate pillar but lives within Reliability .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957911,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even a single workload, such as an S3 bucket, generates meaningful architectural questions across all six pillars .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958105,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework turns cloud architecture from opinion-based design into structured, evidence-based decision-making .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977832,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Best practices became the core unit of guidance when the framework was refreshed .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.981; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980579,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "New lenses were introduced to guide customers who began building with generative and agentic AI .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970086,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In 2026, the framework continues to change to help customers build and run secure, resilient, efficient, and sustainable workloads in the cloud .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95358,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Updates to the framework reorganize it into Well-Architected Cloud Foundations and Well-Architected Cloud Workloads .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974499,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Account- and organization-level best practices apply across the entire environment, so customers want to assess them once and then focus each review on workloads .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920483,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974764,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "All pillar guidance is now accessible from one location, reducing navigation overhead and making cross-pillar relationships easier to identify .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978619,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Nearly all best practices have been updated to a new standardized format and template .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967834,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Most best practices have received new and up-to-date content, and all best practices have been refreshed or tweaked .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959294,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A new concepts section has been added that introduces key terminology and mental models used throughout the framework .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97887,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cloud Foundations provides guidance on establishing the foundational capabilities needed before applying pillar-specific best practices .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967003,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cloud Workloads consolidates all workload-specific content under a section that provides guidance on best practices that can be continually evaluated and tracked in your AWS workloads .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965376,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "New questions have been added to the Security and Cost Optimization pillars .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945601,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The latest version of the framework was updated on November 16, 2026 .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961109,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The AWS Well-Architected Tool supports workload definition, pillar-by-pillar review, risk identification, improvement plan generation, and milestone tracking .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977961,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The tool surfaces risk and forces users to justify decisions .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962418,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Risks identified by the tool are classified by severity as High, Medium, or Low .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97302,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "An improvement plan can be generated that prioritizes high-risk items and maps each to AWS best practices .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.980; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980387,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A milestone can be saved to baseline the workload so future reviews can measure real progress .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.984; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.983945,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Activity must be visible through CloudTrail and CloudWatch (logging, metrics, alerts) under the Operational Excellence pillar .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941249,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The workload can be recovered after failure under the Reliability pillar .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959385,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

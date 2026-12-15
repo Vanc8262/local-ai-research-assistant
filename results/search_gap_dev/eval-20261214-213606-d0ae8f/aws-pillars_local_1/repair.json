@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 43,
+    "uncited": 0,
+    "supported": 38,
+    "partial": 3,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.884,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 40,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 40,
+    "uncited": 0,
+    "supported": 40,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 40,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "These six pillars cover the core qualities expected from modern cloud-based systems, including being secure, reliable, efficient, cost-effective, and sustainable .",
+      "after": "These six pillars cover the core qualities expected from modern cloud-based systems, including being secure, reliable, efficient, cost-effective, and sustainable [6].",
+      "reason": "The source explicitly lists these five qualities as the core goals of the framework, matching the claim."
+    },
+    {
+      "action": "removed",
+      "before": "Sustainability was added as the sixth pillar in October 2022 .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.67, confidence 0.08); The source confirms the Sustainability Pillar was added on October 20, 2022."
+    },
+    {
+      "action": "cited",
+      "before": "The workload can be recovered after failure under the Reliability pillar .",
+      "after": "The workload can be recovered after failure under the Reliability pillar [7].",
+      "reason": "The passage explicitly states that the Reliability pillar covers recovering from failure."
+    },
+    {
+      "action": "removed",
+      "before": "Encryption, access control, versioning, and lifecycle policies are assessed under the Security pillar for an S3 workload .",
+      "after": "",
+      "reason": "The passages list the specific S3 features under the 'Security' heading in a summary context but do not explicitly state that these features are assessed under the Security pillar in a way that confirms the claim as a definitive rule of the framework."
+    },
+    {
+      "action": "removed",
+      "before": "Lifecycle policies are also part of the Cost Optimization pillar assessment for an S3 workload .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.79, confidence 0.27); The passage explicitly lists lifecycle policies as a question under the Cost Optimization pillar."
+    }
+  ]
+}

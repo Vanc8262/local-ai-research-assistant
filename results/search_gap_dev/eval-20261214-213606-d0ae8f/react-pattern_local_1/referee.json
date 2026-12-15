@@ -1,0 +1,1769 @@
+{
+  "summary": {
+    "statements": 83,
+    "cited": 83,
+    "uncited": 0,
+    "supported": 83,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "ReAct prompting is a specific technique designed to guide an LLM to follow a paradigm of thought, action, and observation loops .",
+      "raw": "ReAct prompting is a specific technique designed to guide an LLM to follow a paradigm of thought, action, and observation loops [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each result before deciding what to do next .",
+      "raw": "ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each result before deciding what to do next [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The primary function of ReAct prompting is to instruct an LLM to follow the ReAct loop and establish which tools can be used\u2014that is, which actions can be taken .",
+      "raw": "The primary function of ReAct prompting is to instruct an LLM to follow the ReAct loop and establish which tools can be used\u2014that is, which actions can be taken [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "ReAct agents typically use some variant of ReAct prompting, whether in the system prompt provided to the LLM or in the context of the user query itself .",
+      "raw": "ReAct agents typically use some variant of ReAct prompting, whether in the system prompt provided to the LLM or in the context of the user query itself [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A ReAct prompt is a few-shot prompt with a handful of example trajectories, each a question followed by interleaved Thought, Action, and Observation lines .",
+      "raw": "A ReAct prompt is a few-shot prompt with a handful of example trajectories, each a question followed by interleaved Thought, Action, and Observation lines [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a new question is given, the model writes a thought and an action, then stops .",
+      "raw": "When a new question is given, the model writes a thought and an action, then stops [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Controller code parses the action, runs the matching tool, appends the result as the next observation, and calls the model again with the updated context .",
+      "raw": "Controller code parses the action, runs the matching tool, appends the result as the next observation, and calls the model again with the updated context [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting, whether in the system prompt provided to the LLM or in the context of the user query itself .",
+      "raw": "To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting, whether in the system prompt provided to the LLM or in the context of the user query itself [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When and how to end the reasoning loop is an important consideration in the design of a ReAct agent .",
+      "raw": "When and how to end the reasoning loop is an important consideration in the design of a ReAct agent [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Establishing a maximum number of loop iterations is a simple way to limit latency, costs, and token usage, and avoid the possibility of an endless loop .",
+      "raw": "Establishing a maximum number of loop iterations is a simple way to limit latency, costs, and token usage, and avoid the possibility of an endless loop [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, the loop can be set to end when some specific condition is met, such as when the model has identified a potential final answer that exceeds a certain confidence threshold .",
+      "raw": "Conversely, the loop can be set to end when some specific condition is met, such as when the model has identified a potential final answer that exceeds a certain confidence threshold [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Whenever those end conditions have been met, provide the user with the final output in response to their initial query .",
+      "raw": "Whenever those end conditions have been met, provide the user with the final output in response to their initial query [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As with many uses of LLMs, as reasoning models employing chain of thought reasoning before determining a final output, ReAct agents are often prompted to conduct their reasoning process within a \u201cscratchpad\u201d .",
+      "raw": "As with many uses of LLMs, as reasoning models employing chain of thought reasoning before determining a final output, ReAct agents are often prompted to conduct their reasoning process within a \u201cscratchpad\u201d [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "ReAct prompting\u2019s primary function is to instruct an LLM to follow the ReAct loop and establish which tools can be used\u2014that is, which actions can be taken .",
+      "raw": "ReAct prompting\u2019s primary function is to instruct an LLM to follow the ReAct loop and establish which tools can be used\u2014that is, which actions can be taken [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Without function calling, an LLM can only talk about doing things .",
+      "raw": "Without function calling, an LLM can only talk about doing things [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "With it, the model becomes the reasoning layer in a system that actually does things .",
+      "raw": "With it, the model becomes the reasoning layer in a system that actually does things [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This capability powers every serious AI agent .",
+      "raw": "This capability powers every serious AI agent [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Code interpreters, web search, database queries, API integrations, file operations .",
+      "raw": "Code interpreters, web search, database queries, API integrations, file operations [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For complex agent workflows, consider frameworks that handle orchestration: ReAct pattern : Reasoning \u2192 Action \u2192 Observation loop .",
+      "raw": "For complex agent workflows, consider frameworks that handle orchestration: ReAct pattern : Reasoning \u2192 Action \u2192 Observation loop [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "ReAct prompting is a specific prompting technique designed to guide an LLM to follow the ReAct paradigm of thought, action and observation loops .",
+      "raw": "ReAct prompting is a specific prompting technique designed to guide an LLM to follow the ReAct paradigm of thought, action and observation loops [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While the explicit use of conventional ReAct prompting methods is not strictly necessary to build a ReAct agent, most ReAct-based agents implement or at least take direct inspiration from it .",
+      "raw": "While the explicit use of conventional ReAct prompting methods is not strictly necessary to build a ReAct agent, most ReAct-based agents implement or at least take direct inspiration from it [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "First outlined in the original ReAct paper, ReAct ... d the loop .",
+      "raw": "First outlined in the original ReAct paper, ReAct ... d the loop [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Establishing a maximum number of loop iterations is a simple way to limit latency, costs and token usage, and avoid the possibility of an endless loop .",
+      "raw": "Establishing a maximum number of loop iterations is a simple way to limit latency, costs and token usage, and avoid the possibility of an endless loop [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting , whether in the system prompt provided to the LLM or in the context of the user query itself .",
+      "raw": "To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting , whether in the system prompt provided to the LLM or in the context of the user query itself [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Output final answer: Whenever those end conditions have been met, provide the user with the final output in response to their initial query .",
+      "raw": "Output final answer: Whenever those end conditions have been met, provide the user with the final output in response to their initial query [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As with many uses of LLMs, as reasoning models employing chain of thought reasoning before determining a final output, ReAct agents are often prompted to conduct their reasoning process within a \u201cscratchpad.\u201d A classic demonstration of ReAct prompting is the system prompt for the prebuilt ZERO_SHOT_REACT-DESCRIPTION ReAct agent module in Langchain \u2019s LangGraph.",
+      "raw": "As with many uses of LLMs, as reasoning models employing chain of thought reasoning before determining a final output, ReAct agents are often prompted to conduct their reasoning process within a \u201cscratchpad.\u201d [1] A classic demonstration of ReAct prompting is the system prompt for the prebuilt ZERO_SHOT_REACT-DESCRIPTION ReAct agent module in Langchain \u2019s LangGraph.",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It\u2019s called \u201c zero-shot \u201d because .",
+      "raw": "It\u2019s called \u201c zero-shot \u201d because [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "ReAct Prompting ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each result before deciding wha\u2026 .",
+      "raw": "ReAct Prompting ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each result before deciding wha\u2026 [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Try it now Back to Ultralytics Glossary ReAct Prompting ReAct prompting has an LLM alternate between writing a thought about the task, taking an action such as a search or a tool call, and reading the observation that the action returns, repeating the cycle until it can answer .",
+      "raw": "Try it now Back to Ultralytics Glossary ReAct Prompting ReAct prompting has an LLM alternate between writing a thought about the task, taking an action such as a search or a tool call, and reading the observation that the action returns, repeating the cycle until it can answer [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The best HotpotQA result, 35.1%, came from combining the two: falling back from ReAct to self-consistent chain-of-thought when ReAct failed to answer within a set number of steps .",
+      "raw": "The best HotpotQA result, 35.1%, came from combining the two: falling back from ReAct to self-consistent chain-of-thought when ReAct failed to answer within a set number of steps [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "ReAct in Modern Agents # Current LLM APIs build the action step into the model through function calling : the model emits a structured tool call instead of a line of text, the application runs it and returns the result, and the loop is the same Thought-Action-Observation cycle .",
+      "raw": "ReAct in Modern Agents # Current LLM APIs build the action step into the model through function calling : the model emits a structured tool call instead of a line of text, the application runs it and returns the result, and the loop is the same Thought-Action-Observation cycle [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Tools reach far beyond search, including code execution, databases, browsers in computer-use agents , and services exposed thr .",
+      "raw": "Tools reach far beyond search, including code execution, databases, browsers in computer-use agents , and services exposed thr [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "With only one or two examples in the prompt, ReAct beat imitation learning and reinforcement learning methods trained on far more data by 34 and 10 percentage points of absolute success rate on the ALFWorld household tasks and the WebShop online shopping benchmark .",
+      "raw": "With only one or two examples in the prompt, ReAct beat imitation learning and reinforcement learning methods trained on far more data by 34 and 10 percentage points of absolute success rate on the ALFWorld household tasks and the WebShop online shopping benchmark [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Today's tool-using AI agents run the same loop .",
+      "raw": "Today's tool-using AI agents run the same loop [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "How ReAct Works # A ReAct prompt is a few-shot prompt with a handful of example trajectories, each a question followed by interleaved Thought, Action, and Observation lines .",
+      "raw": "How ReAct Works # A ReAct prompt is a few-shot prompt with a handful of example trajectories, each a question followed by interleaved Thought, Action, and Observation lines [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Given a new question, the model writes a thought and an action, then stops .",
+      "raw": "Given a new question, the model writes a thought and an action, then stops [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Controller code parses the action, runs the matching tool, appends the result as the next observation, and calls the model again with th .",
+      "raw": "Controller code parses the action, runs the matching tool, appends the result as the next observation, and calls the model again with th [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Below is a high-level example of how the ReAct prompting approach works in practice .",
+      "raw": "Below is a high-level example of how the ReAct prompting approach works in practice [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "We will be using OpenAI for the LLM and LangChain as it already has built-in functionality that leverages the ReAct framework to build agents that perform tasks by combining the power of LLMs and different tools . ination of tools and tasks .",
+      "raw": "We will be using OpenAI for the LLM and LangChain as it already has built-in functionality that leverages the ReAct framework to build agents that perform tasks by combining the power of LLMs and different tools [3]. ination of tools and tasks [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "You can find the notebook for this code here: https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/notebooks/react.ipynb .",
+      "raw": "You can find the notebook for this code here: https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/notebooks/react.ipynb [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Beginner 2 hours Course Building Effective AI Agents Learn to build effective AI agents with ReAct patterns .",
+      "raw": "Beginner 2 hours Course Building Effective AI Agents Learn to build effective AI agents with ReAct patterns [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Covers function calling, tool integration, and agentic systems .",
+      "raw": "Covers function calling, tool integration, and agentic systems [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "From beginners to advanced practitioners .",
+      "raw": "From beginners to advanced practitioners [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When to Stop CPR: 5 Clinical Reasons Rescuers Must Know in 2026 Learn the 5 reasons to stop CPR backed by ACLS algorithm guidance, AHA termination criteria, and real rescuer scenarios for adults, children, and infants. . ty hinges on reasonable behavior, which includes stopping for accepted reasons rather than abandoning the patient .",
+      "raw": "When to Stop CPR: 5 Clinical Reasons Rescuers Must Know in 2026 Learn the 5 reasons to stop CPR backed by ACLS algorithm guidance, AHA termination criteria, and real rescuer scenarios for adults, children, and infants. [4]. ty hinges on reasonable behavior, which includes stopping for accepted reasons rather than abandoning the patient [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Pairing the clinical criteria with the documentation habits taught by the National CPR Foundation and the AHA gives you both confidence at the scene and a clean record afterward .",
+      "raw": "Pairing the clinical criteria with the documentation habits taught by the National CPR Foundation and the AHA gives you both confidence at the scene and a clean record afterward [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Throughout this article we will reference the latest 2025\u20132026 guideline updates, including the renewed emphasis on high-quality compressions, end-tidal CO2 thresholds, and shared decision-making with family members during prolonged events .",
+      "raw": "Throughout this article we will reference the latest 2025\u20132026 guideline updates, including the renewed emphasis on high-quality compressions, end-tidal CO2 thresholds, and shared decision-making with family members during prolonged events [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The American Heart Association and the National Association of EMS Physicians have published termination-of-resuscitation rules that translate uncertainty into objective, defensible criteria you can apply in seconds .",
+      "raw": "The American Heart Association and the National Association of EMS Physicians have published termination-of-resuscitation rules that translate uncertainty into objective, defensible criteria you can apply in seconds [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This guide walks through those five core reasons in plain English while connecting them to the modern acls algorithm, pediatric considerations, and the legal protections that surround Good Samaritan responders .",
+      "raw": "This guide walks through those five core reasons in plain English while connecting them to the modern acls algorithm, pediatric considerations, and the legal protections that surround Good Samaritan responders [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By the end, you will be able to articulate the five clinical reasons to stop CPR, recognize the warning signs that distinguish each one, and explain your decision to colleagues, dispatchers, or investigators with confidence .",
+      "raw": "By the end, you will be able to articulate the five clinical reasons to stop CPR, recognize the warning signs that distinguish each one, and explain your decision to colleagues, dispatchers, or investigators with confidence [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Whether you are a brand-new BLS card holder or a seasoned ICU nurse, mastering termination logic is the final piece of competent resuscitation .",
+      "raw": "Whether you are a brand-new BLS card holder or a seasoned ICU nurse, mastering termination logic is the final piece of competent resuscitation [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Let\u2019s break down each reason in detail, look at the supporting data, and finish with checklists and FAQs you can take into the next shift, classroom, or community response .",
+      "raw": "Let\u2019s break down each reason in detail, look at the supporting data, and finish with checklists and FAQs you can take into the next shift, classroom, or community response [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This is the annual summary of the International Liaison Committee on Resuscitation Consensus on Science With Treatment Recommendations; a comprehensive review was completed in 2025 .",
+      "raw": "This is the annual summary of the International Liaison Committee on Resuscitation Consensus on Science With Treatment Recommendations; a comprehensive review was completed in 2025 [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This latest summary addresses the most recent published resuscitation evidence reviewed by International Liaison Committee on Resuscitation task forces, including Basic Life Support; Advanced Life Support ... .",
+      "raw": "This latest summary addresses the most recent published resuscitation evidence reviewed by International Liaison Committee on Resuscitation task forces, including Basic Life Support; Advanced Life Support ... [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "TL;DR Function calling (also called tool use) lets LLMs invoke external functions \u2014 databases, APIs, calculators, or any code you define .",
+      "raw": "TL;DR Function calling (also called tool use) lets LLMs invoke external functions \u2014 databases, APIs, calculators, or any code you define [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This guide covers the complete implementation across OpenAI GPT, Anthropic Claude, and Google Gemini with working Python code for each .",
+      "raw": "This guide covers the complete implementation across OpenAI GPT, Anthropic Claude, and Google Gemini with working Python code for each [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "You will learn the format differences, how to handle parallel tool calls, build multi-step agent loops, manage errors gracefully, and deploy function calling in production .",
+      "raw": "You will learn the format differences, how to handle parallel tool calls, build multi-step agent loops, manage errors gracefully, and deploy function calling in production [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "All code examples are tested against the latest 2026 APIs .",
+      "raw": "All code examples are tested against the latest 2026 APIs [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Production function calling requires robust error handling .",
+      "raw": "Production function calling requires robust error handling [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Models can produce malformed arguments, call nonexistent functions, or enter infinite loops .",
+      "raw": "Models can produce malformed arguments, call nonexistent functions, or enter infinite loops [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Here are the patterns you need .",
+      "raw": "Here are the patterns you need [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Last error: { last_error } \" } Preventing Infinite Loops Models occasionally enter loops where they repeatedly call the same function .",
+      "raw": "Last error: { last_error } \" } Preventing Infinite Loops Models occasionally enter loops where they repeatedly call the same function [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This guide covers implementation from first principles . he function, returns the result, and the model incorporates it into its response.",
+      "raw": "This guide covers implementation from first principles [7]. he function, returns the result, and the model incorporates it into its response.",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This guide covers implementation from first principles .",
+      "raw": "This guide covers implementation from first principles [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "You'll learn how function calling works at the protocol level, how to define tool schemas that models understand, and how to build reliable execution loops .",
+      "raw": "You'll learn how function calling works at the protocol level, how to define tool schemas that models understand, and how to build reliable execution loops [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "We'll cover OpenAI, Anthropic, and open-source implementations, then move into advanced patterns: parallel execution, streaming with tools, error handling, and multi-step orchestration .",
+      "raw": "We'll cover OpenAI, Anthropic, and open-source implementations, then move into advanced patterns: parallel execution, streaming with tools, error handling, and multi-step orchestration [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "How Function Calling Works The model doesn't execute functions .",
+      "raw": "How Function Calling Works The model doesn't execute functions [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It generates structured output describing which function to call and what arguments to pass .",
+      "raw": "It generates structured output describing which function to call and what arguments to pass [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Your application parses this output, executes the function, and feeds the result back to the model .",
+      "raw": "Your application parses this output, executes the function, and feeds the result back to the model [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The flow: You send a prompt plus tool definitions (JSON schemas describing available functions) .",
+      "raw": "The flow: You send a prompt plus tool definitions (JSON schemas describing available functions) [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The model decides whether to respond directly or request a tool call .",
+      "raw": "The model decides whether to respond directly or request a tool call [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If it request . verbose results : Extract only fields needed for next steps Clear completed steps : In multi-turn, keep summaries not full results Split long chains : Handle in phases, each with 2-3 calls def compress_tool_result(result: dict, keep_fields: list) -> dict: \"\"\"Extract only necessary fields from verbose API responses\"\"\" return {k: result[k] for k in keep_fields if k in result} Agentic Patterns For complex agent workflows , consider frameworks that handle orchestration: ReAct pattern : Reasoning \u2192 Action \u2192 Observation loop .",
+      "raw": "If it request [7]. verbose results : Extract only fields needed for next steps Clear completed steps : In multi-turn, keep summaries not full results Split long chains : Handle in phases, each with 2-3 calls def compress_tool_result(result: dict, keep_fields: list) -> dict: \"\"\"Extract only necessary fields from verbose API responses\"\"\" return {k: result[k] for k in keep_fields if k in result} Agentic Patterns For complex agent workflows , consider frameworks that handle orchestration: ReAct pattern : Reasoning \u2192 Action \u2192 Observation loop [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "LangGraph : Graph-based agent orchestration CrewAI : Multi-agent collaboration These abstract the tool loop and add planning, memory, and coordination between multiple agents .",
+      "raw": "LangGraph : Graph-based agent orchestration CrewAI : Multi-agent collaboration These abstract the tool loop and add planning, memory, and coordination between multiple agents [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The July 28, 2026 specification removed the initialize handshake and protocol-level sessions, so any request can reach any server instance behind an ordinary load balancer .",
+      "raw": "The July 28, 2026 specification removed the initialize handshake and protocol-level sessions, so any request can reach any server instance behind an ordinary load balancer [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It also added a server/discover method and cacheable list responses .",
+      "raw": "It also added a server/discover method and cacheable list responses [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Remote tool servers are now simpler to run at scale .",
+      "raw": "Remote tool servers are now simpler to run at scale [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Maintainers have also moved to a six-month release schedule, with the next version targeted for March .",
+      "raw": "Maintainers have also moved to a six-month release schedule, with the next version targeted for March [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The tradeoff is that you now run and secure a separate server, so native function calling still fits smaller apps with only a few tools .",
+      "raw": "The tradeoff is that you now run and secure a separate server, so native function calling still fits smaller apps with only a few tools [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This capability turns AI agents into proactive assistants beyond just text generation .",
+      "raw": "This capability turns AI agents into proactive assistants beyond just text generation [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Common applications of function calling include customer support, productivity management, live data retrieval, and business process automation .",
+      "raw": "Common applications of function calling include customer support, productivity management, live data retrieval, and business process automation [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Top AI models from OpenAI, Meta, Google, and others support function calling .",
+      "raw": "Top AI models from OpenAI, Meta, Google, and others support function calling [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Best practices involve clear function definitions, strong security measures, and proper error handling .",
+      "raw": "Best practices involve clear function definitions, strong security measures, and proper error handling [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ema provides agentic AI solutions for HR, IT and finance, with 280+ pre-built AI Employees, 300+ integrations and built-in security and compliance .",
+      "raw": "Ema provides agentic AI solutions for HR, IT and finance, with 280+ pre-built AI Employees, 300+ integrations and built-in security and compliance [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "AI agent function calling is the capability of LLMs like GPT-6.2, Claude 5.5 .",
+      "raw": "AI agent function calling is the capability of LLMs like GPT-6.2, Claude 5.5 [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "ReAct prompting is a specific technique designed to guide an LLM to follow a paradigm of thought, action, and observation loops .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958044,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each result before deciding what to do next .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941636,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The primary function of ReAct prompting is to instruct an LLM to follow the ReAct loop and establish which tools can be used\u2014that is, which actions can be taken .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967973,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "ReAct agents typically use some variant of ReAct prompting, whether in the system prompt provided to the LLM or in the context of the user query itself .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95812,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A ReAct prompt is a few-shot prompt with a handful of example trajectories, each a question followed by interleaved Thought, Action, and Observation lines .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941815,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a new question is given, the model writes a thought and an action, then stops .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.913; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.912714,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Controller code parses the action, runs the matching tool, appends the result as the next observation, and calls the model again with the updated context .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.520; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.520267,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting, whether in the system prompt provided to the LLM or in the context of the user query itself .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942108,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When and how to end the reasoning loop is an important consideration in the design of a ReAct agent .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96778,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Establishing a maximum number of loop iterations is a simple way to limit latency, costs, and token usage, and avoid the possibility of an endless loop .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97266,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, the loop can be set to end when some specific condition is met, such as when the model has identified a potential final answer that exceeds a certain confidence threshold .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945304,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Whenever those end conditions have been met, provide the user with the final output in response to their initial query .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.809; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.80891,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As with many uses of LLMs, as reasoning models employing chain of thought reasoning before determining a final output, ReAct agents are often prompted to conduct their reasoning process within a \u201cscratchpad\u201d .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.851; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.85137,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "ReAct prompting\u2019s primary function is to instruct an LLM to follow the ReAct loop and establish which tools can be used\u2014that is, which actions can be taken .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959167,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without function calling, an LLM can only talk about doing things .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930216,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "With it, the model becomes the reasoning layer in a system that actually does things .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908394,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This capability powers every serious AI agent .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936068,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Code interpreters, web search, database queries, API integrations, file operations .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.772; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.771515,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For complex agent workflows, consider frameworks that handle orchestration: ReAct pattern : Reasoning \u2192 Action \u2192 Observation loop .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.897; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.897433,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "ReAct prompting is a specific prompting technique designed to guide an LLM to follow the ReAct paradigm of thought, action and observation loops .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942586,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the explicit use of conventional ReAct prompting methods is not strictly necessary to build a ReAct agent, most ReAct-based agents implement or at least take direct inspiration from it .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952344,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "First outlined in the original ReAct paper, ReAct ... d the loop .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.427; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.426858,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Establishing a maximum number of loop iterations is a simple way to limit latency, costs and token usage, and avoid the possibility of an endless loop .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974546,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting , whether in the system prompt provided to the LLM or in the context of the user query itself .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936383,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Output final answer: Whenever those end conditions have been met, provide the user with the final output in response to their initial query .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.716; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.715511,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As with many uses of LLMs, as reasoning models employing chain of thought reasoning before determining a final output, ReAct agents are often prompted to conduct their reasoning process within a \u201cscratchpad.\u201d A classic demonstration of ReAct prompting is the system prompt for the prebuilt ZERO_SHOT_REACT-DESCRIPTION ReAct agent module in Langchain \u2019s LangGraph.",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.869; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.868638,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It\u2019s called \u201c zero-shot \u201d because .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.370; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.369779,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "ReAct Prompting ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each result before deciding wha\u2026 .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.593; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.592605,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Try it now Back to Ultralytics Glossary ReAct Prompting ReAct prompting has an LLM alternate between writing a thought about the task, taking an action such as a search or a tool call, and reading the observation that the action returns, repeating the cycle until it can answer .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.640; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.640438,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The best HotpotQA result, 35.1%, came from combining the two: falling back from ReAct to self-consistent chain-of-thought when ReAct failed to answer within a set number of steps .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905075,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "ReAct in Modern Agents # Current LLM APIs build the action step into the model through function calling : the model emits a structured tool call instead of a line of text, the application runs it and returns the result, and the loop is the same Thought-Action-Observation cycle .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.800; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.79999,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Tools reach far beyond search, including code execution, databases, browsers in computer-use agents , and services exposed thr .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.491; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.491319,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "With only one or two examples in the prompt, ReAct beat imitation learning and reinforcement learning methods trained on far more data by 34 and 10 percentage points of absolute success rate on the ALFWorld household tasks and the WebShop online shopping benchmark .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916138,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Today's tool-using AI agents run the same loop .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.847; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.846534,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How ReAct Works # A ReAct prompt is a few-shot prompt with a handful of example trajectories, each a question followed by interleaved Thought, Action, and Observation lines .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.872; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.871799,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Given a new question, the model writes a thought and an action, then stops .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.876; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.876424,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Controller code parses the action, runs the matching tool, appends the result as the next observation, and calls the model again with th .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.332; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.331699,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Below is a high-level example of how the ReAct prompting approach works in practice .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.857; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.8572,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "We will be using OpenAI for the LLM and LangChain as it already has built-in functionality that leverages the ReAct framework to build agents that perform tasks by combining the power of LLMs and different tools . ination of tools and tasks .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.617; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.61695,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "You can find the notebook for this code here: https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/notebooks/react.ipynb .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957647,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Beginner 2 hours Course Building Effective AI Agents Learn to build effective AI agents with ReAct patterns .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.893; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.892793,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Covers function calling, tool integration, and agentic systems .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.865; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.865435,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "From beginners to advanced practitioners .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.743; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.743497,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When to Stop CPR: 5 Clinical Reasons Rescuers Must Know in 2026 Learn the 5 reasons to stop CPR backed by ACLS algorithm guidance, AHA termination criteria, and real rescuer scenarios for adults, children, and infants. . ty hinges on reasonable behavior, which includes stopping for accepted reasons rather than abandoning the patient .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.525; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.524755,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Pairing the clinical criteria with the documentation habits taught by the National CPR Foundation and the AHA gives you both confidence at the scene and a clean record afterward .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909792,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Throughout this article we will reference the latest 2025\u20132026 guideline updates, including the renewed emphasis on high-quality compressions, end-tidal CO2 thresholds, and shared decision-making with family members during prolonged events .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947889,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The American Heart Association and the National Association of EMS Physicians have published termination-of-resuscitation rules that translate uncertainty into objective, defensible criteria you can apply in seconds .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936001,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This guide walks through those five core reasons in plain English while connecting them to the modern acls algorithm, pediatric considerations, and the legal protections that surround Good Samaritan responders .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930528,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By the end, you will be able to articulate the five clinical reasons to stop CPR, recognize the warning signs that distinguish each one, and explain your decision to colleagues, dispatchers, or investigators with confidence .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90468,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Whether you are a brand-new BLS card holder or a seasoned ICU nurse, mastering termination logic is the final piece of competent resuscitation .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916775,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Let\u2019s break down each reason in detail, look at the supporting data, and finish with checklists and FAQs you can take into the next shift, classroom, or community response .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.781; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.780517,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This is the annual summary of the International Liaison Committee on Resuscitation Consensus on Science With Treatment Recommendations; a comprehensive review was completed in 2025 .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.813; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.813372,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This latest summary addresses the most recent published resuscitation evidence reviewed by International Liaison Committee on Resuscitation task forces, including Basic Life Support; Advanced Life Support ... .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.738; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.737545,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "TL;DR Function calling (also called tool use) lets LLMs invoke external functions \u2014 databases, APIs, calculators, or any code you define .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.841; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.841126,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This guide covers the complete implementation across OpenAI GPT, Anthropic Claude, and Google Gemini with working Python code for each .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934991,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "You will learn the format differences, how to handle parallel tool calls, build multi-step agent loops, manage errors gracefully, and deploy function calling in production .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934331,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "All code examples are tested against the latest 2026 APIs .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938964,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Production function calling requires robust error handling .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961847,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Models can produce malformed arguments, call nonexistent functions, or enter infinite loops .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950669,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Here are the patterns you need .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.461; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.460857,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Last error: { last_error } \" } Preventing Infinite Loops Models occasionally enter loops where they repeatedly call the same function .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.389; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.389361,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This guide covers implementation from first principles . he function, returns the result, and the model incorporates it into its response.",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.824; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.823635,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This guide covers implementation from first principles .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969542,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "You'll learn how function calling works at the protocol level, how to define tool schemas that models understand, and how to build reliable execution loops .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941442,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "We'll cover OpenAI, Anthropic, and open-source implementations, then move into advanced patterns: parallel execution, streaming with tools, error handling, and multi-step orchestration .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923726,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "How Function Calling Works The model doesn't execute functions .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.854; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.854394,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It generates structured output describing which function to call and what arguments to pass .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96473,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Your application parses this output, executes the function, and feeds the result back to the model .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.890; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.890464,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The flow: You send a prompt plus tool definitions (JSON schemas describing available functions) .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.818; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.817559,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The model decides whether to respond directly or request a tool call .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951727,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If it request . verbose results : Extract only fields needed for next steps Clear completed steps : In multi-turn, keep summaries not full results Split long chains : Handle in phases, each with 2-3 calls def compress_tool_result(result: dict, keep_fields: list) -> dict: \"\"\"Extract only necessary fields from verbose API responses\"\"\" return {k: result[k] for k in keep_fields if k in result} Agentic Patterns For complex agent workflows , consider frameworks that handle orchestration: ReAct pattern : Reasoning \u2192 Action \u2192 Observation loop .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.268; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.267599,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "LangGraph : Graph-based agent orchestration CrewAI : Multi-agent collaboration These abstract the tool loop and add planning, memory, and coordination between multiple agents .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.742; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.742179,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The July 28, 2026 specification removed the initialize handshake and protocol-level sessions, so any request can reach any server instance behind an ordinary load balancer .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964283,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It also added a server/discover method and cacheable list responses .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949034,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Remote tool servers are now simpler to run at scale .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976989,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Maintainers have also moved to a six-month release schedule, with the next version targeted for March .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.635; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.634821,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The tradeoff is that you now run and secure a separate server, so native function calling still fits smaller apps with only a few tools .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.907; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.906657,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This capability turns AI agents into proactive assistants beyond just text generation .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948863,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Common applications of function calling include customer support, productivity management, live data retrieval, and business process automation .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961282,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Top AI models from OpenAI, Meta, Google, and others support function calling .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92181,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Best practices involve clear function definitions, strong security measures, and proper error handling .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971713,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ema provides agentic AI solutions for HR, IT and finance, with 280+ pre-built AI Employees, 300+ integrations and built-in security and compliance .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930878,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "AI agent function calling is the capability of LLMs like GPT-6.2, Claude 5.5 .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.829; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.828942,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

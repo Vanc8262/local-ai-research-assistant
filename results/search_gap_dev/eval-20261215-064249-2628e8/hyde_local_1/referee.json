@@ -1,0 +1,459 @@
+{
+  "summary": {
+    "statements": 20,
+    "cited": 20,
+    "uncited": 0,
+    "supported": 19,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.667,
+    "errors_through": 0.05,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "HyDE (Hypothetical Document Embedding) is an extension of traditional retrieval in Retrieval Augmented Generation (RAG) where the system generates a hypothetical document before retrieval .",
+      "raw": "HyDE (Hypothetical Document Embedding) is an extension of traditional retrieval in Retrieval Augmented Generation (RAG) where the system generates a hypothetical document before retrieval [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy .",
+      "raw": "Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This approach helps overcome the limitations of short or ambiguous queries by adding richer semantic context, leading to more accurate retrieval results .",
+      "raw": "This approach helps overcome the limitations of short or ambiguous queries by adding richer semantic context, leading to more accurate retrieval results [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traditional semantic retrieval systems typically convert the user's query directly into an embedding and search for similar documents, but relevant documents that use different wording or terminology may not be retrieved because important background information or related concepts may not be present in the query .",
+      "raw": "Traditional semantic retrieval systems typically convert the user's query directly into an embedding and search for similar documents, but relevant documents that use different wording or terminology may not be retrieved because important background information or related concepts may not be present in the query [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Direct query embeddings rely heavily on the exact phrasing used by the user, which can lead to results that are only partially aligned with the intended meaning known as intent mismatch .",
+      "raw": "Direct query embeddings rely heavily on the exact phrasing used by the user, which can lead to results that are only partially aligned with the intended meaning known as intent mismatch [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HyDE addresses these challenges by first generating a richer, hypothetical document based on the query, which captures deeper semantic meaning to help the retrieval system find more relevant and contextually accurate results .",
+      "raw": "HyDE addresses these challenges by first generating a richer, hypothetical document based on the query, which captures deeper semantic meaning to help the retrieval system find more relevant and contextually accurate results [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The HyDE workflow improves semantic retrieval by expanding a user's query into a hypothetical document to enrich the query context .",
+      "raw": "The HyDE workflow improves semantic retrieval by expanding a user's query into a hypothetical document to enrich the query context [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is an advanced technique in information retrieval (IR) for RAG systems designed to improve search accuracy when little or relevant documents exist in the dataset yet .",
+      "raw": "It is an advanced technique in information retrieval (IR) for RAG systems designed to improve search accuracy when little or relevant documents exist in the dataset yet [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It leverages large language models (LLMs) to generate \"hypothetical\" documents that might answer a query, then uses their embeddings for similarity search .",
+      "raw": "It leverages large language models (LLMs) to generate \"hypothetical\" documents that might answer a query, then uses their embeddings for similarity search [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, HyDE uses an LLM to create a hypothetical answer to a query, which is turned into a vector embedding and placed in the same space as real documents .",
+      "raw": "Specifically, HyDE uses an LLM to create a hypothetical answer to a query, which is turned into a vector embedding and placed in the same space as real documents [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When you search for something, the system finds real documents that best match this hypothetical answer .",
+      "raw": "When you search for something, the system finds real documents that best match this hypothetical answer [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By Haziqa Sajid, HyDE is described as a retrieval method that uses \"fake\" documents to improve the answers of LLM and RAG .",
+      "raw": "By Haziqa Sajid, HyDE is described as a retrieval method that uses \"fake\" documents to improve the answers of LLM and RAG [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, enabling HyDE adds an extra step to the workflow, significantly enhancing the quality of information retrieval by improving the alignment of retrieved information with user needs .",
+      "raw": "However, enabling HyDE adds an extra step to the workflow, significantly enhancing the quality of information retrieval by improving the alignment of retrieved information with user needs [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While basic HyDE works well for general questions, it can struggle with domain-specific queries, like finance or healthcare, because it generates hypothetical answers based on public training data that sometimes leads to answers that don't fully capture the specialized patterns in these fields .",
+      "raw": "While basic HyDE works well for general questions, it can struggle with domain-specific queries, like finance or healthcare, because it generates hypothetical answers based on public training data that sometimes leads to answers that don't fully capture the specialized patterns in these fields [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On precise technical API queries, the model hallucinates hypothetical parameters that steer vector search completely off course .",
+      "raw": "On precise technical API queries, the model hallucinates hypothetical parameters that steer vector search completely off course [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "An unsupervised contrastively learned encoder then encodes this document into an embedding vector that identifies a neighborhood in the corpus embedding space where similar real documents are retrieved based on vector similarity .",
+      "raw": "An unsupervised contrastively learned encoder then encodes this document into an embedding vector that identifies a neighborhood in the corpus embedding space where similar real documents are retrieved based on vector similarity [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This second step grounds the generated document to the actual corpus, with the encoder's dense bottleneck filtering out the incorrect details .",
+      "raw": "This second step grounds the generated document to the actual corpus, with the encoder's dense bottleneck filtering out the incorrect details [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HyDE significantly outperforms the state-of-the-art unsupervised dense retriever Contriever and shows strong performance comparable to fine-tuned retrievers across various tasks and languages . high-dimensional embeddings require significant computational resources which can limit deployment on edge devices or systems with tight memory budgets .",
+      "raw": "HyDE significantly outperforms the state-of-the-art unsupervised dense retriever Contriever and shows strong performance comparable to fine-tuned retrievers across various tasks and languages [9]. high-dimensional embeddings require significant computational resources which can limit deployment on edge devices or systems with tight memory budgets [11].",
+      "citations": [
+        "9",
+        "11"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "More dimensions allow models to memorize noise or idiosyncrasies in the training set rather than learning generalizable patterns .",
+      "raw": "More dimensions allow models to memorize noise or idiosyncrasies in the training set rather than learning generalizable patterns [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Finally, high-dimensional embeddings suffer from the \"curse of dimensionality,\" where distance metrics become less meaningful because all data points tend to be equidistant in high-dimensional spaces .",
+      "raw": "Finally, high-dimensional embeddings suffer from the \"curse of dimensionality,\" where distance metrics become less meaningful because all data points tend to be equidistant in high-dimensional spaces [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "HyDE (Hypothetical Document Embedding) is an extension of traditional retrieval in Retrieval Augmented Generation (RAG) where the system generates a hypothetical document before retrieval .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949951,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952001,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This approach helps overcome the limitations of short or ambiguous queries by adding richer semantic context, leading to more accurate retrieval results .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944853,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditional semantic retrieval systems typically convert the user's query directly into an embedding and search for similar documents, but relevant documents that use different wording or terminology may not be retrieved because important background information or related concepts may not be present in the query .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.904; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.904357,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Direct query embeddings rely heavily on the exact phrasing used by the user, which can lead to results that are only partially aligned with the intended meaning known as intent mismatch .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936453,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE addresses these challenges by first generating a richer, hypothetical document based on the query, which captures deeper semantic meaning to help the retrieval system find more relevant and contextually accurate results .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960017,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The HyDE workflow improves semantic retrieval by expanding a user's query into a hypothetical document to enrich the query context .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941394,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is an advanced technique in information retrieval (IR) for RAG systems designed to improve search accuracy when little or relevant documents exist in the dataset yet .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946621,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It leverages large language models (LLMs) to generate \"hypothetical\" documents that might answer a query, then uses their embeddings for similarity search .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916656,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, HyDE uses an LLM to create a hypothetical answer to a query, which is turned into a vector embedding and placed in the same space as real documents .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952815,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When you search for something, the system finds real documents that best match this hypothetical answer .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929959,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By Haziqa Sajid, HyDE is described as a retrieval method that uses \"fake\" documents to improve the answers of LLM and RAG .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944465,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, enabling HyDE adds an extra step to the workflow, significantly enhancing the quality of information retrieval by improving the alignment of retrieved information with user needs .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976192,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While basic HyDE works well for general questions, it can struggle with domain-specific queries, like finance or healthcare, because it generates hypothetical answers based on public training data that sometimes leads to answers that don't fully capture the specialized patterns in these fields .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946556,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On precise technical API queries, the model hallucinates hypothetical parameters that steer vector search completely off course .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963533,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "An unsupervised contrastively learned encoder then encodes this document into an embedding vector that identifies a neighborhood in the corpus embedding space where similar real documents are retrieved based on vector similarity .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946789,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This second step grounds the generated document to the actual corpus, with the encoder's dense bottleneck filtering out the incorrect details .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905266,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE significantly outperforms the state-of-the-art unsupervised dense retriever Contriever and shows strong performance comparable to fine-tuned retrievers across various tasks and languages . high-dimensional embeddings require significant computational resources which can limit deployment on edge devices or systems with tight memory budgets .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.031 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.031277,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE significantly outperforms the state-of-the-art unsupervised dense retriever Contriever and shows strong performance comparable to fine-tuned retrievers across various tasks and languages . high-dimensional embeddings require significant computational resources which can limit deployment on edge devices or systems with tight memory budgets .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.009 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.008682,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "More dimensions allow models to memorize noise or idiosyncrasies in the training set rather than learning generalizable patterns .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.927; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927277,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Finally, high-dimensional embeddings suffer from the \"curse of dimensionality,\" where distance metrics become less meaningful because all data points tend to be equidistant in high-dimensional spaces .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948388,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

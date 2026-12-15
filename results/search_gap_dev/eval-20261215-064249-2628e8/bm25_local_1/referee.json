@@ -1,0 +1,635 @@
+{
+  "summary": {
+    "statements": 29,
+    "cited": 29,
+    "uncited": 0,
+    "supported": 28,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.034,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "BM25, also called Okapi BM25 or Best Match 25, is a probabilistic ranking function used by search engines and information retrieval systems to estimate how relevant a document is to a given query .",
+      "raw": "BM25, also called Okapi BM25 or Best Match 25, is a probabilistic ranking function used by search engines and information retrieval systems to estimate how relevant a document is to a given query [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It belongs to the broader Probabilistic Relevance Framework developed in the 1970s and 1980s by Stephen Robertson, Karen Sparck Jones, and collaborators .",
+      "raw": "It belongs to the broader Probabilistic Relevance Framework developed in the 1970s and 1980s by Stephen Robertson, Karen Sparck Jones, and collaborators [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It measures term frequency and document relevance more accurately than the traditional TF-IDF approach .",
+      "raw": "It measures term frequency and document relevance more accurately than the traditional TF-IDF approach [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The algorithm computes a relevance score using three main components: Term Frequency (TF), Inverse Document Frequency (IDF), and Document Length Normalization .",
+      "raw": "The algorithm computes a relevance score using three main components: Term Frequency (TF), Inverse Document Frequency (IDF), and Document Length Normalization [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The parameter `k\u2081` controls term-frequency saturation .",
+      "raw": "The parameter `k\u2081` controls term-frequency saturation [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Higher values of `k\u2081` give more weight to repeated terms .",
+      "raw": "Higher values of `k\u2081` give more weight to repeated terms [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Lower values flatten the curve faster, treating a term's second occurrence almost as valuable as its tenth .",
+      "raw": "Lower values flatten the curve faster, treating a term's second occurrence almost as valuable as its tenth [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Setting `k\u2081 = 0` reduces the term-frequency factor to a binary indicator, recovering the Binary Independence Model .",
+      "raw": "Setting `k\u2081 = 0` reduces the term-frequency factor to a binary indicator, recovering the Binary Independence Model [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Very large `k\u2081` causes BM25 to behave like raw tf-idf with no saturation .",
+      "raw": "Very large `k\u2081` causes BM25 to behave like raw tf-idf with no saturation [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The default `k\u2081 = 1.2` sits at the low end of the range reported as reasonably good across many experiments (`1.2 < k\u2081 < 2`) .",
+      "raw": "The default `k\u2081 = 1.2` sits at the low end of the range reported as reasonably good across many experiments (`1.2 < k\u2081 < 2`) [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When `k\u2081` is increased, the term-frequency saturation slows down, meaning raw counts matter more .",
+      "raw": "When `k\u2081` is increased, the term-frequency saturation slows down, meaning raw counts matter more [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, a lower `k\u2081` forces rapid saturation .",
+      "raw": "Conversely, a lower `k\u2081` forces rapid saturation [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If `k\u2081` is set to infinity, the term frequency impact becomes linear with no saturation .",
+      "raw": "If `k\u2081` is set to infinity, the term frequency impact becomes linear with no saturation [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The parameter `b` controls length normalization .",
+      "raw": "The parameter `b` controls length normalization [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A value of `b = 0` disables length normalization entirely .",
+      "raw": "A value of `b = 0` disables length normalization entirely [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A value of `b = 1` applies length normalization fully .",
+      "raw": "A value of `b = 1` applies length normalization fully [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Increasing `b` imposes a stronger penalty on long documents .",
+      "raw": "Increasing `b` imposes a stronger penalty on long documents [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This adjustment levels the playing field because longer documents naturally have higher raw term frequencies but are not inherently more relevant .",
+      "raw": "This adjustment levels the playing field because longer documents naturally have higher raw term frequencies but are not inherently more relevant [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The default `b = 0.75` is a compromise that works well on mixed collections .",
+      "raw": "The default `b = 0.75` is a compromise that works well on mixed collections [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Homogeneous corpora often prefer lower `b`, while corpora that span several orders of magnitude in length favor values close to `1` .",
+      "raw": "Homogeneous corpora often prefer lower `b`, while corpora that span several orders of magnitude in length favor values close to `1` [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Verbose articles benefit from higher `b`, while short product titles may need lower `b` .",
+      "raw": "Verbose articles benefit from higher `b`, while short product titles may need lower `b` [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Documents touching on several different topics in a broad way often benefit by choosing a larger `b` so that irrelevant topics are penalized .",
+      "raw": "Documents touching on several different topics in a broad way often benefit by choosing a larger `b` so that irrelevant topics are penalized [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Both parameters are tuning knobs that control how much term frequency matters and how much document length should be penalized in relevance scoring .",
+      "raw": "Both parameters are tuning knobs that control how much term frequency matters and how much document length should be penalized in relevance scoring [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "They allow precise calibration to specific collections .",
+      "raw": "They allow precise calibration to specific collections [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Optimal values depend on the type of documents and queries .",
+      "raw": "Optimal values depend on the type of documents and queries [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Domain-specific adjustments are essential, as optimal parameters vary by corpus characteristics .",
+      "raw": "Domain-specific adjustments are essential, as optimal parameters vary by corpus characteristics [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In collections with highly varied document lengths, higher `b` values enhance normalization to prevent bias toward longer documents .",
+      "raw": "In collections with highly varied document lengths, higher `b` values enhance normalization to prevent bias toward longer documents [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While most production systems use defaults of `k\u2081=1.2` and `b=0.75`, these often need adjustment based on corpus statistics and search goals .",
+      "raw": "While most production systems use defaults of `k\u2081=1.2` and `b=0.75`, these often need adjustment based on corpus statistics and search goals [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Changing `k\u2081` and `b` at query time is one of the most powerful levers for tuning search quality without reindexing .",
+      "raw": "Changing `k\u2081` and `b` at query time is one of the most powerful levers for tuning search quality without reindexing [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "BM25, also called Okapi BM25 or Best Match 25, is a probabilistic ranking function used by search engines and information retrieval systems to estimate how relevant a document is to a given query .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.069 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.069491,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It belongs to the broader Probabilistic Relevance Framework developed in the 1970s and 1980s by Stephen Robertson, Karen Sparck Jones, and collaborators .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972768,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It measures term frequency and document relevance more accurately than the traditional TF-IDF approach .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935361,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The algorithm computes a relevance score using three main components: Term Frequency (TF), Inverse Document Frequency (IDF), and Document Length Normalization .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966973,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The parameter `k\u2081` controls term-frequency saturation .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.680; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.67983,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Higher values of `k\u2081` give more weight to repeated terms .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978512,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Lower values flatten the curve faster, treating a term's second occurrence almost as valuable as its tenth .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.847; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.846799,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Setting `k\u2081 = 0` reduces the term-frequency factor to a binary indicator, recovering the Binary Independence Model .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945334,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Very large `k\u2081` causes BM25 to behave like raw tf-idf with no saturation .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.911; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.911332,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The default `k\u2081 = 1.2` sits at the low end of the range reported as reasonably good across many experiments (`1.2 < k\u2081 < 2`) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934051,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When `k\u2081` is increased, the term-frequency saturation slows down, meaning raw counts matter more .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969563,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, a lower `k\u2081` forces rapid saturation .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960309,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If `k\u2081` is set to infinity, the term frequency impact becomes linear with no saturation .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.433; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.432924,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The parameter `b` controls length normalization .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971568,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A value of `b = 0` disables length normalization entirely .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968143,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A value of `b = 1` applies length normalization fully .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.982; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.982435,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Increasing `b` imposes a stronger penalty on long documents .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967641,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This adjustment levels the playing field because longer documents naturally have higher raw term frequencies but are not inherently more relevant .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923994,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The default `b = 0.75` is a compromise that works well on mixed collections .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956235,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Homogeneous corpora often prefer lower `b`, while corpora that span several orders of magnitude in length favor values close to `1` .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966338,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Verbose articles benefit from higher `b`, while short product titles may need lower `b` .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956406,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Documents touching on several different topics in a broad way often benefit by choosing a larger `b` so that irrelevant topics are penalized .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957739,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Both parameters are tuning knobs that control how much term frequency matters and how much document length should be penalized in relevance scoring .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.913; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.912831,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "They allow precise calibration to specific collections .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974345,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Optimal values depend on the type of documents and queries .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.876; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.876427,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Domain-specific adjustments are essential, as optimal parameters vary by corpus characteristics .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934484,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In collections with highly varied document lengths, higher `b` values enhance normalization to prevent bias toward longer documents .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931569,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While most production systems use defaults of `k\u2081=1.2` and `b=0.75`, these often need adjustment based on corpus statistics and search goals .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958068,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Changing `k\u2081` and `b` at query time is one of the most powerful levers for tuning search quality without reindexing .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975488,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

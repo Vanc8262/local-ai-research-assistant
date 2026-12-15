@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 41,
+    "uncited": 0,
+    "supported": 39,
+    "partial": 1,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.951,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 41,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 40,
+    "uncited": 0,
+    "supported": 40,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 42,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "The pillar focuses on protecting workloads, identities, systems, and data through risk assessment and mitigation strategies .",
+      "after": "The pillar focuses on protecting workloads, identities, systems, and data through risk assessment and mitigation strategies [7].",
+      "reason": "The passage explicitly states that the Security pillar ensures data protection, identity management, and risk mitigation, which aligns with the claim."
+    },
+    {
+      "action": "removed",
+      "before": "Its design principles cover seven areas across seven best-practice groups .",
+      "after": "",
+      "reason": "The source states that the Security pillar has seven design principles and seven best-practice groups, but does not state that the framework as a whole covers these counts across seven areas."
+    }
+  ]
+}

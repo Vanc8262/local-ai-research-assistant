@@ -1,0 +1,520 @@
+{
+  "summary": {
+    "statements": 14,
+    "cited": 14,
+    "uncited": 0,
+    "supported": 11,
+    "not_supported": 3,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.214,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "GPTQ and AWQ are both post-training quantization methods that compress large language models to 4-bit precision, but they differ fundamentally in which weights they protect from aggressive quantization .",
+      "raw": "GPTQ and AWQ are both post-training quantization methods that compress large language models to 4-bit precision, but they differ fundamentally in which weights they protect from aggressive quantization [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "GPTQ uses second-order error compensation via an approximate inverse Hessian matrix to adjust remaining unquantized weights after rounding each column, whereas AWQ uses activation-aware per-channel scaling to protect salient weights before quantization .",
+      "raw": "GPTQ uses second-order error compensation via an approximate inverse Hessian matrix to adjust remaining unquantized weights after rounding each column, whereas AWQ uses activation-aware per-channel scaling to protect salient weights before quantization [2][3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, GPTQ modifies weights iteratively to minimize output reconstruction error ($||WX - W_qX||_F^2$) based on calibration data, while AWQ identifies the top 1% of weight channels with large activation magnitudes and scales them to maintain floating-point precision where it matters most .",
+      "raw": "Specifically, GPTQ modifies weights iteratively to minimize output reconstruction error ($||WX - W_qX||_F^2$) based on calibration data, while AWQ identifies the top 1% of weight channels with large activation magnitudes and scales them to maintain floating-point precision where it matters most [4][15].",
+      "citations": [
+        "4",
+        "15"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The two methods utilize different amounts of calibration data and exhibit distinct risks regarding overfitting .",
+      "raw": "The two methods utilize different amounts of calibration data and exhibit distinct risks regarding overfitting [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "GPTQ carries a higher risk of overfitting to that specific calibration set, which can lead to poor generalization if the data does not match the deployment domain .",
+      "raw": "GPTQ carries a higher risk of overfitting to that specific calibration set, which can lead to poor generalization if the data does not match the deployment domain [3][7].",
+      "citations": [
+        "3",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, AWQ works with a much smaller calibration set (e.g., 16 sequences) and relies on activation statistics rather than backpropagation or weight updates, resulting in minimal overfitting risk and superior generalization across unseen domains .",
+      "raw": "In contrast, AWQ works with a much smaller calibration set (e.g., 16 sequences) and relies on activation statistics rather than backpropagation or weight updates, resulting in minimal overfitting risk and superior generalization across unseen domains [3][7][13].",
+      "citations": [
+        "3",
+        "7",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In terms of computational cost during the quantization process, GPTQ can be prohibitively slow for very large models because calculating the Hessian scales as $O(n^2)$ per layer, potentially taking hours to quantize a 70B parameter model .",
+      "raw": "In terms of computational cost during the quantization process, GPTQ can be prohibitively slow for very large models because calculating the Hessian scales as $O(n^2)$ per layer, potentially taking hours to quantize a 70B parameter model [1][8].",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "AWQ is significantly faster to calibrate, often completing in minutes, because it applies analytical scaling derived from activation norms without needing to solve complex optimization problems or update weights .",
+      "raw": "AWQ is significantly faster to calibrate, often completing in minutes, because it applies analytical scaling derived from activation norms without needing to solve complex optimization problems or update weights [1][6][8].",
+      "citations": [
+        "1",
+        "6",
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, AWQ avoids mixed-precision layouts entirely by scaling weights so that uniform INT4 quantization can be used directly, whereas GPTQ produces group-wise files that may require more complex dequantization kernels depending on the serving engine .",
+      "raw": "Furthermore, AWQ avoids mixed-precision layouts entirely by scaling weights so that uniform INT4 quantization can be used directly, whereas GPTQ produces group-wise files that may require more complex dequantization kernels depending on the serving engine [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Performance differences depend heavily on the inference kernel used alongside the quantization method .",
+      "raw": "Performance differences depend heavily on the inference kernel used alongside the quantization method [14][26].",
+      "citations": [
+        "14",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Without specialized kernels like Marlin, standard AWQ implementations can sometimes run slower than standard GPTQ due to suboptimal memory access patterns .",
+      "raw": "Without specialized kernels like Marlin, standard AWQ implementations can sometimes run slower than standard GPTQ due to suboptimal memory access patterns [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, when paired with the Marlin kernel designed for Ampere/Ada/Hopper GPUs, AWQ achieves ultra-fast throughput (e.g., ~741 tok/s on an H200) that surpasses GPTQ (~712 tok/s) and offers better accuracy retention .",
+      "raw": "However, when paired with the Marlin kernel designed for Ampere/Ada/Hopper GPUs, AWQ achieves ultra-fast throughput (e.g., ~741 tok/s on an H200) that surpasses GPTQ (~712 tok/s) and offers better accuracy retention [9][26][27].",
+      "citations": [
+        "9",
+        "26",
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "GPTQ remains competitive and is preferred for extreme compression levels (3-bit or 2-bit) and legacy hardware support (e.g., Turing-era GPUs) where AWQ may be unstable or unsupported .",
+      "raw": "GPTQ remains competitive and is preferred for extreme compression levels (3-bit or 2-bit) and legacy hardware support (e.g., Turing-era GPUs) where AWQ may be unstable or unsupported [14][25].",
+      "citations": [
+        "14",
+        "25"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Finally, while both methods aim to minimize quantization error, AWQ generally demonstrates lower perplexity increases on benchmarks like WikiText-2 and outperforms GPTQ on instruction-tuned chat models due to its focus on protecting outlier-prone activation channels .",
+      "raw": "Finally, while both methods aim to minimize quantization error, AWQ generally demonstrates lower perplexity increases on benchmarks like WikiText-2 and outperforms GPTQ on instruction-tuned chat models due to its focus on protecting outlier-prone activation channels [4][5][7].",
+      "citations": [
+        "4",
+        "5",
+        "7"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "GPTQ and AWQ are both post-training quantization methods that compress large language models to 4-bit precision, but they differ fundamentally in which weights they protect from aggressive quantization .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.885; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.884773,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GPTQ uses second-order error compensation via an approximate inverse Hessian matrix to adjust remaining unquantized weights after rounding each column, whereas AWQ uses activation-aware per-channel scaling to protect salient weights before quantization .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908922,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GPTQ uses second-order error compensation via an approximate inverse Hessian matrix to adjust remaining unquantized weights after rounding each column, whereas AWQ uses activation-aware per-channel scaling to protect salient weights before quantization .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.022 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.022063,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, GPTQ modifies weights iteratively to minimize output reconstruction error ($||WX - W_qX||_F^2$) based on calibration data, while AWQ identifies the top 1% of weight channels with large activation magnitudes and scales them to maintain floating-point precision where it matters most .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack W_qX",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.714107,
+      "missing": [
+        "W_qX"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, GPTQ modifies weights iteratively to minimize output reconstruction error ($||WX - W_qX||_F^2$) based on calibration data, while AWQ identifies the top 1% of weight channels with large activation magnitudes and scales them to maintain floating-point precision where it matters most .",
+      "index": "15",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack W_qX",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.236902,
+      "missing": [
+        "W_qX"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The two methods utilize different amounts of calibration data and exhibit distinct risks regarding overfitting .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949701,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GPTQ carries a higher risk of overfitting to that specific calibration set, which can lead to poor generalization if the data does not match the deployment domain .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.773; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.772946,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GPTQ carries a higher risk of overfitting to that specific calibration set, which can lead to poor generalization if the data does not match the deployment domain .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.863; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.863162,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, AWQ works with a much smaller calibration set (e.g., 16 sequences) and relies on activation statistics rather than backpropagation or weight updates, resulting in minimal overfitting risk and superior generalization across unseen domains .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.846; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.845723,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, AWQ works with a much smaller calibration set (e.g., 16 sequences) and relies on activation statistics rather than backpropagation or weight updates, resulting in minimal overfitting risk and superior generalization across unseen domains .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.026 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.025711,
+      "missing": [
+        "16"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, AWQ works with a much smaller calibration set (e.g., 16 sequences) and relies on activation statistics rather than backpropagation or weight updates, resulting in minimal overfitting risk and superior generalization across unseen domains .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.796; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.79592,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In terms of computational cost during the quantization process, GPTQ can be prohibitively slow for very large models because calculating the Hessian scales as $O(n^2)$ per layer, potentially taking hours to quantize a 70B parameter model .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973849,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In terms of computational cost during the quantization process, GPTQ can be prohibitively slow for very large models because calculating the Hessian scales as $O(n^2)$ per layer, potentially taking hours to quantize a 70B parameter model .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.020 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.019794,
+      "missing": [
+        "n2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "AWQ is significantly faster to calibrate, often completing in minutes, because it applies analytical scaling derived from activation norms without needing to solve complex optimization problems or update weights .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.087 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.086916,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "AWQ is significantly faster to calibrate, often completing in minutes, because it applies analytical scaling derived from activation norms without needing to solve complex optimization problems or update weights .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.063 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.062628,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "AWQ is significantly faster to calibrate, often completing in minutes, because it applies analytical scaling derived from activation norms without needing to solve complex optimization problems or update weights .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.067 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.067015,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, AWQ avoids mixed-precision layouts entirely by scaling weights so that uniform INT4 quantization can be used directly, whereas GPTQ produces group-wise files that may require more complex dequantization kernels depending on the serving engine .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.618; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.618377,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Performance differences depend heavily on the inference kernel used alongside the quantization method .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96877,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Performance differences depend heavily on the inference kernel used alongside the quantization method .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972922,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without specialized kernels like Marlin, standard AWQ implementations can sometimes run slower than standard GPTQ due to suboptimal memory access patterns .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.482; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.482452,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, when paired with the Marlin kernel designed for Ampere/Ada/Hopper GPUs, AWQ achieves ultra-fast throughput (e.g., ~741 tok/s on an H200) that surpasses GPTQ (~712 tok/s) and offers better accuracy retention .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.134 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.133633,
+      "missing": [
+        "741",
+        "712"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, when paired with the Marlin kernel designed for Ampere/Ada/Hopper GPUs, AWQ achieves ultra-fast throughput (e.g., ~741 tok/s on an H200) that surpasses GPTQ (~712 tok/s) and offers better accuracy retention .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.458; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.45797,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, when paired with the Marlin kernel designed for Ampere/Ada/Hopper GPUs, AWQ achieves ultra-fast throughput (e.g., ~741 tok/s on an H200) that surpasses GPTQ (~712 tok/s) and offers better accuracy retention .",
+      "index": "27",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.084 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.084197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GPTQ remains competitive and is preferred for extreme compression levels (3-bit or 2-bit) and legacy hardware support (e.g., Turing-era GPUs) where AWQ may be unstable or unsupported .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.911; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910848,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GPTQ remains competitive and is preferred for extreme compression levels (3-bit or 2-bit) and legacy hardware support (e.g., Turing-era GPUs) where AWQ may be unstable or unsupported .",
+      "index": "25",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.011 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.01119,
+      "missing": [
+        "3-bit",
+        "2-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Finally, while both methods aim to minimize quantization error, AWQ generally demonstrates lower perplexity increases on benchmarks like WikiText-2 and outperforms GPTQ on instruction-tuned chat models due to its focus on protecting outlier-prone activation channels .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.008 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.008254,
+      "missing": [
+        "WikiText-2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Finally, while both methods aim to minimize quantization error, AWQ generally demonstrates lower perplexity increases on benchmarks like WikiText-2 and outperforms GPTQ on instruction-tuned chat models due to its focus on protecting outlier-prone activation channels .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack WikiText-2",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.520752,
+      "missing": [
+        "WikiText-2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Finally, while both methods aim to minimize quantization error, AWQ generally demonstrates lower perplexity increases on benchmarks like WikiText-2 and outperforms GPTQ on instruction-tuned chat models due to its focus on protecting outlier-prone activation channels .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.038 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.037833,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

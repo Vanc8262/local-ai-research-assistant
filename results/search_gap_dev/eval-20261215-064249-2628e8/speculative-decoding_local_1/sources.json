@@ -1,0 +1,218 @@
+[
+ {
+  "title": "Speculative Decoding: 20-50% Faster LLM Inference",
+  "url": "https://www.glukhov.org/llm-performance/optimization/speculative-decoding/",
+  "snippet": "Speculative decoding speeds up LLM inference 20-50% with zero quality loss. Draft-verify mechanics, EAGLE-3, P-EAGLE, n-gram, MTP, and setup for llama.cpp, vLLM, SGLang, TensorRT-LLM.\n...\nradeoffs, and practical setup across llama.cpp, vLLM, SGLang, and TensorRT-LLM. How Autoregressive Decoding Works (and Why It’s Slow) Before you can understand speculative decoding, you need to understand the autoregressive constraint it works around. Standard autoregressive generation processes tokens sequenti",
+  "full_content": "Speculative decoding speeds up LLM inference 20-50% with zero quality loss. Draft-verify mechanics, EAGLE-3, P-EAGLE, n-gram, MTP, and setup for llama.cpp, vLLM, SGLang, TensorRT-LLM.\n...\nradeoffs, and practical setup across llama.cpp, vLLM, SGLang, and TensorRT-LLM. How Autoregressive Decoding Works (and Why It’s Slow) Before you can understand speculative decoding, you need to understand the autoregressive constraint it works around. Standard autoregressive generation processes tokens sequentially: Run a forward pass through the model with the current context. Sample the next token from the output distribution. Append the token to the context. Repeat. Each step requires a full forward pass — loading weights from VRAM, computing attention across the entire context, and producing a single token. For a model with 70B parameters, this takes roughly 30-50ms per token on an H100.\n...\n. The model reuses tokens from its own generation history to propose continuations, particularly effective for coding workloads where patterns repeat within the same context window. MTP (Multi-Token Prediction) MTP is a specialized form of speculative decoding built directly into certain model checkpoints. Qwen 3.6 ships both standard and MTP-enabled GGUF variants. How it differs: MTP heads are baked into the model architecture during training. The model carries extra prediction heads that propose multiple future tokens in a single forward pass. There’s no separate draft model — the MTP heads are part of the target model itself. Tradeoffs: No draft model to manage — MTP is activated with --s\n...\neds retraining. Key metrics to monitor: Acceptance rate per request (should be stable around your baseline) Tokens per second with vs without speculative decoding (the actual speedup) Verification time as percentage of cycle time (should be 42-95%) Draft model forward pass time (should be < 20% of target model time) If your acceptance rate drops below 40%, disable speculative decoding for that request. The overhead is not worth it. Practical Setup Engine choice matters as much as draft strategy — see Ollama vs vLLM vs LM Studio and other local runtimes for how each runtime handles batching, API compatibility, and throughput before you pick a speculative decoding path. llama.cpp For general s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative Decoding: 20-50% Faster LLM Inference",
+   "source": "https://www.glukhov.org/llm-performance/optimization/speculative-decoding/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Speculative Decoding: Faster LLM Inference | Levelop",
+  "url": "https://levelop.dev/blog/speculative-decoding-speed-up-llm-inference",
+  "snippet": "Speculative decoding cuts LLM latency 2-3x with identical output. How draft and target models work, vLLM setup, and when it helps or hurts.\n...\nhmarked at batch size one, got excited about a 2.4x speedup, then watched it evaporate in production. Speculative decoding shines for latency-sensitive, low-concurrency serving. If your goal is maximum throughput under heavy load, look harder at batching before you reach for speculation. Frequently Asked Questions What is speculative decoding in simple t",
+  "full_content": "Speculative decoding cuts LLM latency 2-3x with identical output. How draft and target models work, vLLM setup, and when it helps or hurts.\n...\nhmarked at batch size one, got excited about a 2.4x speedup, then watched it evaporate in production. Speculative decoding shines for latency-sensitive, low-concurrency serving. If your goal is maximum throughput under heavy load, look harder at batching before you reach for speculation. Frequently Asked Questions What is speculative decoding in simple terms? + Speculative decoding is a technique that speeds up LLM text generation by having a small fast model guess several tokens ahead, then having the large model verify all those guesses at once. Correct guesses are kept and the first wrong one is fixed, so the final output matches what the large model would have produced on its own. Does s\n...\nter. How does speculative decoding work with temperature and sampling? + It works transparently. The correction step preserves the target model's sampling distribution, so temperature, top-p, and other sampling settings behave exactly as they would without speculation. You do not change your sampling code to use it. How much faster is speculative decoding? + Typical reported speedups are 2x to 3x for latency-sensitive, low-concurrency generation, and newer methods push higher on some benchmarks. The actual gain depends on the acceptance rate, the task, and your batch size. Predictable text and low concurrency see the biggest wins. What is the difference between speculative decoding and specu\n...\nd have produced on its own. I spent a while assuming this was too good to be true. Faster generation with the same quality sounds like a free lunch, and free lunches usually hide a catch. The catch here is real but small, and once it clicks, the whole idea feels obvious. This post walks through what speculative decoding is, how it works, how much speedup you should actually expect, and where it quietly fails. This is a companion to our main guide on LLM inference optimization , which covers the full landscape of techniques. Here we go deep on just one of them. Why token-by-token generation is so slow To understand what speculative decoding fixes, you have to understand the thing it works aro",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative Decoding: Faster LLM Inference | Levelop",
+   "source": "https://levelop.dev/blog/speculative-decoding-speed-up-llm-inference",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "From Tokens to Steps: Verification-Aware Speculative Decoding for ...",
+  "url": "https://arxiv.org/abs/2604.15244",
+  "snippet": "Speculative decoding (SD) accelerates large language model inference by allowing a lightweight draft model to propose outputs that a stronger target model verifies. However, its token-centric nature allows erroneous steps to propagate. Prior approaches mitigate this using external reward models, but incur additional latency, computational overhead, and limit generalizability. We propose ...\n...\nfication-Aware Speculative Decoding for Efficient Multi-Step Reasoning, by Kiran Purohit and 2 other a",
+  "full_content": "Speculative decoding (SD) accelerates large language model inference by allowing a lightweight draft model to propose outputs that a stronger target model verifies. However, its token-centric nature allows erroneous steps to propagate. Prior approaches mitigate this using external reward models, but incur additional latency, computational overhead, and limit generalizability. We propose ...\n...\nfication-Aware Speculative Decoding for Efficient Multi-Step Reasoning, by Kiran Purohit and 2 other authors View PDF HTML (experimental) Abstract: Speculative decoding (SD) accelerates large language model inference by allowing a lightweight draft model to propose outputs that a stronger target model verifies. However, its token-centric nature allows erroneous steps to propagate. Prior approaches mitigate this using external reward models, but incur additional latency, computational overhead, and limit generalizability. We propose SpecGuard, a verification-aware speculative decoding framework that performs step-level verification using only model-internal signals. At each step, SpecGuard sa\n...\nnd limit generalizability. We propose SpecGuard, a verification-aware speculative decoding framework that performs step-level verification using only model-internal signals. At each step, SpecGuard samples multiple draft candidates and selects the most consistent step, which is then validated using an ensemble of two lightweight model-internal signals: (i) an attention-based grounding score that measures attribution to the input and previously accepted steps, and (ii) a log-probability-based score that captures token-level confidence. These signals jointly determine whether a step is accepted or recomputed using the target, allocating compute selectively. Experiments across a range of reason\n...\n[2604.15244] From Tokens to Steps: Verification-Aware Speculative Decoding for Efficient Multi-Step Reasoning Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Computation and Language arXiv:2604.15244 (cs) [Submitted on 16 Apr 2026] Title: From Tokens to Steps: Verification-Aware Speculative Decoding for Efficient Multi-Step Reasoning Authors: Kiran Purohit , Ramasuri Narayanam , Soumyabrata Pal View a PDF of the paper titled From Tokens to Steps: Verification-Aware Speculative Decoding for Efficient Multi-Step Reasoning, by Kiran Purohit and 2 other authors View PDF HTML (experimental) Abstract: Speculative decoding (SD) accelerates large language",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "From Tokens to Steps: Verification-Aware Speculative Decoding for ...",
+   "source": "https://arxiv.org/abs/2604.15244",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "[2511.13732] Principled Coarse-Grained Acceptance for Speculativ…",
+  "url": "https://arxiv.org/abs/2511.13732",
+  "snippet": "Abstract:Speculative decoding accelerates autoregressive speech generation by letting a fast draft model propose tokens that a larger target model verifi…\n...\new a PDF of the paper titled Principled Coarse-Grained Acceptance for Speculative Decoding in Speech, by Moran Yanuka and 4 other authors View PDF HTML (experimental) Abstract: Speculative decoding accelerates autoregressive speech generation by letting a fast draft model propose tokens that a larger target model verifies. However, for spe",
+  "full_content": "Abstract:Speculative decoding accelerates autoregressive speech generation by letting a fast draft model propose tokens that a larger target model verifi…\n...\new a PDF of the paper titled Principled Coarse-Grained Acceptance for Speculative Decoding in Speech, by Moran Yanuka and 4 other authors View PDF HTML (experimental) Abstract: Speculative decoding accelerates autoregressive speech generation by letting a fast draft model propose tokens that a larger target model verifies. However, for speech LLMs that generate acoustic tokens, exact token matching is overly restrictive: many discrete tokens are acoustically or semantically interchangeable, reducing acceptance rates and limiting speedups. We introduce Principled Coarse-Graining (PCG), which verifies proposals at the level of Acoustic Similarity Groups (ASGs) derived from the target model's e\n...\ncing acceptance rates and limiting speedups. We introduce Principled Coarse-Graining (PCG), which verifies proposals at the level of Acoustic Similarity Groups (ASGs) derived from the target model's embedding space. By splitting each token's probability mass across the overlapping groups that contain it, we define an overlap-aware coarse-grained distribution and perform rejection sampling on the resulting group variable. This yields an exactness guarantee at the group level while allowing the accepted draft token to stand in for any member of the group in practice. On LibriTTS, PCG increases acceptance and throughput relative to standard speculative decoding and prior speech-specific relaxat\n...\ncepted draft token to stand in for any member of the group in practice. On LibriTTS, PCG increases acceptance and throughput relative to standard speculative decoding and prior speech-specific relaxations while maintaining intelligibility and speaker similarity. These results suggest acoustically aware, group-level acceptance as a simple and general way to accelerate speech token generation while maintaining speech quality. Comments: Accepted to ICASSP 2026 Subjects: Audio and Speech Processing (eess.AS) ; Machine Learning (cs.LG) Cite as: arXiv:2511.13732 [eess.AS] (or arXiv:2511.13732v4 [eess.AS] for this version) https://doi.org/10.48550/arXiv.2511.13732 Focus to learn more arXiv-issued D",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2511.13732] Principled Coarse-Grained Acceptance for Speculativ…",
+   "source": "https://arxiv.org/abs/2511.13732",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Boosting LLM Inference Speed Using Speculative Decoding",
+  "url": "https://towardsdatascience.com/boosting-llm-inference-speed-using-speculative-decoding-0cb0bf36d001/",
+  "snippet": "Each forward pass produces a new token generated by the LLM There are a few different methods for speculative decoding. The technique described in this article uses the two model approach.",
+  "full_content": "Each forward pass produces a new token generated by the LLM There are a few different methods for speculative decoding. The technique described in this article uses the two model approach.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Boosting LLM Inference Speed Using Speculative Decoding",
+   "source": "https://towardsdatascience.com/boosting-llm-inference-speed-using-speculative-decoding-0cb0bf36d001/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "How Speculative Decoding Boosts vLLM Performance by up to 2.8x |…",
+  "url": "https://blog.vllm.ai/2024/10/17/spec-decode.html",
+  "snippet": "Speculative decoding in vLLM is a powerful technique that accelerates token generation by leveraging both small and large models in tandem. In this blog,…\n...\nons. By doing this, speculative decoding accelerates generation without sacrificing accuracy, making it a lossless yet highly efficient method for optimizing LLM performance. Why can speculative decoding reduce latency? Traditionally, LLMs generate tokens one at a time in an autoregressive manner. For example, given a prompt, the model gen",
+  "full_content": "Speculative decoding in vLLM is a powerful technique that accelerates token generation by leveraging both small and large models in tandem. In this blog,…\n...\nons. By doing this, speculative decoding accelerates generation without sacrificing accuracy, making it a lossless yet highly efficient method for optimizing LLM performance. Why can speculative decoding reduce latency? Traditionally, LLMs generate tokens one at a time in an autoregressive manner. For example, given a prompt, the model generates three tokens T1, T2, T3, each requiring a separate forward pass. Speculative decoding transforms this process by allowing multiple tokens to be proposed and verified in one forward pass. Here’s how the process works: Draft Model : A smaller, more efficient model proposes tokens one by one. Target Model Verification : The larger model verifies these t\n...\nens: [\"I\", \"like\", \"cooking\", \"and\", \"traveling\"]. These are then forwarded to the target model for parallel verification. In this example, the third token, \"cooking\" (should be \"playing\"), was proposed inaccurately. As a result, only the first three tokens, [\"I\", \"like\", \"playing\"], are generated in this step. By using this approach, speculative decoding speeds up token generation, making it an effective method for both small-scale and large-scale language model deployments. How Speculative Decoding Works in vLLM In vLLM, speculative decoding is integrated with the system’s continuous batching architecture, where different requests are processed together in a single batch, enabling higher t\n...\niently, allowing speculative decoding to work seamlessly with continuous batching, which increases the overall system performance. Diagram illustrating how the draft and target runners interact within the vLLM batching system. To implement speculative decoding in vLLM, two crucial components had to be modified: Scheduler : The scheduler was adjusted to handle multiple token slots within a single forward pass, enabling the simultaneous generation and verification of several tokens. Memory Manager : The memory manager now handles the KV cache for both the draft and target models, ensuring smooth processing during speculative decoding. System architecture of speculative decoding in vLLM. Types ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How Speculative Decoding Boosts vLLM Performance by up to 2.8x |…",
+   "source": "https://blog.vllm.ai/2024/10/17/spec-decode.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Co-Designing AI Models Using Speculative Decoding for Faster LLM ...",
+  "url": "https://developer.nvidia.com/blog/co-designing-ai-models-using-speculative-decoding-for-faster-llm-inference/",
+  "snippet": "This post is the third in a series on AI model co-design. It explores how to accelerate LLM inference while maintaining accuracy using speculative decoding and offers five guidelines for selecting…\n...\nget model with many layers, both overheads are negligible, but as \\(L_\\mathrm{target}\\) decreases, the draft overhead becomes significant. For small models at low latency, therefore, DFlash or DSpark can be the optimal choice even with lower \\(AL\\). To navigate the tradeoff between \\(AL\\) and draf",
+  "full_content": "This post is the third in a series on AI model co-design. It explores how to accelerate LLM inference while maintaining accuracy using speculative decoding and offers five guidelines for selecting…\n...\nget model with many layers, both overheads are negligible, but as \\(L_\\mathrm{target}\\) decreases, the draft overhead becomes significant. For small models at low latency, therefore, DFlash or DSpark can be the optimal choice even with lower \\(AL\\). To navigate the tradeoff between \\(AL\\) and draft latency, it is crucial to benchmark both accurately. In the context of speculative decoding, this means benchmarking with realistic prompts and covering a wide set of task domains. We recommend SPEED-Bench for \\(AL\\) measurements and high performance inference frameworks such as NVIDIA TensorRT LLM to quantify draft overhead. Beyond inference performance, draft training scope and costs deserve con\n...\nthout sacrificing accuracy, see AI Model Co-Design: Hardware-Friendly LLM Design (Part 1). For an explanation of how group size (query heads per KV head), head dimension, and sequence length shape the performance of dense attention, see Co-Designing AI Model Attention for Fast, Interactive Long-Context Inference (Part 2). What is speculative decoding? Speculative decoding is a technique for accelerating the autoregressive decoding phase of LLM inference by predicting multiple tokens per iteration. A small draft model first predicts several likely next tokens. These tokens are then verified in parallel with a single pass through the larger target model. Figure 1. Speculative decoding moves LL\n...\nomputer Engineering from the University of British Columbia, and a bachelor’s degree in Electrical Engineering from the University of Washington. View all posts by Maximilian Golub About Maor Ashkenazi Maor Ashkenazi is a team leader and senior researcher at NVIDIA, focusing on LLM inference algorithms. His recent work centers on speculative decoding, bridging model research and inference systems to deliver practical end-to-end speedups. Maor has completed his doctoral studies in Computer Science at Ben-Gurion University of the Negev. He also holds a master's degree in Computer Science and a bachelor’s degree in Software Engineering, awarded summa cum laude. View all posts by Maor Ashkenazi ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Co-Designing AI Models Using Speculative Decoding for Faster LLM ...",
+   "source": "https://developer.nvidia.com/blog/co-designing-ai-models-using-speculative-decoding-for-faster-llm-inference/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Memory-Efficient Speculative Decoding with Quantized Draft KV Cache",
+  "url": "https://arxiv.org/abs/2611.20565",
+  "snippet": "Speculative decoding reduces generation cost, but it stores two KV caches: one for the target model and one for the draft model. We reduce this extra memory by quantizing the draft cache. The target cache and verifier remain in BF16, so that compression cannot change the target model's final correction rule. We first study how to divide precision between keys and values. A naive per-token ...\n...\n[2611.20565] Memory-Efficient Speculative Decoding with Quantized Draft KV Cache Skip to main conten",
+  "full_content": "Speculative decoding reduces generation cost, but it stores two KV caches: one for the target model and one for the draft model. We reduce this extra memory by quantizing the draft cache. The target cache and verifier remain in BF16, so that compression cannot change the target model's final correction rule. We first study how to divide precision between keys and values. A naive per-token ...\n...\n[2611.20565] Memory-Efficient Speculative Decoding with Quantized Draft KV Cache Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2611.20565 (cs) [Submitted on 16 Nov 2026] Title: Memory-Efficient Speculative Decoding with Quantized Draft KV Cache Authors: Saksham Gupta , Michael Li View a PDF of the paper titled Memory-Efficient Speculative Decoding with Quantized Draft KV Cache, by Saksham Gupta and 1 other authors View PDF HTML (experimental) Abstract: Speculative decoding reduces generation cost, but it stores two KV caches: one for the target model and one for the draft model. We reduce this extra memory by quantizing th\n...\nL (experimental) Abstract: Speculative decoding reduces generation cost, but it stores two KV caches: one for the target model and one for the draft model. We reduce this extra memory by quantizing the draft cache. The target cache and verifier remain in BF16, so that compression cannot change the target model's final correction rule. We first study how to divide precision between keys and values. A naive per-token quantizer makes keys appear much more sensitive: splitting a 12-bit budget, K8V4 beats K4V8 in acceptance by 10.87pp. However, with grouped per-channel keys, the gap becomes -0.25pp. A controlled Qwen test confirms that changing only the key quantizer can erase or reverse the pref\n...\nbeats K4V8 in acceptance by 10.87pp. However, with grouped per-channel keys, the gap becomes -0.25pp. A controlled Qwen test confirms that changing only the key quantizer can erase or reverse the preferred bit split. Hence, following KIVI, we propose K4V4 quantization with per-channel keys and per-token values. Across six model pairs, our method reduces draft cache memory by 66.20%, and combined memory across both caches by 23.95%. Mean acceptance drops from 57.93% to 57.14%, only 1.36% relative. Overall, quantized draft caches can make speculative decoding more memory efficient; as a predictive principle for efficient AI design, key and value precision must be co-designed with the quantizer",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Memory-Efficient Speculative Decoding with Quantized Draft KV Cache",
+   "source": "https://arxiv.org/abs/2611.20565",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Speculative Decoding's Hidden Cost: The KV Cache ... - DigitalOcean",
+  "url": "https://www.digitalocean.com/community/tutorials/speculative-decoding-kv-cache-capacity",
+  "snippet": "Speculative decoding costs KV cache capacity before it serves a request. See the measured slot cost per method and where throughput turns negative.\n...\nSpeculative Decoding's Hidden Cost: The KV Cache Capacity You Give Up, and Where Throughput Turns Negative | DigitalOcean Become a contributor for community Get paid to write technical tutorials and select a tech-focused charity to receive a matching donation. Sign Up DigitalOcean Documentation Full documentation for every DigitalOcean product. L",
+  "full_content": "Speculative decoding costs KV cache capacity before it serves a request. See the measured slot cost per method and where throughput turns negative.\n...\nSpeculative Decoding's Hidden Cost: The KV Cache Capacity You Give Up, and Where Throughput Turns Negative | DigitalOcean Become a contributor for community Get paid to write technical tutorials and select a tech-focused charity to receive a matching donation. Sign Up DigitalOcean Documentation Full documentation for every DigitalOcean product. Learn more Resources for startups and AI-native businesses The Wave has everything you need to know about building a business, from raising funding to marketing your product. Learn more The developer cloud Scale up as you grow — whether you're running one virtual machine or ten thousand. View all products Start building today From GPU-powered inference and Kubernetes to managed databases and storage, get everything you need to build, scale, and deploy intelligent applications. Sign up",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative Decoding's Hidden Cost: The KV Cache ... - DigitalOcean",
+   "source": "https://www.digitalocean.com/community/tutorials/speculative-decoding-kv-cache-capacity",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Speculative decoding",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Speculative_decoding",
+  "snippet": "...Wei, Fangyun; Zhang, Chao; Zhang, Hongyang (2025-03-04), EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty, arXiv, doi:10.48550/arXiv.2401.15077, arXiv:2401.15077, retrieved 2026-04-05 ^ \"Boost Llama 3.3 70B Inference Throughput 3x with NVIDIA TensorRT-LLM Speculative Decoding\". NVIDIA Technical Blog. 2024-12-17. Retrieved 2026-04-05. ^ Ryu, Hyun; Kim, Eric (2024-11-20). \"Closer Look at Efficient Inference Methods: A Survey of Speculative Decoding\". arXiv:2411.13157 [cs.CL].",
+  "full_content": "...Wei, Fangyun; Zhang, Chao; Zhang, Hongyang (2025-03-04), EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty, arXiv, doi:10.48550/arXiv.2401.15077, arXiv:2401.15077, retrieved 2026-04-05 ^ \"Boost Llama 3.3 70B Inference Throughput 3x with NVIDIA TensorRT-LLM Speculative Decoding\". NVIDIA Technical Blog. 2024-12-17. Retrieved 2026-04-05. ^ Ryu, Hyun; Kim, Eric (2024-11-20). \"Closer Look at Efficient Inference Methods: A Survey of Speculative Decoding\". arXiv:2411.13157 [cs.CL]....\n...\nSpeculative decoding Speculative decoding is an inference -time optimization for autoregressive large language models (LLMs) that generates multiple tokens per decoding step instead of one. A smaller draft model proposes a sequence of candidate tokens, and the larger target model verifies them in a single forward pass through a modified rejection sampling scheme. The verification preserves the target model's original output distribution , so the technique produces the same results as standard decoding while cutting latency by roughly two to three times. [ 1 ] [ 2 ] The name is an analogy to speculative execution in CPU design, where a processor runs instructions along a predicted branch befo\n...\nwas presented as an oral at the International Conference on Machine Learning in July 2023. [ 1 ] Variants SpecInfer (Miao et al., 2024) uses multiple small language models to jointly build a tree of candidate continuations rather than a single chain. The target model verifies the whole tree in parallel and keeps the longest valid path, with reported speedups of 1.5–3.5x. [ 7 ] Medusa (Cai et al., 2024) takes a different approach by not using a separate draft model at all. Extra lightweight decoding heads are attached to the target model itself, and each one predicts a token at a different future position. The candidates are evaluated through a tree-structured attention mechanism. The authors\n...\ning heads are attached to the target model itself, and each one predicts a token at a different future position. The candidates are evaluated through a tree-structured attention mechanism. The authors measured 2.2–3.6x speedup. [ 8 ] EAGLE (Li et al., 2024) performs autoregression on the target model's internal feature representations (specifically the second-to-top layer) rather than on tokens directly. On LLaMA 2 Chat 70B, this gave a 2.7–3.5x latency reduction. Later versions added dynamic draft trees (EAGLE-2) and further optimizations (EAGLE-3), reaching 3–6.5x speedup. [ 9 ] Adoption By 2024, speculative decoding had become a standard part of production LLM serving. Google uses it in t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative decoding",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Speculative_decoding",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "KV Cache Compression — TensorRT LLM",
+  "url": "https://nvidia.github.io/TensorRT-LLM/examples/llm_kv_cache_compression.html",
+  "snippet": "Speculative Decoding\n...\nKV Cache Compression — TensorRT LLM Skip to main content Back to top Ctrl + K TensorRT LLM Choose version System Settings Light Dark KV Cache Compression # Source NVIDIA/TensorRT-LLM . 1 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. 2 # SPDX-License-Identifier: Apache-2.0 3 # 4 # Licensed under the Apache License, Version 2.0 (the \"License\"); 5 # you may not use this file except in compliance with the License. 6 # You ",
+  "full_content": "Speculative Decoding\n...\nKV Cache Compression — TensorRT LLM Skip to main content Back to top Ctrl + K TensorRT LLM Choose version System Settings Light Dark KV Cache Compression # Source NVIDIA/TensorRT-LLM . 1 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. 2 # SPDX-License-Identifier: Apache-2.0 3 # 4 # Licensed under the Apache License, Version 2.0 (the \"License\"); 5 # you may not use this file except in compliance with the License. 6 # You may obtain a copy of the License at 7 # 8 # http://www.apache.org/licenses/LICENSE-2.0 9 # 10 # Unless required by applicable law or agreed to in writing, software 11 # distributed under the License is distributed on an \"AS I\n...\nLicense at 7 # 8 # http://www.apache.org/licenses/LICENSE-2.0 9 # 10 # Unless required by applicable law or agreed to in writing, software 11 # distributed under the License is distributed on an \"AS IS\" BASIS, 12 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. 13 # See the License for the specific language governing permissions and 14 # limitations under the License. 15 r \"\"\"Configure KV cache compression with TensorRT-LLM. 16 17 This example shows the available compression methods. Currently, only one KV 18 cache compression method can be enabled for each LLM instance. 19 20 NVFP4 cold-page quantization 21 ---------------------------- 22 Attention KV keeps its run\n...\nsionConfig 81 | TriAttentionKvCacheCompressionConfig , 82 ) -> None : 83 with LLM ( 84 model = model , 85 backend = \"pytorch\" , 86 trust_remote_code = True , 87 max_seq_len = 4096 , 88 max_batch_size = 4 , 89 kv_cache_config = kv_cache_config , 90 kv_cache_compression_config = compression_config , 91 ) as llm : 92 outputs = llm . generate ( 93 [ \"Explain why prefix caching helps agentic workloads.\" ], 94 SamplingParams ( max_tokens = 128 , temperature = 0.0 ), 95 ) 96 print ( outputs [ 0 ] . outputs [ 0 ] . text ) 97 98 99 def run_nvfp4_cold_page ( model : str ) -> None : 100 \"\"\"Keep active KV unchanged and quantize only Host/Disk Pages.\"\"\" 101 _generate ( 102 model , 103 KvCacheConfig ( 104",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "KV Cache Compression — TensorRT LLM",
+   "source": "https://nvidia.github.io/TensorRT-LLM/examples/llm_kv_cache_compression.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "Memory-Efficient Speculative Decoding with Quantized Draft KV Cache",
+  "url": "https://arxiv.org/pdf/2611.20565",
+  "snippet": "We build on KIVI's geometry and study asymmetric bit splitting (e.g., K8V4 vs. K4V8) in conjunction with it. While QuantSpec introduces hierarchical KV quantization for self-speculative decoding [Tiwari et al., 2025], our work addresses a different paradigm.",
+  "full_content": "We build on KIVI's geometry and study asymmetric bit splitting (e.g., K8V4 vs. K4V8) in conjunction with it. While QuantSpec introduces hierarchical KV quantization for self-speculative decoding [Tiwari et al., 2025], our work addresses a different paradigm.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Memory-Efficient Speculative Decoding with Quantized Draft KV Cache",
+   "source": "https://arxiv.org/pdf/2611.20565",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ }
+]

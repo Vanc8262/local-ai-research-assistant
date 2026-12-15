@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 25,
+    "uncited": 0,
+    "supported": 22,
+    "partial": 3,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.88,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 24,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 22,
+    "uncited": 0,
+    "supported": 22,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 22,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Different strategies are chosen based on data structure and computational constraints.",
+      "after": "",
+      "reason": "the model's quote is not in the source: The text explicitly mentions 'computational challenges' and discusses choosing specific CV strategies like rolling or forward-chaining based on data types (spatiotemporal vs others), implying strategy choice depends on these factors."
+    },
+    {
+      "action": "removed",
+      "before": "Embargoing can further reduce the risk of leakage by adding a temporal buffer around the test set .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.33, confidence 0.08); The source explicitly states that purged cross-validation uses an optional embargo to reduce leakage risk."
+    },
+    {
+      "action": "removed",
+      "before": "The choice of strategy depends on the goal, such as detecting overfitting early, providing an unbiased estimation of model performance, or managing computational costs .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.74, confidence 0.17); The passage explicitly lists these goals as benefits of adopting cross-validation."
+    }
+  ]
+}

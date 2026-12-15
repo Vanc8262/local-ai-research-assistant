@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.846,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 12,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "However, standard SHAP calculations rely on independence of input to approximate Shapley values and may misattribute importance when features are correlated, treating them as having direct edges to the target variable even if some are merely correlated .",
+      "after": "However, standard SHAP calculations rely on independence of input to approximate Shapley values and may misattribute importance when features are correlated, treating them as having direct edges to the target variable even if some are merely correlated [17].",
+      "reason": "The passage explicitly states that SHAP relies on an assumption of feature independence which leads to misattributed feature importance, directly supporting the claim."
+    },
+    {
+      "action": "removed",
+      "before": "Additionally, there are ongoing developments to improve computational efficiency, such as CUDA acceleration for GPU support in tree-based explainers and the use of Large Language Models to translate dense SHAP outputs into more interpretable narratives .",
+      "after": "",
+      "reason": "The source confirms CUDA acceleration for tree-based explainers but does not mention Large Language Models translating SHAP outputs.; The source confirms the LLM translation claim but does not mention CUDA acceleration or GPU support for tree-based explainers.; Source [13] supports the CUDA acceleration claim but lacks any mention of LLMs for narrative translation, while Source [12] supports the LLM claim but provides no information regarding CUDA acceleration."
+    }
+  ]
+}

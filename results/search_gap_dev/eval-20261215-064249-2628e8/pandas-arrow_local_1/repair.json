@@ -1,0 +1,70 @@
+{
+  "before": {
+    "claims": 85,
+    "uncited": 0,
+    "supported": 79,
+    "partial": 6,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.929,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 82,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 80,
+    "uncited": 0,
+    "supported": 80,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 80,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "In pandas 2.0, PyArrow-backed data types allow columns to be backed by PyArrow arrays instead of NumPy arrays .",
+      "after": "In pandas 2.0, PyArrow-backed data types allow columns to be backed by PyArrow arrays instead of NumPy arrays [5].",
+      "reason": "The text explicitly states that in the PyArrow Backend section, columns are backed by PyArrow arrays instead of NumPy."
+    },
+    {
+      "action": "removed",
+      "before": "The PyArrow-specific extension array supports all other PyArrow dtypes on top of the base string representation .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.34, confidence 0.07); The source explicitly states that the PyArrow-specific extension array supports all other PyArrow dtypes."
+    },
+    {
+      "action": "removed",
+      "before": "There are some incompatibilities between the two approaches .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The text describes distinct architectural differences between Pandas 2.x (Copy-on-Write, PyArrow backend) and Polars (native Arrow columnar memory), implying incompatibilities between the two approaches."
+    },
+    {
+      "action": "removed",
+      "before": "The Arrow implementation is able to perform operations faster than NumPy .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.37, confidence 0.05); The source explicitly states that Arrow can generally perform operations faster than NumPy and provides specific speed-up examples."
+    },
+    {
+      "action": "removed",
+      "before": "Pandas 2.0 can greatly increase the speed of date processing .",
+      "after": "",
+      "reason": "The source explicitly states this conclusion but contains a typo ('date' instead of 'data') and provides no specific figures in that exact sentence, whereas the claim includes 'date'."
+    },
+    {
+      "action": "removed",
+      "before": "PyArrow is an open-source software framework that provides a standard, language-independent way of representing data in memory .",
+      "after": "",
+      "reason": "The source states PyArrow is the Python implementation of Apache Arrow, which is defined as the open-source framework providing a standard way of representing data, rather than stating PyArrow itself is that framework."
+    }
+  ]
+}

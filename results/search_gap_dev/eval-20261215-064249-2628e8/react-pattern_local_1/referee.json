@@ -1,0 +1,698 @@
+{
+  "summary": {
+    "statements": 32,
+    "cited": 32,
+    "uncited": 0,
+    "supported": 31,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.031,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "ReAct prompting is a specific prompting technique designed to guide a language model to follow the paradigm of thought, action, and observation loops .",
+      "raw": "ReAct prompting is a specific prompting technique designed to guide a language model to follow the paradigm of thought, action, and observation loops [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is defined as a pattern in which a language model alternates between written reasoning steps, tool actions, and their observations, repeating the cycle until it can give a final answer .",
+      "raw": "It is defined as a pattern in which a language model alternates between written reasoning steps, tool actions, and their observations, repeating the cycle until it can give a final answer [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This pattern fuses chain-of-thought prompting, where the model reasons in text, with action-execution, where the model invokes external tools .",
+      "raw": "This pattern fuses chain-of-thought prompting, where the model reasons in text, with action-execution, where the model invokes external tools [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The core mechanic involves a tight loop of three signal types emitted in text: a Thought, which is a natural-language rationale explaining what the model knows and what it needs next; an Action, which is a structured invocation of an external tool; and an Observation, which is the string returned by executing that tool and injected back into the context .",
+      "raw": "The core mechanic involves a tight loop of three signal types emitted in text: a Thought, which is a natural-language rationale explaining what the model knows and what it needs next; an Action, which is a structured invocation of an external tool; and an Observation, which is the string returned by executing that tool and injected back into the context [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During this process, the agent generates a step-by-step reasoning process that is explicitly grounded by actions taken in the external environment and the observations that result .",
+      "raw": "During this process, the agent generates a step-by-step reasoning process that is explicitly grounded by actions taken in the external environment and the observations that result [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Rather than generating an end-to-end solution in a single pass, ReAct agents emit alternating Thought tokens for internal natural language reasoning and Action tokens for external environment interaction, such as tool calls or API invocations .",
+      "raw": "Rather than generating an end-to-end solution in a single pass, ReAct agents emit alternating Thought tokens for internal natural language reasoning and Action tokens for external environment interaction, such as tool calls or API invocations [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The system prompt instructs the model to produce a Thought before each Action, articulating what it knows, what it needs, and why it is choosing a particular tool .",
+      "raw": "The system prompt instructs the model to produce a Thought before each Action, articulating what it knows, what it needs, and why it is choosing a particular tool [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each few-shot example in the prompt typically encodes a sequence starting with the user's query, followed by an alternating pattern of Thought, Action, and Observation lines .",
+      "raw": "Each few-shot example in the prompt typically encodes a sequence starting with the user's query, followed by an alternating pattern of Thought, Action, and Observation lines [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A classic demonstration of this trace shows the model thinking about the task, taking an action like a search or tool call, reading the observation that the action returns, and repeating the cycle until it can answer .",
+      "raw": "A classic demonstration of this trace shows the model thinking about the task, taking an action like a search or tool call, reading the observation that the action returns, and repeating the cycle until it can answer [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting, whether in the system prompt provided to the LLM or in the context of the user query itself .",
+      "raw": "To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting, whether in the system prompt provided to the LLM or in the context of the user query itself [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While the explicit use of conventional ReAct prompting methods is not strictly necessary to build a ReAct agent, most ReAct-based agents implement or at least take direct inspiration from it .",
+      "raw": "While the explicit use of conventional ReAct prompting methods is not strictly necessary to build a ReAct agent, most ReAct-based agents implement or at least take direct inspiration from it [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Establishing a maximum number of loop iterations is a simple way to limit latency, costs, and token usage, and avoid the possibility of an endless loop .",
+      "raw": "Establishing a maximum number of loop iterations is a simple way to limit latency, costs, and token usage, and avoid the possibility of an endless loop [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, the loop can be set to end when some specific condition is met, such as when the model has identified a potential final answer that exceeds a certain confidence threshold .",
+      "raw": "Conversely, the loop can be set to end when some specific condition is met, such as when the model has identified a potential final answer that exceeds a certain confidence threshold [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Whenever those end conditions have been met, the system provides the user with the final output in response to their initial query .",
+      "raw": "Whenever those end conditions have been met, the system provides the user with the final output in response to their initial query [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As with many uses of LLMs, ReAct agents are often prompted to conduct their reasoning process within a scratchpad .",
+      "raw": "As with many uses of LLMs, ReAct agents are often prompted to conduct their reasoning process within a scratchpad [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The ReAct pattern LLM agents adopt combines explicit reasoning steps with external tool calls in a tight iterative loop instead of generating a final answer in one shot .",
+      "raw": "The ReAct pattern LLM agents adopt combines explicit reasoning steps with external tool calls in a tight iterative loop instead of generating a final answer in one shot [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This interleaved loop continues until the model determines it has sufficient information to produce a final answer .",
+      "raw": "This interleaved loop continues until the model determines it has sufficient information to produce a final answer [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The ReAct framework combines reasoning (Thought) and environment interaction (Action) to enable agents to perform tasks .",
+      "raw": "The ReAct framework combines reasoning (Thought) and environment interaction (Action) to enable agents to perform tasks [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Implementing such an agent involves careful prompt engineering, parsing the LLM's structured output, executing actions, and managing the iterative loop .",
+      "raw": "Implementing such an agent involves careful prompt engineering, parsing the LLM's structured output, executing actions, and managing the iterative loop [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In practice, these strategies are combined, and many systems use agent planning to produce a rough outline and then run ReAct loops for each step .",
+      "raw": "In practice, these strategies are combined, and many systems use agent planning to produce a rough outline and then run ReAct loops for each step [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "ReAct prompting closes the loop by feeding real environment feedback back into the context, so each subsequent reasoning step is grounded in actual results rather than the model's priors .",
+      "raw": "ReAct prompting closes the loop by feeding real environment feedback back into the context, so each subsequent reasoning step is grounded in actual results rather than the model's priors [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Grounding is essential because reasoning without action leads to hallucinations, and action without reasoning blindly triggers APIs based on unstated assumptions .",
+      "raw": "Grounding is essential because reasoning without action leads to hallucinations, and action without reasoning blindly triggers APIs based on unstated assumptions [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Debuggability is also a key benefit because the thought lines serve as a built-in trace when an agent fails .",
+      "raw": "Debuggability is also a key benefit because the thought lines serve as a built-in trace when an agent fails [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Composability allows engineers to swap a search API for a SQL query without changing the loop .",
+      "raw": "Composability allows engineers to swap a search API for a SQL query without changing the loop [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Error recovery ensures that if a tool returns an error, it is captured as an observation so the model can react to what it sees in context .",
+      "raw": "Error recovery ensures that if a tool returns an error, it is captured as an observation so the model can react to what it sees in context [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The ReAct authors noted that letting the model query outside information cut made-up facts and chained errors seen when chain of thought runs alone .",
+      "raw": "The ReAct authors noted that letting the model query outside information cut made-up facts and chained errors seen when chain of thought runs alone [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "ReAct became the foundational pattern for most modern tool-using AI agents after being first described in a 2022 research paper .",
+      "raw": "ReAct became the foundational pattern for most modern tool-using AI agents after being first described in a 2022 research paper [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Today's tool-using AI agents run the same loop, utilizing function calling capabilities where the model emits a structured tool call instead of a line of text, the application runs it, returns the result, and the loop repeats .",
+      "raw": "Today's tool-using AI agents run the same loop, utilizing function calling capabilities where the model emits a structured tool call instead of a line of text, the application runs it, returns the result, and the loop repeats [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "With only one or two examples in the prompt, ReAct beat imitation learning and reinforcement learning methods trained on far more data on specific benchmarks .",
+      "raw": "With only one or two examples in the prompt, ReAct beat imitation learning and reinforcement learning methods trained on far more data on specific benchmarks [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "ReAct is reactive, not deliberative, meaning it is suitable for execution but may need to be paired with a planner for multi-hour tasks .",
+      "raw": "ReAct is reactive, not deliberative, meaning it is suitable for execution but may need to be paired with a planner for multi-hour tasks [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Common misconceptions include believing it is just few-shot prompting, whereas it specifically alternates free-form reasoning statements with structured action requests .",
+      "raw": "Common misconceptions include believing it is just few-shot prompting, whereas it specifically alternates free-form reasoning statements with structured action requests [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The pattern is tool-agnostic, meaning actions can be anything from a database transaction to a message send or unit test run .",
+      "raw": "The pattern is tool-agnostic, meaning actions can be anything from a database transaction to a message send or unit test run [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "ReAct prompting is a specific prompting technique designed to guide a language model to follow the paradigm of thought, action, and observation loops .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.911; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.911316,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is defined as a pattern in which a language model alternates between written reasoning steps, tool actions, and their observations, repeating the cycle until it can give a final answer .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964124,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This pattern fuses chain-of-thought prompting, where the model reasons in text, with action-execution, where the model invokes external tools .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948733,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The core mechanic involves a tight loop of three signal types emitted in text: a Thought, which is a natural-language rationale explaining what the model knows and what it needs next; an Action, which is a structured invocation of an external tool; and an Observation, which is the string returned by executing that tool and injected back into the context .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967669,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During this process, the agent generates a step-by-step reasoning process that is explicitly grounded by actions taken in the external environment and the observations that result .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965832,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rather than generating an end-to-end solution in a single pass, ReAct agents emit alternating Thought tokens for internal natural language reasoning and Action tokens for external environment interaction, such as tool calls or API invocations .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956065,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The system prompt instructs the model to produce a Thought before each Action, articulating what it knows, what it needs, and why it is choosing a particular tool .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961722,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each few-shot example in the prompt typically encodes a sequence starting with the user's query, followed by an alternating pattern of Thought, Action, and Observation lines .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.887; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.886511,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A classic demonstration of this trace shows the model thinking about the task, taking an action like a search or tool call, reading the observation that the action returns, and repeating the cycle until it can answer .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.812; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.811942,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting, whether in the system prompt provided to the LLM or in the context of the user query itself .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942108,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the explicit use of conventional ReAct prompting methods is not strictly necessary to build a ReAct agent, most ReAct-based agents implement or at least take direct inspiration from it .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954609,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Establishing a maximum number of loop iterations is a simple way to limit latency, costs, and token usage, and avoid the possibility of an endless loop .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97266,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, the loop can be set to end when some specific condition is met, such as when the model has identified a potential final answer that exceeds a certain confidence threshold .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940203,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Whenever those end conditions have been met, the system provides the user with the final output in response to their initial query .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909334,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As with many uses of LLMs, ReAct agents are often prompted to conduct their reasoning process within a scratchpad .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928026,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The ReAct pattern LLM agents adopt combines explicit reasoning steps with external tool calls in a tight iterative loop instead of generating a final answer in one shot .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960409,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This interleaved loop continues until the model determines it has sufficient information to produce a final answer .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.899; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.898582,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The ReAct framework combines reasoning (Thought) and environment interaction (Action) to enable agents to perform tasks .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960377,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Implementing such an agent involves careful prompt engineering, parsing the LLM's structured output, executing actions, and managing the iterative loop .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938337,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In practice, these strategies are combined, and many systems use agent planning to produce a rough outline and then run ReAct loops for each step .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96351,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "ReAct prompting closes the loop by feeding real environment feedback back into the context, so each subsequent reasoning step is grounded in actual results rather than the model's priors .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960739,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Grounding is essential because reasoning without action leads to hallucinations, and action without reasoning blindly triggers APIs based on unstated assumptions .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.842; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.84247,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Debuggability is also a key benefit because the thought lines serve as a built-in trace when an agent fails .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960878,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Composability allows engineers to swap a search API for a SQL query without changing the loop .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950165,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Error recovery ensures that if a tool returns an error, it is captured as an observation so the model can react to what it sees in context .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.172 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.17169,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The ReAct authors noted that letting the model query outside information cut made-up facts and chained errors seen when chain of thought runs alone .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965961,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "ReAct became the foundational pattern for most modern tool-using AI agents after being first described in a 2022 research paper .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960152,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Today's tool-using AI agents run the same loop, utilizing function calling capabilities where the model emits a structured tool call instead of a line of text, the application runs it, returns the result, and the loop repeats .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.782; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.781833,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "With only one or two examples in the prompt, ReAct beat imitation learning and reinforcement learning methods trained on far more data on specific benchmarks .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971865,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "ReAct is reactive, not deliberative, meaning it is suitable for execution but may need to be paired with a planner for multi-hour tasks .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.897; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.897495,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Common misconceptions include believing it is just few-shot prompting, whereas it specifically alternates free-form reasoning statements with structured action requests .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.398; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.398403,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The pattern is tool-agnostic, meaning actions can be anything from a database transaction to a message send or unit test run .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959331,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

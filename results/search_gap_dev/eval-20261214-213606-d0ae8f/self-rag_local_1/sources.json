@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Self RAG (Retrieval Augmented Generation) - GeeksforGeeks",
+  "url": "https://www.geeksforgeeks.org/artificial-intelligence/self-rag-retrieval-augmented-generation/",
+  "snippet": "Retrieval Augmented Generation combines a Large Language Model (LLM) with an external knowledge source to improve response accuracy and reduce hallucinations. Self Reflective Retrieval Augmented Generation builds on this by letting the model decide when to retrieve information using reflection tokens. It evaluates its own outputs and only fetches external data when needed making the model more ...\n...\nlf Reflective Retrieval Augmented Generation builds on this by letting the model decide when to",
+  "full_content": "Retrieval Augmented Generation combines a Large Language Model (LLM) with an external knowledge source to improve response accuracy and reduce hallucinations. Self Reflective Retrieval Augmented Generation builds on this by letting the model decide when to retrieve information using reflection tokens. It evaluates its own outputs and only fetches external data when needed making the model more ...\n...\nlf Reflective Retrieval Augmented Generation builds on this by letting the model decide when to retrieve information using reflection tokens. It evaluates its own outputs and only fetches external data when needed making the model more reliable and controllable during inference. How Self-RAG Outperforms Traditional RAG? Dynamic Retrieval: Adaptively decides when and how to retrieve information, rather than retrieving irrelevant and fixed amount of data. Self Critical Evaluation: Critiques its own generated responses to assess the quality and relevance of the retrieved documents and the generated response such that it is well supported by evidence from the retrieved document. Overcomes Halluc\n...\ncontext if documents are given. Python generator = pipeline ( \"text2text-generation\" , model = \"google/flan-t5-small\" ) def generate_answer ( query , context_docs ): context_text = \" \\n \" . join ([ f \" { d [ 'title' ] } : { d [ 'text' ] } \" for d in context_docs ]) prompt = f \"Context: \\n { context_text } \\n\\n Question: { query } \\n Answer:\" out = generator ( prompt , max_new_tokens = 64 , do_sample = True , top_p = 0.9 )[ 0 ][ \"generated_text\" ] return out . strip () Model Training Step 8: Self-RAG Workflow The Critic first decides whether retrieval is needed. If retrieval is chosen, it gets top docs via FAISS and passes them into the Generator which produces an answer. If the Critic says [\n...\nd, alignment with enterprise workflows and ensuring consistent explainability. Technical and Architectural Challenges: Decision layer chooses between retrieval and internal knowledge which increases complexity. Training the model to generate and interpret reflection tokens requires fine tuning and supervision. Resource Management: It requires compute and data resources hence raising costs and time. Efficiency and Stability Challenges: Reliability depends on accurate retrieval decisions, unnecessary retrieval wastes resources and missed retrieval causes incomplete answers. Complexity: It is more complex than standard RAG since it requires integration of retrieval, generation and self reflecti",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Self RAG (Retrieval Augmented Generation) - GeeksforGeeks",
+   "source": "https://www.geeksforgeeks.org/artificial-intelligence/self-rag-retrieval-augmented-generation/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Self RAG (Retrieval Augmented Generation) - GeeksforGeeks",
+  "url": "https://www.geeksforgeeks.org/artificial-intelligence/self-rag-retrieval-augmented-generation/",
+  "snippet": "Training: With the augmented dataset, Self RAG is trained to generate answers and reflection tokens. This allows the system to not only answer but also self monitor, evaluate evidence and adjust retrieval behavior dynamically. Model Refinement and Optimization: After initial training, the system can be fine tuned for specific domains or tasks.\n...\nary retrieval wastes resources and missed retrieval causes incomplete answers. Complexity: It is more complex than standard RAG since it requires inte",
+  "full_content": "Training: With the augmented dataset, Self RAG is trained to generate answers and reflection tokens. This allows the system to not only answer but also self monitor, evaluate evidence and adjust retrieval behavior dynamically. Model Refinement and Optimization: After initial training, the system can be fine tuned for specific domains or tasks.\n...\nary retrieval wastes resources and missed retrieval causes incomplete answers. Complexity: It is more complex than standard RAG since it requires integration of retrieval, generation and self reflection mechanisms, increasing the time and resources required to generate responses compared to simpler RAG systems. Hallucination: Its mechanism may generate outputs that may not be supported by the provided documents, this happens when the system “overthinks” about the data. Reduced Fluency: If too many tokens are spent on self reflection instead of the main response, it may weaken the overall clarity and natural flow of the output. Bias: Self RAG can increase biases present in its training data a\n...\nlf Reflective Retrieval Augmented Generation builds on this by letting the model decide when to retrieve information using reflection tokens. It evaluates its own outputs and only fetches external data when needed making the model more reliable and controllable during inference. How Self-RAG Outperforms Traditional RAG? Dynamic Retrieval: Adaptively decides when and how to retrieve information, rather than retrieving irrelevant and fixed amount of data. Self Critical Evaluation: Critiques its own generated responses to assess the quality and relevance of the retrieved documents and the generated response such that it is well supported by evidence from the retrieved document. Overcomes Halluc\n...\n as signals that are added to the language model's vocabulary to decide the need for retrieval and then self-evaluate the quality of generation. It makes thinking process controllable and transparent during the inference phase. These tokens represent the self-reflection property during the reasoning process. Types of Reflection Tokens Retrieval Decision Tokens: It suggests whether the current query can be answered confidently using its own knowledge base gained during training or the LLM requires to extract external, factual information from knowledge base. There are two types of Retrieval Tokens i.e [Retrieve] and [No Retrieval]. Critique Quality Tokens: It indicates the relevance, supporti",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Self RAG (Retrieval Augmented Generation) - GeeksforGeeks",
+   "source": "https://www.geeksforgeeks.org/artificial-intelligence/self-rag-retrieval-augmented-generation/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Self-RAG: Adaptive Retrieval-Augmented Generation",
+  "url": "https://www.emergentmind.com/topics/self-rag",
+  "snippet": "Self-RAG is a retrieval-augmented generation paradigm that incorporates self-awareness to dynamically adjust retrieval depth and output generation based on internal evaluation. It employs mechanisms like self-reflection tokens, sufficiency critics, and hidden-state introspection to determine when to search externally versus using parametric knowledge. Empirical results demonstrate that Self ...\n...\n that incorporates self-awareness to dynamically adjust retrieval depth and output generation base",
+  "full_content": "Self-RAG is a retrieval-augmented generation paradigm that incorporates self-awareness to dynamically adjust retrieval depth and output generation based on internal evaluation. It employs mechanisms like self-reflection tokens, sufficiency critics, and hidden-state introspection to determine when to search externally versus using parametric knowledge. Empirical results demonstrate that Self ...\n...\n that incorporates self-awareness to dynamically adjust retrieval depth and output generation based on internal evaluation. It employs mechanisms like self-reflection tokens, sufficiency critics, and hidden-state introspection to determine when to search externally versus using parametric knowledge. Empirical results demonstrate that Self-RAG enhances accuracy and efficiency across various tasks including open-domain QA, multimodal reasoning, and query optimization. Self-RAG refers to a family of Retrieval-Augmented Generation ( RAG ) paradigms in which a LLM or system introspects its own outputs, reasoning steps, or internal representations to make dynamic, data-dependent retrieval and gene\n...\nSelf-RAG: Adaptive Retrieval-Augmented Generation Create and explore imaginative 3D worlds with our new product Dreamfield (opens in a new tab) Self-RAG Papers Topics Authors Recent View all Search Pro 2000 character limit reached Chrome Extension Install our Chrome Extension to automatically enhance arXiv. Sponsor Promote your business to millions of monthly visitors. Self-RAG: Adaptive Retrieval-Augmented Generation Updated 24 December 2025 Self-RAG is a retrieval-augmented generation paradigm that incorporates self-awareness to dynamically adjust retrieval depth and output generation based on internal evaluation. It employs mechanisms like self-reflection tokens, sufficiency critics, and \n...\nf Retrieval-Augmented Generation ( RAG ) paradigms in which a LLM or system introspects its own outputs, reasoning steps, or internal representations to make dynamic, data-dependent retrieval and generation decisions. Self-RAG techniques address deficits of naïve RAG—such as uncontrolled retrieval depth, reliance on fixed policies, and lack of self-awareness regarding knowledge sufficiency—by incorporating mechanisms that adaptively determine when (and how) to search, when to use parametric knowledge, when to refuse output, and when to reflect or critique generated content. These approaches span model architectures, training strategies, and use cases including open-domain QA , selective docu",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Self-RAG: Adaptive Retrieval-Augmented Generation",
+   "source": "https://www.emergentmind.com/topics/self-rag",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "GitHub - AkariAsai/self-rag: This includes the original implementation ...",
+  "url": "https://github.com/AkariAsai/self-rag",
+  "snippet": "SELF-RAG: Learning to Retrieve, Generate and Critique through Self-reflection This includes the original implementation of SELF-RAG: Learning to Retrieve, Generate and Critique through self-reflection (ICLR 2024, Oral top 1%) by Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi.\n...\nnlike a widely-adopted Retrieval-Augmented Generation (RAG; Figure left) approach, Self-RAG retrieves on demand (e.g., can retrieve multiple times or completely skip retrieval) given diverse que",
+  "full_content": "SELF-RAG: Learning to Retrieve, Generate and Critique through Self-reflection This includes the original implementation of SELF-RAG: Learning to Retrieve, Generate and Critique through self-reflection (ICLR 2024, Oral top 1%) by Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi.\n...\nnlike a widely-adopted Retrieval-Augmented Generation (RAG; Figure left) approach, Self-RAG retrieves on demand (e.g., can retrieve multiple times or completely skip retrieval) given diverse queries, and criticize its own generation from multiple fine-grained aspects by predicting reflection tokens as an integral part of generation. We conduct a segment-wise beam search to select the output that maximizes the utility for diverse preferences. If you find our code, data, models, or the paper useful, please cite the paper: @inproceedings{ asai2024selfrag, author={Asai, Akari and Wu, Zeqiu and Wang, Yizhong and Sil, Avirup and Hajishirzi, Hannaneh}, title={Self-{RAG}: Learning to Retrieve, Gener\n...\np Training Inference Baselines FAQ Contact Installation Install dependent Python libraries by running the command below. pip install -r requirements.txt Please use the latest version of vllm , as the older version may not enable you to set skip_special_tokens via SamplingParam , which is added by ( this PR ). You can also create a conda environment by running the command below. conda env create -f environment.yml Quick start You can download Self-RAG from HuggingFace Hub. For inference, we recommend using vllm as it significantly speeds up inferences. from vllm import LLM , SamplingParams model = LLM ( \"selfrag/selfrag_llama2_7b\" , download_dir = \"/gscratch/h2lab/akari/model_cache\" , dtype =\n...\no_input_retrieval\" FAQ Q1: How can I train a new pre-trained LM using Self-RAG scheme? -- If you are using hugging face transformers, you can simply change the model_name_or_path and tokenizer_name in our training script, script_finetune_7b.sh . If you want to use your own fine-tuning script, please make sure to add the special tokens and mask out the paragraph context, as discussed in this issue Q2: Are you planning to release Mistral-7B-based Self-RAG? -- Right now I have limited bandwidth to do so, but there is a community-trained version of Self-RAG SciPhi-Self-RAG-Mistral-7B-32k on top of Mistral-7B. We will announce if we can train Self-RAG on Mistral-7B and release the checkpoint. Con",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GitHub - AkariAsai/self-rag: This includes the original implementation ...",
+   "source": "https://github.com/AkariAsai/self-rag",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Corrective RAG and Self-RAG: Architecture Patterns (2026)",
+  "url": "https://iotdigitaltwinplm.com/corrective-rag-self-rag-architecture-patterns-2026/",
+  "snippet": "Corrective RAG (CRAG) and Self-RAG explained for 2026: retrieval grading, query rewriting, self-reflection loops, a reference design, and when each pays off.\n...\ntokens. This post makes one central argument: both patterns are fundamentally about adding a feedback and grading loop to retrieval. The cost of that loop is real — added latency, added complexity, added training or orchestration overhead. That cost is only justified when retrieval quality is the dominant source of error in your system.",
+  "full_content": "Corrective RAG (CRAG) and Self-RAG explained for 2026: retrieval grading, query rewriting, self-reflection loops, a reference design, and when each pays off.\n...\ntokens. This post makes one central argument: both patterns are fundamentally about adding a feedback and grading loop to retrieval. The cost of that loop is real — added latency, added complexity, added training or orchestration overhead. That cost is only justified when retrieval quality is the dominant source of error in your system. Understanding when that condition holds, and how each pattern addresses it differently, is the practical engineering question this post answers. What this covers: the mechanics of CRAG and Self-RAG from first principles; a unified adaptive-RAG reference design combining both; honest trade-offs and failure modes; and a decision framework for when adaptive RAG \n...\netween retrieval and generation — but how that grading step is designed, trained, and integrated turns out to matter enormously. Two patterns have crystallized as the leading approaches: corrective RAG (CRAG), which uses an external lightweight evaluator to score retrieved documents and trigger a web-search fallback or knowledge-refinement step, and Self-RAG, which bakes the decision to retrieve and the critique of retrieved content directly into the language model itself via special reflection tokens. This post makes one central argument: both patterns are fundamentally about adding a feedback and grading loop to retrieval. The cost of that loop is real — added latency, added complexity, ad\n...\n: the mechanics of CRAG and Self-RAG from first principles; a unified adaptive-RAG reference design combining both; honest trade-offs and failure modes; and a decision framework for when adaptive RAG is worth the investment. Context: Why Naive RAG Fails and What the 2026 Adaptive-RAG Landscape Looks Like Retrieval-augmented generation in its canonical form is a two-stage pipeline: a retrieval stage that fetches k documents from a vector store or keyword index, followed by a generation stage that conditions on those documents to produce an answer. This architecture solved a genuine problem — it dramatically reduced hallucination rates on knowledge-intensive tasks compared to closed-book gener",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Corrective RAG and Self-RAG: Architecture Patterns (2026)",
+   "source": "https://iotdigitaltwinplm.com/corrective-rag-self-rag-architecture-patterns-2026/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self ...",
+  "url": "https://arxiv.org/abs/2310.11511",
+  "snippet": "Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks, and it shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models.\n...\nits own generations using special tokens, called reflection tokens. Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements. Experiments sh",
+  "full_content": "Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks, and it shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models.\n...\nits own generations using special tokens, called reflection tokens. Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements. Experiments show that Self-RAG (7B and 13B parameters) significantly outperforms state-of-the-art LLMs and retrieval-augmented models on a diverse set of tasks. Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks, and it shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models. Comments: 30 pages, 2 figures, 12 tables Subjects: Comput\n...\nnd Critique through Self-Reflection, by Akari Asai and 4 other authors View PDF HTML (experimental) Abstract: Despite their remarkable capabilities, large language models (LLMs) often produce responses containing factual inaccuracies due to their sole reliance on the parametric knowledge they encapsulate. Retrieval-Augmented Generation (RAG), an ad hoc approach that augments LMs with retrieval of relevant knowledge, decreases such issues. However, indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary, or passages are relevant, diminishes LM versatility or can lead to unhelpful response generation. We introduce a new f\n...\nfixed number of retrieved passages, regardless of whether retrieval is necessary, or passages are relevant, diminishes LM versatility or can lead to unhelpful response generation. We introduce a new framework called Self-Reflective Retrieval-Augmented Generation (Self-RAG) that enhances an LM's quality and factuality through retrieval and self-reflection. Our framework trains a single arbitrary LM that adaptively retrieves passages on-demand, and generates and reflects on retrieved passages and its own generations using special tokens, called reflection tokens. Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse tas",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self ...",
+   "source": "https://arxiv.org/abs/2310.11511",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self ...",
+  "url": "https://arxiv.org/abs/2310.11511",
+  "snippet": "Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks, and it shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models.\n...\nfixed number of retrieved passages, regardless of whether retrieval is necessary, or passages are relevant, diminishes LM versatility or can lead to unhelpful response generation. We introduce a new framework called Self-Reflectiv",
+  "full_content": "Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks, and it shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models.\n...\nfixed number of retrieved passages, regardless of whether retrieval is necessary, or passages are relevant, diminishes LM versatility or can lead to unhelpful response generation. We introduce a new framework called Self-Reflective Retrieval-Augmented Generation (Self-RAG) that enhances an LM's quality and factuality through retrieval and self-reflection. Our framework trains a single arbitrary LM that adaptively retrieves passages on-demand, and generates and reflects on retrieved passages and its own generations using special tokens, called reflection tokens. Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse tas\n...\nits own generations using special tokens, called reflection tokens. Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements. Experiments show that Self-RAG (7B and 13B parameters) significantly outperforms state-of-the-art LLMs and retrieval-augmented models on a diverse set of tasks. Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks, and it shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models. Comments: 30 pages, 2 figures, 12 tables Subjects: Comput\n...\nnd Critique through Self-Reflection, by Akari Asai and 4 other authors View PDF HTML (experimental) Abstract: Despite their remarkable capabilities, large language models (LLMs) often produce responses containing factual inaccuracies due to their sole reliance on the parametric knowledge they encapsulate. Retrieval-Augmented Generation (RAG), an ad hoc approach that augments LMs with retrieval of relevant knowledge, decreases such issues. However, indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary, or passages are relevant, diminishes LM versatility or can lead to unhelpful response generation. We introduce a new f",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self ...",
+   "source": "https://arxiv.org/abs/2310.11511",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "questions/tagged/embeddings_page=2",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/tagged/embeddings_page%3D2",
+  "snippet": "...using an embedding vector via a trained BYOL model, without prior knowledge of the number of clusters? Recently I trained a BYOL model on a set of images to learn an embedding space where similar vectors are close by. The performance was fantastic when I performed approximate K-nearest neighbours search. Now the next task, where I am facing a… deep-learning clustering embeddings self-supervised-learning dimensionality-reduction asked Jan 14 '22 at 06:54 VEDANT JOSHI 31 1 Prev 1 2 3 4 5 6 Next",
+  "full_content": "...using an embedding vector via a trained BYOL model, without prior knowledge of the number of clusters? Recently I trained a BYOL model on a set of images to learn an embedding space where similar vectors are close by. The performance was fantastic when I performed approximate K-nearest neighbours search. Now the next task, where I am facing a… deep-learning clustering embeddings self-supervised-learning dimensionality-reduction asked Jan 14 '22 at 06:54 VEDANT JOSHI 31 1 Prev 1 2 3 4 5 6 Next...\n...\nov Alisher 21 2 2 votes 1 answer What is the existing literature on why vector embeddings work? I have seen the extreme effectivity of embeddings from networks trained on other tasks (such as next token prediction) at bringing semantically similar items in the domain \"close\" in the space of the vectors of their embeddings. It seems that… word-embedding embeddings asked Aug 07 '24 at 16:58 Chris Denniston 121 2 2 votes 3 answers How is it possible that RAG embeddings implemented with a different embedding model than the pre-trained LLM can work? I have read and seen that you can use a different embeddings model for RAG embedding vectors than was used to train the original RAG. I can't get my \n...\nembedding model than the pre-trained LLM can work? I have read and seen that you can use a different embeddings model for RAG embedding vectors than was used to train the original RAG. I can't get my head around how that can work! How is it possible to do semantic matching of the input prompt… embeddings vector-semantics asked Jun 07 '24 at 18:55 Mark_Sagecy 143 4 2 votes 2 answers Do diffusion models take a long time to train? I am trying to train a diffusion model (from scratch in pytorch). UNet used is not anything too fancy, takes in images and time step as input for about 512 time steps. I am using learnable embeddings for 512 time steps. This works just fine for… deep-learning generati\n...\net used is not anything too fancy, takes in images and time step as input for about 512 time steps. I am using learnable embeddings for 512 time steps. This works just fine for… deep-learning generative-model image-generation embeddings diffusion-models asked Dec 05 '23 at 09:31 Aditya 21 1 3 2 votes 0 answers How is OpenAI embeddings obtained There is OpenAI embedding API https://platform.openai.com/docs/guides/embeddings . How is this embedding related to the GPT3.5 transformer model architecture? Is it the vectors learned from the input embeddings part, which is the summation of word… open-ai embeddings gpt-3 asked Jul 03 '23 at 23:44 Salty Gold Fish 121 3 2 votes 0 answers Nearest neighb",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "questions/tagged/embeddings_page=2",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/tagged/embeddings_page%3D2",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

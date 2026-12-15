@@ -1,0 +1,299 @@
+{
+  "summary": {
+    "statements": 13,
+    "cited": 13,
+    "uncited": 0,
+    "supported": 13,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "KV cache is the memory a Large Language Model uses during inference to store the key and value tensors of previously processed tokens so the model does not have to recompute attention for the entire sequence at each step .",
+      "raw": "KV cache is the memory a Large Language Model uses during inference to store the key and value tensors of previously processed tokens so the model does not have to recompute attention for the entire sequence at each step [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This caching mechanism avoids redundant computation during autoregressive generation by storing keys and values from previous tokens once and reading them back later .",
+      "raw": "This caching mechanism avoids redundant computation during autoregressive generation by storing keys and values from previous tokens once and reading them back later [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, the memory footprint of the KV cache scales linearly with context length, imposing critical bottlenecks on GPU memory capacity, memory bandwidth, and inference throughput as production LLMs push context windows from thousands to millions of tokens .",
+      "raw": "However, the memory footprint of the KV cache scales linearly with context length, imposing critical bottlenecks on GPU memory capacity, memory bandwidth, and inference throughput as production LLMs push context windows from thousands to millions of tokens [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During the decode phase where output tokens are generated autoregressively one at a time, the data transfer of weights, keys, values, and activations to the GPU dominates the latency, making this process a memory-bound operation rather than being limited by computation speed .",
+      "raw": "During the decode phase where output tokens are generated autoregressively one at a time, the data transfer of weights, keys, values, and activations to the GPU dominates the latency, making this process a memory-bound operation rather than being limited by computation speed [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, efficient KV cache management has become a first-order challenge for scalable LLM deployment because its memory requirement grows linearly with batch size and sequence length .",
+      "raw": "Consequently, efficient KV cache management has become a first-order challenge for scalable LLM deployment because its memory requirement grows linearly with batch size and sequence length [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To trade memory for speed, systems utilize techniques that reduce the total number of bytes occupied by the KV cache, specifically through quantization which reduces the numerical precision of stored values .",
+      "raw": "To trade memory for speed, systems utilize techniques that reduce the total number of bytes occupied by the KV cache, specifically through quantization which reduces the numerical precision of stored values [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By compressing the key and value tensors in the self-attention mechanism, these methods reduce memory usage and improve computational efficiency .",
+      "raw": "By compressing the key and value tensors in the self-attention mechanism, these methods reduce memory usage and improve computational efficiency [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Another strategy involves eviction-based strategies that remove entire token representations from the cache, such as the Heavy-Hitter Oracle (H2O) algorithm which identifies frequently accessed cached tokens and discards the rest .",
+      "raw": "Another strategy involves eviction-based strategies that remove entire token representations from the cache, such as the Heavy-Hitter Oracle (H2O) algorithm which identifies frequently accessed cached tokens and discards the rest [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Attention sink preservation protects necessary initial tokens from eviction while maintaining coherent generation for streaming applications, though this approach loses middle context which can degrade quality on tasks requiring long-range reasoning .",
+      "raw": "Attention sink preservation protects necessary initial tokens from eviction while maintaining coherent generation for streaming applications, though this approach loses middle context which can degrade quality on tasks requiring long-range reasoning [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Cache quantization further addresses this by reducing bits per token, where even INT4 quantization often preserves sufficient similarity for acceptable generation quality despite providing 4x compression .",
+      "raw": "Cache quantization further addresses this by reducing bits per token, where even INT4 quantization often preserves sufficient similarity for acceptable generation quality despite providing 4x compression [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For models with an effective size below an 8-bit 8B model threshold, eviction provides a better memory\u2013accuracy trade-off than KV cache quantization, whereas for larger models, quantization becomes an increasingly competitive strategy .",
+      "raw": "For models with an effective size below an 8-bit 8B model threshold, eviction provides a better memory\u2013accuracy trade-off than KV cache quantization, whereas for larger models, quantization becomes an increasingly competitive strategy [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Hybrid approaches combine these orthogonal dimensions multiplicatively, where eviction reduces token count while quantization reduces bytes per token .",
+      "raw": "Hybrid approaches combine these orthogonal dimensions multiplicatively, where eviction reduces token count while quantization reduces bytes per token [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, adaptive KV-cache quantization adjusts precision based on model uncertainty to achieve a better accuracy\u2013latency trade-off compared to static quantization .",
+      "raw": "Additionally, adaptive KV-cache quantization adjusts precision based on model uncertainty to achieve a better accuracy\u2013latency trade-off compared to static quantization [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "KV cache is the memory a Large Language Model uses during inference to store the key and value tensors of previously processed tokens so the model does not have to recompute attention for the entire sequence at each step .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950302,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This caching mechanism avoids redundant computation during autoregressive generation by storing keys and values from previous tokens once and reading them back later .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938123,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, the memory footprint of the KV cache scales linearly with context length, imposing critical bottlenecks on GPU memory capacity, memory bandwidth, and inference throughput as production LLMs push context windows from thousands to millions of tokens .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.873422,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During the decode phase where output tokens are generated autoregressively one at a time, the data transfer of weights, keys, values, and activations to the GPU dominates the latency, making this process a memory-bound operation rather than being limited by computation speed .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972864,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, efficient KV cache management has become a first-order challenge for scalable LLM deployment because its memory requirement grows linearly with batch size and sequence length .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938064,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To trade memory for speed, systems utilize techniques that reduce the total number of bytes occupied by the KV cache, specifically through quantization which reduces the numerical precision of stored values .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.901; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.901162,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By compressing the key and value tensors in the self-attention mechanism, these methods reduce memory usage and improve computational efficiency .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940588,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Another strategy involves eviction-based strategies that remove entire token representations from the cache, such as the Heavy-Hitter Oracle (H2O) algorithm which identifies frequently accessed cached tokens and discards the rest .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.845; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.845116,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Attention sink preservation protects necessary initial tokens from eviction while maintaining coherent generation for streaming applications, though this approach loses middle context which can degrade quality on tasks requiring long-range reasoning .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.885; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.884625,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cache quantization further addresses this by reducing bits per token, where even INT4 quantization often preserves sufficient similarity for acceptable generation quality despite providing 4x compression .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.836; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.836379,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For models with an effective size below an 8-bit 8B model threshold, eviction provides a better memory\u2013accuracy trade-off than KV cache quantization, whereas for larger models, quantization becomes an increasingly competitive strategy .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.728; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.72801,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hybrid approaches combine these orthogonal dimensions multiplicatively, where eviction reduces token count while quantization reduces bytes per token .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939963,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, adaptive KV-cache quantization adjusts precision based on model uncertainty to achieve a better accuracy\u2013latency trade-off compared to static quantization .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.809; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.808641,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

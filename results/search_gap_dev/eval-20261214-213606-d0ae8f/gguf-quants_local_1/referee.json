@@ -1,0 +1,386 @@
+{
+  "summary": {
+    "statements": 17,
+    "cited": 17,
+    "uncited": 0,
+    "supported": 16,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.059,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The suffix letter describes the mix of precision used across the model's layers, where M stands for Medium and S for Small .",
+      "raw": "The suffix letter describes the mix of precision used across the model's layers, where M stands for Medium and S for Small [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The K designation signifies that the method uses a multi-block variable precision scheme known as K-quants, which applies different bit depths to different parts of the network rather than rounding every parameter equally .",
+      "raw": "The K designation signifies that the method uses a multi-block variable precision scheme known as K-quants, which applies different bit depths to different parts of the network rather than rounding every parameter equally [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, Q4_K_M keeps critical attention layers at higher precision while quantizing massive feed-forward network weights to 4 bits .",
+      "raw": "Specifically, Q4_K_M keeps critical attention layers at higher precision while quantizing massive feed-forward network weights to 4 bits [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Similarly, Q5_K_M boosts critical layers to 6 bits while holding general weights at 5 bits .",
+      "raw": "Similarly, Q5_K_M boosts critical layers to 6 bits while holding general weights at 5 bits [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, Q8_0 stores approximately 8.5 bits per weight, representing a near-lossless option .",
+      "raw": "In contrast, Q8_0 stores approximately 8.5 bits per weight, representing a near-lossless option [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These types trade file size against quality by altering how many bits are used to store each weight in the neural network .",
+      "raw": "These types trade file size against quality by altering how many bits are used to store each weight in the neural network [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Q4_K_M stores about 4.9 bits per weight, whereas Q5_K_M stores about 5.7 bits per weight, and Q8_0 stores about 8.5 bits per weight .",
+      "raw": "Q4_K_M stores about 4.9 bits per weight, whereas Q5_K_M stores about 5.7 bits per weight, and Q8_0 stores about 8.5 bits per weight [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, Q8_0 results in a file size roughly 1.7 times larger than Q4_K_M for the same model .",
+      "raw": "Consequently, Q8_0 results in a file size roughly 1.7 times larger than Q4_K_M for the same model [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For example, a Llama 3 8B model quantized as Q4_K_M is approximately 4.58 GiB, while the same model as Q8_0 is approximately 7.96 GiB .",
+      "raw": "For example, a Llama 3 8B model quantized as Q4_K_M is approximately 4.58 GiB, while the same model as Q8_0 is approximately 7.96 GiB [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The smaller file sizes generally allow for faster token generation because memory bandwidth often limits processing speed .",
+      "raw": "The smaller file sizes generally allow for faster token generation because memory bandwidth often limits processing speed [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Measurements show that generation speeds scale roughly with the inverse of the file size, rising from about 29 tokens/s at F16 to 51 at Q8_0 and 72 at Q4_K_M on certain hardware .",
+      "raw": "Measurements show that generation speeds scale roughly with the inverse of the file size, rising from about 29 tokens/s at F16 to 51 at Q8_0 and 72 at Q4_K_M on certain hardware [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, prompt processing (prefill) is compute-bound, meaning differences between types in this phase are smaller and depend on backend efficiency .",
+      "raw": "However, prompt processing (prefill) is compute-bound, meaning differences between types in this phase are smaller and depend on backend efficiency [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While the jump from Q4_K_M to Q8_0 nearly doubles the size, the quality gain is often considered negligible for casual chat .",
+      "raw": "While the jump from Q4_K_M to Q8_0 nearly doubles the size, the quality gain is often considered negligible for casual chat [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The step between Q4_K_M and Q5_K_M presents a common trade-off where Q5_K_M offers a small quality margin on tasks sensitive to precision, such as coding and math, but costs about 17% more memory .",
+      "raw": "The step between Q4_K_M and Q5_K_M presents a common trade-off where Q5_K_M offers a small quality margin on tasks sensitive to precision, such as coding and math, but costs about 17% more memory [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If the extra memory does not leave comfortable headroom for context, Q4_K_M is preferred over Q5_K_M .",
+      "raw": "If the extra memory does not leave comfortable headroom for context, Q4_K_M is preferred over Q5_K_M [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Quality drops off noticeably faster when going below Q4 (to Q3 or Q2), making those formats a last resort for fitting models into constrained memory .",
+      "raw": "Quality drops off noticeably faster when going below Q4 (to Q3 or Q2), making those formats a last resort for fitting models into constrained memory [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "I-quants like IQ4_XS use complex codebooks and may run slower on some CPU and older GPU paths compared to K-quants of similar size .",
+      "raw": "I-quants like IQ4_XS use complex codebooks and may run slower on some CPU and older GPU paths compared to K-quants of similar size [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The suffix letter describes the mix of precision used across the model's layers, where M stands for Medium and S for Small .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.758; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.757876,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The K designation signifies that the method uses a multi-block variable precision scheme known as K-quants, which applies different bit depths to different parts of the network rather than rounding every parameter equally .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955397,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, Q4_K_M keeps critical attention layers at higher precision while quantizing massive feed-forward network weights to 4 bits .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93637,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Similarly, Q5_K_M boosts critical layers to 6 bits while holding general weights at 5 bits .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.730; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.729948,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Q8_0 stores approximately 8.5 bits per weight, representing a near-lossless option .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.925; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.924736,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These types trade file size against quality by altering how many bits are used to store each weight in the neural network .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942258,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Q4_K_M stores about 4.9 bits per weight, whereas Q5_K_M stores about 5.7 bits per weight, and Q8_0 stores about 8.5 bits per weight .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 4.9, 8.5",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.706839,
+      "missing": [
+        "4.9",
+        "8.5"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, Q8_0 results in a file size roughly 1.7 times larger than Q4_K_M for the same model .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947699,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, a Llama 3 8B model quantized as Q4_K_M is approximately 4.58 GiB, while the same model as Q8_0 is approximately 7.96 GiB .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.877; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.876976,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The smaller file sizes generally allow for faster token generation because memory bandwidth often limits processing speed .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.980; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.979679,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Measurements show that generation speeds scale roughly with the inverse of the file size, rising from about 29 tokens/s at F16 to 51 at Q8_0 and 72 at Q4_K_M on certain hardware .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909406,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, prompt processing (prefill) is compute-bound, meaning differences between types in this phase are smaller and depend on backend efficiency .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936295,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the jump from Q4_K_M to Q8_0 nearly doubles the size, the quality gain is often considered negligible for casual chat .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97539,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The step between Q4_K_M and Q5_K_M presents a common trade-off where Q5_K_M offers a small quality margin on tasks sensitive to precision, such as coding and math, but costs about 17% more memory .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963249,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the extra memory does not leave comfortable headroom for context, Q4_K_M is preferred over Q5_K_M .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935109,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Quality drops off noticeably faster when going below Q4 (to Q3 or Q2), making those formats a last resort for fitting models into constrained memory .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940015,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "I-quants like IQ4_XS use complex codebooks and may run slower on some CPU and older GPU paths compared to K-quants of similar size .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959206,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+{
+  "summary": {
+    "statements": 19,
+    "cited": 19,
+    "uncited": 0,
+    "supported": 19,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "QLoRA addresses the issue of LoRA fine-tuning still requiring substantial GPU memory, which becomes prohibitive for very large LLMs .",
+      "raw": "QLoRA addresses the issue of LoRA fine-tuning still requiring substantial GPU memory, which becomes prohibitive for very large LLMs [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It combines LoRA's parameter efficiency with 4-bit quantization, enabling fine-tuning of 65B parameter models on a single 48GB GPU while preserving full 16-bit fine-tuning task performance .",
+      "raw": "It combines LoRA's parameter efficiency with 4-bit quantization, enabling fine-tuning of 65B parameter models on a single 48GB GPU while preserving full 16-bit fine-tuning task performance [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The core idea behind QLoRA is that LoRA fine-tuning can be further optimized by quantizing the base model weights to 4 bits while keeping the adapter weights at full precision .",
+      "raw": "The core idea behind QLoRA is that LoRA fine-tuning can be further optimized by quantizing the base model weights to 4 bits while keeping the adapter weights at full precision [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This approach allows QLoRA to reduce the average memory requirements from >780GB to <48GB without degrading performance .",
+      "raw": "This approach allows QLoRA to reduce the average memory requirements from >780GB to <48GB without degrading performance [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "QLoRA takes a different approach by quantizing the entire base model to 4 bits, which dramatically reduces the memory footprint of the frozen parameters .",
+      "raw": "QLoRA takes a different approach by quantizing the entire base model to 4 bits, which dramatically reduces the memory footprint of the frozen parameters [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The LoRA adapters themselves remain in higher precision (typically 16-bit or bfloat16) to preserve training stability and final model quality .",
+      "raw": "The LoRA adapters themselves remain in higher precision (typically 16-bit or bfloat16) to preserve training stability and final model quality [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "QLoRA achieves an additional 4x reduction in memory usage compared to standard LoRA, bringing the total memory savings to approximately 75% or more compared to naive fine-tuning approaches .",
+      "raw": "QLoRA achieves an additional 4x reduction in memory usage compared to standard LoRA, bringing the total memory savings to approximately 75% or more compared to naive fine-tuning approaches [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During fine-tuning, the quantized base model weights remain frozen in their 4-bit precision, while only the small LoRA adapter matrices are trained in full precision .",
+      "raw": "During fine-tuning, the quantized base model weights remain frozen in their 4-bit precision, while only the small LoRA adapter matrices are trained in full precision [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "QLoRA can achieve up to 60% greater VRAM savings compared to LoRA .",
+      "raw": "QLoRA can achieve up to 60% greater VRAM savings compared to LoRA [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By combining quantization with LoRA, QLoRA significantly reduces VRAM usage making fine-tuning feasible on consumer-grade GPUs .",
+      "raw": "By combining quantization with LoRA, QLoRA significantly reduces VRAM usage making fine-tuning feasible on consumer-grade GPUs [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "QLoRA trades training throughput for memory efficiency, typically being 15-25% slower per training step compared to standard LoRA due to the on-the-fly dequantization overhead .",
+      "raw": "QLoRA trades training throughput for memory efficiency, typically being 15-25% slower per training step compared to standard LoRA due to the on-the-fly dequantization overhead [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The primary culprit for QLoRA's slower performance is dequantization overhead: during the forward pass, 4-bit weights must be converted back to FP16/BF16 for computation, adding latency .",
+      "raw": "The primary culprit for QLoRA's slower performance is dequantization overhead: during the forward pass, 4-bit weights must be converted back to FP16/BF16 for computation, adding latency [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "QLoRA introduces paged optimizers to manage memory spikes by offloading optimizer states to CPU memory when needed .",
+      "raw": "QLoRA introduces paged optimizers to manage memory spikes by offloading optimizer states to CPU memory when needed [16].",
+      "citations": [
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Double quantization further reduces memory by quantizing the quantization constants themselves .",
+      "raw": "Double quantization further reduces memory by quantizing the quantization constants themselves [16].",
+      "citations": [
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "QLoRA achieves a four-fold reduction in memory usage compared to standard LoRA .",
+      "raw": "QLoRA achieves a four-fold reduction in memory usage compared to standard LoRA [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "QLoRA keeps that frozen base in 4-bit NormalFloat (NF4), quantizes the quantization constants a second time, and uses paged optimizers to absorb memory spikes .",
+      "raw": "QLoRA keeps that frozen base in 4-bit NormalFloat (NF4), quantizes the quantization constants a second time, and uses paged optimizers to absorb memory spikes [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A 7 billion-parameter model requires about 16 GB of VRAM with 16-bit LoRA, but only 6 GB of VRAM when using 4-bit QLoRA .",
+      "raw": "A 7 billion-parameter model requires about 16 GB of VRAM with 16-bit LoRA, but only 6 GB of VRAM when using 4-bit QLoRA [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even a massive 70 billion-parameter model can be fine-tuned with about 48 GB of VRAM using 4-bit QLoRA, which fits on a single A100 80 GB GPU .",
+      "raw": "Even a massive 70 billion-parameter model can be fine-tuned with about 48 GB of VRAM using 4-bit QLoRA, which fits on a single A100 80 GB GPU [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "QLoRA enables fine-tuning of 30-billion-parameter models on a single 24 GB consumer GPU .",
+      "raw": "QLoRA enables fine-tuning of 30-billion-parameter models on a single 24 GB consumer GPU [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "QLoRA addresses the issue of LoRA fine-tuning still requiring substantial GPU memory, which becomes prohibitive for very large LLMs .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966396,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It combines LoRA's parameter efficiency with 4-bit quantization, enabling fine-tuning of 65B parameter models on a single 48GB GPU while preserving full 16-bit fine-tuning task performance .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964583,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The core idea behind QLoRA is that LoRA fine-tuning can be further optimized by quantizing the base model weights to 4 bits while keeping the adapter weights at full precision .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960767,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This approach allows QLoRA to reduce the average memory requirements from >780GB to <48GB without degrading performance .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970437,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "QLoRA takes a different approach by quantizing the entire base model to 4 bits, which dramatically reduces the memory footprint of the frozen parameters .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950424,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The LoRA adapters themselves remain in higher precision (typically 16-bit or bfloat16) to preserve training stability and final model quality .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976324,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "QLoRA achieves an additional 4x reduction in memory usage compared to standard LoRA, bringing the total memory savings to approximately 75% or more compared to naive fine-tuning approaches .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920502,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During fine-tuning, the quantized base model weights remain frozen in their 4-bit precision, while only the small LoRA adapter matrices are trained in full precision .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970451,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "QLoRA can achieve up to 60% greater VRAM savings compared to LoRA .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.984; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.983919,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By combining quantization with LoRA, QLoRA significantly reduces VRAM usage making fine-tuning feasible on consumer-grade GPUs .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964029,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "QLoRA trades training throughput for memory efficiency, typically being 15-25% slower per training step compared to standard LoRA due to the on-the-fly dequantization overhead .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966956,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The primary culprit for QLoRA's slower performance is dequantization overhead: during the forward pass, 4-bit weights must be converted back to FP16/BF16 for computation, adding latency .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966065,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "QLoRA introduces paged optimizers to manage memory spikes by offloading optimizer states to CPU memory when needed .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.822; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.822427,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Double quantization further reduces memory by quantizing the quantization constants themselves .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.771; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.771154,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "QLoRA achieves a four-fold reduction in memory usage compared to standard LoRA .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.980; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980499,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "QLoRA keeps that frozen base in 4-bit NormalFloat (NF4), quantizes the quantization constants a second time, and uses paged optimizers to absorb memory spikes .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937504,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A 7 billion-parameter model requires about 16 GB of VRAM with 16-bit LoRA, but only 6 GB of VRAM when using 4-bit QLoRA .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909372,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even a massive 70 billion-parameter model can be fine-tuned with about 48 GB of VRAM using 4-bit QLoRA, which fits on a single A100 80 GB GPU .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956076,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "QLoRA enables fine-tuning of 30-billion-parameter models on a single 24 GB consumer GPU .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962307,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 32,
+    "uncited": 0,
+    "supported": 30,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.938,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 31,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 32,
+    "uncited": 0,
+    "supported": 32,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 32,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Error recovery ensures that if a tool returns an error, it is captured as an observation so the model can react to what it sees in context .",
+      "after": "Error recovery ensures that if a tool returns an error, it is captured as an observation so the model can react to what it sees in context [2].",
+      "reason": "The source confirms that capturing tool output (error or otherwise) as an observation grounds the model in reality, allowing it to adapt its reasoning."
+    },
+    {
+      "action": "cited",
+      "before": "Today's tool-using AI agents run the same loop, utilizing function calling capabilities where the model emits a structured tool call instead of a line of text, the application runs it, returns the result, and the loop repeats .",
+      "after": "Today's tool-using AI agents run the same loop, utilizing function calling capabilities where the model emits a structured tool call instead of a line of text, the application runs it, returns the result, and the loop repeats [9].",
+      "reason": "The passage confirms that using function calling follows the same iterative loop of emitting a tool call and receiving a result."
+    }
+  ]
+}

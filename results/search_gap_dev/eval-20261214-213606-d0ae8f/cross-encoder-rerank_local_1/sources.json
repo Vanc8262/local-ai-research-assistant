@@ -1,0 +1,362 @@
+[
+ {
+  "title": "Advanced RAG Retrieval: Cross-Encoders & Reranking",
+  "url": "https://towardsdatascience.com/advanced-rag-retrieval-cross-encoders-reranking/",
+  "snippet": "A deep-dive and practical guide to cross-encoders, advanced techniques, and why your retrieval pipeline deserves a second pass.",
+  "full_content": "A deep-dive and practical guide to cross-encoders, advanced techniques, and why your retrieval pipeline deserves a second pass.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Advanced RAG Retrieval: Cross-Encoders & Reranking",
+   "source": "https://towardsdatascience.com/advanced-rag-retrieval-cross-encoders-reranking/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Transforming LLMs into Efficient Cross-Encoders via Knowledge ...",
+  "url": "https://arxiv.org/html/2607.11933",
+  "snippet": "The fine-tuned LLaMA 3 reranker outperforms the cross-encoder baseline across all four metrics. Context Precision improves by 16% (0.75 $→$ 0.87), indicating that the LLM-based reranker more accurately surfaces relevant documents and reduces noise in the generation context.\n...\n as a framework combining dense retrieval with sequence-to-sequence generation. Subsequent work has explored hybrid retrieval strategies combining BM25 with dense retrievers [ 8 ] to improve recall diversity, and rerankin",
+  "full_content": "The fine-tuned LLaMA 3 reranker outperforms the cross-encoder baseline across all four metrics. Context Precision improves by 16% (0.75 $→$ 0.87), indicating that the LLM-based reranker more accurately surfaces relevant documents and reduces noise in the generation context.\n...\n as a framework combining dense retrieval with sequence-to-sequence generation. Subsequent work has explored hybrid retrieval strategies combining BM25 with dense retrievers [ 8 ] to improve recall diversity, and reranking as a post-retrieval step to improve precision. Our work fits into this multi-stage pipeline design. III Background III-A Cross-Encoder Architecture A cross-encoder takes a concatenated query-document pair as input: [CLS] ​ q ​ [SEP] ​ d ​ [SEP] \\texttt{[CLS]}\\ q\\ \\texttt{[SEP]}\\ d\\ \\texttt{[SEP]} and passes it through a transformer encoder. The [CLS] token representation is projected to a scalar relevance score: score ​ ( q , d ) = σ ⁡ ( 𝐖 out ​ 𝐳 CLS + b ) \\text{score}(q,\n...\nces the cross-encoder in a dual-retriever RAG pipeline combining BM25 and dense vector search. Evaluated on a domain-specific question-answering benchmark using the RAGAS framework, our fine-tuned LLaMA 3 reranker achieves gains of 14% in answer relevancy, 16% in context precision, 19% in answer similarity, and 21% in answer correctness over the cross-encoder baseline, while reducing inference overhead through 4-bit quantization. These results demonstrate that instruction-tuned LLMs can be adapted into accurate, efficient rerankers without the quadratic complexity of traditional cross-encoders. Index Terms: Knowledge Distillation, LLM Fine-Tuning, Cross-Encoder, Reranking, Retrieval-Augmente\n...\ned into accurate, efficient rerankers without the quadratic complexity of traditional cross-encoders. Index Terms: Knowledge Distillation, LLM Fine-Tuning, Cross-Encoder, Reranking, Retrieval-Augmented Generation, LLaMA, LoRA, Information Retrieval This work was completed in 2024. The methodology reflects the state of open-weight LLM tooling and reranking practice available at that time. I Introduction Retrieval-Augmented Generation (RAG) pipelines improve the factual grounding of large language models by conditioning generation on retrieved documents [ 1 ] . A critical component of high-quality RAG is the reranker: a model that reorders an initial set of retrieved candidates to surface the ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Transforming LLMs into Efficient Cross-Encoders via Knowledge ...",
+   "source": "https://arxiv.org/html/2607.11933",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "[2505.14432] Rank-K: Test-Time Reasoning for Listwise Reranking",
+  "url": "https://arxiv.org/abs/2505.14432",
+  "snippet": "Abstract:Retrieve-and-rerank is a popular retrieval pipeline because of its ability to make slow but effective rerankers efficient enough at query time b…\n...\nand Andrew Yates and Kathryn Ricci and Orion Weller and Vivek Chari and Benjamin Van Durme and Dawn Lawrie View PDF HTML (experimental) Abstract: Retrieve-and-rerank is a popular retrieval pipeline because of its ability to make slow but effective rerankers efficient enough at query time by reducing the number of comparisons. Recent works ",
+  "full_content": "Abstract:Retrieve-and-rerank is a popular retrieval pipeline because of its ability to make slow but effective rerankers efficient enough at query time b…\n...\nand Andrew Yates and Kathryn Ricci and Orion Weller and Vivek Chari and Benjamin Van Durme and Dawn Lawrie View PDF HTML (experimental) Abstract: Retrieve-and-rerank is a popular retrieval pipeline because of its ability to make slow but effective rerankers efficient enough at query time by reducing the number of comparisons. Recent works in neural rerankers take advantage of large language models for their capability in reasoning between queries and passages and have achieved state-of-the-art retrieval effectiveness. However, such rerankers are resource-intensive, even after heavy optimization. In this work, we introduce Rank-K, a listwise passage reranking model that leverages the reasonin\n...\netrieval effectiveness. However, such rerankers are resource-intensive, even after heavy optimization. In this work, we introduce Rank-K, a listwise passage reranking model that leverages the reasoning capability of the reasoning language model at query time that provides test time scalability to serve hard queries. We show that Rank-K improves retrieval effectiveness by 23\\% over the RankZephyr, the state-of-the-art listwise reranker, when reranking a BM25 initial ranked list and 19\\% when reranking strong retrieval results by SPLADE-v3. Since Rank-K is inherently a multilingual model, we found that it ranks passages based on queries in different languages as effectively as it does in monol\n...\n[2505.14432] Rank-K: Test-Time Reasoning for Listwise Reranking Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Information Retrieval arXiv:2505.14432 (cs) [Submitted on 20 May 2025] Title: Rank-K: Test-Time Reasoning for Listwise Reranking Authors: Eugene Yang , Andrew Yates , Kathryn Ricci , Orion Weller , Vivek Chari , Benjamin Van Durme , Dawn Lawrie View a PDF of the paper titled Rank-K: Test-Time Reasoning for Listwise Reranking, by Eugene Yang and Andrew Yates and Kathryn Ricci and Orion Weller and Vivek Chari and Benjamin Van Durme and Dawn Lawrie View PDF HTML (experimental) Abstract: Retrieve-and-rerank is a popular retrieval pipeline be",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2505.14432] Rank-K: Test-Time Reasoning for Listwise Reranking",
+   "source": "https://arxiv.org/abs/2505.14432",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "How the ColBERT re-ranker model in a RAG system works",
+  "url": "https://developer.ibm.com/articles/how-colbert-works/",
+  "snippet": "Learn how ColBERT uses late interaction and MaxSim scoring to re-rank documents in RAG pipelines, balancing retrieval speed with the deep semantic accuracy of BERT.\n...\nHow the ColBERT re-ranker model in a RAG system works Article How the ColBERT re-ranker model in a RAG system works Understand late interaction and MaxSim scoring for smarter RAG pipelines By SoumyaRanjan Swain Save On this page ColBERT (Contextualized Late Interaction over BERT) is a retrieval model that balances the speed of tr",
+  "full_content": "Learn how ColBERT uses late interaction and MaxSim scoring to re-rank documents in RAG pipelines, balancing retrieval speed with the deep semantic accuracy of BERT.\n...\nHow the ColBERT re-ranker model in a RAG system works Article How the ColBERT re-ranker model in a RAG system works Understand late interaction and MaxSim scoring for smarter RAG pipelines By SoumyaRanjan Swain Save On this page ColBERT (Contextualized Late Interaction over BERT) is a retrieval model that balances the speed of traditional methods like BM25 (Best Matching 25) with the semantic accuracy of BERT (Bidirectional Encoder Representations from Transformers), an open source deep learning model for natural language understanding. ColBERT uses late interaction and MaxSim scoring to rank documents by relevance, making it especially effective in retrieval-augmented generation (RAG) pipel\n...\nranking : A more sophisticated model reorders the retrieved candidates to improve relevance and accuracy. Types of re-rankers The following table describes different types of re-rankers and their features. Type Strengths Weaknesses Example use cases Traditional Fast, interpretable, lightweight Lack semantic understanding Basic search engines, initial filtering Cross-encoders High accuracy, deep interaction Computationally expensive Document ranking for question answering (QA), passage retrieval Bi-encoders Efficient, scalable Less accurate for fine-grained queries Large-scale retrieval, first-pass ranking Late Interaction Models Fine-grained, efficient Moderate computational cost RAG systems\n...\nBi-encoders Efficient, scalable Less accurate for fine-grained queries Large-scale retrieval, first-pass ranking Late Interaction Models Fine-grained, efficient Moderate computational cost RAG systems, conversational artificial intelligence (AI) Hybrid Best of both worlds Integration complexity Enterprise search, hybrid RAG systems ColBERT re-ranker employs late interaction for scoring, which allows for efficient yet effective ranking of documents. How ColBERT works Unlike standard transformer-based retrievers, which calculate relevance scores by concatenating a query and a document into a single sequence, ColBERT uses late interaction. This means: The query and document embeddings are compu",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How the ColBERT re-ranker model in a RAG system works",
+   "source": "https://developer.ibm.com/articles/how-colbert-works/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "RAG in Production 2026: GraphRAG, Hybrid Retrieval, and Evals",
+  "url": "https://ailearningguides.com/rag-production-patterns-2026/",
+  "snippet": "A 2026 playbook for production RAG: hybrid retrieval, GraphRAG, rerankers, RAGAS evaluation, observability, security, cost, and a week-one reference stack you can ship.\n...\nRAG in Production 2026: GraphRAG, Hybrid Retrieval, and Evals - AI Learning Guides Skip to content Retrieval-augmented generation (RAG ) hit production scale across every meaningful enterprise AI deployment in 2025 and matured into something noticeably different by mid-2026. The RAG of 2023 — a single vector index, a top-k si",
+  "full_content": "A 2026 playbook for production RAG: hybrid retrieval, GraphRAG, rerankers, RAGAS evaluation, observability, security, cost, and a week-one reference stack you can ship.\n...\nRAG in Production 2026: GraphRAG, Hybrid Retrieval, and Evals - AI Learning Guides Skip to content Retrieval-augmented generation (RAG ) hit production scale across every meaningful enterprise AI deployment in 2025 and matured into something noticeably different by mid-2026. The RAG of 2023 — a single vector index, a top-k similarity search, an LLM prompt — produces 40% retrieval failure rates on real enterprise corpora and is no longer the reference architecture anywhere serious. The RAG that ships in 2026 is a multi-stage retrieval system: hybrid search across vector, keyword, and graph indexes; query rewriting and decomposition; cross-encoder reranking; chunk-level access control; structu\n...\n reads each candidate carefully and produces a top-5 to top-10 list with much higher precision. The model gets better context, the answer gets better, the user gets a working system. Reranker model choices in 2026 cluster into three groups. First, dedicated reranker APIs: Cohere Rerank v3.5, Voyage Rerank, BGE-reranker-v2-m3 (open). These are cross-encoder models specifically trained on rerank tasks and are typically the best quality-per-dollar for production. Cohere Rerank v3.5 is a defensible default; latency is around 50-150ms per query for top-50 reranking, cost is in the range of $1 per 1000 queries. Second, LLM-as-reranker: prompt a small model (Claude Haiku, GPT-5-mini) to score relev\n...\nt mixes tenants without isolation is itself a leak vector. Second, model-level isolation. If the system fine-tunes models on tenant data, the fine-tuned models must not be shared across tenants. Embedding models trained on tenant A’s data must not be used for tenant B retrieval. Most teams underestimate how subtly this constraint propagates. Third, prompt-level isolation. Shared system prompts that incorporate tenant-specific data (e.g., “you are an assistant for [tenant_name]”) need to be templated correctly so cross-tenant cache hits cannot expose other tenants’ identities. The contractual side matters as much as the technical side. Multi-tenant SaaS RAG products in 2026 increasingly offer",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "RAG in Production 2026: GraphRAG, Hybrid Retrieval, and Evals",
+   "source": "https://ailearningguides.com/rag-production-patterns-2026/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Standard RAG Is Dead: 5 Replacements for 2026 | NeuraMonks",
+  "url": "https://www.neuramonks.com/blog/standard-rag-is-dead-heres-whats-replacing-it-in-2026",
+  "snippet": "Your RAG pipeline is likely why your LLM keeps hallucinating. See 5 proven architectures replacing it in 2026 — get a free RAG audit from NeuraMonks.\n...\nchies, timelines, and logical chains that flat vector search cannot model. The core problem is architectural. Standard RAG treats documents like scattered data points. Real enterprise knowledge is a network of relationships, dependencies, and chains of logic. Add multi-tenant deployments, domain-specific jargon, evolving knowledge bases, and st",
+  "full_content": "Your RAG pipeline is likely why your LLM keeps hallucinating. See 5 proven architectures replacing it in 2026 — get a free RAG audit from NeuraMonks.\n...\nchies, timelines, and logical chains that flat vector search cannot model. The core problem is architectural. Standard RAG treats documents like scattered data points. Real enterprise knowledge is a network of relationships, dependencies, and chains of logic. Add multi-tenant deployments, domain-specific jargon, evolving knowledge bases, and strict latency SLAs—and you understand why Standard RAG is not just underperforming. It's structurally mismatched with what enterprises actually need. \"The companies winning with AI in 2026 are not the ones with the most documents in their vector store. They are the ones who stopped trusting Standard RAG to do the heavy lifting.\" Quick Self-Assessment: I\n...\nStandard RAG Is Dead: 5 Replacements for 2026 | NeuraMonks Let's Talk Latest Insights Standard RAG is Dead Here's What's Replacing It in 2026 March 2, 2026 Ketan Kanjiya 10 Minute Read Quick Answer RAG is failing because it treats knowledge as proximity, not reasoning. Chunks lose context. Multi-hop questions break. Hallucinations persist. Five proven alternatives are delivering results: Graph-Enhanced RAG for relational knowledge, Agentic RAG for iterative reasoning, Hierarchical Chunking for context preservation, Hybrid Retrieval + Re-ranking for precision, and Talk to Data for real-time computation. Choose based on your query complexity and knowledge structure. Start with our free RAG Aud\n...\ner trained on. Clean. Elegant. Deployable in a weekend. Then production happened. Queries returned wrong chunks. Reasoning broke when context spread across multiple documents. Hallucinations persisted. Latency spiked. Costs ballooned. Teams hired consultants, rewrote pipelines, and still found themselves debugging the same Standard RAG failure modes every sprint cycle. The architecture that once felt cutting-edge now feels like duct tape on a structural crack. This is not a niche developer complaint. It is a widespread reckoning across every industry trying to build reliable, context-aware AI systems. And the most sophisticated teams have stopped patching Standard RAG. They have started repl",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Standard RAG Is Dead: 5 Replacements for 2026 | NeuraMonks",
+   "source": "https://www.neuramonks.com/blog/standard-rag-is-dead-heres-whats-replacing-it-in-2026",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "In RAG on a single document, use only reranker?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/48286/in-rag-on-a-single-document-use-only-reranker",
+  "snippet": "...to\n...\nchat model. The PDF isn't particularly big (400 pages), and the speed by which the textpieces are processed by the reranker made me think whether I could omit the embedding vector search (and skip the BM25 step that I was planning to add), but instead let the reranker visit all the split text pieces each time a query occurs. I've never seen that mentioned anywhere and I'm not sure whether it's a good idea at all. large-language-models word-embedding information-retrieval asked Mar 22 '",
+  "full_content": "...to\n...\nchat model. The PDF isn't particularly big (400 pages), and the speed by which the textpieces are processed by the reranker made me think whether I could omit the embedding vector search (and skip the BM25 step that I was planning to add), but instead let the reranker visit all the split text pieces each time a query occurs. I've never seen that mentioned anywhere and I'm not sure whether it's a good idea at all. large-language-models word-embedding information-retrieval asked Mar 22 '25 at 21:40 Johannes Schaub - litb 175 5 1 Answers 1 3 In many RAG setups, the initial embedding search often combined with Okapi BM25 retrieval and ranking is used as a TF-IDF based fast filtering stage to qui\n...\nIn RAG on a single document, use only reranker? - Artificial Intelligence Stack Exchange In RAG on a single document, use only reranker? Asked Mar 22 '25 at 21:40 Active Jul 23 '25 at 01:30 Viewed 253 times 2 I have followed tutorials and read documentation about what RAG is and how it can be used to chat with an LLM about a document (PDF in my case). I have created a pipeline using an embedding model on text pieces (300 tokens each) from the manual, followed by a reranking model and the actual chat model. The PDF isn't particularly big (400 pages), and the speed by which the textpieces are processed by the reranker made me think whether I could omit the embedding vector search (and skip the\n...\n0 Johannes Schaub - litb 175 5 1 Answers 1 3 In many RAG setups, the initial embedding search often combined with Okapi BM25 retrieval and ranking is used as a TF-IDF based fast filtering stage to quickly narrow down the top-K candidate set from a large corpus, which not only saves computational time but also helps remove obviously irrelevant chunks before the more expensive reranking stage often employing a cross-encoder transformer such as fine-tuned BERT or RoBERTa. Even in a small corpus like yours, the BM25 ranking stage can serve as an extra filter with low false-negatives high recall performance to boost accuracy by discarding clearly irrelevant chunks before the more expensive rerank",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "In RAG on a single document, use only reranker?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/48286/in-rag-on-a-single-document-use-only-reranker",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "ColBERTv2 Late Interaction vs Cross-Encoders: Millisecond RAG Reranking ...",
+  "url": "https://sachinsharma.dev/blogs/colbertv2-late-interaction-vs-cross-encoders-rag-reranking-2026",
+  "snippet": "What is the PLAID indexing engine in ColBERTv2? Performance-optimized Late Interaction for Asymmetric Information Distribution—an indexing algorithm using k-means vector centroid clustering and residual compression to search millions of documents in sub-20ms.\n...\nColBERTv2 Late Interaction vs Cross-Encoders: Millisecond RAG Reranking (2026) | Sachin Sharma Back to Sachin's DevLog AI & Data Engineering ColBERTv2 Late Interaction vs Cross-Encoders: Millisecond RAG Reranking (2026) Sachin Sharma Cr",
+  "full_content": "What is the PLAID indexing engine in ColBERTv2? Performance-optimized Late Interaction for Asymmetric Information Distribution—an indexing algorithm using k-means vector centroid clustering and residual compression to search millions of documents in sub-20ms.\n...\nColBERTv2 Late Interaction vs Cross-Encoders: Millisecond RAG Reranking (2026) | Sachin Sharma Back to Sachin's DevLog AI & Data Engineering ColBERTv2 Late Interaction vs Cross-Encoders: Millisecond RAG Reranking (2026) Sachin Sharma Creator Dec 15, 2026 4 min read Share Featured Resource ColBERTv2 RAG Reranking Late Interaction Information Retrieval PLAID Sachin Sharma Software Developer & Mobile Engineer Building digital experiences at the intersection of design and code. Sharing weekly insights on engineering, productivity, and the future of tech. Related Reading Agentic Memory Architectures: Mem0 vs Zep vs Ephemeral Vector RAG (2026) AGI vs ASI vs Narrow AI: Student, Polymath Professor, and Alien Scientist (2026)",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ColBERTv2 Late Interaction vs Cross-Encoders: Millisecond RAG Reranking ...",
+   "source": "https://sachinsharma.dev/blogs/colbertv2-late-interaction-vs-cross-encoders-rag-reranking-2026",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "ColBERT System Design: Late Interaction RAG [2026]",
+  "url": "https://www.techinterview.net/blog/colbert-late-interaction-search-systems",
+  "snippet": "Upgrade your RAG pipelines. Master ColBERT, MaxSim operations, and Late Interaction architectures to build elite enterprise AI search systems.\n...\nColBERT System Design: Late Interaction RAG [2026] | techinterview.net | Tech Interview",
+  "full_content": "Upgrade your RAG pipelines. Master ColBERT, MaxSim operations, and Late Interaction architectures to build elite enterprise AI search systems.\n...\nColBERT System Design: Late Interaction RAG [2026] | techinterview.net | Tech Interview",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ColBERT System Design: Late Interaction RAG [2026]",
+   "source": "https://www.techinterview.net/blog/colbert-late-interaction-search-systems",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Rethink Training of BERT Rerankers in Multi-Stage Retrieval Pipe…",
+  "url": "https://ui.adsabs.harvard.edu/abs/arXiv:2101.08751",
+  "snippet": "NASA/ADS Rethink Training of BERT Rerankers in Multi-Stage Retrieval Pipeline Abstract Pre-trained deep language models~(LM) have advanced the state-of-t…",
+  "full_content": "NASA/ADS Rethink Training of BERT Rerankers in Multi-Stage Retrieval Pipeline Abstract Pre-trained deep language models~(LM) have advanced the state-of-t…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Rethink Training of BERT Rerankers in Multi-Stage Retrieval Pipe…",
+   "source": "https://ui.adsabs.harvard.edu/abs/arXiv:2101.08751",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "EG-RAG: Retrieval-Augmented Generation with Evidence Graph for Reliable ...",
+  "url": "https://dl.acm.org/doi/10.65109/NJIG6104",
+  "snippet": "Retrieval-Augmented Generation (RAG) leverages external knowledge to enhance the recency and factuality of Large Language Models (LLMs), but in real-world retrieval scenarios, ambiguity, contradiction, misinformation, and noise coexist, making RAG vulnerable to arbitrary selection and hallucination propagation. This paper proposes Retrieval-Augmented Generation with Evidence Graph (EG-RAG ...",
+  "full_content": "Retrieval-Augmented Generation (RAG) leverages external knowledge to enhance the recency and factuality of Large Language Models (LLMs), but in real-world retrieval scenarios, ambiguity, contradiction, misinformation, and noise coexist, making RAG vulnerable to arbitrary selection and hallucination propagation. This paper proposes Retrieval-Augmented Generation with Evidence Graph (EG-RAG ...",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "EG-RAG: Retrieval-Augmented Generation with Evidence Graph for Reliable ...",
+   "source": "https://dl.acm.org/doi/10.65109/NJIG6104",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "Why does my 150k chunks FAISS-based RAG system return irrelevant results for semantic search queries?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/47717/why-does-my-150k-chunks-faiss-based-rag-system-return-irrelevant-results-for-s",
+  "snippet": "...now. I think the real issue was really way too much meta data, that diluted the actual content. Cheers! – JagsUprising Jan 27 '25 at 10:08 Good to hear! So did you manually remove those 40k irrelvant noisy dense chunks? If so, you could try RAG preprocessing filtering like using a (distilled) LLM to assign relevance score or classification of embeddings, and/or postprocessing such as reranking retrieved chunks via cross-encoder model based on cross-attention. – cinch Jan 27 '25 at 19:10...\n..",
+  "full_content": "...now. I think the real issue was really way too much meta data, that diluted the actual content. Cheers! – JagsUprising Jan 27 '25 at 10:08 Good to hear! So did you manually remove those 40k irrelvant noisy dense chunks? If so, you could try RAG preprocessing filtering like using a (distilled) LLM to assign relevance score or classification of embeddings, and/or postprocessing such as reranking retrieved chunks via cross-encoder model based on cross-attention. – cinch Jan 27 '25 at 19:10...\n...\nWhy does my 150k chunks FAISS-based RAG system return irrelevant results for semantic search queries? - Artificial Intelligence Stack Exchange Why does my 150k chunks FAISS-based RAG system return irrelevant results for semantic search queries? Asked Jan 09 '25 at 09:30 Active Jul 23 '25 at 01:40 Viewed 411 times 1 What I am trying to do: Build a Retrieval-Augmented Generation (RAG) system where users can chat with a representation of a particular public figure and get responses based on semantically relevant text chunks. Setup Overview: Data and Embeddings: I’ve split the text of the person’s books, lectures, conversations, and articles into ~150,000 chunks, each around 500-600 tokens, adde\n...\nions of the embedding model in capturing the semantic nuances of the subject matter. Attempted Alternatives: Keyword Indexing: I tried creating a keyword-based index by lemmatizing and extracting root words from chunks (e.g., \"kingly\" → \"king\" ) and removing stop words. While this helps with faster text-based searches, it lacks deeper semantic understanding (e.g., \"king\" ≠ \"leader\" ). Additionally, this approach is tedious to implement and still does not solve the main problem. Questions: Is there a known limitation with FAISS or OpenAI embeddings when handling a large dataset with specific cultural or linguistic contexts (e.g., transliterated Sanskrit and Bengali terms)? Could the problem s\n...\nre a known limitation with FAISS or OpenAI embeddings when handling a large dataset with specific cultural or linguistic contexts (e.g., transliterated Sanskrit and Bengali terms)? Could the problem stem from the way embeddings condense complex semantic information into a single vector, losing important context? Are there alternative approaches or techniques to improve the relevance of retrieved chunks in such systems? chat-bots embeddings asked Jan 09 '25 at 09:30 JagsUprising 19 1 1 Answers 1 1 OpenAI's embedding-small model is pretrained on general datasets which might not capture domain-specific nuances such as your Sanskrit or Bengali terms, if such terms are frequent your embeddings ma",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Why does my 150k chunks FAISS-based RAG system return irrelevant results for semantic search queries?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/47717/why-does-my-150k-chunks-faiss-based-rag-system-return-irrelevant-results-for-s",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "Bohemia Rag",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Bohemia_Rag",
+  "snippet": "...\n...\nliving there at the time. [ 3 ] [ 4 ] After finishing this piece, two major developments contributed to his withdrawal from professional composition and only composing as a hobby. First, ragtime fell out of fashion as jazz emerged and gained prominence in the early 1920s. Second, Lamb's wife, Henrietta Schultz, passed away on February 20, 1920 during the influenza epidemic . [ 5 ] [ 6 ] Even though Lamb remarried just two years later, he rejected early jazz and was sidelined, gradually w",
+  "full_content": "...\n...\nliving there at the time. [ 3 ] [ 4 ] After finishing this piece, two major developments contributed to his withdrawal from professional composition and only composing as a hobby. First, ragtime fell out of fashion as jazz emerged and gained prominence in the early 1920s. Second, Lamb's wife, Henrietta Schultz, passed away on February 20, 1920 during the influenza epidemic . [ 5 ] [ 6 ] Even though Lamb remarried just two years later, he rejected early jazz and was sidelined, gradually withdrawing from the music publishing world as Stark had also moved from New York to St. Louis some years prior. As a result, Bohemia became his last published composition. [ 4 ] Structure This rag is scored f\n...\n closely associated with the cakewalk tradition. The use of an interlude to introduce the repeat of Section C is a characteristic feature of cakewalk forms, a device that Scott Joplin also employed in Eugenia (1906). [ 4 ] Recordings The following is a list of recordings of the piece: Recordings of Lamb's Bohemia Rag Piano Date of recording Place of recording Label Notes Joshua Rifkin August 1990 St. George's Church , Bristol , England , UK Decca [ 6 ] Reception Musicologists David Janes and Trebor Tichenor described the rag as \"thoroughly delightful\". [ 5 ] References ^ \"EBSCO Locate\" . search.catalog.loc.gov . Retrieved 2026-06-05 . ^ Stevens-Garmon, Morgen (2021-06-07). \"Joseph Lamb: an U\n...\nbor Tichenor described the rag as \"thoroughly delightful\". [ 5 ] References ^ \"EBSCO Locate\" . search.catalog.loc.gov . Retrieved 2026-06-05 . ^ Stevens-Garmon, Morgen (2021-06-07). \"Joseph Lamb: an Unlikely Ragtime Giant | In The Muse\" . The Library of Congress . Retrieved 2026-06-05 . ^ Tjaden, Ted. \"Joseph Lamb: The Humble Ragtime \"Sensation\" by Ted Tjaden\" . www.ragtimepiano.ca . Retrieved 2026-06-05 . ^ a b c d \"Rags and ragtime : a musical history : Jasen, David A : Free Download, Borrow, and Streaming : Internet Archive\" . Internet Archive . Retrieved 2026-06-05 . ^ a b Jasen, Dave (2020-08-13). Ragtime: An Encyclopedia, Discography, and Sheetography . Routledge. ISBN 978-1-000-14384-",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Bohemia Rag",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Bohemia_Rag",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "Can we use a pre trained Encoder (BERT, XLM ) with a Decoder (GPT, Transformer-XL) to build a Chatbot instead of Language Translation?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/21811/can-we-use-a-pre-trained-encoder-bert-xlm-with-a-decoder-gpt-transformer-xl-to",
+  "snippet": "...\n...\ne mentioned are trained to translate from English to German or French. Is it possible that I can use the output of BERT as an input to my Decoder? My theory is that when I already have the trained Embeddings , I do not need to train the Encoder part. I can just add the outputs of sentences to the decoder to generate the sentences. In place of finding the loss value from the translated version, Can I compute loss on the reply of a sentence? Can someone point me toward a tutorial where I c",
+  "full_content": "...\n...\ne mentioned are trained to translate from English to German or French. Is it possible that I can use the output of BERT as an input to my Decoder? My theory is that when I already have the trained Embeddings , I do not need to train the Encoder part. I can just add the outputs of sentences to the decoder to generate the sentences. In place of finding the loss value from the translated version, Can I compute loss on the reply of a sentence? Can someone point me toward a tutorial where I can use the BERT output for the decoder part? I have a data of conversation with me. I want to build a Chatbot from that data. I have already implemented LSTM based Sequence2sequence model but it is not provid\n...\ncleus sampling multiple times in parallel to generate multiple candidates responses. We generated 30 such responses for each turn and also used the last 3 turn conversation history as extra context for generator. So, We can generate responses related to the current Context of Conversation. We used Code reference from here . you need to implement greedy nucleus sampling multiple on this code. =>Now To Choose the best-matched response from response generated I created a Reranker.I used two sub-component. =>Component one Counts Cosine similarity between Response and Query using sentence Encoder . =>In Component Two we cross-entropy error for generating original query from the response.For that \n...\nCan we use a pre trained Encoder (BERT, XLM ) with a Decoder (GPT, Transformer-XL) to build a Chatbot instead of Language Translation? - Artificial Intelligence Stack Exchange Can we use a pre trained Encoder (BERT, XLM ) with a Decoder (GPT, Transformer-XL) to build a Chatbot instead of Language Translation? Asked Jun 12 '20 at 03:26 Active Mar 30 '23 at 07:02 Viewed 757 times 2 I was wondering if the BERT or T5 models can do the task of generating sentences in English. Most of the models I have mentioned are trained to translate from English to German or French. Is it possible that I can use the output of BERT as an input to my Decoder? My theory is that when I already have the trained Emb",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Can we use a pre trained Encoder (BERT, XLM ) with a Decoder (GPT, Transformer-XL) to build a Chatbot instead of Language Translation?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/21811/can-we-use-a-pre-trained-encoder-bert-xlm-with-a-decoder-gpt-transformer-xl-to",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ },
+ {
+  "title": "Retrieval-augmented generation",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Retrieval-augmented_generation",
+  "snippet": "...\n...\nThis technique has been called \"prompt stuffing.\" Without prompt stuffing, the LLM's input is generated by a user; with prompt stuffing, additional relevant context is added to this input to guide the model's response. This approach provides the LLM with key information early in the prompt, encouraging it to prioritize the supplied data over pre-existing training knowledge. [ 6 ] Process Retrieval-augmented generation (RAG) enhances large language models (LLMs) by incorporating an inform",
+  "full_content": "...\n...\nThis technique has been called \"prompt stuffing.\" Without prompt stuffing, the LLM's input is generated by a user; with prompt stuffing, additional relevant context is added to this input to guide the model's response. This approach provides the LLM with key information early in the prompt, encouraging it to prioritize the supplied data over pre-existing training knowledge. [ 6 ] Process Retrieval-augmented generation (RAG) enhances large language models (LLMs) by incorporating an information-retrieval mechanism that allows models to access and utilize additional data beyond their original training set. Ars Technica notes that \"when new information becomes available, rather than having to re\n...\nn for pdf files. Libraries such as Unstructured or LangChain can assist with this method. Hybrid search Sometimes vector database searches can miss key facts needed to answer a user's question. One way to mitigate this is to do a traditional text search, add those results to the text chunks linked to the retrieved vectors from the vector search, and feed the combined hybrid text into the language model for generation. [ 17 ] Challenges RAG does not prevent hallucinations in LLMs. According to Ars Technica , \"It is not a direct solution because the LLM can still hallucinate around the source material in its response.\" [ 4 ] While RAG improves the accuracy of large language models (LLMs), it d\n...\ns Technica , \"It is not a direct solution because the LLM can still hallucinate around the source material in its response.\" [ 4 ] While RAG improves the accuracy of large language models (LLMs), it does not eliminate all challenges. One limitation is that while RAG reduces the need for frequent model retraining, it does not remove it entirely. Additionally, LLMs may struggle to recognize when they lack sufficient information to provide a reliable response. Without specific training, models may generate answers even when they should indicate uncertainty. According to IBM , this issue can arise when the model lacks the ability to assess its own knowledge limitations. [ 1 ] RAG poisoning RAG s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Retrieval-augmented generation",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Retrieval-augmented_generation",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "15"
+ },
+ {
+  "title": "Automatic summarization",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Automatic_summarization",
+  "snippet": "...reviewing Automated essay scoring Concordancer Grammar checker Predictive text Pronunciation assessment Spell checker Natural language user interface Chatbot Interactive fiction Prompt engineering Question answering Virtual assistant Voice user interface Visual-linguistic Automatic image annotation CLIP Multimodal sentiment analysis Optical character recognition Vision-language model Vision–language–action model Related Formal semantics Gensim Hallucination Natural Language Toolkit spaCy...\n.",
+  "full_content": "...reviewing Automated essay scoring Concordancer Grammar checker Predictive text Pronunciation assessment Spell checker Natural language user interface Chatbot Interactive fiction Prompt engineering Question answering Virtual assistant Voice user interface Visual-linguistic Automatic image annotation CLIP Multimodal sentiment analysis Optical character recognition Vision-language model Vision–language–action model Related Formal semantics Gensim Hallucination Natural Language Toolkit spaCy...\n...\ny much more challenging than extraction, involving both natural language processing and often a deep understanding of the domain of the original text in cases where the original document relates to a special field of knowledge. \"Paraphrasing\" is even more difficult to apply to images and videos, which is why most summarization systems are extractive. Aided summarization Approaches aimed at higher summarization quality rely on combined software and human effort. In Machine Aided Human Summarization, extractive techniques highlight candidate passages for inclusion (to which the human adds or removes text). In Human Aided Machine Summarization, a human post-processes software output, in the sam\n...\non, extractive techniques highlight candidate passages for inclusion (to which the human adds or removes text). In Human Aided Machine Summarization, a human post-processes software output, in the same way that one edits the output of automatic translation by Google Translate. Applications and systems for summarization There are broadly two types of extractive summarization tasks depending on what the summarization program focuses on. The first is generic summarization , which focuses on obtaining a generic summary or abstract of the collection (whether documents, or sets of images, or videos, news stories etc.). The second is query relevant summarization , sometimes called query-based summa\n...\n skip the boring or repetitive actions. Similarly, in surveillance videos, one would want to extract important and suspicious activity, while ignoring all the boring and redundant frames captured. At a very high level, summarization algorithms try to find subsets of objects (like set of sentences, or a set of images), which cover information of the entire set. This is also called the core-set . These algorithms model notions like diversity, coverage, information and representativeness of the summary. Query based summarization techniques, additionally model for relevance of the summary with the query. Some techniques and algorithms which naturally model summarization problems are TextRank and",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Automatic summarization",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Automatic_summarization",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "16"
+ },
+ {
+  "title": "Retrieval-augmented generation",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Retrieval-augmented_generation",
+  "snippet": "...Ethics of AI EU AI Act Nationalism Precautionary principle Regulation of AI US Virtual politician Propaganda Social and economic AI boom AI bubble AI data center AI effect AI literacy AI slop AI veganism AI winter Anthropomorphism Arms race Competition Environmental impact Explainable AI Generative engine optimization In architecture In education In fiction In healthcare Chatbot psychosis In marketing In video games In visual art Military applications AI warfare Workplace impact Category...\n.",
+  "full_content": "...Ethics of AI EU AI Act Nationalism Precautionary principle Regulation of AI US Virtual politician Propaganda Social and economic AI boom AI bubble AI data center AI effect AI literacy AI slop AI veganism AI winter Anthropomorphism Arms race Competition Environmental impact Explainable AI Generative engine optimization In architecture In education In fiction In healthcare Chatbot psychosis In marketing In video games In visual art Military applications AI warfare Workplace impact Category...\n...\n search relevance. [ 10 ] Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations. [ 8 ] Other retrieval techniques focus on improving accuracy by refining how documents are selected. Some retrieval methods combine sparse representations, such as SPLADE, with query expansion strategies to improve search accuracy and recall. [ 11 ] Retriever-centric methods These methods aim to enhance the quality of document retrieval in vector databases: Pre-training the retriever using the Inverse Cloze Task (ICT), a technique that helps the model learn retr\n...\nts can improve the way similarities are calculated in the vector stores (databases). [ 8 ] Performance improves by optimizing how vector similarities are calculated. Dot products enhance similarity scoring, while approximate nearest neighbor (ANN) searches improve retrieval efficiency over K-nearest neighbors (KNN) searches. [ 9 ] Accuracy may be improved with Late Interactions, which allow the system to compare words more precisely after retrieval. This helps refine document ranking and improve search relevance. [ 10 ] Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot produ\n...\n For example, this enables LLM-based chatbots to access internal company data or generate responses based on authoritative sources The technique was first proposed in 2020 and has since become a widely adopted approach in modern AI systems. RAG improves LLMs by incorporating information retrieval before generating responses. [ 3 ] Unlike LLMs that rely on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources. [ 1 ] According to Ars Technica , \"RAG is a way of improving LLM performance, in essence by blending the LLM process with a web search or other document look-up process to help LLMs stick to the facts.\" This method helps reduce AI hallucination",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Retrieval-augmented generation",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Retrieval-augmented_generation",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "17"
+ },
+ {
+  "title": "machine learning - improve precision in text classification - Cr…",
+  "url": "https://stats.stackexchange.com/a/86736",
+  "snippet": "The classifier shows good recall for both binary classes (~80%) but poor precision for class-1 (~40%). as in my application, precision is more important …",
+  "full_content": "The classifier shows good recall for both binary classes (~80%) but poor precision for class-1 (~40%). as in my application, precision is more important …",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "machine learning - improve precision in text classification - Cr…",
+   "source": "https://stats.stackexchange.com/a/86736",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "18"
+ },
+ {
+  "title": "Evergreen Rag",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Evergreen_Rag",
+  "snippet": "...\n...\nDecca [ 8 ] Guido Nielsen February 2000 E-Sound Studios, Weesp , Netherlands Basta [ 6 ] Reception Evergreen Rag has often been praised by both performers and listeners as a piece of light music, describing it as \"bright\", \"cheerful\", and \"non-pretentious\". [ 5 ] [ 9 ] References ^ Jensen, John (1974). Liner notes of Genesis – GS 1044 (Piano Rags By James Scott - John Jensen) . Genesis. ^ a b \"James Scott Discography\" . www.jazzdisco.org . Retrieved 2026-05-14 . ^ Jasen, David A.; Tichen",
+  "full_content": "...\n...\nDecca [ 8 ] Guido Nielsen February 2000 E-Sound Studios, Weesp , Netherlands Basta [ 6 ] Reception Evergreen Rag has often been praised by both performers and listeners as a piece of light music, describing it as \"bright\", \"cheerful\", and \"non-pretentious\". [ 5 ] [ 9 ] References ^ Jensen, John (1974). Liner notes of Genesis – GS 1044 (Piano Rags By James Scott - John Jensen) . Genesis. ^ a b \"James Scott Discography\" . www.jazzdisco.org . Retrieved 2026-05-14 . ^ Jasen, David A.; Tichenor, Trebor Jay (2013-02-13). Rags and Ragtime: A Musical History . Courier Corporation. ISBN 978-0-486-14457-3 . ^ Scott, James (1915). Evergreen Rag . St. Louis: Stark Music Co. ^ a b \"James Scott's Evergree\n...\nor Jay (2013-02-13). Rags and Ragtime: A Musical History . Courier Corporation. ISBN 978-0-486-14457-3 . ^ Scott, James (1915). Evergreen Rag . St. Louis: Stark Music Co. ^ a b \"James Scott's Evergreen Rag - The Syncopated Times\" . 2024-01-30 . Retrieved 2026-05-13 . ^ a b James Scott: The Complete Works 1903-1922 - Gu... | AllMusic , retrieved 2026-05-15 ^ Classic Ragtime from Rare Piano Rolls - James ... | AllMusic , retrieved 2026-05-16 ^ \"Rags & Tangos - Scott, Nazareth, Lamb\" . Eloquence Classics . Retrieved 2026-05-16 . ^ Edwards, Bill. \"RagPiano.com - Classic Ragtime Composers\" . RagPiano.com . Retrieved 2026-05-15 . External links Evergreen Rag : Scores at the International Music Sco\n...\nag - The Syncopated Times\" . 2024-01-30 . Retrieved 2026-05-13 . ^ a b James Scott: The Complete Works 1903-1922 - Gu... | AllMusic , retrieved 2026-05-15 ^ Classic Ragtime from Rare Piano Rolls - James ... | AllMusic , retrieved 2026-05-16 ^ \"Rags & Tangos - Scott, Nazareth, Lamb\" . Eloquence Classics . Retrieved 2026-05-16 . ^ Edwards, Bill. \"RagPiano.com - Classic Ragtime Composers\" . RagPiano.com . Retrieved 2026-05-15 . External links Evergreen Rag : Scores at the International Music Score Library Project This article is issued from Wikipedia . The text is available under Creative Commons Attribution-Share Alike 4.0 unless otherwise noted. Additional terms may apply for the media files.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Evergreen Rag",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Evergreen_Rag",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "19"
+ },
+ {
+  "title": "2026 San Diego City Council election",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/2026_San_Diego_City_Council_election",
+  "snippet": "\n...\n in the District 2 Race for City Council Have the Most Money?\" . OB Rag . San Diego, CA . Retrieved June 2, 2026 . ^ OB Rag Staff Report (January 27, 2026). \"Point Loma and OB Democrats Endorse Mandy Havlik for District 2 of San Diego City Council\" . OB Rag . San Diego, CA . Retrieved January 27, 2026 . ^ Gormlie, Frank (May 6, 2026). \"OB Rag Endorses Mandy Havlik for District 2 of City Council\" . OB Rag . San Diego, CA . Retrieved May 11, 2026 . ^ \"Our Candidates\" . San Diego Libertarian P",
+  "full_content": "\n...\n in the District 2 Race for City Council Have the Most Money?\" . OB Rag . San Diego, CA . Retrieved June 2, 2026 . ^ OB Rag Staff Report (January 27, 2026). \"Point Loma and OB Democrats Endorse Mandy Havlik for District 2 of San Diego City Council\" . OB Rag . San Diego, CA . Retrieved January 27, 2026 . ^ Gormlie, Frank (May 6, 2026). \"OB Rag Endorses Mandy Havlik for District 2 of City Council\" . OB Rag . San Diego, CA . Retrieved May 11, 2026 . ^ \"Our Candidates\" . San Diego Libertarian Party . Retrieved May 5, 2026 . ^ a b c d e f \"San Diego County Primary Election Results, June 2, 2026\" . June 2, 2026 . Retrieved June 16, 2026 . ^ Lewis, Scott (March 3, 2026). \"Richard Bailey the latest \n...\n. Retrieved May 5, 2026 . ^ a b c d e f \"San Diego County Primary Election Results, June 2, 2026\" . June 2, 2026 . Retrieved June 16, 2026 . ^ Lewis, Scott (March 3, 2026). \"Richard Bailey the latest to leave GOP: A Q&A\" . KPBS . San Diego, CA . Retrieved April 2, 2026 . ^ Abraham, Martha (July 18, 2025). \" 'We can't keep living like this.' Martha Abraham Announces Run for District 4 City Council Seat Against Henry Foster\" . OB Rag . San Diego, CA . Retrieved October 11, 2025 . ^ Mariana Martínez Barba (October 3, 2025). \"Now up for Re-Election, Councilmember Faces Past Firing from City He Now Helps Lead\" . Voice of San Diego . San Diego, CA . Retrieved October 11, 2025 . ^ Ponce, Chris (Sep\n...\noung Democrats [ 24 ] San Diego Democrats for Equality [ 22 ] Triton Democrats [ 24 ] Labor unions AFSCME Local 127 [ 23 ] (dual endorsed with Josh Coyne) IAFF Local 145 [ 24 ] San Diego Municipal Employees Association [ 24 ] Western States Carpenters Local 619 [ 24 ] Political parties California Working Families Party [ 25 ] San Diego County Democratic Party [ 26 ] [ 27 ] Mandy Havlik Local officials Ed Harris , former San Diego city councilmember from the 2nd district (2014) [ 28 ] Organizations Point Loma & Ocean Beach Democratic Club [ 29 ] Newspapers OB Rag [ 30 ] Mike Rickey Political parties San Diego Libertarian Party [ 31 ] Results 2026 San Diego City Council District 2 election [ 3",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "2026 San Diego City Council election",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/2026_San_Diego_City_Council_election",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "20"
+ }
+]

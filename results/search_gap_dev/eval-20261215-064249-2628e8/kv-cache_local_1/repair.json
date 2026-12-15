@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 15,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.867,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Advanced scheduling systems like Continuum manage KV cache time-to-live to retain caches during tool calls in agentic workloads, preventing effective reuse across turns when using standard eviction policies .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.26, confidence 0.17); The passage confirms that standard eviction policies fail to retain KV caches during tool calls in agentic workloads, leading to ineffective reuse across turns."
+    },
+    {
+      "action": "removed",
+      "before": "These optimizations collectively enable parallelized execution and saturate GPU utilization, effectively mitigating the memory-bound nature of the decode phase .",
+      "after": "",
+      "reason": "The passage confirms the decode phase is memory-bound and underutilizes GPU compute, but does not mention 'optimizations' enabling parallelization or saturation."
+    }
+  ]
+}

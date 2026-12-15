@@ -1,0 +1,58 @@
+{
+  "before": {
+    "claims": 22,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 4,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.818,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 21,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 21,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 21,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "PPO remains the right choice for frontier model alignment where you need a learned, general-purpose reward signal for complex or multi-turn outputs .",
+      "after": "PPO remains the right choice for frontier model alignment where you need a learned, general-purpose reward signal for complex or multi-turn outputs [3].",
+      "reason": "The source explicitly confirms that PPO is the right choice for complex or multi-turn outputs requiring a learned reward signal."
+    },
+    {
+      "action": "rewritten",
+      "before": "Computational cost drops by approximately 50-70% for comparable quality when using DPO .",
+      "after": "Computational cost drops by approximately 50-70% for comparable quality [4].",
+      "reason": "the decider doubts it (p 0.64, confidence 0.06); The passage explicitly states the claimed reduction in computational cost."
+    },
+    {
+      "action": "rewritten",
+      "before": "SRPO proposes a self-improving robust preference optimization framework that is completely robust to changes in the task, reformulating the objective as a non-adversarial offline loss .",
+      "after": "SRPO proposes a self-improving robust preference optimization framework that is completely robust to changes in the task [10].",
+      "reason": "the decider doubts it (p 0.69, confidence 0.11); The passage explicitly states that SRPO is completely robust to changes in the task."
+    },
+    {
+      "action": "removed",
+      "before": "Three foundational pillars underpin new algorithms descending from bases including PPO, DPO, and GRPO .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.34, confidence 0.08); The text explicitly states that all new algorithms descend from the three foundational bases mentioned in the context of PPO, DPO, and GRPO."
+    }
+  ]
+}

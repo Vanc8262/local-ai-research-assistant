@@ -1,0 +1,416 @@
+[
+ {
+  "title": "SHAP : A Comprehensive Guide to SHapley Additive exPlanations",
+  "url": "https://www.geeksforgeeks.org/machine-learning/shap-a-comprehensive-guide-to-shapley-additive-explanations/",
+  "snippet": "SHAP (SHapley Additive exPlanations) provides a robust and sound method to interpret model predictions by making attributes of importance scores to input features. What is SHAP? SHAP is a method that helps us understand how a machine learning model makes decisions. It tells us how much each input (feature) is helping or hurting the final ...\n...\nlly when dealing with black-box models like XGBoost or deep neural networks. SHAP (SHapley Additive exPlanations) provides a robust and sound method to ",
+  "full_content": "SHAP (SHapley Additive exPlanations) provides a robust and sound method to interpret model predictions by making attributes of importance scores to input features. What is SHAP? SHAP is a method that helps us understand how a machine learning model makes decisions. It tells us how much each input (feature) is helping or hurting the final ...\n...\nlly when dealing with black-box models like XGBoost or deep neural networks. SHAP (SHapley Additive exPlanations) provides a robust and sound method to interpret model predictions by making attributes of importance scores to input features. What is SHAP? SHAP is a method that helps us understand how a machine learning model makes decisions. It tells us how much each input (feature) is helping or hurting the final prediction. The main idea is to fairly distribute the \"payout\" (the prediction) among all features based on their contribution. Key Characteristics Model-Agnostic : Works with any machine learning model. Fair Attribution : Ensures consistent and fair distribution of feature importan\n...\n the SHAP Explainer import shap: Imports the SHAP library for model interpretation. explainer = shap.Explainer(model): Creates a SHAP explainer for the trained model. shap_values = explainer(X_test): Computes SHAP values for the test data to explain predictions. shap.initjs(): Initializes JavaScript support for SHAP visualizations in notebooks. Python import shap explainer = shap . Explainer ( model ) shap_values = explainer ( X_test ) shap . initjs () SHAP (SHapley Additive exPlanations) has a variety of visualization tools that help interpret machine learning model predictions. These plots highlight which features are important and also explain how they influence individual or overall mode\n...\nng all features based on their contribution. Key Characteristics Model-Agnostic : Works with any machine learning model. Fair Attribution : Ensures consistent and fair distribution of feature importance. Additive Feature Attribution : Sum of SHAP values equals the model prediction minus the baseline. Unlike traditional feature importance techniques, SHAP provides local explanations (per prediction) in addition to global feature importance, making it more versatile. SHAP with XGBoost Regression We demonstrate SHAP with an XGBoost regression model trained on the Abalone dataset to predict the age of abalone based on physical characteristics. Step 1: Install Required Libraries Python pip instal",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SHAP : A Comprehensive Guide to SHapley Additive exPlanations",
+   "source": "https://www.geeksforgeeks.org/machine-learning/shap-a-comprehensive-guide-to-shapley-additive-explanations/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Transform SHAP values from raw to native units with lightgbm Tweedie objective?",
+  "url": "https://stackoverflow.com/questions/64793802/transform-shap-values-from-raw-to-native-units-with-lightgbm-tweedie-objective",
+  "snippet": "The utility of Shapley Additive Explanations (SHAP values) is to understand how each feature contributes to a model's prediction. For some objectives, such as regression with RMSE as an objective function, SHAP values are in the native units of the label values. For example, SHAP values could be expressed as USD if estimating housing costs. As you will see below, this is not the case for all objective functions. In particular, Tweedie regression objectives do not yield SHAP values in native unit",
+  "full_content": "The utility of Shapley Additive Explanations (SHAP values) is to understand how each feature contributes to a model's prediction. For some objectives, such as regression with RMSE as an objective function, SHAP values are in the native units of the label values. For example, SHAP values could be expressed as USD if estimating housing costs. As you will see below, this is not the case for all objective functions. In particular, Tweedie regression objectives do not yield SHAP values in native units. This is a problem for interpretation, as we would want to know how housing costs are impacted by features in terms of +/- dollars. Given this information, my question is: How do we transform the SHAP values of each individual feature into the data space of the target labels when explaining models with a Tweedie regression objective? I'm not aware of any packages that currently implements such a transformation. This remains unresolved in the package put out by the shap authors themselves. I illustrate the finer points of this question with the R implementation of lightgbm in the following: library(tweedie) library(lightgbm) set.seed(123) tweedie_variance_power <- 1.2 labels <- rtweedie(1000, mu = 1, phi = 1, power = tweedie_variance_power) hist(labels) feat1 <- labels + rnorm(1000) #good signal for label with some noise feat2 <-rnorm(1000) #garbage feature feat3 <-rnorm(1000) #garbage feature features <- cbind(feat1, feat2, feat3) dTrain <- lgb.Dataset(data = features, label = labels",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Transform SHAP values from raw to native units with lightgbm Tweedie objective?",
+   "source": "https://stackoverflow.com/questions/64793802/transform-shap-values-from-raw-to-native-units-with-lightgbm-tweedie-objective",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "SHAP Values - Arize AI",
+  "url": "https://arize.com/glossary/shap-values/",
+  "snippet": "Community Customers What are SHAP Values? SHAP Values On each feature of a ML model, a Shapley value can be computed to explain how this feature contribu…\n...\nradients attribute neural net predictions along input gradients. Choose based on model type, speed budget, and whether additive feature stories match your compliance needs. When shipping classification models with confidence thresholds , SHAP helps explain borderline scores near the cutoff, where small feature shifts flip decisions. FAQ Do",
+  "full_content": "Community Customers What are SHAP Values? SHAP Values On each feature of a ML model, a Shapley value can be computed to explain how this feature contribu…\n...\nradients attribute neural net predictions along input gradients. Choose based on model type, speed budget, and whether additive feature stories match your compliance needs. When shipping classification models with confidence thresholds , SHAP helps explain borderline scores near the cutoff, where small feature shifts flip decisions. FAQ Do SHAP values always sum to the model output? They sum to the difference between the prediction and the baseline defined by the explainer, not necessarily to the raw logits unless that is how the explainer parameterizes output. Check your library’s output type (probability vs log-odds) before interpreting additivity. What baseline should I use for SHAP? Comm\n...\nWhat Are SHAP Values | Arize AI What Are SHAP Values? SHAP Values On each feature of an ML model, a Shapley value can be computed to explain how that feature contributed to the difference between the model’s prediction for an example and the baseline (average or expected) model prediction. Short for Shapley Additive exPlanations, SHAP values are the numeric outputs of an explainability method rooted in cooperative game theory. The SHAP values of all input features sum to the gap between the observed prediction for that example and the baseline output, which is why the method is additive. If you debug production models, SHAP values give you a per-feature ledger for a single prediction: which \n...\nlobal importance with caveats. Computation cost varies widely by explainer; Kernel SHAP is flexible but slow on large feature sets. SHAP complements drift monitoring: attributions explain a score; distribution metrics show whether inputs moved. Additivity and the baseline SHAP assigns one number per feature for a given prediction. Sum those numbers and you recover the difference between the model output on that row and the baseline output the explainer uses. The baseline might be the average prediction over a reference dataset, the expected value with missing features, or another background distribution you define. Changing the baseline changes the values. Document which background set you u",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SHAP Values - Arize AI",
+   "source": "https://arize.com/glossary/shap-values/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "SHAP: Shapley Additive Explanations - Arize AI",
+  "url": "https://arize.com/glossary/shap-shapley-additive-explanations/",
+  "snippet": "Customers What is SHAP (Shapley Additive Explanations)? Shapley Additive Explanations (SHAP) SHAP stands for “Shapley Additive Explanations,\" a concept d…\n...\nWhat Is SHAP (Shapley Additive Explanations) | Arize AI What Is SHAP (Shapley Additive Explanations)? Shapley Additive Explanations (SHAP) SHAP stands for Shapley Additive Explanations, a framework derived from cooperative game theory for explaining machine learning predictions. SHAP assigns each input feature a contribution value such tha",
+  "full_content": "Customers What is SHAP (Shapley Additive Explanations)? Shapley Additive Explanations (SHAP) SHAP stands for “Shapley Additive Explanations,\" a concept d…\n...\nWhat Is SHAP (Shapley Additive Explanations) | Arize AI What Is SHAP (Shapley Additive Explanations)? Shapley Additive Explanations (SHAP) SHAP stands for Shapley Additive Explanations, a framework derived from cooperative game theory for explaining machine learning predictions. SHAP assigns each input feature a contribution value such that the contributions sum to the difference between the model’s output on that instance and a chosen baseline. Positive contributions push the prediction above the baseline; negative contributions pull it below. Engineers reach for SHAP when they need a consistent story for “why this score” that works across model types, with implementations tuned for trees, \n...\nts, and cohort analysis; pair with drift and performance monitoring. Game theory intuition Imagine each feature is a player joining a coalition to produce a payout equal to the model prediction. Shapley values fairly divide the payout across players by averaging marginal contributions across all orderings in which players can arrive. SHAP adapts that idea to ML: coalitions correspond to subsets of features present vs replaced with background values. The Shapley value for a feature is its average marginal effect on the prediction as features are added in different orders. The additive property means you can present explanations as a ledger: baseline prediction plus each feature’s SHAP term eq\n...\nh SHAP on a protected proxy does not justify using that proxy in policy. Correlated features receive split credit that humans may find arbitrary. Group related columns or run ablations when redundancy is high. High-dimensional inputs (text, wide embeddings) yield many small attributions. Summarize by human-meaningful groups when presenting. SHAP does not replace LIME , integrated gradients , or domain-specific saliency; it offers a Shapley-grounded additive story. Choose the tool that matches model type, audience, and compute budget. FAQ What does SHAP stand for? SHAP stands for SHapley Additive exPlanations, linking Shapley values from game theory to additive feature attributions for model ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SHAP: Shapley Additive Explanations - Arize AI",
+   "source": "https://arize.com/glossary/shap-shapley-additive-explanations/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "SHAP Values Tutorial: Machine Learning Interpretability",
+  "url": "https://www.datacamp.com/tutorial/introduction-to-shap-values-machine-learning-interpretability",
+  "snippet": "SHAP values are model-agnostic, so they work with any machine learning model instead of a specific algorithm. Common examples include linear regression, decision trees, random forests, gradient boosting models, and neural networks, making them useful across traditional and deep learning approaches.",
+  "full_content": "SHAP values are model-agnostic, so they work with any machine learning model instead of a specific algorithm. Common examples include linear regression, decision trees, random forests, gradient boosting models, and neural networks, making them useful across traditional and deep learning approaches.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SHAP Values Tutorial: Machine Learning Interpretability",
+   "source": "https://www.datacamp.com/tutorial/introduction-to-shap-values-machine-learning-interpretability",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "SHAP : A Comprehensive Guide to SHapley Additive exPlanations",
+  "url": "https://www.geeksforgeeks.org/machine-learning/shap-a-comprehensive-guide-to-shapley-additive-explanations/",
+  "snippet": "Interpreting models is an important part of machine learning, especially when dealing with black-box models like XGBoost or deep neural networks. SHAP (SHapley Additive exPlanations) provides a robust and sound method to interpret model predictions by making attributes of importance scores to input features. What is SHAP?\n...\n the SHAP Explainer import shap: Imports the SHAP library for model interpretation. explainer = shap.Explainer(model): Creates a SHAP explainer for the trained model. shap_",
+  "full_content": "Interpreting models is an important part of machine learning, especially when dealing with black-box models like XGBoost or deep neural networks. SHAP (SHapley Additive exPlanations) provides a robust and sound method to interpret model predictions by making attributes of importance scores to input features. What is SHAP?\n...\n the SHAP Explainer import shap: Imports the SHAP library for model interpretation. explainer = shap.Explainer(model): Creates a SHAP explainer for the trained model. shap_values = explainer(X_test): Computes SHAP values for the test data to explain predictions. shap.initjs(): Initializes JavaScript support for SHAP visualizations in notebooks. Python import shap explainer = shap . Explainer ( model ) shap_values = explainer ( X_test ) shap . initjs () SHAP (SHapley Additive exPlanations) has a variety of visualization tools that help interpret machine learning model predictions. These plots highlight which features are important and also explain how they influence individual or overall mode\n...\nvariety of visualization tools that help interpret machine learning model predictions. These plots highlight which features are important and also explain how they influence individual or overall model outputs. Below are some commonly used SHAP visualizations and what they reveal about model behavior: 4.1 Waterfall Model Shows how each feature contributes to the difference between the model's base value and the output prediction for a specific instance. Python shap . waterfall_plot ( shap_values [ 0 ]) Output: Waterfall Plot Color Guide : Red = pushes prediction higher Blue = pushes prediction lower 4.2 Force Plot Gives an interactive view of individual prediction explanations. Python shap .\n...\nter the most in making predictions. It works for different kinds of models and shows us clear pictures to make things easier to understand. This makes it really useful for people who want to better understand their complicated models. Related Articles Python Leveraging SHAP values for Model Insights SHAP with a linear SVC model Feature Importance in Random Forests R SHAP on ElascticNet ML model Bee Swarm with SHAP values Feature Importance with Random Forests Comment Explore Machine Learning Basics Introduction 3 min read Types 7 min read ML Pipeline 4 min read Applications 2 min read Python for Machine Learning ML with Python 3 min read Numpy 3 min read Pandas 4 min read Data Preprocessing ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SHAP : A Comprehensive Guide to SHapley Additive exPlanations",
+   "source": "https://www.geeksforgeeks.org/machine-learning/shap-a-comprehensive-guide-to-shapley-additive-explanations/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "SHAP value can explain right?",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/63762/shap-value-can-explain-right",
+  "snippet": "...at\n...\n value is a measure how feature values are contributing a target variable in observation level. Likewise SHAP interaction value considers target values while correlation between features (Pearson, Spearman etc) does not involve target values therefore they might have different magnitudes and directions. The features may grow together but their contribution to target variable in different intervals may reverse. You may want to check docs and this beautiful work . answered Nov 26 '19 at ",
+  "full_content": "...at\n...\n value is a measure how feature values are contributing a target variable in observation level. Likewise SHAP interaction value considers target values while correlation between features (Pearson, Spearman etc) does not involve target values therefore they might have different magnitudes and directions. The features may grow together but their contribution to target variable in different intervals may reverse. You may want to check docs and this beautiful work . answered Nov 26 '19 at 15:09 Ilker Kurtulus 884 1 5 13 1 Please note that, despite Shapley values being designed to take correlation into account, SHAP is only an approximation of it. Reading https://papers.nips.cc/paper/7062-a-unifi\n...\nnt magnitudes and directions. The features may grow together but their contribution to target variable in different intervals may reverse. You may want to check docs and this beautiful work . answered Nov 26 '19 at 15:09 Ilker Kurtulus 884 1 5 13 1 Please note that, despite Shapley values being designed to take correlation into account, SHAP is only an approximation of it. Reading https://papers.nips.cc/paper/7062-a-unified-approach-to-interpreting-model-predictions.pdf , notably the first sentence of 4.1, you can note that SHAP assume feature independence. I wouldn't be surprised if the approximation crumble with very high correlations. answered Feb 24 '20 at 16:37 Lucas Morin 3,383 5 27 53\n...\n Pupulation in province) SHAP values output scatter plot (x: Number of family in province, y: Pupulation in province) machine-learning python xgboost data-science-model ensemble-modeling asked Nov 26 '19 at 00:42 Yokkung 53 1 4 1 can you add why this is not what you expected? maybe your target is related to the number of singles in a province or something similar :) – oW_ Nov 26 '19 at 00:53 2 Answers 2 7 I guess what you meant by correlation between SHAP values is \"SHAP Interaction Value\". SHAP value is a measure how feature values are contributing a target variable in observation level. Likewise SHAP interaction value considers target values while correlation between features (Pearson, Spe",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SHAP value can explain right?",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/63762/shap-value-can-explain-right",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Comparison between SHAP (Shapley Additive Explanation) and LIME (Local Interpretable Model-Agnostic Explanations)",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/379744/comparison-between-shap-shapley-additive-explanation-and-lime-local-interpreta",
+  "snippet": "...between\n...\ncott Lundberg , the brains behind SHAP: SHAP values come with the black box local estimation advantages of LIME, but also come with theoretical guarantees about consistency and local accuracy from game theory (attributes from other methods we unified) I am having some trouble understanding what this ' theoretical guarantees about consistency and local accuracy from game theory ' is. Since SHAP was developed after LIME, I assume it fills on some gaps which LIME fails to address. Wh",
+  "full_content": "...between\n...\ncott Lundberg , the brains behind SHAP: SHAP values come with the black box local estimation advantages of LIME, but also come with theoretical guarantees about consistency and local accuracy from game theory (attributes from other methods we unified) I am having some trouble understanding what this ' theoretical guarantees about consistency and local accuracy from game theory ' is. Since SHAP was developed after LIME, I assume it fills on some gaps which LIME fails to address. What are those? Christoph Molnar's book in a chapter on Shapley Estimation states: The difference between the prediction and the average prediction is fairly distributed among the features values of the instance - the\n...\nalue and SHAP and their relationships very well. – Linmei Shang Mar 03 '20 at 15:14 1 Answers 1 21 LIME creates a surrogate model locally around the unit whose prediction you wish to understand. Thus it is inherently local. Shapley values 'decompose' the final prediction into the contribution of each attribute - this is what some mean by 'consistent' (the values add up to the actual prediction of the true model, and this is not something you get with LIME). But to actually get the shapley values, some decision must be made about what to do/how to handle the values of the attributes 'left out', which is how the values are arrived at. In this decision, there is some choice which could change t\n...\nhristoph Molnar's book in a chapter on Shapley Estimation states: The difference between the prediction and the average prediction is fairly distributed among the features values of the instance - the shapley efficiency property. This property sets the Shapley value apart from other methods like LIME. LIME does not guarantee to perfectly distribute the effects. It might make the Shapley value the only method to deliver a full explanation Reading this, I get a sense that SHAP is not a local but a glocal explanation of the data point. I could be wrong here and need some insight into what this above quote means. To summarize my ask: LIME produces Local explanations. How are SHAP's explanations ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Comparison between SHAP (Shapley Additive Explanation) and LIME (Local Interpretable Model-Agnostic Explanations)",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/379744/comparison-between-shap-shapley-additive-explanation-and-lime-local-interpreta",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Highest Voted 'shapley-value' Questions",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/tagged/shapley-value",
+  "snippet": "...\n...\nfor Categorical Variables I'm reading about the use of Shapley values for explaining complex machine learning models and I'm confused about how I should interpret the SHAP independence plot in the case of a categorical variable. For the plot below: In the case of a… machine-learning interpretation game-theory shapley-value asked Aug 08 '20 at 02:41 Blg Khalil 770 6 votes 2 answers Reasons that LIME and SHAP might not agree with intuition I'm leveraging the Python packages lime and shap t",
+  "full_content": "...\n...\nfor Categorical Variables I'm reading about the use of Shapley values for explaining complex machine learning models and I'm confused about how I should interpret the SHAP independence plot in the case of a categorical variable. For the plot below: In the case of a… machine-learning interpretation game-theory shapley-value asked Aug 08 '20 at 02:41 Blg Khalil 770 6 votes 2 answers Reasons that LIME and SHAP might not agree with intuition I'm leveraging the Python packages lime and shap to explain single (test-set) predictions that a basic, trained model is making on new, tabular data. WLOG, the explanations generated by both methods do not agree with user intuition. For example,… python expl\n...\nhapley-value lime asked Dec 01 '18 at 09:20 user248884 521 24 votes 2 answers Are SHAP values potentially misleading when predictors are highly correlated? Are SHAP (SHapley Additive exPlanations) values potentially misleading when predictors are highly correlated? How and why? If so, is there any guidance on when not to use SHAP? Are there any rules of thumb based on $\\mathbf{Var}\\left[X\\right]$… regression independence predictor shapley-value asked Jul 22 '21 at 23:43 Adrian 4,504 20 votes 1 answer If feature importance is only computed based on training set, does it mean one should never compute shap values on test set? If feature importance is only calculated from the training set accord\n...\nnswer If feature importance is only computed based on training set, does it mean one should never compute shap values on test set? If feature importance is only calculated from the training set according to here , does it mean one should never compute shap values on test set? What would it mean if I compute shap values from test set ? For instance, if i have the following code,… machine-learning python importance shapley-value asked May 09 '23 at 05:08 user1769197 1,316 13 votes 1 answer Can I scale and then interpret shap values as percent contribution to the prediction? Let's say I have prediction for an observation with 3 shap values: -2, 3 and 5 for feature A, B and C respectively. Then ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Highest Voted 'shapley-value' Questions",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/tagged/shapley-value",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Highest Voted 'shap' Questions",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap",
+  "snippet": "...[\n...\n`) I have a model and I want to derive its interpretability by using feature contributions. In the end, I want to have some contribution per feature such that the sum of contributions equals the prediction of the model. One approach may be to use… machine-learning explainable-ai interpretation shap asked Nov 06 '20 at 14:17 David Masip 6,206 2 29 62 6 votes 1 answer How to achieve SHAP values for a CatBoost model in R? I'm asked to create a SHAP analysis in R but I cannot find it how to",
+  "full_content": "...[\n...\n`) I have a model and I want to derive its interpretability by using feature contributions. In the end, I want to have some contribution per feature such that the sum of contributions equals the prediction of the model. One approach may be to use… machine-learning explainable-ai interpretation shap asked Nov 06 '20 at 14:17 David Masip 6,206 2 29 62 6 votes 1 answer How to achieve SHAP values for a CatBoost model in R? I'm asked to create a SHAP analysis in R but I cannot find it how to obtain it for a CatBoost model. I can get the SHAP values of an XGBoost model with shap_values <- shap.values(xgb_model = model, X_train = train_X) but not for CatBoost . Here is… machine-learning classificat\n...\n each model using SHAP, and compare relative importance across models. What is… explainable-ai shap asked Aug 10 '19 at 21:55 DKL 88 1 5 6 votes 1 answer Why do Shapley value solutions remain consistent when the value function of the empty set changes in the ML context? Hey there data science stack exchange - question about SHAP. In the original Shapley value formulation from Lloyd, one assumption is that the value function of the empty set equals zero, $v(\\emptyset) = 0$ . In other words, if no players are playing… machine-learning explainable-ai shap interpretation game asked May 21 '24 at 17:03 shay 163 3 5 votes 1 answer Explanation of how DeepExplainer works to obtain SHAP values in sim\n...\n players are playing… machine-learning explainable-ai shap interpretation game asked May 21 '24 at 17:03 shay 163 3 5 votes 1 answer Explanation of how DeepExplainer works to obtain SHAP values in simple terms I have been using DeepExplainer (DE) to obtain the approximate SHAP values for my MLP model. I am following the SHAP Python library . Now I'd like learn the logic behind DE more. From the relevant paper it is not clear to me how SHAP values are… neural-network deep-learning explainable-ai shap asked Aug 27 '19 at 08:20 mlee_jordan 153 1 8 5 votes 1 answer Why the mean shap values of 1 class are X2 than the other class? I'm looking on the explanation of shap from: datacamp I looked on t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Highest Voted 'shap' Questions",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "How to Use SHAP Values to Optimize and Debug ML Models",
+  "url": "http://neptune.ai/blog/shap-values",
+  "snippet": "How to Use SHAP Values to Optimize and Debug ML Models Picture this, you’ve dedicated countless hours to training and fine-tuning your model, meticulousl…",
+  "full_content": "How to Use SHAP Values to Optimize and Debug ML Models Picture this, you’ve dedicated countless hours to training and fine-tuning your model, meticulousl…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to Use SHAP Values to Optimize and Debug ML Models",
+   "source": "http://neptune.ai/blog/shap-values",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "Rationale for StandardScaler over MinMaxScaler in spatiotemporal tree-based ensemble models with SHAP interpretability",
+  "url": "https://stackoverflow.com/questions/79945000/rationale-for-standardscaler-over-minmaxscaler-in-spatiotemporal-tree-based-ense",
+  "snippet": "I am developing a spatiotemporal tree-based ensemble framework (utilizing LightGBM, XGBoost, and CatBoost) to forecast dengue outbreaks based on climate variables (temperature, precipitation, humidity) and lagged historical case counts. While tree-based algorithms are theoretically invariant to monotonic feature scaling, I am implementing scaling primarily because: I am calculating SHAP (Shapley Additive Explanations) values for post-hoc model interpretability and global feature importance. I am",
+  "full_content": "I am developing a spatiotemporal tree-based ensemble framework (utilizing LightGBM, XGBoost, and CatBoost) to forecast dengue outbreaks based on climate variables (temperature, precipitation, humidity) and lagged historical case counts. While tree-based algorithms are theoretically invariant to monotonic feature scaling, I am implementing scaling primarily because: I am calculating SHAP (Shapley Additive Explanations) values for post-hoc model interpretability and global feature importance. I am applying forward aggregation across temporal slices to prevent data leakage, meaning the range and variance of features dynamically shift across training validation windows. I am debating between StandardScaler (Z-score normalization) and MinMaxScaler (0-1 normalization). Given the spatiotemporal and epidemiological nature of the data, StandardScaler appears to behave more robustly, but I want to ensure my architectural justification is sound. Here is a minimal visualization of how the choice impacts extreme climate outliers (e.g., a massive monsoon rainfall anomaly): import numpy as np import pandas as pd from sklearn.preprocessing import MinMaxScaler, StandardScaler # Simulating a climate feature with a severe anomaly (monsoon spike) np.random.seed(42) weekly_rainfall = np.random.normal(loc=150, scale=30, size=100) weekly_rainfall = np.append(weekly_rainfall, [650]) # Extreme outlier event df = pd.DataFrame({\"Rainfall\": weekly_rainfall}) # Applying both scalers df[\"MinMax\"] = MinMax",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Rationale for StandardScaler over MinMaxScaler in spatiotemporal tree-based ensemble models with SHAP interpretability",
+   "source": "https://stackoverflow.com/questions/79945000/rationale-for-standardscaler-over-minmaxscaler-in-spatiotemporal-tree-based-ense",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "CRAN: Package shapley",
+  "url": "https://CRAN.R-project.org/package=shapley",
+  "snippet": "This R package introduces Weighted Mean SHapley Additive exPlanations (WMSHAP), an innovative method for calculating SHAP values for a grid of fine-tuned…\n...\nCRAN: Package shapley shapley: Weighted Mean SHAP and CI for Robust Feature Assessment in ML Grid This R package introduces Weighted Mean SHapley Additive exPlanations (WMSHAP), a framework for estimating and combining SHAP values across a grid of fine-tuned machine learning models or the base learners of stacked ensembles. Rather than rel",
+  "full_content": "This R package introduces Weighted Mean SHapley Additive exPlanations (WMSHAP), an innovative method for calculating SHAP values for a grid of fine-tuned…\n...\nCRAN: Package shapley shapley: Weighted Mean SHAP and CI for Robust Feature Assessment in ML Grid This R package introduces Weighted Mean SHapley Additive exPlanations (WMSHAP), a framework for estimating and combining SHAP values across a grid of fine-tuned machine learning models or the base learners of stacked ensembles. Rather than relying on a single best-performing model, WMSHAP combines SHAP values from multiple models, weighting their contributions according to predictive performance. Model weights can be calculated using R-squared for regression and classification models or, for binary classifiers, the area under the precision-recall curve (AUCPR), the area under the receiver operat\n...\neature importance assessment at both local (individual) and global (feature) levels and improves the stability of feature importance rankins (see the GitHub repository for references and details). By integrating SHAP values across models, WMSHAP reduces reliance on any single potentially overfitted or biased model, providing a more comprehensive and generalizable assessment of feature importance. The package further implements hypothesis tests to assess the statistical significance of individual feature contributions, as well as comparative tests to evaluate differences in SHAP contributions between features. It also provides criteria for automatic feature selection across model grids and st\n...\ndel weights can be calculated using R-squared for regression and classification models or, for binary classifiers, the area under the precision-recall curve (AUCPR), the area under the receiver operating characteristic curve (AUC), or the F2 score. The package also provides weighted confidence intervals for mean SHAP values, allowing feature importance to be evaluated across multiple models while accounting for variability in their contributions. This approach particularly improves accuracy if feature importance assessment at both local (individual) and global (feature) levels and improves the stability of feature importance rankins (see the GitHub repository for references and details). By ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CRAN: Package shapley",
+   "source": "https://CRAN.R-project.org/package=shapley",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "Dtype error when trying to calculate SHAP values from a pytorch DL model",
+  "url": "https://stackoverflow.com/questions/77089881/dtype-error-when-trying-to-calculate-shap-values-from-a-pytorch-dl-model",
+  "snippet": "I am getting the error \"mat1 and mat2 must have the same dtype\" when I try to calculate the SHAP values or try to run LIME with a Pytorch model. It works for other machine learning algorithms from the sklearn package. My idea is to extract information from the model to explain the prediction made by the deep learning algorithm so I would also appreciate any suggestion about that. I guess that the problem is the dtype being used for the weights by Pytorch. I am using float32 for my data so I trie",
+  "full_content": "I am getting the error \"mat1 and mat2 must have the same dtype\" when I try to calculate the SHAP values or try to run LIME with a Pytorch model. It works for other machine learning algorithms from the sklearn package. My idea is to extract information from the model to explain the prediction made by the deep learning algorithm so I would also appreciate any suggestion about that. I guess that the problem is the dtype being used for the weights by Pytorch. I am using float32 for my data so I tried to change the model with nn.Linear(n_feat, n_feat).float() but it doesn't work. This is an example dataset ( data ) and here I paste my code for the model (which works). After that I paste the code for the SHAP values and LIME, which shows the same error. import torch, torch.nn as nn import pandas as pd import matplotlib.pyplot as plt import numpy as np var = 'target' data = pd.read_csv('data800.csv', index_col=0) train_dataset = data.sample(frac=0.8, random_state=1) test_dataset = data.drop(train_dataset.index) train_labels = train_dataset.pop(var) test_labels = test_dataset.pop(var) #Flatten distribution by replacing each value with its percentile train_dataset_transformed = train_dataset.copy() test_dataset_transformed = test_dataset.copy() for feature in train_dataset.columns: #Percentiles estimated from train data bin_res = 0.2 eval_percentiles = np.arange(bin_res, 100, bin_res) percentiles = [ np.percentile(train_dataset[feature], p) for p in eval_percentiles ] #Apply to both t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Dtype error when trying to calculate SHAP values from a pytorch DL model",
+   "source": "https://stackoverflow.com/questions/77089881/dtype-error-when-trying-to-calculate-shap-values-from-a-pytorch-dl-model",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ },
+ {
+  "title": "questions/tagged/shap_page=3",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap_page%3D3",
+  "snippet": "...[\n...\nges? Can we calculate the difference between Shapley values to interpret changes in the output? More precisely, if we get Shapley values for two different inputs, can we compare them to understand how much each feature led to the increase/decrease of the… machine-learning explainable-ai interpretation shap asked Apr 13 '20 at 16:56 giogix 163 5 1 vote 0 answers Difference between shap values and feature contributions I always found both concepts a bit confusing since they are quite simi",
+  "full_content": "...[\n...\nges? Can we calculate the difference between Shapley values to interpret changes in the output? More precisely, if we get Shapley values for two different inputs, can we compare them to understand how much each feature led to the increase/decrease of the… machine-learning explainable-ai interpretation shap asked Apr 13 '20 at 16:56 giogix 163 5 1 vote 0 answers Difference between shap values and feature contributions I always found both concepts a bit confusing since they are quite similar. Would someone provide clear example where to apply each? Shap values ref: https://towardsdatascience.com/explain-your-model-with-the-shap-values-bc36aac4de3d decision-trees prediction interpretation shap \n...\n my logistic regression model predicting hypertension, I want to calculate Shapley-adjusted odds ratios (ORs) and 95% confidence intervals (CIs) for each predictor in my model based on Shap values across my whole… machine-learning r logistic-regression shap predictor-importance asked Mar 09 '25 at 18:19 Raf 11 2 1 vote 1 answer Alternative way to gather insights from SHAP beeswarm/summary plot everyone. I have been trying to find a way to use SHAP to explain my ML models. However, I find the interpretation of the beeswarm/summary plot a bit troublesome and ambiguous. The interpretation depends on the concentration, dispersion, and… machine-learning deep-learning explainable-ai shap asked Dec\n...\nHighest Voted 'shap' Questions - Data Science Stack Exchange Questions tagged [shap] 72 questions 2 votes 1 answer How to interpret SHAP summary plot? I already referred these posts here and here . So, please don't mark it as duplicate I am doing a binary classification using random forest and class labels are 1 and 0. What is the likelihood that supplier will meet the target I got the below… machine-learning classification predictive-modeling random-forest shap asked Mar 17 '22 at 10:03 The Great 2,845 4 25 53 2 votes 0 answers Shapley values for channel attribution equal to linear attribution I am looking into Shapley values for online marketing attribution. In recent time many articles se",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "questions/tagged/shap_page=3",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap_page%3D3",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "15"
+ },
+ {
+  "title": "How to plot misclassified samples in shap?",
+  "url": "https://stackoverflow.com/questions/64283186/how-to-plot-misclassified-samples-in-shap",
+  "snippet": "I have a dataset of genes scored between 0 to 1 of the likelihood of causing disease (genes scored at 1 are known to cause disease, and a gene scored at say 0.74 is probable to cause disease). I am trying to build a machine learning model to predict that disease score for new genes in regression classification. I want to look at a shap decision plot for the genes which are known disease genes but are being scored low (e.g. genes that are scored 1 but my model is scoring less than 0.8). I am stru",
+  "full_content": "I have a dataset of genes scored between 0 to 1 of the likelihood of causing disease (genes scored at 1 are known to cause disease, and a gene scored at say 0.74 is probable to cause disease). I am trying to build a machine learning model to predict that disease score for new genes in regression classification. I want to look at a shap decision plot for the genes which are known disease genes but are being scored low (e.g. genes that are scored 1 but my model is scoring less than 0.8). I am struggling to group these genes together to plot. My data looks like: X: Index Feature1 Feature2 ... FeatureN Gene1 1 0.2 10 Gene2 1 0.1 7 Gene3 0 0.3 10 #index is actually the index and not a column Y: Score 1 0.6 0.4 I run an xgboost regressor with nested cross validation and look at the MSE, predicted r2, and plot the observed vs expected values. I can see in the observed vs expected plot that the genes scored 1 in Y have many low scores predicted by the model, I want to understand why the model is doing this with using shap. I cannot give example data unfortunately. I am trying to adapt example shap code given for label classification: import shap xgbr = xgboost.XGBRegressor() xgbr.fit(X_train, Y_train) select = range(8) #I have 8 features after feature selection with BorutaShap features = X.iloc[select] features_display = X.loc[features.index] explainer = shap.TreeExplainer(xgbr) expected_value = explainer.expected_value #Example code from https://slundberg.github.io/shap/notebooks/pl",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to plot misclassified samples in shap?",
+   "source": "https://stackoverflow.com/questions/64283186/how-to-plot-misclassified-samples-in-shap",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "16"
+ },
+ {
+  "title": "SHAP-based insights for aerospace PHM: Temporal feature importance ...",
+  "url": "https://www.sciencedirect.com/science/article/pii/S2590123024000872",
+  "snippet": "Introduced a novel approach to analyze SHAP values across different operational cycles for individual engines, offering a granular view of temporal feature dynamics in aerospace engine degradation. • Interpreting SHAP Dependency Plots for Predictive Maintenance in Aerospace:",
+  "full_content": "Introduced a novel approach to analyze SHAP values across different operational cycles for individual engines, offering a granular view of temporal feature dynamics in aerospace engine degradation. • Interpreting SHAP Dependency Plots for Predictive Maintenance in Aerospace:",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SHAP-based insights for aerospace PHM: Temporal feature importance ...",
+   "source": "https://www.sciencedirect.com/science/article/pii/S2590123024000872",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "17"
+ },
+ {
+  "title": "Pooling SHAP values from multiple imputed data",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/588885/pooling-shap-values-from-multiple-imputed-data",
+  "snippet": "...gets selected to play the biggest role may change across runs. – Ben Reiniger Sep 15 '22 at 13:56 Thanks for your comment @ben. If the\n...\nlightGBM fits as from the multiple imputations. Correlated features will tend to have one picked as important by LGBM, and traditional \"interventional\"/\"true-to-model\" shap values will follow that; and which feature from a cluster of correlated features gets selected to play the biggest role may change across runs. – Ben Reiniger Sep 15 '22 at 13:56 Thanks",
+  "full_content": "...gets selected to play the biggest role may change across runs. – Ben Reiniger Sep 15 '22 at 13:56 Thanks for your comment @ben. If the\n...\nlightGBM fits as from the multiple imputations. Correlated features will tend to have one picked as important by LGBM, and traditional \"interventional\"/\"true-to-model\" shap values will follow that; and which feature from a cluster of correlated features gets selected to play the biggest role may change across runs. – Ben Reiniger Sep 15 '22 at 13:56 Thanks for your comment @ben. If the SHAP values \"may derive as much or more variation from the different lightGBM fits as from the multiple imputations\", then I'm a little worried about getting skewed values from a simple average. Perhaps there is a way to take into account the within and between imputation variation of the SHAP values when pool\n...\ns. Correlated features will tend to have one picked as important by LGBM, and traditional \"interventional\"/\"true-to-model\" shap values will follow that; and which feature from a cluster of correlated features gets selected to play the biggest role may change across runs. – Ben Reiniger Sep 15 '22 at 13:56 Thanks for your comment @ben. If the SHAP values \"may derive as much or more variation from the different lightGBM fits as from the multiple imputations\", then I'm a little worried about getting skewed values from a simple average. Perhaps there is a way to take into account the within and between imputation variation of the SHAP values when pooling? – Austin Sep 15 '22 at 16:49 0 Answers 0\n...\nPooling SHAP values from multiple imputed data - Cross Validated Pooling SHAP values from multiple imputed data Asked Sep 15 '22 at 11:21 Active Sep 15 '22 at 12:44 Viewed 245 times 1 I have multiple imputed data and will be conducting an identical lightGBM model with the same input features in each of the imputed datasets. My aim is to calculate SHAP values (SHapley Additive exPlanations) for each of the features in the model, but that leaves me with a different set of SHAP values for each model conducted in each of the imputed datasets. Could someone please point me in the direction of the correct or justifiable way to pool SHAP values for the same features that are calculated with multipl",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Pooling SHAP values from multiple imputed data",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/588885/pooling-shap-values-from-multiple-imputed-data",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "18"
+ },
+ {
+  "title": "A SHAP-based analysis of temporal dependencies in bitcoin forecasting ...",
+  "url": "https://www.tandfonline.com/doi/full/10.1080/24751839.2026.2773231",
+  "snippet": "This distinction concerns the unit of explanation and the comparative analysis, rather than the first use of Shapley values for Bitcoin. A recent methodologically relevant application outside finance is He et al. (2026), who combined hybrid deep learning with SHAP to examine input-variable relevance in daily PM2.5 forecasting.",
+  "full_content": "This distinction concerns the unit of explanation and the comparative analysis, rather than the first use of Shapley values for Bitcoin. A recent methodologically relevant application outside finance is He et al. (2026), who combined hybrid deep learning with SHAP to examine input-variable relevance in daily PM2.5 forecasting.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "A SHAP-based analysis of temporal dependencies in bitcoin forecasting ...",
+   "source": "https://www.tandfonline.com/doi/full/10.1080/24751839.2026.2773231",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "19"
+ },
+ {
+  "title": "Temporal SHAP: Time-Series Explainability Guide",
+  "url": "https://inferensys.com/glossary/algorithmic-explainability-and-interpretability/temporal-model-explainability/temporal-shap",
+  "snippet": "What Is Temporal SHAP? Temporal SHAP adapts Shapley value calculations to assign importance scores to individual time steps in a sequence model's prediction, enabling precise auditing of temporal dependencies.\n...\nthcare where explanations inform decisions. Frequently Asked Questions Clear, technically precise answers to the most common questions about adapting Shapley values for time-series model interpretability. What is Temporal SHAP and how does it work? Temporal SHAP is a model-agnostic fea",
+  "full_content": "What Is Temporal SHAP? Temporal SHAP adapts Shapley value calculations to assign importance scores to individual time steps in a sequence model's prediction, enabling precise auditing of temporal dependencies.\n...\nthcare where explanations inform decisions. Frequently Asked Questions Clear, technically precise answers to the most common questions about adapting Shapley values for time-series model interpretability. What is Temporal SHAP and how does it work? Temporal SHAP is a model-agnostic feature attribution method that adapts the game-theoretic Shapley value framework to assign importance scores to individual time steps in a sequence model's prediction. It works by treating each time step (or a block of steps) as a 'player' in a cooperative game where the 'payout' is the model's output. The algorithm computes the marginal contribution of a time step by evaluating the model's prediction with and wi\n...\nTemporal SHAP: Time-Series Explainability Guide | Inference Systems Temporal SHAP Temporal SHAP is a model-agnostic attribution method that adapts game-theoretic Shapley values to fairly distribute a sequence model's prediction credit among individual time steps. Get in touch Learn more What Is Temporal SHAP? Temporal SHAP adapts Shapley value calculations to assign importance scores to individual time steps in a sequence model's prediction, enabling precise auditing of temporal dependencies. Temporal SHAP is an explainability method that computes the marginal contribution of each time step to a model's output by treating the sequence as a cooperative game. It extends the classic SHAP framew\n...\nmporal SHAP is an explainability method that computes the marginal contribution of each time step to a model's output by treating the sequence as a cooperative game. It extends the classic SHAP framework by structuring the feature space to respect temporal ordering, ensuring that the removal or masking of a time step is evaluated in the context of all possible subsequence coalitions. This produces a time-step importance vector that fairly distributes the prediction credit across the temporal axis. Unlike static feature attribution, Temporal SHAP accounts for autocorrelation and lagged dependencies by using structured background data or dynamic masking strategies. It is commonly applied to LS",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Temporal SHAP: Time-Series Explainability Guide",
+   "source": "https://inferensys.com/glossary/algorithmic-explainability-and-interpretability/temporal-model-explainability/temporal-shap",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "20"
+ },
+ {
+  "title": "Temporal SHAP: Time-Series Explainability Guide",
+  "url": "https://inferensys.com/glossary/algorithmic-explainability-and-interpretability/temporal-model-explainability/temporal-shap",
+  "snippet": "Temporal SHAP is an explainability method that computes the marginal contribution of each time step to a model's output by treating the sequence as a cooperative game. It extends the classic SHAP framework by structuring the feature space to respect temporal ordering, ensuring that the removal or masking of a time step is evaluated in the context of all possible subsequence coalitions. This ...\n...\nmporal SHAP is an explainability method that computes the marginal contribution of each time step ",
+  "full_content": "Temporal SHAP is an explainability method that computes the marginal contribution of each time step to a model's output by treating the sequence as a cooperative game. It extends the classic SHAP framework by structuring the feature space to respect temporal ordering, ensuring that the removal or masking of a time step is evaluated in the context of all possible subsequence coalitions. This ...\n...\nmporal SHAP is an explainability method that computes the marginal contribution of each time step to a model's output by treating the sequence as a cooperative game. It extends the classic SHAP framework by structuring the feature space to respect temporal ordering, ensuring that the removal or masking of a time step is evaluated in the context of all possible subsequence coalitions. This produces a time-step importance vector that fairly distributes the prediction credit across the temporal axis. Unlike static feature attribution, Temporal SHAP accounts for autocorrelation and lagged dependencies by using structured background data or dynamic masking strategies. It is commonly applied to LS\n...\ns. Unlike static feature attribution, Temporal SHAP accounts for autocorrelation and lagged dependencies by using structured background data or dynamic masking strategies. It is commonly applied to LSTM , Transformer , and Temporal Convolutional Network forecasts in finance and IoT analytics. The resulting temporal saliency map allows engineers to identify which historical intervals—such as a specific sensor reading from 10 minutes ago—were the primary drivers of a critical prediction. Key Features of Temporal SHAP Temporal SHAP adapts the rigorous Shapley value framework to sequence models, providing a mathematically principled method for assigning importance scores to individual time steps\n...\nthcare where explanations inform decisions. Frequently Asked Questions Clear, technically precise answers to the most common questions about adapting Shapley values for time-series model interpretability. What is Temporal SHAP and how does it work? Temporal SHAP is a model-agnostic feature attribution method that adapts the game-theoretic Shapley value framework to assign importance scores to individual time steps in a sequence model's prediction. It works by treating each time step (or a block of steps) as a 'player' in a cooperative game where the 'payout' is the model's output. The algorithm computes the marginal contribution of a time step by evaluating the model's prediction with and wi",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Temporal SHAP: Time-Series Explainability Guide",
+   "source": "https://inferensys.com/glossary/algorithmic-explainability-and-interpretability/temporal-model-explainability/temporal-shap",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "21"
+ },
+ {
+  "title": "Dynamic SHAP: Time resolved explainable AI for batch processes",
+  "url": "https://www.sciencedirect.com/science/article/pii/S0098135426001705",
+  "snippet": "The D-SHAP framework transcends simple feature aggregation by reconstructing continuous importance trajectories, enabling the identification of critical temporal windows and aligning model interpretability with the phase-dependent dynamics of batch processes.",
+  "full_content": "The D-SHAP framework transcends simple feature aggregation by reconstructing continuous importance trajectories, enabling the identification of critical temporal windows and aligning model interpretability with the phase-dependent dynamics of batch processes.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Dynamic SHAP: Time resolved explainable AI for batch processes",
+   "source": "https://www.sciencedirect.com/science/article/pii/S0098135426001705",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "22"
+ },
+ {
+  "title": "DynSHAP: Towards Explainable Dynamic Survival Analysis",
+  "url": "https://openreview.net/forum?id=UwkgCTeNPW",
+  "snippet": "We propose DynSHAP, a SHAP framework suited specifically for dynamic survival analysis. It extends common marginal SHAP estimators to this setting by treating time--feature pairs as players in the Shapley game.\n...\nVerifying your browser | OpenReview Verifying your browser Complete the check below to continue to OpenReview Please complete the verification above. Have an OpenReview account? Sign in to skip this check.",
+  "full_content": "We propose DynSHAP, a SHAP framework suited specifically for dynamic survival analysis. It extends common marginal SHAP estimators to this setting by treating time--feature pairs as players in the Shapley game.\n...\nVerifying your browser | OpenReview Verifying your browser Complete the check below to continue to OpenReview Please complete the verification above. Have an OpenReview account? Sign in to skip this check.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "DynSHAP: Towards Explainable Dynamic Survival Analysis",
+   "source": "https://openreview.net/forum?id=UwkgCTeNPW",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "23"
+ }
+]

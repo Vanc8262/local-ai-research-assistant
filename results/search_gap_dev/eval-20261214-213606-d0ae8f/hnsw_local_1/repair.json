@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.909,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Hierarchical Navigable Small World (HNSW) is an algorithm designed to find items similar to a query item in a large collection without comparing the query with every item one by one .",
+      "after": "Hierarchical Navigable Small World (HNSW) is an algorithm designed to find items similar to a query item in a large collection without comparing the query with every item one by one [5].",
+      "reason": "The passage confirms HNSW is an algorithm used for efficient approximate near-neighbor search (finding similar items) in large collections."
+    }
+  ]
+}

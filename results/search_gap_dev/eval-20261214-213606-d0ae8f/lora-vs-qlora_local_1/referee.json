@@ -1,0 +1,175 @@
+{
+  "summary": {
+    "statements": 7,
+    "cited": 7,
+    "uncited": 0,
+    "supported": 4,
+    "not_supported": 3,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.429,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "QLoRA reduces memory use compared to LoRA by backpropagating gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters~(LoRA), whereas standard LoRA keeps the frozen weights in 16-bit precision which takes 2 bytes per weight .",
+      "raw": "QLoRA reduces memory use compared to LoRA by backpropagating gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters~(LoRA), whereas standard LoRA keeps the frozen weights in 16-bit precision which takes 2 bytes per weight [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By using 4-bit NormalFloat (NF4), a new data type that is information theoretically optimal for normally distributed weights, QLoRA stores the model weights using approximately 0.5 bytes each instead of the 2 bytes required for bfloat16 weights used in standard LoRA .",
+      "raw": "By using 4-bit NormalFloat (NF4), a new data type that is information theoretically optimal for normally distributed weights, QLoRA stores the model weights using approximately 0.5 bytes each instead of the 2 bytes required for bfloat16 weights used in standard LoRA [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This quantization cuts down the model size by 3.76x, allowing the fine-tuning of large models like a 65B parameter model on a single 48GB GPU which would be impossible using regular finetuning due to memory overhead .",
+      "raw": "This quantization cuts down the model size by 3.76x, allowing the fine-tuning of large models like a 65B parameter model on a single 48GB GPU which would be impossible using regular finetuning due to memory overhead [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To further reduce the average memory footprint, QLoRA employs double quantization to reduce the average memory footprint by quantizing the quantization constants .",
+      "raw": "To further reduce the average memory footprint, QLoRA employs double quantization to reduce the average memory footprint by quantizing the quantization constants [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, QLoRA utilizes paged optimizers to manage memory spikes that occur during the training process .",
+      "raw": "Additionally, QLoRA utilizes paged optimizers to manage memory spikes that occur during the training process [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, QLoRA is slower than LoRA because every layer is dequantized on each step, but it is chosen when GPU memory is the bottleneck rather than computation speed .",
+      "raw": "Consequently, QLoRA is slower than LoRA because every layer is dequantized on each step, but it is chosen when GPU memory is the bottleneck rather than computation speed [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even though the forward or backward calculations still require 16-bit precision and activations, gradients, and optimizer states are stored as 16-bit floats, the primary reduction in memory usage comes from storing the frozen base model weights in 4-bit format while only updating the small trainable adapter matrices .",
+      "raw": "Even though the forward or backward calculations still require 16-bit precision and activations, gradients, and optimizer states are stored as 16-bit floats, the primary reduction in memory usage comes from storing the frozen base model weights in 4-bit format while only updating the small trainable adapter matrices [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "QLoRA reduces memory use compared to LoRA by backpropagating gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters~(LoRA), whereas standard LoRA keeps the frozen weights in 16-bit precision which takes 2 bytes per weight .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.555; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.554596,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By using 4-bit NormalFloat (NF4), a new data type that is information theoretically optimal for normally distributed weights, QLoRA stores the model weights using approximately 0.5 bytes each instead of the 2 bytes required for bfloat16 weights used in standard LoRA .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.133 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.132636,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This quantization cuts down the model size by 3.76x, allowing the fine-tuning of large models like a 65B parameter model on a single 48GB GPU which would be impossible using regular finetuning due to memory overhead .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 3.76x",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.364145,
+      "missing": [
+        "3.76x"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To further reduce the average memory footprint, QLoRA employs double quantization to reduce the average memory footprint by quantizing the quantization constants .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.891; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.890939,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, QLoRA utilizes paged optimizers to manage memory spikes that occur during the training process .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.875; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.8748,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, QLoRA is slower than LoRA because every layer is dequantized on each step, but it is chosen when GPU memory is the bottleneck rather than computation speed .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.805; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.804844,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even though the forward or backward calculations still require 16-bit precision and activations, gradients, and optimizer states are stored as 16-bit floats, the primary reduction in memory usage comes from storing the frozen base model weights in 4-bit format while only updating the small trainable adapter matrices .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.179 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.179128,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 1,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.905,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "With the eager API, every command like `read_csv()` loads the file into memory immediately, and subsequent filters create new copies in memory .",
+      "after": "",
+      "reason": "The claim incorrectly attributes 'eager' behavior to the 'eager API' (which is actually Pandas), whereas the source states that Pandas operates eagerly while Polars operates lazily."
+    },
+    {
+      "action": "cited",
+      "before": "Furthermore, the query optimizer can reorder operations, such as performing column selection and row filtering before a join, thereby reducing the amount of work done .",
+      "after": "Furthermore, the query optimizer can reorder operations, such as performing column selection and row filtering before a join, thereby reducing the amount of work done [9].",
+      "reason": "The passage explicitly states that the query optimizer reorders operations to perform projection and filtering before the join, reducing the amount of work done."
+    }
+  ]
+}

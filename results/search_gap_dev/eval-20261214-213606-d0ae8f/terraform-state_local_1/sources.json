@@ -1,0 +1,146 @@
+[
+ {
+  "title": "State Locking - Terraform | HashiCorp Developer",
+  "url": "https://developer.hashicorp.com/terraform/language/state/locking",
+  "snippet": "If state locking fails, Terraform does not continue. You can disable state locking for most commands with the -lock=false flag, but we do not recommend it. If acquiring the lock takes longer than expected, Terraform outputs a status message. If Terraform does not output a message, state locking is still occurring if your backend supports it.\n...\nState: Locking | Terraform | HashiCorp Developer HashiConf 2025 Don't miss the live stream of HashiConf Day 2 happening now View live stream Terraform H",
+  "full_content": "If state locking fails, Terraform does not continue. You can disable state locking for most commands with the -lock=false flag, but we do not recommend it. If acquiring the lock takes longer than expected, Terraform outputs a status message. If Terraform does not output a message, state locking is still occurring if your backend supports it.\n...\nState: Locking | Terraform | HashiCorp Developer HashiConf 2025 Don't miss the live stream of HashiConf Day 2 happening now View live stream Terraform Home State Locking If supported by your backend , Terraform will lock your state for all operations that could write state. This prevents others from acquiring the lock and potentially corrupting your state. State locking happens automatically on all operations that could write state. You do not see any message that it happens. If state locking fails, Terraform does not continue. You can disable state locking for most commands with the -lock=false flag, but we do not recommend it. If acquiring the lock takes longer than expected, Terraform out\n...\nils, Terraform does not continue. You can disable state locking for most commands with the -lock=false flag, but we do not recommend it. If acquiring the lock takes longer than expected, Terraform outputs a status message. If Terraform does not output a message, state locking is still occurring if your backend supports it. Not all backends support locking. The documentation for each backend includes details on whether it supports locking or not. Force Unlock Terraform has a force-unlock command to manually unlock the state if unlocking failed. Be very careful with this command. If you unlock the state when someone else is holding the lock it could cause multiple writers. Force unlock should \n...\n. Not all backends support locking. The documentation for each backend includes details on whether it supports locking or not. Force Unlock Terraform has a force-unlock command to manually unlock the state if unlocking failed. Be very careful with this command. If you unlock the state when someone else is holding the lock it could cause multiple writers. Force unlock should only be used to unlock your own lock in the situation where automatic unlocking failed. To protect you, the force-unlock command requires a unique lock ID. Terraform will output this lock ID if unlocking fails. This lock ID acts as a nonce , ensuring that locks and unlocks target the correct lock. Edit this page on GitHub",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "State Locking - Terraform | HashiCorp Developer",
+   "source": "https://developer.hashicorp.com/terraform/language/state/locking",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Backend Type: s3 | Terraform | HashiCorp Developer",
+  "url": "https://developer.hashicorp.com/terraform/language/backend/s3",
+  "snippet": "State locking is an opt-in feature of the S3 backend. Locking can be enabled via S3 or DynamoDB. However, DynamoDB-based locking is deprecated and will be removed in a future minor version. To support migration from older versions of Terraform that only support DynamoDB-based locking, the S3 and DynamoDB arguments can be configured simultaneously.\n...\nkey . State Locking State locking is an opt-in feature of the S3 backend. Locking can be enabled via S3 or DynamoDB. However, DynamoDB-based locki",
+  "full_content": "State locking is an opt-in feature of the S3 backend. Locking can be enabled via S3 or DynamoDB. However, DynamoDB-based locking is deprecated and will be removed in a future minor version. To support migration from older versions of Terraform that only support DynamoDB-based locking, the S3 and DynamoDB arguments can be configured simultaneously.\n...\nkey . State Locking State locking is an opt-in feature of the S3 backend. Locking can be enabled via S3 or DynamoDB. However, DynamoDB-based locking is deprecated and will be removed in a future minor version. To support migration from older versions of Terraform that only support DynamoDB-based locking, the S3 and DynamoDB arguments can be configured simultaneously. Enabling S3 State Locking To enable S3 state locking, use the following optional argument: use_lockfile - (Optional) Whether to use a lockfile for locking the state file. Defaults to false . Enabling DynamoDB State Locking (Deprecated) To enable DynamoDB state locking, use the following optional arguments: dynamodb_endpoint - (O\n...\nBackend Type: s3 | Terraform | HashiCorp Developer HashiConf 2025 Don't miss the live stream of HashiConf Day 2 happening now View live stream Terraform Home S3 Stores the state as a given key in a given bucket on Amazon S3 . This backend also supports state locking which can be enabled by setting the use_lockfile argument to true . Warning! It is highly recommended that you enable Bucket Versioning on the S3 bucket to allow for state recovery in the case of accidental deletions and human error. Example Configuration terraform { backend \"s3\" { bucket = \"mybucket\" key = \"path/to/my/key\" region = \"us-east-1\" } } This assumes we have a bucket created called mybucket . The Terraform state is wri\n...\ne state would be stored at the path path/to/my/key in the bucket mybucket . When using workspaces , the state for the default workspace is stored at the location described above. Other workspaces are stored using the path <workspace_key_prefix>/<workspace_name>/<key> . The default workspace key prefix is env: and it can be configured using the parameter workspace_key_prefix . Using the example above, the state for the workspace development would be stored at the path env:/development/path/to/my/key . State Locking State locking is an opt-in feature of the S3 backend. Locking can be enabled via S3 or DynamoDB. However, DynamoDB-based locking is deprecated and will be removed in a future minor",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Backend Type: s3 | Terraform | HashiCorp Developer",
+   "source": "https://developer.hashicorp.com/terraform/language/backend/s3",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Terraform state locking using DynamoDB",
+  "url": "https://stackoverflow.com/questions/43209940/terraform-state-locking-using-dynamodb",
+  "snippet": "Our Terraform layout is such that we run Terraform for many aws (100+) accounts, and save Terraform state file remotely to a central S3 bucket. The new locking feature sounds useful and wish to implement it but I am unsure if I can make use of a central DynamoDB table in the same account as that of our S3 bucket or do I need to create a DynamoDB table in each of the AWS accounts?",
+  "full_content": "Our Terraform layout is such that we run Terraform for many aws (100+) accounts, and save Terraform state file remotely to a central S3 bucket. The new locking feature sounds useful and wish to implement it but I am unsure if I can make use of a central DynamoDB table in the same account as that of our S3 bucket or do I need to create a DynamoDB table in each of the AWS accounts?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Terraform state locking using DynamoDB",
+   "source": "https://stackoverflow.com/questions/43209940/terraform-state-locking-using-dynamodb",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Prathameshsatyarthi123/s3statelocking",
+  "url": "https://github.com/Prathameshsatyarthi123/s3statelocking",
+  "snippet": "Remote Terraform state locking using S3 without need of Dynamodb.\n...\nGitHub - Prathameshsatyarthi123/s3statelocking: Remote Terraform state locking using S3 without need of Dynamodb. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code O",
+  "full_content": "Remote Terraform state locking using S3 without need of Dynamodb.\n...\nGitHub - Prathameshsatyarthi123/s3statelocking: Remote Terraform state locking using S3 without need of Dynamodb. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date README.md README.md main.tf main.tf provider.tf provider.tf View all files Repository files navigation PLZ FOLLOW FOLLOWING BLOG FOR CHECKING IMPLIMENTATION DETAILS \"\"\" https://medium.com/@prathamesh.satyarthi/efficient-terraform-state-management-without-dynamodb-using-s3-state-locking-ce980fc95d7c \"\"\" About Remote Terraform state locking using S3 without need of Dynamodb. Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 1 fork Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Prathameshsatyarthi123/s3statelocking",
+   "source": "https://github.com/Prathameshsatyarthi123/s3statelocking",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Manage resources in Terraform state",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/tutorials/state/state-cli",
+  "snippet": "...\n...\nrm.tfstate file still exists, but does not contain any resources. Run terraform show to confirm. $ terraform show The state file is empty. No resources are represented. Open the terraform.tfstate file in your file editor. The empty resources attribute confirms Terraform destroyed all your previous resources. { \"version\": 4, \"terraform_version\": \"1.7.0\", \"serial\": 18, \"lineage\": \"0c41e079-7e11-bcb9-4c2d-050228201fa6\", \"outputs\": {}, \"resources\": [], \"check_results\": null } Next steps In t",
+  "full_content": "...\n...\nrm.tfstate file still exists, but does not contain any resources. Run terraform show to confirm. $ terraform show The state file is empty. No resources are represented. Open the terraform.tfstate file in your file editor. The empty resources attribute confirms Terraform destroyed all your previous resources. { \"version\": 4, \"terraform_version\": \"1.7.0\", \"serial\": 18, \"lineage\": \"0c41e079-7e11-bcb9-4c2d-050228201fa6\", \"outputs\": {}, \"resources\": [], \"check_results\": null } Next steps In this tutorial, you created an EC2 Ubuntu instance and corresponding security group. Then, you examined your local state file and used terraform state to move, remove, and modify your resources across multiple \n...\noup/sg-0adfd0a0ade3eebdc\" description = \"Managed by Terraform\" ##... } Outputs: aws_region = \"us-east-1\" instance_id = \"i-05a8893f05c6a37be\" public_ip = \"18.212.104.187\" security_group = \"sg-0adfd0a0ade3eebdc\" Run terraform state list to get the list of resource names and local identifiers in your state file. This command is useful for more complex configurations where you need to find a specific resource without parsing state with terraform show . $ terraform state list data.aws_ami.ubuntu aws_instance.example aws_security_group.sg_8080 Replace a resource with CLI Terraform usually only updates your infrastructure if it does not match your configuration. You can use the -replace flag for te\n...\nac1aab41\"... aws_instance.example_new: Import prepared! Prepared aws_instance for import aws_instance.example_new: Refreshing state... [id=i-084a99085ac1aab41] Import successful! The resources that were imported are shown above. These resources are now in your Terraform state and will henceforth be managed by Terraform. Refresh modified infrastructure The terraform refresh command updates the state file when physical resources change outside of the Terraform workflow. Delete the original EC2 instance from your AWS account using the AWS CLI or the AWS Console . It may take a few moments for AWS to destroy your instance. $ aws ec2 terminate-instances --instance-ids $(terraform output -raw inst",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Manage resources in Terraform state",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/tutorials/state/state-cli",
+   "engine": "kiwix:devdocs_en_terraform_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Manage resources in Terraform state",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/tutorials/cli/state-cli",
+  "snippet": "...\n...\nrm.tfstate file still exists, but does not contain any resources. Run terraform show to confirm. $ terraform show The state file is empty. No resources are represented. Open the terraform.tfstate file in your file editor. The empty resources attribute confirms Terraform destroyed all your previous resources. { \"version\": 4, \"terraform_version\": \"1.7.0\", \"serial\": 18, \"lineage\": \"0c41e079-7e11-bcb9-4c2d-050228201fa6\", \"outputs\": {}, \"resources\": [], \"check_results\": null } Next steps In t",
+  "full_content": "...\n...\nrm.tfstate file still exists, but does not contain any resources. Run terraform show to confirm. $ terraform show The state file is empty. No resources are represented. Open the terraform.tfstate file in your file editor. The empty resources attribute confirms Terraform destroyed all your previous resources. { \"version\": 4, \"terraform_version\": \"1.7.0\", \"serial\": 18, \"lineage\": \"0c41e079-7e11-bcb9-4c2d-050228201fa6\", \"outputs\": {}, \"resources\": [], \"check_results\": null } Next steps In this tutorial, you created an EC2 Ubuntu instance and corresponding security group. Then, you examined your local state file and used terraform state to move, remove, and modify your resources across multiple \n...\noup/sg-0adfd0a0ade3eebdc\" description = \"Managed by Terraform\" ##... } Outputs: aws_region = \"us-east-1\" instance_id = \"i-05a8893f05c6a37be\" public_ip = \"18.212.104.187\" security_group = \"sg-0adfd0a0ade3eebdc\" Run terraform state list to get the list of resource names and local identifiers in your state file. This command is useful for more complex configurations where you need to find a specific resource without parsing state with terraform show . $ terraform state list data.aws_ami.ubuntu aws_instance.example aws_security_group.sg_8080 Replace a resource with CLI Terraform usually only updates your infrastructure if it does not match your configuration. You can use the -replace flag for te\n...\nac1aab41\"... aws_instance.example_new: Import prepared! Prepared aws_instance for import aws_instance.example_new: Refreshing state... [id=i-084a99085ac1aab41] Import successful! The resources that were imported are shown above. These resources are now in your Terraform state and will henceforth be managed by Terraform. Refresh modified infrastructure The terraform refresh command updates the state file when physical resources change outside of the Terraform workflow. Delete the original EC2 instance from your AWS account using the AWS CLI or the AWS Console . It may take a few moments for AWS to destroy your instance. $ aws ec2 terminate-instances --instance-ids $(terraform output -raw inst",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Manage resources in Terraform state",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/tutorials/cli/state-cli",
+   "engine": "kiwix:devdocs_en_terraform_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Terraforming in popular culture",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Terraforming_in_popular_culture",
+  "snippet": "...term \"\n...\norm\", and it was first included in the fourth edition of the Shorter Oxford English Dictionary in 1993. [ 4 ] The concept of terraforming in popular culture predates Williamson's work; for example, the idea of turning the Moon into a habitable environment with atmosphere was already present in La Journée d'un Parisien au XXI e siècle (\"A Day of a Parisian in the 21st Century\", 1910) by Octave Béliard. [ 5 ] In fact, perhaps predating the concept of terraforming, is that of xenoform",
+  "full_content": "...term \"\n...\norm\", and it was first included in the fourth edition of the Shorter Oxford English Dictionary in 1993. [ 4 ] The concept of terraforming in popular culture predates Williamson's work; for example, the idea of turning the Moon into a habitable environment with atmosphere was already present in La Journée d'un Parisien au XXI e siècle (\"A Day of a Parisian in the 21st Century\", 1910) by Octave Béliard. [ 5 ] In fact, perhaps predating the concept of terraforming, is that of xenoforming – a process in which aliens change the Earth to suit their own needs, already suggested in the classic The War of the Worlds (1898) of H.G. Wells . [ 6 ] Literature Date Title Author Planet/Moon Notes 1910 «La \n...\ned in water and decomposes into sandtrout, the juvenile stage of sandworms, which likely turned Arrakis into a desert planet in the first place with their water-locking abilities. 1969 Isle of the Dead Roger Zelazny Illyria Francis Sandow is the last surviving human born in the 20th century who becomes a \"worldscaper\" - a terraformer with godlike powers. [ 12 ] 1984 Greening of Mars James Lovelock Michael Allaby Mars One of the most influential science fiction novels on the actual science of terraforming. The novel explores the formation and evolution of planets, the origin of life, and Earth's biosphere. Spacecraft are illustrated in a realistic manner, and terraforming models in the book f\n...\nTerraforming in popular culture Terraforming is well represented in contemporary literature, usually in the form of science fiction , as well as in popular culture . [ 1 ] [ 2 ] While many stories involving interstellar travel feature planets already suited to habitation by humans and supporting their own indigenous life, some authors prefer to address the unlikeliness of such a concept by instead detailing the means by which humans have converted inhospitable worlds to ones capable of supporting life through artificial means. History of use Author Jack Williamson is credited with inventing and popularizing the term \"terraform\". In July 1942, under the pseudonym Will Stewart, Williamson publ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Terraforming in popular culture",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Terraforming_in_popular_culture",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Lock and upgrade provider versions",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/tutorials/configuration-language/provider-versioning",
+  "snippet": "...\n...\nn also use the -upgrade flag to downgrade the provider versions if the version constraints are modified to specify a lower provider version that the one specified in the lock file. Plan your configuration to ensure that it works with the upgraded provider. $ terraform plan random_pet.petname: Refreshing state... [id=gratefully-radically-quickly-fitting-troll] aws_s3_bucket.sample: Refreshing state... [id=gratefully-radically-quickly-fitting-troll] No changes. Your infrastructure matches ",
+  "full_content": "...\n...\nn also use the -upgrade flag to downgrade the provider versions if the version constraints are modified to specify a lower provider version that the one specified in the lock file. Plan your configuration to ensure that it works with the upgraded provider. $ terraform plan random_pet.petname: Refreshing state... [id=gratefully-radically-quickly-fitting-troll] aws_s3_bucket.sample: Refreshing state... [id=gratefully-radically-quickly-fitting-troll] No changes. Your infrastructure matches the configuration. Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are needed. Tip Occasionally a provider upgrade will require that you to m\n...\n from an initialized Terraform configuration. Then, you will update the Terraform dependency lock file to use the latest version of the AWS provider, and edit the Terraform configuration to conform to the new provider version's requirements. Prerequisites You can complete this tutorial using the same workflow with either Terraform Community Edition or HCP Terraform. HCP Terraform is a platform that you can use to manage and execute your Terraform projects. It includes features like remote state and execution, structured plan output, workspace resource summaries, and more. Select the HCP Terraform tab to complete this tutorial using HCP Terraform. Terraform Community Edition HCP Terraform Thi\n...\nand execution, structured plan output, workspace resource summaries, and more. Select the HCP Terraform tab to complete this tutorial using HCP Terraform. Terraform Community Edition HCP Terraform This tutorial assumes that you are familiar with the Terraform workflow. If you are new to Terraform, complete the Get Started tutorials first. In order to complete this tutorial, you will need the following: Terraform v1.2+ installed locally . An AWS account with local credentials configured for use with Terraform . This tutorial assumes that you are familiar with the Terraform and HCP Terraform workflows. If you are new to Terraform, complete the Get Started tutorials first. If you are new to HCP",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Lock and upgrade provider versions",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/tutorials/configuration-language/provider-versioning",
+   "engine": "kiwix:devdocs_en_terraform_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

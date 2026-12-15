@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.947,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "QLoRA enables fine-tuning of 30-billion-parameter models on a single 24 GB consumer GPU .",
+      "after": "QLoRA enables fine-tuning of 30-billion-parameter models on a single 24 GB consumer GPU [24].",
+      "reason": "The passage explicitly states that QLoRA allows fine-tuning of 30-billion-parameter models on a single 24 GB consumer GPU."
+    }
+  ]
+}

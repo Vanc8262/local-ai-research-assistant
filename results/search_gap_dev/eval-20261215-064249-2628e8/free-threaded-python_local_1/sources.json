@@ -1,0 +1,308 @@
+[
+ {
+  "title": "What is PEP 703 (free-threaded / no-GIL Python), and what does it change? | Python Interview Question | Interview Stacks",
+  "url": "https://interviewstacks.com/stacks/python/concurrency-parallelism-async/what-is-pep-703-free-threaded-no-gil-python-and-what-does-it-change",
+  "snippet": "# What is PEP 703 (free-threaded / no-GIL Python), and what does it change?\n## Quick Answer\nPEP 703, implemented as an experimental build option starting in Python 3.13 (`python3.13t`), removes the Global Interpreter Lock, replacing coarse-grained global locking with finer-grained per-object synchronization (including biased reference counting) so multiple threads can execute Python bytecode truly in parallel. [...] It aims to make `threading` a viable path to real multi-core speedups for CPU-bo",
+  "full_content": "# What is PEP 703 (free-threaded / no-GIL Python), and what does it change?\n## Quick Answer\nPEP 703, implemented as an experimental build option starting in Python 3.13 (`python3.13t`), removes the Global Interpreter Lock, replacing coarse-grained global locking with finer-grained per-object synchronization (including biased reference counting) so multiple threads can execute Python bytecode truly in parallel. [...] It aims to make `threading` a viable path to real multi-core speedups for CPU-bound Python code. As of 3.13/3.14 it's opt-in, carries a single-threaded performance cost, and the C-extension ecosystem is still catching up.\n\n## Detailed Answer\n\n## What changes\n\n`# Standard build -- has the GIL python3.13 my_script.py # Free-threaded build -- experimental, no GIL python3.13t my_script.py` [...] \n## Why it matters for interviews\nPEP 703 introduces an experimental, opt-in build of CPython (3.13+) that removes the GIL via finer-grained synchronization (biased reference counting plus targeted locking), enabling real multi-core parallelism for threaded CPU-bound code. This comes at the cost of some single-threaded overhead and a still-adapting C-extension ecosystem, which is why it isn't the default build yet.\n...\nWhat is PEP 703 (free-threaded / no-GIL Python), and what does it change? | Python Interview Question | Interview Stacks What is PEP 703 (free-threaded / no-GIL Python), and what does it change? 6 min advanced concurrency gil python3.13 free-threading Quick Answer PEP 703, implemented as an experimental build option starting in Python 3.13 ( python3.13t ), removes the Global Interpreter Lock, replacing coarse-grained global locking with finer-grained per-object synchronization (including biased reference counting) so multiple threads can execute Python bytecode truly in parallel. It aims to make threading a viable path to real multi-core speedups for CPU-bound Python code. As of 3.13/3.14 it\n...\nreference counting) so multiple threads can execute Python bytecode truly in parallel. It aims to make threading a viable path to real multi-core speedups for CPU-bound Python code. As of 3.13/3.14 it's opt-in, carries a single-threaded performance cost, and the C-extension ecosystem is still catching up. Detailed Answer What changes Copy # Standard build -- has the GIL python3.13 my_script.py # Free-threaded build -- experimental, no GIL python3.13t my_script.py In a free-threaded build, the single global lock is replaced by finer-grained mechanisms: biased reference counting (a fast path for the common case where an object is only touched by the thread that owns it, falling back to atomic \n...\nosystem is actively migrating but not fully there yet. Still opt-in : the GIL-enabled build remains the default and officially supported configuration. Free-threading is offered as an alternative build for testing and gradual adoption, not (yet) the default for everyone. Why it matters for interviews It's a live, actively-evolving area of CPython — a good signal that a candidate follows the ecosystem, understands why the GIL existed in the first place (reference-counting safety), and can articulate what replacing it actually requires (finer-grained locking, not just deleting a mutex). PEP 703 introduces an experimental, opt-in build of CPython (3.13+) that removes the GIL via finer-grained s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is PEP 703 (free-threaded / no-GIL Python), and what does it change? | Python Interview Question | Interview Stacks",
+   "source": "https://interviewstacks.com/stacks/python/concurrency-parallelism-async/what-is-pep-703-free-threaded-no-gil-python-and-what-does-it-change",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Free-Threaded Python: What Backend Devs Need to Know",
+  "url": "https://www.refontelearning.com/blog/free-threaded-python-backend-developers",
+  "snippet": "# Free-Threaded Python Is Here: What It Actually Changes for Backend Developers\n## 2. What Actually Changed: PEP 703 and PEP 779\nThe first step toward a no-GIL Python was PEP 703, implemented in CPython 3.13 (released Oct 7, 2024). This introduced an experimental “free-threaded build” where the global interpreter lock is disabled. That means the interpreter can schedule multiple threads in parallel on different cores, in principle. In practice it required extensions to opt-in (via a new Py\\_mod\\",
+  "full_content": "# Free-Threaded Python Is Here: What It Actually Changes for Backend Developers\n## 2. What Actually Changed: PEP 703 and PEP 779\nThe first step toward a no-GIL Python was PEP 703, implemented in CPython 3.13 (released Oct 7, 2024). This introduced an experimental “free-threaded build” where the global interpreter lock is disabled. That means the interpreter can schedule multiple threads in parallel on different cores, in principle. In practice it required extensions to opt-in (via a new Py\\_mod\\_gil slot and a PyConfig flag) and some single-thread overhead. The documentation notes this is still experimental in 3.13.\n...\nese credentials (plus the portfolio of projects you build) help you stand out when applying for jobs. Given the $74.5K+ start and 105K job figure on their page, it’s clear the program is designed to close the gap between learning and actual job requirements. Key Point: The Refonte Backend program doesn’t specifically mention “free-threaded Python” or PEP 703 in the syllabus. That’s okay. What it does teach, including structured testing, debugging, deployment pipelines, and database/application design, is exactly the foundation you need to adapt to any backend runtime change. Whether the platform is Node.js, Python, or something else, the ability to analyze concurrency issues, run CI in diffe\n...\nn changes that baseline model, but with caveats. Any given project must still examine its dependencies and testing to see if it really works under a GIL-free build. We’ll get into that next. 2. What Actually Changed: PEP 703 and PEP 779 The first step toward a no-GIL Python was PEP 703 , implemented in CPython 3.13 (released Oct 7, 2024). This introduced an experimental “free-threaded build” where the global interpreter lock is disabled. That means the interpreter can schedule multiple threads in parallel on different cores, in principle. In practice it required extensions to opt-in (via a new Py_mod_gil slot and a PyConfig flag) and some single-thread overhead. The documentation notes this \n...\n to Officially Supported Putting it simply: Python 3.13 (Oct 2024): PEP 703 adds experimental free-threaded mode. You had to explicitly build CPython with a flag. Use this to test, but it wasn’t guaranteed or documented for production. Python 3.14 (Oct 2025): PEP 779 marks free-threading as an officially supported build option. The docs state “free-threaded build of Python is now supported and no longer experimental. This is the start of phase II”. In other words, you can enable nogil build out-of-the-box if you want. The expected final Phase III (single no-GIL flavor only) is still a TBD future change. Impact on code: Most pure-Python code “just runs” under nogil mode, but any C extension m",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Free-Threaded Python: What Backend Devs Need to Know",
+   "source": "https://www.refontelearning.com/blog/free-threaded-python-backend-developers",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "https://pydevtools.com/handbook/explanation/what-is-pep-703.md",
+  "url": "https://pydevtools.com/handbook/explanation/what-is-pep-703.md",
+  "snippet": "\\# What is PEP 703? \\PEP 703: Making the Global Interpreter Lock Optional in CPython is the proposal that makes a no-GIL CPython build real. It adds a build configuration that removes the \\Global Interpreter Lock (GIL), the mutex that lets only one thread execute Python bytecode at a time, producing the free-threaded Python interpreter. The PEP was authored by Sam Gross at Meta. [...] \n## How PEP 703 removes the GIL CPython gains a build flag, \\`--disable-gil\\`, that compiles an interpreter with",
+  "full_content": "\\# What is PEP 703? \\PEP 703: Making the Global Interpreter Lock Optional in CPython is the proposal that makes a no-GIL CPython build real. It adds a build configuration that removes the \\Global Interpreter Lock (GIL), the mutex that lets only one thread execute Python bytecode at a time, producing the free-threaded Python interpreter. The PEP was authored by Sam Gross at Meta. [...] \n## How PEP 703 removes the GIL CPython gains a build flag, \\`--disable-gil\\`, that compiles an interpreter without the GIL. Because removing the lock changes the Python object header (to support biased reference counting), the free-threaded build is not ABI-compatible with the standard build. C extensions must be rebuilt, and \\wheels are published under a separate ABI tag carrying a \\`t\\` suffix. The free-threaded build is a separate artifact. A standard CPython install keeps the GIL. [...] \nRemoving the GIL lets threaded Python code run in parallel on multiple cores without leaving the Python runtime. ## Use free-threaded Python today Python 3.13 shipped the free-threaded build as experimental. Python 3.14 moved it to officially supported under the criteria set by PEP 779. The default Python build still ships with the GIL on every supported version; the free-threaded build is an opt-in variant.\n...\nil announced intent to accept in July 2023 and formally accepted the PEP on 24 October 2023 with a phased rollout: experimental in 3.13, officially supported under [PEP 779: Criteria for supported status for free-threaded Python](https://peps.python.org/pep-0779/) in 3.14, with any default-build switch deferred for years. ## How PEP 703 removes the GIL CPython gains a build flag, `--disable-gil`, that compiles an interpreter without the GIL. Because removing the lock changes the Python object header (to support biased reference counting), the free-threaded build is not ABI-compatible with the standard build. C extensions must be rebuilt, and [wheels](https://pydevtools.com/handbook/reference\n...\n# What is PEP 703? [PEP 703: Making the Global Interpreter Lock Optional in CPython](https://peps.python.org/pep-0703/) is the proposal that makes a no-GIL CPython build real. It adds a build configuration that removes the [Global Interpreter Lock (GIL)](https://pydevtools.com/handbook/explanation/what-is-the-gil.md), the mutex that lets only one thread execute Python bytecode at a time, producing the free-threaded Python interpreter. The PEP was authored by Sam Gross at Meta. The Steering Council announced intent to accept in July 2023 and formally accepted the PEP on 24 October 2023 with a phased rollout: experimental in 3.13, officially supported under [PEP 779: Criteria for supported sta\n...\n version managers install them side by side. ## Why remove the GIL The GIL serializes Python bytecode across threads, so threaded CPU-bound Python code does not scale with cores. Existing workarounds, especially multiprocessing and GIL-releasing C extensions, add process overhead or runtime complexity without helping CPU-bound pure-Python code. Removing the GIL lets threaded Python code run in parallel on multiple cores without leaving the Python runtime. ## Use free-threaded Python today Python 3.13 shipped the free-threaded build as experimental. Python 3.14 moved it to officially supported under the criteria set by PEP 779. The default Python build still ships with the GIL on every suppor",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "https://pydevtools.com/handbook/explanation/what-is-pep-703.md",
+   "source": "https://pydevtools.com/handbook/explanation/what-is-pep-703.md",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "What is PEP 703? | pydevtools",
+  "url": "https://pydevtools.com/handbook/explanation/what-is-pep-703",
+  "snippet": "# What is PEP 703?\n## How PEP 703 removes the GIL\nThe free-threaded build is a separate artifact. A standard CPython install keeps the GIL. A free-threaded install removes it. Both can coexist on the same machine; uv and other version managers install them side by side. [...] \n## Use free-threaded Python today\nPython 3.13 shipped the free-threaded build as experimental. Python 3.14 moved it to officially supported under the criteria set by PEP 779. The default Python build still ships with the G",
+  "full_content": "# What is PEP 703?\n## How PEP 703 removes the GIL\nThe free-threaded build is a separate artifact. A standard CPython install keeps the GIL. A free-threaded install removes it. Both can coexist on the same machine; uv and other version managers install them side by side. [...] \n## Use free-threaded Python today\nPython 3.13 shipped the free-threaded build as experimental. Python 3.14 moved it to officially supported under the criteria set by PEP 779. The default Python build still ships with the GIL on every supported version; the free-threaded build is an opt-in variant.\n\nTo install and run the free-threaded build with uv, see Try Free-Threaded Python with uv or How to use free-threaded Python in a uv project.\n...\n intent to accept in July 2023 and formally accepted the PEP on 24 October 2023 with a phased rollout: experimental in 3.13, officially supported under PEP 779: Criteria for supported status for free-threaded Python in 3.14, with any default-build switch deferred for years. How PEP 703 removes the GIL CPython gains a build flag, --disable-gil , that compiles an interpreter without the GIL. Because removing the lock changes the Python object header (to support biased reference counting), the free-threaded build is not ABI-compatible with the standard build. C extensions must be rebuilt, and wheels are published under a separate ABI tag carrying a t suffix. The free-threaded build is a separat\n...\nWhat is PEP 703? | pydevtools Skip to content Sponsor this project What is PEP 703? by Tim Hopper · Markdown PEP 703: Making the Global Interpreter Lock Optional in CPython is the proposal that makes a no-GIL CPython build real. It adds a build configuration that removes the Global Interpreter Lock (GIL) , the mutex that lets only one thread execute Python bytecode at a time, producing the free-threaded Python interpreter. The PEP was authored by Sam Gross at Meta. The Steering Council announced intent to accept in July 2023 and formally accepted the PEP on 24 October 2023 with a phased rollout: experimental in 3.13, officially supported under PEP 779: Criteria for supported status for free-\n...\na PEP 723 inline metadata block uv can read. How To How to install Python with uv Install and manage CPython interpreters with `uv python install`. No system Python or admin privileges required. How To How to write self-contained Python scripts using PEP 723 inline metadata Write self-contained scripts with PEP 723 metadata. Declare dependencies inline and run with `uv run` without a project. Explanation What is PEP 779? PEP 779 sets the criteria the free-threaded Python build had to meet before Python 3.14 could mark it officially supported. Reference Austin Austin samples Python processes without code changes, with native stacks, asyncio task graphs, and profile queries for coding agents. ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is PEP 703? | pydevtools",
+   "source": "https://pydevtools.com/handbook/explanation/what-is-pep-703",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Why PEP 703?",
+  "url": "https://prinzpiuz.in/post/pep-703",
+  "snippet": "  - PEP 703 Solution: It creates a “free-threaded” build of Python. Multiple CPU cores can now execute raw Python bytecode simultaneously within a single process. This dramatically drops memory footprints since threads inherently share the same memory space.\n- Removes Serialisation Bottlenecks (The Inter-Process Communication Problem)\n...\nunters never change, preventing massive thread contention over shared constants. Deferred Reference Counting: For objects that are highly active across multipl",
+  "full_content": "  - PEP 703 Solution: It creates a “free-threaded” build of Python. Multiple CPU cores can now execute raw Python bytecode simultaneously within a single process. This dramatically drops memory footprints since threads inherently share the same memory space.\n- Removes Serialisation Bottlenecks (The Inter-Process Communication Problem)\n...\nunters never change, preventing massive thread contention over shared constants. Deferred Reference Counting: For objects that are highly active across multiple threads (like functions and modules), reference count updates are entirely deferred to a separate Garbage Collector cycle to keep thread execution clean and fast. How to test: try using PEP 703 Testing and using the free-threaded build (PEP 703) is straightforward. The feature was introduced experimentally in Python 3.13 and graduated to officially supported status in Python 3.14, though it remains an optional, opt-in build. Free-threaded installations are designated by a t suffix in their version tags (e.g., 3.13t or 3.14t) Step 1 I\n...\nWhy PEP 703? Why PEP 703? Published September 30, 2026 🕐 12 Mins I haven’t written anything in a while. With all the changes AI has brought, I wasn’t sure if it was worth it. But recently, I learned something interesting and wanted to share it. This blog isn’t meant for experts. I wrote it because I needed to explain these concepts to my wife, so I thought it would be helpful to write them down here too. So my blog is divided like this: What is PEP? What is PEP 703? What is GIL? Why GIL was implemented? Notes Async execution models Notes on Concurrency, Parallelism, and Event Loop What problems does PEP 703 solve? Why Now? How to test, try and use PEP 703? What is PEP? A Python Enhancement P\n...\nemented? Notes Async execution models Notes on Concurrency, Parallelism, and Event Loop What problems does PEP 703 solve? Why Now? How to test, try and use PEP 703? What is PEP? A Python Enhancement Proposal (PEP) is a formal design document that informs the Python community, proposes major new features, or outlines changes to Python’s processes or environment. Maintained in a versioned repository, PEPs serve as the primary mechanism for collecting community feedback, documenting technical specifications, and recording the design decisions that govern how the language evolves. What is PEP 703? PEP 703 – Making the Global Interpreter Lock Optional in CPython That’s it in one line, Now I’ll tr",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Why PEP 703?",
+   "source": "https://prinzpiuz.in/post/pep-703",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "What is PEP 703 and why is it important for Python? | Mohammad Khaki posted on the topic | LinkedIn",
+  "url": "https://www.linkedin.com/posts/moekhaki_pep-703-making-the-global-interpreter-lock-activity-7384773591495790592-Ykjr",
+  "snippet": "# What is PEP 703 and why is it important for Python?\n❓How does PEP 703 help? PEP 703 removes this limitation by introducing a no-GIL (free-threaded) build of CPython. This enables real parallel threads in pure Python, leading to major performance improvements for data processing, ML pipelines, and concurrent workloads that rely on multiple threads. However, single-threaded performance may be slightly slower (typically 5–10%) due to the overhead of atomic operations and thread-safe memory manage",
+  "full_content": "# What is PEP 703 and why is it important for Python?\n❓How does PEP 703 help? PEP 703 removes this limitation by introducing a no-GIL (free-threaded) build of CPython. This enables real parallel threads in pure Python, leading to major performance improvements for data processing, ML pipelines, and concurrent workloads that rely on multiple threads. However, single-threaded performance may be slightly slower (typically 5–10%) due to the overhead of atomic operations and thread-safe memory management. ❓What are the current limitations? 1. [...] \n## More Relevant Posts\nIn case you missed it, Python 3.14 quietly introduced one of the most important changes in its history. After almost thirty years, the Global Interpreter Lock that limited CPython to one active thread per process is being reworked. PEP 703 adds a free threaded build, led by Sam Gross and supported by Meta. The feature first appeared in 3.13 as experimental, and in 3.14 it is now officially supported but still optional. The standard interpreter build still includes the GIL. [...] The free threaded build lets Python run CPU bound code on multiple cores at once. Multithreaded programs and libraries that were bottlenecked by the interpreter lock can now take advantage of real parallel execution. The transition will take time. Libraries that depend on the current C API need updates for thread safety, and async IO remains the best tool for high concurrency networking. Multiprocessing will still make sense when you need isolation. What changes is the upper bound.\n...\nal Interpreter Lock (GIL) optional in CPython. The implementation began in Python 3.13 and is stabilized in Python 3.14. ❓Why is it important? The GIL has been a major bottleneck for Python’s performance on multi-core CPUs. It allowed only one thread to execute Python bytecode at a time, even on systems with multiple cores, preventing true parallelism in CPU-bound workloads. ❓How does PEP 703 help? PEP 703 removes this limitation by introducing a no-GIL (free-threaded) build of CPython. This enables real parallel threads in pure Python, leading to major performance improvements for data processing, ML pipelines, and concurrent workloads that rely on multiple threads. However, single-threaded\n...\nWhat is PEP 703 and why is it important for Python? | Mohammad Khaki posted on the topic | LinkedIn Agree & Join LinkedIn By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement , Privacy Policy , and Cookie Policy . Skip to main content What is PEP 703 and why is it important for Python? This title was summarized by AI from the post below. Mohammad Khaki 1y Report this post ❓Python 3.14 includes PEP 703, but what is it? PEP 703 ( https://lnkd.in/eSCDhnvq ) makes the Global Interpreter Lock (GIL) optional in CPython. The implementation began in Python 3.13 and is stabilized in Python 3.14. ❓Why is it important? The GIL has been a major bottleneck for Python’s performa\n...\nbles real parallel threads in pure Python, leading to major performance improvements for data processing, ML pipelines, and concurrent workloads that rely on multiple threads. However, single-threaded performance may be slightly slower (typically 5–10%) due to the overhead of atomic operations and thread-safe memory management. ❓What are the current limitations? 1. It introduces extra complexity in debugging and profiling multi-threaded code. 2. Some libraries (e.g., NumPy, TensorFlow, PyTorch) must be updated for full compatibility with the new thread-safe memory model. #Python #PEP703 #Multithreading #MachineLearning #DataEngineering #SoftwareEngineering #HighPerformanceComputing 13 3 Comm",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is PEP 703 and why is it important for Python? | Mohammad Khaki posted on the topic | LinkedIn",
+   "source": "https://www.linkedin.com/posts/moekhaki_pep-703-making-the-global-interpreter-lock-activity-7384773591495790592-Ykjr",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "PEP 703 - Making the Global Interpreter Lock Optional in CPython | peps ...",
+  "url": "https://peps.python.org/pep-0703/",
+  "snippet": "CPython's global interpreter lock (\"GIL\") prevents multiple threads from executing Python code at the same time. The GIL is an obstacle to using multi-core CPUs from Python efficiently. This PEP proposes adding a build configuration (--disable-gil) to...\n...\nwith the GIL released. The torchdeploy paper [2] shows experimental evidence for these scaling bottlenecks in multiple model architectures. PyTorch provides a number of mechanisms for deploying Python AI models that avoid or work around the ",
+  "full_content": "CPython's global interpreter lock (\"GIL\") prevents multiple threads from executing Python code at the same time. The GIL is an obstacle to using multi-core CPUs from Python efficiently. This PEP proposes adding a build configuration (--disable-gil) to...\n...\nwith the GIL released. The torchdeploy paper [2] shows experimental evidence for these scaling bottlenecks in multiple model architectures. PyTorch provides a number of mechanisms for deploying Python AI models that avoid or work around the GIL, but they all come with substantial limitations. For example, TorchScript captures a representation of the model that can be executed from C++ without any Python dependencies, but it only supports a limited subset of Python and often requires rewriting some of the model’s code. The torch::deploy API allows multiple Python interpreters, each with its own GIL, in the same process(similar to PEP 684 ). However, torch::deploy has limited support for Pytho\n...\nme of the model’s code. The torch::deploy API allows multiple Python interpreters, each with its own GIL, in the same process(similar to PEP 684 ). However, torch::deploy has limited support for Python modules that use C-API extensions. Motivation Summary Python’s global interpreter lock makes it difficult to use modern multi-core CPUs efficiently for many scientific and numeric computing applications. Heinrich Kuttler, Manuel Kroiss, and Paweł Jurgielewicz found that multi-threaded implementations in Python did not scale well for their tasks and that using multiple processes was not a suitable alternative. The scaling bottlenecks are not solely in core numeric tasks. Both Zachary DeVito and\n...\nld also be able to more effectively use multiple CPU cores. Note that this PEP would not affect the performance of the default (non --disable-gil ) builds of CPython. Build Bots The stable build bots will also include --disable-gil builds. How to Teach This As part of implementing the --disable-gil mode, the author will write a “HOWTO” guide [16] for making packages compatible when running Python without the GIL. Reference Implementation There are two GitHub repositories implementing versions of CPython without the GIL: https://github.com/colesbury/nogil-3.12 https://github.com/colesbury/nogil The nogil-3.12 is based on Python 3.12.0a4. It is useful for evaluating single-threaded execution o",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 703 - Making the Global Interpreter Lock Optional in CPython | peps ...",
+   "source": "https://peps.python.org/pep-0703/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "PEP 703 - Making the Global Interpreter Lock Optional in CPython | peps ...",
+  "url": "https://peps.pythonlang.net/pep-0703/",
+  "snippet": "The GIL is an obstacle to using multi-core CPUs from Python efficiently. This PEP proposes adding a build configuration (--disable-gil) to CPython to let it run Python code without the global interpreter lock and with the necessary changes needed to make the interpreter thread-safe.",
+  "full_content": "The GIL is an obstacle to using multi-core CPUs from Python efficiently. This PEP proposes adding a build configuration (--disable-gil) to CPython to let it run Python code without the global interpreter lock and with the necessary changes needed to make the interpreter thread-safe.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 703 - Making the Global Interpreter Lock Optional in CPython | peps ...",
+   "source": "https://peps.pythonlang.net/pep-0703/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Free-Threaded CPython (No-GIL / PEP 703) in Production: Architecture ...",
+  "url": "https://devmanue.com/blog/free-threaded-cpython-no-gil-pep-703-production-scaling/",
+  "snippet": "With the acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython) and the arrival of free-threaded builds in Python 3.13 (python3.13t), CPython has fundamentally rebuilt its memory architecture to achieve true multi-threaded CPU parallelism.\n...\nFree-Threaded CPython (No-GIL / PEP 703) in Production: Architecture, Mimalloc Internals & True Multi-Core Python Scaling | devManue The Thirty-Year Hegemony of the Global Interpreter Lock Since the early 1990s, CPython 's execution",
+  "full_content": "With the acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython) and the arrival of free-threaded builds in Python 3.13 (python3.13t), CPython has fundamentally rebuilt its memory architecture to achieve true multi-threaded CPU parallelism.\n...\nFree-Threaded CPython (No-GIL / PEP 703) in Production: Architecture, Mimalloc Internals & True Multi-Core Python Scaling | devManue The Thirty-Year Hegemony of the Global Interpreter Lock Since the early 1990s, CPython 's execution model has been defined by the Global Interpreter Lock (GIL). The GIL is a mutual exclusion lock designed to prevent multiple operating system threads from executing Python bytecodes simultaneously within a single process. Its primary purpose was never to protect user-level application state, but rather to safeguard CPython 's internal memory management from race conditions during reference count updates ( Py_INCREF and Py_DECREF ). While the GIL made single-threa\n...\ninters), triggering CoW page duplication and inflating memory consumption across worker processes. Shared Cache Invalidation: Separate processes cannot easily share L1/L2/L3 hardware CPU caches or in-memory read models without complex shared-memory ring buffers. With the acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython) and the arrival of free-threaded builds in Python 3.13 ( python3.13t ), CPython has fundamentally rebuilt its memory architecture to achieve true multi-threaded CPU parallelism. The Triad Architecture of PEP 703: Reference Counting & Thread Safety Simply removing the GIL from existing CPython builds resulted in severe performance degradation: repl\n...\nd Eliminating Cache-Line Bouncing & False Sharing in Multi-Threaded CPython (PEP 703 / Free-Threaded) In free-threaded Python 3.13t (No-GIL), naive shared-state multi-threading across high-core servers can severely degrad… Read Publication Python & Django 6 min read Multithreading vs. Multiprocessing in Production Python: Memory Footprints, Copy-on-Write Thrashing, and CPU-Bound Sizing CPython's Global Interpreter Lock and Linux memory management create subtle traps when scaling workers. Learn how Copy-… Read Publication Python & Django 5 min read Python Asyncio Internals: Demystifying Event Loop Wakeups, epoll, and ThreadPool Offloading Explore how Python asyncio coordinates with Linux epol",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Free-Threaded CPython (No-GIL / PEP 703) in Production: Architecture ...",
+   "source": "https://devmanue.com/blog/free-threaded-cpython-no-gil-pep-703-production-scaling/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "PEP 703 - Making the Global Interpreter Lock Optional in CPython | peps ...",
+  "url": "https://peps.python.org/pep-0703/",
+  "snippet": "This PEP proposes adding a build configuration (--disable-gil) to CPython to let it run Python code without the global interpreter lock and with the necessary changes needed to make the interpreter thread-safe.\n...\nintain scientific and numeric computing libraries as well leading to library designs that are more difficult to use. Specification Build Configuration Changes The global interpreter lock will remain the default for CPython builds and python.org downloads. A new build configuration fla",
+  "full_content": "This PEP proposes adding a build configuration (--disable-gil) to CPython to let it run Python code without the global interpreter lock and with the necessary changes needed to make the interpreter thread-safe.\n...\nintain scientific and numeric computing libraries as well leading to library designs that are more difficult to use. Specification Build Configuration Changes The global interpreter lock will remain the default for CPython builds and python.org downloads. A new build configuration flag, --disable-gil will be added to the configure script that will build CPython with support for running without the global interpreter lock. When built with --disable-gil , CPython will define the Py_GIL_DISABLED macro in Python/patchlevel.h. The ABI tag will include the letter “t” (for “threading”). The --disable-gil builds of CPython will still support optionally running with the GIL enabled at runtime (see PY\n...\nerpreter Py_mod_gil Slot PYTHONGIL Environment Variable Rationale Non-Generational Garbage Collection Optimistic Avoiding Locking in dict and list Accesses Backwards Compatibility Distribution Performance Build Bots How to Teach This Reference Implementation Alternatives Multiprocessing Releasing the GIL in C-API Extensions Internal Parallelization Related Work Per-Interpreter GIL Gilectomy PyParallel python-safethread Greg Stein’s Free-Threading Patch Jython and IronPython PyPy-STM Rejected Ideas Why Not Use a Concurrent Garbage Collector? Why Not Deprecate PyDict_GetItem in Favor of PyDict_FetchItem ? Why Not Use PEP 683 Immortalization? Open Issues Improved Specialization Python Build Mod\n...\nnderstanding of system-level constraints. Furthermore, there are still irreducible limitations such as the overhead caused by the pickle-based serialization/deserialization steps required for inter-process communication. A lot of this extra work and complexity would not be needed anymore if we could use threads without contention on multicore hosts (sometimes with 64 physical cores or more) to run data science pipelines that alternate between Python-level operations and calls to native libraries. Ralf Gommers, co-director of Quansight Labs and NumPy and SciPy maintainer, describes how the GIL affects the user experience of NumPy and numeric Python libraries: A key problem in NumPy and the st",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 703 - Making the Global Interpreter Lock Optional in CPython | peps ...",
+   "source": "https://peps.python.org/pep-0703/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "What is PEP 703? | pydevtools",
+  "url": "https://pydevtools.com/handbook/explanation/what-is-pep-703",
+  "snippet": "# What is PEP 703?\n## How PEP 703 removes the GIL\nCPython gains a build flag, `--disable-gil`, that compiles an interpreter without the GIL. Because removing the lock changes the Python object header (to support biased reference counting), the free-threaded build is not ABI-compatible with the standard build. C extensions must be rebuilt, and wheels are published under a separate ABI tag carrying a `t` suffix. [...] \n## Weigh the tradeoffs\nThe switching decision turns on a few costs:\n- C extensi",
+  "full_content": "# What is PEP 703?\n## How PEP 703 removes the GIL\nCPython gains a build flag, `--disable-gil`, that compiles an interpreter without the GIL. Because removing the lock changes the Python object header (to support biased reference counting), the free-threaded build is not ABI-compatible with the standard build. C extensions must be rebuilt, and wheels are published under a separate ABI tag carrying a `t` suffix. [...] \n## Weigh the tradeoffs\nThe switching decision turns on a few costs:\n- C extension coverage. Each C extension has to declare free-threaded support and ship a wheel under the `t` ABI tag. Coverage across PyPI is uneven. Scientific packages ship free-threaded wheels on recent versions; niche or unmaintained packages often do not, and uv falls back to building from source in their absence.\n...\n intent to accept in July 2023 and formally accepted the PEP on 24 October 2023 with a phased rollout: experimental in 3.13, officially supported under PEP 779: Criteria for supported status for free-threaded Python in 3.14, with any default-build switch deferred for years. How PEP 703 removes the GIL CPython gains a build flag, --disable-gil , that compiles an interpreter without the GIL. Because removing the lock changes the Python object header (to support biased reference counting), the free-threaded build is not ABI-compatible with the standard build. C extensions must be rebuilt, and wheels are published under a separate ABI tag carrying a t suffix. The free-threaded build is a separat\n...\nn is Python's reference implementation and the interpreter most developers run. Release cycle, build variants, installation methods, and how uv manages CPython. Docs PEP 703: Making the Global Interpreter Lock Optional in CPython Full PEP text and rationale Docs Steering Council acceptance notice on discuss.python.org Acceptance rationale and phased rollout plan Docs The official Python free-threading HOWTO Covers porting C extensions and using threads without the GIL Docs PEP 779: Criteria for supported status for free-threaded Python Defines the bar for promoting free-threaded to supported Get the monthly update Last updated on August 29, 2026 Please submit corrections and feedback... Send\n...\nale with cores. Existing workarounds, especially multiprocessing and GIL-releasing C extensions, add process overhead or runtime complexity without helping CPU-bound pure-Python code. Removing the GIL lets threaded Python code run in parallel on multiple cores without leaving the Python runtime. Use free-threaded Python today Python 3.13 shipped the free-threaded build as experimental. Python 3.14 moved it to officially supported under the criteria set by PEP 779. The default Python build still ships with the GIL on every supported version; the free-threaded build is an opt-in variant. To install and run the free-threaded build with uv, see Try Free-Threaded Python with uv or How to use free",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is PEP 703? | pydevtools",
+   "source": "https://pydevtools.com/handbook/explanation/what-is-pep-703",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "PEP 779: Criteria for supported status for free-threaded Python",
+  "url": "https://discuss.python.org/t/84319",
+  "snippet": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\nwhole bunch of us – too many to reliably enumerate! – have been working on doing so, on both fronts, and it’s going quite well. (Small side note, in case people forgot: I posted the SC acceptance I link to, but I’m no longer on the SC , and this PEP does not come from the SC. We did discuss this plan with the SC, though. Also, just to cla",
+  "full_content": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\nwhole bunch of us – too many to reliably enumerate! – have been working on doing so, on both fronts, and it’s going quite well. (Small side note, in case people forgot: I posted the SC acceptance I link to, but I’m no longer on the SC , and this PEP does not come from the SC. We did discuss this plan with the SC, though. Also, just to clarify: I was not working on free-threaded Python when the SC evaluated PEP 703, and I was in fact reasonably skeptical of it actually working out. I have since moved to Meta and started working on free-threaded Python, along with Matt and Sam and others, which has changed my mind considerably. This will absolutely work out.) I think it’s time to move PEP 703 \n...\no the next phase were left deliberately vague at the time. This PEP establishes clear expectations and requirements for moving to Phase II, making the free-threaded Python build officially supported. Note: Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, but just to make it explicit: this PEP as proposed, while based on criteria set forth by the SC, does not come from the Steering Council itself. Motivation Whether to move forward with PEP 703 (as well as ultimately making it the default) is a question of whether the costs outweigh the benefits. Making free-threaded Python an off\n...\noved to Meta and started working on free-threaded Python, along with Matt and Sam and others, which has changed my mind considerably. This will absolutely work out.) I think it’s time to move PEP 703 from “experimental” to “supported, but not the default”. I also think that this is something that needs broader support among Core Developers than just the people who’ve worked on it so far. A change like this is something that ultimately affects all parts of CPython, and just like the new interactive interpreter, the JIT or the standard library, it’s something we collectively, as a group, will have to maintain. We (the authors of the PEP, and I think most people working on free-threaded Python)",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 779: Criteria for supported status for free-threaded Python",
+   "source": "https://discuss.python.org/t/84319",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "PEP 779 – Criteria for supported status for free-threaded Python…",
+  "url": "http://www.python.org/dev/peps/pep-0779/",
+  "snippet": "The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of devel…\n...\non build officially supported. Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, but just to make it explicit: this PEP as proposed, while based on criteria set forth by the SC, does not come from the Steering Council itsel",
+  "full_content": "The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of devel…\n...\non build officially supported. Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, but just to make it explicit: this PEP as proposed, while based on criteria set forth by the SC, does not come from the Steering Council itself. Motivation Whether to move forward with PEP 703 (as well as ultimately making it the default) is a question of whether the costs outweigh the benefits. Making free-threaded Python an officially supported build is important to signal that we’re now at a stage where the design is finalised, the APIs are usable and stable, and we’re satisfied the performanc\n...\nhon 3.13, and includes making the free-threaded (GIL-less) Python build available but explicitly experimental . Phase II would make the free-threaded build officially supported but still optional, and phase III would make the free-threaded build the default. Because of the number of unknowns at the time, the criteria for moving to the next phase were left deliberately vague at the time. This PEP establishes clear expectations and requirements for moving to Phase II, making the free-threaded Python build officially supported. Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, b\n...\nnefits, and we can only get there if more of the Python ecosystem starts supporting free-threaded Python. We currently have enough packages and tools supporting PEP 703 that it’s clear we’re on the right path, but not enough to make the final decision. In addition to giving the Python community time to make the changes necessary to support free-threaded Python, we expect to use phase II to show clear benefits in real-world applications, as well as clearly define the cost in terms of performance, support burden, and ecosystem complexity. Rationale In order for PEP 703 to be acceptable it should be desirable, stable, maintainable, performant (in CPU and memory), and ideally it should have Stab",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 779 – Criteria for supported status for free-threaded Python…",
+   "source": "http://www.python.org/dev/peps/pep-0779/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "Free-threaded Python is no longer an experiment. Here's what it unlocked in my workload",
+  "url": "https://tech.yahoo.com/computing/articles/free-threaded-python-no-longer-210017585.html#1",
+  "snippet": "# Free-threaded Python is no longer an experiment. Here's what it unlocked in my workload\n## What's free-threaded Python, anyway?\n### The GIL is optional now, with trade-offs\nProposed in PEP 703 and shipped as an experiment in Python 3.13 in October 2024, it lets several threads run Python code in parallel on different cores. That first release came with real costs. Single-threaded code ran noticeably slower, and some internal optimizations had to be switched off because they were not yet thread",
+  "full_content": "# Free-threaded Python is no longer an experiment. Here's what it unlocked in my workload\n## What's free-threaded Python, anyway?\n### The GIL is optional now, with trade-offs\nProposed in PEP 703 and shipped as an experiment in Python 3.13 in October 2024, it lets several threads run Python code in parallel on different cores. That first release came with real costs. Single-threaded code ran noticeably slower, and some internal optimizations had to be switched off because they were not yet thread-safe. The turning point was PEP 779, which set the criteria for promoting the build and was accepted in June 2025. Python 3.14, released in October 2025, met them.\n...\n global interpreter lock, known as the GIL, since its early days. The lock lets only one thread execute Python bytecode at a time within a process. That keeps CPython's memory management simple and safe, but it also means threads cannot spread CPU-bound work across cores. Developers who wanted real parallelism usually reached for multiprocessing, which spawns separate processes with their own memory, or leaned on C extensions that release the lock. A free-threaded build removes the restriction entirely. Proposed in PEP 703 and shipped as an experiment in Python 3.13 in October 2024, it lets several threads run Python code in parallel on different cores. That first release came with real cost\n...\nntirely. Proposed in PEP 703 and shipped as an experiment in Python 3.13 in October 2024, it lets several threads run Python code in parallel on different cores. That first release came with real costs. Single-threaded code ran noticeably slower, and some internal optimizations had to be switched off because they were not yet thread-safe. The turning point was PEP 779, which set the criteria for promoting the build and was accepted in June 2025. Python 3.14, released in October 2025, met them. Advertisement Advertisement The documentation now calls the free-threaded build supported and no longer experimental, though it remains optional and separate from the default interpreter. The core team\n...\nFree-threaded Python is no longer an experiment. Here's what it unlocked in my workload Skip to main content Advertisement Advertisement Advertisement For years, Python threads could not use more than one CPU core at a time. That changed with the free-threaded build, which is now officially supported as of the time I'm writing this. Here's a brief introduction to it, and why it could be a big deal. What's free-threaded Python, anyway? The GIL is optional now, with trade-offs Python has carried a global interpreter lock, known as the GIL, since its early days. The lock lets only one thread execute Python bytecode at a time within a process. That keeps CPython's memory management simple and sa",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Free-threaded Python is no longer an experiment. Here's what it unlocked in my workload",
+   "source": "https://tech.yahoo.com/computing/articles/free-threaded-python-no-longer-210017585.html#1",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ },
+ {
+  "title": "PEP 779: Criteria for supported status for free-threaded Python",
+  "url": "https://discuss.python.org/t/84319",
+  "snippet": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\nve interpreter, the JIT or the standard library, it’s something we collectively, as a group, will have to maintain. We (the authors of the PEP, and I think most people working on free-threaded Python) think we’re ready, but it may be that others want specific things addressed before making their decision. We want to make sure we’re aware ",
+  "full_content": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\nve interpreter, the JIT or the standard library, it’s something we collectively, as a group, will have to maintain. We (the authors of the PEP, and I think most people working on free-threaded Python) think we’re ready, but it may be that others want specific things addressed before making their decision. We want to make sure we’re aware of everyone’s concerns while there’s still time to work on them. So, PEP 779, pasted below [1] , proposes the criteria to use to evaluate whether we’re ready to move PEP 703 to “supported”. Per the original SC acceptance, “supported” still does not mean it will definitely become the default. It means the foundational work in the interpreter is done, the APIs\n...\n for the internals of free-threaded Python. This should not be a problem to achieve for 3.14. With these criteria satisfied, we believe Python 3.14 is the right time frame for phase II of PEP 703 . (Note that these are requirements for entering phase II only . The decision to make free-threaded Python the default (phase III) is very different, and we expect it will revolve around community support, willingness, and showing clear benefit. That’s left for a future PEP.) Open Issues Should the Stable ABI be a strong requirement for “supported” status of the free-threaded build? Copyright This document is placed in the public domain or under the CC0-1.0-Universal license, whichever is more permi\n...\nall the way to producing free-threaded wheels in some pretty complicated packages, like numpy. It’s definitely some work, but it’s at least somewhat of a paved path now. Also, the existence of free-threaded Python does not force projects to fix their extension modules. When extension modules don’t declare they support free-threaded Python, they can still be used – they just re-enable the GIL when imported. That will matter to users of the package who do want to use it in a GIL-less free-threaded build, of course, but it’s not nearly as immediate a break as Python 3 was. And just to tie it to this particular PEP, I do think we need to be clear in our messaging around free-threaded being “supp",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 779: Criteria for supported status for free-threaded Python",
+   "source": "https://discuss.python.org/t/84319",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "15"
+ },
+ {
+  "title": "PEP 779 – Criteria for supported status for free-threaded Python…",
+  "url": "http://www.python.org/dev/peps/pep-0779/",
+  "snippet": "The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of devel…\n...\nle of Contents Abstract Motivation Rationale Specification Open Issues Copyright Note The Steering Council accepts PEP 779 with a non-exhaustive list of requirements to be addressed during phase II. See the acceptance for details. Abstract The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by t",
+  "full_content": "The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of devel…\n...\nle of Contents Abstract Motivation Rationale Specification Open Issues Copyright Note The Steering Council accepts PEP 779 with a non-exhaustive list of requirements to be addressed during phase II. See the acceptance for details. Abstract The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council , describes three phases of development for the work to remove the Global Interpreter Lock. Phase I started early in the development of Python 3.13, and includes making the free-threaded (GIL-less) Python build available but explicitly experimental . Phase II would make the free-threaded build officially supported but still optional, and\n...\nhon 3.13, and includes making the free-threaded (GIL-less) Python build available but explicitly experimental . Phase II would make the free-threaded build officially supported but still optional, and phase III would make the free-threaded build the default. Because of the number of unknowns at the time, the criteria for moving to the next phase were left deliberately vague at the time. This PEP establishes clear expectations and requirements for moving to Phase II, making the free-threaded Python build officially supported. Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, b\n...\n PEP 387 ’s change policy. Internal documentation. We have multiple Core Developers working on free-threaded Python, including several who recently started working on fixing thread-safety issues in specific modules, but we probably need to shore up the introductory documentation for the internals of free-threaded Python. This should not be a problem to achieve for 3.14. With these criteria satisfied, we believe Python 3.14 is the right time frame for phase II of PEP 703 . (Note that these are requirements for entering phase II only . The decision to make free-threaded Python the default (phase III) is very different, and we expect it will revolve around community support, willingness, and sh",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 779 – Criteria for supported status for free-threaded Python…",
+   "source": "http://www.python.org/dev/peps/pep-0779/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "16"
+ },
+ {
+  "title": "Please decide a name for PEP 703 (nogil) · Issue #221 · python/s…",
+  "url": "https://github.com/python/steering-council/issues/221",
+  "snippet": "Saved searches Use saved searches to filter your results more quickly You signed in with another tab or window. Reload to refresh your session.You signed…\n...\n #221 Copy link Description encukou opened on Nov 23, 2023 Issue body actions Hello, The community discussion about the name for PEP 703 (nogil) experimental builds is not going anywhere at this point: https://discuss.python.org/t/37075 https://discuss.python.org/t/39064 https://discuss.python.org/t/34049 Please paint this bikeshed. At lea",
+  "full_content": "Saved searches Use saved searches to filter your results more quickly You signed in with another tab or window. Reload to refresh your session.You signed…\n...\n #221 Copy link Description encukou opened on Nov 23, 2023 Issue body actions Hello, The community discussion about the name for PEP 703 (nogil) experimental builds is not going anywhere at this point: https://discuss.python.org/t/37075 https://discuss.python.org/t/39064 https://discuss.python.org/t/34049 Please paint this bikeshed. At least the Fedora PR to provide the experimental build is, AFAIK, blocked on this – providing a name that will change would not be very useful. 👍 React with 👍 1 Reacted by Miro Hrončok Activity DanielNoord commented on Nov 23, 2023 DanielNoord on Nov 23, 2023 More actions This feels very similar to #214 . Could the macro name be turned into a name as well? gil-\n...\nPlease decide a name for PEP 703 (nogil) · Issue #221 · python/steering-council · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Please decide a name for PEP 703 (nogil) #221 New issue Copy link New issue Copy link Closed Closed Please decide a name for PEP 703 (nogil) #221 Copy link Description encukou opened on Nov 23, 2023 Issue body actions Hello, The community discussion about the name for PEP 703 (nogil) experimental builds is not going anywhere at this point\n...\nname if they offer an experimental configure --disable-gil build of the cpython runtime? Qb : What should the name of the installed configure --disable-gil python executable be? That Fedora PR appears to currently be using the term freethreading : (1) within the package names: + %package -n python%{pybasever}-freethreading + Summary: Free Threading (PEP 703) version of the Python runtime (2) and it appears to install it as /usr/bin/python3.13-freethreaded : + %if %{with freethreading_build} + %files -n python%{pybasever}-freethreading (3) and also a /usr/bin/python3t : + # Analog of the core subpackage's files: + %{_bindir}/python%{LDVERSION_freethreading} I personally think that the freethr",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Please decide a name for PEP 703 (nogil) · Issue #221 · python/s…",
+   "source": "https://github.com/python/steering-council/issues/221",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "17"
+ }
+]

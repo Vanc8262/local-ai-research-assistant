@@ -1,0 +1,363 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.5,
+    "errors_through": 0.091,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run using a control loop that runs intermittently, typically every 15 seconds .",
+      "raw": "Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run using a control loop that runs intermittently, typically every 15 seconds [2][4][5].",
+      "citations": [
+        "2",
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During each cycle, the controller queries the Metrics API for current metric values across all target pods and compares them against the target values defined in the HPA spec .",
+      "raw": "During each cycle, the controller queries the Metrics API for current metric values across all target pods and compares them against the target values defined in the HPA spec [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It then calculates the desired replica count using the core formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` .",
+      "raw": "It then calculates the desired replica count using the core formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` [1][2][4][6][10].",
+      "citations": [
+        "1",
+        "2",
+        "4",
+        "6",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For example, if there are 3 replicas running at 90% CPU utilization with a target of 70%, the calculation is `ceil[3 x (90 / 70)]`, which equals 4 replicas .",
+      "raw": "For example, if there are 3 replicas running at 90% CPU utilization with a target of 70%, the calculation is `ceil[3 x (90 / 70)]`, which equals 4 replicas [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Similarly, with 2 replicas at 80% CPU against a 50% target, the result is `ceil(2 * (80/50)) = 4` replicas .",
+      "raw": "Similarly, with 2 replicas at 80% CPU against a 50% target, the result is `ceil(2 * (80/50)) = 4` replicas [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When multiple metrics are specified, the calculation is performed for each metric, and the largest of the resulting desired replica counts is chosen .",
+      "raw": "When multiple metrics are specified, the calculation is performed for each metric, and the largest of the resulting desired replica counts is chosen [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The final desired replica count is subject to constraints set in the HPA spec, such as `minReplicas` and `maxReplicas` .",
+      "raw": "The final desired replica count is subject to constraints set in the HPA spec, such as `minReplicas` and `maxReplicas` [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, a tolerance threshold may be applied where no scaling action occurs if the ratio falls within \u00b110% of 1.0 .",
+      "raw": "Additionally, a tolerance threshold may be applied where no scaling action occurs if the ratio falls within \u00b110% of 1.0 [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Scale-up actions are immediate by default, while scale-down actions wait for a stabilization window, often 5 minutes (300 seconds), to avoid reacting to transient spikes .",
+      "raw": "Scale-up actions are immediate by default, while scale-down actions wait for a stabilization window, often 5 minutes (300 seconds), to avoid reacting to transient spikes [4][9].",
+      "citations": [
+        "4",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The controller adjusts the replica count on the target workload, such as a Deployment or StatefulSet, but does not apply to objects like DaemonSets .",
+      "raw": "The controller adjusts the replica count on the target workload, such as a Deployment or StatefulSet, but does not apply to objects like DaemonSets [4][5].",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If the current metric value exceeds the desired metric value, indicating high load, the autoscaler increases the number of pods; conversely, if load decreases, it reduces the number of pods down to the configured minimum .",
+      "raw": "If the current metric value exceeds the desired metric value, indicating high load, the autoscaler increases the number of pods; conversely, if load decreases, it reduces the number of pods down to the configured minimum [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run using a control loop that runs intermittently, typically every 15 seconds .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.890; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.889989,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run using a control loop that runs intermittently, typically every 15 seconds .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.733; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.733438,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run using a control loop that runs intermittently, typically every 15 seconds .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966336,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During each cycle, the controller queries the Metrics API for current metric values across all target pods and compares them against the target values defined in the HPA spec .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.160 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.160456,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It then calculates the desired replica count using the core formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966119,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It then calculates the desired replica count using the core formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.926197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It then calculates the desired replica count using the core formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.785; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.784742,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It then calculates the desired replica count using the core formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920474,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It then calculates the desired replica count using the core formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952624,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, if there are 3 replicas running at 90% CPU utilization with a target of 70%, the calculation is `ceil[3 x (90 / 70)]`, which equals 4 replicas .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.886; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.886031,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Similarly, with 2 replicas at 80% CPU against a 50% target, the result is `ceil(2 * (80/50)) = 4` replicas .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945295,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When multiple metrics are specified, the calculation is performed for each metric, and the largest of the resulting desired replica counts is chosen .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976055,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The final desired replica count is subject to constraints set in the HPA spec, such as `minReplicas` and `maxReplicas` .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975039,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, a tolerance threshold may be applied where no scaling action occurs if the ratio falls within \u00b110% of 1.0 .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972689,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scale-up actions are immediate by default, while scale-down actions wait for a stabilization window, often 5 minutes (300 seconds), to avoid reacting to transient spikes .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958381,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scale-up actions are immediate by default, while scale-down actions wait for a stabilization window, often 5 minutes (300 seconds), to avoid reacting to transient spikes .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.122 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.122484,
+      "missing": [
+        "300"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The controller adjusts the replica count on the target workload, such as a Deployment or StatefulSet, but does not apply to objects like DaemonSets .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952587,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The controller adjusts the replica count on the target workload, such as a Deployment or StatefulSet, but does not apply to objects like DaemonSets .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944136,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the current metric value exceeds the desired metric value, indicating high load, the autoscaler increases the number of pods; conversely, if load decreases, it reduces the number of pods down to the configured minimum .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.871; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.870968,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

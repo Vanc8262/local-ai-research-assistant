@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 3,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.786,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 14,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 16,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "HNSW finds approximate nearest neighbours by organizing vectors into a multi-layered graph where each layer represents a simplified navigable small world network .",
+      "after": "HNSW finds approximate nearest neighbours by organizing vectors into a multi-layered graph where each layer represents a simplified navigable small world network [3].",
+      "reason": "The source explicitly states that HNSW uses a multi-layered graph where each layer represents a simplified navigable small world network."
+    },
+    {
+      "action": "cited",
+      "before": "At query time, the search begins at an entry point on the topmost layer, which is sparse and allows for long-range jumps .",
+      "after": "At query time, the search begins at an entry point on the topmost layer, which is sparse and allows for long-range jumps [6].",
+      "reason": "The passages explicitly confirm that search begins at the topmost entry point and describe the top layer as sparse with long-range links."
+    },
+    {
+      "action": "cited",
+      "before": "This layered approach allows the index to navigate quickly from coarse, long-range shortcuts to fine-grained local detail without scanning the entire corpus .",
+      "after": "This layered approach allows the index to navigate quickly from coarse, long-range shortcuts to fine-grained local detail without scanning the entire corpus [6].",
+      "reason": "The source explicitly states that the index uses layers combining long-range shortcuts and dense local links to find results efficiently."
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "title": "[2205.14135] FlashAttention: Fast and Memory-Efficient Exact Attention ...",
+  "url": "https://arxiv.org/abs/2205.14135",
+  "snippet": "Transformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length. Approximate attention methods have attempted to address this problem by trading off model quality to reduce the compute complexity, but often do not achieve wall-clock speedup. We argue that a missing principle is making attention algorithms IO ...\n...\nention: Fast and Memory-Efficient Exact Attention with IO-Awareness, by Tri Dao and 4 other authors",
+  "full_content": "Transformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length. Approximate attention methods have attempted to address this problem by trading off model quality to reduce the compute complexity, but often do not achieve wall-clock speedup. We argue that a missing principle is making attention algorithms IO ...\n...\nention: Fast and Memory-Efficient Exact Attention with IO-Awareness, by Tri Dao and 4 other authors View PDF HTML (experimental) Abstract: Transformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length. Approximate attention methods have attempted to address this problem by trading off model quality to reduce the compute complexity, but often do not achieve wall-clock speedup. We argue that a missing principle is making attention algorithms IO-aware -- accounting for reads and writes between levels of GPU memory. We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the n\n...\n making attention algorithms IO-aware -- accounting for reads and writes between levels of GPU memory. We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the number of memory reads/writes between GPU high bandwidth memory (HBM) and GPU on-chip SRAM. We analyze the IO complexity of FlashAttention, showing that it requires fewer HBM accesses than standard attention, and is optimal for a range of SRAM sizes. We also extend FlashAttention to block-sparse attention, yielding an approximate attention algorithm that is faster than any existing approximate attention method. FlashAttention trains Transformers faster than existing baselines: 15% end-to-end wall\n...\nntion, yielding an approximate attention algorithm that is faster than any existing approximate attention method. FlashAttention trains Transformers faster than existing baselines: 15% end-to-end wall-clock speedup on BERT-large (seq. length 512) compared to the MLPerf 1.1 training speed record, 3$\\times$ speedup on GPT-2 (seq. length 1K), and 2.4$\\times$ speedup on long-range arena (seq. length 1K-4K). FlashAttention and block-sparse FlashAttention enable longer context in Transformers, yielding higher quality models (0.7 better perplexity on GPT-2 and 6.4 points of lift on long-document classification) and entirely new capabilities: the first Transformers to achieve better-than-chance perf",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2205.14135] FlashAttention: Fast and Memory-Efficient Exact Attention ...",
+   "source": "https://arxiv.org/abs/2205.14135",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "The FlashAttention CUDA Kernel Line by Line",
+  "url": "http://www.stephendiehl.com/posts/flash_attention/",
+  "snippet": "The FlashAttention CUDA Kernel Line by Line Flash Attention is a memory-efficient algorithm for computing attention in transformers. Let's break down the…\n...\nThe FlashAttention CUDA Kernel Line by Line February 11, 2025 Reading Mode Wider math ai The FlashAttention CUDA Kernel Line by Line Flash Attention is a memory-efficient algorithm for computing attention in transformers. Let's break down the CUDA implementation block by block. The core innovation of Flash Attention is processing attention",
+  "full_content": "The FlashAttention CUDA Kernel Line by Line Flash Attention is a memory-efficient algorithm for computing attention in transformers. Let's break down the…\n...\nThe FlashAttention CUDA Kernel Line by Line February 11, 2025 Reading Mode Wider math ai The FlashAttention CUDA Kernel Line by Line Flash Attention is a memory-efficient algorithm for computing attention in transformers. Let's break down the CUDA implementation block by block. The core innovation of Flash Attention is processing attention in blocks while maintaining numerical stability through careful tracking of maximum values and partial sums. The algorithm achieves memory efficiency by never materializing the full attention matrix while still producing mathematically equivalent results to the standard attention mechanism. First we need some small macros. The CEIL_DIV is used to compute t\n...\n materializing the full attention matrix while still producing mathematically equivalent results to the standard attention mechanism. First we need some small macros. The CEIL_DIV is used to compute the ceiling of the division of two numbers. #include <cuda.h> #include <cuda_runtime.h> #define CEIL_DIV(x, y) ((x) >= 0 ? (((x) + (y) - 1) / (y)) : ((x) / (y))) Now we need the kernel declaration: template <const int Br, const int Bc> __global__ void flash_attn_kernel(float* Q, float* K, float* V, int N, int d, int Tr, int Tc, float scale, float* l, float* m, float* O) This declares a CUDA kernel with template parameters Br and Bc which represent the block sizes for rows and columns. The functio\n...\nnt N, int d, int Tr, int Tc, float scale, float* l, float* m, float* O) This declares a CUDA kernel with template parameters Br and Bc which represent the block sizes for rows and columns. The function takes: Q, K, V: Query, Key, and Value matrices N: Sequence length d: Head dimension Tr, Tc: Number of blocks in rows and columns scale: Scaling factor for attention scores l, m: Auxiliary arrays for the numerically stable softmax computation O: Output matrix Thread and Block Index Setup int tx = threadIdx.x; int bx = blockIdx.x; int by = blockIdx.y; int qkv_off = (bx * gridDim.y * N * d) + (by * N * d); int lm_off = (bx * gridDim.y * N) + (by * N); This section retrieves the thread and block i",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The FlashAttention CUDA Kernel Line by Line",
+   "source": "http://www.stephendiehl.com/posts/flash_attention/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "[2407.08608] FlashAttention-3: Fast and Accurate Attention with ...",
+  "url": "https://arxiv.org/abs/2407.08608",
+  "snippet": "Attention, as a core layer of the ubiquitous Transformer architecture, is the bottleneck for large language models and long-context applications. FlashAttention elaborated an approach to speed up attention on GPUs through minimizing memory reads/writes. However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on ...\n...\ne paper titled FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision, ",
+  "full_content": "Attention, as a core layer of the ubiquitous Transformer architecture, is the bottleneck for large language models and long-context applications. FlashAttention elaborated an approach to speed up attention on GPUs through minimizing memory reads/writes. However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on ...\n...\ne paper titled FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision, by Jay Shah and 5 other authors View PDF HTML (experimental) Abstract: Attention, as a core layer of the ubiquitous Transformer architecture, is the bottleneck for large language models and long-context applications. FlashAttention elaborated an approach to speed up attention on GPUs through minimizing memory reads/writes. However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on the H100 GPU. We develop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to\n...\ndware, with FlashAttention-2 achieving only 35% utilization on the H100 GPU. We develop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to (1) overlap overall computation and data movement via warp-specialization and (2) interleave block-wise matmul and softmax operations, and (3) block quantization and incoherent processing that leverages hardware support for FP8 low-precision. We demonstrate that our method, FlashAttention-3, achieves speedup on H100 GPUs by 1.5-2.0$\\times$ with FP16 reaching up to 740 TFLOPs/s (75% utilization), and with FP8 reaching close to 1.2 PFLOPs/s. We validate that FP8 FlashAttention-3 achieves 2.6$\\tim\n...\nes speedup on H100 GPUs by 1.5-2.0$\\times$ with FP16 reaching up to 740 TFLOPs/s (75% utilization), and with FP8 reaching close to 1.2 PFLOPs/s. We validate that FP8 FlashAttention-3 achieves 2.6$\\times$ lower numerical error than a baseline FP8 attention. Subjects: Machine Learning (cs.LG) ; Artificial Intelligence (cs.AI) Cite as: arXiv:2407.08608 [cs.LG] (or arXiv:2407.08608v2 [cs.LG] for this version) https://doi.org/10.48550/arXiv.2407.08608 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Tri Dao [ view email ] [v1] Thu, 11 Jul 2024 15:44:48 UTC (938 KB) [v2] Fri, 12 Jul 2024 22:15:02 UTC (227 KB) Full-text links: Access Paper: View a PDF of the paper titled F",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2407.08608] FlashAttention-3: Fast and Accurate Attention with ...",
+   "source": "https://arxiv.org/abs/2407.08608",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony ... - PyTorch",
+  "url": "https://pytorch.org/blog/flashattention-3/",
+  "snippet": "However, despite its success, FlashAttention has yet to take advantage of new capabilities in modern hardware, with FlashAttention-2 achieving only 35% utilization of theoretical max FLOPs on the H100 GPU.",
+  "full_content": "However, despite its success, FlashAttention has yet to take advantage of new capabilities in modern hardware, with FlashAttention-2 achieving only 35% utilization of theoretical max FLOPs on the H100 GPU.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony ... - PyTorch",
+   "source": "https://pytorch.org/blog/flashattention-3/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low ...",
+  "url": "https://papers.nips.cc/paper_files/paper/2024/hash/7ede97c3e082c6df10a8d6103a2eebd2-Abstract-Conference.html",
+  "snippet": "However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on the H100 GPU.We develop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to (1) overlap overall computation and data movement via warp ...\n...\nFlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision Bibtex Paper Abstract Attention, as a core layer of the ubiquitous Transfo",
+  "full_content": "However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on the H100 GPU.We develop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to (1) overlap overall computation and data movement via warp ...\n...\nFlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision Bibtex Paper Abstract Attention, as a core layer of the ubiquitous Transformer architecture, is the bottleneck for large language models and long-context applications. elaborated an approach to speed up attention on GPUs through minimizing memory reads/writes. However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on the H100 GPU.We develop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to (1) overlap overall computation and data movement via warp-specialization and (2\n...\nevelop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to (1) overlap overall computation and data movement via warp-specialization and (2) interleave block-wise matmul and softmax operations, and (3) block quantization and incoherent processing that leverages hardware support for FP8 low-precision. We demonstrate that our method, FlashAttention-3, achieves speedup on H100 GPUs by 1.5-2.0$\\times$ with BF16 reaching up to 840 TFLOPs/s (85\\% utilization), and with FP8 reaching 1.3 PFLOPs/s. We validate that FP8 FlashAttention-3 achieves 2.6$\\times$ lower numerical error than a baseline FP8 attention. Name Change Policy × Requests fo\n...\n GPUs by 1.5-2.0$\\times$ with BF16 reaching up to 840 TFLOPs/s (85\\% utilization), and with FP8 reaching 1.3 PFLOPs/s. We validate that FP8 FlashAttention-3 achieves 2.6$\\times$ lower numerical error than a baseline FP8 attention. Name Change Policy × Requests for name changes in the electronic proceedings will be accepted with no questions asked. However name changes may cause bibliographic tracking issues. Authors are asked to consider this carefully and discuss it with their co-authors prior to requesting a name change in the electronic proceedings. Use the \"Report an Issue\" link to request a name change. Do not remove: This comment is monitored to verify that the site is working properly",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low ...",
+   "source": "https://papers.nips.cc/paper_files/paper/2024/hash/7ede97c3e082c6df10a8d6103a2eebd2-Abstract-Conference.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "FlashAttention-3 unleashes the power of H100 GPUs for LLMs | Ven…",
+  "url": "https://venturebeat.com/ai/flashattention-3-unleashes-the-power-of-h100-gpus-for-llms/",
+  "snippet": "FlashAttention-3 unleashes the power of H100 GPUs for LLMs Join our daily and weekly newsletters for the latest updates and exclusive content on industry…",
+  "full_content": "FlashAttention-3 unleashes the power of H100 GPUs for LLMs Join our daily and weekly newsletters for the latest updates and exclusive content on industry…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "FlashAttention-3 unleashes the power of H100 GPUs for LLMs | Ven…",
+   "source": "https://venturebeat.com/ai/flashattention-3-unleashes-the-power-of-h100-gpus-for-llms/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "FlashAttention 2 vs FlashAttention 3: H100 and H200 Speedups, FP8 ...",
+  "url": "https://www.spheron.network/blog/flashattention-2-vs-flashattention-3-h100-h200-guide/",
+  "snippet": "FA2 vs FA3 on H100 and H200: architecture, throughput benchmarks at 2K-128K context, FP8 attention tradeoffs, vLLM/SGLang flags, and cost per token.\n...\nline A quick reference before getting into the architecture details: Version Year Hardware target Key advance FA1 2022 Ampere (A100) IO-aware tiling, HBM read reduction FA2 2023 Ampere + Ada Warp-level parallelism, MQA/GQA support FA3 2024 Hopper (H100, H200) Async warp specialization, FP8 support FA4 2025 Blackwell (B200, B300) TMA tile executi",
+  "full_content": "FA2 vs FA3 on H100 and H200: architecture, throughput benchmarks at 2K-128K context, FP8 attention tradeoffs, vLLM/SGLang flags, and cost per token.\n...\nline A quick reference before getting into the architecture details: Version Year Hardware target Key advance FA1 2022 Ampere (A100) IO-aware tiling, HBM read reduction FA2 2023 Ampere + Ada Warp-level parallelism, MQA/GQA support FA3 2024 Hopper (H100, H200) Async warp specialization, FP8 support FA4 2025 Blackwell (B200, B300) TMA tile execution, SM100 native FA1 established the core insight: recomputing attention on-chip is faster than reading a materialized attention matrix from HBM. FA2 improved the parallelism strategy so more of the GPU's threads were doing useful work. FA3 added Hopper-specific features that FA2's kernel design couldn't use. FA4 targets Blackwell SM100 and is covered\n...\nroved the parallelism strategy so more of the GPU's threads were doing useful work. FA3 added Hopper-specific features that FA2's kernel design couldn't use. FA4 targets Blackwell SM100 and is covered in the FlashAttention-4 guide . Modern frameworks auto-detect the GPU architecture and select the appropriate version. vLLM v0.6+ and SGLang v0.4+ pick FA3 on H100/H200, FA4 on B200/B300, and FA2 on A100/L40S without any configuration needed. You only need explicit flags when overriding for debugging or benchmarking. How FlashAttention 2 Works FA2 made four improvements over the original FlashAttention: Block-wise softmax tiling. FA2 keeps query, key, and value tiles in SRAM during computation.\n...\n error or warning. FA3 requires --dtype bfloat16 or --dtype float16 . Running --dtype float32 disables FA3. If you see CUDA error: invalid device function , your CUDA version is below 12.3. FA3 is the default in vLLM 0.6+ on Hopper. If your logs don't show the FA3 backend, your flash-attn version is likely the issue. For a full production deployment guide covering tensor parallelism, memory optimization, and serving configuration alongside FA3, see the vLLM production deployment guide . Cost Impact: Tokens/sec/$ on Spheron H100 and H200 The attention kernel choice affects throughput directly, which changes cost per token, though backend efficiency is only one variable behind that number: cos",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "FlashAttention 2 vs FlashAttention 3: H100 and H200 Speedups, FP8 ...",
+   "source": "https://www.spheron.network/blog/flashattention-2-vs-flashattention-3-h100-h200-guide/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "FlashAttention-3 on H100: 128k context throughput 2026",
+  "url": "https://adamusesai.com/en/news/flashattention-3-on-h100-128k-context-token-throughput",
+  "snippet": "FlashAttention-3 reaches 740 TFLOPs on H100 on November 28, 2026, or 75% of theoretical peak. This guide covers the build and 128k context throughput test.\n...\nmechanism and the build steps. The goal is to run attention for 128k-token sequences. Every performance figure comes from the original paper. Read our guide on vLLM vs TensorRT-LLM throughput and GPU TCO to see where this kernel fits in serving. How do TMA and warp specialization lift FlashAttention-3 past FlashAttention-2? Close-up of a ",
+  "full_content": "FlashAttention-3 reaches 740 TFLOPs on H100 on November 28, 2026, or 75% of theoretical peak. This guide covers the build and 128k context throughput test.\n...\nmechanism and the build steps. The goal is to run attention for 128k-token sequences. Every performance figure comes from the original paper. Read our guide on vLLM vs TensorRT-LLM throughput and GPU TCO to see where this kernel fits in serving. How do TMA and warp specialization lift FlashAttention-3 past FlashAttention-2? Close-up of a modern server unit in a blue-lit data center. Photo: panumas nikhomkhai, Pexels 17489163. FlashAttention-2 uses a synchronous execution model per warp. That model was built for the older Ampere architecture. On Hopper, it cannot use the new asynchronous hardware. The result is that the H100 card runs at only 35% of theoretical peak. FlashAttention-3 rewrites\n...\n between releases. Engineers should pin the exact commit they tested. Pinning a commit avoids breakage when the repo updates. Read our guide on Model Context Protocol architecture for AI agents to place fast kernels inside a full agent stack. [!warning] Cost & Resources: FlashAttention-3 shows its full power only on Hopper GPUs, namely H100 and H200. Older clusters need a hardware upgrade before switching kernels. Execution Capacity: The repo requires CUDA 12.3 or newer and PyTorch 2.2 or newer, with CUDA 12.8 recommended. The first build needs ninja to avoid waiting up to 2 hours. Blind Spots & Risks: FP8 currently supports forward only, and it can run slower at head dimensions 128 and 256 \n...\nion matrix never appears in HBM. Memory therefore grows linearly with sequence length. A 128k-token sequence still runs on a single card. This is the foundation for long-context training and inference. Read our explainer on what is FP8 KV cache to see how low-precision numbers save memory. 4 steps to build FlashAttention-3 with CUDA 12.3 and PyTorch 2.2 Close-up of server racks in a data center. Photo: panumas nikhomkhai, Pexels 37730212. The build process has 4 standard steps. Each step has a clear checkpoint. Step 1: Check the hardware and driver. FlashAttention-3 only runs on Hopper GPUs, namely H100 and H800. Ampere cards such as A100 cannot use this version. Run nvidia-smi to confirm th",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "FlashAttention-3 on H100: 128k context throughput 2026",
+   "source": "https://adamusesai.com/en/news/flashattention-3-on-h100-128k-context-token-throughput",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

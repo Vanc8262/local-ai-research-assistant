@@ -1,0 +1,446 @@
+{
+  "summary": {
+    "statements": 20,
+    "cited": 20,
+    "uncited": 0,
+    "supported": 20,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "K-Fold Cross Validation is a statistical technique used to measure the performance of a machine learning model by dividing the dataset into K subsets of equal size known as folds .",
+      "raw": "K-Fold Cross Validation is a statistical technique used to measure the performance of a machine learning model by dividing the dataset into K subsets of equal size known as folds [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During the process, the model is trained on K \u2212 1 folds and tested on the last fold .",
+      "raw": "During the process, the model is trained on K \u2212 1 folds and tested on the last fold [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This procedure is repeated K times so that each fold serves as the testing set exactly once .",
+      "raw": "This procedure is repeated K times so that each fold serves as the testing set exactly once [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The performance metrics calculated across all K iterations are then averaged to provide a robust estimate of the model's generalization ability .",
+      "raw": "The performance metrics calculated across all K iterations are then averaged to provide a robust estimate of the model's generalization ability [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This method serves several specific purposes including avoiding overfitting by ensuring the model generalizes to unseen data rather than performing well only on the training data .",
+      "raw": "This method serves several specific purposes including avoiding overfitting by ensuring the model generalizes to unseen data rather than performing well only on the training data [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It provides robust evaluation by averaging results over multiple iterations, which reduces bias and variance in the performance metrics .",
+      "raw": "It provides robust evaluation by averaging results over multiple iterations, which reduces bias and variance in the performance metrics [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, it allows for the efficient use of data by maximizing its utilization, which is particularly beneficial when the dataset size is limited .",
+      "raw": "Additionally, it allows for the efficient use of data by maximizing its utilization, which is particularly beneficial when the dataset size is limited [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Common values for K include 10, though the choice depends on the dataset size and problem requirements .",
+      "raw": "Common values for K include 10, though the choice depends on the dataset size and problem requirements [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Variants of this technique address specific data characteristics .",
+      "raw": "Variants of this technique address specific data characteristics [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Stratified K-Fold Cross Validation maintains the same class distribution for each fold as the entire dataset, making it particularly helpful for datasets that are imbalanced .",
+      "raw": "Stratified K-Fold Cross Validation maintains the same class distribution for each fold as the entire dataset, making it particularly helpful for datasets that are imbalanced [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Repeated K-Fold Cross Validation performs the K-Fold operation several times with varying splits to give more stable performance estimates .",
+      "raw": "Repeated K-Fold Cross Validation performs the K-Fold operation several times with varying splits to give more stable performance estimates [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Leave-One-Out Cross Validation (LOOCV) represents a special case where K equals the number of data points, meaning every fold holds one data point .",
+      "raw": "Leave-One-Out Cross Validation (LOOCV) represents a special case where K equals the number of data points, meaning every fold holds one data point [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In terms of implementation, the scikit-learn library provides tools such as `KFold` to split data and `cross_val_score` to automatically split, train, and evaluate the model across all folds .",
+      "raw": "In terms of implementation, the scikit-learn library provides tools such as `KFold` to split data and `cross_val_score` to automatically split, train, and evaluate the model across all folds [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python implementations often define the number of folds (e.g., num_folds = 5) and specify whether to shuffle the data before splitting .",
+      "raw": "Python implementations often define the number of folds (e.g., num_folds = 5) and specify whether to shuffle the data before splitting [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While K-Fold guarantees that the model trains and tests on every observation an equal number of times, other methods like ShuffleSplit do not guarantee this proportion .",
+      "raw": "While K-Fold guarantees that the model trains and tests on every observation an equal number of times, other methods like ShuffleSplit do not guarantee this proportion [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, while LOOCV requires less computation time than LpO cross-validation because there are only n passes rather than C(p,n), n passes may still require significant computation time, making k-fold cross-validation a more appropriate approach in those cases .",
+      "raw": "Furthermore, while LOOCV requires less computation time than LpO cross-validation because there are only n passes rather than C(p,n), n passes may still require significant computation time, making k-fold cross-validation a more appropriate approach in those cases [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Different applications and contexts influence the choice of cross-validation strategy .",
+      "raw": "Different applications and contexts influence the choice of cross-validation strategy [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Purged cross-validation is a variant designed to prevent look-ahead bias in time series and financial machine learning where labels depend on future events .",
+      "raw": "Purged cross-validation is a variant designed to prevent look-ahead bias in time series and financial machine learning where labels depend on future events [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Nested K-fold cross validation is used as a good practice for parameter tuning, where the training set is first partitioned into K subsets, and then the inner training set is further partitioned for grid search to identify the best parameters .",
+      "raw": "Nested K-fold cross validation is used as a good practice for parameter tuning, where the training set is first partitioned into K subsets, and then the inner training set is further partitioned for grid search to identify the best parameters [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, k-fold cross-validation in convolutional neural networks is sometimes not taken seriously due to the huge running time associated with neural networks .",
+      "raw": "Conversely, k-fold cross-validation in convolutional neural networks is sometimes not taken seriously due to the huge running time associated with neural networks [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "K-Fold Cross Validation is a statistical technique used to measure the performance of a machine learning model by dividing the dataset into K subsets of equal size known as folds .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940213,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During the process, the model is trained on K \u2212 1 folds and tested on the last fold .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958809,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This procedure is repeated K times so that each fold serves as the testing set exactly once .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96941,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The performance metrics calculated across all K iterations are then averaged to provide a robust estimate of the model's generalization ability .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95957,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This method serves several specific purposes including avoiding overfitting by ensuring the model generalizes to unseen data rather than performing well only on the training data .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93462,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It provides robust evaluation by averaging results over multiple iterations, which reduces bias and variance in the performance metrics .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954778,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, it allows for the efficient use of data by maximizing its utilization, which is particularly beneficial when the dataset size is limited .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966693,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Common values for K include 10, though the choice depends on the dataset size and problem requirements .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961647,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Variants of this technique address specific data characteristics .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908674,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stratified K-Fold Cross Validation maintains the same class distribution for each fold as the entire dataset, making it particularly helpful for datasets that are imbalanced .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970436,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Repeated K-Fold Cross Validation performs the K-Fold operation several times with varying splits to give more stable performance estimates .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908576,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Leave-One-Out Cross Validation (LOOCV) represents a special case where K equals the number of data points, meaning every fold holds one data point .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97821,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In terms of implementation, the scikit-learn library provides tools such as `KFold` to split data and `cross_val_score` to automatically split, train, and evaluate the model across all folds .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959932,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python implementations often define the number of folds (e.g., num_folds = 5) and specify whether to shuffle the data before splitting .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925697,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While K-Fold guarantees that the model trains and tests on every observation an equal number of times, other methods like ShuffleSplit do not guarantee this proportion .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922118,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, while LOOCV requires less computation time than LpO cross-validation because there are only n passes rather than C(p,n), n passes may still require significant computation time, making k-fold cross-validation a more appropriate approach in those cases .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.859; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.859291,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Different applications and contexts influence the choice of cross-validation strategy .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.852; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.852388,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Purged cross-validation is a variant designed to prevent look-ahead bias in time series and financial machine learning where labels depend on future events .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930798,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Nested K-fold cross validation is used as a good practice for parameter tuning, where the training set is first partitioned into K subsets, and then the inner training set is further partitioned for grid search to identify the best parameters .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930558,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, k-fold cross-validation in convolutional neural networks is sometimes not taken seriously due to the huge running time associated with neural networks .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.593; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.592752,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

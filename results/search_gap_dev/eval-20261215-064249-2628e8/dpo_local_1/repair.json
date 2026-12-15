@@ -1,0 +1,94 @@
+{
+  "before": {
+    "claims": 27,
+    "uncited": 1,
+    "supported": 17,
+    "partial": 8,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 0.963,
+    "citation_accuracy": 0.654,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 23,
+    "uncited": 0,
+    "supported": 23,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 23,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Both PPO-based RLHF and Direct Preference Optimization (DPO) aim to align large language models with human preferences, but they differ fundamentally in their architecture, training stages, and optimization mechanisms.",
+      "after": "Both PPO-based RLHF and Direct Preference Optimization (DPO) aim to align large language models with human preferences, but they differ fundamentally in their architecture, training stages, and optimization mechanisms [13].",
+      "reason": "The text explicitly states that both methods start with the same human feedback data but differ fundamentally in how they process it (indirect vs direct preference learning), which covers architecture, training stages (PPO loop vs removing middle stages), and optimization mechanisms."
+    },
+    {
+      "action": "cited",
+      "before": "In contrast, DPO implicitly derives the reward function directly from the preference likelihood within the policy model itself, eliminating the need for a separate reward model .",
+      "after": "In contrast, DPO implicitly derives the reward function directly from the preference likelihood within the policy model itself, eliminating the need for a separate reward model [2].",
+      "reason": "The text explicitly states that DPO implicitly defines a reward function from the policy model itself while eliminating the need for a separate reward model."
+    },
+    {
+      "action": "cited",
+      "before": "Consequently, DPO removes the intermediate step of explicit reward modeling found in the classic RLHF pipeline .",
+      "after": "Consequently, DPO removes the intermediate step of explicit reward modeling found in the classic RLHF pipeline [1].",
+      "reason": "The text explicitly states that DPO replaces the explicit reward modeling step found in the classic RLHF pipeline."
+    },
+    {
+      "action": "cited",
+      "before": "DPO, however, utilizes supervised learning techniques, specifically a binary cross-entropy loss (or classification-like loss) over preference pairs to directly increase the log-probability of chosen responses relative to rejected ones .",
+      "after": "DPO, however, utilizes supervised learning techniques, specifically a binary cross-entropy loss (or classification-like loss) over preference pairs to directly increase the log-probability of chosen responses relative to rejected ones [2].",
+      "reason": "The passage explicitly states that DPO uses a binary cross-entropy loss over preference pairs to increase the log-probability of chosen responses relative to rejected ones."
+    },
+    {
+      "action": "cited",
+      "before": "PPO-based RLHF is often characterized by higher complexity and potential instability due to reward hacking, policy collapse, and oscillations in KL divergence .",
+      "after": "PPO-based RLHF is often characterized by higher complexity and potential instability due to reward hacking, policy collapse, and oscillations in KL divergence [2].",
+      "reason": "The passage explicitly states in the comparison table that PPO-based RLHF is unstable due to reward hacking, policy collapse, and KL divergence oscillation."
+    },
+    {
+      "action": "removed",
+      "before": "It requires extensive hyperparameter tuning, including clipping ratios, epochs, and reward model parameters .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage explicitly states that PPO-based RLHF requires tuning multiple hyperparameters including clipping ratios, epochs, and reward model parameters."
+    },
+    {
+      "action": "cited",
+      "before": "Because DPO learns only from the static dataset, it cannot explore behaviors outside the distribution of the collected data, whereas PPO can encode complex reward structures by generating new responses online .",
+      "after": "Because DPO learns only from the static dataset, it cannot explore behaviors outside the distribution of the collected data, whereas PPO can encode complex reward structures by generating new responses online [16].",
+      "reason": "The passage explicitly states that PPO can explore behaviors outside the static dataset due to its on-policy nature, while implying DPO is limited to the fixed dataset."
+    },
+    {
+      "action": "removed",
+      "before": "In terms of VRAM, DPO is significantly cheaper to run, holding fewer models in memory compared to the four-model requirement of PPO setups .",
+      "after": "",
+      "reason": "The source states RLHF requires 'several models' while DPO uses 'only two models', but it does not mention the specific 'four-model requirement' cited in the claim."
+    },
+    {
+      "action": "removed",
+      "before": "Some studies indicate that PPO can achieve slightly higher peak performance in specific domains like math, while DPO offers a more direct path to alignment with reduced implementation difficulty .",
+      "after": "",
+      "reason": "The text supports PPO offering flexibility/complexity and DPO offering simplicity/directness, but does not explicitly mention 'higher peak performance' or 'specific domains like math'."
+    },
+    {
+      "action": "removed",
+      "before": "However, DPO variants have become the modern standard for general alignment due to their simplicity and stability, even if PPO persists in legacy pipelines or final passes for frontier models seeking maximum quality .",
+      "after": "",
+      "reason": "The source supports that DPO variants are the modern standard and PPO is becoming a legacy burden, but does not mention that PPO persists in legacy pipelines or final passes for frontier models seeking maximum quality."
+    }
+  ]
+}

@@ -1,0 +1,368 @@
+at_s,label,ram_available_mb,ram_used_mb,swap_used_mb,llama_server_mb,top
+1,,2571,13743,238,6597,llama-server.exe 6597; vmmem 774; MemCompression 601; claude.exe 540
+1,python-315 local run 1,9146,7167,238,0,vmmem 774; MemCompression 601; claude.exe 540; MsMpEng.exe 452
+16,python-315 local run 1: research,4837,11476,238,4303,llama-server.exe 4303; vmmem 774; MemCompression 601; claude.exe 540
+31,python-315 local run 1: research,2205,14108,238,6584,llama-server.exe 6584; vmmem 779; MemCompression 601; claude.exe 543
+46,python-315 local run 1: research,2241,14072,238,6596,llama-server.exe 6596; vmmem 785; MemCompression 601; claude.exe 560
+62,python-315 local run 1: research,2092,14222,238,6661,llama-server.exe 6661; vmmem 786; MemCompression 601; claude.exe 567
+77,python-315 local run 1: research,2098,14215,238,6660,llama-server.exe 6660; vmmem 786; MemCompression 601; claude.exe 573
+92,python-315 local run 1: verify,2337,13976,238,6663,llama-server.exe 6663; vmmem 786; MemCompression 601; claude.exe 570
+107,python-315 local run 1: verify,2325,13988,238,6714,llama-server.exe 6714; vmmem 786; MemCompression 601; claude.exe 571
+122,python-315 local run 1: verify,2437,13876,238,6611,llama-server.exe 6611; vmmem 786; MemCompression 601; claude.exe 571
+138,python-315 local run 1: verify,2402,13911,238,6663,llama-server.exe 6663; vmmem 786; MemCompression 601; claude.exe 548
+153,python-315 local run 1: repair,2415,13899,238,6663,llama-server.exe 6663; vmmem 786; MemCompression 601; claude.exe 541
+168,python-315 local run 1: repair,2463,13851,238,6613,llama-server.exe 6613; vmmem 787; MemCompression 601; claude.exe 541
+183,python-315 local run 1: repair,2421,13892,238,6667,llama-server.exe 6667; vmmem 788; MemCompression 601; claude.exe 541
+198,python-315 local run 1: repair,2473,13840,238,6664,llama-server.exe 6664; vmmem 788; MemCompression 601; claude.exe 541
+204,python-315 local run 1,2374,13939,238,6667,llama-server.exe 6667; vmmem 788; MemCompression 601; claude.exe 541
+205,lora-vs-qlora local run 1,9065,7249,238,0,vmmem 788; MemCompression 601; claude.exe 541; MsMpEng.exe 455
+213,lora-vs-qlora local run 1: research,8508,7806,238,361,vmmem 788; MemCompression 601; claude.exe 540; MsMpEng.exe 456
+229,lora-vs-qlora local run 1: research,2228,14085,238,6585,llama-server.exe 6585; vmmem 789; MemCompression 601; claude.exe 543
+244,lora-vs-qlora local run 1: research,2127,14187,238,6648,llama-server.exe 6648; vmmem 789; MemCompression 601; claude.exe 543
+259,lora-vs-qlora local run 1: research,2169,14144,238,6651,llama-server.exe 6651; vmmem 789; MemCompression 601; claude.exe 541
+274,lora-vs-qlora local run 1: research,2114,14199,238,6667,llama-server.exe 6667; vmmem 789; MemCompression 601; claude.exe 540
+289,lora-vs-qlora local run 1: verify,2394,13919,238,6671,llama-server.exe 6671; vmmem 789; MemCompression 601; claude.exe 538
+304,lora-vs-qlora local run 1: verify,2357,13957,238,6669,llama-server.exe 6669; vmmem 789; MemCompression 601; claude.exe 537
+320,lora-vs-qlora local run 1: verify,2661,13652,238,6599,llama-server.exe 6599; vmmem 768; MemCompression 601; claude.exe 516
+335,lora-vs-qlora local run 1: verify,2620,13694,238,6599,llama-server.exe 6599; vmmem 772; MemCompression 601; claude.exe 516
+350,lora-vs-qlora local run 1: verify,2647,13666,238,6608,llama-server.exe 6608; vmmem 773; MemCompression 601; claude.exe 517
+365,lora-vs-qlora local run 1: repair,2590,13723,238,6605,llama-server.exe 6605; vmmem 774; MemCompression 601; claude.exe 517
+374,lora-vs-qlora local run 1,2605,13708,238,6606,llama-server.exe 6606; vmmem 778; MemCompression 601; claude.exe 518
+375,aws-pillars local run 1,9188,7125,238,0,vmmem 779; MemCompression 601; claude.exe 519; MsMpEng.exe 453
+380,aws-pillars local run 1: research,9053,7261,238,0,vmmem 779; MemCompression 601; claude.exe 518; MsMpEng.exe 455
+395,aws-pillars local run 1: research,2325,13988,238,6585,llama-server.exe 6585; vmmem 783; MemCompression 601; claude.exe 517
+411,aws-pillars local run 1: research,2301,14013,238,6647,llama-server.exe 6647; vmmem 790; MemCompression 601; claude.exe 519
+426,aws-pillars local run 1: research,2364,13949,238,6559,llama-server.exe 6559; vmmem 804; MemCompression 601; claude.exe 519
+441,aws-pillars local run 1: research,2274,14040,238,6666,llama-server.exe 6666; vmmem 804; MemCompression 601; claude.exe 519
+456,aws-pillars local run 1: verify,2515,13798,238,6670,llama-server.exe 6670; vmmem 805; MemCompression 601; claude.exe 519
+471,aws-pillars local run 1: verify,2516,13797,238,6670,llama-server.exe 6670; vmmem 805; MemCompression 601; claude.exe 521
+486,aws-pillars local run 1: verify,2512,13801,238,6670,llama-server.exe 6670; vmmem 805; MemCompression 601; claude.exe 522
+501,aws-pillars local run 1: verify,2566,13747,238,6619,llama-server.exe 6619; vmmem 806; MemCompression 601; claude.exe 520
+517,aws-pillars local run 1: verify,2512,13801,238,6673,llama-server.exe 6673; vmmem 806; MemCompression 601; claude.exe 519
+532,aws-pillars local run 1: verify,2517,13796,238,6674,llama-server.exe 6674; vmmem 806; MemCompression 601; claude.exe 521
+547,aws-pillars local run 1: verify,2518,13796,238,6674,llama-server.exe 6674; vmmem 806; MemCompression 601; claude.exe 521
+562,aws-pillars local run 1: verify,2569,13744,238,6622,llama-server.exe 6622; vmmem 806; MemCompression 601; claude.exe 520
+577,aws-pillars local run 1: verify,2608,13706,238,6623,llama-server.exe 6623; vmmem 806; MemCompression 601; claude.exe 521
+592,aws-pillars local run 1: verify,8917,7396,238,361,vmmem 806; MemCompression 601; claude.exe 521; MsMpEng.exe 446
+608,aws-pillars local run 1: repair,2510,13803,238,6644,llama-server.exe 6644; vmmem 807; MemCompression 601; claude.exe 521
+618,aws-pillars local run 1,2511,13802,238,6649,llama-server.exe 6649; vmmem 807; MemCompression 601; claude.exe 521
+619,gguf-quants local run 1,9163,7150,238,0,vmmem 807; MemCompression 601; claude.exe 522; MsMpEng.exe 453
+623,gguf-quants local run 1: research,9022,7291,238,0,vmmem 807; MemCompression 601; claude.exe 521; MsMpEng.exe 453
+638,gguf-quants local run 1: research,2310,14003,238,6586,llama-server.exe 6586; vmmem 808; MemCompression 601; claude.exe 522
+653,gguf-quants local run 1: research,2254,14060,238,6645,llama-server.exe 6645; vmmem 808; MemCompression 601; claude.exe 522
+668,gguf-quants local run 1: research,2251,14062,238,6649,llama-server.exe 6649; vmmem 808; MemCompression 601; claude.exe 522
+683,gguf-quants local run 1: research,2270,14043,238,6649,llama-server.exe 6649; vmmem 808; MemCompression 601; claude.exe 522
+699,gguf-quants local run 1: research,2259,14054,238,6661,llama-server.exe 6661; vmmem 808; MemCompression 601; claude.exe 522
+714,gguf-quants local run 1: verify,2602,13711,238,6558,llama-server.exe 6558; vmmem 808; MemCompression 601; claude.exe 523
+729,gguf-quants local run 1: verify,2591,13723,238,6560,llama-server.exe 6560; vmmem 808; MemCompression 601; claude.exe 523
+744,gguf-quants local run 1: verify,2556,13758,238,6561,llama-server.exe 6561; vmmem 808; MemCompression 601; claude.exe 524
+759,gguf-quants local run 1: verify,2497,13816,238,6667,llama-server.exe 6667; vmmem 808; MemCompression 601; claude.exe 523
+774,gguf-quants local run 1: repair,2469,13844,238,6665,llama-server.exe 6665; vmmem 808; MemCompression 601; claude.exe 524
+790,gguf-quants local run 1: repair,2496,13818,238,6667,llama-server.exe 6667; vmmem 808; MemCompression 601; claude.exe 524
+793,gguf-quants local run 1,2493,13820,238,6667,llama-server.exe 6667; vmmem 808; MemCompression 601; claude.exe 524
+794,self-rag local run 1,9172,7141,238,0,vmmem 808; MemCompression 601; claude.exe 524; MsMpEng.exe 451
+805,self-rag local run 1: research,4968,11345,238,4150,llama-server.exe 4150; vmmem 808; MemCompression 601; claude.exe 525
+820,self-rag local run 1: research,2238,14075,238,6647,llama-server.exe 6647; vmmem 813; MemCompression 601; claude.exe 524
+835,self-rag local run 1: research,2301,14013,238,6552,llama-server.exe 6552; vmmem 813; MemCompression 601; claude.exe 525
+850,self-rag local run 1: verify,2577,13736,238,6555,llama-server.exe 6555; vmmem 815; MemCompression 601; claude.exe 525
+865,self-rag local run 1: verify,2430,13884,238,6662,llama-server.exe 6662; vmmem 815; MemCompression 601; claude.exe 524
+881,self-rag local run 1: verify,2478,13835,238,6662,llama-server.exe 6662; vmmem 815; MemCompression 601; claude.exe 524
+896,self-rag local run 1: verify,2555,13759,238,6610,llama-server.exe 6610; vmmem 815; MemCompression 601; claude.exe 525
+911,self-rag local run 1: repair,2483,13831,238,6664,llama-server.exe 6664; vmmem 815; MemCompression 602; claude.exe 525
+912,self-rag local run 1,2477,13836,238,6664,llama-server.exe 6664; vmmem 815; MemCompression 602; claude.exe 525
+913,bm25 local run 1,9161,7152,238,0,vmmem 815; MemCompression 602; claude.exe 525; MsMpEng.exe 450
+926,bm25 local run 1: research,2480,13833,238,6554,llama-server.exe 6554; vmmem 815; MemCompression 602; claude.exe 525
+941,bm25 local run 1: research,2236,14077,238,6646,llama-server.exe 6646; vmmem 819; MemCompression 602; claude.exe 525
+956,bm25 local run 1: research,2245,14068,238,6650,llama-server.exe 6650; vmmem 820; MemCompression 602; claude.exe 525
+972,bm25 local run 1: research,2326,13988,238,6547,llama-server.exe 6547; vmmem 821; MemCompression 602; claude.exe 529
+987,bm25 local run 1: research,2211,14102,238,6663,llama-server.exe 6663; vmmem 821; MemCompression 602; claude.exe 528
+1002,bm25 local run 1: verify,2544,13769,238,6611,llama-server.exe 6611; vmmem 821; MemCompression 602; claude.exe 529
+1017,bm25 local run 1: verify,2435,13878,238,6665,llama-server.exe 6665; vmmem 822; MemCompression 602; claude.exe 529
+1032,bm25 local run 1: verify,2440,13873,238,6666,llama-server.exe 6666; vmmem 822; MemCompression 602; claude.exe 529
+1047,bm25 local run 1: verify,2501,13812,238,6664,llama-server.exe 6664; vmmem 822; MemCompression 602; claude.exe 529
+1063,bm25 local run 1: verify,2527,13787,238,6664,llama-server.exe 6664; vmmem 822; MemCompression 602; claude.exe 530
+1078,bm25 local run 1: verify,2465,13848,238,6667,llama-server.exe 6667; vmmem 822; MemCompression 602; claude.exe 530
+1093,bm25 local run 1: repair,2444,13870,238,6667,llama-server.exe 6667; vmmem 822; MemCompression 602; claude.exe 530
+1108,bm25 local run 1: repair,2453,13860,238,6667,llama-server.exe 6667; vmmem 822; MemCompression 602; claude.exe 530
+1123,bm25 local run 1: repair,2460,13853,238,6671,llama-server.exe 6671; vmmem 822; MemCompression 602; claude.exe 530
+1133,bm25 local run 1,2473,13840,238,6669,llama-server.exe 6669; vmmem 822; MemCompression 602; claude.exe 531
+1134,hnsw local run 1,9154,7160,238,0,vmmem 823; MemCompression 602; claude.exe 531; MsMpEng.exe 450
+1138,hnsw local run 1: research,9007,7307,238,0,vmmem 823; MemCompression 602; claude.exe 531; MsMpEng.exe 450
+1154,hnsw local run 1: research,2304,14010,238,6585,llama-server.exe 6585; vmmem 827; MemCompression 601; claude.exe 532
+1169,hnsw local run 1: research,2310,14003,238,6543,llama-server.exe 6543; vmmem 829; MemCompression 601; claude.exe 533
+1184,hnsw local run 1: research,2299,14014,238,6557,llama-server.exe 6557; vmmem 831; MemCompression 601; claude.exe 533
+1199,hnsw local run 1: research,2197,14116,238,6672,llama-server.exe 6672; vmmem 832; MemCompression 601; claude.exe 533
+1214,hnsw local run 1: verify,2447,13866,238,6617,llama-server.exe 6617; vmmem 833; MemCompression 601; claude.exe 531
+1229,hnsw local run 1: verify,2591,13722,238,6601,llama-server.exe 6601; vmmem 808; MemCompression 601; claude.exe 531
+1244,hnsw local run 1: verify,2540,13774,238,6602,llama-server.exe 6602; vmmem 810; MemCompression 601; claude.exe 531
+1260,hnsw local run 1: repair,2580,13733,238,6602,llama-server.exe 6602; vmmem 812; MemCompression 601; claude.exe 531
+1273,hnsw local run 1,2561,13752,238,6603,llama-server.exe 6603; vmmem 813; MemCompression 601; claude.exe 531
+1274,flash-attention local run 1,9165,7149,238,0,vmmem 813; MemCompression 601; claude.exe 531; MsMpEng.exe 451
+1275,flash-attention local run 1: research,9072,7242,238,0,vmmem 813; MemCompression 601; claude.exe 531; MsMpEng.exe 450
+1290,flash-attention local run 1: research,2314,13999,238,6584,llama-server.exe 6584; vmmem 815; MemCompression 601; claude.exe 531
+1305,flash-attention local run 1: research,2209,14104,238,6647,llama-server.exe 6647; vmmem 821; MemCompression 601; claude.exe 533
+1320,flash-attention local run 1: research,2216,14097,238,6652,llama-server.exe 6652; vmmem 835; MemCompression 601; claude.exe 535
+1335,flash-attention local run 1: research,2155,14158,238,6671,llama-server.exe 6671; vmmem 834; MemCompression 601; claude.exe 540
+1351,flash-attention local run 1: research,2186,14127,238,6670,llama-server.exe 6670; vmmem 834; MemCompression 601; claude.exe 541
+1366,flash-attention local run 1: verify,2436,13878,238,6620,llama-server.exe 6620; vmmem 835; MemCompression 601; claude.exe 540
+1381,flash-attention local run 1: verify,2505,13808,238,6571,llama-server.exe 6571; vmmem 838; MemCompression 601; claude.exe 543
+1396,flash-attention local run 1: verify,2376,13938,238,6675,llama-server.exe 6675; vmmem 839; MemCompression 601; claude.exe 540
+1411,flash-attention local run 1: verify,2473,13840,238,6622,llama-server.exe 6622; vmmem 839; MemCompression 601; claude.exe 531
+1426,flash-attention local run 1: verify,2532,13781,238,6573,llama-server.exe 6573; vmmem 839; MemCompression 601; claude.exe 528
+1442,flash-attention local run 1: verify,2435,13878,238,6676,llama-server.exe 6676; vmmem 839; MemCompression 601; claude.exe 528
+1457,flash-attention local run 1: verify,2445,13869,238,6676,llama-server.exe 6676; vmmem 840; MemCompression 601; claude.exe 527
+1472,flash-attention local run 1: verify,2492,13822,238,6631,llama-server.exe 6631; vmmem 840; MemCompression 601; claude.exe 528
+1487,flash-attention local run 1: repair,2526,13787,238,6581,llama-server.exe 6581; vmmem 840; MemCompression 601; claude.exe 527
+1502,flash-attention local run 1: repair,2482,13831,238,6633,llama-server.exe 6633; vmmem 840; MemCompression 601; claude.exe 528
+1506,flash-attention local run 1,2384,13929,238,6686,llama-server.exe 6686; vmmem 840; MemCompression 601; claude.exe 528
+1507,rope local run 1,9131,7182,238,0,vmmem 840; MemCompression 601; claude.exe 528; MsMpEng.exe 451
+1517,rope local run 1: research,6139,10174,238,2895,llama-server.exe 2895; vmmem 840; MemCompression 601; claude.exe 528
+1532,rope local run 1: research,2199,14114,238,6650,llama-server.exe 6650; vmmem 839; MemCompression 601; claude.exe 528
+1548,rope local run 1: research,2290,14023,238,6548,llama-server.exe 6548; vmmem 848; MemCompression 601; claude.exe 528
+1563,rope local run 1: research,2173,14141,238,6667,llama-server.exe 6667; vmmem 848; MemCompression 601; claude.exe 528
+1578,rope local run 1: verify,2406,13908,238,6668,llama-server.exe 6668; vmmem 848; MemCompression 601; claude.exe 528
+1593,rope local run 1: verify,2399,13915,238,6669,llama-server.exe 6669; vmmem 848; MemCompression 601; claude.exe 528
+1608,rope local run 1: verify,2458,13856,238,6616,llama-server.exe 6616; vmmem 848; MemCompression 601; claude.exe 528
+1623,rope local run 1: verify,2404,13910,238,6670,llama-server.exe 6670; vmmem 848; MemCompression 601; claude.exe 529
+1639,rope local run 1: repair,2398,13916,238,6670,llama-server.exe 6670; vmmem 849; MemCompression 601; claude.exe 529
+1654,rope local run 1: repair,2465,13849,238,6625,llama-server.exe 6625; vmmem 849; MemCompression 601; claude.exe 529
+1664,rope local run 1,2400,13913,238,6679,llama-server.exe 6679; vmmem 849; MemCompression 601; claude.exe 529
+1665,kv-cache local run 1,9037,7276,238,0,vmmem 849; MemCompression 601; claude.exe 529; MsMpEng.exe 450
+1669,kv-cache local run 1: research,8914,7399,238,0,vmmem 849; MemCompression 601; claude.exe 529; MsMpEng.exe 451
+1684,kv-cache local run 1: research,2242,14071,238,6585,llama-server.exe 6585; vmmem 850; MemCompression 601; claude.exe 529
+1699,kv-cache local run 1: research,2157,14156,238,6645,llama-server.exe 6645; vmmem 852; MemCompression 601; claude.exe 530
+1714,kv-cache local run 1: research,2137,14177,238,6645,llama-server.exe 6645; vmmem 853; MemCompression 601; claude.exe 529
+1730,kv-cache local run 1: research,2156,14157,238,6647,llama-server.exe 6647; vmmem 853; MemCompression 601; claude.exe 533
+1745,kv-cache local run 1: research,2217,14096,238,6560,llama-server.exe 6560; vmmem 853; MemCompression 601; claude.exe 534
+1760,kv-cache local run 1: research,2158,14155,238,6668,llama-server.exe 6668; vmmem 854; MemCompression 601; claude.exe 533
+1775,kv-cache local run 1: verify,2349,13964,238,6670,llama-server.exe 6670; vmmem 854; MemCompression 601; claude.exe 531
+1790,kv-cache local run 1: verify,2370,13944,238,6671,llama-server.exe 6671; vmmem 854; MemCompression 601; claude.exe 531
+1805,kv-cache local run 1: verify,2337,13977,238,6672,llama-server.exe 6672; vmmem 855; MemCompression 601; claude.exe 532
+1821,kv-cache local run 1: repair,2386,13927,238,6672,llama-server.exe 6672; vmmem 855; MemCompression 601; claude.exe 532
+1832,kv-cache local run 1,2389,13924,238,6674,llama-server.exe 6674; vmmem 853; MemCompression 601; claude.exe 536
+1833,speculative-decoding local run 1,9095,7219,238,0,vmmem 853; MemCompression 601; claude.exe 536; MsMpEng.exe 451
+1836,speculative-decoding local run 1: research,8967,7346,238,0,vmmem 853; MemCompression 601; claude.exe 532; MsMpEng.exe 452
+1851,speculative-decoding local run 1: research,2248,14065,238,6585,llama-server.exe 6585; vmmem 857; MemCompression 601; claude.exe 532
+1866,speculative-decoding local run 1: research,2162,14152,238,6650,llama-server.exe 6650; vmmem 858; MemCompression 601; claude.exe 530
+1881,speculative-decoding local run 1: research,2209,14105,238,6661,llama-server.exe 6661; vmmem 858; MemCompression 601; claude.exe 530
+1896,speculative-decoding local run 1: research,2135,14178,238,6660,llama-server.exe 6660; vmmem 858; MemCompression 601; claude.exe 530
+1911,speculative-decoding local run 1: verify,2401,13912,238,6665,llama-server.exe 6665; vmmem 858; MemCompression 601; claude.exe 530
+1927,speculative-decoding local run 1: verify,2397,13916,238,6562,llama-server.exe 6562; vmmem 858; MemCompression 601; claude.exe 531
+1942,speculative-decoding local run 1: verify,2451,13862,238,6666,llama-server.exe 6666; vmmem 858; MemCompression 601; claude.exe 531
+1957,speculative-decoding local run 1: verify,2340,13973,238,6718,llama-server.exe 6718; vmmem 858; MemCompression 601; claude.exe 530
+1972,speculative-decoding local run 1: verify,2411,13903,238,6668,llama-server.exe 6668; vmmem 858; MemCompression 601; claude.exe 530
+1987,speculative-decoding local run 1: repair,2395,13918,238,6671,llama-server.exe 6671; vmmem 858; MemCompression 601; claude.exe 530
+2002,speculative-decoding local run 1: repair,2393,13921,238,6672,llama-server.exe 6672; vmmem 858; MemCompression 601; claude.exe 530
+2007,speculative-decoding local run 1,2392,13922,238,6673,llama-server.exe 6673; vmmem 858; MemCompression 601; claude.exe 531
+2008,moe-routing local run 1,9079,7234,238,0,vmmem 858; MemCompression 601; claude.exe 532; MsMpEng.exe 451
+2018,moe-routing local run 1: research,6862,9452,238,2096,llama-server.exe 2096; vmmem 858; MemCompression 601; claude.exe 531
+2033,moe-routing local run 1: research,2181,14132,238,6649,llama-server.exe 6649; vmmem 862; MemCompression 601; claude.exe 531
+2048,moe-routing local run 1: research,2264,14049,238,6552,llama-server.exe 6552; vmmem 863; MemCompression 601; claude.exe 531
+2063,moe-routing local run 1: verify,2375,13938,238,6672,llama-server.exe 6672; vmmem 863; MemCompression 601; claude.exe 531
+2078,moe-routing local run 1: verify,2431,13882,238,6620,llama-server.exe 6620; vmmem 863; MemCompression 601; claude.exe 531
+2093,moe-routing local run 1,2356,13958,238,6673,llama-server.exe 6673; vmmem 863; MemCompression 601; claude.exe 531
+2093,moe-routing local run 1,2349,13964,238,6673,llama-server.exe 6673; vmmem 863; MemCompression 601; claude.exe 531
+2094,dpo local run 1,9066,7247,238,0,vmmem 863; MemCompression 601; claude.exe 531; MsMpEng.exe 451
+2108,dpo local run 1: research,2224,14089,238,6585,llama-server.exe 6585; vmmem 863; MemCompression 601; claude.exe 531
+2124,dpo local run 1: research,2328,13985,238,6579,llama-server.exe 6579; vmmem 843; MemCompression 601; claude.exe 525
+2139,dpo local run 1: research,2311,14002,238,6582,llama-server.exe 6582; vmmem 848; MemCompression 601; claude.exe 525
+2154,dpo local run 1: research,2388,13925,238,6497,llama-server.exe 6497; vmmem 856; MemCompression 599; claude.exe 525
+2169,dpo local run 1: research,2381,13932,238,6603,llama-server.exe 6603; vmmem 775; MemCompression 600; claude.exe 525
+2184,dpo local run 1: verify,2605,13708,238,6605,llama-server.exe 6605; vmmem 776; MemCompression 600; claude.exe 526
+2199,dpo local run 1: verify,2599,13714,238,6608,llama-server.exe 6608; vmmem 777; MemCompression 600; claude.exe 526
+2215,dpo local run 1: verify,2583,13731,238,6609,llama-server.exe 6609; vmmem 778; MemCompression 600; claude.exe 526
+2230,dpo local run 1: verify,2576,13737,238,6610,llama-server.exe 6610; vmmem 789; MemCompression 600; claude.exe 526
+2245,dpo local run 1: verify,2576,13737,238,6614,llama-server.exe 6614; vmmem 789; MemCompression 600; claude.exe 526
+2260,dpo local run 1: verify,2553,13760,238,6618,llama-server.exe 6618; vmmem 789; MemCompression 600; claude.exe 529
+2275,dpo local run 1: verify,2511,13802,238,6619,llama-server.exe 6619; vmmem 789; MemCompression 600; claude.exe 529
+2290,dpo local run 1: repair,2553,13760,238,6622,llama-server.exe 6622; vmmem 790; MemCompression 600; claude.exe 530
+2305,dpo local run 1: repair,2621,13692,238,6517,llama-server.exe 6517; vmmem 790; MemCompression 600; claude.exe 529
+2321,dpo local run 1: repair,2548,13765,238,6622,llama-server.exe 6622; vmmem 790; MemCompression 600; claude.exe 528
+2336,dpo local run 1: repair,2562,13751,238,6570,llama-server.exe 6570; vmmem 790; MemCompression 600; claude.exe 528
+2343,dpo local run 1,2556,13757,238,6623,llama-server.exe 6623; vmmem 790; MemCompression 600; claude.exe 528
+2344,react-pattern local run 1,9156,7157,238,0,vmmem 790; MemCompression 599; claude.exe 528; MsMpEng.exe 451
+2351,react-pattern local run 1: research,8943,7370,238,0,vmmem 790; MemCompression 599; claude.exe 528; MsMpEng.exe 451
+2366,react-pattern local run 1: research,2287,14026,238,6537,llama-server.exe 6537; vmmem 789; MemCompression 599; claude.exe 529
+2381,react-pattern local run 1: research,2233,14080,238,6650,llama-server.exe 6650; vmmem 789; MemCompression 599; claude.exe 528
+2396,react-pattern local run 1: research,2294,14019,238,6555,llama-server.exe 6555; vmmem 789; MemCompression 599; claude.exe 528
+2412,react-pattern local run 1: research,2231,14082,238,6667,llama-server.exe 6667; vmmem 789; MemCompression 599; claude.exe 529
+2427,react-pattern local run 1: verify,2458,13856,238,6666,llama-server.exe 6666; vmmem 790; MemCompression 599; claude.exe 529
+2442,react-pattern local run 1: verify,2511,13803,238,6616,llama-server.exe 6616; vmmem 790; MemCompression 599; claude.exe 529
+2457,react-pattern local run 1: verify,2464,13849,238,6667,llama-server.exe 6667; vmmem 790; MemCompression 599; claude.exe 529
+2472,react-pattern local run 1: verify,2459,13854,238,6670,llama-server.exe 6670; vmmem 790; MemCompression 599; claude.exe 529
+2487,react-pattern local run 1: verify,2562,13751,238,6617,llama-server.exe 6617; vmmem 790; MemCompression 599; claude.exe 530
+2503,react-pattern local run 1: verify,2563,13751,238,6568,llama-server.exe 6568; vmmem 790; MemCompression 599; claude.exe 531
+2518,react-pattern local run 1: verify,2462,13851,238,6672,llama-server.exe 6672; vmmem 790; MemCompression 599; claude.exe 532
+2533,react-pattern local run 1: verify,2469,13844,238,6672,llama-server.exe 6672; vmmem 790; MemCompression 599; claude.exe 533
+2548,react-pattern local run 1: repair,2538,13775,238,6670,llama-server.exe 6670; vmmem 790; MemCompression 599; claude.exe 532
+2551,react-pattern local run 1,2478,13835,238,6673,llama-server.exe 6673; vmmem 790; MemCompression 599; claude.exe 533
+2552,free-threaded-python local run 1,9154,7159,238,0,vmmem 790; MemCompression 599; claude.exe 532; MsMpEng.exe 451
+2563,free-threaded-python local run 1: research,4855,11458,238,4305,llama-server.exe 4305; vmmem 790; MemCompression 599; claude.exe 533
+2578,free-threaded-python local run 1: research,2291,14023,238,6590,llama-server.exe 6590; vmmem 791; MemCompression 599; claude.exe 532
+2594,free-threaded-python local run 1: research,2222,14091,238,6654,llama-server.exe 6654; vmmem 791; MemCompression 599; claude.exe 534
+2609,free-threaded-python local run 1: research,2210,14103,238,6654,llama-server.exe 6654; vmmem 791; MemCompression 599; claude.exe 533
+2624,free-threaded-python local run 1: research,2316,13997,238,6553,llama-server.exe 6553; vmmem 791; MemCompression 599; claude.exe 534
+2639,free-threaded-python local run 1: research,2205,14108,238,6670,llama-server.exe 6670; vmmem 791; MemCompression 599; claude.exe 533
+2654,free-threaded-python local run 1: research,2194,14120,238,6669,llama-server.exe 6669; vmmem 791; MemCompression 599; claude.exe 530
+2669,free-threaded-python local run 1: verify,2495,13818,238,6672,llama-server.exe 6672; vmmem 791; MemCompression 599; claude.exe 525
+2684,free-threaded-python local run 1: verify,2443,13870,238,6673,llama-server.exe 6673; vmmem 791; MemCompression 599; claude.exe 524
+2700,free-threaded-python local run 1: verify,2451,13862,238,6673,llama-server.exe 6673; vmmem 791; MemCompression 599; claude.exe 523
+2715,free-threaded-python local run 1: verify,2536,13777,238,6570,llama-server.exe 6570; vmmem 791; MemCompression 599; claude.exe 523
+2730,free-threaded-python local run 1: verify,2455,13858,238,6674,llama-server.exe 6674; vmmem 791; MemCompression 599; claude.exe 524
+2745,free-threaded-python local run 1: verify,2416,13897,238,6676,llama-server.exe 6676; vmmem 791; MemCompression 599; claude.exe 525
+2760,free-threaded-python local run 1: repair,2432,13881,238,6676,llama-server.exe 6676; vmmem 791; MemCompression 599; claude.exe 525
+2775,free-threaded-python local run 1: repair,2471,13842,238,6624,llama-server.exe 6624; vmmem 791; MemCompression 599; claude.exe 524
+2784,free-threaded-python local run 1,2460,13854,238,6677,llama-server.exe 6677; vmmem 791; MemCompression 599; claude.exe 524
+2785,pandas-arrow local run 1,9152,7161,238,0,vmmem 791; MemCompression 599; claude.exe 524; MsMpEng.exe 450
+2791,pandas-arrow local run 1: research,8963,7351,238,0,vmmem 791; MemCompression 599; claude.exe 524; MsMpEng.exe 451
+2806,pandas-arrow local run 1: research,2254,14059,238,6590,llama-server.exe 6590; vmmem 792; MemCompression 599; claude.exe 524
+2821,pandas-arrow local run 1: research,2203,14110,238,6651,llama-server.exe 6651; vmmem 832; MemCompression 599; claude.exe 524
+2836,pandas-arrow local run 1: research,2141,14172,238,6656,llama-server.exe 6656; vmmem 836; MemCompression 599; claude.exe 524
+2851,pandas-arrow local run 1: research,2159,14154,237,6656,llama-server.exe 6656; vmmem 836; MemCompression 599; claude.exe 525
+2866,pandas-arrow local run 1: research,2202,14111,237,6558,llama-server.exe 6558; vmmem 837; MemCompression 599; claude.exe 525
+2882,pandas-arrow local run 1: research,2133,14181,237,6677,llama-server.exe 6677; vmmem 837; MemCompression 599; claude.exe 528
+2897,pandas-arrow local run 1: research,2106,14208,237,6677,llama-server.exe 6677; vmmem 837; MemCompression 599; claude.exe 528
+2912,pandas-arrow local run 1: research,2145,14168,237,6677,llama-server.exe 6677; vmmem 837; MemCompression 599; claude.exe 528
+2927,pandas-arrow local run 1: research,2147,14166,237,6678,llama-server.exe 6678; vmmem 837; MemCompression 599; claude.exe 528
+2942,pandas-arrow local run 1: verify,2386,13927,237,6681,llama-server.exe 6681; vmmem 837; MemCompression 599; claude.exe 528
+2957,pandas-arrow local run 1: verify,2433,13880,237,6628,llama-server.exe 6628; vmmem 837; MemCompression 599; claude.exe 528
+2973,pandas-arrow local run 1: verify,2389,13924,237,6682,llama-server.exe 6682; vmmem 837; MemCompression 599; claude.exe 523
+2988,pandas-arrow local run 1: verify,2457,13856,237,6679,llama-server.exe 6679; vmmem 837; MemCompression 599; claude.exe 523
+3003,pandas-arrow local run 1: verify,2406,13908,237,6682,llama-server.exe 6682; vmmem 837; MemCompression 599; claude.exe 524
+3018,pandas-arrow local run 1: verify,2401,13912,237,6683,llama-server.exe 6683; vmmem 837; MemCompression 599; claude.exe 523
+3033,pandas-arrow local run 1: verify,2566,13747,237,6613,llama-server.exe 6613; vmmem 813; MemCompression 599; claude.exe 514
+3048,pandas-arrow local run 1: verify,2649,13664,237,6510,llama-server.exe 6510; vmmem 817; MemCompression 599; claude.exe 514
+3063,pandas-arrow local run 1: verify,8795,7519,237,308,vmmem 818; MemCompression 599; claude.exe 516; MsMpEng.exe 450
+3079,pandas-arrow local run 1: verify,2486,13827,237,6643,llama-server.exe 6643; vmmem 820; MemCompression 599; claude.exe 516
+3094,pandas-arrow local run 1: verify,2469,13845,237,6645,llama-server.exe 6645; vmmem 820; MemCompression 599; claude.exe 516
+3109,pandas-arrow local run 1: verify,2570,13743,237,6543,llama-server.exe 6543; vmmem 821; MemCompression 599; claude.exe 516
+3124,pandas-arrow local run 1: verify,2495,13819,237,6649,llama-server.exe 6649; vmmem 833; MemCompression 599; claude.exe 516
+3139,pandas-arrow local run 1: verify,2484,13829,237,6649,llama-server.exe 6649; vmmem 833; MemCompression 599; claude.exe 516
+3154,pandas-arrow local run 1: verify,2433,13881,237,6652,llama-server.exe 6652; vmmem 833; MemCompression 599; claude.exe 520
+3170,pandas-arrow local run 1: verify,2473,13840,237,6656,llama-server.exe 6656; vmmem 834; MemCompression 599; claude.exe 517
+3185,pandas-arrow local run 1: verify,2528,13785,237,6554,llama-server.exe 6554; vmmem 834; MemCompression 599; claude.exe 517
+3200,pandas-arrow local run 1: verify,8716,7597,237,370,vmmem 835; MemCompression 599; claude.exe 517; MsMpEng.exe 450
+3215,pandas-arrow local run 1: verify,2399,13914,237,6643,llama-server.exe 6643; vmmem 835; MemCompression 599; claude.exe 517
+3230,pandas-arrow local run 1: repair,2471,13842,237,6595,llama-server.exe 6595; vmmem 835; MemCompression 599; claude.exe 517
+3245,pandas-arrow local run 1: repair,2489,13825,237,6548,llama-server.exe 6548; vmmem 835; MemCompression 599; claude.exe 517
+3261,pandas-arrow local run 1: repair,2418,13895,237,6656,llama-server.exe 6656; vmmem 835; MemCompression 599; claude.exe 517
+3263,pandas-arrow local run 1,2423,13890,237,6656,llama-server.exe 6656; vmmem 835; MemCompression 599; claude.exe 517
+3264,polars-lazy local run 1,9106,7207,237,0,vmmem 835; MemCompression 599; claude.exe 517; MsMpEng.exe 450
+3276,polars-lazy local run 1: research,4538,11776,237,4549,llama-server.exe 4549; vmmem 835; MemCompression 599; claude.exe 518
+3291,polars-lazy local run 1: research,2192,14122,237,6643,llama-server.exe 6643; vmmem 836; MemCompression 599; claude.exe 518
+3306,polars-lazy local run 1: research,1875,14438,237,6596,llama-server.exe 6596; vmmem 841; MemCompression 599; claude.exe 518
+3321,polars-lazy local run 1: research,2725,13588,814,6658,llama-server.exe 6658; vmmem 841; claude.exe 520; MsMpEng.exe 464
+3337,polars-lazy local run 1: verify,2987,13326,814,6607,llama-server.exe 6607; vmmem 843; claude.exe 519; MsMpEng.exe 464
+3352,polars-lazy local run 1: verify,2973,13340,814,6661,llama-server.exe 6661; vmmem 844; claude.exe 519; MsMpEng.exe 464
+3367,polars-lazy local run 1: verify,2998,13315,814,6608,llama-server.exe 6608; vmmem 845; claude.exe 519; MsMpEng.exe 455
+3382,polars-lazy local run 1: verify,2979,13335,814,6662,llama-server.exe 6662; vmmem 845; claude.exe 519; MsMpEng.exe 455
+3397,polars-lazy local run 1: repair,2945,13368,814,6666,llama-server.exe 6666; vmmem 845; claude.exe 519; MsMpEng.exe 455
+3404,polars-lazy local run 1,2975,13339,814,6663,llama-server.exe 6663; vmmem 845; claude.exe 519; MsMpEng.exe 455
+3405,cap-theorem local run 1,9637,6677,814,0,vmmem 845; claude.exe 519; MsMpEng.exe 455; claude.exe 274
+3412,cap-theorem local run 1: research,9353,6960,814,0,vmmem 845; claude.exe 519; MsMpEng.exe 456; claude.exe 274
+3427,cap-theorem local run 1: research,2727,13587,814,6645,llama-server.exe 6645; vmmem 850; claude.exe 519; MsMpEng.exe 455
+3443,cap-theorem local run 1: research,2824,13490,813,6547,llama-server.exe 6547; vmmem 857; claude.exe 519; MsMpEng.exe 456
+3458,cap-theorem local run 1: research,2698,13615,813,6668,llama-server.exe 6668; vmmem 859; claude.exe 520; MsMpEng.exe 456
+3473,cap-theorem local run 1: verify,2932,13381,813,6669,llama-server.exe 6669; vmmem 859; claude.exe 520; MsMpEng.exe 457
+3488,cap-theorem local run 1: verify,2935,13378,813,6670,llama-server.exe 6670; vmmem 859; claude.exe 520; MsMpEng.exe 455
+3503,cap-theorem local run 1: verify,2955,13358,813,6671,llama-server.exe 6671; vmmem 860; claude.exe 520; MsMpEng.exe 456
+3518,cap-theorem local run 1: repair,2935,13378,813,6672,llama-server.exe 6672; vmmem 861; claude.exe 520; MsMpEng.exe 456
+3525,cap-theorem local run 1,2891,13422,813,6672,llama-server.exe 6672; vmmem 861; claude.exe 520; MsMpEng.exe 456
+3526,k8s-hpa local run 1,9570,6744,813,0,vmmem 861; claude.exe 520; MsMpEng.exe 457; claude.exe 274
+3534,k8s-hpa local run 1: research,9387,6926,813,0,vmmem 861; claude.exe 520; MsMpEng.exe 457; claude.exe 274
+3549,k8s-hpa local run 1: research,2764,13549,813,6592,llama-server.exe 6592; vmmem 859; claude.exe 522; MsMpEng.exe 454
+3564,k8s-hpa local run 1: research,2703,13610,813,6655,llama-server.exe 6655; vmmem 860; claude.exe 521; MsMpEng.exe 454
+3579,k8s-hpa local run 1: research,2797,13516,813,6552,llama-server.exe 6552; vmmem 861; claude.exe 522; MsMpEng.exe 455
+3594,k8s-hpa local run 1: research,2793,13521,813,6557,llama-server.exe 6557; vmmem 870; claude.exe 521; MsMpEng.exe 455
+3609,k8s-hpa local run 1: research,2676,13637,813,6668,llama-server.exe 6668; vmmem 871; claude.exe 522; MsMpEng.exe 454
+3625,k8s-hpa local run 1: verify,2920,13393,813,6669,llama-server.exe 6669; vmmem 871; claude.exe 522; MsMpEng.exe 454
+3640,k8s-hpa local run 1: verify,2911,13402,813,6670,llama-server.exe 6670; vmmem 871; claude.exe 522; MsMpEng.exe 455
+3655,k8s-hpa local run 1: verify,2981,13332,813,6620,llama-server.exe 6620; vmmem 871; claude.exe 522; MsMpEng.exe 455
+3670,k8s-hpa local run 1: verify,2929,13385,813,6673,llama-server.exe 6673; vmmem 871; claude.exe 522; MsMpEng.exe 454
+3676,k8s-hpa local run 1,2868,13445,813,6671,llama-server.exe 6671; vmmem 871; claude.exe 522; MsMpEng.exe 455
+3677,terraform-state local run 1,9569,6745,813,0,vmmem 871; claude.exe 523; MsMpEng.exe 455; claude.exe 274
+3685,terraform-state local run 1: research,9020,7293,813,370,vmmem 871; claude.exe 523; MsMpEng.exe 456; llama-server.exe 370
+3700,terraform-state local run 1: research,3171,13143,813,6653,llama-server.exe 6653; vmmem 877; claude.exe 521; MsMpEng.exe 456
+3716,terraform-state local run 1: research,3133,13180,813,6656,llama-server.exe 6656; vmmem 878; claude.exe 521; MsMpEng.exe 451
+3731,terraform-state local run 1: research,3263,13050,813,6557,llama-server.exe 6557; vmmem 879; claude.exe 521; MsMpEng.exe 449
+3746,terraform-state local run 1: research,3113,13200,813,6679,llama-server.exe 6679; vmmem 879; claude.exe 520; MsMpEng.exe 448
+3761,terraform-state local run 1: research,3147,13166,813,6678,llama-server.exe 6678; vmmem 879; claude.exe 520; MsMpEng.exe 449
+3776,terraform-state local run 1: verify,3352,12962,813,6682,llama-server.exe 6682; vmmem 879; claude.exe 521; MsMpEng.exe 450
+3791,terraform-state local run 1: verify,3387,12926,813,6682,llama-server.exe 6682; vmmem 879; claude.exe 521; MsMpEng.exe 449
+3806,terraform-state local run 1: verify,3364,12950,813,6682,llama-server.exe 6682; vmmem 880; claude.exe 520; MsMpEng.exe 449
+3822,terraform-state local run 1: verify,3459,12854,813,6680,llama-server.exe 6680; vmmem 880; claude.exe 519; MsMpEng.exe 450
+3837,terraform-state local run 1: verify,3461,12853,813,6630,llama-server.exe 6630; vmmem 880; claude.exe 519; MsMpEng.exe 450
+3852,terraform-state local run 1: verify,3406,12907,813,6683,llama-server.exe 6683; vmmem 880; claude.exe 519; MsMpEng.exe 449
+3867,terraform-state local run 1: verify,3363,12950,813,6683,llama-server.exe 6683; vmmem 880; claude.exe 522; MsMpEng.exe 449
+3882,terraform-state local run 1: verify,3458,12855,813,6683,llama-server.exe 6683; vmmem 880; claude.exe 523; MsMpEng.exe 449
+3897,terraform-state local run 1: verify,3445,12869,813,6642,llama-server.exe 6642; vmmem 880; claude.exe 523; MsMpEng.exe 449
+3912,terraform-state local run 1: repair,3517,12796,813,6542,llama-server.exe 6542; vmmem 880; claude.exe 523; MsMpEng.exe 450
+3928,terraform-state local run 1: repair,3659,12654,813,6529,llama-server.exe 6529; vmmem 861; claude.exe 508; MsMpEng.exe 448
+3943,terraform-state local run 1: repair,3585,12729,813,6584,llama-server.exe 6584; vmmem 862; claude.exe 508; MsMpEng.exe 449
+3944,terraform-state local run 1,3588,12726,813,6584,llama-server.exe 6584; vmmem 862; claude.exe 508; MsMpEng.exe 449
+3945,shap local run 1,10156,6157,813,0,vmmem 862; claude.exe 508; MsMpEng.exe 450; claude.exe 273
+3958,shap local run 1: research,3842,12471,813,6295,llama-server.exe 6295; vmmem 864; claude.exe 508; MsMpEng.exe 450
+3973,shap local run 1: research,3335,12979,813,6541,llama-server.exe 6541; vmmem 868; claude.exe 504; MsMpEng.exe 448
+3988,shap local run 1: research,3253,13060,813,6610,llama-server.exe 6610; vmmem 871; claude.exe 505; MsMpEng.exe 449
+4003,shap local run 1: verify,3433,12880,813,6561,llama-server.exe 6561; vmmem 872; claude.exe 505; MsMpEng.exe 449
+4019,shap local run 1: verify,3487,12827,813,6613,llama-server.exe 6613; vmmem 875; claude.exe 506; MsMpEng.exe 450
+4034,shap local run 1: verify,3423,12890,813,6668,llama-server.exe 6668; vmmem 885; claude.exe 506; MsMpEng.exe 448
+4049,shap local run 1: verify,3478,12836,813,6616,llama-server.exe 6616; vmmem 885; claude.exe 504; MsMpEng.exe 449
+4064,shap local run 1: repair,3499,12814,813,6567,llama-server.exe 6567; vmmem 885; claude.exe 505; MsMpEng.exe 449
+4074,shap local run 1,3408,12906,813,6672,llama-server.exe 6672; vmmem 885; claude.exe 505; MsMpEng.exe 450
+4075,k-fold-cv local run 1,10091,6222,813,0,vmmem 885; claude.exe 505; MsMpEng.exe 450; claude.exe 275
+4079,k-fold-cv local run 1: research,9978,6335,813,0,vmmem 886; claude.exe 505; MsMpEng.exe 436; claude.exe 270
+4094,k-fold-cv local run 1: research,3194,13120,813,6644,llama-server.exe 6644; vmmem 886; claude.exe 504; MsMpEng.exe 451
+4109,k-fold-cv local run 1: research,3245,13068,813,6595,llama-server.exe 6595; vmmem 887; claude.exe 505; MsMpEng.exe 450
+4125,k-fold-cv local run 1: research,3172,13141,813,6660,llama-server.exe 6660; vmmem 887; claude.exe 505; MsMpEng.exe 451
+4140,k-fold-cv local run 1: verify,3420,12893,813,6662,llama-server.exe 6662; vmmem 887; claude.exe 505; MsMpEng.exe 437
+4155,k-fold-cv local run 1: verify,3507,12806,813,6610,llama-server.exe 6610; vmmem 887; claude.exe 506; MsMpEng.exe 448
+4170,k-fold-cv local run 1: verify,3415,12898,813,6664,llama-server.exe 6664; vmmem 887; claude.exe 505; MsMpEng.exe 449
+4185,k-fold-cv local run 1: verify,3430,12883,813,6665,llama-server.exe 6665; vmmem 887; claude.exe 506; MsMpEng.exe 450
+4200,k-fold-cv local run 1: verify,3424,12889,813,6666,llama-server.exe 6666; vmmem 887; claude.exe 506; MsMpEng.exe 451
+4216,k-fold-cv local run 1: repair,3374,12939,813,6666,llama-server.exe 6666; vmmem 887; claude.exe 508; MsMpEng.exe 449
+4231,k-fold-cv local run 1: repair,3414,12900,813,6667,llama-server.exe 6667; vmmem 886; claude.exe 509; MsMpEng.exe 450
+4240,k-fold-cv local run 1,3411,12902,813,6668,llama-server.exe 6668; vmmem 886; claude.exe 509; MsMpEng.exe 449
+4241,hyde local run 1,10099,6214,813,0,vmmem 886; claude.exe 509; MsMpEng.exe 450; claude.exe 273
+4246,hyde local run 1: research,9919,6394,813,0,vmmem 886; claude.exe 509; MsMpEng.exe 451; claude.exe 273
+4261,hyde local run 1: research,3202,13111,813,6641,llama-server.exe 6641; vmmem 886; claude.exe 507; MsMpEng.exe 452
+4276,hyde local run 1: research,3149,13165,813,6648,llama-server.exe 6648; vmmem 886; claude.exe 508; MsMpEng.exe 449
+4291,hyde local run 1: research,3182,13132,813,6658,llama-server.exe 6658; vmmem 886; claude.exe 507; MsMpEng.exe 449
+4306,hyde local run 1: verify,3431,12882,813,6607,llama-server.exe 6607; vmmem 886; claude.exe 507; MsMpEng.exe 450
+4322,hyde local run 1: verify,3417,12896,813,6661,llama-server.exe 6661; vmmem 886; claude.exe 508; MsMpEng.exe 450
+4337,hyde local run 1: verify,3404,12909,813,6661,llama-server.exe 6661; vmmem 886; claude.exe 508; MsMpEng.exe 450
+4352,hyde local run 1: verify,3436,12877,813,6665,llama-server.exe 6665; vmmem 886; claude.exe 508; MsMpEng.exe 450
+4367,hyde local run 1: verify,3394,12920,813,6662,llama-server.exe 6662; vmmem 886; claude.exe 508; MsMpEng.exe 450
+4382,hyde local run 1: repair,3410,12903,813,6663,llama-server.exe 6663; vmmem 886; claude.exe 508; MsMpEng.exe 450
+4397,hyde local run 1: repair,3389,12924,813,6665,llama-server.exe 6665; vmmem 886; claude.exe 512; MsMpEng.exe 450
+4412,hyde local run 1: repair,3507,12806,813,6563,llama-server.exe 6563; vmmem 886; claude.exe 517; MsMpEng.exe 450
+4428,hyde local run 1: repair,3421,12893,813,6668,llama-server.exe 6668; vmmem 886; claude.exe 517; MsMpEng.exe 450
+4431,hyde local run 1,3415,12899,813,6668,llama-server.exe 6668; vmmem 886; claude.exe 517; MsMpEng.exe 451
+4432,cross-encoder-rerank local run 1,10078,6236,813,0,vmmem 886; claude.exe 517; MsMpEng.exe 451; claude.exe 270
+4443,cross-encoder-rerank local run 1: research,7366,8947,813,2702,llama-server.exe 2702; vmmem 886; claude.exe 512; MsMpEng.exe 437
+4458,cross-encoder-rerank local run 1: research,3164,13149,813,6645,llama-server.exe 6645; vmmem 887; claude.exe 514; MsMpEng.exe 450
+4473,cross-encoder-rerank local run 1: research,3240,13073,813,6556,llama-server.exe 6556; vmmem 887; claude.exe 513; MsMpEng.exe 450
+4488,cross-encoder-rerank local run 1: verify,3357,12956,813,6667,llama-server.exe 6667; vmmem 887; claude.exe 512; MsMpEng.exe 451
+4503,cross-encoder-rerank local run 1: verify,3386,12927,813,6668,llama-server.exe 6668; vmmem 887; claude.exe 513; MsMpEng.exe 451
+4519,cross-encoder-rerank local run 1: repair,3369,12945,813,6669,llama-server.exe 6669; vmmem 887; claude.exe 512; MsMpEng.exe 451
+4529,cross-encoder-rerank local run 1,3380,12933,813,6669,llama-server.exe 6669; vmmem 887; claude.exe 512; MsMpEng.exe 451
+4530,gptq-awq local run 1,10067,6246,813,0,vmmem 887; claude.exe 512; MsMpEng.exe 451; claude.exe 271
+4534,gptq-awq local run 1: research,9909,6404,813,0,vmmem 887; claude.exe 514; MsMpEng.exe 451; claude.exe 272
+4549,gptq-awq local run 1: research,3221,13093,813,6585,llama-server.exe 6585; vmmem 887; claude.exe 513; MsMpEng.exe 451
+4564,gptq-awq local run 1: research,3247,13066,812,6548,llama-server.exe 6548; vmmem 888; claude.exe 513; MsMpEng.exe 437
+4579,gptq-awq local run 1: research,3242,13071,812,6601,llama-server.exe 6601; vmmem 888; claude.exe 513; MsMpEng.exe 449
+4594,gptq-awq local run 1: research,3224,13089,812,6571,llama-server.exe 6571; vmmem 888; claude.exe 511; MsMpEng.exe 449
+4609,gptq-awq local run 1: research,3131,13182,812,6677,llama-server.exe 6677; vmmem 888; claude.exe 511; MsMpEng.exe 449
+4625,gptq-awq local run 1: verify,3382,12931,812,6681,llama-server.exe 6681; vmmem 888; claude.exe 511; MsMpEng.exe 437
+4640,gptq-awq local run 1: verify,3374,12939,812,6681,llama-server.exe 6681; vmmem 888; claude.exe 511; MsMpEng.exe 449
+4655,gptq-awq local run 1: verify,3472,12841,812,6578,llama-server.exe 6578; vmmem 888; claude.exe 511; MsMpEng.exe 450
+4670,gptq-awq local run 1: verify,3428,12885,812,6629,llama-server.exe 6629; vmmem 888; claude.exe 511; MsMpEng.exe 449
+4685,gptq-awq local run 1: verify,3428,12886,812,6680,llama-server.exe 6680; vmmem 888; claude.exe 511; MsMpEng.exe 444
+4700,gptq-awq local run 1: verify,3378,12935,812,6683,llama-server.exe 6683; vmmem 888; claude.exe 511; MsMpEng.exe 449
+4715,gptq-awq local run 1: verify,3436,12878,812,6631,llama-server.exe 6631; vmmem 888; claude.exe 512; MsMpEng.exe 450
+4731,gptq-awq local run 1: verify,3377,12936,812,6694,llama-server.exe 6694; vmmem 888; claude.exe 512; MsMpEng.exe 451
+4746,gptq-awq local run 1: verify,3375,12938,812,6692,llama-server.exe 6692; vmmem 888; claude.exe 511; MsMpEng.exe 442
+4761,gptq-awq local run 1: repair,3376,12937,812,6692,llama-server.exe 6692; vmmem 888; claude.exe 511; MsMpEng.exe 450
+4776,gptq-awq local run 1: repair,3429,12885,812,6590,llama-server.exe 6590; vmmem 888; claude.exe 511; MsMpEng.exe 450
+4784,gptq-awq local run 1,3369,12945,812,6693,llama-server.exe 6693; vmmem 888; claude.exe 512; MsMpEng.exe 450
+4784,gptq-awq local run 1,3369,12944,812,6693,llama-server.exe 6693; vmmem 888; claude.exe 512; MsMpEng.exe 450

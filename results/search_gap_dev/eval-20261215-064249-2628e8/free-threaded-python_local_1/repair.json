@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 29,
+    "uncited": 0,
+    "supported": 27,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.931,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 28,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 27,
+    "uncited": 0,
+    "supported": 27,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 27,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "However, most pure-Python code “just runs” under no-GIL mode, but any C extension requires updates for thread safety .",
+      "after": "",
+      "reason": "The source confirms pure-Python code runs without changes but states C extensions must declare thread safety rather than just requiring generic updates."
+    },
+    {
+      "action": "removed",
+      "before": "Phase III would eventually make the free-threaded build the default, but that decision is deferred for years due to ecosystem considerations .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.72, confidence 0.15); The passage explicitly states that the switch to making the free-threaded build default is deferred for years."
+    }
+  ]
+}

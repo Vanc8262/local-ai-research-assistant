@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Mixture of experts - Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Mixture_of_experts",
+  "snippet": "Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. [1]",
+  "full_content": "Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. [1]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Mixture of experts - Wikipedia",
+   "source": "https://en.wikipedia.org/wiki/Mixture_of_experts",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "DeepSeek",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/DeepSeek",
+  "snippet": "...\n...\n KV (key–value) cache size , and thus memory usage. [ 40 ] A standard MoE Transformer generally use the sparsely-gated MoE layers in the FFN layers. In such an MoE layer, there are several FFN modules in parallel (\"routed experts\") and a small classifier (\"gate\") to compute a score for all these modules upon each token. Only the highest-scoring modules are activated. Starting with DeepSeekMoE, DeepSeek adopted a variant that adds \"shared experts\", which are always activated. [ 38 ] Overv",
+  "full_content": "...\n...\n KV (key–value) cache size , and thus memory usage. [ 40 ] A standard MoE Transformer generally use the sparsely-gated MoE layers in the FFN layers. In such an MoE layer, there are several FFN modules in parallel (\"routed experts\") and a small classifier (\"gate\") to compute a score for all these modules upon each token. Only the highest-scoring modules are activated. Starting with DeepSeekMoE, DeepSeek adopted a variant that adds \"shared experts\", which are always activated. [ 38 ] Overview of models and technical specifications DeepSeek's models are \"open weight\", which provides less freedom for modification than true open source software. [ 16 ] [ 10 ] DeepSeek Coder DeepSeek Coder is a se\n...\nmodels were significantly different from the DeepSeek LLM series. They changed the standard attention mechanism by a low-rank approximation called multi-head latent attention (MLA), and used the previously published mixture of experts (MoE) variant. [ 38 ] DeepSeek V2 properties [ 95 ] : Section 3.1.2, Appendix B [ 97 ] [ 98 ] Name Params . Active params # Layers Context length # Shared experts # Routed experts V2-Lite 15.7B 2.4B 27 32K 2 64 V2 236B 21B 60 128K 2 160 The Financial Times reported that it was cheaper than its peers with a price of 2 RMB for every million output tokens. The University of Waterloo Tiger Lab's leaderboard ranked DeepSeek-V2 seventh on its LLM ranking. [ 36 ] The \n...\n: Scaling Open-Source Language Models with Longtermism , arXiv : 2401.02954 ^ a b c d e Dai, Damai; Deng, Chengqi; Zhao, Chenggang; Xu, R. X.; Gao, Huazuo; Chen, Deli; Li, Jiashi; Zeng, Wangding; Yu, Xingkai (11 January 2024), DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models , arXiv : 2401.06066 ^ a b Shao, Zhihong; Wang, Peiyi; Zhu, Qihao; Xu, Runxin; Song, Junxiao; Bi, Xiao; Zhang, Haowei; Zhang, Mingchuan; Li, Y. K. (27 April 2024), DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models , arXiv : 2402.03300 . ^ a b c d e DeepSeek-AI; Zhu, Qihao; Guo, Daya; Shao, Zhihong; Yang, Dejian; Wang, Peiyi; Xu, Runxin; Wu, Y.; Li,",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "DeepSeek",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/DeepSeek",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "[2507.11181] Mixture of Experts in Large Language Models",
+  "url": "https://arxiv.org/abs/2507.11181",
+  "snippet": "This paper presents a comprehensive review of the Mixture-of-Experts (MoE) architecture in large language models, highlighting its ability to significantly enhance model performance while maintaining minimal computational overhead. Through a systematic analysis spanning theoretical foundations, core architectural designs, and large language model (LLM) applications, we examine expert gating ...\n...\n[2507.11181] Mixture of Experts in Large Language Models Skip to main content Search arXiv Press E",
+  "full_content": "This paper presents a comprehensive review of the Mixture-of-Experts (MoE) architecture in large language models, highlighting its ability to significantly enhance model performance while maintaining minimal computational overhead. Through a systematic analysis spanning theoretical foundations, core architectural designs, and large language model (LLM) applications, we examine expert gating ...\n...\n[2507.11181] Mixture of Experts in Large Language Models Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2507.11181 (cs) [Submitted on 15 Jul 2025 ( v1 ), last revised 22 Dec 2025 (this version, v2)] Title: Mixture of Experts in Large Language Models Authors: Danyang Zhang , Junhao Song , Ziqian Bi , Xinyuan Song , Yingfang Yuan , Tianyang Wang , Joe Yeong , Junfeng Hao View a PDF of the paper titled Mixture of Experts in Large Language Models, by Danyang Zhang and 7 other authors View PDF HTML (experimental) Abstract: This paper presents a comprehensive review of the Mixture-of-Experts (MoE) architecture in large language m\n...\nLanguage Models, by Danyang Zhang and 7 other authors View PDF HTML (experimental) Abstract: This paper presents a comprehensive review of the Mixture-of-Experts (MoE) architecture in large language models, highlighting its ability to significantly enhance model performance while maintaining minimal computational overhead. Through a systematic analysis spanning theoretical foundations, core architectural designs, and large language model (LLM) applications, we examine expert gating and routing mechanisms, hierarchical and sparse MoE configurations, meta-learning approaches, multimodal and multitask learning scenarios, real-world deployment cases, and recent advances and challenges in deep le\n...\nrXiv.2507.11181 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Alex Song [ view email ] [v1] Tue, 15 Jul 2025 10:36:43 UTC (8,123 KB) [v2] Mon, 22 Dec 2025 19:02:17 UTC (8,117 KB) Full-text links: Access Paper: View a PDF of the paper titled Mixture of Experts in Large Language Models, by Danyang Zhang and 7 other authors View PDF HTML (experimental) TeX Source view license Additional Features Audio Summary Current browse context: cs.LG < prev | next > new | recent | 2025-07 Change to browse by: cs cs.AI References & Citations SciX Google Scholar Semantic Scholar export BibTeX citation Loading... BibTeX formatted citation × loading... Data provided by: Bookmark Bi",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2507.11181] Mixture of Experts in Large Language Models",
+   "source": "https://arxiv.org/abs/2507.11181",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Mixture of Experts in Large Language Models - arXiv.org",
+  "url": "https://arxiv.org/html/2507.11181v2",
+  "snippet": "Abstract This paper presents a comprehensive review of the Mixture-of-Experts (MoE) architecture in large language models, highlighting its ability to significantly enhance model performance while maintaining minimal computational overhead.\n...\nI Agent Lab Vokram Group London, United Kingdom tianyang.wg35@gmail.com Affiliation: Affiliation: Joe Yeong Affiliation: Department of Anatomical Pathology Singapore General Hospital Singapore yeongps@imcb.a-star.edu.sg Affiliation: Affiliation: Junfeng H",
+  "full_content": "Abstract This paper presents a comprehensive review of the Mixture-of-Experts (MoE) architecture in large language models, highlighting its ability to significantly enhance model performance while maintaining minimal computational overhead.\n...\nI Agent Lab Vokram Group London, United Kingdom tianyang.wg35@gmail.com Affiliation: Affiliation: Joe Yeong Affiliation: Department of Anatomical Pathology Singapore General Hospital Singapore yeongps@imcb.a-star.edu.sg Affiliation: Affiliation: Junfeng Hao Affiliation: AI Agent Lab Vokram Group London, United Kingdom ygzhjf85@gmail.com Abstract This paper presents a comprehensive review of the Mixture-of-Experts (MoE) architecture in large language models, highlighting its ability to significantly enhance model performance while maintaining minimal computational overhead. Through a systematic analysis spanning theoretical foundations, core architectural designs, and large language model (LL\n...\noundation for continued innovation in MoE architecture and its applications. Index Terms: Large language models, mixture of experts, expert routing, meta learning, knowledge transfer, sparse activation, large language models architecture, natural language processing Fig. 1: Timeline of mixture of experts (MoE) models development. The timeline shows key milestones in MoE architecture evolution from foundational concepts to modern large-scale implementations. I Introduction and Fundamentals Over the past decade, deep learning has witnessed an explosive increase in model capacity, particularly with the emergence of large-scale transformer architectures. These models, while powerful, are often c\n...\nopose hierarchical expert compositions with stacked routing layers. This architecture separates “where” experts in early spatial layers from “what” experts in deeper semantic stages, allowing task-conditional specialization without inflating parameter count. These designs reflect a broader trend in visual MoEs: balancing model sparsity with fine-grained expressiveness. By enabling modular learning over hierarchical visual signals, MoE frameworks have demonstrated efficacy in managing multi-scale feature hierarchies, adaptive capacity allocation, and task-specific specialization within scalable visual pipelines. IV-E Natural Language Processing and Large Language Models Among all domains, NLP",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Mixture of Experts in Large Language Models - arXiv.org",
+   "source": "https://arxiv.org/html/2507.11181v2",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "DeepSeek-V3 Technical Report - arXiv.org",
+  "url": "https://arxiv.org/pdf/2412.19437v2",
+  "snippet": "Slightly different from DeepSeek-V2, DeepSeek-V3 uses the sigmoid function to compute the affinity scores, and applies a normalization among all selected affinity scores to produce the gating values.",
+  "full_content": "Slightly different from DeepSeek-V2, DeepSeek-V3 uses the sigmoid function to compute the affinity scores, and applies a normalization among all selected affinity scores to produce the gating values.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "DeepSeek-V3 Technical Report - arXiv.org",
+   "source": "https://arxiv.org/pdf/2412.19437v2",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "DeepSeek-V3 Technical Report - arXiv.org",
+  "url": "https://arxiv.org/html/2412.19437v2",
+  "snippet": "Furthermore, DeepSeek-V3 pioneers an auxiliary-loss-free strategy for load balancing and sets a multi-token prediction training objective for stronger performance. We pre-train DeepSeek-V3 on 14.8 trillion diverse and high-quality tokens, followed by Supervised Fine-Tuning and Reinforcement Learning stages to fully harness its capabilities.\n...\n3, we set 32 redundant experts for the prefilling stage. For each GPU, besides the original 8 experts it hosts, it will also host one additional redundan",
+  "full_content": "Furthermore, DeepSeek-V3 pioneers an auxiliary-loss-free strategy for load balancing and sets a multi-token prediction training objective for stronger performance. We pre-train DeepSeek-V3 on 14.8 trillion diverse and high-quality tokens, followed by Supervised Fine-Tuning and Reinforcement Learning stages to fully harness its capabilities.\n...\n3, we set 32 redundant experts for the prefilling stage. For each GPU, besides the original 8 experts it hosts, it will also host one additional redundant expert. Furthermore, in the prefilling stage, to improve the throughput and hide the overhead of all-to-all and TP communication, we simultaneously process two micro-batches with similar computational workloads, overlapping the attention and MoE of one micro-batch with the dispatch and combine of another. Finally, we are exploring a dynamic redundancy strategy for experts, where each GPU hosts more experts (e.g., 16 experts), but only 9 will be activated during each inference step. Before the all-to-all operation at each layer begins, we c\n...\n routed experts; g i , t g_{i,t} is the gating value for the i i -th expert; s i , t s_{i,t} is the token-to-expert affinity; 𝐞 i \\mathbf{e}_{i} is the centroid vector of the i i -th routed expert; and Topk ⁡ ( ⋅ , K ) \\operatorname{Topk}(\\cdot,K) denotes the set comprising K K highest scores among the affinity scores calculated for the t t -th token and all routed experts. Slightly different from DeepSeek-V2, DeepSeek-V3 uses the sigmoid function to compute the affinity scores, and applies a normalization among all selected affinity scores to produce the gating values. Auxiliary-Loss-Free Load Balancing. For MoE models, an unbalanced expert load will lead to routing collapse ( Shazeer et al\n...\ne. The sequence-wise balance loss encourages the expert load on each sequence to be balanced. Node-Limited Routing. Like the device-limited routing used by DeepSeek-V2, DeepSeek-V3 also uses a restricted routing mechanism to limit communication costs during training. In short, we ensure that each token will be sent to at most M M nodes, which are selected according to the sum of the highest K r M \\frac{K_{r}}{M} affinity scores of the experts distributed on each node. Under this constraint, our MoE training framework can nearly achieve full computation-communication overlap. No Token-Dropping. Due to the effective load balancing strategy, DeepSeek-V3 keeps a good load balance during its full",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "DeepSeek-V3 Technical Report - arXiv.org",
+   "source": "https://arxiv.org/html/2412.19437v2",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Mixture of experts",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Mixture_of_experts",
+  "snippet": "...\"\n...\nchine learning Mixture of experts ( MoE ) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. [ 1 ] MoE represents a form of ensemble learning . [ 2 ] They were also called committee machines . [ 3 ] Basic theory MoE always has the following components, but they are implemented and combined differently according to the problem being solved: Experts f 1 , . . . , f n {\\displaystyle f_{1},...,f_{n}} , each ",
+  "full_content": "...\"\n...\nchine learning Mixture of experts ( MoE ) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. [ 1 ] MoE represents a form of ensemble learning . [ 2 ] They were also called committee machines . [ 3 ] Basic theory MoE always has the following components, but they are implemented and combined differently according to the problem being solved: Experts f 1 , . . . , f n {\\displaystyle f_{1},...,f_{n}} , each taking the same input x {\\displaystyle x} , and producing outputs f 1 ( x ) , . . . , f n ( x ) {\\displaystyle f_{1}(x),...,f_{n}(x)} . A weighting function (also known as a gating function) w {\\displaystyle w\n...\nFor example, a 2-level hierarchical MoE would have a first order gating function w i {\\displaystyle w_{i}} , and second order gating functions w j | i {\\displaystyle w_{j|i}} and experts f j | i {\\displaystyle f_{j|i}} . The total prediction is then ∑ i w i ( x ) ∑ j w j | i ( x ) f j | i ( x ) {\\displaystyle \\sum _{i}w_{i}(x)\\sum _{j}w_{j|i}(x)f_{j|i}(x)} . Variants The mixture of experts, being similar to the gaussian mixture model, can also be trained by the expectation-maximization algorithm, just like gaussian mixture models . Specifically, during the expectation step, the \"burden\" for explaining each data point is assigned over the experts, and during the maximization step, the experts\n...\n, just like gaussian mixture models . Specifically, during the expectation step, the \"burden\" for explaining each data point is assigned over the experts, and during the maximization step, the experts are trained to improve the explanations they got a high burden for, while the gate is trained to improve its burden assignment. This can converge faster than gradient ascent on the log-likelihood. [ 9 ] [ 10 ] The choice of gating function is often softmax. Other than that, gating may use gaussian distributions [ 11 ] and exponential families . [ 10 ] Instead of performing a weighted sum of all the experts, in hard MoE, [ 12 ] only the highest ranked expert is chosen. That is, f ( x ) = f arg ⁡",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Mixture of experts",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Mixture_of_experts",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "From how many experts does LLM training using a mixture of experts (MoE) start slowing down compared to training LLMs without MoE?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/45392/from-how-many-experts-does-llm-training-using-a-mixture-of-experts-moe-start-s",
+  "snippet": "...(\n...\nFrom how many experts does LLM training using a mixture of experts (MoE) start slowing down compared to training LLMs without MoE? - Artificial Intelligence Stack Exchange From how many experts does LLM training using a mixture of experts (MoE) start slowing down compared to training LLMs without MoE? Asked Apr 08 '24 at 18:15 Active Feb 01 '25 at 01:20 Viewed 315 times 0 I'm trying to find some information regarding the impact of the number of experts on LLM training. From how many exp",
+  "full_content": "...(\n...\nFrom how many experts does LLM training using a mixture of experts (MoE) start slowing down compared to training LLMs without MoE? - Artificial Intelligence Stack Exchange From how many experts does LLM training using a mixture of experts (MoE) start slowing down compared to training LLMs without MoE? Asked Apr 08 '24 at 18:15 Active Feb 01 '25 at 01:20 Viewed 315 times 0 I'm trying to find some information regarding the impact of the number of experts on LLM training. From how many experts does LLM training using a mixture of experts (MoE) start slowing down compared to training LLMs without MoE? training large-language-models performance mixture-of-experts edited Feb 01 '25 at 01:20 Franck\n...\n LLM training using a mixture of experts (MoE) start slowing down compared to training LLMs without MoE? training large-language-models performance mixture-of-experts edited Feb 01 '25 at 01:20 Franck Dernoncourt asked Apr 08 '24 at 18:15 Franck Dernoncourt 4,266 2 23 43 1 Answers 1 0 The number of experts from which the mixture of experts (MoE) start slowing down compared to training LLMs without MoE depends on many factors, such as the network architecture. E.g., https://huggingface.co/blog/moe#how-does-scaling-the-number-of-experts-impact-pretraining states: How does scaling the number of experts impact pretraining? More experts lead to improved sample efficiency and faster speedup, but t\n...\n the number of experts impact pretraining? More experts lead to improved sample efficiency and faster speedup, but these are diminishing gains (especially after 256 or 512), and more VRAM will be needed for inference. The properties studied in Switch Transformers at large scale were consistent at small scale, even with 2, 4, or 8 experts per layer. which is a different number than what https://arxiv.org/pdf/2402.07871.pdf found, which seems to say that the training speedup decreases when having 16 experts: The Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer (2017) also compared different MoE setups: answered Feb 01 '25 at 01:20 Franck Dernoncourt 4,266 2 23 43",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "From how many experts does LLM training using a mixture of experts (MoE) start slowing down compared to training LLMs without MoE?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/45392/from-how-many-experts-does-llm-training-using-a-mixture-of-experts-moe-start-s",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

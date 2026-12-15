@@ -1,0 +1,110 @@
+[
+ {
+  "title": "PEP 779: Criteria for supported status for free-threaded Python",
+  "url": "https://discuss.python.org/t/84319",
+  "snippet": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\nPEP 779: Criteria for supported status for free-threaded Python - PEPs - Discussions on Python.org PEP 779: Criteria for supported status for free-threaded Python PEPs thomas (Thomas Wouters) March 13, 2025, 12:25pm 1 As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an ",
+  "full_content": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\nPEP 779: Criteria for supported status for free-threaded Python - PEPs - Discussions on Python.org PEP 779: Criteria for supported status for free-threaded Python PEPs thomas (Thomas Wouters) March 13, 2025, 12:25pm 1 As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature. The acceptance by the SC proposed several phases to flesh out the CPython design and create a support base in the community. A whole bunch of us – too many to reliably enumerate! – have been working on doing so, on both fronts, and it’s going quite well. (Small side note, in case people forgot: I posted the SC acceptance I li\n...\nls it experimental? (This is not an academic concern; folks working on adding free-threaded Python support to open-source packages have gotten pushback of that kind.) I believe we should try to get the Stable ABI done for 3.14 if we can, but it should not block making free-threaded Python supported. WDYT? PEP 779 – Criteria for supported status for free-threaded Python |... The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of development for the work to remove the Global Interpreter Lock. Phase I started early in the... PEP 779 – Criteria for supported status for free-threaded Python Author: Thomas\n...\nescribes three phases of development for the work to remove the Global Interpreter Lock. Phase I started early in the... PEP 779 – Criteria for supported status for free-threaded Python Author: Thomas Wouters <thomas at python.org >, Matt Page <mpage at python.org >, Sam Gross <colesbury at gmail.com > Status: Draft Type: Standards Track Created: 03-Feb-2025 Python-Version: 3.14 Table of Contents Abstract The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council , describes three phases of development for the work to remove the Global Interpreter Lock. Phase I started early in the development of Python 3.13, and includes making t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 779: Criteria for supported status for free-threaded Python",
+   "source": "https://discuss.python.org/t/84319",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "PEP 779 – Criteria for supported status for free-threaded Python…",
+  "url": "http://www.python.org/dev/peps/pep-0779/",
+  "snippet": "The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of devel…\n...\nle of Contents Abstract Motivation Rationale Specification Open Issues Copyright Note The Steering Council accepts PEP 779 with a non-exhaustive list of requirements to be addressed during phase II. See the acceptance for details. Abstract The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by t",
+  "full_content": "The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of devel…\n...\nle of Contents Abstract Motivation Rationale Specification Open Issues Copyright Note The Steering Council accepts PEP 779 with a non-exhaustive list of requirements to be addressed during phase II. See the acceptance for details. Abstract The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council , describes three phases of development for the work to remove the Global Interpreter Lock. Phase I started early in the development of Python 3.13, and includes making the free-threaded (GIL-less) Python build available but explicitly experimental . Phase II would make the free-threaded build officially supported but still optional, and\n...\nd on the GIL for thread-safety, but we have not had to break the 3.13 APIs for free-threaded Python. Maintainability: the majority of PEP 703 ’s design is relatively simple, with most complexity hidden away behind CPython’s existing C APIs. The implementation details of, for example, lockless list and dict APIs, which rely on QSBR , and deadlock-avoiding critical sections , may be complex and difficult to get right, but gives us easy to use APIs without too many pitfalls. Making more of CPython free-threading-safe is a relatively simple process, although we do probably need more documentation on the basic guarantees the new APIs provide ( https://github.com/python/cpython/issues/128642 ). Pe\n...\nhon 3.13, and includes making the free-threaded (GIL-less) Python build available but explicitly experimental . Phase II would make the free-threaded build officially supported but still optional, and phase III would make the free-threaded build the default. Because of the number of unknowns at the time, the criteria for moving to the next phase were left deliberately vague at the time. This PEP establishes clear expectations and requirements for moving to Phase II, making the free-threaded Python build officially supported. Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, b",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 779 – Criteria for supported status for free-threaded Python…",
+   "source": "http://www.python.org/dev/peps/pep-0779/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Please decide a name for PEP 703 (nogil) · Issue #221 · python/s…",
+  "url": "https://github.com/python/steering-council/issues/221",
+  "snippet": "Saved searches Use saved searches to filter your results more quickly You signed in with another tab or window. Reload to refresh your session.You signed…\n...\n #221 Copy link Description encukou opened on Nov 23, 2023 Issue body actions Hello, The community discussion about the name for PEP 703 (nogil) experimental builds is not going anywhere at this point: https://discuss.python.org/t/37075 https://discuss.python.org/t/39064 https://discuss.python.org/t/34049 Please paint this bikeshed. At lea",
+  "full_content": "Saved searches Use saved searches to filter your results more quickly You signed in with another tab or window. Reload to refresh your session.You signed…\n...\n #221 Copy link Description encukou opened on Nov 23, 2023 Issue body actions Hello, The community discussion about the name for PEP 703 (nogil) experimental builds is not going anywhere at this point: https://discuss.python.org/t/37075 https://discuss.python.org/t/39064 https://discuss.python.org/t/34049 Please paint this bikeshed. At least the Fedora PR to provide the experimental build is, AFAIK, blocked on this – providing a name that will change would not be very useful. 👍 React with 👍 1 Reacted by Miro Hrončok Activity DanielNoord commented on Nov 23, 2023 DanielNoord on Nov 23, 2023 More actions This feels very similar to #214 . Could the macro name be turned into a name as well? gil-\n...\nctions @gpshead , I was asking for a name that could be used everywhere -- Qa , Qb , but also things like blog posts talking about the PEP-703 builds. Should it be “free threading”, “multicore”, “nogil”, “parallel”, “unlocked”, “NG”, “MT”, “gem”, “postGIL”, “LT”, “CC”, “Lung”, ...? As for specific executable names (and existence), you do have good points, but I expect that discussion to be much less heated; ideally the SC shouldn't need to be involved there. It would be really nice to have the final name for the feature itself, so the discussion about /usr/bin/python3.13-XYZ vs. /usr/bin/python-XYZ vs. /usr/bin/python3.13t isn't derailed by deciding what XYZ should be. hroncok commented on N\n...\nPlease decide a name for PEP 703 (nogil) · Issue #221 · python/steering-council · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Please decide a name for PEP 703 (nogil) #221 New issue Copy link New issue Copy link Closed Closed Please decide a name for PEP 703 (nogil) #221 Copy link Description encukou opened on Nov 23, 2023 Issue body actions Hello, The community discussion about the name for PEP 703 (nogil) experimental builds is not going anywhere at this point",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Please decide a name for PEP 703 (nogil) · Issue #221 · python/s…",
+   "source": "https://github.com/python/steering-council/issues/221",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "PEP 779: Criteria for supported status for free-threaded Python",
+  "url": "https://discuss.python.org/t/84319",
+  "snippet": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\nwhole bunch of us – too many to reliably enumerate! – have been working on doing so, on both fronts, and it’s going quite well. (Small side note, in case people forgot: I posted the SC acceptance I link to, but I’m no longer on the SC , and this PEP does not come from the SC. We did discuss this plan with the SC, though. Also, just to cla",
+  "full_content": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\nwhole bunch of us – too many to reliably enumerate! – have been working on doing so, on both fronts, and it’s going quite well. (Small side note, in case people forgot: I posted the SC acceptance I link to, but I’m no longer on the SC , and this PEP does not come from the SC. We did discuss this plan with the SC, though. Also, just to clarify: I was not working on free-threaded Python when the SC evaluated PEP 703, and I was in fact reasonably skeptical of it actually working out. I have since moved to Meta and started working on free-threaded Python, along with Matt and Sam and others, which has changed my mind considerably. This will absolutely work out.) I think it’s time to move PEP 703 \n...\no the next phase were left deliberately vague at the time. This PEP establishes clear expectations and requirements for moving to Phase II, making the free-threaded Python build officially supported. Note: Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, but just to make it explicit: this PEP as proposed, while based on criteria set forth by the SC, does not come from the Steering Council itself. Motivation Whether to move forward with PEP 703 (as well as ultimately making it the default) is a question of whether the costs outweigh the benefits. Making free-threaded Python an off\n...\noved to Meta and started working on free-threaded Python, along with Matt and Sam and others, which has changed my mind considerably. This will absolutely work out.) I think it’s time to move PEP 703 from “experimental” to “supported, but not the default”. I also think that this is something that needs broader support among Core Developers than just the people who’ve worked on it so far. A change like this is something that ultimately affects all parts of CPython, and just like the new interactive interpreter, the JIT or the standard library, it’s something we collectively, as a group, will have to maintain. We (the authors of the PEP, and I think most people working on free-threaded Python)",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 779: Criteria for supported status for free-threaded Python",
+   "source": "https://discuss.python.org/t/84319",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "PEP 779 – Criteria for supported status for free-threaded Python…",
+  "url": "http://www.python.org/dev/peps/pep-0779/",
+  "snippet": "The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of devel…\n...\non build officially supported. Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, but just to make it explicit: this PEP as proposed, while based on criteria set forth by the SC, does not come from the Steering Council itsel",
+  "full_content": "The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of devel…\n...\non build officially supported. Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, but just to make it explicit: this PEP as proposed, while based on criteria set forth by the SC, does not come from the Steering Council itself. Motivation Whether to move forward with PEP 703 (as well as ultimately making it the default) is a question of whether the costs outweigh the benefits. Making free-threaded Python an officially supported build is important to signal that we’re now at a stage where the design is finalised, the APIs are usable and stable, and we’re satisfied the performanc\n...\nhon 3.13, and includes making the free-threaded (GIL-less) Python build available but explicitly experimental . Phase II would make the free-threaded build officially supported but still optional, and phase III would make the free-threaded build the default. Because of the number of unknowns at the time, the criteria for moving to the next phase were left deliberately vague at the time. This PEP establishes clear expectations and requirements for moving to Phase II, making the free-threaded Python build officially supported. Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance. The SC makeup has since changed, b\n...\nnefits, and we can only get there if more of the Python ecosystem starts supporting free-threaded Python. We currently have enough packages and tools supporting PEP 703 that it’s clear we’re on the right path, but not enough to make the final decision. In addition to giving the Python community time to make the changes necessary to support free-threaded Python, we expect to use phase II to show clear benefits in real-world applications, as well as clearly define the cost in terms of performance, support burden, and ecosystem complexity. Rationale In order for PEP 703 to be acceptable it should be desirable, stable, maintainable, performant (in CPU and memory), and ideally it should have Stab",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 779 – Criteria for supported status for free-threaded Python…",
+   "source": "http://www.python.org/dev/peps/pep-0779/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "smero7799/smero7799-pep-project",
+  "url": "https://github.com/smero7799/smero7799-pep-project",
+  "snippet": "Repo For RevPro Labs\n...\nou could use it to perform any manual unit testing on your other classes. You SHOULD be creating and designing DAO and Service class to allow you to complete the project. In theory, you could design the project however you like, so long as the functionality works and you are somehow persisting data to the database - but a 3-layer architecture is a robust design pattern and following help you in the long run. You can refer to prior mini-projects and course material for he",
+  "full_content": "Repo For RevPro Labs\n...\nou could use it to perform any manual unit testing on your other classes. You SHOULD be creating and designing DAO and Service class to allow you to complete the project. In theory, you could design the project however you like, so long as the functionality works and you are somehow persisting data to the database - but a 3-layer architecture is a robust design pattern and following help you in the long run. You can refer to prior mini-projects and course material for help on designing your application in this way. Good luck! About Repo For RevPro Labs Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’\n...\nal unit testing on your other classes. You SHOULD be creating and designing DAO and Service class to allow you to complete the project. In theory, you could design the project however you like, so long as the functionality works and you are somehow persisting data to the database - but a 3-layer architecture is a robust design pattern and following help you in the long run. You can refer to prior mini-projects and course material for help on designing your application in this way. Good luck! About Repo For RevPro Labs Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - smero7799/smero7799-pep-project: Repo For RevPro Labs · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} This repository was archived by the owner on Jan 24, 2026. It is now read-only. master Branches Tags Go to file Code Open more actions menu Latest commit History 4 Commits 4 Commits Folders and files Name Name Last commit message Last commit date src src .gitignore .gitignore .gitpod.yml .gitpod.yml commit-command.sh commit-command.sh pom.xml pom.xml read",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "smero7799/smero7799-pep-project",
+   "source": "https://github.com/smero7799/smero7799-pep-project",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ }
+]

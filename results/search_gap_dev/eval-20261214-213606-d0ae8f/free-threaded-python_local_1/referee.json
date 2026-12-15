@@ -1,0 +1,341 @@
+{
+  "summary": {
+    "statements": 15,
+    "cited": 15,
+    "uncited": 0,
+    "supported": 15,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13 as an explicitly experimental feature .",
+      "raw": "PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13 as an explicitly experimental feature [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This acceptance describes three phases of development for the work to remove the Global Interpreter Lock .",
+      "raw": "This acceptance describes three phases of development for the work to remove the Global Interpreter Lock [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Phase I started early in the development of Python 3.13 and included making the free-threaded (GIL-less) Python build available but explicitly experimental .",
+      "raw": "Phase I started early in the development of Python 3.13 and included making the free-threaded (GIL-less) Python build available but explicitly experimental [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Phase II would make the free-threaded build officially supported but still optional .",
+      "raw": "Phase II would make the free-threaded build officially supported but still optional [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Phase III would make the free-threaded build the default .",
+      "raw": "Phase III would make the free-threaded build the default [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 779 establishes clear expectations and requirements for moving to Phase II, making the free-threaded Python build officially supported .",
+      "raw": "PEP 779 establishes clear expectations and requirements for moving to Phase II, making the free-threaded Python build officially supported [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A whole bunch of people have been working on doing so, on both fronts, and it's going quite well .",
+      "raw": "A whole bunch of people have been working on doing so, on both fronts, and it's going quite well [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The implementation details of, for example, lockless list and dict APIs, which rely on QSBR, and deadlock-avoiding critical sections, may be complex and difficult to get right .",
+      "raw": "The implementation details of, for example, lockless list and dict APIs, which rely on QSBR, and deadlock-avoiding critical sections, may be complex and difficult to get right [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Making more of CPython free-threading-safe is a relatively simple process, although more documentation on the basic guarantees the new APIs provide is probably needed .",
+      "raw": "Making more of CPython free-threading-safe is a relatively simple process, although more documentation on the basic guarantees the new APIs provide is probably needed [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The acceptance of PEP 703 was announced by the Steering Council, but the specific PEP establishing criteria for supported status does not come from the Steering Council itself .",
+      "raw": "The acceptance of PEP 703 was announced by the Steering Council, but the specific PEP establishing criteria for supported status does not come from the Steering Council itself [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance .",
+      "raw": "Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The SC makeup has since changed .",
+      "raw": "The SC makeup has since changed [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Whether to move forward with PEP 703 (as well as ultimately making it the default) is a question of whether the costs outweigh the benefits .",
+      "raw": "Whether to move forward with PEP 703 (as well as ultimately making it the default) is a question of whether the costs outweigh the benefits [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Making free-threaded Python an officially supported build is important to signal that we're now at a stage where the design is finalised, the APIs are usable and stable, and we're satisfied the performance is acceptable .",
+      "raw": "Making free-threaded Python an officially supported build is important to signal that we're now at a stage where the design is finalised, the APIs are usable and stable, and we're satisfied the performance is acceptable [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "We expect to use phase II to show clear benefits in real-world applications, as well as clearly define the cost in terms of performance, support burden, and ecosystem complexity .",
+      "raw": "We expect to use phase II to show clear benefits in real-world applications, as well as clearly define the cost in terms of performance, support burden, and ecosystem complexity [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13 as an explicitly experimental feature .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95508,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This acceptance describes three phases of development for the work to remove the Global Interpreter Lock .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.907; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.907259,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Phase I started early in the development of Python 3.13 and included making the free-threaded (GIL-less) Python build available but explicitly experimental .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969221,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Phase II would make the free-threaded build officially supported but still optional .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967447,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Phase III would make the free-threaded build the default .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966196,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 779 establishes clear expectations and requirements for moving to Phase II, making the free-threaded Python build officially supported .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.472; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.471603,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A whole bunch of people have been working on doing so, on both fronts, and it's going quite well .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.903252,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The implementation details of, for example, lockless list and dict APIs, which rely on QSBR, and deadlock-avoiding critical sections, may be complex and difficult to get right .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917112,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Making more of CPython free-threading-safe is a relatively simple process, although more documentation on the basic guarantees the new APIs provide is probably needed .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970055,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The acceptance of PEP 703 was announced by the Steering Council, but the specific PEP establishing criteria for supported status does not come from the Steering Council itself .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940288,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Note Eagle-eyed readers may have noticed an overlap in authors of this PEP and the Steering Council at the time of PEP 703 acceptance .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.888; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.888046,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The SC makeup has since changed .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97017,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Whether to move forward with PEP 703 (as well as ultimately making it the default) is a question of whether the costs outweigh the benefits .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905797,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Making free-threaded Python an officially supported build is important to signal that we're now at a stage where the design is finalised, the APIs are usable and stable, and we're satisfied the performance is acceptable .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.705; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.705279,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "We expect to use phase II to show clear benefits in real-world applications, as well as clearly define the cost in terms of performance, support burden, and ecosystem complexity .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962784,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

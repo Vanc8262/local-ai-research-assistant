@@ -1,0 +1,218 @@
+[
+ {
+  "title": "DPO vs PPO: RLHF Methods Compared (2026) - aquanode.io",
+  "url": "https://www.aquanode.io/blog/dpo-vs-ppo",
+  "snippet": "PPO-based RLHF trains a separate reward model from human preferences and then runs reinforcement learning against it, sampling from the model as it trains. DPO skips both steps: it optimizes the policy directly on pairs of preferred and rejected answers with a simple classification-style loss. The DPO paper reports that it matches or beats PPO-based RLHF on the tasks it tested, with far less ...\n...\nDPO vs PPO: RLHF Methods Compared (2026) Home Products ComfyUI Aquanode Run Pricing Blogs Docs Bo",
+  "full_content": "PPO-based RLHF trains a separate reward model from human preferences and then runs reinforcement learning against it, sampling from the model as it trains. DPO skips both steps: it optimizes the policy directly on pairs of preferred and rejected answers with a simple classification-style loss. The DPO paper reports that it matches or beats PPO-based RLHF on the tasks it tested, with far less ...\n...\nDPO vs PPO: RLHF Methods Compared (2026) Home Products ComfyUI Aquanode Run Pricing Blogs Docs Book a Demo Get Started DPO vs PPO: RLHF Methods Compared (2026) Back Team Aquanode Sarthak Vaish Updated OCTOBER 8, 2026 Published OCTOBER 8, 2026 PPO-based RLHF trains a separate reward model from human preferences and then runs reinforcement learning against it, sampling from the model as it trains. DPO skips both steps: it optimizes the policy directly on pairs of preferred and rejected answers with a simple classification-style loss. The DPO paper reports that it matches or beats PPO-based RLHF on the tasks it tested, with far less machinery. This guide explains both, shows what each costs in \n...\nnces in memory, so favor large-memory cards. The live box shows what is rentable right now. Live GPU prices right now H100 from $3.00/GPU-hr H200 from $4.17/GPU-hr FAQ Is DPO better than PPO? Not universally. The DPO paper reports it matches or exceeds PPO-based RLHF on sentiment control, summarization and single-turn dialogue, with simpler training. PPO and its variants remain the choice when you need online learning from a reward signal. Does DPO need a reward model? No. The reward is implicit, beta * log(pi / pi_ref) . You need preference pairs and a reference model. What is RLHF in simple terms? Train a model on human demonstrations, train a reward model on human comparisons of outputs, \n...\nart. How much VRAM does DPO need? Computed for a 7B model: about 126 GB of model states in full fine-tuning (112 GB policy plus 14 GB BF16 reference), and about 112 GB if you precompute reference log-probabilities. With a LoRA adapter over a BF16 base, the base is 14 GB plus activations. Is GRPO a replacement for PPO? It is a PPO variant that removes the value model and uses the group average reward as the baseline. DeepSeek presented it as optimizing PPO's memory usage. It still needs a reward signal and sampling. Sources Direct Preference Optimization: Your Language Model is Secretly a Reward Model (Rafailov et al.): https://arxiv.org/abs/2305.18290 Training language models to follow instr",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "DPO vs PPO: RLHF Methods Compared (2026) - aquanode.io",
+   "source": "https://www.aquanode.io/blog/dpo-vs-ppo",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "DPO vs PPO: Which RLHF Algorithm to Use for Production LLM Alignment ...",
+  "url": "https://www.spheron.network/blog/dpo-vs-ppo-rlhf-algorithm-production-llm-alignment/",
+  "snippet": "DPO and PPO solve the same alignment problem with opposite GPU trade-offs. Compare memory, wall-clock cost on H100/H200, and when each wins in production.\n...\nodel size and PPO loop length. Use Spheron spot instances for DPO and for the rollout workers in PPO. FAQ / 05 Frequently Asked Questions 01 What is the difference between DPO and PPO for LLM alignment? PPO (Proximal Policy Optimization) runs four model copies simultaneously: actor (the policy being trained), critic (value estimator), refe",
+  "full_content": "DPO and PPO solve the same alignment problem with opposite GPU trade-offs. Compare memory, wall-clock cost on H100/H200, and when each wins in production.\n...\nodel size and PPO loop length. Use Spheron spot instances for DPO and for the rollout workers in PPO. FAQ / 05 Frequently Asked Questions 01 What is the difference between DPO and PPO for LLM alignment? PPO (Proximal Policy Optimization) runs four model copies simultaneously: actor (the policy being trained), critic (value estimator), reference (frozen SFT checkpoint), and reward (trained scorer). DPO (Direct Preference Optimization) derives a closed-form loss directly from preference pairs, eliminating the reward model and critic entirely. DPO uses two model copies instead of four, reducing VRAM by 40-60% and removing the reward model training phase. PPO is the right choice when you need a \n...\nlid responses a human would prefer. A model can follow instructions accurately and still produce outputs that are too verbose, unsafe, or stylistically wrong. RLHF is the post-training phase that closes this gap. The input is a preference signal: humans (or a proxy reward model) label which of two model outputs is better. The goal is to shift the policy toward the preferred outputs without completely breaking what SFT built. DPO and PPO are two different implementations of that shift. Both use a reference model (the frozen SFT checkpoint) as a KL anchor to prevent the policy from diverging too far. The difference is what they do between the preference labels and the gradient update. PPO Mech\n...\nn is PPO still the right choice over DPO in 2026? PPO remains the right choice for frontier model alignment where you need a trained reward model that scores outputs on criteria too subjective or complex to express as a verifiable function (GRPO's requirement) but also too complex to capture purely from offline preference pairs (DPO's requirement). Specific cases: multi-turn conversation alignment with long-horizon credit assignment, safety alignment at scale where a reward model trained on diverse human feedback is the signal, and tasks where your preference dataset does not cover the distribution your policy explores online. 05 What are the hybrid alternatives between DPO and PPO? Several ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "DPO vs PPO: Which RLHF Algorithm to Use for Production LLM Alignment ...",
+   "source": "https://www.spheron.network/blog/dpo-vs-ppo-rlhf-algorithm-production-llm-alignment/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "DPO vs PPO: Which RLHF Algorithm to Use for Production LLM Alignment ...",
+  "url": "https://www.spheron.network/blog/dpo-vs-ppo-rlhf-algorithm-production-llm-alignment/",
+  "snippet": "DPO and PPO solve the same alignment problem with opposite GPU trade-offs. Compare memory, wall-clock cost on H100/H200, and when each wins in production.\n...\nDPO vs PPO: Which RLHF Algorithm to Use for Production LLM Alignment (2026 Decision Guide) | Spheron Follow Spheron X @spheroncloud LinkedIn Spheron YouTube @spheronai Both DPO and PPO align LLMs to human preferences, but they make opposite trade-offs on GPU cost, feedback data requirements, and output quality ceiling. If you are picking b",
+  "full_content": "DPO and PPO solve the same alignment problem with opposite GPU trade-offs. Compare memory, wall-clock cost on H100/H200, and when each wins in production.\n...\nDPO vs PPO: Which RLHF Algorithm to Use for Production LLM Alignment (2026 Decision Guide) | Spheron Follow Spheron X @spheroncloud LinkedIn Spheron YouTube @spheronai Both DPO and PPO align LLMs to human preferences, but they make opposite trade-offs on GPU cost, feedback data requirements, and output quality ceiling. If you are picking between them for a production alignment job, the algorithm choice belongs before GPU provisioning, not after. For the full DPO implementation walkthrough, see the DPO fine-tuning guide . For complete RLHF infrastructure setup across verl, OpenRLHF, and TRL, see the RLHF training infrastructure guide . TL;DR: DPO vs PPO for Production LLM Alignment Default pi\n...\nminating the reward model and critic entirely. DPO uses two model copies instead of four, reducing VRAM by 40-60% and removing the reward model training phase. PPO is the right choice when you need a learned, general-purpose reward signal for complex or multi-turn outputs. DPO is the right choice for style, tone, instruction-following, and safety alignment where preference pairs can be collected. 02 How much GPU memory does PPO need compared to DPO for a 7B model? For a 7B model, DPO holds two BF16 model copies plus AdamW optimizer state: roughly 14 GB (policy weights) + 14 GB (reference weights) + 84 GB (optimizer states) = ~112 GB total, fitting on 2x H100 80GB GPUs with FSDP. Full PPO hol\n...\nrse human feedback is the signal, and tasks where your preference dataset does not cover the distribution your policy explores online. 05 What are the hybrid alternatives between DPO and PPO? Several algorithms occupy the space between DPO and PPO. IPO (Identity Preference Optimization) fixes DPO's tendency to overfit on preference pairs by regularizing toward the reference model more aggressively. KTO works with unpaired binary feedback (thumbs-up/thumbs-down) rather than matched chosen/rejected pairs. ORPO (Odds-Ratio Preference Optimization) eliminates the reference model entirely by incorporating the preference signal directly into the SFT loss. GRPO keeps online rollout generation but e",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "DPO vs PPO: Which RLHF Algorithm to Use for Production LLM Alignment ...",
+   "source": "https://www.spheron.network/blog/dpo-vs-ppo-rlhf-algorithm-production-llm-alignment/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "RLHF vs DPO in 2026: Production Decision Framework",
+  "url": "https://datavlab.ai/post/rlhf-vs-dpo-2026-production-decision-framework",
+  "snippet": "RLHF vs DPO in 2026: when each method wins, hybrid patterns, and how to build preference data infrastructure that supports both approaches.\n...\nhyperparameter tuning . The motto, \"your language model is secretly a reward model,\" captures the conceptual insight: the policy network can implicitly represent both the language model and the reward function, allowing direct optimization without the explicit RL loop. The training pipeline collapses from RLHF's three stages to DPO's two: supervised fine",
+  "full_content": "RLHF vs DPO in 2026: when each method wins, hybrid patterns, and how to build preference data infrastructure that supports both approaches.\n...\nhyperparameter tuning . The motto, \"your language model is secretly a reward model,\" captures the conceptual insight: the policy network can implicitly represent both the language model and the reward function, allowing direct optimization without the explicit RL loop. The training pipeline collapses from RLHF's three stages to DPO's two: supervised fine-tuning followed by a single classification objective over preference pairs. The benefits in production are substantial. Training infrastructure simplifies dramatically. Fewer hyperparameters require tuning. Reproducibility improves. Computational cost drops by approximately 50-70% for comparable quality. For most enterprise teams, DPO is now\n...\nalternative that delivered comparable results with much less infrastructure. By April 2026, the picture has fragmented into a richer landscape: classical RLHF for specific use cases, DPO as the default for most production work, online DPO and iterative DPO variants closing the gap further, and hybrid approaches that combine both methods at different stages of training. Most teams shipping LLM products today face the same strategic question: which preference optimization approach should we use, and what are the actual trade-offs we are accepting? The answer matters because it determines training infrastructure costs, time to ship, controllability of the resulting model, and how easily the sys\n...\nnd what are the actual trade-offs we are accepting? The answer matters because it determines training infrastructure costs, time to ship, controllability of the resulting model, and how easily the system adapts to new preference signals as it operates in production. The honest answer is that the choice is no longer binary. A patent analysis covering over 60 filings between 2023 and 2026 shows the field is converging on hybrid approaches that exploit the strengths of both methods . The teams shipping the best aligned models in 2026 are not picking RLHF or DPO; they are deciding which preference optimization method handles which stage of their training pipeline. This article is for AI leads, M",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "RLHF vs DPO in 2026: Production Decision Framework",
+   "source": "https://datavlab.ai/post/rlhf-vs-dpo-2026-production-decision-framework",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "[2305.18290] Direct Preference Optimization: Your Language Model is ...",
+  "url": "https://arxiv.org/abs/2305.18290",
+  "snippet": "Notably, fine-tuning with DPO exceeds PPO-based RLHF in ability to control sentiment of generations, and matches or improves response quality in summarization and single-turn dialogue while being substantially simpler to implement and train.\n...\neward model in RLHF that enables extraction of the corresponding optimal policy in closed form, allowing us to solve the standard RLHF problem with only a simple classification loss. The resulting algorithm, which we call Direct Preference Optimization (",
+  "full_content": "Notably, fine-tuning with DPO exceeds PPO-based RLHF in ability to control sentiment of generations, and matches or improves response quality in summarization and single-turn dialogue while being substantially simpler to implement and train.\n...\neward model in RLHF that enables extraction of the corresponding optimal policy in closed form, allowing us to solve the standard RLHF problem with only a simple classification loss. The resulting algorithm, which we call Direct Preference Optimization (DPO), is stable, performant, and computationally lightweight, eliminating the need for sampling from the LM during fine-tuning or performing significant hyperparameter tuning. Our experiments show that DPO can fine-tune LMs to align with human preferences as well as or better than existing methods. Notably, fine-tuning with DPO exceeds PPO-based RLHF in ability to control sentiment of generations, and matches or improves response quality in s\n...\nn View a PDF of the paper titled Direct Preference Optimization: Your Language Model is Secretly a Reward Model, by Rafael Rafailov and 5 other authors View PDF HTML (experimental) Abstract: While large-scale unsupervised language models (LMs) learn broad world knowledge and some reasoning skills, achieving precise control of their behavior is difficult due to the completely unsupervised nature of their training. Existing methods for gaining such steerability collect human labels of the relative quality of model generations and fine-tune the unsupervised LM to align with these preferences, often with reinforcement learning from human feedback (RLHF). However, RLHF is a complex and often unst\n...\n[2305.18290] Direct Preference Optimization: Your Language Model is Secretly a Reward Model Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2305.18290 (cs) [Submitted on 29 May 2023 ( v1 ), last revised 29 Jul 2024 (this version, v3)] Title: Direct Preference Optimization: Your Language Model is Secretly a Reward Model Authors: Rafael Rafailov , Archit Sharma , Eric Mitchell , Stefano Ermon , Christopher D. Manning , Chelsea Finn View a PDF of the paper titled Direct Preference Optimization: Your Language Model is Secretly a Reward Model, by Rafael Rafailov and 5 other authors View PDF HTML (experimental) Abstract: While lar",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2305.18290] Direct Preference Optimization: Your Language Model is ...",
+   "source": "https://arxiv.org/abs/2305.18290",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Simplifying Alignment: From RLHF to Direct Preference Optimization (DPO)",
+  "url": "https://huggingface.co/blog/ariG23498/rlhf-to-dpo",
+  "snippet": "In this section, we'll reframe the RLHF objective and introduce a key variable transformation. This reformulation will pave the way to understanding how Direct Preference Optimization (DPO) works and why it's a simpler, more efficient alternative to RLHF.\n...\ning, you give it data, right? So why not gather some examples of what we like and have the model learn those preferences? That’s where Reinforcement Learning with Human Feedback (RLHF) comes in. It’s a clever way to teach LLMs to follow hum",
+  "full_content": "In this section, we'll reframe the RLHF objective and introduce a key variable transformation. This reformulation will pave the way to understanding how Direct Preference Optimization (DPO) works and why it's a simpler, more efficient alternative to RLHF.\n...\ning, you give it data, right? So why not gather some examples of what we like and have the model learn those preferences? That’s where Reinforcement Learning with Human Feedback (RLHF) comes in. It’s a clever way to teach LLMs to follow human preferences by using feedback data. But RLHF can be a bit of a headache—it brings reinforcement learning into the mix, and optimization gets tricky fast. Enter Direct Preference Optimization (DPO). DPO skips the RL part while still teaching models to follow preferences. It’s simpler, cleaner, and honestly, who doesn’t love simplicity? In this blog, we’ll go on a journey from RLHF to DPO, break down the math (don’t worry, we’ll keep it chill), and see wh\n...\ntimization. Computational and Implementation Overhead : RL adds significant complexity to the pipeline. From designing the reward function to tuning hyperparameters like the KL penalty, it requires specialized expertise and significantly more compute power compared to simpler fine-tuning methods. From RLHF to Direct Preference Optimization (DPO) In this section, we’ll reframe the RLHF objective and introduce a key variable transformation. This reformulation will pave the way to understanding how Direct Preference Optimization (DPO) works and why it’s a simpler, more efficient alternative to RLHF. Reformulating the RLHF Objective The RLHF objective begins as: max ⁡ π E x ∼ D , y ∼ π ( y ∣ x )\n...\n for pairwise preference probabilities, DPO centers the learning process around human-labeled data, aligning outputs more naturally with human expectations. Conclusion Direct Preference Optimization simplifies the alignment of large language models by replacing the RL phase of RLHF with a direct optimization framework. By working with pairwise preferences and avoiding reinforcement learning, DPO achieves alignment with reduced computational and implementation overhead, making it a compelling alternative for aligning large-scale models. As alignment techniques evolve, DPO exemplifies how simplifying assumptions can lead to practical and effective solutions for real-world challenges in AI. Mor",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Simplifying Alignment: From RLHF to Direct Preference Optimization (DPO)",
+   "source": "https://huggingface.co/blog/ariG23498/rlhf-to-dpo",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "RL for LLMs in 2026: From PPO to DPO to GRPO to Multi-Agent RL",
+  "url": "https://shivu-agr.medium.com/rl-for-llms-in-2026-from-ppo-to-dpo-to-grpo-to-multi-agent-rl-1c00e1dacba7",
+  "snippet": "A 2024 ICML study (Is DPO Superior to PPO for LLM Alignment?) found PPO still beats DPO by ~2.5% on math and ~1.2% on general benchmarks when data quality is held fixed.",
+  "full_content": "A 2024 ICML study (Is DPO Superior to PPO for LLM Alignment?) found PPO still beats DPO by ~2.5% on math and ~1.2% on general benchmarks when data quality is held fixed.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "RL for LLMs in 2026: From PPO to DPO to GRPO to Multi-Agent RL",
+   "source": "https://shivu-agr.medium.com/rl-for-llms-in-2026-from-ppo-to-dpo-to-grpo-to-multi-agent-rl-1c00e1dacba7",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "[2404.18922] DPO Meets PPO: Reinforced Token Optimization for RL…",
+  "url": "https://arxiv.org/abs/2404.18922",
+  "snippet": "For its practical implementation, \\texttt {RTO} innovatively integrates Direct Preference Optimization (DPO) and PPO. DPO, originally derived from sparse sentence rewards, surprisingly provides us with a token-wise characterization of response quality, which is seamlessly incorporated into our subsequent PPO training stage.\n...\n Reinforced Token Optimization for RLHF, by Han Zhong and 8 other authors View PDF HTML (experimental) Abstract: In the classical Reinforcement Learning from Human Feedba",
+  "full_content": "For its practical implementation, \\texttt {RTO} innovatively integrates Direct Preference Optimization (DPO) and PPO. DPO, originally derived from sparse sentence rewards, surprisingly provides us with a token-wise characterization of response quality, which is seamlessly incorporated into our subsequent PPO training stage.\n...\n Reinforced Token Optimization for RLHF, by Han Zhong and 8 other authors View PDF HTML (experimental) Abstract: In the classical Reinforcement Learning from Human Feedback (RLHF) framework, Proximal Policy Optimization (PPO) is employed to learn from sparse, sentence-level rewards -- a challenging scenario in traditional deep reinforcement learning. Despite the great successes of PPO in the alignment of large language models, its open-source implementation is still largely sub-optimal. To address these issues, we introduce a framework that models RLHF problems as a Markov decision process (MDP), enabling the capture of fine-grained token-wise information. Under this framework, we introduce \n...\n sample-efficiently. For its practical implementation, \\texttt{RTO} innovatively integrates Direct Preference Optimization (DPO) and PPO. DPO, originally derived from sparse sentence rewards, surprisingly provides us with a token-wise characterization of response quality, which is seamlessly incorporated into our subsequent PPO training stage. Extensive experiments demonstrate that \\texttt{RTO} performs better than PPO and other direct preference learning algorithms. In particular, RTO outperforms PPO by 7.5 points on the AlpacaEval 2 benchmark and by 4.1 points on Arena-Hard. Our code and models are available at \\href{ this https URL }{ this https URL }. Comments: ICML 2025 Subjects: Machin\n...\n[2404.18922] DPO Meets PPO: Reinforced Token Optimization for RLHF Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2404.18922 (cs) [Submitted on 29 Apr 2024 ( v1 ), last revised 21 May 2025 (this version, v4)] Title: DPO Meets PPO: Reinforced Token Optimization for RLHF Authors: Han Zhong , Zikang Shan , Guhao Feng , Wei Xiong , Xinle Cheng , Li Zhao , Di He , Jiang Bian , Liwei Wang View a PDF of the paper titled DPO Meets PPO: Reinforced Token Optimization for RLHF, by Han Zhong and 8 other authors View PDF HTML (experimental) Abstract: In the classical Reinforcement Learning from Human Feedback (RLHF) framework, Proximal ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2404.18922] DPO Meets PPO: Reinforced Token Optimization for RL…",
+   "source": "https://arxiv.org/abs/2404.18922",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "[2406.01660] Self-Improving Robust Preference Optimization",
+  "url": "https://arxiv.org/abs/2406.01660",
+  "snippet": "Abstract:Online and offline RLHF methods, such as PPO and DPO, have been highly successful in aligning AI with human preferences. Despite their success, …\n...\n by Eugene Choi and 4 other authors View PDF HTML (experimental) Abstract: Online and offline RLHF methods, such as PPO and DPO, have been highly successful in aligning AI with human preferences. Despite their success, however, these methods suffer from fundamental limitations: (a) Models trained with RLHF can learn from mistakes or negati",
+  "full_content": "Abstract:Online and offline RLHF methods, such as PPO and DPO, have been highly successful in aligning AI with human preferences. Despite their success, …\n...\n by Eugene Choi and 4 other authors View PDF HTML (experimental) Abstract: Online and offline RLHF methods, such as PPO and DPO, have been highly successful in aligning AI with human preferences. Despite their success, however, these methods suffer from fundamental limitations: (a) Models trained with RLHF can learn from mistakes or negative examples through RL mechanism or contrastive loss during training. However, at inference time, they lack an innate self-improvement mechanism for error corrections. (b) The optimal solution of existing methods is highly task-dependent, making it difficult for them to generalize to new tasks. To address these challenges, we propose Self-Improving Robust P\n...\nections. (b) The optimal solution of existing methods is highly task-dependent, making it difficult for them to generalize to new tasks. To address these challenges, we propose Self-Improving Robust Preference Optimization (SRPO), a practical and mathematically principled offline RLHF framework. The key idea behind SRPO is to cast the problem of learning from human preferences as a self-improvement process, mathematically formulated as a min-max objective that jointly optimizes a self-improvement policy and a generative policy in an adversarial fashion. Crucially, the solution for this optimization problem is independent of the training task, which makes it robust to its changes. We then sho\n...\nt policy and a generative policy in an adversarial fashion. Crucially, the solution for this optimization problem is independent of the training task, which makes it robust to its changes. We then show that this objective can be reformulated as a non-adversarial offline loss, which can be efficiently optimized using standard supervised learning techniques at scale. To demonstrate SRPO's effectiveness, we evaluate it using AI Win-Rate (WR) against human (GOLD) completions. When tested on the XSum dataset, SRPO outperforms DPO by a margin of 15% after 5 self revisions, achieving an impressive 90% WR. Moreover, on the challenging Arena-Hard prompts, SRPO outperforms both DPO and IPO (by 4% with",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2406.01660] Self-Improving Robust Preference Optimization",
+   "source": "https://arxiv.org/abs/2406.01660",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "[2406.01660v2] Self-Improving Robust Preference Optimization",
+  "url": "https://arxiv.org/abs/2406.01660v2",
+  "snippet": "Abstract:Both online and offline RLHF methods such as PPO and DPO have been extremely successful in aligning AI with human preferences. Despite their suc…\n...\n[2406.01660v2] Self-Improving Robust Preference Optimization Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2406.01660v2 (cs) [Submitted on 3 Jun 2024 ( v1 ), revised 5 Jun 2024 (this version, v2), latest version 11 Apr 2025 ( v4 )] Title: Self-Improving Robust Preference",
+  "full_content": "Abstract:Both online and offline RLHF methods such as PPO and DPO have been extremely successful in aligning AI with human preferences. Despite their suc…\n...\n[2406.01660v2] Self-Improving Robust Preference Optimization Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2406.01660v2 (cs) [Submitted on 3 Jun 2024 ( v1 ), revised 5 Jun 2024 (this version, v2), latest version 11 Apr 2025 ( v4 )] Title: Self-Improving Robust Preference Optimization Authors: Eugene Choi , Arash Ahmadian , Matthieu Geist , Oilvier Pietquin , Mohammad Gheshlaghi Azar View a PDF of the paper titled Self-Improving Robust Preference Optimization, by Eugene Choi and 4 other authors View PDF HTML (experimental) Abstract: Both online and offline RLHF methods such as PPO and DPO have been extremely successful in a\n...\ng Robust Preference Optimization, by Eugene Choi and 4 other authors View PDF HTML (experimental) Abstract: Both online and offline RLHF methods such as PPO and DPO have been extremely successful in aligning AI with human preferences. Despite their success, the existing methods suffer from a fundamental problem that their optimal solution is highly task-dependent (i.e., not robust to out-of-distribution (OOD) tasks). Here we address this challenge by proposing Self-Improving Robust Preference Optimization SRPO, a practical and mathematically principled offline RLHF framework that is completely robust to the changes in the task. The key idea of SRPO is to cast the problem of learning from hum\n...\ntimization SRPO, a practical and mathematically principled offline RLHF framework that is completely robust to the changes in the task. The key idea of SRPO is to cast the problem of learning from human preferences as a self-improvement process, which can be mathematically expressed in terms of a min-max objective that aims at joint optimization of self-improvement policy and the generative policy in an adversarial fashion. The solution for this optimization problem is independent of the training task and thus it is robust to its changes. We then show that this objective can be re-expressed in the form of a non-adversarial offline loss which can be optimized using standard supervised optimiz",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2406.01660v2] Self-Improving Robust Preference Optimization",
+   "source": "https://arxiv.org/abs/2406.01660v2",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "GRPO, DPO & RLVR Explained: Reasoning RL Methods in 2026",
+  "url": "https://www.turingpost.com/p/reasoning-rl-in-2026",
+  "snippet": "GRPO, DPO, RLVR, DAPO, GSPO, ARPO, VPO - 2026 reasoning RL methods in one place. A reference guide for training reasoning models with RL.\n...\nzation 2024–2026, mainstream Critic-free PPO alternative; central RLVR baseline Reasoning RL, math/code, verifiable rewards DPO – Direct Preference Optimization 2023–2026, classic Direct preference training without reward-model RL Offline alignment, chosen/rejected datasets REINFORCE++ 2025–2026, practical Simple critic-free RL with normalized advantage Li",
+  "full_content": "GRPO, DPO, RLVR, DAPO, GSPO, ARPO, VPO - 2026 reasoning RL methods in one place. A reference guide for training reasoning models with RL.\n...\nzation 2024–2026, mainstream Critic-free PPO alternative; central RLVR baseline Reasoning RL, math/code, verifiable rewards DPO – Direct Preference Optimization 2023–2026, classic Direct preference training without reward-model RL Offline alignment, chosen/rejected datasets REINFORCE++ 2025–2026, practical Simple critic-free RL with normalized advantage Lightweight RLHF/RLVR baselines DAPO – Dynamic sAmpling Policy Optimization 2025–2026, hot More stable GRPO with dynamic sampling and clipping fixes Long-CoT and large-scale reasoning RL Dr. GRPO 2025–2026, corrective Fixes GRPO length bias in loss normalization Token-efficient long-reasoning training GSPO – Group Sequence Policy Optimization\n...\n behind it. Follow us to be on track with the latest advancements! Preference Optimization Methods: DPO Variants InSPO InSPO (Intrinsic Self-reflective Preference Optimization) is conceptually interesting: it brings self-reflection directly into preference optimization by conditioning the policy not only on the context, but also on an alternative response. It is a plug-and-play enhancement for DPO-family algorithms. → Read more TI-DPO TI-DPO (Token-Importance Guided DPO) is one of the most notable DPO variants. DPO is too coarse-grained because not all tokens matter equally. So TI-DPO introduces token-importance weights and a triplet loss, to let the model can focus more on the parts of the \n...\ns for training models that reason, verify, search, self-correct, and improve with every optimization step. TL;DR: Modern reasoning RL is shifting from expensive PPO-style pipelines toward cheaper, critic-free, group-relative, and preference-based methods. GRPO, DPO, DAPO, GSPO, ARPO, VPO, and newer DPO variants define the 2026 toolkit for reinforcement learning, agentic training, and reasoning optimization. Now to the list! Method Status Why it matters Use for GRPO – Group Relative Policy Optimization 2024–2026, mainstream Critic-free PPO alternative; central RLVR baseline Reasoning RL, math/code, verifiable rewards DPO – Direct Preference Optimization 2023–2026, classic Direct preference tr",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GRPO, DPO & RLVR Explained: Reasoning RL Methods in 2026",
+   "source": "https://www.turingpost.com/p/reasoning-rl-in-2026",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "2026 LLM RL Landscape: From PPO to Agentic RL - besthub.dev",
+  "url": "https://www.besthub.dev/articles/2026-llm-rl-landscape-from-ppo-to-agentic-rl-algorithms-trade-offs-selection-guide-4c8b9a735078",
+  "snippet": "This article surveys the 2026 reinforcement learning landscape for large language models, detailing foundational algorithms (PPO, DPO, GRPO), advanced GRPO variants (DAPO, GSPO, GMPO, GFPO), emerging Agentic RL methods (ARPO, Tree-GRPO), and a practical scenario-based selection table.\n...\n2026 LLM RL Landscape: From PPO to Agentic RL — Algorithms, Trade-offs & Selection Guide Skip to content Checking your reading list… Retry Stay curious. Build better. Appearance Choose how BestHub looks on this",
+  "full_content": "This article surveys the 2026 reinforcement learning landscape for large language models, detailing foundational algorithms (PPO, DPO, GRPO), advanced GRPO variants (DAPO, GSPO, GMPO, GFPO), emerging Agentic RL methods (ARPO, Tree-GRPO), and a practical scenario-based selection table.\n...\n2026 LLM RL Landscape: From PPO to Agentic RL — Algorithms, Trade-offs & Selection Guide Skip to content Checking your reading list… Retry Stay curious. Build better. Appearance Choose how BestHub looks on this device. System Light Dark Changes apply immediately. Search articles Search articles Search → These conditions need attention. Return to Discover to repair them, or start a new search. Start a new search Suggested searches golang distributed systems kubernetes raft observability platform engineering Artificial Intelligence DeepSeek-V4.1-Flash-1214 Hits 403 Tokens/s, Tops SWE-sweep Benchmark Read story ↗ Artificial Intelligence DeepSeek V4.1-Flash-1214: AI Self-Optimizes Huawei Ascend \n...\nement Since ChatGPT's 2022 launch, reinforcement learning has become the critical layer between capable base models and useful products. By 2026, the question is no longer whether to use RL, but which algorithm, reward signal, and compute budget to choose. Three Foundational Pillars All new algorithms descend from these three bases. Free account · Unlock full story Read the full article. Sign in free to continue reading, bookmark stories, rate articles, and join the engineering discussion. Continue reading → Back to preview Reader activity 0 Useful 24 Views 5 min Read — No ratings Article tags # Large Language Models # Reinforcement Learning # GRPO # PPO # DPO # Algorithm Selection # LLM Ali\n...\nnue reading → Back to preview Reader activity 0 Useful 24 Views 5 min Read — No ratings Article tags # Large Language Models # Reinforcement Learning # GRPO # PPO # DPO # Algorithm Selection # LLM Alignment # Agentic RL About this article For attribution, corrections or content rights, contact In this story Keep reading Trending · 30d 01 #Large Language Models · 19 Has the AI Singularity Arrived? Musk Says Yes as Math Breakthroughs Surge 02 #AI Agents · 10 The December Model Wave: How to Tell Real Open Weights from Marketing Labels 03 #Reinforcement Learning · 9 MemRSI: Recursive Co-Evolution of Memory Agents and Their Learning Systems More in Artificial Intelligence All → Artificial Intelli",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "2026 LLM RL Landscape: From PPO to Agentic RL - besthub.dev",
+   "source": "https://www.besthub.dev/articles/2026-llm-rl-landscape-from-ppo-to-agentic-rl-algorithms-trade-offs-selection-guide-4c8b9a735078",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ }
+]

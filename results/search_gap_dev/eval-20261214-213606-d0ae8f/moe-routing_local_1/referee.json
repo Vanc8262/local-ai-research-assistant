@@ -1,0 +1,92 @@
+{
+  "summary": {
+    "statements": 1,
+    "cited": 1,
+    "uncited": 0,
+    "supported": 0,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.0,
+    "errors_through": 1.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Mixture-of-experts language models decide which experts process each token using a small classifier known as a gate. In a standard sparsely-gated MoE layer, this gate computes a score for all parallel FFN modules upon each token. Only the highest-scoring modules are activated. The choice of gating function is often softmax. Instead of performing a weighted sum of all the experts, hard MoE chooses only the highest ranked expert. Some architectures, such as DeepSeek-V2, adopt variants that add shared experts which are always activated. DeepSeek-V3 uses the sigmoid function to compute affinity scores and applies normalization among all selected affinity scores to produce gating values. For routing, the system calculates token-to-expert affinity scores for all routed experts. The set comprising the K highest scores among these affinity scores is selected for the t-th token. Hierarchical MoE designs separate experts in early spatial layers from those in deeper semantic stages using first and second order gating functions. The total prediction in such systems involves weighting functions applied at multiple levels to determine the final output. Load balancing strategies ensure that the expert load on each sequence remains balanced to prevent routing collapse. These mechanisms allow the model to divide the problem space into homogeneous regions where specific experts handle specific tokens.",
+      "raw": "Mixture-of-experts language models decide which experts process each token using a small classifier known as a gate. [1] In a standard sparsely-gated MoE layer, this gate computes a score for all parallel FFN modules upon each token. [1] Only the highest-scoring modules are activated. [1] The choice of gating function is often softmax. [7] Instead of performing a weighted sum of all the experts, hard MoE chooses only the highest ranked expert. [7] Some architectures, such as DeepSeek-V2, adopt variants that add shared experts which are always activated. [1] DeepSeek-V3 uses the sigmoid function to compute affinity scores and applies normalization among all selected affinity scores to produce gating values. [5] For routing, the system calculates token-to-expert affinity scores for all routed experts. [6] The set comprising the K highest scores among these affinity scores is selected for the t-th token. [6] Hierarchical MoE designs separate experts in early spatial layers from those in deeper semantic stages using first and second order gating functions. [7] The total prediction in such systems involves weighting functions applied at multiple levels to determine the final output. [7] Load balancing strategies ensure that the expert load on each sequence remains balanced to prevent routing collapse. [6] These mechanisms allow the model to divide the problem space into homogeneous regions where specific experts handle specific tokens. [1]",
+      "citations": [
+        "1",
+        "7",
+        "5",
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Mixture-of-experts language models decide which experts process each token using a small classifier known as a gate. In a standard sparsely-gated MoE layer, this gate computes a score for all parallel FFN modules upon each token. Only the highest-scoring modules are activated. The choice of gating function is often softmax. Instead of performing a weighted sum of all the experts, hard MoE chooses only the highest ranked expert. Some architectures, such as DeepSeek-V2, adopt variants that add shared experts which are always activated. DeepSeek-V3 uses the sigmoid function to compute affinity scores and applies normalization among all selected affinity scores to produce gating values. For routing, the system calculates token-to-expert affinity scores for all routed experts. The set comprising the K highest scores among these affinity scores is selected for the t-th token. Hierarchical MoE designs separate experts in early spatial layers from those in deeper semantic stages using first and second order gating functions. The total prediction in such systems involves weighting functions applied at multiple levels to determine the final output. Load balancing strategies ensure that the expert load on each sequence remains balanced to prevent routing collapse. These mechanisms allow the model to divide the problem space into homogeneous regions where specific experts handle specific tokens.",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.076 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.076169,
+      "missing": [
+        "DeepSeek-V2",
+        "DeepSeek-V3"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mixture-of-experts language models decide which experts process each token using a small classifier known as a gate. In a standard sparsely-gated MoE layer, this gate computes a score for all parallel FFN modules upon each token. Only the highest-scoring modules are activated. The choice of gating function is often softmax. Instead of performing a weighted sum of all the experts, hard MoE chooses only the highest ranked expert. Some architectures, such as DeepSeek-V2, adopt variants that add shared experts which are always activated. DeepSeek-V3 uses the sigmoid function to compute affinity scores and applies normalization among all selected affinity scores to produce gating values. For routing, the system calculates token-to-expert affinity scores for all routed experts. The set comprising the K highest scores among these affinity scores is selected for the t-th token. Hierarchical MoE designs separate experts in early spatial layers from those in deeper semantic stages using first and second order gating functions. The total prediction in such systems involves weighting functions applied at multiple levels to determine the final output. Load balancing strategies ensure that the expert load on each sequence remains balanced to prevent routing collapse. These mechanisms allow the model to divide the problem space into homogeneous regions where specific experts handle specific tokens.",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.014 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.014456,
+      "missing": [
+        "DeepSeek-V2",
+        "DeepSeek-V3"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mixture-of-experts language models decide which experts process each token using a small classifier known as a gate. In a standard sparsely-gated MoE layer, this gate computes a score for all parallel FFN modules upon each token. Only the highest-scoring modules are activated. The choice of gating function is often softmax. Instead of performing a weighted sum of all the experts, hard MoE chooses only the highest ranked expert. Some architectures, such as DeepSeek-V2, adopt variants that add shared experts which are always activated. DeepSeek-V3 uses the sigmoid function to compute affinity scores and applies normalization among all selected affinity scores to produce gating values. For routing, the system calculates token-to-expert affinity scores for all routed experts. The set comprising the K highest scores among these affinity scores is selected for the t-th token. Hierarchical MoE designs separate experts in early spatial layers from those in deeper semantic stages using first and second order gating functions. The total prediction in such systems involves weighting functions applied at multiple levels to determine the final output. Load balancing strategies ensure that the expert load on each sequence remains balanced to prevent routing collapse. These mechanisms allow the model to divide the problem space into homogeneous regions where specific experts handle specific tokens.",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.112 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.112283,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mixture-of-experts language models decide which experts process each token using a small classifier known as a gate. In a standard sparsely-gated MoE layer, this gate computes a score for all parallel FFN modules upon each token. Only the highest-scoring modules are activated. The choice of gating function is often softmax. Instead of performing a weighted sum of all the experts, hard MoE chooses only the highest ranked expert. Some architectures, such as DeepSeek-V2, adopt variants that add shared experts which are always activated. DeepSeek-V3 uses the sigmoid function to compute affinity scores and applies normalization among all selected affinity scores to produce gating values. For routing, the system calculates token-to-expert affinity scores for all routed experts. The set comprising the K highest scores among these affinity scores is selected for the t-th token. Hierarchical MoE designs separate experts in early spatial layers from those in deeper semantic stages using first and second order gating functions. The total prediction in such systems involves weighting functions applied at multiple levels to determine the final output. Load balancing strategies ensure that the expert load on each sequence remains balanced to prevent routing collapse. These mechanisms allow the model to divide the problem space into homogeneous regions where specific experts handle specific tokens.",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.047 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.047365,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

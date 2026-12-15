@@ -1,0 +1,425 @@
+{
+  "summary": {
+    "statements": 19,
+    "cited": 19,
+    "uncited": 0,
+    "supported": 19,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Rotary Position Embedding (RoPE) is a positional encoding scheme that encodes position by rotating query and key vectors by an angle proportional to the token's position rather than adding a position vector to the embedding .",
+      "raw": "Rotary Position Embedding (RoPE) is a positional encoding scheme that encodes position by rotating query and key vectors by an angle proportional to the token's position rather than adding a position vector to the embedding [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This rotation applies to pairs of dimensions within the query and key vectors, leaving value vectors untouched .",
+      "raw": "This rotation applies to pairs of dimensions within the query and key vectors, leaving value vectors untouched [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because rotating two vectors changes their dot product only by the difference of their angles, the attention score between two tokens depends on how far apart they are rather than on their absolute positions .",
+      "raw": "Because rotating two vectors changes their dot product only by the difference of their angles, the attention score between two tokens depends on how far apart they are rather than on their absolute positions [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, the dot product of rotated Q and K naturally encodes relative distance, providing relative position awareness without any learned parameters .",
+      "raw": "Consequently, the dot product of rotated Q and K naturally encodes relative distance, providing relative position awareness without any learned parameters [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This design allows the model to compute relative token distances while maintaining compatibility with key-value caching and fused operations .",
+      "raw": "This design allows the model to compute relative token distances while maintaining compatibility with key-value caching and fused operations [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By mid-2026, RoPE has become the default positional encoding for modern large language models including Llama, Mistral, Qwen, DeepSeek, and many others .",
+      "raw": "By mid-2026, RoPE has become the default positional encoding for modern large language models including Llama, Mistral, Qwen, DeepSeek, and many others [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It displaces competing positional encodings such as sinusoidal addition, learned absolute embeddings, and ALiBi in most decoder-only LLMs released since 2022 .",
+      "raw": "It displaces competing positional encodings such as sinusoidal addition, learned absolute embeddings, and ALiBi in most decoder-only LLMs released since 2022 [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Many LLMs use RoPE because it offers excellent length extrapolation capabilities that allow models to generalize to sequence lengths longer than those seen during training .",
+      "raw": "Many LLMs use RoPE because it offers excellent length extrapolation capabilities that allow models to generalize to sequence lengths longer than those seen during training [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike learned absolute embeddings, which do not generalize past their training length, RoPE is training-length-agnostic in structure and extrapolates more gracefully .",
+      "raw": "Unlike learned absolute embeddings, which do not generalize past their training length, RoPE is training-length-agnostic in structure and extrapolates more gracefully [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a model encounters unfamiliar absolute positions, it does not \"break\" as long as the relative distances can still be represented .",
+      "raw": "When a model encounters unfamiliar absolute positions, it does not \"break\" as long as the relative distances can still be represented [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This property enables models trained on shorter sequences, such as 2048 tokens, to perform reasonably well on much longer sequences, such as 4096 tokens, without retraining .",
+      "raw": "This property enables models trained on shorter sequences, such as 2048 tokens, to perform reasonably well on much longer sequences, such as 4096 tokens, without retraining [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Combined with techniques like NTK-aware interpolation and YaRN, RoPE enabled the industry jump from 4k to 128k+ context windows .",
+      "raw": "Combined with techniques like NTK-aware interpolation and YaRN, RoPE enabled the industry jump from 4k to 128k+ context windows [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE achieves relative awareness as a free consequence of geometry, requiring no extra parameters and no changes to the attention formula itself .",
+      "raw": "RoPE achieves relative awareness as a free consequence of geometry, requiring no extra parameters and no changes to the attention formula itself [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This geometric approach preserves norms and facilitates extrapolation to longer sequences with efficiency .",
+      "raw": "This geometric approach preserves norms and facilitates extrapolation to longer sequences with efficiency [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Experiments replacing sinusoidal encodings demonstrated faster convergence and lower training loss, especially for tasks requiring long input context or long-range dependency modeling .",
+      "raw": "Experiments replacing sinusoidal encodings demonstrated faster convergence and lower training loss, especially for tasks requiring long input context or long-range dependency modeling [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On text classification datasets with sequence lengths extended to 1024 tokens, RoPE yielded up to 1.5% absolute improvement in accuracy .",
+      "raw": "On text classification datasets with sequence lengths extended to 1024 tokens, RoPE yielded up to 1.5% absolute improvement in accuracy [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE supplies relative-offset structure without a learned position table and is easier to adapt to new context lengths .",
+      "raw": "RoPE supplies relative-offset structure without a learned position table and is easier to adapt to new context lengths [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Actual extrapolation still depends on frequencies, training lengths, scaling methods, and evaluation tasks .",
+      "raw": "Actual extrapolation still depends on frequencies, training lengths, scaling methods, and evaluation tasks [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Partial RoPE variants have also been explored to achieve substantial memory savings over standard RoPE cache while maintaining comparable final loss .",
+      "raw": "Partial RoPE variants have also been explored to achieve substantial memory savings over standard RoPE cache while maintaining comparable final loss [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Rotary Position Embedding (RoPE) is a positional encoding scheme that encodes position by rotating query and key vectors by an angle proportional to the token's position rather than adding a position vector to the embedding .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944095,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This rotation applies to pairs of dimensions within the query and key vectors, leaving value vectors untouched .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.274; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.274025,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because rotating two vectors changes their dot product only by the difference of their angles, the attention score between two tokens depends on how far apart they are rather than on their absolute positions .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953914,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, the dot product of rotated Q and K naturally encodes relative distance, providing relative position awareness without any learned parameters .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943278,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This design allows the model to compute relative token distances while maintaining compatibility with key-value caching and fused operations .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969998,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By mid-2026, RoPE has become the default positional encoding for modern large language models including Llama, Mistral, Qwen, DeepSeek, and many others .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.796; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.795886,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It displaces competing positional encodings such as sinusoidal addition, learned absolute embeddings, and ALiBi in most decoder-only LLMs released since 2022 .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963402,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Many LLMs use RoPE because it offers excellent length extrapolation capabilities that allow models to generalize to sequence lengths longer than those seen during training .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.902744,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike learned absolute embeddings, which do not generalize past their training length, RoPE is training-length-agnostic in structure and extrapolates more gracefully .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937329,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a model encounters unfamiliar absolute positions, it does not \"break\" as long as the relative distances can still be represented .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96906,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This property enables models trained on shorter sequences, such as 2048 tokens, to perform reasonably well on much longer sequences, such as 4096 tokens, without retraining .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965174,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Combined with techniques like NTK-aware interpolation and YaRN, RoPE enabled the industry jump from 4k to 128k+ context windows .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.879; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.879439,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE achieves relative awareness as a free consequence of geometry, requiring no extra parameters and no changes to the attention formula itself .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956947,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This geometric approach preserves norms and facilitates extrapolation to longer sequences with efficiency .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93563,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Experiments replacing sinusoidal encodings demonstrated faster convergence and lower training loss, especially for tasks requiring long input context or long-range dependency modeling .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965943,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On text classification datasets with sequence lengths extended to 1024 tokens, RoPE yielded up to 1.5% absolute improvement in accuracy .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959275,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE supplies relative-offset structure without a learned position table and is easier to adapt to new context lengths .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94001,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Actual extrapolation still depends on frequencies, training lengths, scaling methods, and evaluation tasks .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935922,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Partial RoPE variants have also been explored to achieve substantial memory savings over standard RoPE cache while maintaining comparable final loss .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.840; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.839597,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

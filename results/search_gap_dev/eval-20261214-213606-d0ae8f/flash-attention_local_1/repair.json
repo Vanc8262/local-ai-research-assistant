@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 25,
+    "uncited": 0,
+    "supported": 22,
+    "partial": 2,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.88,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 23,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 22,
+    "uncited": 0,
+    "supported": 22,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 22,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "We demonstrate that our method, FlashAttention-3, achieves speedup on H100 GPUs by 1.5-2.0$\\times$ with FP16 reaching up to 740 TFLOPs/s (75% utilization), and with FP8 reaching close to 1.2 PFLOPs/s .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage explicitly states the same performance metrics and speedup factors for FlashAttention-3 on H100 GPUs."
+    },
+    {
+      "action": "removed",
+      "before": "FlashAttention-3 reaches 740 TFLOPs on H100 on November 28, 2026, or 75% of theoretical peak .",
+      "after": "",
+      "reason": "The passage states the result was reported on July 11, 2024, while the claim specifies November 28, 2026."
+    },
+    {
+      "action": "removed",
+      "before": "FlashAttention-3 rewrites the kernel to exploit these new capabilities .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.23, confidence 0.21); The text explicitly states that FlashAttention-3 rewrites the kernel logic (compute schedule) to utilize new Hopper hardware capabilities."
+    }
+  ]
+}

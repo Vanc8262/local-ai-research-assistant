@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Pandas 2.0: PyArrow Backend Deep Dive | InsPyration Blog",
+  "url": "https://www.inspyration.org/en/pandas-2-0-pyarrow/",
+  "snippet": "Pandas 2.0 lets you use PyArrow as a storage backend via dtype_backend='pyarrow'. Arrow types provide better missing value handling, more efficient strings, and native interoperability with the Arrow ecosystem.",
+  "full_content": "Pandas 2.0 lets you use PyArrow as a storage backend via dtype_backend='pyarrow'. Arrow types provide better missing value handling, more efficient strings, and native interoperability with the Arrow ecosystem.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Pandas 2.0: PyArrow Backend Deep Dive | InsPyration Blog",
+   "source": "https://www.inspyration.org/en/pandas-2-0-pyarrow/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "PyArrow Functionality — pandas 2.0.3 documentation",
+  "url": "https://pandas.pydata.org/pandas-docs/version/2.0/user_guide/pyarrow.html",
+  "snippet": "Data Structure Integration # A Series, Index, or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar to a NumPy array. To construct these from the main pandas data structures, you can pass in a string of the type followed by [pyarrow], e.g. \"int64 [pyarrow]\"\" into the dtype parameter\n...\nPyArrow Functionality — pandas 2.0.3 documentation Ctrl + K 2.0.3 GitHub Twitter PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve th",
+  "full_content": "Data Structure Integration # A Series, Index, or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar to a NumPy array. To construct these from the main pandas data structures, you can pass in a string of the type followed by [pyarrow], e.g. \"int64 [pyarrow]\"\" into the dtype parameter\n...\nPyArrow Functionality — pandas 2.0.3 documentation Ctrl + K 2.0.3 GitHub Twitter PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve the performance of various APIs. This includes: More extensive data types compared to NumPy Missing data support (NA) for all data types Performant IO reader integration Facilitate interoperability with other dataframe libraries based on the Apache Arrow specification (e.g. polars, cuDF) To use this functionality, please ensure you have installed the minimum supported PyArrow version. Data Structure Integration # A Series , Index , or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar \n...\nneed to set engine=\"pyarrow\" to necessarily return PyArrow-backed data. In [55]: import io In [56]: data = io . StringIO ( \"\"\"a,b,c,d,e,f,g,h,i ....: 1,2.5,True,a,,,,, ....: 3,4.5,False,b,6,7.5,True,a, ....: \"\"\" ) ....: In [57]: df_pyarrow = pd . read_csv ( data , dtype_backend = \"pyarrow\" ) In [58]: df_pyarrow . dtypes Out[58]: a int64[pyarrow] b double[pyarrow] c bool[pyarrow] d string[pyarrow] e int64[pyarrow] f double[pyarrow] g bool[pyarrow] h string[pyarrow] i null[pyarrow] dtype: object Several non-IO reader functions can also use the dtype_backend argument to return PyArrow-backed data including: to_numeric() DataFrame.convert_dtypes() Series.convert_dtypes() On this page Show Source\n...\nyarrow.ChunkedArray from a Series or Index , you can call the pyarrow array constructor on the Series or Index . In [29]: ser = pd . Series ([ 1 , 2 , None ], dtype = \"uint8[pyarrow]\" ) In [30]: pa . array ( ser ) Out[30]: <pyarrow.lib.UInt8Array object at 0x7fd7aa4fee20> [ 1, 2, null ] In [31]: idx = pd . Index ( ser ) In [32]: pa . array ( idx ) Out[32]: <pyarrow.lib.UInt8Array object at 0x7fd7816ecdc0> [ 1, 2, null ] To convert a pyarrow.Table to a DataFrame , you can call the pyarrow.Table.to_pandas() method with types_mapper=pd.ArrowDtype . In [33]: table = pa . table ([ pa . array ([ 1 , 2 , 3 ], type = pa . int64 ())], names = [ \"a\" ]) In [34]: df = table . to_pandas ( types_mapper = ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PyArrow Functionality — pandas 2.0.3 documentation",
+   "source": "https://pandas.pydata.org/pandas-docs/version/2.0/user_guide/pyarrow.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "How can I construct a DataFrame that uses the PyArrow backend directly ...",
+  "url": "https://stackoverflow.com/questions/75939770/how-can-i-construct-a-dataframe-that-uses-the-pyarrow-backend-directly-i-e-wi",
+  "snippet": "Pandas 2.0 introduces the option to use PyArrow as the backend rather than NumPy. As of version 2.0, using it seems to require either calling one of the pd.read_xxx () methods with type_backend='pyarrow', or else constructing a DataFrame that's NumPy-backed and then calling .convert_dtypes on it. Is there a more direct way to construct a PyArrow-backed DataFrame?",
+  "full_content": "Pandas 2.0 introduces the option to use PyArrow as the backend rather than NumPy. As of version 2.0, using it seems to require either calling one of the pd.read_xxx () methods with type_backend='pyarrow', or else constructing a DataFrame that's NumPy-backed and then calling .convert_dtypes on it. Is there a more direct way to construct a PyArrow-backed DataFrame?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How can I construct a DataFrame that uses the PyArrow backend directly ...",
+   "source": "https://stackoverflow.com/questions/75939770/how-can-i-construct-a-dataframe-that-uses-the-pyarrow-backend-directly-i-e-wi",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "PyArrow Functionality — pandas 3.2.0.dev0 documentation",
+  "url": "https://pandas.pydata.org/docs/dev/user_guide/pyarrow.html",
+  "snippet": "These readers can return PyArrow-backed data by specifying the parameter dtype_backend=\"pyarrow\". A reader does not need to set engine=\"pyarrow\" to necessarily return PyArrow-backed data.\n...\nPyArrow Functionality — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon Collapse Sidebar Expand Sidebar PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve the performance of various APIs",
+  "full_content": "These readers can return PyArrow-backed data by specifying the parameter dtype_backend=\"pyarrow\". A reader does not need to set engine=\"pyarrow\" to necessarily return PyArrow-backed data.\n...\nPyArrow Functionality — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon Collapse Sidebar Expand Sidebar PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve the performance of various APIs. This includes: More extensive data types compared to NumPy Missing data support (NA) for all data types Performant IO reader integration Facilitate interoperability with other dataframe libraries based on the Apache Arrow specification (e.g. polars, cuDF) To use this functionality, please ensure you have installed the minimum supported PyArrow version. Data Structure Integration # A Seri\n...\naries based on the Apache Arrow specification (e.g. polars, cuDF) To use this functionality, please ensure you have installed the minimum supported PyArrow version. Data Structure Integration # A Series , Index , or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar to a NumPy array. To construct these from the main pandas data structures, you can pass in a string of the type followed by [pyarrow] , e.g. \"int64[pyarrow]\" into the dtype parameter In [1]: ser = pd . Series ([ - 1.5 , 0.2 , None ], dtype = \"float32[pyarrow]\" ) In [2]: ser Out[2]: 0 -1.5 1 0.2 2 <NA> dtype: float[pyarrow] In [3]: idx = pd . Index ([ True , None ], dtype = \"bool[pyarrow]\"\n...\n Reading # PyArrow also provides IO reading functionality that has been integrated into several pandas IO readers. The following functions provide an engine keyword that can dispatch to PyArrow to accelerate reading from an IO source. read_csv() read_feather() read_json() read_orc() read_parquet() read_table() (experimental) In [51]: import io In [52]: data = io . StringIO ( \"\"\"a,b,c ....: 1,2.5,True ....: 3,4.5,False ....: \"\"\" ) ....: In [53]: df = pd . read_csv ( data , engine = \"pyarrow\" ) In [54]: df Out[54]: a b c 0 1 2.5 True 1 3 4.5 False By default, these functions and all other IO reader functions return NumPy-backed data. These readers can return PyArrow-backed data by specifying t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PyArrow Functionality — pandas 3.2.0.dev0 documentation",
+   "source": "https://pandas.pydata.org/docs/dev/user_guide/pyarrow.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Library 2.0",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Library_2.0",
+  "snippet": "...\n...\n improve on a constant and rapid basis. The user is participant, co-creator, builder and consultant – whether the product is virtual or physical. An advantage in pursuing digital services is that the library can target more people - including those who may not have previously used the library service. [ 1 ] A concern that Library 2.0 is trying to address is that potential users turn to Google and Wikipedia because they are \"good enough\", and perceive libraries to be slow and irrelevant. ",
+  "full_content": "...\n...\n improve on a constant and rapid basis. The user is participant, co-creator, builder and consultant – whether the product is virtual or physical. An advantage in pursuing digital services is that the library can target more people - including those who may not have previously used the library service. [ 1 ] A concern that Library 2.0 is trying to address is that potential users turn to Google and Wikipedia because they are \"good enough\", and perceive libraries to be slow and irrelevant. [ 3 ] Key principles Browser + Web 2.0 Applications + Connectivity = Full-featured OPAC Harness the library user in both design and implementation of services Library users should be able to craft and modify \n...\nh Library 2.0, library services are frequently evaluated and updated to meet the changing needs of library users. Library 2.0 also calls for libraries to encourage user participation and feedback in the development and maintenance of library services. The active and empowered library user is a significant component of Library 2.0. With information and ideas flowing in both directions – from the library to the user and from the user to the library – library services have the ability to evolve and improve on a constant and rapid basis. The user is participant, co-creator, builder and consultant – whether the product is virtual or physical. An advantage in pursuing digital services is that the \n...\ny principles Browser + Web 2.0 Applications + Connectivity = Full-featured OPAC Harness the library user in both design and implementation of services Library users should be able to craft and modify library provided services Harvest and integrate ideas and products from peripheral fields into library service models Continue to examine and improve services and be willing to replace them at any time with newer and better services. In 2009, Holmberg et al. identified seven key principles for Library 2.0: \"interactivity, users, participation, libraries and library services, web and web 2.0, social aspects, and technology and tools\", and offer the following definition for Library 2.0: \"Library 2",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Library 2.0",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Library_2.0",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Web 2.0",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Web_2.0",
+  "snippet": "...\n...\n it became common for average web users to have social-networking profiles (on sites such as Myspace and Facebook) and personal blogs (sites like Blogger , Tumblr and LiveJournal ) through either a low-cost web hosting service or through a dedicated host. In general, content was generated dynamically, allowing readers to comment directly on pages in a way that was not common previously. Some Web 2.0 capabilities were present in the days of Web 1.0, but were implemented differently. For e",
+  "full_content": "...\n...\n it became common for average web users to have social-networking profiles (on sites such as Myspace and Facebook) and personal blogs (sites like Blogger , Tumblr and LiveJournal ) through either a low-cost web hosting service or through a dedicated host. In general, content was generated dynamically, allowing readers to comment directly on pages in a way that was not common previously. Some Web 2.0 capabilities were present in the days of Web 1.0, but were implemented differently. For example, a Web 1.0 site may have had a guestbook page for visitor comments, instead of a comment section at the end of each page (typical of Web 2.0). During Web 1.0, server performance and bandwidth had to be\n...\nP ), DiNucci saw the Web \"fragmenting\" into a future that extended beyond the browser/PC combination it was identified with. She focused on how the basic information structure and hyper-linking mechanism introduced by HTTP would be used by a variety of devices and platforms. As such, her \"2.0\" designation refers to the next version of the Web that does not directly relate to the term's current use. The term Web 2.0 did not resurface until 2002. [ 21 ] [ 22 ] [ 23 ] Companies such as Amazon , Facebook, Twitter , and Google , made it easy to connect and engage in online transactions. Web 2.0 introduced new features, such as multimedia content and interactive web applications, which mainly cons\n...\n Ajax, and the DOM. However, frameworks smooth over inconsistencies between Web browsers and extend the functionality available to developers. Many of them also come with customizable, prefabricated ' widgets ' that accomplish such common tasks as picking a date from a calendar, displaying a data chart, or making a tabbed panel. On the server-side , Web 2.0 uses many of the same technologies as Web 1.0. Languages such as Perl , PHP , Python , Ruby , as well as Enterprise Java (J2EE) and Microsoft.NET Framework , are used by developers to output data dynamically using information from files and databases. This allows websites and web services to share machine readable formats such as XML ( At",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Web 2.0",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Web_2.0",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "PyArrow Functionality — pandas 3.2.0.dev0 documentation",
+  "url": "https://pandas.pydata.org/pandas-docs/stable/dev/user_guide/pyarrow.html",
+  "snippet": "Data Structure Integration # A Series, Index, or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar to a NumPy array. To construct these from the main pandas data structures, you can pass in a string of the type followed by [pyarrow], e.g. \"int64 [pyarrow]\" into the dtype parameter\n...\nPyArrow Functionality — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon Collapse Side",
+  "full_content": "Data Structure Integration # A Series, Index, or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar to a NumPy array. To construct these from the main pandas data structures, you can pass in a string of the type followed by [pyarrow], e.g. \"int64 [pyarrow]\" into the dtype parameter\n...\nPyArrow Functionality — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon Collapse Sidebar Expand Sidebar PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve the performance of various APIs. This includes: More extensive data types compared to NumPy Missing data support (NA) for all data types Performant IO reader integration Facilitate interoperability with other dataframe libraries based on the Apache Arrow specification (e.g. polars, cuDF) To use this functionality, please ensure you have installed the minimum supported PyArrow version. Data Structure Integration # A Seri\n...\n Out[28]: 0 [('1', '2')] 1 [('10', '20')] 2 <NA> dtype: map<string, string>[pyarrow] To retrieve a pyarrow pyarrow.ChunkedArray from a Series or Index , you can call the pyarrow array constructor on the Series or Index . In [29]: ser = pd . Series ([ 1 , 2 , None ], dtype = \"uint8[pyarrow]\" ) In [30]: pa . array ( ser ) Out[30]: <pyarrow.lib.UInt8Array object at 0x7390da7ac2e0> [ 1, 2, null ] In [31]: idx = pd . Index ( ser ) In [32]: pa . array ( idx ) Out[32]: <pyarrow.lib.UInt8Array object at 0x7390da7ac340> [ 1, 2, null ] To convert a pyarrow.Table to a DataFrame , you can call the pyarrow.Table.to_pandas() method with types_mapper=pd.ArrowDtype . In [33]: table = pa . table ([ pa . arra\n...\n 0x7390da7ac340> [ 1, 2, null ] To convert a pyarrow.Table to a DataFrame , you can call the pyarrow.Table.to_pandas() method with types_mapper=pd.ArrowDtype . In [33]: table = pa . table ([ pa . array ([ 1 , 2 , 3 ], type = pa . int64 ())], names = [ \"a\" ]) In [34]: df = table . to_pandas ( types_mapper = pd . ArrowDtype ) In [35]: df Out[35]: a 0 1 1 2 2 3 In [36]: df . dtypes Out[36]: a int64[pyarrow] dtype: object Operations # PyArrow data structure integration is implemented through pandas’ ExtensionArray interface ; therefore, supported functionality exists where this interface is integrated within the pandas API. Additionally, this functionality is accelerated with PyArrow compute fun",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PyArrow Functionality — pandas 3.2.0.dev0 documentation",
+   "source": "https://pandas.pydata.org/pandas-docs/stable/dev/user_guide/pyarrow.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "SAML 2.0",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/SAML_2.0",
+  "snippet": "...\n...\nting a man-in-the-middle attack . Metadata aggregates In the previous examples, each <md:EntityDescriptor> element is shown to be digitally signed. In practice, however, multiple <md:EntityDescriptor> elements are grouped together under an <md:EntitiesDescriptor> element with a single digital signature over the entire aggregate: <md:EntitiesDescriptor validUntil= \"2013-03-22T23:00:00Z\" xmlns:md= \"urn:oasis:names:tc:SAML:2.0:metadata\" xmlns:saml= \"urn:oasis:names:tc:SAML:2.0:assertion\" xm",
+  "full_content": "...\n...\nting a man-in-the-middle attack . Metadata aggregates In the previous examples, each <md:EntityDescriptor> element is shown to be digitally signed. In practice, however, multiple <md:EntityDescriptor> elements are grouped together under an <md:EntitiesDescriptor> element with a single digital signature over the entire aggregate: <md:EntitiesDescriptor validUntil= \"2013-03-22T23:00:00Z\" xmlns:md= \"urn:oasis:names:tc:SAML:2.0:metadata\" xmlns:saml= \"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:ds= \"http://www.w3.org/2000/09/xmldsig#\" > <!-- insert ds:Signature element (omitted) --> <md:EntityDescriptor entityID= \"https://idp.example.org/SAML2\" > ... </md:EntityDescriptor> <md:EntityDescriptor e\n...\n provider. Moreover, since the assertion is signed, the user can push this assertion to a relying party, and as long as the user can prove possession of the corresponding private key (hence the name \"holder-of-key\"), the relying party can be assured that the assertion is authentic. SAML 2.0 metadata Quite literally, metadata is what makes SAML work (or work well). Some important uses of metadata include: A service provider prepares to transmit a <samlp:AuthnRequest> element to an identity provider via the browser. How does the service provider know the identity provider is authentic and not some evil identity provider trying to phish the user's password? The service provider consults its lis\n...\ner via the browser. How does the service provider know the identity provider is authentic and not some evil identity provider trying to phish the user's password? The service provider consults its list of trusted identity providers in metadata before issuing an authentication request. In the previous scenario, how does the service provider know where to send the user with the authentication request? The service provider looks up a pre-arranged endpoint location of the trusted identity provider in metadata . An identity provider receives a <samlp:AuthnRequest> element from a service provider via the browser. How does the identity provider know the service provider is authentic and not some ev",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SAML 2.0",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/SAML_2.0",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

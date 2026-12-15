@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Python Release Python 3.15.0 | Python.org",
+  "url": "https://www.python.org/downloads/release/python-3150/",
+  "snippet": "Python 3.15.0 is the newest major release of the Python programming language, and it contains many new features and optimisations compared to Python 3.14, in 5,643 commits from 1,012 contributors.\n...\nPython Release Python 3.15.0 | Python.org Notice: This page displays a fallback because interactive scripts did not run. Possible causes include disabled JavaScript or failure to load scripts or stylesheets. Note: Python 3.15.0 has been superseded by Python 3.15.3 . Release date: Oct. 9, 2026 This ",
+  "full_content": "Python 3.15.0 is the newest major release of the Python programming language, and it contains many new features and optimisations compared to Python 3.14, in 5,643 commits from 1,012 contributors.\n...\nPython Release Python 3.15.0 | Python.org Notice: This page displays a fallback because interactive scripts did not run. Possible causes include disabled JavaScript or failure to load scripts or stylesheets. Note: Python 3.15.0 has been superseded by Python 3.15.3 . Release date: Oct. 9, 2026 This is the stable release of Python 3.15.0 Python 3.15.0 is the newest major release of the Python programming language, and it contains many new features and optimisations compared to Python 3.14, in 5,643 commits from 1,012 contributors. Major new features of the 3.15 series, compared to 3.14 Some of the major new features and changes in Python 3.15 are: Interpreter improvements PEP 810 : Explicit la\n...\n3 commits from 1,012 contributors. Major new features of the 3.15 series, compared to 3.14 Some of the major new features and changes in Python 3.15 are: Interpreter improvements PEP 810 : Explicit lazy imports for faster startup times PEP 814 : Add frozendict built-in type PEP 661 : Add sentinel built-in type PEP 798 : Unpacking in comprehensions PEP 686 : Python now uses UTF-8 as the default encoding PEP 829 : Package startup configuration files The experimental JIT compiler has been significantly upgraded, with 7-8% geometric mean performance improvement on x86-64 Linux over the standard interpreter, and 11-12% speedup on AArch64 macOS over the tail-calling interpreter Improved error mess\n...\ns with TypeForm PEP 800 : Disjoint bases in the type system C API improvements PEP 803, 820, 793 : Stable ABI for free-threaded builds and related C API PEP 782 : A new PyBytesWriter C API to create a Python bytes object PEP 788 : Protection against finalization in the C API Build changes PEP 831 : Frame pointers are enabled by default for improved system-level observability Release changes The official Windows 64-bit binaries now use the tail-calling interpreter The official macOS binaries now install free-threading support by default For more details on the changes to Python 3.15, see What’s new in Python 3.15 . Attention macOS 27.0 IDLE or tkinter users When running IDLE or other GUI appl",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Python Release Python 3.15.0 | Python.org",
+   "source": "https://www.python.org/downloads/release/python-3150/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Dynamic equivalent to the import statement in Python 3.15+",
+  "url": "https://stackoverflow.com/questions/80017098/dynamic-equivalent-to-the-import-statement-in-python-3-15",
+  "snippet": "importlib.import_module() was a dynamic equivalent* to the import statement. Starting from Python 3.15+, the bare import statement (i.e. without the lazy keyword) can perform lazy imports . Given: import sys sys.set_lazy_imports('all') # both `import` and `lazy import` become potentially lazy Then: import json print(globals()['json']) # <lazy_import 'json'> Thus, the import stmt binds a ModuleType (eager module) or a LazyImportType (lazy module) depending on lazy settings. However, the import_mo",
+  "full_content": "importlib.import_module() was a dynamic equivalent* to the import statement. Starting from Python 3.15+, the bare import statement (i.e. without the lazy keyword) can perform lazy imports . Given: import sys sys.set_lazy_imports('all') # both `import` and `lazy import` become potentially lazy Then: import json print(globals()['json']) # <lazy_import 'json'> Thus, the import stmt binds a ModuleType (eager module) or a LazyImportType (lazy module) depending on lazy settings. However, the import_module() func returns only a ModuleType (eager module) regardless of lazy settings. Given the previous sys.set_lazy_imports setup: json = importlib.import_module('json') print(globals()['json']) # <module 'json' from 'C:\\\\Program Files\\\\Python315\\\\Lib\\\\json\\\\__init__.py'> Same for the now-discouraged __import__() and importlib.__import__() . Is there a func that returns a ModuleType or a LazyImportType depending on lazy settings? Such a func would be a dynamic equivalent to the import statement in Python 3.15+. Note: there is already a dynamic equivalent to the lazy import statement in Python 3.15+ - __lazy_import__ . ( source ) The lazy import stmt binds a LazyImportType or a ModuleType depending on lazy settings. Accordingly, the __lazy_import__() func returns a LazyImportType or a ModuleType depending on lazy settings. I'm looking for the equivalent of that but for the import statement. Thus, my question can approximately be condensed as: In Python 3.15+, lazy import ... is to ... = _",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Dynamic equivalent to the import statement in Python 3.15+",
+   "source": "https://stackoverflow.com/questions/80017098/dynamic-equivalent-to-the-import-statement-in-python-3-15",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Does modulefinder recognise lazy imports in Python 3.15+",
+  "url": "https://stackoverflow.com/questions/80021128/does-modulefinder-recognise-lazy-imports-in-python-3-15",
+  "snippet": "Python has a handy utility called modulefinder which determines the set of modules imported by a script. From its docs, it recognises explicit ( not dynamic ) imports, including nested and conditional imports. But does it support Python 3.15's new explicit lazy imports ? I have not found any official confirmation of this.",
+  "full_content": "Python has a handy utility called modulefinder which determines the set of modules imported by a script. From its docs, it recognises explicit ( not dynamic ) imports, including nested and conditional imports. But does it support Python 3.15's new explicit lazy imports ? I have not found any official confirmation of this.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Does modulefinder recognise lazy imports in Python 3.15+",
+   "source": "https://stackoverflow.com/questions/80021128/does-modulefinder-recognise-lazy-imports-in-python-3-15",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Pending removal in Python 3.15",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/deprecations/pending-removal-in-3.15",
+  "snippet": "...removal in\n...\nPending removal in Python 3.15 Pending removal in Python 3.15 The import system: Setting __cached__ on a module while failing to set __spec__.cached is deprecated. In Python 3.15, __cached__ will cease to be set or take into consideration by the import system or standard library. ( gh-97879 ) Setting __package__ on a module while failing to set __spec__.parent is deprecated. In Python 3.15, __package__ will cease to be set or take into consideration by the import system or stan",
+  "full_content": "...removal in\n...\nPending removal in Python 3.15 Pending removal in Python 3.15 The import system: Setting __cached__ on a module while failing to set __spec__.cached is deprecated. In Python 3.15, __cached__ will cease to be set or take into consideration by the import system or standard library. ( gh-97879 ) Setting __package__ on a module while failing to set __spec__.parent is deprecated. In Python 3.15, __package__ will cease to be set or take into consideration by the import system or standard library. ( gh-97879 ) ctypes : The undocumented ctypes.SetPointerType() function has been deprecated since Python 3.13. http.server : The obsolete and rarely used CGIHTTPRequestHandler has been deprecated since Py\n...\nypedDict(\"TD\", {}) to create a TypedDict with zero field. The @typing.no_type_check_decorator decorator function has been deprecated since Python 3.13. After eight years in the typing module, it has yet to be supported by any major type checker. sre_compile , sre_constants and sre_parse modules. wave : The getmark() , setmark() and getmarkers() methods of the Wave_read and Wave_write classes have been deprecated since Python 3.13. zipimport : zipimport.zipimporter.load_module() has been deprecated since Python 3.10. Use exec_module() instead. ( gh-125746 .) © 2001 Python Software Foundation Licensed under the PSF License. https://docs.python.org/3.15/deprecations/pending-removal-in-3.15.html\n...\n-97879 ) ctypes : The undocumented ctypes.SetPointerType() function has been deprecated since Python 3.13. http.server : The obsolete and rarely used CGIHTTPRequestHandler has been deprecated since Python 3.13. No direct replacement exists. Anything is better than CGI to interface a web server with a request handler. The --cgi flag to the python -m http.server command-line interface has been deprecated since Python 3.13. importlib : load_module() method: use exec_module() instead. pathlib : .PurePath.is_reserved() has been deprecated since Python 3.13. Use os.path.isreserved() to detect reserved paths on Windows. platform : platform.java_ver() has been deprecated since Python 3.13. This func",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Pending removal in Python 3.15",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/deprecations/pending-removal-in-3.15",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Pending removal in Python 3.15",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/deprecations/c-api-pending-removal-in-3.15",
+  "snippet": "Pending removal in\n...\nr PyConfig_Get(\"legacy_windows_stdio\") instead. Py_FileSystemDefaultEncoding , Py_HasFileSystemDefaultEncoding : Use PyConfig.filesystem_encoding or PyConfig_Get(\"filesystem_encoding\") instead. Py_FileSystemDefaultEncodeErrors : Use PyConfig.filesystem_errors or PyConfig_Get(\"filesystem_errors\") instead. Py_UTF8Mode : Use PyPreConfig.utf8_mode or PyConfig_Get(\"utf8_mode\") instead. (see Py_PreInitialize() ) The Py_InitializeFromConfig() API should be used with PyConfig to s",
+  "full_content": "Pending removal in\n...\nr PyConfig_Get(\"legacy_windows_stdio\") instead. Py_FileSystemDefaultEncoding , Py_HasFileSystemDefaultEncoding : Use PyConfig.filesystem_encoding or PyConfig_Get(\"filesystem_encoding\") instead. Py_FileSystemDefaultEncodeErrors : Use PyConfig.filesystem_errors or PyConfig_Get(\"filesystem_errors\") instead. Py_UTF8Mode : Use PyPreConfig.utf8_mode or PyConfig_Get(\"utf8_mode\") instead. (see Py_PreInitialize() ) The Py_InitializeFromConfig() API should be used with PyConfig to set these options. Or PyConfig_Get() can be used to get these options at runtime. © 2001 Python Software Foundation Licensed under the PSF License. https://docs.python.org/3.15/deprecations/c-api-pending-removal-in-3.15.html\n...\nPending removal in Python 3.15 Pending removal in Python 3.15 The PyImport_ImportModuleNoBlock() : Use PyImport_ImportModule() instead. PyWeakref_GetObject() and PyWeakref_GET_OBJECT() : Use PyWeakref_GetRef() instead. The pythoncapi-compat project can be used to get PyWeakref_GetRef() on Python 3.12 and older. PyUnicode_AsDecodedObject() : Use PyCodec_Decode() instead. PyUnicode_AsDecodedUnicode() : Use PyCodec_Decode() instead; Note that some codecs (for example, “base64”) may return a type other than str , such as bytes . PyUnicode_AsEncodedObject() : Use PyCodec_Encode() instead. PyUnicode_AsEncodedUnicode() : Use PyCodec_Encode() instead; Note that some codecs (for example, “base64”) ma\n...\nding\") instead. Py_LegacyWindowsStdioFlag : Use PyConfig.legacy_windows_stdio or PyConfig_Get(\"legacy_windows_stdio\") instead. Py_FileSystemDefaultEncoding , Py_HasFileSystemDefaultEncoding : Use PyConfig.filesystem_encoding or PyConfig_Get(\"filesystem_encoding\") instead. Py_FileSystemDefaultEncodeErrors : Use PyConfig.filesystem_errors or PyConfig_Get(\"filesystem_errors\") instead. Py_UTF8Mode : Use PyPreConfig.utf8_mode or PyConfig_Get(\"utf8_mode\") instead. (see Py_PreInitialize() ) The Py_InitializeFromConfig() API should be used with PyConfig to set these options. Or PyConfig_Get() can be used to get these options at runtime. © 2001 Python Software Foundation Licensed under the PSF Licens",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Pending removal in Python 3.15",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/deprecations/c-api-pending-removal-in-3.15",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "3.15 copy -- Shallow and deep copy operations",
+  "url": "https://docs.python.org/2.0/lib/module-copy.html",
+  "snippet": "Because deep copy copies everything it may copy too much, e.g., administrative data structures that should be shared even between copies. The deepcopy() …\n...\n3.15 copy -- Shallow and deep copy operations Python Library Reference Previous: 3.14 shelve Up: 3. Python Runtime Services Next: 3.16 marshal 3.15 copy -- Shallow and deep copy operations This module provides generic (shallow and deep) copying operations. Interface summary: import copy x = copy.copy(y) # make a shallow copy of y x = copy.",
+  "full_content": "Because deep copy copies everything it may copy too much, e.g., administrative data structures that should be shared even between copies. The deepcopy() …\n...\n3.15 copy -- Shallow and deep copy operations Python Library Reference Previous: 3.14 shelve Up: 3. Python Runtime Services Next: 3.16 marshal 3.15 copy -- Shallow and deep copy operations This module provides generic (shallow and deep) copying operations. Interface summary: import copy x = copy.copy(y) # make a shallow copy of y x = copy.deepcopy(y) # make a deep copy of y For module specific errors, copy.error is raised. The difference between shallow and deep copying is only relevant for compound objects (objects that contain other objects, like lists or class instances): A shallow copy constructs a new compound object and then (to the extent possible) inserts references into it to the ob\n...\nmethods __copy__() and __deepcopy__() . The former is called to implement the shallow copy operation; no additional arguments are passed. The latter is called to implement the deep copy operation; it is passed one argument, the memo dictionary. If the __deepcopy__() implementation needs to make a deep copy of a component, it should call the deepcopy() function with the component as first argument and the memo dictionary as second argument. See Also: Module pickle : Discussion of the special methods used to support object state retrieval and restoration. Python Library Reference Previous: 3.14 shelve Up: 3. Python Runtime Services Next: 3.16 marshal See About this document... for information \n...\n __deepcopy__() . The former is called to implement the shallow copy operation; no additional arguments are passed. The latter is called to implement the deep copy operation; it is passed one argument, the memo dictionary. If the __deepcopy__() implementation needs to make a deep copy of a component, it should call the deepcopy() function with the component as first argument and the memo dictionary as second argument. See Also: Module pickle : Discussion of the special methods used to support object state retrieval and restoration. Python Library Reference Previous: 3.14 shelve Up: 3. Python Runtime Services Next: 3.16 marshal See About this document... for information on suggesting changes.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "3.15 copy -- Shallow and deep copy operations",
+   "source": "https://docs.python.org/2.0/lib/module-copy.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Python Release Python 3.15.3 | Python.org",
+  "url": "https://www.python.org/downloads/latest/python3.15/",
+  "snippet": "Python 3.15.3 is the third maintenance release of 3.15, containing around 423 bugfixes, build improvements and documentation changes from 169 contributors since 3.15.2.\n...\nPython Release Python 3.15.3 | Python.org Notice: This page displays a fallback because interactive scripts did not run. Possible causes include disabled JavaScript or failure to load scripts or stylesheets. Release date: Dec. 8, 2026 This is the third maintenance release of Python 3.15 Python 3.15.3 is the third maintenance ",
+  "full_content": "Python 3.15.3 is the third maintenance release of 3.15, containing around 423 bugfixes, build improvements and documentation changes from 169 contributors since 3.15.2.\n...\nPython Release Python 3.15.3 | Python.org Notice: This page displays a fallback because interactive scripts did not run. Possible causes include disabled JavaScript or failure to load scripts or stylesheets. Release date: Dec. 8, 2026 This is the third maintenance release of Python 3.15 Python 3.15.3 is the third maintenance release of 3.15, containing around 423 bugfixes, build improvements and documentation changes from 169 contributors since 3.15.2. Major new features of the 3.15 series, compared to 3.14 Some of the major new features and changes in Python 3.15 are: Interpreter improvements PEP 810 : Explicit lazy imports for faster startup times PEP 814 : Add frozendict built-in type PEP\n...\nared to 3.14 Some of the major new features and changes in Python 3.15 are: Interpreter improvements PEP 810 : Explicit lazy imports for faster startup times PEP 814 : Add frozendict built-in type PEP 661 : Add sentinel built-in type PEP 798 : Unpacking in comprehensions PEP 686 : Python now uses UTF-8 as the default encoding PEP 829 : Package startup configuration files The experimental JIT compiler has been significantly upgraded, with 7-8% geometric mean performance improvement on x86-64 Linux over the standard interpreter, and 11-12% speedup on AArch64 macOS over the tail-calling interpreter Improved error messages Significant improvements in the standard library PEP 799 : Tachyon: High \n...\nll the installable packages available as part of this release, including file URLs and hashes, but is not required to install the latest release. The traditional installer will remain available throughout the 3.14 and 3.15 releases. More resources Online documentation PEP 790 , 3.15 release schedule Report bugs at https://github.com/python/cpython/issues Help fund Python directly (or via GitHub Sponsors ) and support the Python community Enjoy the new release Thanks to all of the many volunteers who help make Python development and these releases possible! Please consider supporting our efforts by volunteering yourself or through organisation contributions to the Python Software Foundation .",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Python Release Python 3.15.3 | Python.org",
+   "source": "https://www.python.org/downloads/latest/python3.15/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Python 3.15's JIT is now back on track",
+  "url": "https://fidget-spinner.github.io/posts/jit-on-track.html",
+  "snippet": "\n...\nZheaoli, Tomas Roun, Reiden Ong, Donghee Na, and I am probably missing a few more. I’m going to cover a lesser talked about part of a JIT: the people, and a bit of luck. If you want the technical details of how we did it, it’s here Part 1: A community-led JIT The Faster CPython team lost its main sponsor in 2025. I immediately raised the idea of community stewardship . At the time, I was pretty uncertain this would work. JIT projects are not known to be good for new contributors. It histori",
+  "full_content": "\n...\nZheaoli, Tomas Roun, Reiden Ong, Donghee Na, and I am probably missing a few more. I’m going to cover a lesser talked about part of a JIT: the people, and a bit of luck. If you want the technical details of how we did it, it’s here Part 1: A community-led JIT The Faster CPython team lost its main sponsor in 2025. I immediately raised the idea of community stewardship . At the time, I was pretty uncertain this would work. JIT projects are not known to be good for new contributors. It historically requires a lot of prior expertise. At the CPython core sprint in Cambridge, the JIT core team met, and we wrote a plan for a 5% faster JIT by 3.15 and a 10% faster JIT by 3.16, with free-threading su\n...\nPython 3.15’s JIT is now back on track | Ken Jin’s Blog Ken Jin's Blog Python 3.15’s JIT is now back on track 17 Mar 2026 (JIT performance as of 17 March (PST). Lower is better versus interpreter. Image credits to https://doesjitgobrrr.com/). Great news—we’ve hit our (very modest) performance goals for the CPython JIT over a year early for macOS AArch64, and a few months early for x86_64 Linux. The 3.15 alpha JIT is about 11-12% faster on macOS AArch64 than the tail calling interpreter, and 5-6% faster than the standard interpreter on x86_64 Linux. These numbers are geometric means and are preliminary. The actual range is something like a 20% slowdown to over 100% speedup (ignoring the unpac\n...\n faster than the standard interpreter on x86_64 Linux. These numbers are geometric means and are preliminary. The actual range is something like a 20% slowdown to over 100% speedup (ignoring the unpack_sequence microbenchmark). We don’t have proper free-threading support yet, but we’re aiming for that in 3.15/3.16. The JIT is now back on track. I cannot overstate how tough this was . There was a point where I was seriously wondering if the JIT project would ever produce meaningful speedups. To recap, the original CPython JIT had practically no speedups: 8 months ago I posted a JIT reflections article on how the original CPython JIT in 3.13 and 3.14 was often slower than the interpreter. That",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Python 3.15's JIT is now back on track",
+   "source": "https://fidget-spinner.github.io/posts/jit-on-track.html",
+   "engine": "hackernews",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

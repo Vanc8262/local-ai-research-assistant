@@ -1,0 +1,435 @@
+{
+  "summary": {
+    "statements": 18,
+    "cited": 18,
+    "uncited": 0,
+    "supported": 17,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.056,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Speculative decoding accelerates large language model text generation by allowing the system to predict several tokens at once rather than generating them one by one .",
+      "raw": "Speculative decoding accelerates large language model text generation by allowing the system to predict several tokens at once rather than generating them one by one [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A small fast draft model first predicts several likely next tokens, which are then verified in parallel with a single pass through the larger target model .",
+      "raw": "A small fast draft model first predicts several likely next tokens, which are then verified in parallel with a single pass through the larger target model [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Correct guesses are kept and the first wrong one is fixed, so the final output matches what the large model would have produced on its own .",
+      "raw": "Correct guesses are kept and the first wrong one is fixed, so the final output matches what the large model would have produced on its own [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This technique moves from sequential token generation to predicting multiple tokens per iteration, thereby reducing the total number of decoding iterations required .",
+      "raw": "This technique moves from sequential token generation to predicting multiple tokens per iteration, thereby reducing the total number of decoding iterations required [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By having the draft model propose multiple tokens that a larger target model verifies in parallel, speculative decoding reduces decoding iterations while preserving output accuracy .",
+      "raw": "By having the draft model propose multiple tokens that a larger target model verifies in parallel, speculative decoding reduces decoding iterations while preserving output accuracy [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard autoregressive generation processes tokens sequentially, requiring a full forward pass for each single token, whereas speculative decoding avoids this bottleneck by proposing continuations using either a separate draft model or internal heads like Multi-Token Prediction (MTP) .",
+      "raw": "Standard autoregressive generation processes tokens sequentially, requiring a full forward pass for each single token, whereas speculative decoding avoids this bottleneck by proposing continuations using either a separate draft model or internal heads like Multi-Token Prediction (MTP) [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The mechanism involves a draft-verify workflow where the verification step preserves the target model's sampling distribution, ensuring that temperature and top-p settings behave exactly as they would without speculation .",
+      "raw": "The mechanism involves a draft-verify workflow where the verification step preserves the target model's sampling distribution, ensuring that temperature and top-p settings behave exactly as they would without speculation [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Typical reported speedups range from 2x to 3x for latency-sensitive, low-concurrency generation, with some implementations achieving 20-50% speedups with zero quality loss .",
+      "raw": "Typical reported speedups range from 2x to 3x for latency-sensitive, low-concurrency generation, with some implementations achieving 20-50% speedups with zero quality loss [1][2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Newer methods such as QuantSpec maintain high acceptance rates above 90% and reliably provide consistent end-to-end speedups up to approximately 2.5 times .",
+      "raw": "Newer methods such as QuantSpec maintain high acceptance rates above 90% and reliably provide consistent end-to-end speedups up to approximately 2.5 times [5][6].",
+      "citations": [
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In specific benchmarks, CXL-SpecKV achieves up to 3.2 times higher throughput compared to GPU-only baselines when utilizing disaggregated KV-cache architectures .",
+      "raw": "In specific benchmarks, CXL-SpecKV achieves up to 3.2 times higher throughput compared to GPU-only baselines when utilizing disaggregated KV-cache architectures [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The effectiveness of speculative decoding depends heavily on the acceptance rate, which is the ratio of accepted draft tokens to the total number of tokens generated .",
+      "raw": "The effectiveness of speculative decoding depends heavily on the acceptance rate, which is the ratio of accepted draft tokens to the total number of tokens generated [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If the acceptance rate drops below 40%, the overhead becomes significant enough that speculative decoding should be disabled for that request .",
+      "raw": "If the acceptance rate drops below 40%, the overhead becomes significant enough that speculative decoding should be disabled for that request [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The draft model forward pass time should ideally remain below 20% of the target model time to ensure the speedup is beneficial .",
+      "raw": "The draft model forward pass time should ideally remain below 20% of the target model time to ensure the speedup is beneficial [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Verification time typically accounts for 42-95% of the cycle time, indicating that the bulk of the computational effort still lies in verifying the draft predictions .",
+      "raw": "Verification time typically accounts for 42-95% of the cycle time, indicating that the bulk of the computational effort still lies in verifying the draft predictions [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While speculative decoding significantly improves time-to-first-token for interactive applications, it offers minimal cost benefit for batch processing where GPUs are already saturated .",
+      "raw": "While speculative decoding significantly improves time-to-first-token for interactive applications, it offers minimal cost benefit for batch processing where GPUs are already saturated [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Advanced implementations utilize techniques like hierarchical quantized KV caches to accelerate self-speculative decoding and reduce memory requirements .",
+      "raw": "Advanced implementations utilize techniques like hierarchical quantized KV caches to accelerate self-speculative decoding and reduce memory requirements [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Other strategies include leveraging Compute Express Link interconnects and FPGA accelerators to offload KV-caches to remote memory, which can reduce memory bandwidth requirements by up to 4 times .",
+      "raw": "Other strategies include leveraging Compute Express Link interconnects and FPGA accelerators to offload KV-caches to remote memory, which can reduce memory bandwidth requirements by up to 4 times [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Model design choices such as embedding MTP heads directly into the target model allow for speculative decoding without managing a separate draft model .",
+      "raw": "Model design choices such as embedding MTP heads directly into the target model allow for speculative decoding without managing a separate draft model [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Speculative decoding accelerates large language model text generation by allowing the system to predict several tokens at once rather than generating them one by one .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942782,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A small fast draft model first predicts several likely next tokens, which are then verified in parallel with a single pass through the larger target model .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960615,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Correct guesses are kept and the first wrong one is fixed, so the final output matches what the large model would have produced on its own .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933108,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This technique moves from sequential token generation to predicting multiple tokens per iteration, thereby reducing the total number of decoding iterations required .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968079,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By having the draft model propose multiple tokens that a larger target model verifies in parallel, speculative decoding reduces decoding iterations while preserving output accuracy .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971751,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard autoregressive generation processes tokens sequentially, requiring a full forward pass for each single token, whereas speculative decoding avoids this bottleneck by proposing continuations using either a separate draft model or internal heads like Multi-Token Prediction (MTP) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92207,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The mechanism involves a draft-verify workflow where the verification step preserves the target model's sampling distribution, ensuring that temperature and top-p settings behave exactly as they would without speculation .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932081,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Typical reported speedups range from 2x to 3x for latency-sensitive, low-concurrency generation, with some implementations achieving 20-50% speedups with zero quality loss .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.084 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.083881,
+      "missing": [
+        "2x"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Typical reported speedups range from 2x to 3x for latency-sensitive, low-concurrency generation, with some implementations achieving 20-50% speedups with zero quality loss .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.010 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.009606,
+      "missing": [
+        "20",
+        "50"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Newer methods such as QuantSpec maintain high acceptance rates above 90% and reliably provide consistent end-to-end speedups up to approximately 2.5 times .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953828,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Newer methods such as QuantSpec maintain high acceptance rates above 90% and reliably provide consistent end-to-end speedups up to approximately 2.5 times .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965857,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In specific benchmarks, CXL-SpecKV achieves up to 3.2 times higher throughput compared to GPU-only baselines when utilizing disaggregated KV-cache architectures .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.899685,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The effectiveness of speculative decoding depends heavily on the acceptance rate, which is the ratio of accepted draft tokens to the total number of tokens generated .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.898; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.898023,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the acceptance rate drops below 40%, the overhead becomes significant enough that speculative decoding should be disabled for that request .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939397,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The draft model forward pass time should ideally remain below 20% of the target model time to ensure the speedup is beneficial .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.980; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980053,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Verification time typically accounts for 42-95% of the cycle time, indicating that the bulk of the computational effort still lies in verifying the draft predictions .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961438,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While speculative decoding significantly improves time-to-first-token for interactive applications, it offers minimal cost benefit for batch processing where GPUs are already saturated .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937343,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced implementations utilize techniques like hierarchical quantized KV caches to accelerate self-speculative decoding and reduce memory requirements .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.758; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.757694,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Other strategies include leveraging Compute Express Link interconnects and FPGA accelerators to offload KV-caches to remote memory, which can reduce memory bandwidth requirements by up to 4 times .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.803; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.802625,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Model design choices such as embedding MTP heads directly into the target model allow for speculative decoding without managing a separate draft model .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939768,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

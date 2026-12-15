@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 43,
+    "uncited": 0,
+    "supported": 38,
+    "partial": 5,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.884,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 39,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 42,
+    "uncited": 0,
+    "supported": 42,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 42,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "Terraform state refers to the data Terraform uses to map real-world resources to your configuration files, and backends are responsible for storing this state while providing an API for state locking .",
+      "after": "Backends are responsible for storing state and providing an API for state locking [3].",
+      "reason": "The source confirms the second half of the claim regarding backends but does not contain text defining what 'state' refers to."
+    },
+    {
+      "action": "removed",
+      "before": "State locking happens automatically on all operations that could write state if supported by your backend .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.59, confidence 0.02); The passage explicitly states that state locking occurs automatically for write operations when supported by the backend."
+    },
+    {
+      "action": "cited",
+      "before": "If supported by your backend, Terraform will lock your state for all operations that could write state, which prevents others from acquiring the lock and potentially corrupting your state .",
+      "after": "If supported by your backend, Terraform will lock your state for all operations that could write state, which prevents others from acquiring the lock and potentially corrupting your state [1].",
+      "reason": "The source explicitly states the claim as written."
+    },
+    {
+      "action": "rewritten",
+      "before": "The new configuration for S3 locking is cleaner and no longer requires a DynamoDB table reference .",
+      "after": "The new configuration for S3 locking is cleaner [10].",
+      "reason": "the model's quote is not in the source: The text explicitly states the new configuration is cleaner and eliminates the need for a DynamoDB table reference."
+    },
+    {
+      "action": "rewritten",
+      "before": "The DynamoDB Lock Client uses a dedicated DynamoDB table to track locks, where each lock is represented as an item with key attributes identifying the resource, lease duration, heartbeat, and TTL .",
+      "after": "The DynamoDB Lock Client uses a dedicated DynamoDB table to track locks, where each lock is represented as an item with key attributes identifying the resource, lease duration, and heartbeat [26].",
+      "reason": "The source confirms the use of a dedicated table and lists most attributes (partition key, lease duration, heartbeat), but does not explicitly mention 'TTL' in the provided text, though it describes expiration behavior."
+    }
+  ]
+}

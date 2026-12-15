@@ -1,0 +1,154 @@
+{
+  "before": {
+    "claims": 113,
+    "uncited": 0,
+    "supported": 93,
+    "partial": 13,
+    "unsupported": 7,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.823,
+    "dangling_citations": 0,
+    "doubted": 7,
+    "decider_errors": 0,
+    "decider_calls": 100,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 96,
+    "uncited": 0,
+    "supported": 96,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 96,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "ReAct prompting ReAct prompting is a specifi . ng that loop, such as a maximum number of loops, or instruct the agent to end its reasoning process whenever it feels it has arrived at the correct final output .",
+      "after": "",
+      "reason": "The source confirms ReAct prompting guides the ReAct loop but does not explicitly mention 'specifying a maximum number of loops' or instructing the agent to end when the correct output is found, though it notes ending conditions are an important consideration."
+    },
+    {
+      "action": "removed",
+      "before": "ReAct Prompting: Reasoning and Acting in AI | Ultralytics Introducing Ultralytics VLM: Try it now Detect objects with no training data, up to 12x faster than frontier VLMs.",
+      "after": "",
+      "reason": "The provided text explains the concept of ReAct Prompting but does not contain the specific marketing claims regarding 'Ultralytics VLM', detecting objects without training data, or being 12x faster than frontier VLMs."
+    },
+    {
+      "action": "removed",
+      "before": "The reasoning plans and tracks the actions . gainst 29.4% for chain-of-thought, while on the Fever fact-checking task it led with 60.9% accuracy against 56.3%.",
+      "after": "",
+      "reason": "the decider doubts it (p 0.68, confidence 0.10); The passage explicitly states the exact statistics mentioned in the claim regarding performance on both tasks."
+    },
+    {
+      "action": "rewritten",
+      "before": "You can find the notebook for this code here: https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/notebooks/react.ipynb (opens in a new tab) Related Learning Course Prompt Engineering for LLMs Master ReAct prompting, chain-of-thought, and advanced reasoning techniques for complex tasks .",
+      "after": "You can find the notebook for this code here: https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/notebooks/react.ipynb [3].",
+      "reason": "the decider doubts it (p 0.49, confidence 0.00); The passage explicitly states the URL where the notebook for the code can be found, matching the claim exactly."
+    },
+    {
+      "action": "removed",
+      "before": "Intermediate 5 hours Explore All Courses Discover our full catalog of AI and LL .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.02, confidence 0.84); The passage explicitly states the duration is 'Intermediate 5 hours' and the description matches the claim."
+    },
+    {
+      "action": "removed",
+      "before": "Browse Academy Progr .",
+      "after": "",
+      "reason": "The text contains fragments of the phrase 'Browse Academy Program' but not the complete claim as written."
+    },
+    {
+      "action": "removed",
+      "before": "Am-Aided Language Models Reflexion .",
+      "after": "",
+      "reason": "The passages mention 'Program-Aided Language Models' and 'Reflexion' as separate items in a list but do not state that language models are 'Am-Aided'."
+    },
+    {
+      "action": "removed",
+      "before": "ReAct Prompting | Prompt Engineering Guide<!-- --> 🚀 Learn to build apps with Claude Code!",
+      "after": "",
+      "reason": "The passages are promotional text for a course and do not contain the specific research content required to support the citation claim."
+    },
+    {
+      "action": "removed",
+      "before": "Use PROMPTING for 20% off Enroll now → Prompt Engineering Introduction LLM Settings Basics of Prompting Prompt Elements General Tips for Designing Prompts Examples of Prompts Prompting Techniques Zero-shot Prompting Few-shot Prompting Chain-of-Thought Prompting Meta Prompting Self-Consistency Generate Knowledge Prompting Prompt Chaining Tree of Thoughts Retrieval Augmented Generation Automatic Reasoning and Tool-use Automatic Prompt Engineer Active-Prompt Directional Stimulus Prompting Program-Aided Language Models ReAct Reflexion Multimodal CoT Graph Prompting AI Agents Introduction to Agents Agent Co .",
+      "after": "",
+      "reason": "The provided text contains promotional content and an overview of ReAct prompting but does not mention a specific discount offer of '20% off'."
+    },
+    {
+      "action": "removed",
+      "before": "By the end, you will be able to articulate the five clinical reasons to stop CPR, recognize the warning signs that distinguish each one, and explain your decision to . ed under the acls algorithm , from lay responders to paramedics, eventually faces the hardest question in resuscitation science: when is continuing compressions no longer helping the patient? .",
+      "after": "",
+      "reason": "The source text contains fragmented sentences where the specific verb 'decide' is cut off, making it impossible to confirm the full claim as stated."
+    },
+    {
+      "action": "removed",
+      "before": "You will see how exhaustion, return of spontaneous circulation, transfer of care . y members during prolonged events.",
+      "after": "",
+      "reason": "The passage lists the specific items mentioned in the claim as factors within a decision tree, but omits the 'y members' phrase found in the original claim."
+    },
+    {
+      "action": "removed",
+      "before": "CPR: upcoming dates and official changes Updated Nov 30, 2026: Exam fee (AHA HeartCode BLS (blended)) is now $38.00 (previ .",
+      "after": "",
+      "reason": "The source mentions an updated fee but does not specify a previous price to compare against, so it cannot confirm the claim that the previous fee was different."
+    },
+    {
+      "action": "rewritten",
+      "before": "Function calling is a mechanism where you describe available functions (tools) to an LLM, and the model c . completed maximum iterations.\" Error Handling and Edge Cases Production function calling requires robust error handling .",
+      "after": "Production function calling requires robust error handling [6].",
+      "reason": "The source supports the definition of function calling but indicates the text was cut off mid-sentence regarding the model's action."
+    },
+    {
+      "action": "removed",
+      "before": "Handling Malformed Arguments import json def safe_execute_tool (tool_call, available_functions: dict ) -> dict : \"\"\"Execute a tool call with comprehensive error handling.\"\"\" func_name = tool_call.function.name # Validate function exists if func_name not in available_functions: return { \"error\" : f \"Function ' { func_name } ' not found.",
+      "after": "",
+      "reason": "the decider doubts it (p 0.73, confidence 0.15); The passage provides the exact code snippet and section title matching the claim."
+    },
+    {
+      "action": "removed",
+      "before": "Available: {list (available_functions.keys()) } \" } # Parse arguments safely try : func_args = json.loads(tool_call. . e (e). __name__} : { e } \" } if attempt < max_retries - 1 : wait = backoff_factor * ( 2 attempt) time.sleep(wait) return { \"error\" : f \"Failed after { max_retries } attempts.",
+      "after": "",
+      "reason": "The source text contains severe corruption and missing characters that make the specific claim string unrecognizable and unverifiable."
+    },
+    {
+      "action": "removed",
+      "before": "Detect and break these cycles : from collections import Counter class LoopDetector : def __init__ (self, max_repeated_calls: int = 3 ): self .call_history: list[ str ] = [] self .max_repeated = max_repeated_calls def record_call (self, function_name: str , arguments: str ) -> bool : \"\"\"Record a call and return True if a loop is detected.\"\"\" call_key = f \" { function_name } : { argument .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.34, confidence 0.07); The source text explicitly provides the code snippet for the LoopDetector class as instructed to detect and break cycles."
+    },
+    {
+      "action": "removed",
+      "before": "We'll cover OpenAI, Anthropic, and open-source implementations, then move into advanced patterns: parallel execution, str . ool schemas that models understand, and how to build reliable execution loops .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.04, confidence 0.75); The passage explicitly lists the same vendors and advanced patterns mentioned in the claim."
+    },
+    {
+      "action": "removed",
+      "before": "Learn how AI agent function calling works, which models support it in 2026, how it relates to MCP and tool use, and best practices for enterprises . any tools across models Agent frameworks Tools wrapped in framework abstractions Custom multi-step agents built in code What Changed in Late 2026: Stateless MCP, Tool Security and the EU AI Act Three developments matter most for teams building function-calling agents as 2026 closes .",
+      "after": "",
+      "reason": "The passage confirms the specific developments listed in the claim but does not provide information on which models support function calling in 2026."
+    },
+    {
+      "action": "rewritten",
+      "before": "Maintainers have also moved to a six-month release schedule, with the next version targeted for March . e, and any MCP-compatible model or agent can find and call its tools, so a change to a tool means updating one server instead of every application .",
+      "after": "Maintainers have also moved to a six-month release schedule, with the next version targeted for March [8].",
+      "reason": "the decider doubts it (p 0.55, confidence 0.01); The passage explicitly states the claim regarding the new six-month release schedule and the March target date."
+    },
+    {
+      "action": "removed",
+      "before": "Approach How tools are defined Best for Native function calling JSON schemas sent with each API request Single-model apps with a few tools MCP servers Tools exposed once through a standard protocol Agents that use many tools across models Agent frameworks Tools wrapped in framework abstractions Custom multi-step agents built in code What Changed in Late 2026: Stateless MCP, Tool Security and the EU AI Act Three . cess and task automation.",
+      "after": "",
+      "reason": "The passage mentions the title containing these changes but does not provide the specific details about stateless MCP or the EU AI Act found in the claim."
+    }
+  ]
+}

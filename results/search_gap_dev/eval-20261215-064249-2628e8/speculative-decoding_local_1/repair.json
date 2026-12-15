@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 23,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 3,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.783,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "This mechanism ensures that the final output matches what the large model would have produced on its own without sacrificing accuracy .",
+      "after": "This mechanism ensures that the final output matches what the large model would have produced on its own without sacrificing accuracy [7].",
+      "reason": "The source explicitly states that the method reduces iterations while preserving output accuracy, which matches the claim."
+    },
+    {
+      "action": "removed",
+      "before": "VariInfer builds a tree of candidate continuations using multiple small language models jointly, keeping the longest valid path after parallel verification .",
+      "after": "",
+      "reason": "The provided text discusses SpecInfer and Medusa but does not mention 'VariInfer'."
+    },
+    {
+      "action": "removed",
+      "before": "The draft model's forward pass time should ideally remain less than 20% of the target model's time to maintain efficiency .",
+      "after": "",
+      "reason": "The source states that speculative decoding provides 20-50% speedups overall and mentions specific scenarios where the draft model's overhead approaches the target's forward pass time, but it does not explicitly state that the draft model's forward pass time must remain less than 20% of the target model's time to maintain efficiency."
+    },
+    {
+      "action": "removed",
+      "before": "Asymmetric bit splitting strategies, such as K8V4 versus K4V8, show that key precision is more sensitive to quantization changes than value precision .",
+      "after": "",
+      "reason": "The source supports the claim for 'naive per-token quantizers' but notes that this sensitivity difference disappears when using grouped per-channel keys."
+    },
+    {
+      "action": "removed",
+      "before": "Overall, memory-efficient speculative decoding can reduce draft cache memory by approximately 66% while maintaining near-original acceptance rates .",
+      "after": "",
+      "reason": "source does not mention 66%; The passage explicitly states the 66.20% reduction in draft cache memory and the minimal drop in mean acceptance (1.36%), which supports the claim of reducing memory by approximately 66% while maintaining near-original acceptance rates."
+    }
+  ]
+}

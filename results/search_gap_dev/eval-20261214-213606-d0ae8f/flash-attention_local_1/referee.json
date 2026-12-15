@@ -1,0 +1,488 @@
+{
+  "summary": {
+    "statements": 22,
+    "cited": 22,
+    "uncited": 0,
+    "supported": 22,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Transformers are slow and memory-hungry on long sequences because the time and memory complexity of self-attention are quadratic in sequence length .",
+      "raw": "Transformers are slow and memory-hungry on long sequences because the time and memory complexity of self-attention are quadratic in sequence length [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Approximate attention methods have attempted to address this problem by trading off model quality to reduce the compute complexity, but often do not achieve wall-clock speedup .",
+      "raw": "Approximate attention methods have attempted to address this problem by trading off model quality to reduce the compute complexity, but often do not achieve wall-clock speedup [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "We argue that a missing principle is making attention algorithms IO-aware -- accounting for reads and writes between levels of GPU memory .",
+      "raw": "We argue that a missing principle is making attention algorithms IO-aware -- accounting for reads and writes between levels of GPU memory [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the number of memory reads/writes between GPU high bandwidth memory (HBM) and GPU on-chip SRAM .",
+      "raw": "We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the number of memory reads/writes between GPU high bandwidth memory (HBM) and GPU on-chip SRAM [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "We analyze the IO complexity of FlashAttention, showing that it requires fewer HBM accesses than standard attention, and is optimal for a range of SRAM sizes .",
+      "raw": "We analyze the IO complexity of FlashAttention, showing that it requires fewer HBM accesses than standard attention, and is optimal for a range of SRAM sizes [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The core innovation of Flash Attention is processing attention in blocks while maintaining numerical stability through careful tracking of maximum values and partial sums .",
+      "raw": "The core innovation of Flash Attention is processing attention in blocks while maintaining numerical stability through careful tracking of maximum values and partial sums [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The algorithm achieves memory efficiency by never materializing the full attention matrix while still producing mathematically equivalent results to the standard attention mechanism .",
+      "raw": "The algorithm achieves memory efficiency by never materializing the full attention matrix while still producing mathematically equivalent results to the standard attention mechanism [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FlashAttention elaborated an approach to speed up attention on GPUs through minimizing memory reads/writes .",
+      "raw": "FlashAttention elaborated an approach to speed up attention on GPUs through minimizing memory reads/writes [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on the H100 GPU .",
+      "raw": "However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on the H100 GPU [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "We develop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to overlap overall computation and data movement via warp-specialization .",
+      "raw": "We develop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to overlap overall computation and data movement via warp-specialization [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "We also interleave block-wise matmul and softmax operations .",
+      "raw": "We also interleave block-wise matmul and softmax operations [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, we utilize block quantization and incoherent processing that leverages hardware support for FP8 low-precision .",
+      "raw": "Furthermore, we utilize block quantization and incoherent processing that leverages hardware support for FP8 low-precision [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FlashAttention-2 uses a synchronous execution model per warp, which was built for the older Ampere architecture .",
+      "raw": "FlashAttention-2 uses a synchronous execution model per warp, which was built for the older Ampere architecture [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On Hopper, FlashAttention-2 cannot use the new asynchronous hardware, resulting in the H100 card running at only 35% of theoretical peak .",
+      "raw": "On Hopper, FlashAttention-2 cannot use the new asynchronous hardware, resulting in the H100 card running at only 35% of theoretical peak [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FA1 established the core insight: recomputing attention on-chip is faster than reading a materialized attention matrix from HBM .",
+      "raw": "FA1 established the core insight: recomputing attention on-chip is faster than reading a materialized attention matrix from HBM [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FA2 improved the parallelism strategy so more of the GPU's threads were doing useful work .",
+      "raw": "FA2 improved the parallelism strategy so more of the GPU's threads were doing useful work [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FA3 added Hopper-specific features that FA2's kernel design couldn't use .",
+      "raw": "FA3 added Hopper-specific features that FA2's kernel design couldn't use [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FA4 targets Blackwell SM100 and is covered in the FlashAttention-4 guide .",
+      "raw": "FA4 targets Blackwell SM100 and is covered in the FlashAttention-4 guide [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Modern frameworks auto-detect the GPU architecture and select the appropriate version without any configuration needed . vLLM v0.6+ and SGLang v0.4+ pick FA3 on H100/H200, FA4 on B200/B300, and FA2 on A100/L40S without any configuration needed .",
+      "raw": "Modern frameworks auto-detect the GPU architecture and select the appropriate version without any configuration needed [7]. vLLM v0.6+ and SGLang v0.4+ pick FA3 on H100/H200, FA4 on B200/B300, and FA2 on A100/L40S without any configuration needed [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FlashAttention-3 shows its full power only on Hopper GPUs, namely H100 and H200 .",
+      "raw": "FlashAttention-3 shows its full power only on Hopper GPUs, namely H100 and H200 [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Older clusters need a hardware upgrade before switching kernels .",
+      "raw": "Older clusters need a hardware upgrade before switching kernels [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FlashAttention-3 requires CUDA 12.3 or newer and PyTorch 2.2 or newer, with CUDA 12.8 recommended .",
+      "raw": "FlashAttention-3 requires CUDA 12.3 or newer and PyTorch 2.2 or newer, with CUDA 12.8 recommended [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Transformers are slow and memory-hungry on long sequences because the time and memory complexity of self-attention are quadratic in sequence length .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95612,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Approximate attention methods have attempted to address this problem by trading off model quality to reduce the compute complexity, but often do not achieve wall-clock speedup .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.913537,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "We argue that a missing principle is making attention algorithms IO-aware -- accounting for reads and writes between levels of GPU memory .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.891; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.890828,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the number of memory reads/writes between GPU high bandwidth memory (HBM) and GPU on-chip SRAM .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949337,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "We analyze the IO complexity of FlashAttention, showing that it requires fewer HBM accesses than standard attention, and is optimal for a range of SRAM sizes .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942415,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The core innovation of Flash Attention is processing attention in blocks while maintaining numerical stability through careful tracking of maximum values and partial sums .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973474,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The algorithm achieves memory efficiency by never materializing the full attention matrix while still producing mathematically equivalent results to the standard attention mechanism .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966265,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FlashAttention elaborated an approach to speed up attention on GPUs through minimizing memory reads/writes .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956067,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, it has yet to take advantage of new capabilities present in recent hardware, with FlashAttention-2 achieving only 35% utilization on the H100 GPU .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.914145,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "We develop three main techniques to speed up attention on Hopper GPUs: exploiting asynchrony of the Tensor Cores and TMA to overlap overall computation and data movement via warp-specialization .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.915; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.914599,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "We also interleave block-wise matmul and softmax operations .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937907,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, we utilize block quantization and incoherent processing that leverages hardware support for FP8 low-precision .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.906477,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FlashAttention-2 uses a synchronous execution model per warp, which was built for the older Ampere architecture .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951772,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On Hopper, FlashAttention-2 cannot use the new asynchronous hardware, resulting in the H100 card running at only 35% of theoretical peak .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973928,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FA1 established the core insight: recomputing attention on-chip is faster than reading a materialized attention matrix from HBM .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968908,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FA2 improved the parallelism strategy so more of the GPU's threads were doing useful work .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964609,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FA3 added Hopper-specific features that FA2's kernel design couldn't use .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951936,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FA4 targets Blackwell SM100 and is covered in the FlashAttention-4 guide .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.871; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.871449,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Modern frameworks auto-detect the GPU architecture and select the appropriate version without any configuration needed . vLLM v0.6+ and SGLang v0.4+ pick FA3 on H100/H200, FA4 on B200/B300, and FA2 on A100/L40S without any configuration needed .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.804; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.804419,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FlashAttention-3 shows its full power only on Hopper GPUs, namely H100 and H200 .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.841; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.84096,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Older clusters need a hardware upgrade before switching kernels .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957049,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FlashAttention-3 requires CUDA 12.3 or newer and PyTorch 2.2 or newer, with CUDA 12.8 recommended .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968271,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

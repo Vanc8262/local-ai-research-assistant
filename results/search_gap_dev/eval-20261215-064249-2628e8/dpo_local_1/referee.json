@@ -1,0 +1,511 @@
+{
+  "summary": {
+    "statements": 23,
+    "cited": 23,
+    "uncited": 0,
+    "supported": 21,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.087,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Both PPO-based RLHF and Direct Preference Optimization (DPO) aim to align large language models with human preferences, but they differ fundamentally in their architecture, training stages, and optimization mechanisms .",
+      "raw": "Both PPO-based RLHF and Direct Preference Optimization (DPO) aim to align large language models with human preferences, but they differ fundamentally in their architecture, training stages, and optimization mechanisms [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PPO-based RLHF explicitly requires a separate reward model that is trained independently before policy optimization .",
+      "raw": "PPO-based RLHF explicitly requires a separate reward model that is trained independently before policy optimization [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, DPO implicitly derives the reward function directly from the preference likelihood within the policy model itself, eliminating the need for a separate reward model .",
+      "raw": "In contrast, DPO implicitly derives the reward function directly from the preference likelihood within the policy model itself, eliminating the need for a separate reward model [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sources confirm that PPO relies on an explicitly trained separate model ($r_\\phi$), whereas DPO bypasses this by treating the language model as secretly containing the reward function .",
+      "raw": "Sources confirm that PPO relies on an explicitly trained separate model ($r_\\phi$), whereas DPO bypasses this by treating the language model as secretly containing the reward function [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, DPO removes the intermediate step of explicit reward modeling found in the classic RLHF pipeline .",
+      "raw": "Consequently, DPO removes the intermediate step of explicit reward modeling found in the classic RLHF pipeline [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The classical RLHF approach involves three distinct training stages: Supervised Fine-Tuning (SFT), Reward Model (RM) training, and Reinforcement Learning (RL) tuning using PPO .",
+      "raw": "The classical RLHF approach involves three distinct training stages: Supervised Fine-Tuning (SFT), Reward Model (RM) training, and Reinforcement Learning (RL) tuning using PPO [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "DPO simplifies this process into two stages: SFT followed directly by DPO fine-tuning .",
+      "raw": "DPO simplifies this process into two stages: SFT followed directly by DPO fine-tuning [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By reparameterizing the reinforcement learning objective, DPO collapses the reward modeling and policy gradient steps into a single supervised-style objective on preference pairs .",
+      "raw": "By reparameterizing the reinforcement learning objective, DPO collapses the reward modeling and policy gradient steps into a single supervised-style objective on preference pairs [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This architectural shift allows DPO to eliminate the online rollout loop required by PPO, where the policy must sample fresh responses during training to score them against the reward model .",
+      "raw": "This architectural shift allows DPO to eliminate the online rollout loop required by PPO, where the policy must sample fresh responses during training to score them against the reward model [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PPO employs reinforcement learning algorithms that utilize a clipped surrogate objective, value networks (critics), and advantage estimation to optimize the policy against the reward model .",
+      "raw": "PPO employs reinforcement learning algorithms that utilize a clipped surrogate objective, value networks (critics), and advantage estimation to optimize the policy against the reward model [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "DPO, however, utilizes supervised learning techniques, specifically a binary cross-entropy loss (or classification-like loss) over preference pairs to directly increase the log-probability of chosen responses relative to rejected ones .",
+      "raw": "DPO, however, utilizes supervised learning techniques, specifically a binary cross-entropy loss (or classification-like loss) over preference pairs to directly increase the log-probability of chosen responses relative to rejected ones [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While PPO uses reinforcement learning machinery involving policy gradients and KL divergence penalties calculated via a value network, DPO achieves similar alignment goals using a simple classification loss without sampling from the policy during training .",
+      "raw": "While PPO uses reinforcement learning machinery involving policy gradients and KL divergence penalties calculated via a value network, DPO achieves similar alignment goals using a simple classification loss without sampling from the policy during training [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PPO-based RLHF is often characterized by higher complexity and potential instability due to reward hacking, policy collapse, and oscillations in KL divergence .",
+      "raw": "PPO-based RLHF is often characterized by higher complexity and potential instability due to reward hacking, policy collapse, and oscillations in KL divergence [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "DPO is generally described as more stable because it avoids the adversarial dynamics of reinforcement learning and does not suffer from reward hacking or brittle reward models .",
+      "raw": "DPO is generally described as more stable because it avoids the adversarial dynamics of reinforcement learning and does not suffer from reward hacking or brittle reward models [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, DPO requires fewer hyperparameters, primarily just the DPO parameter $\\beta$, compared to the numerous settings needed for PPO .",
+      "raw": "Furthermore, DPO requires fewer hyperparameters, primarily just the DPO parameter $\\beta$, compared to the numerous settings needed for PPO [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A critical operational difference lies in how data is used during training .",
+      "raw": "A critical operational difference lies in how data is used during training [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PPO is an on-policy method; it generates fresh rollouts from the current policy during training to adapt to changing behaviors .",
+      "raw": "PPO is an on-policy method; it generates fresh rollouts from the current policy during training to adapt to changing behaviors [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "DPO is an offline method; it trains on a fixed snapshot of human preference pairs collected before training starts .",
+      "raw": "DPO is an offline method; it trains on a fixed snapshot of human preference pairs collected before training starts [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because DPO learns only from the static dataset, it cannot explore behaviors outside the distribution of the collected data, whereas PPO can encode complex reward structures by generating new responses online .",
+      "raw": "Because DPO learns only from the static dataset, it cannot explore behaviors outside the distribution of the collected data, whereas PPO can encode complex reward structures by generating new responses online [16].",
+      "citations": [
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Due to its reliance on online sampling and multiple models (policy, value, reward, reference), PPO-based RLHF incurs higher compute costs and engineering complexity .",
+      "raw": "Due to its reliance on online sampling and multiple models (policy, value, reward, reference), PPO-based RLHF incurs higher compute costs and engineering complexity [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "DPO operates with lower compute costs and simpler infrastructure, requiring only a single optimization stage after SFT .",
+      "raw": "DPO operates with lower compute costs and simpler infrastructure, requiring only a single optimization stage after SFT [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "DPO eliminates the need for value-function and policy-gradient machinery associated with PPO .",
+      "raw": "DPO eliminates the need for value-function and policy-gradient machinery associated with PPO [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While PPO remains useful for reasoning tasks where dynamic exploration and verifiable rewards are beneficial, DPO excels in stylistic alignment and instruction following .",
+      "raw": "While PPO remains useful for reasoning tasks where dynamic exploration and verifiable rewards are beneficial, DPO excels in stylistic alignment and instruction following [21].",
+      "citations": [
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Both PPO-based RLHF and Direct Preference Optimization (DPO) aim to align large language models with human preferences, but they differ fundamentally in their architecture, training stages, and optimization mechanisms .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.811; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.811097,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PPO-based RLHF explicitly requires a separate reward model that is trained independently before policy optimization .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951725,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, DPO implicitly derives the reward function directly from the preference likelihood within the policy model itself, eliminating the need for a separate reward model .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941135,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sources confirm that PPO relies on an explicitly trained separate model ($r_\\phi$), whereas DPO bypasses this by treating the language model as secretly containing the reward function .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack r_",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.637499,
+      "missing": [
+        "r_"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, DPO removes the intermediate step of explicit reward modeling found in the classic RLHF pipeline .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933075,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The classical RLHF approach involves three distinct training stages: Supervised Fine-Tuning (SFT), Reward Model (RM) training, and Reinforcement Learning (RL) tuning using PPO .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.890; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.889832,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "DPO simplifies this process into two stages: SFT followed directly by DPO fine-tuning .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969949,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By reparameterizing the reinforcement learning objective, DPO collapses the reward modeling and policy gradient steps into a single supervised-style objective on preference pairs .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934684,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This architectural shift allows DPO to eliminate the online rollout loop required by PPO, where the policy must sample fresh responses during training to score them against the reward model .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.876; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.875714,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PPO employs reinforcement learning algorithms that utilize a clipped surrogate objective, value networks (critics), and advantage estimation to optimize the policy against the reward model .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.444; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.443956,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "DPO, however, utilizes supervised learning techniques, specifically a binary cross-entropy loss (or classification-like loss) over preference pairs to directly increase the log-probability of chosen responses relative to rejected ones .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.832; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.832212,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While PPO uses reinforcement learning machinery involving policy gradients and KL divergence penalties calculated via a value network, DPO achieves similar alignment goals using a simple classification loss without sampling from the policy during training .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.051 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.051331,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PPO-based RLHF is often characterized by higher complexity and potential instability due to reward hacking, policy collapse, and oscillations in KL divergence .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939606,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "DPO is generally described as more stable because it avoids the adversarial dynamics of reinforcement learning and does not suffer from reward hacking or brittle reward models .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.363; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.363444,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, DPO requires fewer hyperparameters, primarily just the DPO parameter $\\beta$, compared to the numerous settings needed for PPO .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937717,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A critical operational difference lies in how data is used during training .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.904953,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PPO is an on-policy method; it generates fresh rollouts from the current policy during training to adapt to changing behaviors .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.315; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.315304,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "DPO is an offline method; it trains on a fixed snapshot of human preference pairs collected before training starts .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905963,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because DPO learns only from the static dataset, it cannot explore behaviors outside the distribution of the collected data, whereas PPO can encode complex reward structures by generating new responses online .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.725; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.724849,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Due to its reliance on online sampling and multiple models (policy, value, reward, reference), PPO-based RLHF incurs higher compute costs and engineering complexity .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.273; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.272729,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "DPO operates with lower compute costs and simpler infrastructure, requiring only a single optimization stage after SFT .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.786; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.785899,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "DPO eliminates the need for value-function and policy-gradient machinery associated with PPO .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.500; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.499846,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While PPO remains useful for reasoning tasks where dynamic exploration and verifiable rewards are beneficial, DPO excels in stylistic alignment and instruction following .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.661; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.660831,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

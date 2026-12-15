@@ -1,0 +1,200 @@
+[
+ {
+  "title": "Ralpberry-Labs/llama-cpp-gguf-guide",
+  "url": "https://github.com/Ralpberry-Labs/llama-cpp-gguf-guide",
+  "snippet": "llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator.\n...\ndeviate. It is the default in Ollama's Hugging Face integration and in llama.cpp's -hf downloads, and it keeps quality close to the original at under a third of the 16-bit size. Situation Pick Why Normal use, model fits comfortably Q4_K_M Best bal",
+  "full_content": "llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator.\n...\ndeviate. It is the default in Ollama's Hugging Face integration and in llama.cpp's -hf downloads, and it keeps quality close to the original at under a third of the 16-bit size. Situation Pick Why Normal use, model fits comfortably Q4_K_M Best balance; the community default You have spare memory Q5_K_M or Q6_K Measurably closer to the original for a 15 to 35% bigger file You want near-lossless Q8_0 Difference from 16-bit is usually within noise The model does not quite fit IQ4_XS , then Q3_K_M / IQ3_M Smaller with modest loss, especially with an imatrix Squeezing a big model into small memory IQ2_M , IQ2_XXS , IQ1_M Quality drops noticeably; only worth it for very large models Model was trai\n...\ntab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date tests tests tools tools LICENSE LICENSE README.md README.md _config.yml _config.yml meta.json meta.json View all files Repository files navigation llama.cpp GGUF Guide: Quantization Explained (Q4_K_M, IQ4_XS, Q8_0), Quality vs Size, Converting and Running Models A complete, practical guide to the GGUF model format and llama.cpp quantization. It explains what names like Q4_K_M, Q5_K_S, IQ3_XXS, Q8_0 and MXFP4 actually mean, how many bits per weight each uses,\n...\n A complete, practical guide to the GGUF model format and llama.cpp quantization. It explains what names like Q4_K_M, Q5_K_S, IQ3_XXS, Q8_0 and MXFP4 actually mean, how many bits per weight each uses, how much quality you lose, which file to download for your RAM or VRAM, and how to convert a Hugging Face model to GGUF, build an importance matrix, quantize it and test it. It also includes two small dependency-free Python tools: a GGUF inspector that reads any .gguf file's metadata and real bits per weight, and a size and memory calculator. It is for people running local LLMs with llama.cpp, Ollama, LM Studio, Jan or KoboldCpp, and for anyone publishing their own quantized models. Last review",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Ralpberry-Labs/llama-cpp-gguf-guide",
+   "source": "https://github.com/Ralpberry-Labs/llama-cpp-gguf-guide",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "GGUF Quantization: Q4_K_M vs Q5_K_M vs Q8, GGUF vs MLX - vdf.ai",
+  "url": "https://vdf.ai/blog/gguf-quantization-levels/",
+  "snippet": "GGUF is the single-file model format of llama.cpp, Ollama and LM Studio; the suffix on the file name is its quantization level. Q4_K_M stores about 4.9 bits per weight, Q8_0 about 8.5. In llama.cpp's Llama 3 8B test, Q4_K_M is 4.58 GiB and raises perplexity by 0.18; Q8_0 is 7.96 GiB and raises it by 0.003. Default to Q4_K_M; prefer Q5_K_M or Q6_K for coding and tool calling. Anyone who ...\n...\nmes. GGUF Q4 vs Q8: how much quality do you lose? llama.cpp publishes a scoreboard for Llama 3 8B in it",
+  "full_content": "GGUF is the single-file model format of llama.cpp, Ollama and LM Studio; the suffix on the file name is its quantization level. Q4_K_M stores about 4.9 bits per weight, Q8_0 about 8.5. In llama.cpp's Llama 3 8B test, Q4_K_M is 4.58 GiB and raises perplexity by 0.18; Q8_0 is 7.96 GiB and raises it by 0.003. Default to Q4_K_M; prefer Q5_K_M or Q6_K for coding and tool calling. Anyone who ...\n...\nmes. GGUF Q4 vs Q8: how much quality do you lose? llama.cpp publishes a scoreboard for Llama 3 8B in its perplexity documentation , run on one RTX 4090 against the Wikitext-2 test set. Perplexity for the 16-bit model was 6.233. KL divergence measures how far the quantized model’s next-token probabilities drift from the 16-bit model’s, with 0 meaning identical. Rows are without an importance matrix. Level Size Perplexity increase KL divergence Same top token as F16 Q8_0 7.96 GiB +0.003 0.0014 97.7% Q6_K 6.14 GiB +0.022 0.0055 96.0% Q5_K_M 5.33 GiB +0.057 0.0108 Not listed Q5_K_S 5.21 GiB +0.105 0.0166 Not listed Q4_K_M 4.58 GiB +0.175 0.0313 91.9% Q4_K_S 4.37 GiB +0.269 0.0431 Not listed Q4_0\n...\ne who downloads a local model meets the same wall of file names: Q4_K_M, Q5_K_S, Q6_K, Q8_0, IQ4_XS, UD-Q4_K_XL. They all hold the same model. They differ in how many bits each weight is stored with, and so in size, memory use and accuracy. This page explains the names, the arithmetic and the measured quality loss, and ends with a choice by memory and task. For the general idea of quantization itself, start with our short definition of model quantization ; this page is only about the GGUF levels. The figures come from llama.cpp’s documentation and source code and from the model repositories named in each section, all read on 14 November 2026. What is GGUF? GGUF is the file format of the GGML\n...\n Muse Glimmer model card, from August 2026, reports that its 19.65 GB dynamic k-quant loses 0.2% and its 16.76 GB build 1.0%, averaged over 15 benchmarks, against the full-precision 30B model. That is a vendor’s measurement of its own files. For the organisational view, what to test before a quantized build goes into service and how to record it, see our guide to weighing quantization against GPU cost on premises . Q4_K_M vs Q5_K_M vs Q6_K vs Q8_0 Put side by side for one 8B model, using the two llama.cpp tables above: Q4_K_M Q5_K_M Q6_K Q8_0 Bits per weight 4.89 5.70 6.56 8.50 Size 4.58 GiB 5.33 GiB 6.14 GiB 7.95 GiB Size relative to Q4_K_M 1.00× 1.16× 1.34× 1.74× Perplexity increase +0.175",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF Quantization: Q4_K_M vs Q5_K_M vs Q8, GGUF vs MLX - vdf.ai",
+   "source": "https://vdf.ai/blog/gguf-quantization-levels/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "GGUF Quantization Explained: Q4, Q5, Q6, Q8 Compared",
+  "url": "https://canitrun.dev/guides/quantization-explained/",
+  "snippet": "How GGUF quantization works, from Q2_K to Q8_0. Compares quality, file size, VRAM usage, and speed for each level with practical recommendations.\n...\nnd Q4_K_M is also worth noting: Q4_K_M is often faster because smaller weights mean fewer bytes to transfer from memory, and memory bandwidth is the bottleneck for inference. NVFP4: NVIDIA's Hardware-Accelerated 4-bit NVFP4 is NVIDIA's native 4-bit floating-point format, supported in hardware on Blackwell architecture GPUs (RTX 5000 series). Unlike",
+  "full_content": "How GGUF quantization works, from Q2_K to Q8_0. Compares quality, file size, VRAM usage, and speed for each level with practical recommendations.\n...\nnd Q4_K_M is also worth noting: Q4_K_M is often faster because smaller weights mean fewer bytes to transfer from memory, and memory bandwidth is the bottleneck for inference. NVFP4: NVIDIA's Hardware-Accelerated 4-bit NVFP4 is NVIDIA's native 4-bit floating-point format, supported in hardware on Blackwell architecture GPUs (RTX 5000 series). Unlike GGUF's integer-based Q4_K_M quantization, NVFP4 stores each weight as a 4-bit floating-point value, with one 8-bit scale shared by every 16 weights, which works out to about 4.5 bits per weight against roughly 4.8 for Q4_K_M. Published NVFP4 checkpoints usually keep the embeddings and output layer at 16 bits, so their files end up about the same s\n...\nwhich works out to about 4.5 bits per weight against roughly 4.8 for Q4_K_M. Published NVFP4 checkpoints usually keep the embeddings and output layer at 16 bits, so their files end up about the same size as a Q4_K_M build, sometimes larger. The Blackwell GPU's tensor cores natively accelerate NVFP4 operations, so on supported hardware the gain is mainly speed, not memory. The catch is that hardware-accelerated NVFP4, run natively through tensor cores, requires a Blackwell GPU: older NVIDIA cards and AMD GPUs can't accelerate it. Apple Silicon is a partial exception: as of 2026, Ollama's MLX engine decodes NVFP4 models on M-series Macs in software, without Blackwell-style tensor-core accelera\n...\nagainst which all quantized versions are compared. Running a model at FP16 gives you the full quality of the released weights with no compression artifacts. The cost is memory: a 7B model at FP16 needs about 14 GB, a 70B model needs about 140 GB. Very few consumer setups can run anything beyond small models at FP16. Unless you are doing quality-sensitive research where even the 1% Q4_K_M degradation matters, you should always use a quantized version. The inference speed difference between FP16 and Q4_K_M is also worth noting: Q4_K_M is often faster because smaller weights mean fewer bytes to transfer from memory, and memory bandwidth is the bottleneck for inference. NVFP4: NVIDIA's Hardware-",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF Quantization Explained: Q4, Q5, Q6, Q8 Compared",
+   "source": "https://canitrun.dev/guides/quantization-explained/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Choosing a GGUF Model: K-Quants, I-Quants, and Legacy Formats",
+  "url": "https://kaitchup.substack.com/p/choosing-a-gguf-model-k-quants-i",
+  "snippet": "# GGUF Quantization Compared: Q4\\_K\\_M vs IQ4\\_XS vs IQ4\\_NL\n## Which GGUF should you download? A practical guide to K-quants, I-quants, accuracy, model size, throughput and memory.\nQ4\\_K\\_M: best general-purpose default.  \nIQ4\\_XS: worth considering when fitting the model into less memory is important.  \nQ5\\_K\\_M: use when you can afford more memory and want to preserve more quality.  \nQ8\\_0: near-lossless option when memory consumption is less important.\n\nFor local LLM inference, the GGUF form",
+  "full_content": "# GGUF Quantization Compared: Q4\\_K\\_M vs IQ4\\_XS vs IQ4\\_NL\n## Which GGUF should you download? A practical guide to K-quants, I-quants, accuracy, model size, throughput and memory.\nQ4\\_K\\_M: best general-purpose default.  \nIQ4\\_XS: worth considering when fitting the model into less memory is important.  \nQ5\\_K\\_M: use when you can afford more memory and want to preserve more quality.  \nQ8\\_0: near-lossless option when memory consumption is less important.\n\nFor local LLM inference, the GGUF format, introduced by llama.cpp and popularized by frontends like Ollama, is by far the most common choice. [...] \n## Legacy Formats: Q\\_0 and Q\\_1\nA concise way to think about the legacy set is that Q8\\_0 is a safe INT8 baseline, Q5\\_0/1 are decent mid-range choices if you must stick to legacy, and Q4\\_0/1 are largely superseded by K- and I-quants for quality per bit.\n\n## K-quants: Modern Default for 3–6 Bits\n\nK-quants (Q2\\_K, Q3\\_K, Q4\\_K, Q5\\_K, Q6\\_K, and their mixed variants like \\_S, \\_M, \\_L) introduce structure beyond a single affine per block. We saw how to make these models here: [...] The effective bits/weight rise accordingly, buying back quality where it matters. In practice, Q4\\_K\\_M is a widely useful default for 4-bit deployments (Q4\\_K is also OK for large models). Q5\\_K\\_M is a high-quality setting that is close to imperceptible degradation for many tasks. Q6\\_K is for cases where you want “almost lossless” behavior and still want memory savings.\n...\nDeepSeek-V3.1-Terminus. Unsloth’s 25 GGUF versions of Qwen3-8B ! That’s a lot of choice, but beyond filename and size, there’s rarely a clear guide to accuracy, speed, or trade-offs for each format. New variants land regularly, so I wrote this guide to demystify the main GGUF-serializable formats across architectures: how they work, why their accuracy/size/throughput differ, and when to pick each one. (This guide doesn’t cover converting your own models; I’ve written about that separately.) If you are looking for “How to Run GGUF Models,” check this article . What Is GGUF? I introduced GGUF in this article: GGUF Quantization for Fast and Memory-Efficient Inference on Your CPU Benjamin Marie \n...\nGGUF Quants Compared: Q4_K_M vs Q4_K_S vs IQ4_XS vs IQ4_NL The Kaitchup – AI on a Budget Subscribe Sign in GGUF Quantization Compared: Q4_K_M vs IQ4_XS vs IQ4_NL Which GGUF should you download? A practical guide to K-quants, I-quants, accuracy, model size, throughput and memory. Benjamin Marie Oct 13, 2025 21 2 Share Image generated with ChatGPT Which GGUF quantization should you choose? For most users, Q4_K_M is the safest 4-bit default, while IQ4_XS trades a smaller model size for somewhat different speed and quality characteristics. This guide compares Q4_K_M, IQ4_XS, IQ4_NL, Q5_K_M and the other common GGUF formats so you can choose the right model for your memory and hardware. Q4_K_M: b\n...\nferent speed and quality characteristics. This guide compares Q4_K_M, IQ4_XS, IQ4_NL, Q5_K_M and the other common GGUF formats so you can choose the right model for your memory and hardware. Q4_K_M: best general-purpose default. IQ4_XS: worth considering when fitting the model into less memory is important. Q5_K_M: use when you can afford more memory and want to preserve more quality. Q8_0: near-lossless option when memory consumption is less important. For local LLM inference, the GGUF format, introduced by llama.cpp and popularized by frontends like Ollama, is by far the most common choice. Each major LLM release is quickly followed by a wave of community GGUF conversions on the Hugging Fa",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Choosing a GGUF Model: K-Quants, I-Quants, and Legacy Formats",
+   "source": "https://kaitchup.substack.com/p/choosing-a-gguf-model-k-quants-i",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "GGUF explained: Q4_K_M, Q8, FP8 and MXFP4 compared · gpu.nz",
+  "url": "https://gpu.nz/en/guides/gguf-quantization-explained",
+  "snippet": "Qwen3.8 27B: 50.9 GB at BF16, 15.3 GB at Q4_K_M. What GGUF, Q8_0, FP8 and MXFP4 mean, how much memory each format saves and how to download the file you need.\n...\nund for model format gguf”. From the wording, the problem is the runtime, not the file. LM Studio runs GGUF on the llama.cpp engine: open the runtime manager (Ctrl+Shift+R) and check that a suitable one is installed. We found no official write-up of this error. How we counted Weights are the real file sizes: GGUF and FP8 from Hugging F",
+  "full_content": "Qwen3.8 27B: 50.9 GB at BF16, 15.3 GB at Q4_K_M. What GGUF, Q8_0, FP8 and MXFP4 mean, how much memory each format saves and how to download the file you need.\n...\nund for model format gguf”. From the wording, the problem is the runtime, not the file. LM Studio runs GGUF on the llama.cpp engine: open the runtime manager (Ctrl+Shift+R) and check that a suitable one is installed. We found no official write-up of this error. How we counted Weights are the real file sizes: GGUF and FP8 from Hugging Face repositories (mostly unsloth and Qwen), BF16 from the original ones. For Qwen3.8 27B the unsloth repository has no plain Q4_K_M, Q5_K_M or Q6_K (file list checked on 2026-10-20). The tables use their dynamic variants: UD-Q4_K_M, UD-Q5_K_M and UD-Q6_K. The context cache is computed from each model's config.json; the q8 cache is counted at 8.5 bits per value \n...\n_XL in the Q2_K place: there is no plain file. How much memory does quantisation save on real models? Q4_K_M makes the weights 3.3 times smaller and the total a little less : the context cache and the runtime are not compressed. Qwen3.8 27B at an 8K context takes 52.8 GB at BF16 and 17.2 GB at Q4_K_M — 3.1 times less. Choosing among Qwen models is covered in Which Qwen model to choose . Qwen3.8 27B: 52.8 GB at BF16 and 17.2 GB at Q4_K_M — an 80 GB card and a 24 GB one 24 GB 32 GB 48 GB BF16 original weights 52.8 GB FP8 vLLM 30.6 GB Q8_0 GGUF 28.9 GB Q6_K 22.3 GB Q5_K_M 20.3 GB Q4_K_M Ollama's default 17.2 GB Q2_K UD-Q2_K_XL 11 GB 8K context, one request, FP16 cache. Weights are file sizes; d\n...\ninal weights 52.8 GB FP8 vLLM 30.6 GB Q8_0 GGUF 28.9 GB Q6_K 22.3 GB Q5_K_M 20.3 GB Q4_K_M Ollama's default 17.2 GB Q2_K UD-Q2_K_XL 11 GB 8K context, one request, FP16 cache. Weights are file sizes; data as of 2026-10-19. The table covers four models: Qwen3.8 27B , Llama 3.3 70B , Gemma 4 31B and Qwen3 8B . Each cell shows, in GB, the memory at an 8K context, the weights and the smallest card; a dash means no such file exists. Format Qwen3.8 27B Llama 3.3 70B Gemma 4 31B Qwen3 8B BF16 52.8 GB weights 50.9, card 80 134.9 GB weights 131.4, card 141 59.9 GB weights 57.2, card 80 17.4 GB weights 15.3, card 24 FP8 30.6 GB weights 28.7, card 32 — — 11.0 GB weights 8.8, card 12 Q8_0 28.9 GB weights",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF explained: Q4_K_M, Q8, FP8 and MXFP4 compared · gpu.nz",
+   "source": "https://gpu.nz/en/guides/gguf-quantization-explained",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "GGUF Quants Compared: Q4_K_M vs Q4_K_S vs IQ4_XS vs IQ4_NL",
+  "url": "https://kaitchup.substack.com/p/choosing-a-gguf-model-k-quants-i",
+  "snippet": "Which GGUF should you download? Q4_K_M vs Q4_K_S, Q5_K_M, Q6_K, Q8_0 and I-quants like IQ4_XS and IQ4_NL, compared on accuracy, size, speed and memory.\n...\nferent speed and quality characteristics. This guide compares Q4_K_M, IQ4_XS, IQ4_NL, Q5_K_M and the other common GGUF formats so you can choose the right model for your memory and hardware. Q4_K_M: best general-purpose default. IQ4_XS: worth considering when fitting the model into less memory is important. Q5_K_M: use when you can afford mor",
+  "full_content": "Which GGUF should you download? Q4_K_M vs Q4_K_S, Q5_K_M, Q6_K, Q8_0 and I-quants like IQ4_XS and IQ4_NL, compared on accuracy, size, speed and memory.\n...\nferent speed and quality characteristics. This guide compares Q4_K_M, IQ4_XS, IQ4_NL, Q5_K_M and the other common GGUF formats so you can choose the right model for your memory and hardware. Q4_K_M: best general-purpose default. IQ4_XS: worth considering when fitting the model into less memory is important. Q5_K_M: use when you can afford more memory and want to preserve more quality. Q8_0: near-lossless option when memory consumption is less important. For local LLM inference, the GGUF format, introduced by llama.cpp and popularized by frontends like Ollama, is by far the most common choice. Each major LLM release is quickly followed by a wave of community GGUF conversions on the Hugging Fa\n...\nDeepSeek-V3.1-Terminus. Unsloth’s 25 GGUF versions of Qwen3-8B ! That’s a lot of choice, but beyond filename and size, there’s rarely a clear guide to accuracy, speed, or trade-offs for each format. New variants land regularly, so I wrote this guide to demystify the main GGUF-serializable formats across architectures: how they work, why their accuracy/size/throughput differ, and when to pick each one. (This guide doesn’t cover converting your own models; I’ve written about that separately.) If you are looking for “How to Run GGUF Models,” check this article . What Is GGUF? I introduced GGUF in this article: GGUF Quantization for Fast and Memory-Efficient Inference on Your CPU Benjamin Marie \n...\nGGUF Quants Compared: Q4_K_M vs Q4_K_S vs IQ4_XS vs IQ4_NL The Kaitchup – AI on a Budget Subscribe Sign in GGUF Quantization Compared: Q4_K_M vs IQ4_XS vs IQ4_NL Which GGUF should you download? A practical guide to K-quants, I-quants, accuracy, model size, throughput and memory. Benjamin Marie Oct 13, 2025 21 2 Share Image generated with ChatGPT Which GGUF quantization should you choose? For most users, Q4_K_M is the safest 4-bit default, while IQ4_XS trades a smaller model size for somewhat different speed and quality characteristics. This guide compares Q4_K_M, IQ4_XS, IQ4_NL, Q5_K_M and the other common GGUF formats so you can choose the right model for your memory and hardware. Q4_K_M: b",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF Quants Compared: Q4_K_M vs Q4_K_S vs IQ4_XS vs IQ4_NL",
+   "source": "https://kaitchup.substack.com/p/choosing-a-gguf-model-k-quants-i",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "GGUF Quants Compared: Q4_K_M vs Q4_K_S vs IQ4_XS vs IQ4_NL",
+  "url": "https://kaitchup.substack.com/p/choosing-a-gguf-model-k-quants-i",
+  "snippet": "Which GGUF should you download? Q4_K_M vs Q4_K_S, Q5_K_M, Q6_K, Q8_0 and I-quants like IQ4_XS and IQ4_NL, compared on accuracy, size, speed and memory.\n...\nGGUF Quants Compared: Q4_K_M vs Q4_K_S vs IQ4_XS vs IQ4_NL The Kaitchup – AI on a Budget Subscribe Sign in GGUF Quantization Compared: Q4_K_M vs IQ4_XS vs IQ4_NL Which GGUF should you download? A practical guide to K-quants, I-quants, accuracy, model size, throughput and memory. Benjamin Marie Oct 13, 2025 21 2 Share Image generated with Chat",
+  "full_content": "Which GGUF should you download? Q4_K_M vs Q4_K_S, Q5_K_M, Q6_K, Q8_0 and I-quants like IQ4_XS and IQ4_NL, compared on accuracy, size, speed and memory.\n...\nGGUF Quants Compared: Q4_K_M vs Q4_K_S vs IQ4_XS vs IQ4_NL The Kaitchup – AI on a Budget Subscribe Sign in GGUF Quantization Compared: Q4_K_M vs IQ4_XS vs IQ4_NL Which GGUF should you download? A practical guide to K-quants, I-quants, accuracy, model size, throughput and memory. Benjamin Marie Oct 13, 2025 21 2 Share Image generated with ChatGPT Which GGUF quantization should you choose? For most users, Q4_K_M is the safest 4-bit default, while IQ4_XS trades a smaller model size for somewhat different speed and quality characteristics. This guide compares Q4_K_M, IQ4_XS, IQ4_NL, Q5_K_M and the other common GGUF formats so you can choose the right model for your memory and hardware. Q4_K_M: b\n...\nferent speed and quality characteristics. This guide compares Q4_K_M, IQ4_XS, IQ4_NL, Q5_K_M and the other common GGUF formats so you can choose the right model for your memory and hardware. Q4_K_M: best general-purpose default. IQ4_XS: worth considering when fitting the model into less memory is important. Q5_K_M: use when you can afford more memory and want to preserve more quality. Q8_0: near-lossless option when memory consumption is less important. For local LLM inference, the GGUF format, introduced by llama.cpp and popularized by frontends like Ollama, is by far the most common choice. Each major LLM release is quickly followed by a wave of community GGUF conversions on the Hugging Fa\n...\nintroduced by llama.cpp and popularized by frontends like Ollama, is by far the most common choice. Each major LLM release is quickly followed by a wave of community GGUF conversions on the Hugging Face Hub. Prominent curators include Unsloth and Bartowski (also: TheBloke remains widely used), among many others. Repos often provide dozens of variants per model tuned for different memory/quality trade-offs. Subscribe For instance, Unsloth released 25 GGUF versions of Qwen3 8B and 26 versions for DeepSeek-V3.1-Terminus. Unsloth’s 25 GGUF versions of Qwen3-8B ! That’s a lot of choice, but beyond filename and size, there’s rarely a clear guide to accuracy, speed, or trade-offs for each format. N",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF Quants Compared: Q4_K_M vs Q4_K_S vs IQ4_XS vs IQ4_NL",
+   "source": "https://kaitchup.substack.com/p/choosing-a-gguf-model-k-quants-i",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "GGUF Quantization Explained: Q4_K_M vs Q5_K_M vs Q8_0 (2026) · N…",
+  "url": "https://nadhebe.com/guides/gguf-quantization-explained-q4-k-m-q5-k-m-q8-0/",
+  "snippet": "Downloading the wrong quantization tag can mean the difference between a model that runs at 60 tokens per second inside your GPU, or one that overflows i…\n...\ntion layers at 5-bit precision while quantizing massive FFN weights to 4 bits. Q5_K_M boosts critical layers to 6 bits while holding general weights at 5 bits. For a deeper dive into how this compares with enterprise formats, see our analysis of NVFP4 vs INT8 vs FP8 quantization . 2. Head-to-Head Comparison: Q4_K_M vs. Q5_K_M vs. Q8_0 We e",
+  "full_content": "Downloading the wrong quantization tag can mean the difference between a model that runs at 60 tokens per second inside your GPU, or one that overflows i…\n...\ntion layers at 5-bit precision while quantizing massive FFN weights to 4 bits. Q5_K_M boosts critical layers to 6 bits while holding general weights at 5 bits. For a deeper dive into how this compares with enterprise formats, see our analysis of NVFP4 vs INT8 vs FP8 quantization . 2. Head-to-Head Comparison: Q4_K_M vs. Q5_K_M vs. Q8_0 We evaluated all three formats across the Qwen 2.5 14B model family to measure file size, memory footprint, perplexity loss, and generation speed on an RTX 4070: Quantization Tag Nominal Bits File Size (14B) VRAM Required (8K Ctx) Perplexity Loss vs FP16 Speed (RTX 4070) Recommended Scenario Q4_K_M 4.5 bpw 8.9 GB 10.2 GB +0.12 (Minimal) 34 tok/s Fits 14B models\n...\nuantization Tag Nominal Bits File Size (14B) VRAM Required (8K Ctx) Perplexity Loss vs FP16 Speed (RTX 4070) Recommended Scenario Q4_K_M 4.5 bpw 8.9 GB 10.2 GB +0.12 (Minimal) 34 tok/s Fits 14B models on 12GB GPUs Q5_K_M 5.5 bpw 10.4 GB 11.8 GB +0.04 (Near-Zero) 31 tok/s #1 Sweet Spot for Quality/Size Q8_0 8.0 bpw 15.2 GB 16.8 GB +0.005 (Effectively None) 26 tok/s 16GB/24GB GPUs seeking perfection 3. Which Quantization Tag Should You Download? flowchart TD Start{Does the model fit into your GPU VRAM?} Start -->|Fits with 3GB+ headroom to spare| A[Download Q5_K_M: Best Quality] Start -->|Barely fits / need 16K+ context| B[Download Q4_K_M: Best Balance] Start -->|Over VRAM limit by 1-2GB| C[Do\n...\nsents a different file size, memory footprint, and quality compromise. Downloading the wrong quantization tag can mean the difference between a model that runs at 60 tokens per second inside your GPU, or one that overflows into system RAM and crawls at 4 tokens per second. Here is a plain-English guide decoding what every letter means, how much intelligence you sacrifice at each level, and which file to download for your specific hardware. 1. Decoding the Acronym: What “Q4_K_M” Actually Means Q [Number] _ [Type] _ [Size] │ │ │ │ │ │ │ └── S (Small), M (Medium), L (Large) │ │ └─────────── K (K-Quants: Multi-block variable precision) │ └────────────────────── Nominal Bit Depth (e.g. 4 Bits per",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF Quantization Explained: Q4_K_M vs Q5_K_M vs Q8_0 (2026) · N…",
+   "source": "https://nadhebe.com/guides/gguf-quantization-explained-q4-k-m-q5-k-m-q8-0/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "GGUF",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/GGUF",
+  "snippet": "\n...\n. [ 10 ] Several \"K-quant\" variants (such as Q4_K, Q5_K and Q6_K) use a block-based scheme with separate scale and minimum values per super-block, generally giving better quality at a given bit-width than the simpler legacy quantizations such as Q4_0 and Q8_0. [ 2 ] GGUF contains the information necessary for running a GPT-like language model such as the tokenizer vocabulary, context length, tensor info and other attributes. [ 11 ] File structure A GGUF file consists of four sequential sect",
+  "full_content": "\n...\n. [ 10 ] Several \"K-quant\" variants (such as Q4_K, Q5_K and Q6_K) use a block-based scheme with separate scale and minimum values per super-block, generally giving better quality at a given bit-width than the simpler legacy quantizations such as Q4_0 and Q8_0. [ 2 ] GGUF contains the information necessary for running a GPT-like language model such as the tokenizer vocabulary, context length, tensor info and other attributes. [ 11 ] File structure A GGUF file consists of four sequential sections: a fixed-size header, a key–value metadata block, a tensor information block, and the tensor data itself. [ 2 ] Byte-level structure (little-endian) Bytes Description [ 7 ] 4 GGUF magic number, curren\n...\n-byte boundary) so that weights can be accessed directly through pointers without loading the entire file into RAM , allowing models larger than available memory to be served through operating-system paging. [ 2 ] Extensible — the key–value metadata block lets new fields be added without breaking compatibility with older readers. [ 7 ] GGUF supports 2-bit to 8-bit quantized integer types, [ 9 ] common floating-point data formats such as float32 , float16 and bfloat16 , and 1.58-bit quantization . [ 10 ] Several \"K-quant\" variants (such as Q4_K, Q5_K and Q6_K) use a block-based scheme with separate scale and minimum values per super-block, generally giving better quality at a given bit-width \n...\ntens of thousands of GGUF checkpoints are hosted on Hugging Face , which provides first-class integration, including a metadata viewer, an inference endpoint service, and a JavaScript parser library. [ 4 ] History The model file formats used by the llama.cpp project evolved through four named stages: GGML, GGMF, GGJT, and GGUF. [ 7 ] The original GGML format was a thin tensor container that hard-coded model hyperparameters and tokenizer information inside the loader; adding support for a new model architecture or quantization scheme typically required code changes that broke compatibility with existing files. [ 6 ] As llama.cpp grew during 2023 to support additional architectures beyond Llam",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/GGUF",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "llama.cpp/tools/quantize/README.md at master - GitHub",
+  "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md",
+  "snippet": "After you have created a high-quality GGUF version of the model, you use llama-quantize to apply quantization. For example, quantize to Q4_K_M using a command like the following:\n...\noc) · 16.1 KB master / README.md Copy path Top File metadata and controls Preview Code Blame 256 lines (197 loc) · 16.1 KB Raw Copy raw file Download raw file Outline Edit and raw actions quantize This tool takes a GGUF input model file, typically in a high-precision format like F32 or BF16, and converts it to a qua",
+  "full_content": "After you have created a high-quality GGUF version of the model, you use llama-quantize to apply quantization. For example, quantize to Q4_K_M using a command like the following:\n...\noc) · 16.1 KB master / README.md Copy path Top File metadata and controls Preview Code Blame 256 lines (197 loc) · 16.1 KB Raw Copy raw file Download raw file Outline Edit and raw actions quantize This tool takes a GGUF input model file, typically in a high-precision format like F32 or BF16, and converts it to a quantized format. Quantization reduces the precision of model weights (e.g., from 32-bit floats to 4-bit integers), which shrinks the model's size and can speed up inference. This process however, may introduce some accuracy loss which is usually measured in Perplexity (ppl) and/or Kullback–Leibler Divergence (kld). This can be minimized by using a suitable imatrix file. You can also\n...\ng alone does not add any model-specific graph operations or transforms required by a checkpoint. (Optional) Convert the multimodal components llama.cpp will convert the LLM portion of the source model, which is enough for conversational applications. If the model accepts multimodal inputs and you wish to take advantage of them, you need to create a separate GGUF file. This file is generically known as mmproj , for \"multimedia projector\"; however, it may contain various components such as vision or audio encoders in addition to projections. Multimodal components are usually much smaller than the LLMs they come with. In addition, their quality has a direct impact on the quality of LLM generati\n...\ntrix.gguf input-model-f32.gguf output-model.gguf Memory/Disk Requirements When running the larger models, make sure you have enough disk space to store all the intermediate files. As the models are currently fully loaded into memory, you will need adequate disk space to save them and sufficient RAM to load them. At the moment, memory and disk requirements are the same. For example (Llama 3.1): Model Original size Quantized size (Q4_K_M) 8B 32.1 GB 4.9 GB 70B 280.9 GB 43.1 GB 405B 1,625.1 GB 249.1 GB Quantization Several quantization methods are supported. They differ in the resulting model disk size and inference speed. For example, meta-llama/Llama-3.1-8B Quant Type bits/weight size (GiB) p",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "llama.cpp/tools/quantize/README.md at master - GitHub",
+   "source": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "GGUF Optimization: A Technical Deep Dive (Part 1 of 2)",
+  "url": "https://medium.com/@michael.hannecke/gguf-optimization-a-technical-deep-dive-for-practitioners-ce84c8987944",
+  "snippet": "# Q4_K_M strategy\n## Get Michael Hannecke’s stories in your inbox\nRemember me for faster sign in\n\n \n\nOn GPU (RTX 4090):\n*   Memory bandwidth bound — smaller models = faster\n*   Q4_K_M: ~135 tokens/sec generation\n*   Q8_0: ~95 tokens/sec generation\nOn CPU (Ryzen 7950X):\n*   Dequantization compute matters more\n*   Q4_0: ~18 tokens/sec (simple dequant)\n*   Q4_K_M: ~16 tokens/sec (complex dequant)\n*   I-Quants: slower due to lookup tables\nOn Apple Silicon (M1 Max): [...] \n## Memory-Mapped Loading\nFo",
+  "full_content": "# Q4_K_M strategy\n## Get Michael Hannecke’s stories in your inbox\nRemember me for faster sign in\n\n \n\nOn GPU (RTX 4090):\n*   Memory bandwidth bound — smaller models = faster\n*   Q4_K_M: ~135 tokens/sec generation\n*   Q8_0: ~95 tokens/sec generation\nOn CPU (Ryzen 7950X):\n*   Dequantization compute matters more\n*   Q4_0: ~18 tokens/sec (simple dequant)\n*   Q4_K_M: ~16 tokens/sec (complex dequant)\n*   I-Quants: slower due to lookup tables\nOn Apple Silicon (M1 Max): [...] \n## Memory-Mapped Loading\nFor production, consider “warming up” the model by running a few dummy inferences after load.\n\n## Advanced: Dynamic Quantization\n\nStandard quantization applies the same bit-width across all layers. Dynamic approaches like Unsloth’s Dynamic 2.0 take a smarter approach: analyze each layer’s sensitivity and assign bit-widths accordingly.\n\n# Dynamic 2.0 concept  \nDYNAMIC_CONFIG = {  \n \"embed_tokens\": \"Q8_0\", # Embeddings: high precision  \n \"layers.0-4\": \"Q6_K\", # Early layers: sensitive [...] \n## Quick Selection Guide\n“I have plenty of VRAM/RAM” → Q8_0 or Q6_K (near-lossless)\n\n“Best balance of quality and size” → Q4_K_M (the safe default)\n\n“Need to fit a larger model than my VRAM allows” → Q4_K_S or IQ4_XS\n\n“CPU inference, maximum speed” → Q4_0 (legacy, but fastest)\n\n“Extreme compression for edge deployment” → IQ3_M or IQ2_M (with importance matrix!)\n\n“Quality is paramount, size secondary” → Q5_K_M or Q6_K\n\nFor most users, the progression is: Q4_K_M → Q5_K_M → Q8_0 as you get more memory.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF Optimization: A Technical Deep Dive (Part 1 of 2)",
+   "source": "https://medium.com/@michael.hannecke/gguf-optimization-a-technical-deep-dive-for-practitioners-ce84c8987944",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ }
+]

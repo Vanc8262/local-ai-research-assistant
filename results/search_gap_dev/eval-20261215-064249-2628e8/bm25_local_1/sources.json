@@ -1,0 +1,290 @@
+[
+ {
+  "title": "BM25 (Okapi BM25) | AI Wiki",
+  "url": "https://aiwiki.ai/wiki/bm25",
+  "snippet": "# BM25 (Okapi BM25)\n## What are the BM25 hyperparameters k1 and b?\nSetting `k₁ = 0` reduces the term-frequency factor to a binary indicator, recovering the Binary Independence Model. Very large `k₁` causes BM25 to behave like raw tf-idf with no saturation. The default `k₁ = 1.2` sits at the low end of the range that Robertson and Zaragoza report as reasonably good across many experiments (`1.2 < k₁ < 2`, with `0.5 < b < 0.8`), while noting that optimal values depend on the type of documents and ",
+  "full_content": "# BM25 (Okapi BM25)\n## What are the BM25 hyperparameters k1 and b?\nSetting `k₁ = 0` reduces the term-frequency factor to a binary indicator, recovering the Binary Independence Model. Very large `k₁` causes BM25 to behave like raw tf-idf with no saturation. The default `k₁ = 1.2` sits at the low end of the range that Robertson and Zaragoza report as reasonably good across many experiments (`1.2 < k₁ < 2`, with `0.5 < b < 0.8`), while noting that optimal values depend on the type of documents and queries [\\[2\\]](#cite_note-2). [...] The parameter `b` has a sharper interpretation: `b = 0` disables length normalization and `b = 1` applies it fully. The default `b = 0.75` is a compromise that works well on mixed collections.[\\[12\\]](#cite_note-12) Homogeneous corpora often prefer lower `b`; corpora that span several orders of magnitude in length favor values close to `1`. [...] \n## What are the strengths and limitations of BM25?\n### Strengths\n- Robust across domains. BM25 has no notion of meaning, but it also has no domain biases. On the BEIR benchmark and similar zero-shot evaluations, BM25 frequently outperforms dense retrievers trained on a different domain.[\\[10\\]](#cite_note-10)\n- Stable defaults. The default `k₁ = 1.2`, `b = 0.75` work well across a wide range of corpora, so a working search system can be built without tuning.[\\[12\\]](#cite_note-12)",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "BM25 (Okapi BM25) | AI Wiki",
+   "source": "https://aiwiki.ai/wiki/bm25",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "What is BM25? The Okapi Ranking Algorithm Explained | Inference Systems",
+  "url": "https://inferensys.com/glossary/semantic-search-and-entity-recognition/bm25-algorithm/bm25-okapi-bm25",
+  "snippet": "# BM25 (Okapi BM25)\n## Key Features of BM25\n### Tunable k1 and B Parameters\nBM25's two free parameters allow precise calibration to specific collections:\n- k1 (default 1.2): Controls TF saturation. Higher values give more weight to repeated terms; lower values flatten the curve faster\n- b (default 0.75): Controls length normalization. Adjust based on document type—verbose articles benefit from higher b, while short product titles may need lower b\n- These parameters are typically tuned via grid s",
+  "full_content": "# BM25 (Okapi BM25)\n## Key Features of BM25\n### Tunable k1 and B Parameters\nBM25's two free parameters allow precise calibration to specific collections:\n- k1 (default 1.2): Controls TF saturation. Higher values give more weight to repeated terms; lower values flatten the curve faster\n- b (default 0.75): Controls length normalization. Adjust based on document type—verbose articles benefit from higher b, while short product titles may need lower b\n- These parameters are typically tuned via grid search against relevance judgments\n...\nnt length to level the playing field. Longer documents naturally have higher raw term frequencies, but are not inherently more relevant. The b parameter (typically 0.75) controls the normalization strength: b=1 : Full normalization relative to average document length b=0 : No normalization applied The ratio |D| / avgdl adjusts the saturation curve per document Tunable k1 and B Parameters BM25's two free parameters allow precise calibration to specific collections: k1 (default 1.2): Controls TF saturation. Higher values give more weight to repeated terms; lower values flatten the curve faster b (default 0.75): Controls length normalization. Adjust based on document type—verbose articles benef\n...\naturation. Higher values give more weight to repeated terms; lower values flatten the curve faster b (default 0.75): Controls length normalization. Adjust based on document type—verbose articles benefit from higher b, while short product titles may need lower b These parameters are typically tuned via grid search against relevance judgments Sparse Vector Representation BM25 operates in the sparse retrieval paradigm, representing documents as high-dimensional vectors where only terms present in the document have non-zero weights. This enables: Efficient storage and retrieval via inverted indices Exact lexical matching with no semantic approximation Fast query-time scoring using optimized post\n...\nscoring algorithm in Elasticsearch since version 5.0, implementing the Okapi BM25 function across sharded indices. It replaces the older TF-IDF default and is exposed through the BM25Similarity class in the underlying Apache Lucene library. k1 and b parameters are configurable per field Combines BM25 with coordination factors and field-length norms Powers relevance in millions of production search applications On This Page Our AI Stack OpenAI ChatGPT Claude Anthropic Microsoft Azure Microsoft Copilot Meta Llama Mistral AI LangChain LangGraph OpenAI ChatGPT Claude Anthropic Microsoft Azure Microsoft Copilot Meta Llama Mistral AI LangChain LangGraph OpenAI ChatGPT Claude Anthropic Microsoft Az",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is BM25? The Okapi Ranking Algorithm Explained | Inference Systems",
+   "source": "https://inferensys.com/glossary/semantic-search-and-entity-recognition/bm25-algorithm/bm25-okapi-bm25",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "https://aiwiki.ai/wiki/bm25/raw",
+  "url": "https://aiwiki.ai/wiki/bm25/raw",
+  "snippet": "| Parameter | Typical range | Default in Lucene | Effect when increased | --- | --- | --- | --- | \\`k₁\\` | 1.2 to 2.0 | 1.2 | Slower term-frequency saturation; raw counts matter more | \\`b\\` | 0.0 to 1.0 | 0.75 | Stronger penalty on long documents | Setting \\`k₁ = 0\\` reduces the term-frequency factor to a binary indicator, recovering the \\\\Binary Independence Model\\\\. Very large \\`k₁\\` causes BM25 to behave like raw tf-idf with no saturation.\n...\nf artificial intelligence. Reuse freely with att",
+  "full_content": "| Parameter | Typical range | Default in Lucene | Effect when increased | --- | --- | --- | --- | \\`k₁\\` | 1.2 to 2.0 | 1.2 | Slower term-frequency saturation; raw counts matter more | \\`b\\` | 0.0 to 1.0 | 0.75 | Stronger penalty on long documents | Setting \\`k₁ = 0\\` reduces the term-frequency factor to a binary indicator, recovering the \\\\Binary Independence Model\\\\. Very large \\`k₁\\` causes BM25 to behave like raw tf-idf with no saturation.\n...\nf artificial intelligence. Reuse freely with attribution. **BM25**, also called **Okapi BM25** or **Best Match 25**, is a probabilistic ranking function used by [search engine](https://aiwiki.ai/wiki/search_engine)s and [information retrieval](https://aiwiki.ai/wiki/information_retrieval) systems to estimate how relevant a document is to a given query. It belongs to the broader Probabilistic Relevance Framework developed in the 1970s and 1980s by Stephen Robertson, Karen Sparck Jones, and collaborators, and it remains, more than three decades after its first publication, the de facto default scoring function for keyword search in production systems including Apache Lucene, Elasticsearch, Ope\n...\norators, and it remains, more than three decades after its first publication, the de facto default scoring function for keyword search in production systems including Apache Lucene, Elasticsearch, OpenSearch, Solr, [Vespa](https://aiwiki.ai/wiki/vespa), and Tantivy.[2] <figure> <a href=\"/images/bm25-81fccf41b8a8.webp\"><img src=\"/images/bm25-81fccf41b8a8.webp\" alt=\"Horizontal bars report contributions of 1.000, 1.375, 1.692 and 1.913 for term counts of 1, 2, 4 and 8.\" width=\"1160\" height=\"435\" /></a> <figcaption>BM25 gives the first few occurrences of a query term larger marginal gains than later ones. The example holds the length and inverse-document-frequency factors fixed. Illustration by \n...\n and *n(qᵢ)* is the number of documents containing *qᵢ*. The `+ 1` inside the logarithm is a smoothing convention used in Lucene to avoid negative IDF values for very common terms; the original probabilistic derivation produces a [log-odds](https://aiwiki.ai/wiki/log-odds) ratio that can in fact go negative for terms appearing in more than half of the collection.[12] ### How do you read the formula? Three behaviors explain almost everything BM25 does well. **Term-frequency saturation.** The numerator grows linearly with `f(q_i, D)`, but the denominator also contains `f(q_i, D)`, so the ratio asymptotes at `(k₁ + 1)` as term frequency grows. Doubling the count of a query term in a document ra",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "https://aiwiki.ai/wiki/bm25/raw",
+   "source": "https://aiwiki.ai/wiki/bm25/raw",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "k1 Parameter in BM25: Term Frequency Saturation",
+  "url": "https://inferensys.com/glossary/semantic-search-and-entity-recognition/bm25-algorithm/k1-parameter",
+  "snippet": "The k1 parameter is the primary control for term frequency (TF) saturation in the BM25 probabilistic relevance framework. It dictates how quickly the score contribution from additional term occurrences plateaus, balancing the influence of TF against document length normalization.\n...\nwarding longer documents with higher term frequencies, while a lower value forces rapid saturation, treating a term's second occurrence almost as valuable as its tenth. How does k1 interact with term frequency satur",
+  "full_content": "The k1 parameter is the primary control for term frequency (TF) saturation in the BM25 probabilistic relevance framework. It dictates how quickly the score contribution from additional term occurrences plateaus, balancing the influence of TF against document length normalization.\n...\nwarding longer documents with higher term frequencies, while a lower value forces rapid saturation, treating a term's second occurrence almost as valuable as its tenth. How does k1 interact with term frequency saturation? What is the optimal k1 value for full-text search? How do I tune the k1 parameter for my dataset? What is the difference between the k1 and b parameters? Why does BM25 use a non-linear saturation curve instead of raw term frequency? How does k1 behave in Elasticsearch and Lucene? k1 vs. B Parameter: A Comparison A direct comparison of the two free parameters in the BM25 probabilistic relevance framework, detailing their distinct roles in controlling term frequency saturatio\n...\ne? k1 vs. B Parameter: A Comparison A direct comparison of the two free parameters in the BM25 probabilistic relevance framework, detailing their distinct roles in controlling term frequency saturation and document length normalization. Feature k1 Parameter b Parameter Primary Role Controls term frequency saturation curve Controls document length normalization strength Mathematical Domain Scales (tf / (k1 + tf)) component Scales (dl / avgdl) component Typical Default Value 1.2 0.75 Valid Range 0 to infinity (typically 0 to 3) 0 to 1 Effect of Setting to 0 Term frequency is ignored; binary term presence only No length normalization; long documents have unfair advantage Effect of Setting to Ma\n...\n to infinity (typically 0 to 3) 0 to 1 Effect of Setting to 0 Term frequency is ignored; binary term presence only No length normalization; long documents have unfair advantage Effect of Setting to Maximum Term frequency impact becomes linear; no saturation Full length normalization; short documents heavily favored Controls Saturation Speed Impacts Document Length Bias Related Terms Understanding the k1 parameter requires context within the broader BM25 formula and its interacting components. These related concepts define how term frequency saturation, document length, and probabilistic weighting work together. B Parameter The b parameter controls the degree of document length normalization ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "k1 Parameter in BM25: Term Frequency Saturation",
+   "source": "https://inferensys.com/glossary/semantic-search-and-entity-recognition/bm25-algorithm/k1-parameter",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "BM25 Ranking 2D: Understanding the Probabilistic Search",
+  "url": "https://www.mysimulator.uk/articles/bm25-ranking-2d-understanding-the-probabilistic-search-algorithm/",
+  "snippet": "Explore how the BM25 algorithm works through an interactive simulation, adjusting parameters to see their impact on search results.\n...\ncontrol in the BM25 formula? k1 controls how quickly term frequency saturates, affecting how much weight is given to terms that appear frequently. b normalizes document length, penalizing longer documents more heavily. How does BM25 differ from other ranking algorithms like TF-IDF? BM25 incorporates additional factors such as term frequency saturation and docume",
+  "full_content": "Explore how the BM25 algorithm works through an interactive simulation, adjusting parameters to see their impact on search results.\n...\ncontrol in the BM25 formula? k1 controls how quickly term frequency saturates, affecting how much weight is given to terms that appear frequently. b normalizes document length, penalizing longer documents more heavily. How does BM25 differ from other ranking algorithms like TF-IDF? BM25 incorporates additional factors such as term frequency saturation and document length normalization, making it more sophisticated in handling variations in document sizes and query terms' frequencies compared to simpler models. Can I use BM25 for non-text data like images or videos? BM25 is primarily designed for text-based information retrieval. For multimedia data, other techniques such as content-based ima\n...\nBM25 Ranking 2D: Understanding the Probabilistic Search Home ▸ Articles ▸ Data Science BM25 Ranking 2D: Understanding the Probabilistic Search Algorithm A powerful ranking algorithm that underpins modern search engines, BM25 helps prioritize relevant documents based on term frequency and document length. mysimulator team Updated June 2026 ≈ 3 min read ▶ Open the simulation What is BM25? BM25 (Best Match 2nd Generation) is a probabilistic ranking model used in information retrieval. It estimates the probability that a document contains a term relevant to a query, taking into account how frequently the term appears within the document and across all documents. The algorithm is widely used beca\n...\ntf + k1 * (1 - b + b * (Ld / Lavg))) * log((N - df + 0.5) / (df + 0.5)) Where tf is the term frequency, k1 and b are constants that control how quickly term frequency saturates and how much length normalization affects scores respectively, N is the total number of documents, df is the document frequency, Ld is the length of the current document, and Lavg is the average document length. By adjusting these parameters, you can fine-tune how BM25 ranks documents. For instance, a higher k1 value will give more weight to terms that appear frequently in the query, while b influences how much longer documents are penalized. live demo · related simulation ● LIVE Why It Matters BM25 is crucial for sea",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "BM25 Ranking 2D: Understanding the Probabilistic Search",
+   "source": "https://www.mysimulator.uk/articles/bm25-ranking-2d-understanding-the-probabilistic-search-algorithm/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "BM25 formula: k1 and b parameters | Hybrid Search Advanced Course | The ...",
+  "url": "https://theneuralbase.com/hybrid-search/learn/advanced/bm25-formula-k1-and-b-parameters/",
+  "snippet": "Verified April 2026 - BM25 parameter tuning depends heavily on your corpus characteristics and retrieval framework. Most production systems (Elasticsearch 8.x+, Pinecone sparsedense, Qdrant BM25 modules) use k1=1.2 and b=0.75 as defaults, but these often need adjustment: test k1 values between 0.5 (prefer exact matches over repetition) and 2.5 (reward repetition heavily) and b values between 0 ...\n...\nN 5 OpenSearch Hybrid Search 6 Custom Hybrid with FAISS + BM25 7 Cloud-managed hybrid services ",
+  "full_content": "Verified April 2026 - BM25 parameter tuning depends heavily on your corpus characteristics and retrieval framework. Most production systems (Elasticsearch 8.x+, Pinecone sparsedense, Qdrant BM25 modules) use k1=1.2 and b=0.75 as defaults, but these often need adjustment: test k1 values between 0.5 (prefer exact matches over repetition) and 2.5 (reward repetition heavily) and b values between 0 ...\n...\nN 5 OpenSearch Hybrid Search 6 Custom Hybrid with FAISS + BM25 7 Cloud-managed hybrid services Concept Advanced medium · 8 min mental_model BM25 formula: k1 and b parameters In one sentence k1 and b are tuning knobs that control how much term frequency matters and how much document length should be penalized in relevance scoring. Team Note @theneuralbase_team verified April 2026 — Elasticsearch 8.x, Pinecone ✓ verified Verified April 2026 - BM25 parameter tuning depends heavily on your corpus characteristics and retrieval framework. Most production systems (Elasticsearch 8.x+, Pinecone sparsedense, Qdrant BM25 modules) use k1=1.2 and b=0.75 as defaults, but these often need adjustment: test \n...\nit: # Elasticsearch 8.x+ BM25 (actual implementation) # PUT /articles # { # \"settings\": { # \"index\": { # \"similarity\": { # \"my_bm25\": { # \"type\": \"BM25\", # \"k1\": 1.2, # k1=1.2 is default, tune to 0.52.5 # \"b\": 0.75 # b=0.75 is default, tune to 0.51.0 # } # } # } # } # } # Pinecone sparsedense hybrid (April 2026 API) # BM25 scoring happens serverside; you control only the weight blend: from pinecone import Pinecone pc = Pinecone(api_key=\"YOUR_API_KEY\") index = pc.Index(\"hybridindex\") # Hybrid query: alpha=0.3 means 30% sparse (BM25), 70% dense # The BM25 k1/b parameters are fixed serverside in Pinecone (k1=1.2, b=0.75) results = index.query( vector=dense_embedding, sparse_vector=sparse_vector\n...\nranked higher than one mentioning it 2 times, regardless of document length. This broke badly on long documents (technical manuals, research papers) which naturally contained more word repetitions. BM25 (introduced in 1994) solved this by saturating term frequency gain and penalizing long documents, but it needed tunable dials to work across different domains. k1 and b are those dials. Why this matters When you tune these two parameters, you're directly controlling the tradeoff between finding documents with your exact words versus finding concise, focused documents. In production hybrid search, getting these wrong means either over-rewarding verbose matches or penalizing legitimate long doc",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "BM25 formula: k1 and b parameters | Hybrid Search Advanced Course | The ...",
+   "source": "https://theneuralbase.com/hybrid-search/learn/advanced/bm25-formula-k1-and-b-parameters/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "BM25 formula: k1 and b parameters | Hybrid Search Advanced Course | The Neural Base",
+  "url": "https://theneuralbase.com/hybrid-search/learn/advanced/bm25-formula-k1-and-b-parameters",
+  "snippet": "# BM25 formula: k1 and b parameters\nVerified April 2026 - BM25 parameter tuning depends heavily on your corpus characteristics and retrieval framework. Most production systems (Elasticsearch 8.x+, Pinecone sparsedense, Qdrant BM25 modules) use k1=1.2 and b=0.75 as defaults, but these often need adjustment: test k1 values between 0.5 (prefer exact matches over repetition) and 2.5 (reward repetition heavily) and b values between 0.5 (lighter length penalty) and 1.0 (strict length normalization). [",
+  "full_content": "# BM25 formula: k1 and b parameters\nVerified April 2026 - BM25 parameter tuning depends heavily on your corpus characteristics and retrieval framework. Most production systems (Elasticsearch 8.x+, Pinecone sparsedense, Qdrant BM25 modules) use k1=1.2 and b=0.75 as defaults, but these often need adjustment: test k1 values between 0.5 (prefer exact matches over repetition) and 2.5 (reward repetition heavily) and b values between 0.5 (lighter length penalty) and 1.0 (strict length normalization). [...] `# PRODUCTION NOTE: The article's bm25_term_score() is pedagogical. # Real implementations differ — here's how major search engines do it: # Elasticsearch 8.x+ BM25 (actual implementation) # PUT /articles # { # \"settings\": { # \"index\": { # \"similarity\": { # \"my_bm25\": { # \"type\": \"BM25\", # \"k1\": 1.2, # k1=1.2 is default, tune to 0.52.5 # \"b\": 0.75 # b=0.75 is default, tune to 0.51.0 # } # } # } # } # } # Pinecone sparsedense hybrid (April 2026 API) # BM25 scoring happens serverside; you control [...] \n## Code illustration\nWhy it's wrong\n\nDifferent domains have completely different optimal values. A corpus of product descriptions (short, dense) needs different k1/b than academic papers (long, sparse vocabulary). Elasticsearch defaults (k1=1.2, b=0.75) work for general text but fail on medical literature or short social media posts. More importantly, changing k1 and b at query time is one of your most powerful levers for tuning search quality without reindexing.\n...\nN 5 OpenSearch Hybrid Search 6 Custom Hybrid with FAISS + BM25 7 Cloud-managed hybrid services Concept Advanced medium · 8 min mental_model BM25 formula: k1 and b parameters In one sentence k1 and b are tuning knobs that control how much term frequency matters and how much document length should be penalized in relevance scoring. Team Note @theneuralbase_team verified April 2026 — Elasticsearch 8.x, Pinecone ✓ verified Verified April 2026 - BM25 parameter tuning depends heavily on your corpus characteristics and retrieval framework. Most production systems (Elasticsearch 8.x+, Pinecone sparsedense, Qdrant BM25 modules) use k1=1.2 and b=0.75 as defaults, but these often need adjustment: test \n...\naracteristics and retrieval framework. Most production systems (Elasticsearch 8.x+, Pinecone sparsedense, Qdrant BM25 modules) use k1=1.2 and b=0.75 as defaults, but these often need adjustment: test k1 values between 0.5 (prefer exact matches over repetition) and 2.5 (reward repetition heavily) and b values between 0.5 (lighter length penalty) and 1.0 (strict length normalization). The article's formula is correct but incomplete for practitioners - you need to measure performance on your actual data using metrics like NDCG or MRR rather than relying on defaults. Important: many hybrid search implementations (Pinecone hybrid search, Weaviate BM25, Vespa) precompute IDF at indexing time, so p\n...\nes. A corpus of product descriptions (short, dense) needs different k1/b than academic papers (long, sparse vocabulary). Elasticsearch defaults (k1=1.2, b=0.75) work for general text but fail on medical literature or short social media posts. More importantly, changing k1 and b at query time is one of your most powerful levers for tuning search quality without reindexing. k1 and b are domain-specific tuning parameters. They should be chosen based on your corpus statistics (average document length, typical term frequency distributions) and your search goals. In production, you should A/B test different values and adjust them as your corpus evolves. Changing them is essentially free (they only",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "BM25 formula: k1 and b parameters | Hybrid Search Advanced Course | The Neural Base",
+   "source": "https://theneuralbase.com/hybrid-search/learn/advanced/bm25-formula-k1-and-b-parameters",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Practical BM25 - Part 3: Considerations for Picking b and k1 in ...",
+  "url": "https://www.elastic.co/blog/practical-bm25-part-3-considerations-for-picking-b-and-k1-in-elasticsearch",
+  "snippet": "Learn about best practices and other considerations before modifying the b and k1 values of the BM25 similarity ranking (relevancy) algorithm used by Elasticsearch.\n...\nPractical BM25 - Part 3: Considerations for Picking b and k1 in Elasticsearch | Elastic Blog Skip to main content April 19, 2018 Product Practical BM25 - Part 3: Considerations for Picking b and k1 in Elasticsearch By Shane Connelly Share Share on Twitter Share on Facebook Share on LinkedInr This is the final post in the three-pa",
+  "full_content": "Learn about best practices and other considerations before modifying the b and k1 values of the BM25 similarity ranking (relevancy) algorithm used by Elasticsearch.\n...\nPractical BM25 - Part 3: Considerations for Picking b and k1 in Elasticsearch | Elastic Blog Skip to main content April 19, 2018 Product Practical BM25 - Part 3: Considerations for Picking b and k1 in Elasticsearch By Shane Connelly Share Share on Twitter Share on Facebook Share on LinkedInr This is the final post in the three-part Practical BM25 series about similarity ranking (relevancy). If you're just joining, check out Part 1: How Shards Affect Relevance Scoring in Elasticsearch and Part 2: The BM25 Algorithm and its Variables . Picking b and k1 It’s worth noting that picking b and k1 are generally not the first thing to do when your users aren’t finding documents quickly. The default v\n...\n The BM25 Algorithm and its Variables . Picking b and k1 It’s worth noting that picking b and k1 are generally not the first thing to do when your users aren’t finding documents quickly. The default values of b = 0.75 and k1 = 1.2 work pretty well for most corpuses, so you’re likely fine with the defaults. More likely, you want to start with something like: Boosting or adding constant scores for things like exact phrase matches in a bool query Making use of synonyms to match other terms the user may be interested in Adding fuzziness , typeahead , phonetic matching , stemming , and other text/analysis components to help with misspellings, language differences, etc. Adding or using a function \n...\n On the opposite side, documents which touch on several different topics in a broad way — news articles (a political article may touch on economics, international affairs, and certain corporations), user reviews, etc. — often benefit by choosing a larger b so that irrelevant topics to a user’s search, including spam and the like, are penalized. These are general starting points, but ultimately you should test any parameters you set. This also goes to showcase how relevance is really tightly bound to having similar documents (similar language, similar general structure, etc.) in the same index. Explain API Now that you understand how the BM25 algorithm works and how the parameters work, I wan",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Practical BM25 - Part 3: Considerations for Picking b and k1 in ...",
+   "source": "https://www.elastic.co/blog/practical-bm25-part-3-considerations-for-picking-b-and-k1-in-elasticsearch",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Practical BM25 - Part 3: Considerations for Picking b and k1 in ...",
+  "url": "https://www.elastic.co/blog/practical-bm25-part-3-considerations-for-picking-b-and-k1-in-elasticsearch",
+  "snippet": "Learn about best practices and other considerations before modifying the b and k1 values of the BM25 similarity ranking (relevancy) algorithm used by Elasticsearch.\n...\n On the opposite side, documents which touch on several different topics in a broad way — news articles (a political article may touch on economics, international affairs, and certain corporations), user reviews, etc. — often benefit by choosing a larger b so that irrelevant topics to a user’s search, including spam and the like,",
+  "full_content": "Learn about best practices and other considerations before modifying the b and k1 values of the BM25 similarity ranking (relevancy) algorithm used by Elasticsearch.\n...\n On the opposite side, documents which touch on several different topics in a broad way — news articles (a political article may touch on economics, international affairs, and certain corporations), user reviews, etc. — often benefit by choosing a larger b so that irrelevant topics to a user’s search, including spam and the like, are penalized. These are general starting points, but ultimately you should test any parameters you set. This also goes to showcase how relevance is really tightly bound to having similar documents (similar language, similar general structure, etc.) in the same index. Explain API Now that you understand how the BM25 algorithm works and how the parameters work, I wan\n...\nd to having similar documents (similar language, similar general structure, etc.) in the same index. Explain API Now that you understand how the BM25 algorithm works and how the parameters work, I want to briefly cover one of the handiest tools in the Elasticsearch toolbox for giving you more information to answer the “why” questions that inevitably come up. If you’ve ever had to answer the question “why is document x ranked higher than document y” the Explain API can help you significantly. Let’s look at document 4 in people3 , this time with a two-term query: GET /people3/_doc/4/_explain { \"query\": { \"match\": { \"title\": \"shane connelly\" } } } This returns a wealth of information about how \n...\nized on a term-by-term basis (Lv, ChengXiang (2011)). With this, it’d be natural to ask “why BM25?” or “why BM25 with these particular k1 = 1.2 and b = 0.75 values?” The short answer is that there doesn’t appear to be any silver bullet in algorithms or in picking k1 or b values, but BM25 with k1 = 1.2 and b = 0.75 seem to give very good results for most cases. In “Improvements to BM25 and Language Models Examined” (Trotman, Puurula, Burgess (2014)), Trotman et al. searched over b = 0-1 and k1 = 0-3, and applied a number of different relevance algorithms, including ones that attempt to automatically tune the BM25 parameters. I think they state it best in their conclusion: “This investigation ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Practical BM25 - Part 3: Considerations for Picking b and k1 in ...",
+   "source": "https://www.elastic.co/blog/practical-bm25-part-3-considerations-for-picking-b-and-k1-in-elasticsearch",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Practical BM25 - Part 3: Considerations for Picking b and k1 in ...",
+  "url": "https://www.elastic.co/blog/practical-bm25-part-3-considerations-for-picking-b-and-k1-in-elasticsearch",
+  "snippet": "With this, it'd be natural to ask \"why BM25?\" or \"why BM25 with these particular k1 = 1.2 and b = 0.75 values?\" The short answer is that there doesn't appear to be any silver bullet in algorithms or in picking k1 or b values, but BM25 with k1 = 1.2 and b = 0.75 seem to give very good results for most cases.\n...\n The BM25 Algorithm and its Variables . Picking b and k1 It’s worth noting that picking b and k1 are generally not the first thing to do when your users aren’t finding documents quickly. ",
+  "full_content": "With this, it'd be natural to ask \"why BM25?\" or \"why BM25 with these particular k1 = 1.2 and b = 0.75 values?\" The short answer is that there doesn't appear to be any silver bullet in algorithms or in picking k1 or b values, but BM25 with k1 = 1.2 and b = 0.75 seem to give very good results for most cases.\n...\n The BM25 Algorithm and its Variables . Picking b and k1 It’s worth noting that picking b and k1 are generally not the first thing to do when your users aren’t finding documents quickly. The default values of b = 0.75 and k1 = 1.2 work pretty well for most corpuses, so you’re likely fine with the defaults. More likely, you want to start with something like: Boosting or adding constant scores for things like exact phrase matches in a bool query Making use of synonyms to match other terms the user may be interested in Adding fuzziness , typeahead , phonetic matching , stemming , and other text/analysis components to help with misspellings, language differences, etc. Adding or using a function \n...\nized on a term-by-term basis (Lv, ChengXiang (2011)). With this, it’d be natural to ask “why BM25?” or “why BM25 with these particular k1 = 1.2 and b = 0.75 values?” The short answer is that there doesn’t appear to be any silver bullet in algorithms or in picking k1 or b values, but BM25 with k1 = 1.2 and b = 0.75 seem to give very good results for most cases. In “Improvements to BM25 and Language Models Examined” (Trotman, Puurula, Burgess (2014)), Trotman et al. searched over b = 0-1 and k1 = 0-3, and applied a number of different relevance algorithms, including ones that attempt to automatically tune the BM25 parameters. I think they state it best in their conclusion: “This investigation \n...\nd to having similar documents (similar language, similar general structure, etc.) in the same index. Explain API Now that you understand how the BM25 algorithm works and how the parameters work, I want to briefly cover one of the handiest tools in the Elasticsearch toolbox for giving you more information to answer the “why” questions that inevitably come up. If you’ve ever had to answer the question “why is document x ranked higher than document y” the Explain API can help you significantly. Let’s look at document 4 in people3 , this time with a two-term query: GET /people3/_doc/4/_explain { \"query\": { \"match\": { \"title\": \"shane connelly\" } } } This returns a wealth of information about how ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Practical BM25 - Part 3: Considerations for Picking b and k1 in ...",
+   "source": "https://www.elastic.co/blog/practical-bm25-part-3-considerations-for-picking-b-and-k1-in-elasticsearch",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "Mastering BM25: How to Tune Search Relevance in Large‑Scale Indexes",
+  "url": "https://martinuke0.github.io/posts/2026-10-05-mastering-bm25-how-to-tune-search-relevance-in-largescale-indexes/",
+  "snippet": "Learn practical techniques to tune BM25 parameters, optimize relevance, and scale BM25 indexes for production search systems for modern web applications.\n...\nthe new k1/b to all subsequent searches. Key Takeaways # BM25’s two knobs, k1 (term‑frequency saturation) and b (document‑length normalization), have an outsized impact on relevance when your corpus deviates from the original newswire assumptions. Always measure avdl and term‑frequency distributions before tuning; a data‑driven starting poi",
+  "full_content": "Learn practical techniques to tune BM25 parameters, optimize relevance, and scale BM25 indexes for production search systems for modern web applications.\n...\nthe new k1/b to all subsequent searches. Key Takeaways # BM25’s two knobs, k1 (term‑frequency saturation) and b (document‑length normalization), have an outsized impact on relevance when your corpus deviates from the original newswire assumptions. Always measure avdl and term‑frequency distributions before tuning; a data‑driven starting point saves time and avoids guesswork. Grid‑search combined with A/B testing on real query logs is the most reliable way to discover optimal values. Keep BM25 parameters cluster‑wide consistent ; shard‑level drift silently degrades ranking quality. Cache‑friendly parameter updates (e.g., Elasticsearch _settings API) let you iterate quickly without full re‑ind\n...\nelines read this service, render the values into the index settings, and trigger a rolling restart. This pattern decouples parameter changes from code deployments and enables rapid A/B testing via feature flags. Practical Tuning Workflow # Establish a baseline – Deploy the default k1 = 1.5, b = 0.75 and capture nDCG@10 on a representative query log (ideally > 10 k queries). Measure avdl and term‑frequency distribution – Use engine‑specific APIs or a quick Python script to compute the histogram. Run a coarse grid search – Vary k1 over {1.0, 1.2, 1.5, 1.8, 2.0} while keeping b fixed, then vary b over {0.5, 0.75, 0.9} with the best k1. Evaluate with A/B testing – Route a percentage of traffic (\n...\n with A/B testing on real query logs is the most reliable way to discover optimal values. Keep BM25 parameters cluster‑wide consistent ; shard‑level drift silently degrades ranking quality. Cache‑friendly parameter updates (e.g., Elasticsearch _settings API) let you iterate quickly without full re‑indexing. Monitor nDCG, latency, and business metrics after each change; a regression in one area often signals a mis‑configured parameter. Further Reading # BM25 – Wikipedia Elasticsearch BM25 similarity reference Apache Solr BM25 configuration guide “Optimizing BM25 for Large‑Scale Search” – Signal Magazine (2023) “Production Tuning Lessons from Netflix Search” – Netflix Tech Blog (2022) Feedback",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Mastering BM25: How to Tune Search Relevance in Large‑Scale Indexes",
+   "source": "https://martinuke0.github.io/posts/2026-10-05-mastering-bm25-how-to-tune-search-relevance-in-largescale-indexes/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "What is BM25 (Best Matching 25) Algorithm - GeeksforGeeks",
+  "url": "https://www.geeksforgeeks.org/nlp/what-is-bm25-best-matching-25-algorithm/",
+  "snippet": "BM25 (Best Matching 25) is a ranking algorithm used in information retrieval systems to determine how relevant a document is to a given search query. It's an improved version of the traditional TF-IDF (Term Frequency-Inverse Document Frequency) approach and is widely used in modern search engines and databases.\n...\nWhat is BM25 (Best Matching 25) Algorithm - GeeksforGeeks Courses Tutorials Interview Prep NLP Tutorial Libraries Phases Text Preprosessing Tokenization Lemmatization Word Embeddings ",
+  "full_content": "BM25 (Best Matching 25) is a ranking algorithm used in information retrieval systems to determine how relevant a document is to a given search query. It's an improved version of the traditional TF-IDF (Term Frequency-Inverse Document Frequency) approach and is widely used in modern search engines and databases.\n...\nWhat is BM25 (Best Matching 25) Algorithm - GeeksforGeeks Courses Tutorials Interview Prep NLP Tutorial Libraries Phases Text Preprosessing Tokenization Lemmatization Word Embeddings Projects Ideas Interview Question NLP Quiz NLP Pipeline DL for NLP What is BM25 (Best Matching 25) Algorithm Last Updated : 16 Dec, 2025 BM25 (Best Matching 25) is a ranking algorithm used in information retrieval systems to determine how relevant a document is to a given search query. It’s an improved version of the traditional TF-IDF (Term Frequency–Inverse Document Frequency) approach and is widely used in modern search engines and databases. It measures term frequency and document relevance more accurately. \n...\non how well they match a user’s search terms making it a cornerstone of effective search and retrieval systems. BM25 Working of BM25 BM25 computes a relevance score between a query q and a document d using three main components: Term Frequency (TF), Inverse Document Frequency (IDF) and Document Length Normalization. 1. Term Frequency (TF) Term frequency measures how often a query term appears in a document. Intuitively, a document containing a query term multiple times is more likely to be relevant. However, BM25 introduces a saturation effect i.e beyond a certain point, additional occurrences of a term contribute less to the score. This prevents overly long documents from being unfairly fav\n...\ne traditional TF-IDF (Term Frequency–Inverse Document Frequency) approach and is widely used in modern search engines and databases. It measures term frequency and document relevance more accurately. It accounts for document length normalization, giving fair weight to all documents. It is widely used in tools like Elasticsearch, Whoosh and Lucene. It helps to deliver more relevant search results based on keyword matching and context. In simple terms, BM25 helps rank documents or web pages based on how well they match a user’s search terms making it a cornerstone of effective search and retrieval systems. BM25 Working of BM25 BM25 computes a relevance score between a query q and a document d ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is BM25 (Best Matching 25) Algorithm - GeeksforGeeks",
+   "source": "https://www.geeksforgeeks.org/nlp/what-is-bm25-best-matching-25-algorithm/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "Okapi BM25 - Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Okapi_BM25",
+  "snippet": "Okapi BM25 In information retrieval, Okapi BM25 (BM is an abbreviation of best matching) is a ranking function used by search engines to estimate the relevance of documents to a given search query. It is based on the probabilistic retrieval framework developed in the 1970s and 1980s by Stephen E. Robertson, Karen Spärck Jones, and others.",
+  "full_content": "Okapi BM25 In information retrieval, Okapi BM25 (BM is an abbreviation of best matching) is a ranking function used by search engines to estimate the relevance of documents to a given search query. It is based on the probabilistic retrieval framework developed in the 1970s and 1980s by Stephen E. Robertson, Karen Spärck Jones, and others.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Okapi BM25 - Wikipedia",
+   "source": "https://en.wikipedia.org/wiki/Okapi_BM25",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "Okapi BM25 — Grokipedia",
+  "url": "https://grokipedia.com/page/Okapi_BM25",
+  "snippet": "# Ranking Function\n## Parameter Tuning\n[\\[12\\]](#ref-12)\n\nDomain-specific adjustments are essential, as optimal parameters vary by corpus characteristics; for sparse corpora with low term frequencies, lower values (e.g., around 1.0) minimize overemphasis on rare repetitions.\n\n[\\[11\\]](#ref-11)\n\nIn collections with highly varied document lengths, higher values (e.g., 0.75–0.9) enhance normalization to prevent\n\n[\\[11\\]](#ref-11) [...] \n# Interpretations\n## Probabilistic Basis\n[\\[13\\]](#ref-13)\n\nBM",
+  "full_content": "# Ranking Function\n## Parameter Tuning\n[\\[12\\]](#ref-12)\n\nDomain-specific adjustments are essential, as optimal parameters vary by corpus characteristics; for sparse corpora with low term frequencies, lower values (e.g., around 1.0) minimize overemphasis on rare repetitions.\n\n[\\[11\\]](#ref-11)\n\nIn collections with highly varied document lengths, higher values (e.g., 0.75–0.9) enhance normalization to prevent\n\n[\\[11\\]](#ref-11) [...] \n# Interpretations\n## Probabilistic Basis\n[\\[13\\]](#ref-13)\n\nBM25 extends this foundation by incorporating term frequencies, moving beyond the binary assumptions of the BIM through the 2-Poisson model, which posits that term occurrences in relevant and non-relevant documents follow two distinct Poisson distributions to capture \"eliteness\" (the term's contribution to relevance).\n\n[\\[14\\]](#ref-14) [...] \n# Variants and Extensions\n## Frequency-Enhanced Variants\n[\\[16\\]](#ref-16)\n\nwhere TF(q,d) = f is the raw term frequency in document d, | d | is the document length, avgdl is the average document length, and k₁ and b are the standard BM25 parameters. The full term contribution is then IDF(q) times this value. This lower-bounding mechanism mitigates the issue in the original BM25 where the normalized TF could drop below 1 for low f in long documents, effectively making the term's contribution less than if it were absent altogether.\n...\nument length, and k 1 k_1 k 1 ​ (typically 1.2–2.0) and b b b (often 0.75) are tunable parameters controlling saturation and length normalization, respectively. [1] This formulation addresses limitations in earlier models like BM15 by introducing a non-linear TF saturation to prevent overemphasis on repeated terms and a pivot-based length normalization to favor neither short nor overly long documents . [2] Extensions such as BM25F adapt it for structured documents by weighting multiple fields (e.g., title , body). [2] Since its introduction in 1994 at the Text REtrieval Conference (TREC-3), Okapi BM25 has demonstrated superior performance in empirical evaluations, outperforming vector space \n...\nive, sometimes requiring weeks for large query sets, prompting alternatives like gradient-based optimization for faster convergence. [11] Domain-specific adjustments are essential, as optimal parameters vary by corpus characteristics; for sparse corpora with low term frequencies, lower k 1 k_1 k 1 ​ values (e.g., around 1.0) minimize overemphasis on rare repetitions. [11] In collections with highly varied document lengths, higher b b b values (e.g., 0.75–0.9) enhance normalization to prevent bias toward longer documents. Such tuning has been shown to improve retrieval performance in field-specific applications like web search. [11] Interpretations Probabilistic Basis The Okapi BM25 ranking f\n...\nilistic basis for term weighting in information retrieval systems. [14] BM25 extends this foundation by incorporating term frequencies, moving beyond the binary assumptions of the BIM through the 2-Poisson model, which posits that term occurrences in relevant and non-relevant documents follow two distinct Poisson distributions to capture \"eliteness\" (the term's contribution to relevance). [9] Specifically, BM25 is derived as an approximation to maximize the likelihood of relevance given observed term occurrences in the query and document, under the key assumption of term independence conditional on relevance status. This derivation simplifies the full probabilistic computation by focusing on",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Okapi BM25 — Grokipedia",
+   "source": "https://grokipedia.com/page/Okapi_BM25",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ },
+ {
+  "title": "Okapi BM25: a non-binary model",
+  "url": "https://nlp.stanford.edu/IR-book/html/htmledition/okapi-bm25-a-non-binary-model-1.html#bm25-1",
+  "snippet": "# Okapi BM25: a non-binary model\nIn the absence of such optimization, experiments have shown reasonable values are to set $k_1$ and $k_3$ to a value between 1.2 and 2 and $b = 0.75$.\n\nIf we have relevance judgments available, then we can use the full form of smoothed-rf in place of the approximation $\\log(N/\\docf_t)$ introduced in prob-idf:\n\n(88)\n(89)",
+  "full_content": "# Okapi BM25: a non-binary model\nIn the absence of such optimization, experiments have shown reasonable values are to set $k_1$ and $k_3$ to a value between 1.2 and 2 and $b = 0.75$.\n\nIf we have relevance judgments available, then we can use the full form of smoothed-rf in place of the approximation $\\log(N/\\docf_t)$ introduced in prob-idf:\n\n(88)\n(89)",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Okapi BM25: a non-binary model",
+   "source": "https://nlp.stanford.edu/IR-book/html/htmledition/okapi-bm25-a-non-binary-model-1.html#bm25-1",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "15"
+ },
+ {
+  "title": "Okapi BM25",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Okapi_BM25",
+  "snippet": "...\n...\nby the IDF component of BM25. Modifications At the extreme values of the coefficient b BM25 turns into ranking functions known as BM11 (for b = 1 {\\displaystyle b=1} ) and BM15 (for b = 0 {\\displaystyle b=0} ). [ 4 ] BM25F [ 5 ] [ 2 ] (or the BM25 model with Extension to Multiple Weighted Fields [ 6 ] ) is a modification of BM25 in which the document is considered to be composed from several fields (such as headlines, main text, anchor text) with possibly different degrees of importance,",
+  "full_content": "...\n...\nby the IDF component of BM25. Modifications At the extreme values of the coefficient b BM25 turns into ranking functions known as BM11 (for b = 1 {\\displaystyle b=1} ) and BM15 (for b = 0 {\\displaystyle b=0} ). [ 4 ] BM25F [ 5 ] [ 2 ] (or the BM25 model with Extension to Multiple Weighted Fields [ 6 ] ) is a modification of BM25 in which the document is considered to be composed from several fields (such as headlines, main text, anchor text) with possibly different degrees of importance, term relevance saturation and length normalization. BM25F defines each type of field as a stream , applying a per-stream weighting to scale each stream against the calculated score. BM25+ [ 7 ] is an extensi\n...\nlevance saturation and length normalization. BM25F defines each type of field as a stream , applying a per-stream weighting to scale each stream against the calculated score. BM25+ [ 7 ] is an extension of BM25. BM25+ was developed to address one deficiency of the standard BM25 in which the component of term frequency normalization by document length is not properly lower-bounded; as a result of this deficiency, long documents which do match the query term can often be scored unfairly by BM25 as having a similar relevancy to shorter documents that do not contain the query term at all. The scoring formula of BM25+ only has one additional free parameter δ {\\displaystyle \\delta } (a default val\n...\nOkapi BM25 In information retrieval , Okapi BM25 ( BM is an abbreviation of best matching ) is a ranking function used by search engines to estimate the relevance of documents to a given search query. It is based on the probabilistic retrieval framework developed in the 1970s and 1980s by Stephen E. Robertson , Karen Spärck Jones , and others. The name of the actual ranking function is BM25 . The fuller name, Okapi BM25 , includes the name of the first system to use it, which was the Okapi information retrieval system, implemented at London 's City University [ 1 ] in the 1980s and 1990s. BM25 and its newer variants, e.g. BM25F (a version of BM25 that can take document structure and anchor t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Okapi BM25",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Okapi_BM25",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "16"
+ }
+]

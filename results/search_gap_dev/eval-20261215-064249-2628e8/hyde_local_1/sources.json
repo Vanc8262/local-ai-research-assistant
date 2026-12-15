@@ -1,0 +1,200 @@
+[
+ {
+  "title": "Introduction to Hypothetical Document Embeddings (HyDE)",
+  "url": "https://www.geeksforgeeks.org/data-science/hypothetical-document-embeddings-hyde-hyde/",
+  "snippet": "HyDE (Hypothetical Document Embedding) is an extension of traditional retrieval in Retrieval Augmented Generation (RAG) where the system generates a hypothetical document before retrieval. Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy.\n...\nore retrieval. Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrie",
+  "full_content": "HyDE (Hypothetical Document Embedding) is an extension of traditional retrieval in Retrieval Augmented Generation (RAG) where the system generates a hypothetical document before retrieval. Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy.\n...\nore retrieval. Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy. Generates a hypothetical document to enrich the query context Improves understanding of short or ambiguous queries Focuses on semantic meaning rather than keywords Helps produce more accurate responses in RAG pipelines This approach helps overcome the limitations of short or ambiguous queries by adding richer semantic context, leading to more accurate retrieval results. Why HyDE is Needed Traditional semantic retrieval systems typically convert the user’s query directly into an embedding and search for similar documents. While\n...\nIntroduction to Hypothetical Document Embeddings (HyDE) - GeeksforGeeks Courses Tutorials Interview Prep Data Science Tutorial Maths Statistics Big Data Machine Learning AI NumPy Pandas Data Analysis Deep Learning Data Mining Computer Vision Introduction to Hypothetical Document Embeddings (HyDE) Last Updated : 10 Feb, 2026 HyDE (Hypothetical Document Embedding) is an extension of traditional retrieval in Retrieval Augmented Generation (RAG) where the system generates a hypothetical document before retrieval. Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy. Generates a hypothetical documen\n...\nrtant background information or related concepts may not be present in the query. As a result, relevant documents that use different wording or terminology may not be retrieved. Intent mismatch: Direct query embeddings rely heavily on the exact phrasing used by the user, which can lead to results that are only partially aligned with the intended meaning. HyDE addresses these challenges by first generating a richer, hypothetical document based on the query. This expanded representation captures deeper semantic meaning, helping the retrieval system find more relevant and contextually accurate results. How HyDE Works The HyDE workflow improves semantic retrieval by expanding a user’s query into",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Introduction to Hypothetical Document Embeddings (HyDE)",
+   "source": "https://www.geeksforgeeks.org/data-science/hypothetical-document-embeddings-hyde-hyde/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Introduction to Hypothetical Document Embeddings (HyDE)",
+  "url": "https://www.geeksforgeeks.org/data-science/hypothetical-document-embeddings-hyde-hyde/",
+  "snippet": "HyDE (Hypothetical Document Embedding) is an extension of traditional retrieval in Retrieval Augmented Generation (RAG) where the system generates a hypothetical document before retrieval. Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy.\n...\nIntroduction to Hypothetical Document Embeddings (HyDE) - GeeksforGeeks Courses Tutorials Interview Prep Data Science Tutorial Maths Statistics Big Data M",
+  "full_content": "HyDE (Hypothetical Document Embedding) is an extension of traditional retrieval in Retrieval Augmented Generation (RAG) where the system generates a hypothetical document before retrieval. Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy.\n...\nIntroduction to Hypothetical Document Embeddings (HyDE) - GeeksforGeeks Courses Tutorials Interview Prep Data Science Tutorial Maths Statistics Big Data Machine Learning AI NumPy Pandas Data Analysis Deep Learning Data Mining Computer Vision Introduction to Hypothetical Document Embeddings (HyDE) Last Updated : 10 Feb, 2026 HyDE (Hypothetical Document Embedding) is an extension of traditional retrieval in Retrieval Augmented Generation (RAG) where the system generates a hypothetical document before retrieval. Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy. Generates a hypothetical documen\n...\nore retrieval. Instead of converting queries to embeddings directly, it expands the query with richer context to improve semantic understanding and retrieval accuracy. Generates a hypothetical document to enrich the query context Improves understanding of short or ambiguous queries Focuses on semantic meaning rather than keywords Helps produce more accurate responses in RAG pipelines This approach helps overcome the limitations of short or ambiguous queries by adding richer semantic context, leading to more accurate retrieval results. Why HyDE is Needed Traditional semantic retrieval systems typically convert the user’s query directly into an embedding and search for similar documents. While\n...\nrtant background information or related concepts may not be present in the query. As a result, relevant documents that use different wording or terminology may not be retrieved. Intent mismatch: Direct query embeddings rely heavily on the exact phrasing used by the user, which can lead to results that are only partially aligned with the intended meaning. HyDE addresses these challenges by first generating a richer, hypothetical document based on the query. This expanded representation captures deeper semantic meaning, helping the retrieval system find more relevant and contextually accurate results. How HyDE Works The HyDE workflow improves semantic retrieval by expanding a user’s query into",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Introduction to Hypothetical Document Embeddings (HyDE)",
+   "source": "https://www.geeksforgeeks.org/data-science/hypothetical-document-embeddings-hyde-hyde/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "HyDE for RAG Explained: How Hypothetical Document Embeddings Boost ...",
+  "url": "https://machinelearningplus.com/gen-ai/hypothetical-document-embedding-hyde-a-smarter-rag-method-to-search-documents/",
+  "snippet": "Learn how HyDE (Hypothetical Document Embeddings) improves RAG systems by creating richer query embeddings for smarter, more accurate AI-driven retrievals.\n...\nch ▸ 6. Statistics and Math 0 / 59 ▸ 7. Other 0 / 18 ▸ 8. Practice Exercises 0 / 11 Stay up-to-date. Subscribe! Chat! Hypothetical Document Embedding (HyDE): A Smarter RAG method to Search Documents Learn how HyDE (Hypothetical Document Embeddings) improves RAG systems by creating richer query embeddings for smarter, more accurate AI-driv",
+  "full_content": "Learn how HyDE (Hypothetical Document Embeddings) improves RAG systems by creating richer query embeddings for smarter, more accurate AI-driven retrievals.\n...\nch ▸ 6. Statistics and Math 0 / 59 ▸ 7. Other 0 / 18 ▸ 8. Practice Exercises 0 / 11 Stay up-to-date. Subscribe! Chat! Hypothetical Document Embedding (HyDE): A Smarter RAG method to Search Documents Learn how HyDE (Hypothetical Document Embeddings) improves RAG systems by creating richer query embeddings for smarter, more accurate AI-driven retrievals. AP Abhay Palakkode · May 2025 Save Mark as read Share Synced to your account Sign in to save and track progress On this page 1. The Problem We’re Solving 2. How HyDE Works: The Magic Behind It 3. Setting Up Your Environment 4. Loading and Processing Your Documents 5. Chunking Your Documents 6. Creating Your Vector Store 7. Building the Core Hy\n...\n Solving 2. How HyDE Works: The Magic Behind It 3. Setting Up Your Environment 4. Loading and Processing Your Documents 5. Chunking Your Documents 6. Creating Your Vector Store 7. Building the Core HyDE System 8. The Complete HyDE Retrieval Function 9. Analyzing Your Results 10. Comparing HyDE vs Traditional Search 11. Advanced: Creating a Complete HyDE function 12. Practical Tips and Best Practices Hypothetical Document Embeddings (HyDE) is an advanced technique in information retrieval (IR) for RAG systems designed to improve search accuracy when little or relevant documents exist in the dataset yet. It leverages large language models (LLMs) to generate “hypothetical” documents that might \n...\nr RAG systems designed to improve search accuracy when little or relevant documents exist in the dataset yet. It leverages large language models (LLMs) to generate “hypothetical” documents that might answer a query, then uses their embeddings for similarity search . Have you ever asked something to a RAG based chatbot and felt like the response just didn’t get a satisfactory answer? Then, you had to re-ask the question in a different form, and this goes on for few iterations? This can happen when the retrieved context information given to the LLM was not sufficient. HyDE provides a unique way to address this. Instead of searching the vector store for the user query, HyDE first generates an a",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HyDE for RAG Explained: How Hypothetical Document Embeddings Boost ...",
+   "source": "https://machinelearningplus.com/gen-ai/hypothetical-document-embedding-hyde-a-smarter-rag-method-to-search-documents/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Better RAG with HyDE - Hypothetical Document Embeddings - Zilliz…",
+  "url": "https://zilliz.com/learn/improve-rag-and-information-retrieval-with-hyde-hypothetical-document-embeddings",
+  "snippet": "In recent years, dense retrievers powered by neural networks have emerged as a modern alternative to traditional sparse methods based on term frequency i…\n...\nocuments with GPT-3.5, and performing similarity searches to retrieve relevant documents. This approach effectively bridges the gap between queries and document retrieval by generating contextually relevant hypothetical answers. How HyDE Improves Retrieval Augmented Generation (RAG) Applications The Retrieval Augmented Generation (RAG) int",
+  "full_content": "In recent years, dense retrievers powered by neural networks have emerged as a modern alternative to traditional sparse methods based on term frequency i…\n...\nocuments with GPT-3.5, and performing similarity searches to retrieve relevant documents. This approach effectively bridges the gap between queries and document retrieval by generating contextually relevant hypothetical answers. How HyDE Improves Retrieval Augmented Generation (RAG) Applications The Retrieval Augmented Generation (RAG) integrates generative LLMs with conventional information retrieval systems. This approach allows LLMs to generate contextually informed responses, explanations, or instructions in natural languages. A basic RAG (comprising a vector database like Milvus, an embedding model, and an LLM) is often easier to implement, but its performance and accuracy in real-world\n...\nch outperforms unsupervised and fine-tuned dense retrievers. Later, the blog will also implement the HyDE method using OpenAI and the Milvus vector database . What are Hypothetical Document Embeddings (HyDE)? HyDE, or Hypothetical Document Embeddings, is a retrieval method that uses \"fake\" (hypothetical) documents to improve the answers generated by large language models (LLMs). Specifically, HyDE uses an LLM (GPT-3.5 was used in the original implementation) to create a hypothetical answer to a query. This answer is turned into a vector embedding and placed in the same space as real documents. When you search for something, the system finds real documents that best match this hypothetical an\n...\nr instructions in natural languages. A basic RAG (comprising a vector database like Milvus, an embedding model, and an LLM) is often easier to implement, but its performance and accuracy in real-world applications depend upon optimizing the retrieval element. RAG chatbot.png Fig 3: A basic architecture of RAG RAG utilizes two core components: a generator, typically an LLM, and a retriever akin to a vector database. Here’s how HyDE improves RAG pipelines: Generating Hypothetical Documents : HyDE’s innovation lies in generating a hypothetical document based on the query and retrieving documents based on it. So, instead of directly relying on retrieved documents from the corpus, HyDE uses this ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Better RAG with HyDE - Hypothetical Document Embeddings - Zilliz…",
+   "source": "https://zilliz.com/learn/improve-rag-and-information-retrieval-with-hyde-hypothetical-document-embeddings",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Better RAG with HyDE - Hypothetical Document Embeddings - Zilliz…",
+  "url": "http://zilliz.com/learn/improve-rag-and-information-retrieval-with-hyde-hypothetical-document-embeddings",
+  "snippet": "In recent years, dense retrievers powered by neural networks have emerged as a modern alternative to traditional sparse methods based on term frequency i…\n...\nBetter RAG with HyDE - Hypothetical Document Embeddings Vector Lakebase Is Now Generally Available on Zilliz Cloud. Learn More Webinar: Search Your Lance Table Faster with Zilliz Lake Search | Live on December 16 Learn More Learn Improving Information Retrieval and RAG with Hypothetical Document Embeddings (HyDE) HyDE (Hypothetical Documen",
+  "full_content": "In recent years, dense retrievers powered by neural networks have emerged as a modern alternative to traditional sparse methods based on term frequency i…\n...\nBetter RAG with HyDE - Hypothetical Document Embeddings Vector Lakebase Is Now Generally Available on Zilliz Cloud. Learn More Webinar: Search Your Lance Table Faster with Zilliz Lake Search | Live on December 16 Learn More Learn Improving Information Retrieval and RAG with Hypothetical Document Embeddings (HyDE) HyDE (Hypothetical Document Embeddings) is a retrieval method that uses \"fake\" documents to improve the answers of LLM and RAG. By Haziqa Sajid | Freelance Technical Writer Published Jul 25, 2024 | 9 min read In recent years, dense retrievers powered by neural networks have emerged as a modern alternative to traditional sparse methods based on term frequency in information retrieval\n...\nearch scenarios, limiting their effectiveness. Zero-shot methods , therefore, aim to transcend these limitations by enabling retrieval systems that can generalize across tasks and domains without relying on explicit relevance supervision. Performing document retrieval without prior training on task-specific data can minimize the training overhead and lower the cost of dataset creation. This blog will cover the details of a zero-shot retrieval method, Hypothetical Document Embeddings (HyDE) , which outperforms unsupervised and fine-tuned dense retrievers. Later, the blog will also implement the HyDE method using OpenAI and the Milvus vector database . What are Hypothetical Document Embeddings\n...\nch outperforms unsupervised and fine-tuned dense retrievers. Later, the blog will also implement the HyDE method using OpenAI and the Milvus vector database . What are Hypothetical Document Embeddings (HyDE)? HyDE, or Hypothetical Document Embeddings, is a retrieval method that uses \"fake\" (hypothetical) documents to improve the answers generated by large language models (LLMs). Specifically, HyDE uses an LLM (GPT-3.5 was used in the original implementation) to create a hypothetical answer to a query. This answer is turned into a vector embedding and placed in the same space as real documents. When you search for something, the system finds real documents that best match this hypothetical an",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Better RAG with HyDE - Hypothetical Document Embeddings - Zilliz…",
+   "source": "http://zilliz.com/learn/improve-rag-and-information-retrieval-with-hyde-hypothetical-document-embeddings",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Part 2: Applying HyDE to Domain-Specific Search | Cole Hoffer",
+  "url": "https://www.colehoffer.ai/articles/advanced-rag-hyde",
+  "snippet": "# Applying HyDE to Domain-Specific Search\nThe failure mode: vocabulary mismatch. A user searching for \"frustration with the payment flow\" may not find documents where customers wrote \"the checkout process keeps failing.\" Semantically related, but the embedding similarity falls below retrieval thresholds.\n\nThis gap is especially pronounced in domain-specific corpora. Users ask questions in casual language. Documents contain specialized terminology, abbreviations, or just different phrasing for th",
+  "full_content": "# Applying HyDE to Domain-Specific Search\nThe failure mode: vocabulary mismatch. A user searching for \"frustration with the payment flow\" may not find documents where customers wrote \"the checkout process keeps failing.\" Semantically related, but the embedding similarity falls below retrieval thresholds.\n\nThis gap is especially pronounced in domain-specific corpora. Users ask questions in casual language. Documents contain specialized terminology, abbreviations, or just different phrasing for the same concepts.\n...\nPart 2: Applying HyDE to Domain-Specific Search | Cole Hoffer Advanced RAG In this article 0 % On this page Introduction 01 / Introduction Part 1 covered extracting structured filters before semantic search. That handles the \"when\" and \"what category\" parts of a query. But the semantic search itself can still underperform. The failure mode: vocabulary mismatch. A user searching for \"frustration with the payment flow\" may not find documents where customers wrote \"the checkout process keeps failing.\" Semantically related, but the embedding similarity falls below retrieval thresholds. This gap is especially pronounced in domain-specific corpora. Users ask questions in casual language. Documents\n...\nle the HyDE query embedding (green) moves closer to the relevant cluster. The curved arrow shows the transformation from standard to HyDE. HyDE: Bridging Vocabulary Gaps in Embedding Space show me people who are mad when checking out find users that can't log in who says the app runs slow people asking for more customization options Query: show me people who are mad when checking out HyDE Document: Tried to buy something yesterday and the app crashed right when I hit the pay button. This is the third time this week. My card is fine, but the transaction never goes through. Really frustrating experience. The HyDE document is generated by sampling actual feedback items from the corpus to match \n...\ngateway error occurs every time at fina... Transaction fails repeatedly during payment pro... Cannot complete purchase, payment button does n... How it works: Semantic search uses cosine similarity to measure how similar query and document embeddings are. The standard query embedding (red) has lower cosine similarity with relevant documents due to vocabulary mismatch. HyDE generates a hypothetical document by sampling actual corpus documents to match style, then converting the query into a hypothetical feedback item. This moves the query embedding (green) closer to the relevant cluster, improving cosine similarity scores. Understanding the Embedding Space Important: While the visualization a",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Part 2: Applying HyDE to Domain-Specific Search | Cole Hoffer",
+   "source": "https://www.colehoffer.ai/articles/advanced-rag-hyde",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Advanced RAG Optimization: Aligning Question and Document Embedding Spaces with HyDE | Epsilla Blog",
+  "url": "https://www.epsilla.com/blogs/demystifying-rag-empowered-chat-agents-aligning-question-and-document-embedding-spaces-with-hyde-dc06d81a423d",
+  "snippet": "# Comparative Analysis of Workflow: With and Without HyDE\nHowever, this method has limitations, as the system relies solely on matching the question with existing documents, which may result in responses that lack relevance and fail to capture the user’s true intent due to misalignment between the user question and documents in the knowledge base.\n\nIn contrast, enabling HyDE adds an extra step to the workflow, significantly enhancing the quality of information retrieval. [...] Therefore, this en",
+  "full_content": "# Comparative Analysis of Workflow: With and Without HyDE\nHowever, this method has limitations, as the system relies solely on matching the question with existing documents, which may result in responses that lack relevance and fail to capture the user’s true intent due to misalignment between the user question and documents in the knowledge base.\n\nIn contrast, enabling HyDE adds an extra step to the workflow, significantly enhancing the quality of information retrieval. [...] Therefore, this enhanced workflow not only improves the alignment of retrieved information with user needs but also leads to more accurate and satisfying responses.\n\n## Tackling the “Hallucination” Problem\n\nNow, HyDE isn’t without its challenges. One issue is the so-called “hallucination” problem. [...] \n# Iterative HyDE: Taking Accuracy to the Next Level\nWhile basic HyDE works well for general questions, it can struggle with domain-specific queries, like finance or healthcare, because it generates hypothetical answers based on public training data. This sometimes leads to answers that don’t fully capture the specialized patterns in these fields.\n...\nAdvanced RAG Optimization: Aligning Question and Document Embedding Spaces with HyDE | Epsilla Blog ← Back to all blogs November 5, 2024 9 min read Richard Song Advanced RAG Optimization: Aligning Question and Document Embedding Spaces with HyDE Advanced RAG Optimization: Aligning Question and Document Embedding Spaces with HyDE llm retrieval-augmented-gen hyde epsilla ai Demystifying RAG-Empowered Chat Agents: Aligning Questions and Documents with HyDE Unleashing the Power of AI Chat Agents for Your Business In today’s digital world, AI chat agents are more than helpful tools — they’re now essential for businesses aiming to provide fast, responsive customer support and connect with users. B\n...\nngs, they might end up a bit “off” from each other. This means that when you ask a question, the model might pull up documents that aren’t quite what you were looking for, because the question and document embeddings are just a little too far apart in the embedding space. Imagine it like recognizing faces in a crowd. If you’re not familiar with everyone, all the faces might start to look the same from a distance. But if you know them well, each face has unique features. In embedding spaces, this “distance” can lead the model to miss some of the subtle connections between certain questions and the most relevant documents. This is exactly the gap that HyDE bridges by generating hypothetical do\n...\n “distance” can lead the model to miss some of the subtle connections between certain questions and the most relevant documents. This is exactly the gap that HyDE bridges by generating hypothetical documents. With these hypothetical documents, it helps align the question and document spaces, making sure the system can find exactly what you’re looking for. For more information about embedding, please read: [How Do AI Agents Actually “Understand”? Discover Embeddings and Vector Search](https://epsilla.com/blogs/how-do-ai-agents-actually-understand-discover-embeddings-and-vector-search) HyDE: A Solution to the Misalignment Problem Hypothetical Document Embeddings (HyDE) are a breakthrough in ta",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Advanced RAG Optimization: Aligning Question and Document Embedding Spaces with HyDE | Epsilla Blog",
+   "source": "https://www.epsilla.com/blogs/demystifying-rag-empowered-chat-agents-aligning-question-and-document-embedding-spaces-with-hyde-dc06d81a423d",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "HyDE Failure Modes on Precise Technical Queries | Hassan Nazir",
+  "url": "https://hassannazir.dev/blogs/hyde-failure-modes-technical-retrieval",
+  "snippet": "HyDE (Hypothetical Document Embeddings) is praised for bridging semantic vocabulary gaps, but on precise technical API queries, the model hallucinates hypothetical parameters that steer vector search completely off course. Here is the fix.\n...\nHyDE Failure Modes on Precise Technical Queries | Hassan Nazir The Dark Side of HyDE: Why Hypothetical Document Embeddings Fail on Precise Technical Queries 2026-08-30 · RAG & Vector Search · By Hassan Nazir HyDE (Hypothetical Document Embeddings) is prais",
+  "full_content": "HyDE (Hypothetical Document Embeddings) is praised for bridging semantic vocabulary gaps, but on precise technical API queries, the model hallucinates hypothetical parameters that steer vector search completely off course. Here is the fix.\n...\nHyDE Failure Modes on Precise Technical Queries | Hassan Nazir The Dark Side of HyDE: Why Hypothetical Document Embeddings Fail on Precise Technical Queries 2026-08-30 · RAG & Vector Search · By Hassan Nazir HyDE (Hypothetical Document Embeddings) is praised for bridging semantic vocabulary gaps, but on precise technical API queries, the model hallucinates hypothetical parameters that steer vector search completely off course. Here is the fix. Hypothetical Document Embeddings (HyDE) is an ingenious concept: when a user asks a short, ambiguous question like \"Why is the connection dropping?\" , an LLM generates a hypothetical answer first, and you embed that hypothetical answer to perform vecto\n...\n tags, error codes) exact_tokens = self.extract_technical_keywords(user_query) # Step 2: Generate constrained hypothetical text hypothetical_doc = await self.client.generate_hypothetical(user_query) # Step 3: Two-stage hybrid retrieval: Sparse BM25 on exact tokens + Dense on HyDE dense_results = self.store.dense_search(hypothetical_doc, top_k=10) sparse_results = self.store.bm25_search(exact_tokens, top_k=10) # Reciprocal Rank Fusion (RRF) return self.reciprocal_rank_fusion(dense_results, sparse_results) Always anchor HyDE with exact keyword BM25 filters to prevent hallucinated embeddings from leading vector search astray. Related field notes GraphRAG vs. Vector RAG: When Knowledge Graphs Ac\n...\nnse_search(hypothetical_doc, top_k=10) sparse_results = self.store.bm25_search(exact_tokens, top_k=10) # Reciprocal Rank Fusion (RRF) return self.reciprocal_rank_fusion(dense_results, sparse_results) Always anchor HyDE with exact keyword BM25 filters to prevent hallucinated embeddings from leading vector search astray. Related field notes GraphRAG vs. Vector RAG: When Knowledge Graphs Actually Beat Vector Similarity (And When They Are Wasteful) The Judge is Blind: Why LLM-as-a-Judge Correlates Poorly with Human Domain Experts The Reranker Advantage: Slashing Hallucinations by 40% with Two-Stage Retrieval Hierarchical RAG: Architecting Document Trees for Sub-Second Retrieval Across 100k Pages",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HyDE Failure Modes on Precise Technical Queries | Hassan Nazir",
+   "source": "https://hassannazir.dev/blogs/hyde-failure-modes-technical-retrieval",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+  "url": "https://arxiv.org/abs/2212.10496",
+  "snippet": "While dense retrieval has been shown effective and efficient across tasks and languages, it remains difficult to create effective fully zero-shot dense retrieval systems when no relevance label is available. In this paper, we recognize the difficulty of zero-shot learning and encoding relevance. Instead, we propose to pivot through Hypothetical Document Embeddings~(HyDE). Given a query, HyDE ...\n...\nxperimental) Abstract: While dense retrieval has been shown effective and efficient across tasks ",
+  "full_content": "While dense retrieval has been shown effective and efficient across tasks and languages, it remains difficult to create effective fully zero-shot dense retrieval systems when no relevance label is available. In this paper, we recognize the difficulty of zero-shot learning and encoding relevance. Instead, we propose to pivot through Hypothetical Document Embeddings~(HyDE). Given a query, HyDE ...\n...\nxperimental) Abstract: While dense retrieval has been shown effective and efficient across tasks and languages, it remains difficult to create effective fully zero-shot dense retrieval systems when no relevance label is available. In this paper, we recognize the difficulty of zero-shot learning and encoding relevance. Instead, we propose to pivot through Hypothetical Document Embeddings~(HyDE). Given a query, HyDE first zero-shot instructs an instruction-following language model (e.g. InstructGPT) to generate a hypothetical document. The document captures relevance patterns but is unreal and may contain false details. Then, an unsupervised contrastively learned encoder~(e.g. Contriever) enco\n...\nT) to generate a hypothetical document. The document captures relevance patterns but is unreal and may contain false details. Then, an unsupervised contrastively learned encoder~(e.g. Contriever) encodes the document into an embedding vector. This vector identifies a neighborhood in the corpus embedding space, where similar real documents are retrieved based on vector similarity. This second step ground the generated document to the actual corpus, with the encoder's dense bottleneck filtering out the incorrect details. Our experiments show that HyDE significantly outperforms the state-of-the-art unsupervised dense retriever Contriever and shows strong performance comparable to fine-tuned ret\n...\nt the incorrect details. Our experiments show that HyDE significantly outperforms the state-of-the-art unsupervised dense retriever Contriever and shows strong performance comparable to fine-tuned retrievers, across various tasks (e.g. web search, QA, fact verification) and languages~(e.g. sw, ko, ja). Subjects: Information Retrieval (cs.IR) ; Computation and Language (cs.CL) Cite as: arXiv:2212.10496 [cs.IR] (or arXiv:2212.10496v1 [cs.IR] for this version) https://doi.org/10.48550/arXiv.2212.10496 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Luyu Gao [ view email ] [v1] Tue, 20 Dec 2022 18:09:52 UTC (7,003 KB) Full-text links: Access Paper: View a PDF of the pa",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+   "source": "https://arxiv.org/abs/2212.10496",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "FuDoBa: Fusing Document and Knowledge Graph Based Representations with Bayesian Optimisation | Machine Learning | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s10994-026-07008-y",
+  "snippet": "# 1 Introduction\nCurrent approaches face two notable limitations: first, these embeddings typically reside in high-dimensional spaces, often exceeding 1000 dimensions, creating practical challenges for efficient storage and computation (especially for AutoML model training); second, their generalist nature makes them suboptimal for domain-specific applications without expensive fine-tuning, which in some cases is infeasible.\n...\nClient Challenge A required part of this site couldn’t load. This m",
+  "full_content": "# 1 Introduction\nCurrent approaches face two notable limitations: first, these embeddings typically reside in high-dimensional spaces, often exceeding 1000 dimensions, creating practical challenges for efficient storage and computation (especially for AutoML model training); second, their generalist nature makes them suboptimal for domain-specific applications without expensive fine-tuning, which in some cases is infeasible.\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "FuDoBa: Fusing Document and Knowledge Graph Based Representations with Bayesian Optimisation | Machine Learning | Springer Nature Link",
+   "source": "https://link.springer.com/article/10.1007/s10994-026-07008-y",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "What are the trade-offs of high-dimensional embeddings?",
+  "url": "https://milvus.io/ai-quick-reference/what-are-the-tradeoffs-of-highdimensional-embeddings",
+  "snippet": "# What are the trade-offs of high-dimensional embeddings?\nFirst, high-dimensional embeddings require significant computational resources. For example, a model using 1,000-dimensional embeddings will process vectors ten times larger than one using 100 dimensions. This increases memory usage during training and inference, slowing down operations like matrix multiplications or nearest-neighbor searches. In practice, this can limit deployment on edge devices or systems with tight memory budgets. [..",
+  "full_content": "# What are the trade-offs of high-dimensional embeddings?\nFirst, high-dimensional embeddings require significant computational resources. For example, a model using 1,000-dimensional embeddings will process vectors ten times larger than one using 100 dimensions. This increases memory usage during training and inference, slowing down operations like matrix multiplications or nearest-neighbor searches. In practice, this can limit deployment on edge devices or systems with tight memory budgets. [...] More dimensions allow models to memorize noise or idiosyncrasies in the training set rather than learning generalizable patterns. For instance, in NLP, a word embedding with 500 dimensions might capture rare syntactic exceptions that don’t apply to new datasets, reducing model accuracy in production. High dimensionality also exacerbates sparsity—many dimensions may remain near-zero for most inputs, adding computational waste. [...] Techniques like regularization or dropout can help, but they add complexity. Developers must weigh whether the added dimensions justify the risk of reduced robustness.\n\nFinally, high-dimensional embeddings suffer from the “curse of dimensionality,” where distance metrics become less meaningful. In a 1,000D space, all data points tend to be equidistant, making tasks like clustering or similarity search unreliable.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What are the trade-offs of high-dimensional embeddings?",
+   "source": "https://milvus.io/ai-quick-reference/what-are-the-tradeoffs-of-highdimensional-embeddings",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ }
+]

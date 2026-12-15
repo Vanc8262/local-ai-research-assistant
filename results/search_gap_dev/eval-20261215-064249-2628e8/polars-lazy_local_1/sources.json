@@ -1,0 +1,182 @@
+[
+ {
+  "title": "Lazy API - Polars user guide",
+  "url": "https://docs.pola.rs/user-guide/concepts/lazy-api/",
+  "snippet": "Lazy API Polars supports two modes of operation: lazy and eager. The examples so far have used the eager API, in which the query is executed immediately. In the lazy API, the query is only evaluated once it is collected. Deferring the execution to the last minute can have significant performance advantages and is why the lazy API is preferred in most cases. Let us demonstrate this with an example:\n...\nect () ? ; println! ( \"{df}\" ); These will significantly lower the load on memory & CPU thus al",
+  "full_content": "Lazy API Polars supports two modes of operation: lazy and eager. The examples so far have used the eager API, in which the query is executed immediately. In the lazy API, the query is only evaluated once it is collected. Deferring the execution to the last minute can have significant performance advantages and is why the lazy API is preferred in most cases. Let us demonstrate this with an example:\n...\nect () ? ; println! ( \"{df}\" ); These will significantly lower the load on memory & CPU thus allowing you to fit bigger datasets in memory and process them faster. Once the query is defined you call collect to inform Polars that you want to execute it. You can learn more about the lazy API in its dedicated chapter . Eager API In many cases the eager API is actually calling the lazy API under the hood and immediately collecting the result. This has the benefit that within the query itself optimization(s) made by the query planner can still take place. When to use which In general, the lazy API should be preferred unless you are either interested in the intermediate results or are doing explor\n...\nLazy API - Polars user guide Skip to content Lazy API Polars supports two modes of operation: lazy and eager. The examples so far have used the eager API, in which the query is executed immediately. In the lazy API, the query is only evaluated once it is collected . Deferring the execution to the last minute can have significant performance advantages and is why the lazy API is preferred in most cases. Let us demonstrate this with an example: Python read_csv df = pl . read_csv ( \"docs/assets/data/iris.csv\" ) df_small = df . filter ( pl . col ( \"sepal_length\" ) > 5 ) df_agg = df_small . group_by ( \"species\" ) . agg ( pl . col ( \"sepal_width\" ) . mean ()) print ( df_agg ) In this example we us\n...\na/iris.csv\" ) df_small = df . filter ( pl . col ( \"sepal_length\" ) > 5 ) df_agg = df_small . group_by ( \"species\" ) . agg ( pl . col ( \"sepal_width\" ) . mean ()) print ( df_agg ) In this example we use the eager API to: Read the iris dataset . Filter the dataset based on sepal length. Calculate the mean of the sepal width per species. Every step is executed immediately returning the intermediate results. This can be very wasteful as we might do work or load extra data that is not being used. If we instead used the lazy API and waited on execution until all the steps are defined then the query planner could perform various optimizations. In this case: Predicate pushdown: Apply filters as earl",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Lazy API - Polars user guide",
+   "source": "https://docs.pola.rs/user-guide/concepts/lazy-api/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Lets get lazy with Polars - by Prashanth Xavier",
+  "url": "https://urbandataengineer.substack.com/p/lets-get-lazy-with-polars",
+  "snippet": "# 🐻Polars series - Part 2: Lazy Execution\n## Eager vs Lazy API?\nEager and Lazy represent the supported modes of operation in Polars. In the Eager API, a query is immediately executed, whereas in the Lazy API, execution is deferred until an action is called. This deferring of execution results in a significant performance gain and is also the go-to mode for using Polars data frames. Interestingly, this approach is similar to Spark's lazy evaluation, where Spark defers execution by default until a",
+  "full_content": "# 🐻Polars series - Part 2: Lazy Execution\n## Eager vs Lazy API?\nEager and Lazy represent the supported modes of operation in Polars. In the Eager API, a query is immediately executed, whereas in the Lazy API, execution is deferred until an action is called. This deferring of execution results in a significant performance gain and is also the go-to mode for using Polars data frames. Interestingly, this approach is similar to Spark's lazy evaluation, where Spark defers execution by default until an action like `count` is called on it.\n...\nsubstantial for efficiently using the resources at hand, and that's where Polars excels. When to use Eager or Lazy execution? In Richie Wink's own words, \"We made the Eager API because we recognize that interactive programming and data exploration are valuable to people.\" Therefore, the answer is quite straightforward! Use the Eager API for data exploration. Use the Lazy API for other cases, including production pipelines. An important benefit of using Lazy execution is schema awareness. This allows the query engine to report any schema issues, such as unsupported operations on a certain data type, before actually processing any data, thereby avoiding wasteful resource consumption. Thanks fo\n...\nLets get lazy with Polars - by Prashanth Xavier Urban Data Engineer’s Newsletter Subscribe Sign in Lets get lazy with Polars Polars series, and more on #edition22 Prashanth Xavier May 04, 2025 Share What’s on the list today? Polars series - Part 2: Lazy API 🐻 Polars series - Part 2: Lazy Execution This is the second part of the Polars series. If you're just starting, please check out Part-1 . For those interested in following along, the repository is now available to explore further Github-Polarexpress Eager vs Lazy API? Eager and Lazy represent the supported modes of operation in Polars. In the Eager API, a query is immediately executed, whereas in the Lazy API, execution is deferred until \n...\napplied as early as possible. Projection pushdown : Selecting only the columns that are needed will also eliminate the need to load additional data. df_flights = pl.scan_parquet(\"data/flights.parquet\") df_flights = (df_flights.filter(pl.col(\"dep_delay\")>60) .select(\"carrier\",\"flight\",\"dep_delay\",\"origin\",\"dest\")) df_agg = df_flights.group_by(\"carrier\").agg(pl.col(\"dep_delay\").mean()) df_agg.collect() As implied by the definition, lazy operations are only executed when an action is called, such as collect in this case. There is a long list of query optimizations that Polars can apply when using the Lazy API. You can find them here: Lazy optimizations Query Plan If you're a big SQL buff, you k",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Lets get lazy with Polars - by Prashanth Xavier",
+   "source": "https://urbandataengineer.substack.com/p/lets-get-lazy-with-polars",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Polars LazyFrame Query Optimization",
+  "url": "https://pytutorial.com/polars-lazyframe-query-optimization",
+  "snippet": "# Polars LazyFrame Query Optimization\n## What is a LazyFrame?\nA LazyFrame is a delayed computation. It does not run your query immediately. Instead, it builds a logical plan. Polars optimizes this plan before execution.\n\nThis is different from an eager API. An eager API runs each step right away. A lazy API waits until you call `collect()`. This allows Polars to combine and simplify operations.\n\nFor a deeper comparison, check out our guide on Polars Lazy vs Eager API: When to Use.\n...\n does not ",
+  "full_content": "# Polars LazyFrame Query Optimization\n## What is a LazyFrame?\nA LazyFrame is a delayed computation. It does not run your query immediately. Instead, it builds a logical plan. Polars optimizes this plan before execution.\n\nThis is different from an eager API. An eager API runs each step right away. A lazy API waits until you call `collect()`. This allows Polars to combine and simplify operations.\n\nFor a deeper comparison, check out our guide on Polars Lazy vs Eager API: When to Use.\n...\n does not run your query immediately. Instead, it builds a logical plan. Polars optimizes this plan before execution. This is different from an eager API. An eager API runs each step right away. A lazy API waits until you call collect() . This allows Polars to combine and simplify operations. For a deeper comparison, check out our guide on Polars Lazy vs Eager API: When to Use . How LazyFrames Optimize Queries Polars uses several optimization techniques. These make your queries run faster and use less memory. Let's look at the main ones. Predicate Pushdown Polars pushes filters as early as possible. It moves filter() operations closer to the data source. This reduces the amount of data read \n...\ns Use LazyFrames for most data processing tasks. They are especially helpful for: Large datasets that don't fit in memory Complex queries with multiple steps Repeated operations on the same data Pipelines where you want to optimize automatically For simple, one-off operations, the eager API is fine. But for serious data work, lazy is the way to go. Learn more about building efficient expressions in our Polars Chaining Expressions Guide . Best Practices for Optimization Follow these tips to get the most out of LazyFrames. Filter Early Apply filter() as early as possible. This reduces the data flow through the pipeline. Polars does this automatically, but it helps to write clean code. Select O\n...\nthe end. Use With Columns for New Columns Use with_columns() to add new columns. It is optimized for lazy evaluation. Avoid creating intermediate DataFrames. Common Pitfalls Be aware of these mistakes when using LazyFrames. Calling collect() too early breaks the lazy chain Using eager functions like read_csv() inside a lazy chain Ignoring the query plan and missing optimization opportunities Always use lazy reading functions like scan_csv() for large files. Conclusion Polars LazyFrame query optimization is a powerful tool. It makes your data processing faster and more memory-efficient. By using lazy evaluation, you let Polars handle the hard work. Start with simple queries. Inspect the query",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Polars LazyFrame Query Optimization",
+   "source": "https://pytutorial.com/polars-lazyframe-query-optimization",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Polars Lazy vs Eager API: When to Use - PyTutorial",
+  "url": "https://pytutorial.com/polars-lazy-vs-eager-api-when-to-use/",
+  "snippet": "Learn when to use Polars Lazy vs Eager API. This guide explains performance, use cases, and examples for efficient data processing.\n...\nPolars Lazy vs Eager API: When to Use Close Last modified: May 11, 2026 Polars Lazy vs Eager API: When to Use Polars is a fast DataFrame library for Python. It offers two APIs: Eager and Lazy . Each serves a different purpose. Choosing the right one can make your code faster and cleaner. In this guide, you will learn the key differences. You will see when to use",
+  "full_content": "Learn when to use Polars Lazy vs Eager API. This guide explains performance, use cases, and examples for efficient data processing.\n...\nPolars Lazy vs Eager API: When to Use Close Last modified: May 11, 2026 Polars Lazy vs Eager API: When to Use Polars is a fast DataFrame library for Python. It offers two APIs: Eager and Lazy . Each serves a different purpose. Choosing the right one can make your code faster and cleaner. In this guide, you will learn the key differences. You will see when to use each API. We will also show code examples with outputs. By the end, you will know which approach fits your workflow. What Is the Eager API? The Eager API executes operations immediately. When you run a method, Polars computes the result right away. This is similar to how pandas works. Eager execution is simple to debug. You can inspe\n...\nry │ │ --- ┆ --- │ │ str ┆ i64 │ ╞═════════╪════════╡ │ Bob ┆ 60000 │ │ Charlie ┆ 70000 │ └─────────┴────────┘ The result is the same. But the process is different. The query plan is optimized before execution. Key Differences Here are the main points to consider: Execution timing: Eager runs immediately. Lazy runs on .collect() . Optimization: Lazy can reorder operations. Eager cannot. Memory: Lazy uses less memory for large data. Eager loads everything. Debugging: Eager is easier to debug step by step. Chaining: Both support method chaining. Lazy is more efficient. When to Use Eager API Use the Eager API when: You are exploring data interactively. Your dataset is small (fits in memory). Yo\n...\nverhead may not be worth it for tiny datasets. Chaining many .collect() calls: This defeats lazy optimization. Debugging Tips Debugging lazy queries can be tricky. Use these methods: .explain() to see the query plan. .show_graph() to visualize plan (requires graphviz). Use .collect() early to inspect intermediate results. # See the query plan plan = lf.filter(pl.col(\"age\") > 28).select([\"name\"]).explain() print(plan) SELECT [col(\"name\")] FROM FILTER [(col(\"age\")) > (28)] FROM DataFrame Conclusion Choosing between Polars Lazy and Eager API depends on your task. Use Eager for quick exploration and small data. Use Lazy for large datasets and complex pipelines. Both APIs are fast and clean. Lazy",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Polars Lazy vs Eager API: When to Use - PyTutorial",
+   "source": "https://pytutorial.com/polars-lazy-vs-eager-api-when-to-use/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Polars vs Pandas: Maximize Data Processing Speed with Lazy Evaluation",
+  "url": "https://openillumi.com/en/en-polars-pandas-memory-efficiency-lazy",
+  "snippet": "# Understanding Polars' Lazy API\nThe fundamental difference lies in eager vs. lazy evaluation. Pandas operates eagerly: each command is executed immediately. Polars, when used idiomatically, operates lazily.\n- Eager Execution (Pandas): You tell the program to `read_csv()`, and it stops everything to load the file into memory. Then you tell it to `.filter()`, and it creates a new, filtered copy in memory. [...] \n- Lazy Execution (Polars): When you call `pl.scan_csv()`, you aren't loading data. Yo",
+  "full_content": "# Understanding Polars' Lazy API\nThe fundamental difference lies in eager vs. lazy evaluation. Pandas operates eagerly: each command is executed immediately. Polars, when used idiomatically, operates lazily.\n- Eager Execution (Pandas): You tell the program to `read_csv()`, and it stops everything to load the file into memory. Then you tell it to `.filter()`, and it creates a new, filtered copy in memory. [...] \n- Lazy Execution (Polars): When you call `pl.scan_csv()`, you aren't loading data. You are creating a `LazyFrame`—a recipe or query plan. Each subsequent method like `.filter()` or `.select()` simply adds another step to this recipe. No computation happens and almost no memory is used. The entire optimized plan is executed only when you explicitly call `.collect()` or `.sink_parquet()`.\n...\nt_load_polars_full 📦 Total memory allocated: 172.5MiB # Pandas: CSV full load Allocation results for tests/test_load.py::test_load_pandas_full 📦 Total memory allocated: 24.6MiB At first glance, Pandas seems drastically better. However, this benchmark is flawed. Both tests force a \"full load\" operation, materializing the entire dataset in RAM. The minor differences in memory usage are just noise from internal allocations. This test completely ignores the lazy execution model that makes Polars powerful. Understanding Polars' Lazy API The fundamental difference lies in eager vs. lazy evaluation. Pandas operates eagerly: each command is executed immediately. Polars, when used idiomatically, oper\n...\nerful. Understanding Polars' Lazy API The fundamental difference lies in eager vs. lazy evaluation. Pandas operates eagerly: each command is executed immediately. Polars, when used idiomatically, operates lazily. Eager Execution (Pandas): You tell the program to read_csv() , and it stops everything to load the file into memory. Then you tell it to .filter() , and it creates a new, filtered copy in memory. Lazy Execution (Polars): When you call pl.scan_csv() , you aren't loading data. You are creating a LazyFrame —a recipe or query plan. Each subsequent method like .filter() or .select() simply adds another step to this recipe. No computation happens and almost no memory is used. The entire o\n...\nPolars vs Pandas: Maximize Data Processing Speed with Lazy Evaluation Skip to content Home Languages Python Pandas Polars vs. Pandas: Unveiling the Truth About Memory Efficiency! Lazy Evaluation Holds the Key to Data Processing Technical Summary This article addresses the common issue of Polars consuming excess memory compared to Pandas. The core problem is that users negate Polars’ efficiency by prematurely calling .collect() , forcing eager execution and abandoning the powerful lazy execution model. The key solution is to always chain data transformations to create a complete LazyFrame query plan, allowing Polars' optimizer to apply techniques like Predicate Pushdown (filtering at the sour",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Polars vs Pandas: Maximize Data Processing Speed with Lazy Evaluation",
+   "source": "https://openillumi.com/en/en-polars-pandas-memory-efficiency-lazy",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Lazy - Polars user guide - GitHub Pages",
+  "url": "https://docs.pola.rs/user-guide/lazy/",
+  "snippet": "Lazy The Lazy chapter is a guide for working with LazyFrames. It covers the functionalities like how to use it and how to optimise it. You can also find more information about the query plan or gain more insight in the streaming capabilities. Using lazy API Optimisations Schemas Query plan Execution Sources & Sinks GPU Support\n...\nLazy - Polars user guide Skip to content Lazy The Lazy chapter is a guide for working with LazyFrames . It covers the functionalities like how to use it and how to opt",
+  "full_content": "Lazy The Lazy chapter is a guide for working with LazyFrames. It covers the functionalities like how to use it and how to optimise it. You can also find more information about the query plan or gain more insight in the streaming capabilities. Using lazy API Optimisations Schemas Query plan Execution Sources & Sinks GPU Support\n...\nLazy - Polars user guide Skip to content Lazy The Lazy chapter is a guide for working with LazyFrames . It covers the functionalities like how to use it and how to optimise it. You can also find more information about the query plan or gain more insight in the streaming capabilities. Using lazy API Optimisations Schemas Query plan Execution Sources & Sinks GPU Support",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Lazy - Polars user guide - GitHub Pages",
+   "source": "https://docs.pola.rs/user-guide/lazy/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Polars vs Pandas: Performance and Memory Benchmarks | Locionic",
+  "url": "https://www.locionic.com/en/blog/polars-vs-pandas-python-performance",
+  "snippet": "# Polars vs Pandas: Performance and Memory Benchmarks\n## How Does Lazy Evaluation Optimize Polars Query Execution Graphs?\nLazy evaluation optimizes Polars query execution graphs by analyzing complete query pipelines, reordering filter operations, and pruning unused columns prior to memory allocation.\n\nLazy Query Optimization\n\nPandas operates exclusively in eager mode, evaluating code line by line as statements execute. Eager evaluation prevents the engine from optimizing execution steps across m",
+  "full_content": "# Polars vs Pandas: Performance and Memory Benchmarks\n## How Does Lazy Evaluation Optimize Polars Query Execution Graphs?\nLazy evaluation optimizes Polars query execution graphs by analyzing complete query pipelines, reordering filter operations, and pruning unused columns prior to memory allocation.\n\nLazy Query Optimization\n\nPandas operates exclusively in eager mode, evaluating code line by line as statements execute. Eager evaluation prevents the engine from optimizing execution steps across multiple operations. [...] For example, if a developer loads a fifty-column CSV file in Pandas and filters rows ten lines later, Pandas loads all fifty columns into memory before discarding unwanted rows. Polars introduces a lazy execution API invoked via `lazy()`. When using `LazyFrame`, Polars builds an abstract logical query plan instead of executing operations immediately. [...] \n## Frequently Asked Questions About Polars and Pandas Performance\n### What is the primary difference between eager DataFrames and LazyFrames in Polars?\nEager DataFrames evaluate operations immediately in memory, returning transformed tables after each method call. LazyFrames construct logical query plans, enabling the Polars engine to optimize operations before executing code when .collect() is called.\n...\nialized ML packages. How does Pandas 2.0 with PyArrow backend compare to Polars performance? Pandas 2.0 introduced optional PyArrow backend storage, improving memory representation compared to original NumPy blocks. However, because Pandas remains bound to eager single-threaded evaluation loops, Polars continues to outperform Pandas on multi-threaded execution and query optimizations. Does Polars support SQL query syntax alongside DataFrame expressions? Yes, Polars includes a built-in SQLContext that allows developers to register DataFrames or LazyFrames and execute ANSI SQL queries directly against Arrow memory datasets. What is the primary difference between eager DataFrames and LazyFrames\n...\nrs Skips reading non-matching data blocks from disk Projection Pushdown Identifies and reads only requested query columns Reduces disk I/O and RAM memory usage by up to 90% Type Coercion Optimizes numeric data types before memory allocation Prevents unnecessary float64 conversions Common Subexpression Elimination Reuses calculated expression results in query graphs Eliminates redundant CPU arithmetic operations Join Reordering Reorders table joins based on cardinality statistics Reduces intermediate hash table memory sizes Lazy query optimization allows Polars to achieve execution speeds that exceed eager Pandas processing by order of magnitude margins. If you don't use lazy scanning for lar\n...\niate hash table memory sizes Lazy query optimization allows Polars to achieve execution speeds that exceed eager Pandas processing by order of magnitude margins. If you don't use lazy scanning for large Parquet files, your applications will load unneeded columns into RAM unnecessarily. That's why lazy evaluation graphs represent a major step forward for Python data engineering. Additionally, Polars provides a .explain() method that prints the optimized physical execution plan. Developers can inspect the query plan to verify that filter predicates are pushed down to storage layers properly before running long batch jobs. Additionally, lazy evaluation enables multi-file dataset scanning across",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Polars vs Pandas: Performance and Memory Benchmarks | Locionic",
+   "source": "https://www.locionic.com/en/blog/polars-vs-pandas-python-performance",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "polars_lazy - Rust",
+  "url": "https://docs.rs/polars-lazy",
+  "snippet": "The lazy API of Polars supports a subset of the eager API. Apart from the distributed compute, it is very similar to Apache Spark. You write queries in a…\n...\npolars-lazy 0.55.2 - Docs.rs Docs.rs polars-lazy-0.55.2 docs.rs About docs.rs Badges Builds Metadata Shorthand URLs Download Rustdoc JSON Build queue Privacy policy Rust Rust website The Book Standard Library API Reference Rust by Example The Cargo Guide Clippy Documentation polars-lazy 0.55.2 Lazy query engine for the Polars DataFrame lib",
+  "full_content": "The lazy API of Polars supports a subset of the eager API. Apart from the distributed compute, it is very similar to Apache Spark. You write queries in a…\n...\npolars-lazy 0.55.2 - Docs.rs Docs.rs polars-lazy-0.55.2 docs.rs About docs.rs Badges Builds Metadata Shorthand URLs Download Rustdoc JSON Build queue Privacy policy Rust Rust website The Book Standard Library API Reference Rust by Example The Cargo Guide Clippy Documentation polars-lazy 0.55.2 Lazy query engine for the Polars DataFrame library Crate Source Builds Feature flags Size Source code size: 422.0 kB This is the summed size of all the files inside the crates.io package for this release. Ø build duration all releases: 2m 5s Average build duration of successful builds in releases after 2024-10-23. Links Homepage pola-rs/polars 40851 3321 2511 crates.io Dependencies polars-arrow ^0.55.2\n...\n5) Owners docs.rs failed to build polars-lazy-0.55.2 Please check the build logs for more information. See Builds for ideas on how to fix a failed build, or Metadata for how to configure docs.rs builds. If you believe this is docs.rs' fault, open an issue . Visit the last successful build: polars-lazy-0.46.0 polars-lazy polars-lazy serves as the lazy query engine for the Polars DataFrame library. It allows you to perform operations on DataFrames in a lazy manner, only executing them when necessary. This can lead to significant performance improvements for large datasets. Important Note : This crate is not intended for external usage . Please refer to the main Polars crate for intended usage.\n...\nØ build duration all releases: 2m 5s Average build duration of successful builds in releases after 2024-10-23. Links Homepage pola-rs/polars 40851 3321 2511 crates.io Dependencies polars-arrow ^0.55.2 normal bitflags ^2 normal chrono ^0.4.42 normal either ^1.14 normal futures ^0.3.25 normal optional memchr ^2.6 normal polars-buffer ^0.55.2 normal polars-compute ^0.55.2 normal polars-config ^0.55.2 normal polars-core ^0.55.2 normal polars-expr ^0.55.2 normal polars-io ^0.55.2 normal polars-json ^0.55.2 normal optional polars-mem-engine ^0.55.2 normal polars-ops ^0.55.2 normal polars-plan ^0.55.2 normal polars-stream ^0.55.2 normal optional polars-time ^0.55.2 normal optional polars-utils ^0.5",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "polars_lazy - Rust",
+   "source": "https://docs.rs/polars-lazy",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "polars_lazy - Rust",
+  "url": "https://docs.pola.rs/api/rust/dev/polars_lazy/index.html",
+  "snippet": "# Crate polars\\_lazy\nSource\n\nExpand description\n\nLazy API of Polars\n\nThe lazy API of Polars supports a subset of the eager API. Apart from the distributed compute, it is very similar to Apache Spark. You write queries in a domain specific language. These queries translate to a logical plan, which represent your query steps. Before execution this logical plan is optimized and may change the order of operations if this will increase performance. [...] \n## §Lazy DSL\nThe lazy API of polars replaces ",
+  "full_content": "# Crate polars\\_lazy\nSource\n\nExpand description\n\nLazy API of Polars\n\nThe lazy API of Polars supports a subset of the eager API. Apart from the distributed compute, it is very similar to Apache Spark. You write queries in a domain specific language. These queries translate to a logical plan, which represent your query steps. Before execution this logical plan is optimized and may change the order of operations if this will increase performance. [...] \n## §Lazy DSL\nThe lazy API of polars replaces the eager `DataFrame` with the `LazyFrame`, through which the lazy API is exposed. The `LazyFrame` represents a logical execution plan: a sequence of operations to perform on a concrete data source. These operations are not executed until we call `collect`. This allows polars to optimize/reorder the query which may lead to faster queries or fewer type errors. [...] The other major component of the polars lazy API is `Expr`, which represents an operation to be performed on a `LazyFrame`, such as mapping over a column, filtering, or groupby-aggregation. `Expr` and the functions that produce them can be found in the dsl module.\n\nMost operations on a `LazyFrame` consume the `LazyFrame` and return a new `LazyFrame` with the updated plan. If you need to use the same `LazyFrame` multiple times, you should `clone` it, and optionally `cache` it beforehand.\n...\npolars_lazy - Rust Skip to main content Crate polars_lazy Crate polars_ lazy Copy item path Source Expand description Lazy API of Polars The lazy API of Polars supports a subset of the eager API. Apart from the distributed compute, it is very similar to Apache Spark . You write queries in a domain specific language. These queries translate to a logical plan, which represent your query steps. Before execution this logical plan is optimized and may change the order of operations if this will increase performance. Or implicit type casts may be added such that execution of the query won’t lead to a type error (if it can be resolved). § Lazy DSL The lazy API of polars replaces the eager DataFrame\n...\nase performance. Or implicit type casts may be added such that execution of the query won’t lead to a type error (if it can be resolved). § Lazy DSL The lazy API of polars replaces the eager DataFrame with the LazyFrame , through which the lazy API is exposed. The LazyFrame represents a logical execution plan: a sequence of operations to perform on a concrete data source. These operations are not executed until we call collect . This allows polars to optimize/reorder the query which may lead to faster queries or fewer type errors. In general, a LazyFrame requires a concrete data source — a DataFrame , a file on disk, etc. — which polars-lazy then applies the user-specified sequence of operat\n...\nrformed on a LazyFrame , such as mapping over a column, filtering, or groupby-aggregation. Expr and the functions that produce them can be found in the dsl module . Most operations on a LazyFrame consume the LazyFrame and return a new LazyFrame with the updated plan. If you need to use the same LazyFrame multiple times, you should clone it, and optionally cache it beforehand. § Examples § Adding a new column to a lazy DataFrame #[macro_use] extern crate polars_core; use polars_core::prelude:: * ; use polars_lazy::prelude:: * ; let df = df! { \"column_a\" => & [ 1 , 2 , 3 , 4 , 5 ], \"column_b\" => & [ \"a\" , \"b\" , \"c\" , \"d\" , \"e\" ] }.unwrap(); let new = df.lazy() // Note the reverse here!! .rever",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "polars_lazy - Rust",
+   "source": "https://docs.pola.rs/api/rust/dev/polars_lazy/index.html",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "lib.rs - source",
+  "url": "https://docs.pola.rs/api/rust/dev/src/polars_lazy/lib.rs.html",
+  "snippet": "# polars\\_lazy/ lib.rs\n```\n//! Lazy API of Polars 2//! 3//! The lazy API of Polars supports a subset of the eager API. Apart from the distributed compute, 4//! it is very similar to [Apache Spark](https://spark.apache.org/). You write queries in a 5//! domain specific language. These queries translate to a logical plan, which represent your query steps. 6//! Before execution this logical plan is optimized and may change the order of operations if this will increase performance. 7//! Or implicit ",
+  "full_content": "# polars\\_lazy/ lib.rs\n```\n//! Lazy API of Polars 2//! 3//! The lazy API of Polars supports a subset of the eager API. Apart from the distributed compute, 4//! it is very similar to [Apache Spark](https://spark.apache.org/). You write queries in a 5//! domain specific language. These queries translate to a logical plan, which represent your query steps. 6//! Before execution this logical plan is optimized and may change the order of operations if this will increase performance. 7//! Or implicit type casts may be added [...] such that execution of the query won't lead to a type error (if it can be resolved). 8//! 9//! # Lazy DSL 10//! 11//! The lazy API of polars replaces the eager [`DataFrame`] with the [`LazyFrame`], through which 12//! the lazy API is exposed. 13//! The [`LazyFrame`] represents a logical execution plan: a sequence of operations to perform on a concrete data source. 14//! These operations are not executed until we call [`collect`]. 15//! This allows polars to optimize/reorder the query which [...] < 2`. 161//! And last we select the columns `\"b\"` and `\"c_first\"`. In an eager API this query would be very 162//! suboptimal because we join on DataFrames with more columns and rows than needed. In this case 163//! the query optimizer will do the selection of the columns (projection) and the filtering of the 164//! rows (selection) before the join, thereby reducing the amount of work done by the query. 165//! 166//! ```rust 167//! # use polars_core::prelude::*; 168//! # use \n...\ncrease performance. 7 //! Or implicit type casts may be added such that execution of the query won't lead to a type error (if it can be resolved). 8 //! 9 //! # Lazy DSL 10 //! 11 //! The lazy API of polars replaces the eager [`DataFrame`] with the [`LazyFrame`], through which 12 //! the lazy API is exposed. 13 //! The [`LazyFrame`] represents a logical execution plan: a sequence of operations to perform on a concrete data source. 14 //! These operations are not executed until we call [`collect`]. 15 //! This allows polars to optimize/reorder the query which may lead to faster queries or fewer type errors. 16 //! 17 //! [`DataFrame`]: polars_core::frame::DataFrame 18 //! [`LazyFrame`]: crate\n...\nlib.rs - source Skip to main content polars_lazy/ lib.rs 1 //! Lazy API of Polars 2 //! 3 //! The lazy API of Polars supports a subset of the eager API. Apart from the distributed compute, 4 //! it is very similar to [Apache Spark](https://spark.apache.org/). You write queries in a 5 //! domain specific language. These queries translate to a logical plan, which represent your query steps. 6 //! Before execution this logical plan is optimized and may change the order of operations if this will increase performance. 7 //! Or implicit type casts may be added such that execution of the query won't lead to a type error (if it can be resolved). 8 //! 9 //! # Lazy DSL 10 //! 11 //! The lazy API of \n...\nbelow we do a lazy join and afterwards we filter rows based on the predicate `a < 2`. 161 //! And last we select the columns `\"b\"` and `\"c_first\"`. In an eager API this query would be very 162 //! suboptimal because we join on DataFrames with more columns and rows than needed. In this case 163 //! the query optimizer will do the selection of the columns (projection) and the filtering of the 164 //! rows (selection) before the join, thereby reducing the amount of work done by the query. 165 //! 166 //! ```rust 167 //! # use polars_core::prelude::*; 168 //! # use polars_lazy::prelude::*; 169 //! 170 //! fn example(df_a: DataFrame, df_b: DataFrame) -> LazyFrame { 171 //! df_a.lazy() 172 //! .le",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "lib.rs - source",
+   "source": "https://docs.pola.rs/api/rust/dev/src/polars_lazy/lib.rs.html",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ }
+]

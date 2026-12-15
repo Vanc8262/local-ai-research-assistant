@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Inside RoPE: Rotary Magic into Position Embeddings - LearnOpenCV",
+  "url": "https://learnopencv.com/rope-position-embeddings/",
+  "snippet": "Position embeddings are the quiet backbone of every modern Transformer. From the first sinusoidal vectors in 2017 to today's rotary, bias-based, and Fourier encodings, each breakthrough has balanced parallelism, relative distance awareness, and context length.",
+  "full_content": "Position embeddings are the quiet backbone of every modern Transformer. From the first sinusoidal vectors in 2017 to today's rotary, bias-based, and Fourier encodings, each breakthrough has balanced parallelism, relative distance awareness, and context length.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Inside RoPE: Rotary Magic into Position Embeddings - LearnOpenCV",
+   "source": "https://learnopencv.com/rope-position-embeddings/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Rotary Positional Embeddings (RoPE) | Sebastian Raschka, PhD",
+  "url": "https://sebastianraschka.com/llms-from-scratch/ch04/10_rope/",
+  "snippet": "A concept guide to Rotary Positional Embeddings based on recent LLM architecture articles and the local LLMs-from-scratch materials.\n...\nRoPE vs. absolute positional embeddings Skip to main content Index RoPE , short for rotary position embeddings , encodes position by rotating query and key vectors inside self-attention. Learned absolute positional embeddings take a more direct approach. They learn one vector for every position and add it to the token embedding before the first transformer bloc",
+  "full_content": "A concept guide to Rotary Positional Embeddings based on recent LLM architecture articles and the local LLMs-from-scratch materials.\n...\nRoPE vs. absolute positional embeddings Skip to main content Index RoPE , short for rotary position embeddings , encodes position by rotating query and key vectors inside self-attention. Learned absolute positional embeddings take a more direct approach. They learn one vector for every position and add it to the token embedding before the first transformer block. RoPE became common in modern LLMs because it gives the query-key interaction a useful relative-position structure and avoids a fixed learned position table. It can evaluate position indices beyond those used during training, although this alone does not guarantee that the model will work well at longer lengths. The learned absolute \n...\nth. It also does not reduce KV-cache size. During autoregressive generation, implementations usually rotate a key using its position ID before storing it in the cache. Incorrect position IDs, especially with padding or a reused cache, can silently give the model the wrong relative offsets. The move from GPT-2-style absolute embeddings to RoPE is therefore a change in how attention represents position. RoPE supplies relative-offset structure without a learned position table and is easier to adapt to new context lengths. Actual extrapolation still depends on the frequencies, training lengths, scaling method, and evaluation task. For the broader motivation, see Why do transformers need position\n...\nets. The move from GPT-2-style absolute embeddings to RoPE is therefore a change in how attention represents position. RoPE supplies relative-offset structure without a learned position table and is easier to adapt to new context lengths. Actual extrapolation still depends on the frequencies, training lengths, scaling method, and evaluation task. For the broader motivation, see Why do transformers need positional information? . The FAQ What architectural changes turned GPT-style models into Llama-style models? places RoPE alongside the other GPT-to-Llama component changes. The original method was introduced in the RoFormer paper . Read more: Understanding Positional Embeddings in Modern LLMs",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Rotary Positional Embeddings (RoPE) | Sebastian Raschka, PhD",
+   "source": "https://sebastianraschka.com/llms-from-scratch/ch04/10_rope/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "RoPE, Clearly Explained | Towards Data Science",
+  "url": "https://towardsdatascience.com/rope-clearly-explained/",
+  "snippet": "Here are some concrete examples of long-range and short-range dependencies: The LLM processes Python code where an initial transformation is applied to a dataframe df. This relevant information should potentially carry over a long range and influence the contextual embedding of downstream df tokens. Adjectives typically characterize nearby nouns.",
+  "full_content": "Here are some concrete examples of long-range and short-range dependencies: The LLM processes Python code where an initial transformation is applied to a dataframe df. This relevant information should potentially carry over a long range and influence the contextual embedding of downstream df tokens. Adjectives typically characterize nearby nouns.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "RoPE, Clearly Explained | Towards Data Science",
+   "source": "https://towardsdatascience.com/rope-clearly-explained/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "RoPE vs NoPE: Modern LLM Position Encoding (2026) - explainx.ai",
+  "url": "https://explainx.ai/blog/rope-positional-embeddings-modern-llms-raschka-guide-2026",
+  "snippet": "Understanding positional embeddings in modern LLMs: RoPE explained, partial RoPE, NoPE layers, and which 2026 open models use which scheme per Raschka.\n...\nRoPE vs NoPE: Modern LLM Position Encoding (2026) | explainx.ai Blog share bookmark LLM Architecture RoPE and NoPE: What Sebastian Raschka's 2026 Positional Embedding Guide Means for LLMs By Yash Thakker · Nov 15, 2026 · 8 min read ← Back to blog On November 15, 2026, Sebastian Raschka published a long-form tutorial on how modern LLMs represe",
+  "full_content": "Understanding positional embeddings in modern LLMs: RoPE explained, partial RoPE, NoPE layers, and which 2026 open models use which scheme per Raschka.\n...\nRoPE vs NoPE: Modern LLM Position Encoding (2026) | explainx.ai Blog share bookmark LLM Architecture RoPE and NoPE: What Sebastian Raschka's 2026 Positional Embedding Guide Means for LLMs By Yash Thakker · Nov 15, 2026 · 8 min read ← Back to blog On November 15, 2026, Sebastian Raschka published a long-form tutorial on how modern LLMs represent token positions — from GPT-2's learned tables through RoPE math to NoPE-only hybrids and Inkling's learned relative bias. If you build with open weights, fine-tune, or debug long-context failures, this is the missing bridge between our transformer architecture primer and per-model cards that only say \"uses RoPE\" in a bullet. Raschka's piece is intenti\n...\nCopy Scheme Where position enters Typical models Builder takeaway Learned absolute Added to token embeddings pre-block GPT-2 lineage Poor length extrapolation beyond train context RoPE (full) Rotation on Q/K in attention Most open LLMs since LLaMA Default; watch rope_theta / scaling at long context Partial RoPE Rotate subset of head dims MiniMax-M3 (64 of 128 dims) Saves small table memory; mixed benchmark impact NoPE layers No explicit encoding; causal mask only SmolLM3 pattern (every 4th block) Rising in 2026 gallery per Raschka Learned relative bias Bias added to attention logits Inkling, historical T5 Different inductive bias for long gaps Catch up on AI One AI story explained in plain E\n...\nngs versus RoPE at a high level. Raschka's November piece finally supplies mechanistic code and a 2026 gallery bar chart showing RoPE-everywhere declining as hybrids rise. Wave above a ruler illustrating rotary positional encoding along a token sequence RoPE in plain language Rotary positional embedding (RoPE) multiplies pairs of features in queries and keys by position-dependent rotations. Dot products then depend on relative distance , which is what you want when attention scores must know how far apart two tokens are. Raschka implements split-half pairing (modern default) versus interleaved pairing (original paper / early LLaMA). He shows with torch.testing.assert_close that layouts are e",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "RoPE vs NoPE: Modern LLM Position Encoding (2026) - explainx.ai",
+   "source": "https://explainx.ai/blog/rope-positional-embeddings-modern-llms-raschka-guide-2026",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "In rotary positional embeddings (RoPE), why do we not rotate the values as well?",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/124224/in-rotary-positional-embeddings-rope-why-do-we-not-rotate-the-values-as-well",
+  "snippet": "...(\n...\nIn rotary positional embeddings (RoPE), why do we not rotate the values as well? - Data Science Stack Exchange In rotary positional embeddings (RoPE), why do we not rotate the values as well? Asked Oct 23 '23 at 10:53 Active Feb 04 '26 at 23:06 Viewed 554 times 4 Actually, the question is all there is As per the paper I see that the rotations are applied only to the keys and the queries. Why are the rotations not applied to the values as well? The reasons for applying the rotations to t",
+  "full_content": "...(\n...\nIn rotary positional embeddings (RoPE), why do we not rotate the values as well? - Data Science Stack Exchange In rotary positional embeddings (RoPE), why do we not rotate the values as well? Asked Oct 23 '23 at 10:53 Active Feb 04 '26 at 23:06 Viewed 554 times 4 Actually, the question is all there is As per the paper I see that the rotations are applied only to the keys and the queries. Why are the rotations not applied to the values as well? The reasons for applying the rotations to the values as well: The sinusoidal embeddings are applied to all three: Keys, Queries and, the Values Why would we not want the embedding values of the tokens to change depending on the relative positions of th\n...\next. RoPE is designed such that this dot product simplifies to a function of (m-n), i.e.: $$ \\langle f_q(x_m, m), f_k(x_n, n) \\rangle = g(x_m, x_n, m - n) $$ The Values (v), however, do not participate in the dot product that determines \"how much to attend\" (aka the attention score). They represent the \"content\" that is being moved. If you rotate the values, you are essentially changing the content's representation based on where it is in the sequence. While this was done in absolute in the original positional encodings (by simply adding positional embeddings vectors to the token embedding vectors) introduced in the transformer paper , the goal of RoPE is to move toward a more \"content-prese\n...\ninal positional encodings (by simply adding positional embeddings vectors to the token embedding vectors) introduced in the transformer paper , the goal of RoPE is to move toward a more \"content-preserving\" mechanism where the position only dictates the routing of information, not the information itself. https://medium.com/@lorenzocesconetto/rope-clearly-explained-0d88146b3eea gives some nice animations of what's happening. If curious how the rotation can be done: $$ f_{\\{q, k\\}}(x, m) = R_{\\Theta, m}^d W_{\\{q, k\\}} x $$ where R is a rotation matrix : $$R_{\\Theta, m}^d = \\begin{pmatrix} \\cos m\\theta_1 & -\\sin m\\theta_1 & 0 & 0 \\\\ \\sin m\\theta_1 & \\cos m\\theta_1 & 0 & 0 \\\\ 0 & 0 & \\cos m\\thet",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "In rotary positional embeddings (RoPE), why do we not rotate the values as well?",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/124224/in-rotary-positional-embeddings-rope-why-do-we-not-rotate-the-values-as-well",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "RoPE (Rotary Position Embedding) — NVIDIA cuDNN",
+  "url": "https://docs.nvidia.com/deeplearning/cudnn/latest/operations/RoPE.html",
+  "snippet": "RoPE is a first-class backend operation (CUDNN_BACKEND_OPERATION_ROPE_FWD_DESCRIPTOR / _BWD_DESCRIPTOR), not an SDPA attribute. The backend op-graph conta…\n...\nRoPE (Rotary Position Embedding) — NVIDIA cuDNN Skip to main content Back to top Ctrl + K NVIDIA cuDNN Choose version Is this page helpful? RoPE (Rotary Position Embedding) # RoPE is a first-class backend operation ( CUDNN_BACKEND_OPERATION_ROPE_FWD_DESCRIPTOR / _BWD_DESCRIPTOR ), not an SDPA attribute. The backend op-graph contains RoPE(",
+  "full_content": "RoPE is a first-class backend operation (CUDNN_BACKEND_OPERATION_ROPE_FWD_DESCRIPTOR / _BWD_DESCRIPTOR), not an SDPA attribute. The backend op-graph conta…\n...\nRoPE (Rotary Position Embedding) — NVIDIA cuDNN Skip to main content Back to top Ctrl + K NVIDIA cuDNN Choose version Is this page helpful? RoPE (Rotary Position Embedding) # RoPE is a first-class backend operation ( CUDNN_BACKEND_OPERATION_ROPE_FWD_DESCRIPTOR / _BWD_DESCRIPTOR ), not an SDPA attribute. The backend op-graph contains RoPE(Q) + RoPE(K) + SDPA(Q', K', V) ; the SDPA fusion engine pattern-matches and runs the RoPE kernels around the attention kernel as a single execution unit. The kernel takes raw freqs (angles), not pre-computed cos+sin. It computes sincosf(freqs) once per position into shared memory, amortized across heads. One tensor instead of two; matches the TE/Mcore conven\n...\nrnel takes raw freqs (angles), not pre-computed cos+sin. It computes sincosf(freqs) once per position into shared memory, amortized across heads. One tensor instead of two; matches the TE/Mcore convention where RotaryEmbedding already caches raw angles. Math # Non-interleaved (halved) rotation. Head dim D is split into a leading nope segment of size D − rope_dim (scaled passthrough) and a trailing rope segment of size rope_dim : \\( y_{\\text{nope}} = \\alpha \\cdot x_{\\text{nope}} \\) \\( y_{\\text{lo}} = \\alpha \\cdot (x_{\\text{lo}} \\cos\\theta - x_{\\text{hi}} \\sin\\theta) \\) \\( y_{\\text{hi}} = \\alpha \\cdot (x_{\\text{hi}} \\cos\\theta + x_{\\text{lo}} \\sin\\theta) \\) where x_lo, x_hi are the two halves \n...\nsame fold knob can absorb the 1/ln(2) constant the softmax kernel uses to bridge exp ↔ exp2 . GPU hardware only has exp2 , so the kernel internally does: \\( \\exp(z) = \\exp_2(z \\cdot \\log_2 e) = \\exp_2(z \\cdot \\text{inv_ln2}) \\) — a per-element inv_ln2 multiply against the score matrix S (the largest intermediate tensor in attention). If the producer pre-scales by inv_ln2 instead, the kernel can use exp2 directly. The chain reasoning: \\( \\exp_2(\\text{inv_ln2} \\cdot S - \\max) = \\exp_2(\\text{inv_ln2} \\cdot (S - \\max)) = \\exp(S - \\max) \\) — same correct softmax, but the multiply moved from O(BHS_qS_{kv}) (per-S-cell) to O(BHS_qD) (per-Q-element) and is amortized into the RoPE load. Note: softmax",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "RoPE (Rotary Position Embedding) — NVIDIA cuDNN",
+   "source": "https://docs.nvidia.com/deeplearning/cudnn/latest/operations/RoPE.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "RoPE (Rotary Position Embedding)",
+  "url": "https://docs.nvidia.com/cudnn/operations/RoPE",
+  "snippet": "RoPE is a first-class backend operation (CUDNNBACKENDOPERATIONROPEFWDDESCRIPTOR / BWDDESCRIPTOR), not an SDPA attribute.\n...\nRoPE (Rotary Position Embedding) | NVIDIA cuDNN For AI agents: a documentation index is available at the root level at /llms.txt. Append /llms.txt to any URL for a page-level index, or .md for the markdown version of any page. Skip to navigation On this page Math Forward graph Backward graph Folding attn_scale into RoPE Backward: where α actually flows General rule Why bot",
+  "full_content": "RoPE is a first-class backend operation (CUDNNBACKENDOPERATIONROPEFWDDESCRIPTOR / BWDDESCRIPTOR), not an SDPA attribute.\n...\nRoPE (Rotary Position Embedding) | NVIDIA cuDNN For AI agents: a documentation index is available at the root level at /llms.txt. Append /llms.txt to any URL for a page-level index, or .md for the markdown version of any page. Skip to navigation On this page Math Forward graph Backward graph Folding attn_scale into RoPE Backward: where α actually flows General rule Why bother Folding inv_ln2 (extension) Bwd contract API Support matrix Scroll to top This page is for version Latest (default). For other versions, use one of these documentation indexes: - Latest (default): https://docs.nvidia.com/cudnn/latest/llms.txt RoPE is a first-class backend operation ( CUDNN_BACKEND_OPERATION_ROPE_FWD_DES\n...\nother versions, use one of these documentation indexes: - Latest (default): https://docs.nvidia.com/cudnn/latest/llms.txt RoPE is a first-class backend operation ( CUDNN_BACKEND_OPERATION_ROPE_FWD_DESCRIPTOR / _BWD_DESCRIPTOR ), not an SDPA attribute. The backend op-graph contains RoPE(Q) + RoPE(K) + SDPA(Q', K', V) ; the SDPA fusion engine pattern-matches and runs the RoPE kernels around the attention kernel as a single execution unit. The kernel takes raw freqs (angles), not pre-computed cos+sin. It computes sincosf(freqs) once per position into shared memory, amortized across heads. One tensor instead of two; matches the TE/Mcore convention where RotaryEmbedding already caches raw angles.\n...\nin. It computes sincosf(freqs) once per position into shared memory, amortized across heads. One tensor instead of two; matches the TE/Mcore convention where RotaryEmbedding already caches raw angles. Math Non-interleaved (halved) rotation. Head dim D is split into a leading nope segment of size D − rope_dim (scaled passthrough) and a trailing rope segment of size rope_dim : y nope = α ⋅ x nope y_{\\text{nope}} = \\alpha \\cdot x_{\\text{nope}} y nope ​ = α ⋅ x nope ​ y lo = α ⋅ ( x lo cos ⁡ θ − x hi sin ⁡ θ ) y_{\\text{lo}} = \\alpha \\cdot (x_{\\text{lo}} \\cos\\theta - x_{\\text{hi}} \\sin\\theta) y lo ​ = α ⋅ ( x lo ​ cos θ − x hi ​ sin θ ) y hi = α ⋅ ( x hi cos ⁡ θ + x lo sin ⁡ θ ) y_{\\text{hi}} = \\",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "RoPE (Rotary Position Embedding)",
+   "source": "https://docs.nvidia.com/cudnn/operations/RoPE",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "[2507.23083] Context-aware Rotary Position Embedding",
+  "url": "https://arxiv.org/abs/2507.23083",
+  "snippet": "In this work, we propose CARoPE (Context-Aware Rotary Positional Embedding), a novel generalization of RoPE that dynamically generates head-specific frequency patterns conditioned on token embeddings. This design introduces token- and context-sensitive positional representations while preserving RoPE efficiency and architectural simplicity.\n...\n component of Transformer architectures, enabling models to incorporate sequence order into self-attention mechanisms. Rotary Positional Embeddings (RoPE",
+  "full_content": "In this work, we propose CARoPE (Context-Aware Rotary Positional Embedding), a novel generalization of RoPE that dynamically generates head-specific frequency patterns conditioned on token embeddings. This design introduces token- and context-sensitive positional representations while preserving RoPE efficiency and architectural simplicity.\n...\n component of Transformer architectures, enabling models to incorporate sequence order into self-attention mechanisms. Rotary Positional Embeddings (RoPE) have become a widely adopted solution due to their compatibility with relative position encoding and computational efficiency. However, RoPE relies on static, input-independent sinusoidal frequency patterns, limiting its ability to model context-sensitive relationships. In this work, we propose CARoPE (Context-Aware Rotary Positional Embedding), a novel generalization of RoPE that dynamically generates head-specific frequency patterns conditioned on token embeddings. This design introduces token- and context-sensitive positional representa\n...\n[2507.23083] Context-aware Rotary Position Embedding Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Computation and Language arXiv:2507.23083 (cs) [Submitted on 30 Jul 2025] Title: Context-aware Rotary Position Embedding Authors: Ali Veisi , Delaram Fartoot , Hamidreza Amirzadeh View a PDF of the paper titled Context-aware Rotary Position Embedding, by Ali Veisi and 2 other authors View PDF HTML (experimental) Abstract: Positional encoding is a vital component of Transformer architectures, enabling models to incorporate sequence order into self-attention mechanisms. Rotary Positional Embeddings (RoPE) have become a widely adopted solution due to \n...\n), a novel generalization of RoPE that dynamically generates head-specific frequency patterns conditioned on token embeddings. This design introduces token- and context-sensitive positional representations while preserving RoPE efficiency and architectural simplicity. CARoPE computes input-dependent phase shifts using a bounded transformation of token embeddings and integrates them into the rotary mechanism across attention heads. We evaluate CARoPE on the FineWeb-Edu-10B dataset using GPT-2 variants trained on next-token prediction tasks. Experimental results show that CARoPE consistently outperforms RoPE and other common positional encoding baselines, achieving significantly lower perplexi",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2507.23083] Context-aware Rotary Position Embedding",
+   "source": "https://arxiv.org/abs/2507.23083",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

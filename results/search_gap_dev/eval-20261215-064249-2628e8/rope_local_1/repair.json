@@ -1,0 +1,58 @@
+{
+  "before": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 15,
+    "partial": 4,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.789,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 17,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "This rotation applies to pairs of dimensions within the query and key vectors, leaving value vectors untouched .",
+      "after": "This rotation applies to pairs of dimensions within the query and key vectors, leaving value vectors untouched [4].",
+      "reason": "The passage explicitly states that RoPE rotates query and key vectors while implying values are not rotated by contrast to the addition method mentioned."
+    },
+    {
+      "action": "cited",
+      "before": "By mid-2026, RoPE has become the default positional encoding for modern large language models including Llama, Mistral, Qwen, DeepSeek, and many others .",
+      "after": "By mid-2026, RoPE has become the default positional encoding for modern large language models including Llama, Mistral, Qwen, DeepSeek, and many others [15].",
+      "reason": "The source explicitly states that by mid-2026 RoPE is used by the listed models including Llama, Mistral, Qwen, and DeepSeek."
+    },
+    {
+      "action": "rewritten",
+      "before": "Although actual extrapolation still depends on frequencies, training lengths, scaling methods, and evaluation tasks, the structural advantage remains significant .",
+      "after": "Actual extrapolation still depends on frequencies, training lengths, scaling methods, and evaluation tasks [12].",
+      "reason": "the decider doubts it (p 0.72, confidence 0.15); The passage explicitly states that while structural advantages exist, actual extrapolation depends on those specific factors."
+    },
+    {
+      "action": "cited",
+      "before": "Partial RoPE variants have also been explored to achieve substantial memory savings over standard RoPE cache while maintaining comparable final loss .",
+      "after": "Partial RoPE variants have also been explored to achieve substantial memory savings over standard RoPE cache while maintaining comparable final loss [19].",
+      "reason": "The passage explicitly states that partial RoPE achieves comparable final loss and substantial memory savings."
+    }
+  ]
+}

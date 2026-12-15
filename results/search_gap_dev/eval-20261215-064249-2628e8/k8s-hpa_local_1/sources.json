@@ -1,0 +1,254 @@
+[
+ {
+  "title": "Kubernetes Horizontal Pod Autoscaler (HPA)",
+  "url": "https://www.perfectscale.io/blog/kubernetes-horizontal-pod-autoscaler-hpa",
+  "snippet": "# Kubernetes Horizontal Pod Autoscaler (HPA)\n## How Horizontal Pod Autoscaler (HPA) Works\nThe Kubernetes Horizontal Pod Autoscaler (HPA) uses a straightforward algorithm to adjust the number of pod replicas based on the ratio of current metric values to desired metric values. The core formula is:\n\n`desiredReplicas = ceil[currentReplicas * ( currentMetricValue / desiredMetricValue )]`\n...\n controller that automatically adjusts the number of pods based on observed CPU utilization or other metrics.",
+  "full_content": "# Kubernetes Horizontal Pod Autoscaler (HPA)\n## How Horizontal Pod Autoscaler (HPA) Works\nThe Kubernetes Horizontal Pod Autoscaler (HPA) uses a straightforward algorithm to adjust the number of pod replicas based on the ratio of current metric values to desired metric values. The core formula is:\n\n`desiredReplicas = ceil[currentReplicas * ( currentMetricValue / desiredMetricValue )]`\n...\n controller that automatically adjusts the number of pods based on observed CPU utilization or other metrics. The goal of Kubernetes HPA is to ensure that applications can handle varying loads efficiently by scaling out (increasing the number of pods) during high demand and scaling in (decreasing the number of pods) during low demand. This dynamic scaling helps maintain resource utilization and application performance. Kubernetes HPA continuously monitors the specified metrics and adjusts the replica count to match the desired state, ensuring that the application remains responsive. How Horizontal Pod Autoscaler (HPA) Works Kubernetes HPA works as a control loop that runs at regular interval\n...\n lack the necessary resource request settings, the CPU utilization for that pod will not be defined, and the autoscaler will not take any action based on the metric. HPA Kubernetes generally retrieves metrics from aggregated APIs like `metrics.k8s.io`, `custom.metrics.k8s.io`, or `external.metrics.k8s.io`. The `metrics.k8s.io` API is generally provided by an add-on called Metrics Server, which must be deployed separately. The Kubernetes Horizontal Pod Autoscaler (HPA) uses a straightforward algorithm to adjust the number of pod replicas based on the ratio of current metric values to desired metric values. The core formula is: desiredReplicas = ceil[currentReplicas * ( currentMetricValue / de\n...\nent running 3 replicas with a target CPU utilization set to 70%. If a sudden traffic surge pushes the average observed CPU utilization up to 90%, the controller calculates ceil[3 x (90 / 70)] = ceil[3 x 1.285] = ceil[3.85] = 4, so HPA automatically scales the workload up to 4 replicas. Kubernetes HPA metrics: The Horizontal Pod Autoscaler (HPA) also supports container resource hpa metrics. This means you can scale your applications based on the resource usage of individual containers within your pods, rather than only on pod-wide CPU, memory, and custom metrics. Targeting specific containers gives you more granular control over scaling decisions in multi-container pods. For example: You can ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Kubernetes Horizontal Pod Autoscaler (HPA)",
+   "source": "https://www.perfectscale.io/blog/kubernetes-horizontal-pod-autoscaler-hpa",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "How to Set Up Kubernetes Horizontal Pod Autoscaler Based on CPU and Memory",
+  "url": "https://oneuptime.com/blog/post/2026-02-20-kubernetes-hpa-cpu-memory/view",
+  "snippet": "# How HPA Works\nHPA runs as a control loop that periodically queries the metrics API. It compares current utilization against the target you define, then calculates the desired replica count.\n\n`flowchart LR A[Metrics Server] --> | Reports CPU/Memory | B[HPA Controller] B --> | Calculates desired replicas | C[Deployment] C --> | Scales pods | D[Pod 1] C --> | Scales pods | E[Pod 2] C --> | Scales pods | F[Pod N] B --> | Checks every 15s | A`\n\nThe formula HPA uses is: [...] `desiredReplicas = ceil",
+  "full_content": "# How HPA Works\nHPA runs as a control loop that periodically queries the metrics API. It compares current utilization against the target you define, then calculates the desired replica count.\n\n`flowchart LR A[Metrics Server] --> | Reports CPU/Memory | B[HPA Controller] B --> | Calculates desired replicas | C[Deployment] C --> | Scales pods | D[Pod 1] C --> | Scales pods | E[Pod 2] C --> | Scales pods | F[Pod N] B --> | Checks every 15s | A`\n\nThe formula HPA uses is: [...] `desiredReplicas = ceil(currentReplicas * (currentMetricValue / desiredMetricValue))`\n\nIf you have 2 replicas running at 80% CPU and your target is 50%, HPA calculates `ceil(2 * (80/50))` = 4 replicas.\n\n## Prerequisites\n\nBefore HPA can read CPU and memory metrics, you need the Metrics Server installed in your cluster.\n...\nof pod replicas in a deployment based on observed resource utilization. Instead of manually scaling workloads up or down, HPA watches CPU and memory metrics and reacts accordingly. This post walks through setting up HPA for both CPU and memory targets. How HPA Works HPA runs as a control loop that periodically queries the metrics API. It compares current utilization against the target you define, then calculates the desired replica count. flowchart LR A[Metrics Server] -->|Reports CPU/Memory| B[HPA Controller] B -->|Calculates desired replicas| C[Deployment] C -->|Scales pods| D[Pod 1] C -->|Scales pods| E[Pod 2] C -->|Scales pods| F[Pod N] B -->|Checks every 15s| A The formula HPA uses is: \n...\nHow to Set Up Kubernetes Horizontal Pod Autoscaler Based on CPU and Memory Skip to main content How to Set Up Kubernetes Horizontal Pod Autoscaler Based on CPU and Memory Step-by-step guide to configuring Kubernetes HPA for automatic scaling based on CPU and memory utilization metrics. By @nawazdhandala & mallersjamie • Feb 20, 2026 • Updated May 27, 2026 • Reading time Kubernetes HPA Autoscaling CPU Memory On this page Kubernetes Horizontal Pod Autoscaler (HPA) automatically adjusts the number of pod replicas in a deployment based on observed resource utilization. Instead of manually scaling workloads up or down, HPA watches CPU and memory metrics and reacts accordingly. This post walks thr\n...\nHPA Controller] B -->|Calculates desired replicas| C[Deployment] C -->|Scales pods| D[Pod 1] C -->|Scales pods| E[Pod 2] C -->|Scales pods| F[Pod N] B -->|Checks every 15s| A The formula HPA uses is: desiredReplicas = ceil(currentReplicas * (currentMetricValue / desiredMetricValue)) If you have 2 replicas running at 80% CPU and your target is 50%, HPA calculates ceil(2 * (80/50)) = 4 replicas. Prerequisites Before HPA can read CPU and memory metrics, you need the Metrics Server installed in your cluster. # Install Metrics Server in your cluster kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml # Verify it is running kubectl get deploy",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to Set Up Kubernetes Horizontal Pod Autoscaler Based on CPU and Memory",
+   "source": "https://oneuptime.com/blog/post/2026-02-20-kubernetes-hpa-cpu-memory/view",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Medium",
+  "url": "https://medium.com/@tejasudheerkumar/kubernetes-deep-dive-mastering-horizontal-pod-autoscaling-hpa-4f02bfdbd0ec",
+  "snippet": "# 🧠 Kubernetes Deep Dive: Mastering Horizontal Pod Autoscaling (HPA)\n## Algorithm details\nFrom the most basic perspective, the HorizontalPodAutoscaler controller operates on the ratio between desired metric value and current metric value:\n\ndesiredReplicas=ceil⌈currentReplicas×(desiredMetricValue/currentMetricValue)​⌉​\n\nFor example, if the current metric value is 400m, and the desired value is 200m, the number of replicas will be doubled, since 400÷200=2.\n\ndesired replicas = 4 [...] Note that the",
+  "full_content": "# 🧠 Kubernetes Deep Dive: Mastering Horizontal Pod Autoscaling (HPA)\n## Algorithm details\nFrom the most basic perspective, the HorizontalPodAutoscaler controller operates on the ratio between desired metric value and current metric value:\n\ndesiredReplicas=ceil⌈currentReplicas×(desiredMetricValue/currentMetricValue)​⌉​\n\nFor example, if the current metric value is 400m, and the desired value is 200m, the number of replicas will be doubled, since 400÷200=2.\n\ndesired replicas = 4 [...] Note that the original value for the average utilization is reported back via the HorizontalPodAutoscaler status, without factoring in the not-yet-ready pods or missing metrics, even when the new usage ratio is used.\n\nIf multiple metrics are specified in a HorizontalPodAutoscaler, this calculation is done for each metric, and then the largest of the desired replica counts is chosen. If any of these metrics cannot be converted into a desired replica count (e.g.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Medium",
+   "source": "https://medium.com/@tejasudheerkumar/kubernetes-deep-dive-mastering-horizontal-pod-autoscaling-hpa-4f02bfdbd0ec",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Kubernetes HPA: How Horizontal Pod Autoscaling Saves Cost",
+  "url": "https://cast.ai/blog/what-is-kubernetes-hpa-and-how-can-it-help-you-save-on-the-cloud",
+  "snippet": "# What Is Kubernetes HPA and How Can It Help You Save on the Cloud?\n## Key Takeaways\n* Kubernetes HPA automatically adjusts pod replica counts based on CPU, memory, or custom metrics, checking every 15 seconds.\n* The `autoscaling/v2` API is the current standard; `autoscaling/v1` is deprecated and limits you to a single CPU metric.\n* Fleet-wide average CPU utilization is just 8% across production clusters (Cast AI 2026 State of Kubernetes Optimization Report); HPA is the mechanism that reclaims t",
+  "full_content": "# What Is Kubernetes HPA and How Can It Help You Save on the Cloud?\n## Key Takeaways\n* Kubernetes HPA automatically adjusts pod replica counts based on CPU, memory, or custom metrics, checking every 15 seconds.\n* The `autoscaling/v2` API is the current standard; `autoscaling/v1` is deprecated and limits you to a single CPU metric.\n* Fleet-wide average CPU utilization is just 8% across production clusters (Cast AI 2026 State of Kubernetes Optimization Report); HPA is the mechanism that reclaims that wasted spend. [...] \n## How Kubernetes HPA Works\n### The HPA Control Loop\n1. Poll the appropriate metrics API for current metric values across all target pods.\n2. Compute the desired replica count using the formula: `desiredReplicas = ceil(currentReplicas × currentMetricValue / desiredMetricValue)`\n3. Apply a tolerance threshold: if the ratio falls within ±10% of 1.0, no scaling action occurs. [...] \n## Frequently Asked Questions\nHPA computes the desired replica count using the formula: `desiredReplicas = ceil(currentReplicas × currentMetricValue / desiredMetricValue)`. It applies a ±10% tolerance band; if the ratio is within that range, no action occurs. Scale-up is immediate by default (0-second stabilization window); scale-down waits 5 minutes (300 seconds) to avoid reacting to transient spikes. Both windows are configurable in the `behavior` block of the HPA spec.\n\nWhat is the difference between HPA and VPA?\n...\nn more Frequently Asked Questions What is Kubernetes HPA? Kubernetes HPA (Horizontal Pod Autoscaler) is a built-in Kubernetes controller that automatically scales the number of pod replicas in a Deployment, StatefulSet, or ReplicaSet based on observed metrics. It checks metrics every 15 seconds and adjusts replica counts to keep average utilization near a configured target. HPA supports CPU, memory, custom per-pod metrics, object metrics, and external metrics from systems like Prometheus, SQS, or Kafka. It does not apply to DaemonSets. Source: Kubernetes documentation on Horizontal Pod Autoscaling . How does HPA decide when to scale? HPA computes the desired replica count using the formula: \n...\nrks Understanding the internal mechanics of HPA helps you configure it correctly and diagnose failures when scaling doesn’t behave as expected. The HPA Control Loop The HPA Control Loop is the core algorithm that drives all scaling decisions. Every 15 seconds (configurable via --horizontal-pod-autoscaler-sync-period on the controller manager), the HPA controller executes this sequence: Poll the appropriate metrics API for current metric values across all target pods. Compute the desired replica count using the formula: desiredReplicas = ceil(currentReplicas × currentMetricValue / desiredMetricValue) Apply a tolerance threshold: if the ratio falls within ±10% of 1.0, no scaling action occurs.\n...\nuse HPA to either flap or silently fail to scale at all. Key Takeaways Kubernetes HPA automatically adjusts pod replica counts based on CPU, memory, or custom metrics, checking every 15 seconds. The autoscaling/v2 API is the current standard; autoscaling/v1 is deprecated and limits you to a single CPU metric. Fleet-wide average CPU utilization is just 8% across production clusters ( Cast AI 2026 State of Kubernetes Optimization Report ); HPA is the mechanism that reclaims that wasted spend. Scale-down uses a 5-minute stabilization window by default; scale-up is immediate. Both are tunable. HPA and VPA conflict when both target CPU or memory; understand the safe co-use rules before combining ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Kubernetes HPA: How Horizontal Pod Autoscaling Saves Cost",
+   "source": "https://cast.ai/blog/what-is-kubernetes-hpa-and-how-can-it-help-you-save-on-the-cloud",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Horizontal Pod Autoscaling - Kubernetes",
+  "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+  "snippet": "Kubernetes implements horizontal pod autoscaling as a control loop that runs intermittently (it is not a continuous process). The interval is set by the --horizontal-pod-autoscaler-sync-period parameter to the kube-controller-manager (and the default interval is 15 seconds).\n...\n. The resource determines the behavior of the controller. The horizontal pod autoscaling controller, running within the Kubernetes control plane , periodically adjusts the desired scale of its target (for example, a Depl",
+  "full_content": "Kubernetes implements horizontal pod autoscaling as a control loop that runs intermittently (it is not a continuous process). The interval is set by the --horizontal-pod-autoscaler-sync-period parameter to the kube-controller-manager (and the default interval is 15 seconds).\n...\n. The resource determines the behavior of the controller. The horizontal pod autoscaling controller, running within the Kubernetes control plane , periodically adjusts the desired scale of its target (for example, a Deployment) to match observed metrics such as average CPU utilization, average memory utilization, or any other custom metric you specify. There is walkthrough example of using horizontal pod autoscaling. How does a HorizontalPodAutoscaler work? graph BT hpa[HorizontalPodAutoscaler] --> scale[Scale] subgraph rc[Deployment] scale end scale -.-> pod1[Pod 1] scale -.-> pod2[Pod 2] scale -.-> pod3[Pod N] classDef hpa fill:#D5A6BD,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; classDe\n...\nsources (for example: memory or CPU) to the Pods that are already running for the workload. If the load decreases, and the number of Pods is above the configured minimum, the HorizontalPodAutoscaler instructs the workload resource (the Deployment, StatefulSet, or other similar resource) to scale back down. Horizontal pod autoscaling does not apply to objects that can't be scaled (for example: a DaemonSet .) The HorizontalPodAutoscaler is implemented as a Kubernetes API resource and a controller . The resource determines the behavior of the controller. The horizontal pod autoscaling controller, running within the Kubernetes control plane , periodically adjusts the desired scale of its target \n...\n--> scale[Scale] subgraph rc[Deployment] scale end scale -.-> pod1[Pod 1] scale -.-> pod2[Pod 2] scale -.-> pod3[Pod N] classDef hpa fill:#D5A6BD,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; classDef rc fill:#F9CB9C,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; classDef scale fill:#B6D7A8,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; classDef pod fill:#9FC5E8,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; class hpa hpa; class rc rc; class scale scale; class pod1,pod2,pod3 pod Figure 1. HorizontalPodAutoscaler controls the scale of a Deployment and its ReplicaSet Kubernetes implements horizontal pod autoscaling as a control loop that runs intermittently (it is not a continuous process). T",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Horizontal Pod Autoscaling - Kubernetes",
+   "source": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Cluster Autoscaler vs Horizontal Pod Autoscaler: We Run Both in Production | Tasrie IT Services",
+  "url": "https://tasrieit.com/blog/cluster-autoscaler-vs-horizontal-pod-autoscaler-2026",
+  "snippet": "# Cluster Autoscaler vs Horizontal Pod Autoscaler: We Run Both in Production\n## What the Horizontal Pod Autoscaler Does\n### How HPA Works Internally\n1. Query the Metrics API for the current value of the target metric\n2. Compare the current value against the target value defined in the HPA spec\n3. Calculate the desired replica count using the formula: `desiredReplicas = ceil(currentReplicas * (currentMetricValue / desiredMetricValue))`\n4. Apply scaling constraints (`minReplicas`, `maxReplicas`) a",
+  "full_content": "# Cluster Autoscaler vs Horizontal Pod Autoscaler: We Run Both in Production\n## What the Horizontal Pod Autoscaler Does\n### How HPA Works Internally\n1. Query the Metrics API for the current value of the target metric\n2. Compare the current value against the target value defined in the HPA spec\n3. Calculate the desired replica count using the formula: `desiredReplicas = ceil(currentReplicas * (currentMetricValue / desiredMetricValue))`\n4. Apply scaling constraints (`minReplicas`, `maxReplicas`) and behavior policies\n5. Update the replica count on the target workload",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Cluster Autoscaler vs Horizontal Pod Autoscaler: We Run Both in Production | Tasrie IT Services",
+   "source": "https://tasrieit.com/blog/cluster-autoscaler-vs-horizontal-pod-autoscaler-2026",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "HorizontalPodAutoscaler",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+  "snippet": "...\n...\nd number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler. lastScaleTime Time lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, used by the autoscaler to control how often the number of pods is changed. observedGeneration integer observedGeneration is the most recent generation observed by this autoscaler. HorizontalPodAutoscalerList HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects. Field De",
+  "full_content": "...\n...\nd number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler. lastScaleTime Time lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, used by the autoscaler to control how often the number of pods is changed. observedGeneration integer observedGeneration is the most recent generation observed by this autoscaler. HorizontalPodAutoscalerList HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects. Field Description apiVersion string APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized val\n...\nsig-architecture/api-conventions.md#spec-and-status. status HorizontalPodAutoscalerStatus status is the current information about the autoscaler. HorizontalPodAutoscalerSpec HorizontalPodAutoscalerSpec describes the desired functionality of the HorizontalPodAutoscaler. Field Description behavior HorizontalPodAutoscalerBehavior behavior configures the scaling behavior of the target in both Up and Down directions (scaleUp and scaleDown fields respectively). If not set, the default HPAScalingRules for scale up and scale down are used. maxReplicas * integer maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up. It cannot be less that minReplicas. metrics \n...\nfor scale up and scale down are used. maxReplicas * integer maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up. It cannot be less that minReplicas. metrics MetricSpec array metrics contains the specifications for which to use to calculate the desired replica count (the maximum replica count across all metrics will be used). The desired replica count is calculated multiplying the ratio between the target value and the current value by the current number of pods. Ergo, metrics used must decrease as the pod count is increased, and vice-versa. See the individual metric source types for more information about how each type of metric must respond. If not",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HorizontalPodAutoscaler",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Horizontal Pod Autoscaling - Kubernetes",
+  "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+  "snippet": "This command line option helps exclude misleading high CPU usage from initializing Pods (for example: Java apps warming up) in HPA scaling decisions. --horizontal-pod-autoscaler-initial-readiness-delay (default: 30 seconds)\n...\n. The resource determines the behavior of the controller. The horizontal pod autoscaling controller, running within the Kubernetes control plane , periodically adjusts the desired scale of its target (for example, a Deployment) to match observed metrics such as average CP",
+  "full_content": "This command line option helps exclude misleading high CPU usage from initializing Pods (for example: Java apps warming up) in HPA scaling decisions. --horizontal-pod-autoscaler-initial-readiness-delay (default: 30 seconds)\n...\n. The resource determines the behavior of the controller. The horizontal pod autoscaling controller, running within the Kubernetes control plane , periodically adjusts the desired scale of its target (for example, a Deployment) to match observed metrics such as average CPU utilization, average memory utilization, or any other custom metric you specify. There is walkthrough example of using horizontal pod autoscaling. How does a HorizontalPodAutoscaler work? graph BT hpa[HorizontalPodAutoscaler] --> scale[Scale] subgraph rc[Deployment] scale end scale -.-> pod1[Pod 1] scale -.-> pod2[Pod 2] scale -.-> pod3[Pod N] classDef hpa fill:#D5A6BD,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; classDe\n...\non. Scaling on custom metrics Feature state: Stable since Kubernetes v1.23 (the autoscaling/v2beta2 API version previously provided this ability as a beta feature) Provided that you use the autoscaling/v2 API version, you can configure a HorizontalPodAutoscaler to scale based on a custom metric (that is not built in to Kubernetes or any Kubernetes component). The HorizontalPodAutoscaler controller then queries for these custom metrics from the Kubernetes API. See Support for metrics APIs for the requirements. Scaling on multiple metrics Feature state: Stable since Kubernetes v1.23 (the autoscaling/v2beta2 API version previously provided this ability as a beta feature) Provided that you use t\n...\nom metrics adapters provided above. For more information on these different metrics paths and how they differ please see the relevant design proposals for the HPA V2 , custom.metrics.k8s.io and external.metrics.k8s.io . For examples of how to use them see the walkthrough for using custom metrics and the walkthrough for using external metrics . Configurable scaling behavior Feature state: Stable since Kubernetes v1.23 (the autoscaling/v2beta2 API version previously provided this ability as a beta feature) If you use the v2 HorizontalPodAutoscaler API, you can use the behavior field (see the API reference ) to configure separate scale-up and scale-down behaviors. You specify these behaviors by",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Horizontal Pod Autoscaling - Kubernetes",
+   "source": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Horizontal Pod Autoscaler - Amazon EKS",
+  "url": "http://docs.aws.amazon.com/eks/latest/userguide/horizontal-pod-autoscaler.html",
+  "snippet": "Horizontal Pod Autoscaler The Kubernetes Horizontal Pod Autoscaler automatically scales the number of Pods in a deployment, replication controller, or re…\n...\nsee How does a HorizontalPodAutoscaler work? in the Kubernetes documentation. Describe the autoscaler with the following command to view its details. kubectl get hpa An example output is as follows. NAME REFERENCE TARGETS MINPODS MAXPODS REPLICAS AGE php-apache Deployment/php-apache 0%/50% 1 10 1 51s As you can see, the current CPU load is",
+  "full_content": "Horizontal Pod Autoscaler The Kubernetes Horizontal Pod Autoscaler automatically scales the number of Pods in a deployment, replication controller, or re…\n...\nsee How does a HorizontalPodAutoscaler work? in the Kubernetes documentation. Describe the autoscaler with the following command to view its details. kubectl get hpa An example output is as follows. NAME REFERENCE TARGETS MINPODS MAXPODS REPLICAS AGE php-apache Deployment/php-apache 0%/50% 1 10 1 51s As you can see, the current CPU load is 0% , because there’s no load on the server yet. The Pod count is already at its lowest boundary (one), so it cannot scale in. Create a load for the web server by running a container. kubectl run -i \\ --tty load-generator \\ --rm --image=busybox \\ --restart=Never \\ -- /bin/sh -c \"while sleep 0.01; do wget -q -O- http://php-apache; done\" To watch the deployme\n...\nyment php-apache --cpu-percent=50 --min=1 --max=10 This command creates an autoscaler that targets 50 percent CPU utilization for the deployment, with a minimum of one Pod and a maximum of ten Pods. When the average CPU load is lower than 50 percent, the autoscaler tries to reduce the number of Pods in the deployment, to a minimum of one. When the load is greater than 50 percent, the autoscaler tries to increase the number of Pods in the deployment, up to a maximum of ten. For more information, see How does a HorizontalPodAutoscaler work? in the Kubernetes documentation. Describe the autoscaler with the following command to view its details. kubectl get hpa An example output is as follows. N\n...\ndow you’re generating the load in, stop the load by holding down the Ctrl+C keys. You can watch the replicas scale back to 1 by running the following command again in the terminal that you’re watching the scaling in. kubectl get hpa An example output is as follows. NAME REFERENCE TARGETS MINPODS MAXPODS REPLICAS AGE php-apache Deployment/php-apache 0%/50% 1 10 1 25m Note The default timeframe for scaling back down is five minutes, so it will take some time before you see the replica count reach 1 again, even when the current CPU percentage is 0 percent. The timeframe is modifiable. For more information, see Horizontal Pod Autoscaler in the Kubernetes documentation. When you are done experime",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Horizontal Pod Autoscaler - Amazon EKS",
+   "source": "http://docs.aws.amazon.com/eks/latest/userguide/horizontal-pod-autoscaler.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Horizontal Pod Autoscaling in Kubernetes: 2026 Setup Guide",
+  "url": "https://khimananda.com/blog/horizontal-pod-autoscaling-in-kubernetes",
+  "snippet": "Master Horizontal Pod Autoscaling in Kubernetes with this practical 2026 guide. Learn HPA v2 configuration, custom metrics, and tuning to prevent outages.\n...\nHorizontal Pod Autoscaling in Kubernetes: 2026 Setup Guide Horizontal Pod Autoscaling in Kubernetes August 11, 2026 Khimananda Oli 7 min read Kubernetes and Containers Table of Contents How does Horizontal Pod Autoscaling in Kubernetes calculate replica counts? The core scaling formula Metric types and sources How do you configure Horizont",
+  "full_content": "Master Horizontal Pod Autoscaling in Kubernetes with this practical 2026 guide. Learn HPA v2 configuration, custom metrics, and tuning to prevent outages.\n...\nHorizontal Pod Autoscaling in Kubernetes: 2026 Setup Guide Horizontal Pod Autoscaling in Kubernetes August 11, 2026 Khimananda Oli 7 min read Kubernetes and Containers Table of Contents How does Horizontal Pod Autoscaling in Kubernetes calculate replica counts? The core scaling formula Metric types and sources How do you configure Horizontal Pod Autoscaling in Kubernetes with YAML? Critical configuration details When should you use custom metrics instead of CPU for Horizontal Pod Autoscaling in Kubernetes? Setting up Prometheus Adapter for custom metrics What are common pitfalls and debugging steps for Horizontal Pod Autoscaling in Kubernetes? HPA shows <unknown> or fails to scale Scaling is\n...\ntal Pod Autoscaling in Kubernetes calculate replica counts? The HPA controller runs inside the kube-controller-manager and executes a reconciliation loop, typically every 15 seconds. During each cycle, it queries the Metrics API for current utilization values and applies a straightforward proportional algorithm. Understanding this math prevents the most common misconfiguration errors I see in audit engagements. The core scaling formula The controller uses this formula to determine desired replicas: desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)] If you have 4 pods averaging 80% CPU against a 50% target, the calculation becomes ceil[4 * (80/50)] = ceil[6.4]\n...\nigured with discipline. Start with conservative CPU targets and explicit behavior policies, validate metrics availability before going live, and layer custom metrics only after proving CPU insufficient. Pair HPA with Cluster Autoscaler to ensure underlying capacity keeps pace, and never treat autoscaling as a substitute for proper capacity planning or performance optimization. If your team needs help designing compliant, audit-ready autoscaling architectures that survive real traffic and regulatory review, reach out to discuss your infrastructure . Frequently Asked Questions What is Horizontal Pod Autoscaling in Kubernetes? It automatically adjusts pod replica counts based on observed CPU, m",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Horizontal Pod Autoscaling in Kubernetes: 2026 Setup Guide",
+   "source": "https://khimananda.com/blog/horizontal-pod-autoscaling-in-kubernetes",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "Horizontal Pod Autoscaling in Kubernetes: 2026 Production Guide",
+  "url": "https://kokil.com.np/blog/horizontal-pod-autoscaling-in-kubernetes",
+  "snippet": "Configure Horizontal Pod Autoscaling in Kubernetes for PHP/Laravel apps. Real YAML, custom metrics, stabilization windows, and production gotchas from 15+ years experience.\n...\nntrol loop adjusts capacity every 15 seconds to maintain performance without over-provisioning. How does Horizontal Pod Autoscaling in Kubernetes actually work? The HPA controller runs as a control loop inside the kube-controller-manager. Every 15 seconds by default, it queries the Metrics API for current metric values, c",
+  "full_content": "Configure Horizontal Pod Autoscaling in Kubernetes for PHP/Laravel apps. Real YAML, custom metrics, stabilization windows, and production gotchas from 15+ years experience.\n...\nntrol loop adjusts capacity every 15 seconds to maintain performance without over-provisioning. How does Horizontal Pod Autoscaling in Kubernetes actually work? The HPA controller runs as a control loop inside the kube-controller-manager. Every 15 seconds by default, it queries the Metrics API for current metric values, compares them against your defined targets, and calculates the desired replica count. The formula is straightforward: desiredReplicas = ceil[currentReplicas × (currentMetricValue / desiredMetricValue)] . If you have 3 pods averaging 80% CPU against a 50% target, the controller computes ceil[3 × (80/50)] = 5 replicas and instructs the Deployment to scale up. Horizontal Pod Aut\n...\nshows available resources via kubectl get apiservices. 7 How does HPA calculate the desired number of replicas? The formula is desiredReplicas equals ceil[currentReplicas multiplied by (currentMetricValue divided by desiredMetricValue)]. For multiple metrics, HPA calculates each independently and selects the highest result. Rounding always goes up. Understanding this math helps debug unexpected scaling decisions when current values fluctuate near threshold boundaries during production traffic spikes. 8 Can Horizontal Pod Autoscaling scale based on custom application metrics? Yes, using the External or Object metric types in autoscaling/v2 requires a custom metrics adapter like Prometheus Ada\n...\ny debugging later and ensures your scaling investment actually improves reliability rather than introducing new failure modes. Frequently Asked Questions 1 What is Horizontal Pod Autoscaling in Kubernetes? Horizontal Pod Autoscaling automatically adjusts the number of pod replicas in a deployment based on observed CPU utilization, memory usage, or custom metrics to match current demand. 2 How does HPA differ from Vertical Pod Autoscaling? HPA changes replica count horizontally while VPA adjusts resource requests and limits vertically within existing pods without changing the total number of running instances. 3 When should I use KEDA instead of native HPA? Use KEDA when scaling must trigger ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Horizontal Pod Autoscaling in Kubernetes: 2026 Production Guide",
+   "source": "https://kokil.com.np/blog/horizontal-pod-autoscaling-in-kubernetes",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "blog/posts/2026-11-19-how-to-migrate-hpa-manifests-from ... - GitHub",
+  "url": "https://github.com/OneUptime/blog/blob/master/posts/2026-11-19-how-to-migrate-hpa-manifests-from-autoscaling-v2beta2-to-autoscaling-v2-without-behavior-drift/validation-summary.md",
+  "snippet": "Kubernetes HorizontalPodAutoscaler (HPA), autoscaling/v2beta2, and autoscaling/v2. Resource metrics, metric targets and selectors, replica bounds, and scaling behavior policies.\n...\nCopy path Blame More file actions Blame More file actions Latest commit History History History 43 lines (37 loc) · 4.8 KB master / validation-summary.md Copy path Top File metadata and controls Preview Code Blame 43 lines (37 loc) · 4.8 KB Raw Copy raw file Download raw file Outline Edit and raw actions Validation S",
+  "full_content": "Kubernetes HorizontalPodAutoscaler (HPA), autoscaling/v2beta2, and autoscaling/v2. Resource metrics, metric targets and selectors, replica bounds, and scaling behavior policies.\n...\nCopy path Blame More file actions Blame More file actions Latest commit History History History 43 lines (37 loc) · 4.8 KB master / validation-summary.md Copy path Top File metadata and controls Preview Code Blame 43 lines (37 loc) · 4.8 KB Raw Copy raw file Download raw file Outline Edit and raw actions Validation Summary: Migrate HPA autoscaling/v2beta2 to autoscaling/v2 Without Behavior Drift Status validated Post Type Technical migration guide with Kubernetes configuration and command-line examples. Technologies Covered Kubernetes HorizontalPodAutoscaler (HPA), autoscaling/v2beta2 , and autoscaling/v2 . Resource metrics, metric targets and selectors, replica bounds, and scaling behavior \n...\nxamples. Technologies Covered Kubernetes HorizontalPodAutoscaler (HPA), autoscaling/v2beta2 , and autoscaling/v2 . Resource metrics, metric targets and selectors, replica bounds, and scaling behavior policies. kubectl, server dry-run, admission, defaulting, and apply field ownership. Helm and deployment controllers as manifest producers. Bash, ripgrep, jq, and diff. Sources Consulted Kubernetes deprecated API migration guide: https://kubernetes.io/docs/reference/using-api/deprecation-guide/#v1-26 Kubernetes v1.25.0 autoscaling/v2beta2 API definitions (raw source corresponding to the post's GitHub link): https://raw.githubusercontent.com/kubernetes/kubernetes/v1.25.0/staging/src/k8s.io/api/au\n...\nng/v2 became available in Kubernetes 1.23 and autoscaling/v2beta2 stopped being served in 1.26. Persisted HPAs remain accessible through the supported API, so deletion and recreation are unnecessary. The deprecation guide includes a potentially misleading targetAverageUtilization rewrite note under v2beta2. Checked the versioned API definitions directly: v2beta2 already has nested target fields. The post correctly distinguishes this migration from v2beta1 target-field changes. Manually checked the YAML structure and fields against the HPA API definitions. The Deployment reference, bounds of 4–30 replicas, CPU utilization target of 60, stabilization windows of 0 and 300 seconds, and positive ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "blog/posts/2026-11-19-how-to-migrate-hpa-manifests-from ... - GitHub",
+   "source": "https://github.com/OneUptime/blog/blob/master/posts/2026-11-19-how-to-migrate-hpa-manifests-from-autoscaling-v2beta2-to-autoscaling-v2-without-behavior-drift/validation-summary.md",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "ReplicationController",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/core/replication-controller-v1/index",
+  "snippet": "...to labels on\n...\nsidered available. Defaults to 0 (pod will be considered available as soon as it is ready) replicas integer Replicas is the number of desired replicas. This is a pointer to distinguish between explicit zero and unspecified. Defaults to 1. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller selector object Selector is a label query over pods that should match the Replicas count. If Selector is empty, it is ",
+  "full_content": "...to labels on\n...\nsidered available. Defaults to 0 (pod will be considered available as soon as it is ready) replicas integer Replicas is the number of desired replicas. This is a pointer to distinguish between explicit zero and unspecified. Defaults to 1. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller selector object Selector is a label query over pods that should match the Replicas count. If Selector is empty, it is defaulted to the labels present on the Pod template. Label keys and values that must match in order to be controlled by this replication controller, if empty defaulted to labels on Pod template. More info: https://kubern\n...\nels present on the Pod template. Label keys and values that must match in order to be controlled by this replication controller, if empty defaulted to labels on Pod template. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors template PodTemplateSpec Template is the object that describes the pod that will be created if insufficient replicas are detected. This takes precedence over a TemplateRef. The only allowed template.spec.restartPolicy value is \"Always\". More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template ReplicationControllerStatus ReplicationControllerStatus represents the current stat\n...\nis \"Always\". More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template ReplicationControllerStatus ReplicationControllerStatus represents the current status of a replication controller. Field Description availableReplicas integer The number of available replicas (ready for at least minReadySeconds) for this replication controller. conditions ReplicationControllerCondition array patch strategy: merge on key type Represents the latest available observations of a replication controller's current state. fullyLabeledReplicas integer The number of pods that have labels matching the labels of the pod template of the replication controller. observedGener",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ReplicationController",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/core/replication-controller-v1/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "Kubernetes - HPA metrics - memory & cpu together - Stack Overflow",
+  "url": "https://stackoverflow.com/questions/59244517/kubernetes-hpa-metrics-memory-cpu-together",
+  "snippet": "Is it possible to keep 'cpu' and 'memory' metrics together as shown below ? This seems to be not working. I tried below script as HPA. But instently pods has grown upto 5. That's not what i was expecting.",
+  "full_content": "Is it possible to keep 'cpu' and 'memory' metrics together as shown below ? This seems to be not working. I tried below script as HPA. But instently pods has grown upto 5. That's not what i was expecting.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Kubernetes - HPA metrics - memory & cpu together - Stack Overflow",
+   "source": "https://stackoverflow.com/questions/59244517/kubernetes-hpa-metrics-memory-cpu-together",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ }
+]

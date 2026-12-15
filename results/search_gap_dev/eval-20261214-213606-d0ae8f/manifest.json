@@ -1,0 +1,310 @@
+{
+  "started": "2026-12-15T02:36:06+00:00",
+  "git_sha": "6033a58c2cb61cca5a7850afb0006dc33e3955d5",
+  "git_dirty": false,
+  "python": "3.13.15",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "model_server": "llama-swap",
+  "default_tier": "local",
+  "tiers": {
+    "local": {
+      "name": "local",
+      "kind": "local",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "model": "gemma-4-e4b-qat",
+      "label": "Gemma 4 E4B QAT (local)",
+      "api_key_env": "",
+      "temperature": 1.0,
+      "max_tokens": 6000,
+      "lms_key": "gemma-4-e4b-it-qat",
+      "steps": {
+        "research": {
+          "thinking": true,
+          "max_tokens": 6000
+        },
+        "check": {
+          "temperature": 1.0,
+          "thinking": true,
+          "max_tokens": 4000
+        },
+        "repair": {
+          "temperature": 1.0,
+          "thinking": true,
+          "max_tokens": 3000
+        },
+        "decide": {
+          "thinking": false
+        }
+      },
+      "extra_body": {
+        "top_p": 0.95,
+        "top_k": 64
+      }
+    },
+    "local-backup": {
+      "name": "local-backup",
+      "kind": "local",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "model": "qwen3.5-9b",
+      "label": "Qwen3.5 9B Q4_K_M (local)",
+      "api_key_env": "",
+      "temperature": 0.6,
+      "max_tokens": 6000,
+      "lms_key": "qwen/qwen3.5-9b",
+      "steps": {
+        "research": {
+          "thinking": false,
+          "temperature": 0.7,
+          "max_tokens": 6000,
+          "extra_body": {
+            "top_p": 0.8,
+            "top_k": 20,
+            "min_p": 0.0,
+            "presence_penalty": 1.5,
+            "repeat_last_n": 1024
+          }
+        },
+        "check": {
+          "thinking": false,
+          "temperature": 0.7,
+          "max_tokens": 1500,
+          "extra_body": {
+            "top_p": 0.8,
+            "top_k": 20,
+            "min_p": 0.0,
+            "presence_penalty": 1.5,
+            "repeat_last_n": 1024
+          }
+        },
+        "repair": {
+          "thinking": false,
+          "temperature": 0.7,
+          "max_tokens": 1000,
+          "extra_body": {
+            "top_p": 0.8,
+            "top_k": 20,
+            "min_p": 0.0,
+            "presence_penalty": 1.5,
+            "repeat_last_n": 1024
+          }
+        },
+        "decide": {
+          "thinking": false
+        }
+      },
+      "extra_body": {
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 0.0
+      }
+    },
+    "referee": {
+      "name": "referee",
+      "kind": "local",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "model": "referee",
+      "label": "Chat referee (calibration only)",
+      "api_key_env": "",
+      "temperature": 0.0,
+      "max_tokens": 4000,
+      "lms_key": "",
+      "steps": {},
+      "extra_body": {
+        "seed": 20261115
+      }
+    },
+    "referee-minicheck": {
+      "name": "referee-minicheck",
+      "kind": "local",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "model": "referee-minicheck",
+      "label": "Bespoke-MiniCheck-7B (bench v1 referee, pinned in evals/bench_v1.toml)",
+      "api_key_env": "",
+      "temperature": 0.0,
+      "max_tokens": 2,
+      "lms_key": "",
+      "steps": {},
+      "extra_body": {}
+    },
+    "referee-guardian": {
+      "name": "referee-guardian",
+      "kind": "local",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "model": "referee-guardian",
+      "label": "Granite Guardian 3.3 8B (referee candidate)",
+      "api_key_env": "",
+      "temperature": 0.0,
+      "max_tokens": 20,
+      "lms_key": "",
+      "steps": {},
+      "extra_body": {}
+    },
+    "gemini": {
+      "name": "gemini",
+      "kind": "cloud",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "model": "gemini-2.5-flash",
+      "label": "Gemini 2.5 Flash (free tier)",
+      "api_key_env": "GEMINI_API_KEY",
+      "temperature": 1.0,
+      "max_tokens": 6000,
+      "lms_key": "",
+      "steps": {},
+      "extra_body": {}
+    }
+  },
+  "research": {
+    "ldr_python": "C:\\Users\\vanc8\\.venvs\\ldr\\Scripts\\python.exe",
+    "context_window": 32768,
+    "iterations": 3,
+    "timeout_s": 3600,
+    "embed_model": "text-embedding-nomic-embed-text-v1.5",
+    "embed_url": "",
+    "codex_k": 8,
+    "codex_min_sources": 10,
+    "tavily_fallback": false,
+    "web_min_sources": 8,
+    "web_pages": 8
+  },
+  "search": {
+    "router": true,
+    "kiwix_url": "http://127.0.0.1:8090",
+    "kiwix_books": [
+      "wikipedia_en_all_nopic",
+      "devdocs_en_python",
+      "devdocs_en_pandas",
+      "devdocs_en_numpy",
+      "devdocs_en_scikit-learn",
+      "devdocs_en_pytorch",
+      "devdocs_en_docker",
+      "devdocs_en_kubernetes",
+      "devdocs_en_terraform",
+      "devdocs_en_git",
+      "devdocs_en_postgresql",
+      "devdocs_en_fastapi",
+      "ai.stackexchange.com_en_all",
+      "datascience.stackexchange.com_en_all",
+      "stats.stackexchange.com_en_all",
+      "stackoverflow.com_en_all"
+    ],
+    "live": [
+      "arxiv",
+      "openalex",
+      "hf_papers",
+      "github",
+      "stackexchange",
+      "hackernews"
+    ],
+    "searxng_bonus": true,
+    "cache_days": 7,
+    "per_source": 2,
+    "caps": {
+      "kiwix_wikipedia": 3,
+      "kiwix": 2,
+      "stackexchange": 2,
+      "searxng": 3,
+      "openalex": 1,
+      "arxiv": 1,
+      "hf_papers": 1,
+      "github": 1,
+      "hackernews": 1
+    },
+    "thin_explainers": 3,
+    "thin_total": 5
+  },
+  "search_cache_version": 4,
+  "modes": [
+    "local"
+  ],
+  "runs": 1,
+  "questions": [
+    "python-315",
+    "lora-vs-qlora",
+    "aws-pillars",
+    "gguf-quants",
+    "self-rag",
+    "bm25",
+    "hnsw",
+    "flash-attention",
+    "rope",
+    "kv-cache",
+    "speculative-decoding",
+    "moe-routing",
+    "dpo",
+    "react-pattern",
+    "free-threaded-python",
+    "pandas-arrow",
+    "polars-lazy",
+    "cap-theorem",
+    "k8s-hpa",
+    "terraform-state",
+    "shap",
+    "k-fold-cv",
+    "hyde",
+    "cross-encoder-rerank",
+    "gptq-awq"
+  ],
+  "gguf": {
+    "GEMMA_GGUF": {
+      "path": "D:\\models\\google\\gemma-4-E4B-it-qat-q4_0-gguf\\gemma-4-E4B_q4_0-it.gguf",
+      "bytes": 5154941280,
+      "sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee"
+    },
+    "QWEN_GGUF": {
+      "path": "D:\\models\\lmstudio-community\\Qwen3.5-9B-GGUF\\Qwen3.5-9B-Q4_K_M.gguf",
+      "bytes": 5627044256,
+      "sha256": "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13"
+    },
+    "NOMIC_GGUF": {
+      "path": "D:\\models\\nomic-ai\\nomic-embed-text-v1.5-GGUF\\nomic-embed-text-v1.5.Q4_K_M.gguf",
+      "bytes": 84106624,
+      "sha256": "d4e388894e09cf3816e8b0896d81d265b55e7a9fff9ab03fe8bf4ef5e11295ac"
+    },
+    "MINICHECK_GGUF": {
+      "path": "D:\\models\\bespokelabs\\bespoke-minicheck-7b-q8_0.gguf",
+      "bytes": 8224293184,
+      "sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+    },
+    "GUARDIAN_GGUF": {
+      "path": "D:\\models\\ibm-granite\\granite-guardian-3.3-8b-Q6_K.gguf",
+      "bytes": 6705466464,
+      "sha256": "4b4da519efeaa6681d700a437b16a263f813376151c2a2a4a8dd7bb03623e34f"
+    }
+  },
+  "server": {
+    "llama_cpp_build": "b12292-af6b5243d",
+    "commands": {
+      "gemma-4-e4b-qat": "${server} -m \"${env.GEMMA_GGUF}\" -c 32768 ${lean}",
+      "qwen3.5-9b": "${server} -m \"${env.QWEN_GGUF}\" -c 32768 ${lean} ${env.QWEN_DRAFT_ARGS}",
+      "referee": "${server} -m \"${env.REFEREE_GGUF}\" -c 32768 ${lean}",
+      "referee-minicheck": "${server} -m \"${env.MINICHECK_GGUF}\" -c 8192 ${lean}",
+      "referee-guardian": "${server} -m \"${env.GUARDIAN_GGUF}\" -c 8192 ${lean} --jinja"
+    }
+  },
+  "bench": {
+    "version": 1,
+    "split": "dev",
+    "candidate": "qwen-9b",
+    "candidate_key": "cd76ec205963-6033a58c2-9d6426b954dd",
+    "candidate_gguf_sha256": "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13",
+    "tree_clean": true,
+    "question_files": {
+      "evals/research_questions.toml": "c9c029f1ba91bf39b2c1841bb3b7e14d4f70e726c235debc6855ff9913a5be26",
+      "evals/heldout_questions.toml": "11ce009840f0a103a1a9cec539989f4d6a5f12a290029b340b018ede722592f7"
+    },
+    "spec": {
+      "path": "evals/bench_v1.toml",
+      "sha256": "f3d4b3e4b569e4aa0655ff7fc77c55592508562edcc1047539e4472ca53d34f0"
+    },
+    "referee_prompt_version": 3,
+    "referee_prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "ledger": null,
+    "search": {
+      "tavily_fallback": false,
+      "snapshot": null
+    },
+    "retest_reason": "",
+    "offload": null
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 36,
+    "uncited": 0,
+    "supported": 31,
+    "partial": 4,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.861,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 33,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 35,
+    "uncited": 0,
+    "supported": 35,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 35,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "It achieves a 3× speedup on GPT-2 and a 2.4× speedup on long-range arena .",
+      "after": "It achieves a 3× speedup on GPT-2 and a 2.4× speedup on long-range arena [2].",
+      "reason": "The source explicitly states the exact speedup figures for both GPT-2 and long-range arena mentioned in the claim."
+    },
+    {
+      "action": "cited",
+      "before": "FlashAttention-3 achieves speedup on H100 GPUs by 1.5-2.0× with FP16 reaching up to 740 TFLOPs/s (75% utilization) .",
+      "after": "FlashAttention-3 achieves speedup on H100 GPUs by 1.5-2.0× with FP16 reaching up to 740 TFLOPs/s (75% utilization) [6].",
+      "reason": "The passage explicitly states the claimed speedup metrics for FlashAttention-3 on H100 GPUs."
+    },
+    {
+      "action": "removed",
+      "before": "FP8 kernels break through 1.2 PFLOPS of attention throughput .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.16, confidence 0.37); The passage explicitly states that FP8 kernels achieve over 1.2 PetaFLOPS of attention throughput."
+    },
+    {
+      "action": "cited",
+      "before": "FlashAttention-3 achieves up to 1,613 TFLOPS at 71% utilization on B200 with BF16 .",
+      "after": "FlashAttention-3 achieves up to 1,613 TFLOPS at 71% utilization on B200 with BF16 [5].",
+      "reason": "The source explicitly states that FlashAttention-4 achieves 1,613 TFLOPS at 71% utilization on B200 with BF16."
+    },
+    {
+      "action": "cited",
+      "before": "The function torch.backends.cuda.can_use_flash_attention(params, debug=False) checks if FlashAttention can be utilized given parameters including tensors for query, key, value, an optional attention mask, dropout rate, and a flag indicating if the attention is causal .",
+      "after": "The function torch.backends.cuda.can_use_flash_attention(params, debug=False) checks if FlashAttention can be utilized given parameters including tensors for query, key, value, an optional attention mask, dropout rate, and a flag indicating if the attention is causal [15].",
+      "reason": "The passage confirms the function name, its arguments (params, debug), and the specific contents of the params object described in the claim."
+    }
+  ]
+}

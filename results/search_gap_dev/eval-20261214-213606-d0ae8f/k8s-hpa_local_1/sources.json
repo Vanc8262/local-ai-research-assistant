@@ -1,0 +1,272 @@
+[
+ {
+  "title": "Horizontal Pod Autoscaling - Kubernetes",
+  "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+  "snippet": "Kubernetes implements horizontal pod autoscaling as a control loop that runs intermittently (it is not a continuous process). The interval is set by the --horizontal-pod-autoscaler-sync-period parameter to the kube-controller-manager (and the default interval is 15 seconds).\n...\n. The resource determines the behavior of the controller. The horizontal pod autoscaling controller, running within the Kubernetes control plane , periodically adjusts the desired scale of its target (for example, a Depl",
+  "full_content": "Kubernetes implements horizontal pod autoscaling as a control loop that runs intermittently (it is not a continuous process). The interval is set by the --horizontal-pod-autoscaler-sync-period parameter to the kube-controller-manager (and the default interval is 15 seconds).\n...\n. The resource determines the behavior of the controller. The horizontal pod autoscaling controller, running within the Kubernetes control plane , periodically adjusts the desired scale of its target (for example, a Deployment) to match observed metrics such as average CPU utilization, average memory utilization, or any other custom metric you specify. There is walkthrough example of using horizontal pod autoscaling. How does a HorizontalPodAutoscaler work? graph BT hpa[HorizontalPodAutoscaler] --> scale[Scale] subgraph rc[Deployment] scale end scale -.-> pod1[Pod 1] scale -.-> pod2[Pod 2] scale -.-> pod3[Pod N] classDef hpa fill:#D5A6BD,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; classDe\n...\nsources (for example: memory or CPU) to the Pods that are already running for the workload. If the load decreases, and the number of Pods is above the configured minimum, the HorizontalPodAutoscaler instructs the workload resource (the Deployment, StatefulSet, or other similar resource) to scale back down. Horizontal pod autoscaling does not apply to objects that can't be scaled (for example: a DaemonSet .) The HorizontalPodAutoscaler is implemented as a Kubernetes API resource and a controller . The resource determines the behavior of the controller. The horizontal pod autoscaling controller, running within the Kubernetes control plane , periodically adjusts the desired scale of its target \n...\n--> scale[Scale] subgraph rc[Deployment] scale end scale -.-> pod1[Pod 1] scale -.-> pod2[Pod 2] scale -.-> pod3[Pod N] classDef hpa fill:#D5A6BD,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; classDef rc fill:#F9CB9C,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; classDef scale fill:#B6D7A8,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; classDef pod fill:#9FC5E8,stroke:#1E1E1D,stroke-width:1px,color:#1E1E1D; class hpa hpa; class rc rc; class scale scale; class pod1,pod2,pod3 pod Figure 1. HorizontalPodAutoscaler controls the scale of a Deployment and its ReplicaSet Kubernetes implements horizontal pod autoscaling as a control loop that runs intermittently (it is not a continuous process). T",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Horizontal Pod Autoscaling - Kubernetes",
+   "source": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Horizontal Pod Autoscaler - Amazon EKS",
+  "url": "http://docs.aws.amazon.com/eks/latest/userguide/horizontal-pod-autoscaler.html",
+  "snippet": "Horizontal Pod Autoscaler The Kubernetes Horizontal Pod Autoscaler automatically scales the number of Pods in a deployment, replication controller, or re…\n...\nsee How does a HorizontalPodAutoscaler work? in the Kubernetes documentation. Describe the autoscaler with the following command to view its details. kubectl get hpa An example output is as follows. NAME REFERENCE TARGETS MINPODS MAXPODS REPLICAS AGE php-apache Deployment/php-apache 0%/50% 1 10 1 51s As you can see, the current CPU load is",
+  "full_content": "Horizontal Pod Autoscaler The Kubernetes Horizontal Pod Autoscaler automatically scales the number of Pods in a deployment, replication controller, or re…\n...\nsee How does a HorizontalPodAutoscaler work? in the Kubernetes documentation. Describe the autoscaler with the following command to view its details. kubectl get hpa An example output is as follows. NAME REFERENCE TARGETS MINPODS MAXPODS REPLICAS AGE php-apache Deployment/php-apache 0%/50% 1 10 1 51s As you can see, the current CPU load is 0% , because there’s no load on the server yet. The Pod count is already at its lowest boundary (one), so it cannot scale in. Create a load for the web server by running a container. kubectl run -i \\ --tty load-generator \\ --rm --image=busybox \\ --restart=Never \\ -- /bin/sh -c \"while sleep 0.01; do wget -q -O- http://php-apache; done\" To watch the deployme\n...\nyment php-apache --cpu-percent=50 --min=1 --max=10 This command creates an autoscaler that targets 50 percent CPU utilization for the deployment, with a minimum of one Pod and a maximum of ten Pods. When the average CPU load is lower than 50 percent, the autoscaler tries to reduce the number of Pods in the deployment, to a minimum of one. When the load is greater than 50 percent, the autoscaler tries to increase the number of Pods in the deployment, up to a maximum of ten. For more information, see How does a HorizontalPodAutoscaler work? in the Kubernetes documentation. Describe the autoscaler with the following command to view its details. kubectl get hpa An example output is as follows. N\n...\ndow you’re generating the load in, stop the load by holding down the Ctrl+C keys. You can watch the replicas scale back to 1 by running the following command again in the terminal that you’re watching the scaling in. kubectl get hpa An example output is as follows. NAME REFERENCE TARGETS MINPODS MAXPODS REPLICAS AGE php-apache Deployment/php-apache 0%/50% 1 10 1 25m Note The default timeframe for scaling back down is five minutes, so it will take some time before you see the replica count reach 1 again, even when the current CPU percentage is 0 percent. The timeframe is modifiable. For more information, see Horizontal Pod Autoscaler in the Kubernetes documentation. When you are done experime",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Horizontal Pod Autoscaler - Amazon EKS",
+   "source": "http://docs.aws.amazon.com/eks/latest/userguide/horizontal-pod-autoscaler.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Horizontal Pod Autoscaling - Kubernetes",
+  "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+  "snippet": "API object The HorizontalPodAutoscaler is an API kind in the Kubernetes autoscaling API group. The current stable version can be found in the autoscaling/v2 API version which includes support for scaling on memory and custom metrics. The new fields introduced in autoscaling/v2 are preserved as annotations when working with autoscaling/v1.\n...\nalDelaySeconds . And ideally also set --horizontal-pod-autoscaler-cpu-initialization-period to cover the startup duration . API object The HorizontalPodAut",
+  "full_content": "API object The HorizontalPodAutoscaler is an API kind in the Kubernetes autoscaling API group. The current stable version can be found in the autoscaling/v2 API version which includes support for scaling on memory and custom metrics. The new fields introduced in autoscaling/v2 are preserved as annotations when working with autoscaling/v1.\n...\nalDelaySeconds . And ideally also set --horizontal-pod-autoscaler-cpu-initialization-period to cover the startup duration . API object The HorizontalPodAutoscaler is an API kind in the Kubernetes autoscaling API group. The current stable version can be found in the autoscaling/v2 API version which includes support for scaling on memory and custom metrics. The new fields introduced in autoscaling/v2 are preserved as annotations when working with autoscaling/v1 . When you create a HorizontalPodAutoscaler API object, make sure the name specified is a valid DNS subdomain name . More details about the API object can be found at HorizontalPodAutoscaler Object . Stability of workload scale When man\n...\nic order to ensure scaling remains available and effective whilst the change is being applied. Before you update the resource that defines the container (such as a Deployment), you should update the associated HPA to track both the new and old container names. This way, the HPA is able to calculate a scaling recommendation throughout the update process. Once you have rolled out the container name change to the workload resource, tidy up by removing the old container name from the HPA specification. Scaling on custom metrics Feature state: Stable since Kubernetes v1.23 (the autoscaling/v2beta2 API version previously provided this ability as a beta feature) Provided that you use the autoscalin\n...\ncal Pod autoscaling . For more information on HorizontalPodAutoscaler: Read a walkthrough example for horizontal pod autoscaling. Read documentation for kubectl autoscale . If you would like to write your own custom metrics adapter, check out the boilerplate to get started. Read the API reference for HorizontalPodAutoscaler. Feedback Was this page helpful? Yes No Thanks for the feedback. If you have a specific, answerable question about how to use Kubernetes, ask it on Stack Overflow . Open an issue in the GitHub Repository if you want to report a problem or suggest an improvement . Last modified December 03, 2026 at 2:27 PM PST: Update kubectl autoscale link in HPA concept page (c625e33a08)",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Horizontal Pod Autoscaling - Kubernetes",
+   "source": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "HorizontalPodAutoscaler Walkthrough | Kubernetes",
+  "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/",
+  "snippet": "HorizontalPodAutoscaler Walkthrough A HorizontalPodAutoscaler (HPA for short) automatically updates a workload resource (such as a Deployment or StatefulSet), with the aim of automatically scaling the workload to match demand. Horizontal scaling means that the response to increased load is to deploy more Pods.\n...\ne spec : scaleTargetRef : apiVersion : apps/v1 kind : Deployment name : php-apache minReplicas : 1 maxReplicas : 10 metrics : - type : Resource resource : name : cpu target : type : Ut",
+  "full_content": "HorizontalPodAutoscaler Walkthrough A HorizontalPodAutoscaler (HPA for short) automatically updates a workload resource (such as a Deployment or StatefulSet), with the aim of automatically scaling the workload to match demand. Horizontal scaling means that the response to increased load is to deploy more Pods.\n...\ne spec : scaleTargetRef : apiVersion : apps/v1 kind : Deployment name : php-apache minReplicas : 1 maxReplicas : 10 metrics : - type : Resource resource : name : cpu target : type : Utilization averageUtilization : 50 Then, create the autoscaler by executing the following command: kubectl create -f https://k8s.io/examples/application/hpa/php-apache.yaml horizontalpodautoscaler.autoscaling/php-apache created Feedback Was this page helpful? Yes No Thanks for the feedback. If you have a specific, answerable question about how to use Kubernetes, ask it on Stack Overflow . Open an issue in the GitHub Repository if you want to report a problem or suggest an improvement . Last modified March 15, 20\n...\ns : 1 maxReplicas : 10 metrics : - type : Resource resource : name : cpu target : type : Utilization averageUtilization : 50 Then, create the autoscaler by executing the following command: kubectl create -f https://k8s.io/examples/application/hpa/php-apache.yaml horizontalpodautoscaler.autoscaling/php-apache created Feedback Was this page helpful? Yes No Thanks for the feedback. If you have a specific, answerable question about how to use Kubernetes, ask it on Stack Overflow . Open an issue in the GitHub Repository if you want to report a problem or suggest an improvement . Last modified March 15, 2026 at 3:21 PM PST: fix: replace deprecated argument `--cpu-percent` with `--cpu` (af93a0a732)\n...\nsion 1.23. To check the version, enter kubectl version . If you're running an older release of Kubernetes, refer to the version of the documentation for that release (see available documentation versions ). To follow this walkthrough, you also need to use a cluster that has a Metrics Server deployed and configured. The Kubernetes Metrics Server collects resource metrics from the kubelets in your cluster, and exposes those metrics through the Kubernetes API , using an APIService to add new kinds of resource that represent metric readings. To learn how to deploy the Metrics Server, see the metrics-server documentation . If you are running Minikube , run the following command to enable metrics-",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HorizontalPodAutoscaler Walkthrough | Kubernetes",
+   "source": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Kubernetes Autoscaling 2026: HPA, VPA, KEDA, and Karpenter in Concert",
+  "url": "https://dev.to/saaro_net/kubernetes-autoscaling-2026-hpa-vpa-keda-and-karpenter-in-concert-16j4",
+  "snippet": "In production clusters, the classic Horizontal Pod Autoscaler (HPA) has long ceased to be sufficient. Modern Kubernetes environments demand a finely tuned interplay of multiple autoscalers: HPA for CPU-based replica scaling, VPA for vertical right-sizing of pod resources, KEDA for event-driven workloads, and Karpenter for dynamic node provisioning. This article provides guidance on which tool ...\n...\n HPA for CPU-based replica scaling, VPA for vertical right-sizing of pod resources, KEDA for eve",
+  "full_content": "In production clusters, the classic Horizontal Pod Autoscaler (HPA) has long ceased to be sufficient. Modern Kubernetes environments demand a finely tuned interplay of multiple autoscalers: HPA for CPU-based replica scaling, VPA for vertical right-sizing of pod resources, KEDA for event-driven workloads, and Karpenter for dynamic node provisioning. This article provides guidance on which tool ...\n...\n HPA for CPU-based replica scaling, VPA for vertical right-sizing of pod resources, KEDA for event-driven workloads, and Karpenter for dynamic node provisioning. This article provides guidance on which tool is suitable for which use case – and how the tools can be safely combined. The Three Scaling Levels in the Kubernetes Cluster Autoscaling in Kubernetes operates on three independent levels. HPA and KEDA scale the number of pod replicas (application level), VPA adjusts the CPU and memory requests per pod (pod size), while Cluster Autoscaler or Karpenter change the number of cluster nodes (infrastructure level). The common mistake is using a tool for the wrong level: An HPA can increase the\n...\nsts per pod (pod size), while Cluster Autoscaler or Karpenter change the number of cluster nodes (infrastructure level). The common mistake is using a tool for the wrong level: An HPA can increase the replica count, but cannot provision new nodes – if the existing nodes are fully utilized, additional pods remain in Pending status. Similarly, KEDA can detect queue depth, but cannot correct misconfigured resource requests. Clear separation of responsibilities is the first step toward a robust autoscaling design. HPA: Proven, but with Pitfalls The Horizontal Pod Autoscaler is the standard tool for CPU- and memory-based scaling. In version autoscaling/v2 , it supports not only resource metrics b\n...\nKubernetes Autoscaling 2026: HPA, VPA, KEDA, and Karpenter in Concert - DEV Community Add reaction Like Unicorn Exploding Head Raised Hands Fire Jump to Comments Save Boost Pick as gem Copy link Copied to Clipboard Share to X Share to LinkedIn Share to Facebook Share to Mastodon Share Post via... Report Abuse In production clusters, the classic Horizontal Pod Autoscaler (HPA) has long ceased to be sufficient. Modern Kubernetes environments demand a finely tuned interplay of multiple autoscalers: HPA for CPU-based replica scaling, VPA for vertical right-sizing of pod resources, KEDA for event-driven workloads, and Karpenter for dynamic node provisioning. This article provides guidance on whic",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Kubernetes Autoscaling 2026: HPA, VPA, KEDA, and Karpenter in Concert",
+   "source": "https://dev.to/saaro_net/kubernetes-autoscaling-2026-hpa-vpa-keda-and-karpenter-in-concert-16j4",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Step-by-Step Guide to Setting Up 2026 Horizontal Pod Autoscaling with ...",
+  "url": "https://www.johal.in/step-by-step-guide-setting-2026-horizontal-pod-autoscaling-kubernetes",
+  "snippet": "Step-by-Step Guide to Setting Up 2026 Horizontal Pod Autoscaling with Kubernetes HPA v3 and Metrics Server 0.7\n...\ngurable (0-60s) Metrics Server Latency (p99) 120ms (0.6.x) 40ms (0.7.x) Cost Reduction (mid-sized cluster) 12% 37% Scale-to-Zero Support No Yes (stable in 1.32) The 73% reduction in scaling lag (from 4.2s to 1.1s) is the most impactful change for latency-sensitive workloads. The addition of per-container resource policies eliminates over-provisioning caused by pod-level resource cal",
+  "full_content": "Step-by-Step Guide to Setting Up 2026 Horizontal Pod Autoscaling with Kubernetes HPA v3 and Metrics Server 0.7\n...\ngurable (0-60s) Metrics Server Latency (p99) 120ms (0.6.x) 40ms (0.7.x) Cost Reduction (mid-sized cluster) 12% 37% Scale-to-Zero Support No Yes (stable in 1.32) The 73% reduction in scaling lag (from 4.2s to 1.1s) is the most impactful change for latency-sensitive workloads. The addition of per-container resource policies eliminates over-provisioning caused by pod-level resource calculations in v2. Production Case Study Team size : 4 backend engineers Stack & Versions : Kubernetes 1.32, HPA v3, Metrics Server 0.7, Go 1.24, k6 0.52, Prometheus 2.48 Problem : p99 latency was 2.4s during peak traffic (10k requests/min), over-provisioned 40% of nodes costing $18k/month. HPA v2 scaled too slowly \n...\n018. We want to hear from you about your experience with HPA v3 and Metrics Server 0.7. Discussion Questions What HPA v4 features would you prioritize for 2027 production readiness? Is the 40ms Metrics Server 0.7 latency worth the eBPF kernel dependency for your cluster? How does HPA v3 compare to KEDA 2.12 for event-driven autoscaling use cases? Frequently Asked Questions Does HPA v3 require Kubernetes 1.32+? Yes, HPA v3 (autoscaling/v3) is generally available starting in Kubernetes 1.32, released in Q1 2026. Earlier versions (1.29-1.31) support v3 as a beta feature behind the HPAV3 feature gate, but production use requires 1.32+ for stable API support, scale-to-zero functionality, and full\n...\nsed in Q1 2026. Earlier versions (1.29-1.31) support v3 as a beta feature behind the HPAV3 feature gate, but production use requires 1.32+ for stable API support, scale-to-zero functionality, and full Metrics Server 0.7 compatibility. Attempting to use HPA v3 on 1.28 or earlier will result in API errors. Can I run Metrics Server 0.7 alongside 0.6.x? No, Metrics Server is a singleton deployment per cluster. Upgrading to 0.7 requires replacing existing 0.6.x deployments, as 0.7 removes legacy in-tree metric collection paths and uses eBPF exclusively. Rollback is supported to 0.6.4+ with metric loss for eBPF-only metrics (network, per-pod custom metrics). We recommend testing the upgrade in a s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Step-by-Step Guide to Setting Up 2026 Horizontal Pod Autoscaling with ...",
+   "source": "https://www.johal.in/step-by-step-guide-setting-2026-horizontal-pod-autoscaling-kubernetes",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Autoscaling",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Autoscaling",
+  "snippet": "...\n...\nool is still in Beta. [ 9 ] Facebook In a blog post in August 2014, a Facebook engineer disclosed that the company had started using autoscaling to bring down its energy costs. The blog post reported a 27% decline in energy use for low traffic hours (around midnight) and a 10-15% decline in energy use over the typical 24-hour cycle. [ 3 ] [ 33 ] Kubernetes Horizontal Pod Autoscaler Kubernetes Horizontal Pod Autoscaler automatically scales the number of pods in a replication controller , ",
+  "full_content": "...\n...\nool is still in Beta. [ 9 ] Facebook In a blog post in August 2014, a Facebook engineer disclosed that the company had started using autoscaling to bring down its energy costs. The blog post reported a 27% decline in energy use for low traffic hours (around midnight) and a 10-15% decline in energy use over the typical 24-hour cycle. [ 3 ] [ 33 ] Kubernetes Horizontal Pod Autoscaler Kubernetes Horizontal Pod Autoscaler automatically scales the number of pods in a replication controller , deployment or replicaset based on observed CPU utilization (or, with beta support, on some other, application-provided metrics ) [ 34 ] Alternative autoscaling decision approaches Autoscaling by default uses \n...\nscaling Beta on Compute Engine\" . Data Center Knowledge . Retrieved March 21, 2015 . ^ a b \"Autoscaling: How the Cloud Provides a Tremendous Boost\" . Morpheus. November 2, 2016 . Retrieved December 16, 2016 . ^ \"Horizontal Pod Autoscaler Walkthrough\" . Retrieved June 21, 2018 . ^ \"Scheduled Scaling\" . Amazon Web Services . Retrieved December 16, 2016 . ^ Jacobson, Daniel; Yuan, Danny; Joshi, Neeraj. \"Scryer: Netflix's Predictive Auto Scaling Engine\" . The Netflix Tech Blog . Netflix . Retrieved 28 May 2015 . ^ Barr, Jeff (November 20, 2018). \"New – Predictive Scaling for EC2, Powered by Machine Learning\" . Amazon Web Services . Retrieved November 23, 2018 . This article is issued from Wikipe\n...\ncaling?\" . Amazon Web Services . Retrieved December 16, 2016 . ^ a b \"Autoscaler\" . Google Cloud Platform . Retrieved March 21, 2015 . ^ a b \"Autoscaling Guidance\" . Microsoft Developer Network . 26 August 2015. ^ Cubrilovic, Nik (August 24, 2006). \"Almost Exclusive: Amazon Readies Utility Computing Service\" . TechCrunch . Retrieved December 4, 2016 . ^ Barr, Jeff (August 25, 2006). \"Amazon EC2 Beta\" . Amazon Web Services Blog . Retrieved May 31, 2013 . ^ Work, Henry (April 3, 2008). \"Scalr: The Auto-Scaling Open-Source Amazon EC2 Effort\" . TechCrunch . Retrieved March 21, 2015 . ^ Howlett, Dennis (June 25, 2008). \"RightScale cloud management extends to MySQL. RightScale, which specializes i",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Autoscaling",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Autoscaling",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "HorizontalPodAutoscaler",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+  "snippet": "...\n...\nd number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler. lastScaleTime Time lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, used by the autoscaler to control how often the number of pods is changed. observedGeneration integer observedGeneration is the most recent generation observed by this autoscaler. HorizontalPodAutoscalerList HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects. Field De",
+  "full_content": "...\n...\nd number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler. lastScaleTime Time lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, used by the autoscaler to control how often the number of pods is changed. observedGeneration integer observedGeneration is the most recent generation observed by this autoscaler. HorizontalPodAutoscalerList HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects. Field Description apiVersion string APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized val\n...\nsig-architecture/api-conventions.md#spec-and-status. status HorizontalPodAutoscalerStatus status is the current information about the autoscaler. HorizontalPodAutoscalerSpec HorizontalPodAutoscalerSpec describes the desired functionality of the HorizontalPodAutoscaler. Field Description behavior HorizontalPodAutoscalerBehavior behavior configures the scaling behavior of the target in both Up and Down directions (scaleUp and scaleDown fields respectively). If not set, the default HPAScalingRules for scale up and scale down are used. maxReplicas * integer maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up. It cannot be less that minReplicas. metrics \n...\nfor scale up and scale down are used. maxReplicas * integer maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up. It cannot be less that minReplicas. metrics MetricSpec array metrics contains the specifications for which to use to calculate the desired replica count (the maximum replica count across all metrics will be used). The desired replica count is calculated multiplying the ratio between the target value and the current value by the current number of pods. Ergo, metrics used must decrease as the pod count is increased, and vice-versa. See the individual metric source types for more information about how each type of metric must respond. If not",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HorizontalPodAutoscaler",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/autoscaling/horizontal-pod-autoscaler-v2/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "design-proposals-archive/autoscaling/hpa-v2.md at main - GitHub",
+  "url": "https://github.com/kubernetes/design-proposals-archive/blob/main/autoscaling/hpa-v2.md",
+  "snippet": "The current Horizontal Pod Autoscaler object only has support for CPU as a percentage of requested CPU. While this is certainly a common case, one of the most frequently sought-after features for the HPA is the ability to scale on different metrics (be they custom metrics, memory, etc). The current HPA controller supports targeting \"custom\" metrics (metrics with a name prefixed with \"custom ...\n...\nh Blame More file actions Blame More file actions Latest commit History History History 289 lines ",
+  "full_content": "The current Horizontal Pod Autoscaler object only has support for CPU as a percentage of requested CPU. While this is certainly a common case, one of the most frequently sought-after features for the HPA is the ability to scale on different metrics (be they custom metrics, memory, etc). The current HPA controller supports targeting \"custom\" metrics (metrics with a name prefixed with \"custom ...\n...\nh Blame More file actions Blame More file actions Latest commit History History History 289 lines (242 loc) · 12.9 KB main / hpa-v2.md Copy path Top File metadata and controls Preview Code Blame 289 lines (242 loc) · 12.9 KB Raw Copy raw file Download raw file Outline Edit and raw actions Horizontal Pod Autoscaler with Arbitrary Metrics The current Horizontal Pod Autoscaler object only has support for CPU as a percentage of requested CPU. While this is certainly a common case, one of the most frequently sought-after features for the HPA is the ability to scale on different metrics (be they custom metrics, memory, etc). The current HPA controller supports targeting \"custom\" metrics (metrics w\n...\nequently sought-after features for the HPA is the ability to scale on different metrics (be they custom metrics, memory, etc). The current HPA controller supports targeting \"custom\" metrics (metrics with a name prefixed with \"custom/\") via an annotation, but this is suboptimal for a number of reasons: it does not allow for arbitrary \"non-custom\" metrics (e.g. memory), it does not allow for metrics describing other objects (e.g. scaling based on metrics on services), and carries the various downsides of annotations (not be typed/validated, being hard for a user to hand-construct, etc). Object Design Requirements This proposal describes a new version of the Horizontal Pod Autoscaler object wit\n...\namespace as the HPA (and the namespace itself) The HPA should make scaling on multiple metrics in a single HPA possible and explicit (splitting metrics across multiple HPAs leads to the possibility of fighting between HPAs) Specification type HorizontalPodAutoscalerSpec struct { // the target scalable object to autoscale ScaleTargetRef CrossVersionObjectReference `json:\"scaleTargetRef\"` // the minimum number of replicas to which the autoscaler may scale // +optional MinReplicas *int32 `json:\"minReplicas,omitempty\"` // the maximum number of replicas to which the autoscaler may scale MaxReplicas int32 `json:\"maxReplicas\"` // the metrics to use to calculate the desired replica count (the // max",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "design-proposals-archive/autoscaling/hpa-v2.md at main - GitHub",
+   "source": "https://github.com/kubernetes/design-proposals-archive/blob/main/autoscaling/hpa-v2.md",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "ReplicationController",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/core/replication-controller-v1/index",
+  "snippet": "...to labels on\n...\nsidered available. Defaults to 0 (pod will be considered available as soon as it is ready) replicas integer Replicas is the number of desired replicas. This is a pointer to distinguish between explicit zero and unspecified. Defaults to 1. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller selector object Selector is a label query over pods that should match the Replicas count. If Selector is empty, it is ",
+  "full_content": "...to labels on\n...\nsidered available. Defaults to 0 (pod will be considered available as soon as it is ready) replicas integer Replicas is the number of desired replicas. This is a pointer to distinguish between explicit zero and unspecified. Defaults to 1. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller selector object Selector is a label query over pods that should match the Replicas count. If Selector is empty, it is defaulted to the labels present on the Pod template. Label keys and values that must match in order to be controlled by this replication controller, if empty defaulted to labels on Pod template. More info: https://kubern\n...\nels present on the Pod template. Label keys and values that must match in order to be controlled by this replication controller, if empty defaulted to labels on Pod template. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors template PodTemplateSpec Template is the object that describes the pod that will be created if insufficient replicas are detected. This takes precedence over a TemplateRef. The only allowed template.spec.restartPolicy value is \"Always\". More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template ReplicationControllerStatus ReplicationControllerStatus represents the current stat\n...\nis \"Always\". More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template ReplicationControllerStatus ReplicationControllerStatus represents the current status of a replication controller. Field Description availableReplicas integer The number of available replicas (ready for at least minReadySeconds) for this replication controller. conditions ReplicationControllerCondition array patch strategy: merge on key type Represents the latest available observations of a replication controller's current state. fullyLabeledReplicas integer The number of pods that have labels matching the labels of the pod template of the replication controller. observedGener",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ReplicationController",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_kubernetes_2026-10/core/replication-controller-v1/index",
+   "engine": "kiwix:devdocs_en_kubernetes_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "stefanprodan/k8s-prom-hpa",
+  "url": "https://github.com/stefanprodan/k8s-prom-hpa",
+  "snippet": "Kubernetes Horizontal Pod Autoscaler with Prometheus custom metrics\n...\ny registering themselves as API add-ons. The Custom Metrics API along with the aggregation layer made it possible for monitoring systems like Prometheus to expose application-specific metrics to the HPA controller. The Horizontal Pod Autoscaler is implemented as a control loop that periodically queries the Resource Metrics API for core metrics like CPU/memory and the Custom Metrics API for application-specific metrics. What ",
+  "full_content": "Kubernetes Horizontal Pod Autoscaler with Prometheus custom metrics\n...\ny registering themselves as API add-ons. The Custom Metrics API along with the aggregation layer made it possible for monitoring systems like Prometheus to expose application-specific metrics to the HPA controller. The Horizontal Pod Autoscaler is implemented as a control loop that periodically queries the Resource Metrics API for core metrics like CPU/memory and the Custom Metrics API for application-specific metrics. What follows is a step-by-step guide on configuring HPA v2 for Kubernetes 1.9 or later. You will install the Metrics Server add-on that supplies the core metrics and then you'll use a demo app to showcase pod autoscaling based on CPU and memory usage. In the second part of the\n...\nbectl create -f ./podinfo/podinfo-hpa.yaml After a couple of seconds the HPA controller contacts the metrics server and then fetches the CPU and memory usage: kubectl get hpa NAME REFERENCE TARGETS MINPODS MAXPODS REPLICAS AGE podinfo Deployment/podinfo 2826240 / 200Mi, 15% / 80% 2 10 2 5m In order to increase the CPU usage, run a load test with rakyll/hey : # install hey go get -u github.com/rakyll/hey # do 10K requests hey -n 10000 -q 10 -c 5 http:// < K8S_PUBLIC_IP > :31198/ You can monitor the HPA events with: $ kubectl describe hpa Events: Type Reason Age From Message ---- ------ ---- ---- ------- Normal SuccessfulRescale 7m horizontal-pod-autoscaler New size: 4 ; reason: cpu resource u\n...\nrrent rate of requests per second the deployment will never get to the max value of 10 pods. Three replicas are enough to keep the RPS under 10 per each pod. After the load tests finishes, the HPA down scales the deployment to it's initial replicas: Events: Type Reason Age From Message ---- ------ ---- ---- ------- Normal SuccessfulRescale 5m horizontal-pod-autoscaler New size: 3; reason: pods metric http_requests above target Normal SuccessfulRescale 21s horizontal-pod-autoscaler New size: 2; reason: All metrics below target You may have noticed that the autoscaler doesn't react immediately to usage spikes. By default the metrics sync happens once every 30 seconds and scaling up/down can on",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "stefanprodan/k8s-prom-hpa",
+   "source": "https://github.com/stefanprodan/k8s-prom-hpa",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "zealvora/certified-kubernetes-administrator",
+  "url": "https://github.com/zealvora/certified-kubernetes-administrator",
+  "snippet": "Certified Kubernetes Administrator 2026\n...\nGitHub - zealvora/certified-kubernetes-administrator: Certified Kubernetes Administrator 2026 · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History ",
+  "full_content": "Certified Kubernetes Administrator 2026\n...\nGitHub - zealvora/certified-kubernetes-administrator: Certified Kubernetes Administrator 2026 · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 340 Commits 340 Commits Folders and files Name Name Last commit message Last commit date Domain 1 - Core Concepts Domain 1 - Core Concepts Domain 2 - Workloads & Scheduling Domain 2 - Workloads & Scheduling Domain 3 - Services and Networking Do\n...\nng Domain 8 - Troubleshooting Domain 8 - Troubleshooting Exercises Exercises .DS_Store .DS_Store README.md README.md View all files Repository files navigation Certified Kubernetes Administrator - KPLABS Course This Git repository contains all the code files used throughout the Certified Kubernetes Administrator 2026 course by Zeal Vora. https://www.udemy.com/course/certified-kubernetes-administrator/?referralCode=700DA06BF8A30E27AC7E We also have a new Discord community for any support related discussion as well as to connect to other students doing the same course. Feel free to join the community. http://kplabs.in/chat Welcome to the community again and we look forward to see you certified\n...\ndiscussion as well as to connect to other students doing the same course. Feel free to join the community. http://kplabs.in/chat Welcome to the community again and we look forward to see you certified! :) Exam Domains Domain Document Link 1 Core Concepts 2 Workloads & Scheduling 3 Services and Networking 4 Security 5 Storage 6 Cluster Architecture, Installation & Configuration 7 Logging and Monitoring 8 Troubleshooting About Certified Kubernetes Administrator 2026 www.udemy.com/course/certified-kubernetes-administrator/?referralCode=700DA06BF8A30E27AC7E Resources Readme Activity Stars 382 stars Watchers 36 watching Forks 1.2k forks Report repository Used by Contributors Languages You can’t p",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "zealvora/certified-kubernetes-administrator",
+   "source": "https://github.com/zealvora/certified-kubernetes-administrator",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "HPA",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/HPA",
+  "snippet": "...displays Host protected area of computer data storage Human-powered aircraft High-pressure air, in paintball guns Horizontal\n...\n by Hertfordshire Pedal Aeronauts People Hans Peter Anvin (born 1972), Swedish computer programmer Howlin' Pelle Almqvist (Born 1978), Swedish lead singer of garage rock band The Hives Science Hectopascal (hPa), a unit of pressure Human platelet antigen Human Protein Atlas Hydrogen pinch analysis Hypothalamic–pituitary–adrenal axis in physiology Technology High-perf",
+  "full_content": "...displays Host protected area of computer data storage Human-powered aircraft High-pressure air, in paintball guns Horizontal\n...\n by Hertfordshire Pedal Aeronauts People Hans Peter Anvin (born 1972), Swedish computer programmer Howlin' Pelle Almqvist (Born 1978), Swedish lead singer of garage rock band The Hives Science Hectopascal (hPa), a unit of pressure Human platelet antigen Human Protein Atlas Hydrogen pinch analysis Hypothalamic–pituitary–adrenal axis in physiology Technology High-performance addressing , in LCD displays Host protected area of computer data storage Human-powered aircraft High-pressure air , in paintball guns Horizontal Pod Autoscaling , the Kubernetes autoscaler. Transport Honor Oak Park railway station (National Rail station code), in London, England Lifuka Island Airport , in Tonga Other uses\n...\ng , in LCD displays Host protected area of computer data storage Human-powered aircraft High-pressure air , in paintball guns Horizontal Pod Autoscaling , the Kubernetes autoscaler. Transport Honor Oak Park railway station (National Rail station code), in London, England Lifuka Island Airport , in Tonga Other uses Highland Prince Academy de Mexico , a group of schools in Tijuana Hydraulic Project Approval, an approval for hydraulic projects granted by the Washington State Department of Fish and Wildlife (WDFW) This article is issued from Wikipedia . The text is available under Creative Commons Attribution-Share Alike 4.0 unless otherwise noted. Additional terms may apply for the media files.\n...\nHPA HPA may refer to: Organizations Harry Potter Alliance , a charity Halifax Port Authority , Canada Hamburg Port Authority , Germany Hawaii Preparatory Academy , a school in Hawaii, US Health Protection Agency , UK Heerespersonalamt , the German Army Personnel Agency 1920-1944 Hollywood Post Alliance , an American trade organization Houston Peace Academy of the Islamic Education Institute of Texas , US Hurlingham Polo Association , UK polo governing body HPA Toucan human-powered aircraft built by Hertfordshire Pedal Aeronauts People Hans Peter Anvin (born 1972), Swedish computer programmer Howlin' Pelle Almqvist (Born 1978), Swedish lead singer of garage rock band The Hives Science Hectopa",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HPA",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/HPA",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "MySQL Cluster",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/MySQL_Cluster",
+  "snippet": "...and Modelling of a Parallel Data Server for Telecom Applications (1997) Original MySQL Cluster design motivation. MySQL and MariaDB Editions MySQL MySQL Enterprise MySQL Cluster SQL GUI tools MySQL Workbench SQLyog phpMyAdmin HeidiSQL Navicat Database Workbench DBeaver Storage engines MyISAM Falcon InnoDB XtraDB MySQL Federated MySQL Archive Aria TokuDB MyRocks Procedural Language MySQL Stored Procedures (a variant of SQL/PSM Standard) Forks and Branches Drizzle MariaDB Percona WebScaleSQL...",
+  "full_content": "...and Modelling of a Parallel Data Server for Telecom Applications (1997) Original MySQL Cluster design motivation. MySQL and MariaDB Editions MySQL MySQL Enterprise MySQL Cluster SQL GUI tools MySQL Workbench SQLyog phpMyAdmin HeidiSQL Navicat Database Workbench DBeaver Storage engines MyISAM Falcon InnoDB XtraDB MySQL Federated MySQL Archive Aria TokuDB MyRocks Procedural Language MySQL Stored Procedures (a variant of SQL/PSM Standard) Forks and Branches Drizzle MariaDB Percona WebScaleSQL...\n...\na Kubernetes cluster. Ndb Operator deploys containerized MySQL Cluster Data, Management and SQL nodes in a number of StatefulSets with data stored in Persistent Volumes. Kubernetes mechanisms extend the high availability features of MySQL Cluster, for example automatically restoring HA redundancy after hardware failures by migrating pods to new hardware. Operating MySQL Cluster on Kubernetes allows a full stack of cloud native software to be operated in the same way on private or public clouds. NDB Cluster NDB Cluster is the distributed database system underlying MySQL Cluster. It can be used independently of a MySQL Server with users accessing the Cluster via the NDB API (C++). \"NDB\" stands\n...\n be accessed via SQL and Non-SQL (NoSQL) APIs . Replication Internally MySQL Cluster uses synchronous replication through a two-phase commit mechanism in order to guarantee that data is written to multiple nodes upon committing the data. Two copies (known as replicas ) of the data are required to guarantee availability. MySQL Cluster automatically creates “node groups” from the number of replicas and data nodes specified by the user. Updates are synchronously replicated between members of the node group to protect against data loss and support fast failover between nodes. Cluster replication differs from \"MySQL Replication\", which is instead asynchronous . It is also possible to replicate as\n...\nt of users. Unlike standard MySQL replication, MySQL Cluster's geographic replication uses optimistic concurrency control and the concept of Epochs to provide a mechanism for conflict detection and resolution, [ 3 ] enabling active/active clustering between data centers. Starting with MySQL Cluster 7.2, support for synchronous replication between data centers was supported with the Multi-Site Clustering feature. [ 4 ] Horizontal data partitioning (auto-sharding) MySQL Cluster is implemented as a fully distributed multi-master database ensuring updates made by any application or SQL node are instantly available to all of the other nodes accessing the cluster, and each data node can accept wri",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "MySQL Cluster",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/MySQL_Cluster",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ },
+ {
+  "title": "engineersurajsahani/book-management-crud-application-flutter-assignment-1-28-01-2026",
+  "url": "https://github.com/engineersurajsahani/book-management-crud-application-flutter-assignment-1-28-01-2026",
+  "snippet": "Book Management CRUD Application ( Flutter Assignment 1 )\n...\nGitHub - engineersurajsahani/book-management-crud-application-flutter-assignment-1-28-01-2026: Book Management CRUD Application ( Flutter Assignment 1 ) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main ",
+  "full_content": "Book Management CRUD Application ( Flutter Assignment 1 )\n...\nGitHub - engineersurajsahani/book-management-crud-application-flutter-assignment-1-28-01-2026: Book Management CRUD Application ( Flutter Assignment 1 ) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 90 Commits 90 Commits Folders and files Name Name Last commit message Last commit date .vscode .vscode 33SakshiKore 33SakshiKore Areeb Areeb Atharva_jadhav_40 Atharva_jadhav_40 Chaitanya \n...\nmmit History 90 Commits 90 Commits Folders and files Name Name Last commit message Last commit date .vscode .vscode 33SakshiKore 33SakshiKore Areeb Areeb Atharva_jadhav_40 Atharva_jadhav_40 Chaitanya Chaitanya Hanshika_22 Hanshika_22 JEEVAN JEEVAN Manmeet_16 Manmeet_16 Muhammed_Faheem_42 Muhammed_Faheem_42 Piyush 35 ass 1 Piyush 35 ass 1 Piyush_Singh_43 Piyush_Singh_43 Rafe_18 Rafe_18 Roshni Rai - 08 Roshni Rai - 08 Sparsh_37 Sparsh_37 akriti_30 akriti_30 anusri_karmokar_03 anusri_karmokar_03 ashlin/ 11/ ashlin_11 ashlin/ 11/ ashlin_11 bhagyashreebhagatrollno34 bhagyashreebhagatrollno34 book-management-crud-application-flutter-assignment-1-28-01-2026 book-management-crud-application-flutter-\n...\n(macOS, Chrome, Android, or iOS) 📡 API Endpoints GET /api/books - Get all books GET /api/books/:id - Get book by ID POST /api/books - Create new book PUT /api/books/:id - Update book DELETE /api/books/:id - Delete book 📱 App Screens Book List Screen - Displays all books with edit/delete options Add Book Screen - Form to add a new book Edit Book Screen - Update existing book details 🔧 Configuration Backend (.env file) MONGO_URI=mongodb://localhost:27017/bookmanagement PORT=3001 Frontend (Automatic platform detection) macOS/iOS: http://127.0.0.1:3001 Android Emulator: http://10.0.2.2:3001 Web: http://localhost:3001 ✅ Testing Start MongoDB Start backend server (port 3001) Run Flutter app Try ad",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "engineersurajsahani/book-management-crud-application-flutter-assignment-1-28-01-2026",
+   "source": "https://github.com/engineersurajsahani/book-management-crud-application-flutter-assignment-1-28-01-2026",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "15"
+ }
+]

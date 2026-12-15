@@ -1,0 +1,146 @@
+[
+ {
+  "title": "The pillars of the framework - AWS Well-Architected Framework",
+  "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html",
+  "snippet": "When architecting technology solutions, if you neglect the six pillars of operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability, it can become challenging to build a system that delivers on your expectations and requirements.",
+  "full_content": "When architecting technology solutions, if you neglect the six pillars of operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability, it can become challenging to build a system that delivers on your expectations and requirements.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The pillars of the framework - AWS Well-Architected Framework",
+   "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Announcing updates to the AWS Well-Architected Framework",
+  "url": "https://aws.amazon.com/blogs/architecture/announcing-updates-to-the-aws-well-architected-framework-3/",
+  "snippet": "Updates to the AWS Well-Architected Framework reorganize it into Well-Architected Cloud Foundations and Well-Architected Cloud Workloads, add new best practices, and bring the general availability of the AWS Well-Architected Agent for analyzing workloads and guiding remediation.\n...\nxt, we refreshed the Framework so that best practices became the core unit of guidance, and we added Sustainability as the sixth pillar. As customers began building with generative and agentic AI, we introduced new l",
+  "full_content": "Updates to the AWS Well-Architected Framework reorganize it into Well-Architected Cloud Foundations and Well-Architected Cloud Workloads, add new best practices, and bring the general availability of the AWS Well-Architected Agent for analyzing workloads and guiding remediation.\n...\nxt, we refreshed the Framework so that best practices became the core unit of guidance, and we added Sustainability as the sixth pillar. As customers began building with generative and agentic AI, we introduced new lenses to guide them. In 2026, the Framework continues to change to help customers build and run secure, resilient, efficient, and sustainable workloads in the cloud. Figure 1: AWS Well-Architected guidance timeline, 2012 to 2026. What’s new Customers tell us they value Well-Architected reviews and want a more efficient way to run them. Account- and organization-level best practices apply across the entire environment, so customers want to assess them once and then focus each revi\n...\nAnnouncing updates to the AWS Well-Architected Framework | AWS Architecture Blog Skip to Main Content AWS Architecture Blog Announcing updates to the AWS Well-Architected Framework Today, we are announcing updates to the AWS Well-Architected Framework with new and improved guidance across its six pillars, Operational Excellence , Security , Reliability , Performance Efficiency , Cost Optimization , and Sustainability . The Framework now separates account- and organization-level best practices from workload best practices, so you can establish foundational guardrails in the environment where your workloads run. New best practices address secure coding, cyber resilience for backup data, genera\n...\nd operate workloads that are secure, reliable, high-performing, cost-effective, sustainable, and straightforward to operate. We launched the first version of the Framework in 2012. Since then, it has grown from a single set of guidance into a full body of architectural knowledge. We published the AWS Well-Architected Framework whitepaper , added the Operational Excellence pillar, and released pillar-specific whitepapers and AWS Well-Architected Lenses for specific technologies and industries. Next, we refreshed the Framework so that best practices became the core unit of guidance, and we added Sustainability as the sixth pillar. As customers began building with generative and agentic AI, we ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Announcing updates to the AWS Well-Architected Framework",
+   "source": "https://aws.amazon.com/blogs/architecture/announcing-updates-to-the-aws-well-architected-framework-3/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Release notes - AWS Well-Architected Framework",
+  "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/release-notes.html",
+  "snippet": "Framework update (11-16-2026) For a detailed overview of the exact changes in each pillar, see Announcing updates to the AWS Well-Architected Framework. Content consolidation The six individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document.\n...\nded. New questions added to the Security and Cost Optimization pillars. April 10, 2023 Minor update Added definition for level of effort and updated best practices in the appendix. October 20, 2022",
+  "full_content": "Framework update (11-16-2026) For a detailed overview of the exact changes in each pillar, see Announcing updates to the AWS Well-Architected Framework. Content consolidation The six individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document.\n...\nded. New questions added to the Security and Cost Optimization pillars. April 10, 2023 Minor update Added definition for level of effort and updated best practices in the appendix. October 20, 2022 Major update Added Sustainability Pillar and updated links. December 2, 2021 Minor update Removed non-inclusive language. April 22, 2021 Minor update Fixed numerous links. March 10, 2021 Minor update Minor editorial changes throughout. July 15, 2020 Major update Review and rewrite of most questions and answers. July 8, 2020 Whitepaper updated Addition of AWS Well-Architected Tool, links to AWS Well-Architected Labs, and AWS Well-Architected Partners, minor fixes to enable multiple language version\n...\nin each pillar, see Announcing updates to the AWS Well-Architected Framework . Content consolidation The six individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document. All pillar guidance is now accessible from one location, reducing navigation overhead and making cross-pillar relationships easier to identify. Best practice overhaul We've updated nearly all best practices to a new standardized format and template. Most of our best practices have received new and up to date content, and all best practices have been refreshed or tweaked. Cloud Foundations Added Cloud Foundations , which provides guidance on establishing the foundational \n...\ns have received new and up to date content, and all best practices have been refreshed or tweaked. Cloud Foundations Added Cloud Foundations , which provides guidance on establishing the foundational capabilities needed before applying pillar-specific best practices. Cloud Workloads All workload-specific content has been consolidated under Cloud Workloads , which provides guidance on best practices that can be continually evaluated and tracked in your AWS workloads. Updated framework content Updated the base framework content, including architecture definitions and foundational concepts. Added a new concepts section that introduces key terminology and mental models used throughout the framew",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Release notes - AWS Well-Architected Framework",
+   "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/release-notes.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "AWS Well-Architected Framework - AWS Well-Architected Framework",
+  "url": "https://wa.aws.amazon.com/",
+  "snippet": "\n...\nAWS Well-Architected Framework - AWS Well-Architected Framework AWS-Well-Architected-Framework [Deutsch] AWS Well-Architected Framework [English] AWS Well-Architected Framework [Español] AWS Well-Architected Framework [Français] Canone di architettura AWS [Italiano] AWS Well-Architected フレームワーク [日本語] AWS Well-Architected 프레임워크 [한국어] AWS Well-Architected Framework [Português] AWS Well-Architected 架構 [中文 (繁體)] AWS Well-Architected Framework [中文 (简体)]",
+  "full_content": "\n...\nAWS Well-Architected Framework - AWS Well-Architected Framework AWS-Well-Architected-Framework [Deutsch] AWS Well-Architected Framework [English] AWS Well-Architected Framework [Español] AWS Well-Architected Framework [Français] Canone di architettura AWS [Italiano] AWS Well-Architected フレームワーク [日本語] AWS Well-Architected 프레임워크 [한국어] AWS Well-Architected Framework [Português] AWS Well-Architected 架構 [中文 (繁體)] AWS Well-Architected Framework [中文 (简体)]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWS Well-Architected Framework - AWS Well-Architected Framework",
+   "source": "https://wa.aws.amazon.com/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "AWS Well-Architected Framework",
+  "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+  "snippet": "The AWS Well-Architected Framework helps you understand the pros and cons of decisions you make while building systems on AWS. Using the Framework helps you learn architectural best practices for designing and operating secure, reliable, efficient, cost-effective, and sustainable workloads in the AWS Cloud. It provides a way for you to consistently measure your architectures against best ...\n...\nrged from designing, building, and reviewing thousands of workloads on AWS. Use the Framework to: Est",
+  "full_content": "The AWS Well-Architected Framework helps you understand the pros and cons of decisions you make while building systems on AWS. Using the Framework helps you learn architectural best practices for designing and operating secure, reliable, efficient, cost-effective, and sustainable workloads in the AWS Cloud. It provides a way for you to consistently measure your architectures against best ...\n...\nrged from designing, building, and reviewing thousands of workloads on AWS. Use the Framework to: Establish a common language for discussing architectural decisions across teams. Identify risks in your technology portfolio by reviewing workloads against best practices. Find themes across teams that can be addressed through shared mechanisms, training, or organizational changes. Track improvements over time by conducting reviews at milestones and comparing results across review cycles. Technology leaders carrying out Well-Architected reviews across workloads gain visibility into the risks in their technology portfolio and can identify where investment in shared capabilities will have the grea\n...\nchanges incrementally before full commitment. Treating your architecture as a living artifact. Update documentation, diagrams, and decision records as the architecture evolves. Mark milestones at key changes to track how the architecture has developed over time. The role of the Well-Architected Framework The AWS Well-Architected Framework provides a consistent approach for evaluating architectures against the qualities you expect from cloud-based systems. It codifies best practices that have emerged from designing, building, and reviewing thousands of workloads on AWS. Use the Framework to: Establish a common language for discussing architectural decisions across teams. Identify risks in you\n...\nAWS Well-Architected Framework - AWS Well-Architected Framework View a markdown version of this page AWS Well-Architected Framework - AWS Well-Architected Framework Documentation AWS Well-Architected Framework Architecture AWS Well-Architected Framework Last updated: November 16, 2026 ( Release notes ) The AWS Well-Architected Framework helps you understand the pros and cons of decisions you make while building systems on AWS. Using the Framework helps you learn architectural best practices for designing and operating secure, reliable, efficient, cost-effective, and sustainable workloads in the AWS Cloud. It provides a way for you to consistently measure your architectures against best pract",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWS Well-Architected Framework",
+   "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "AWS Well-Architected Framework",
+  "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+  "snippet": "The AWS Well-Architected Framework helps you understand the pros and cons of decisions you make while building systems on AWS. Using the Framework helps you learn architectural best practices for designing and operating secure, reliable, efficient, cost-effective, and sustainable workloads in the AWS Cloud. It provides a way for you to consistently measure your architectures against best ...\n...\nAWS Well-Architected Framework - AWS Well-Architected Framework View a markdown version of this page ",
+  "full_content": "The AWS Well-Architected Framework helps you understand the pros and cons of decisions you make while building systems on AWS. Using the Framework helps you learn architectural best practices for designing and operating secure, reliable, efficient, cost-effective, and sustainable workloads in the AWS Cloud. It provides a way for you to consistently measure your architectures against best ...\n...\nAWS Well-Architected Framework - AWS Well-Architected Framework View a markdown version of this page AWS Well-Architected Framework - AWS Well-Architected Framework Documentation AWS Well-Architected Framework Architecture AWS Well-Architected Framework Last updated: November 16, 2026 ( Release notes ) The AWS Well-Architected Framework helps you understand the pros and cons of decisions you make while building systems on AWS. Using the Framework helps you learn architectural best practices for designing and operating secure, reliable, efficient, cost-effective, and sustainable workloads in the AWS Cloud. It provides a way for you to consistently measure your architectures against best pract\n...\nts have years of experience architecting solutions across a wide variety of business verticals and use cases. We have helped design and review thousands of customers' architectures on AWS. From this experience, we have identified best practices and core strategies for architecting systems in the cloud. The AWS Well-Architected Framework documents a set of foundational questions that help you to understand if a specific architecture aligns well with cloud best practices. The framework provides a consistent approach to evaluating systems against the qualities you expect from modern cloud-based systems, and the remediation that would be required to achieve those qualities. As AWS continues to e\n...\nchanges incrementally before full commitment. Treating your architecture as a living artifact. Update documentation, diagrams, and decision records as the architecture evolves. Mark milestones at key changes to track how the architecture has developed over time. The role of the Well-Architected Framework The AWS Well-Architected Framework provides a consistent approach for evaluating architectures against the qualities you expect from cloud-based systems. It codifies best practices that have emerged from designing, building, and reviewing thousands of workloads on AWS. Use the Framework to: Establish a common language for discussing architectural decisions across teams. Identify risks in you",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWS Well-Architected Framework",
+   "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "AWS Well-Architected - Build secure, efficient cloud applications",
+  "url": "https://aws.amazon.com/architecture/well-architected/",
+  "snippet": "The AWS Well-Architected Framework provides guidance to help developers build and deploy applications faster, lower risk, and make informed decisions following AWS best practices.\n...\nism for regularly evaluating workloads, identifying high-risk issues, and recording improvements. View the latest AWS Well-Architected Blog for further details. AWS also provides access to an environment of hundreds of members in the AWS Well-Architected Partner Program. Engage a partner in your area to help analyz",
+  "full_content": "The AWS Well-Architected Framework provides guidance to help developers build and deploy applications faster, lower risk, and make informed decisions following AWS best practices.\n...\nism for regularly evaluating workloads, identifying high-risk issues, and recording improvements. View the latest AWS Well-Architected Blog for further details. AWS also provides access to an environment of hundreds of members in the AWS Well-Architected Partner Program. Engage a partner in your area to help analyze and review your applications. Reliance Steel and Aluminum Uses AWS Well-Architected Framework Play AWS Well-Architected and the Six Pillars Framework Overview The AWS Well-Architected Framework describes key concepts, design principles, and architectural best practices for designing and running workloads in the cloud. By answering a few foundational questions, learn how well your\n...\n workloads in the AWS Cloud. Learn more whitepaper 2026-02-02 Microsoft Workloads Lens - AWS Well-Architected Best practices for managing and architecting Microsoft workloads on AWS. Learn more Whitepaper 2026-01-27 Financial Services Industry Lens – AWS Well-Architected Best practices for architecting your Financial Services Industry workloads on AWS. Learn more Show 1 more whitepaper Life Sciences Lens - AWS Well-Architected Best practices for building life sciences workloads on AWS. Learn more AWS Well-Architected Guidance Unlike the Framework and Lenses, which are aligned with all six pillars of the Well-Architected Framework, AWS Well-Architected Guidance focuses on a specific use case,\n...\ne AWS Well-Architected Guidance Unlike the Framework and Lenses, which are aligned with all six pillars of the Well-Architected Framework, AWS Well-Architected Guidance focuses on a specific use case, technology, or implementation scenario. Whitepaper 2023-09-20 Reducing the Scope of Impact with Cell-Based Architecture Describes how using a cell-based architecture can increase the resilience of critical applications by applying the same fault isolation concepts that AWS applies in its Availability Zones and Regions to your architecture. Well-Architected Framework Learn more Whitepaper 2023-09-20 DevOps Guidance Describes a structured approach that organizations of all sizes can follow to cul",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWS Well-Architected - Build secure, efficient cloud applications",
+   "source": "https://aws.amazon.com/architecture/well-architected/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+  "url": "https://github.com/anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+  "snippet": "A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool.\n...\ncklist. It surfaces risk and forces you to justify decisions. There are six pillars. Sustainability (added in 2021) is the one most people forget, and scalability is not a pillar at all; it lives within Reliability. Even a single S3 bucket generates meaningful architectural questions across all six pillars. The framewor",
+  "full_content": "A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool.\n...\ncklist. It surfaces risk and forces you to justify decisions. There are six pillars. Sustainability (added in 2021) is the one most people forget, and scalability is not a pillar at all; it lives within Reliability. Even a single S3 bucket generates meaningful architectural questions across all six pillars. The framework gives teams a common language for risk, cost, resilience, security, and business value. It turns cloud architecture from opinion-based design into structured, evidence-based decision-making. Skills Demonstrated AWS Well-Architected Framework (all six pillars) and the AWS Well-Architected Tool Amazon S3 architecture: encryption, access control, versioning, lifecycle policies,\n...\nhind each trade-off. Workload under review: a secure S3 bucket with server-side encryption, deployed in a single region and treated as a production workload for the purpose of the review. Tooling: AWS Well-Architected Tool (workload definition, pillar-by-pillar review, risk identification, improvement plan, milestone tracking). What I Did Defined the workload in the AWS Well-Architected Tool, capturing its environment, region, and business context. Reviewed the workload against all six pillars , answering the framework's questions honestly rather than aspirationally. Identified risks and let the tool classify them by severity (High, Medium, Low). Generated an improvement plan that prioritise\n...\n answering the framework's questions honestly rather than aspirationally. Identified risks and let the tool classify them by severity (High, Medium, Low). Generated an improvement plan that prioritises high-risk items and maps each to AWS best practices. Saved a milestone (\"Initial Architecture Review\") to baseline the workload so future reviews can measure real progress. The Six Pillars Applied to an S3 Workload The value of the framework is that it turns a simple storage bucket into a series of pointed questions. These are the areas I assessed for each pillar. 1. Operational Excellence Is activity visible through CloudTrail and CloudWatch (logging, metrics, alerts)? Can the workload be red",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+   "source": "https://github.com/anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

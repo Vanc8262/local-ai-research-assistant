@@ -1,0 +1,146 @@
+[
+ {
+  "title": "How does HNSW search a graph, step by step?",
+  "url": "https://hierarchicalnavigablesmallworld.com/docs/algorithms-and-theory/search-algorithm/",
+  "snippet": "Searching an HNSW graph means descending through its layers one at a time, starting with a fast, low-effort walk through the sparse upper layers and finishing with a more thorough, wider search once the query reaches the dense base layer — the same overall shape described elsewhere on this site, but worth tracing through in the actual mechanical detail of what the algorithm is tracking and ...\n...\nHow does HNSW search a graph, step by step? – Hierarchical Navigable Small World Home Nearest-neigh",
+  "full_content": "Searching an HNSW graph means descending through its layers one at a time, starting with a fast, low-effort walk through the sparse upper layers and finishing with a more thorough, wider search once the query reaches the dense base layer — the same overall shape described elsewhere on this site, but worth tracing through in the actual mechanical detail of what the algorithm is tracking and ...\n...\nHow does HNSW search a graph, step by step? – Hierarchical Navigable Small World Home Nearest-neighbor search fundamentals What is vector search? What is nearest-neighbor search? Is k-nearest neighbors a supervised or unsupervised algorithm? How does the k-nearest neighbors algorithm work, step by step? How do you choose the value of k in k-nearest neighbors? What is a k-nearest neighbors classifier? What is k-nearest neighbors (k-NN)? What is top-k search? What is range search? What is ground truth in a search benchmark? What is exact nearest-neighbor search? What is approximate nearest-neighbor search (ANN)? What is a c-approximate nearest neighbor? What is recall-based approximation? What\n...\n, d, k, QPS)? Foundations of similarity search Why does high-dimensional geometry break traditional search structures? Why can’t nearest-neighbor search just compare a query against every vector? How do we measure distance and similarity between vectors? Which algorithms and systems concepts does every HNSW implementation rely on? From proximity graphs to HNSW How do proximity graphs support nearest-neighbor search without a hierarchy? What are small-world and navigable small-world graphs, and why did they fall short? What is the core idea behind HNSW’s layered graph? High-dimensional geometry What is an embedding? What is the curse of dimensionality? What is ambient dimension? What is intri\n...\non (OOD) query? What is an in-distribution query? HNSW algorithms and theory Why does HNSW’s neighbor-selection heuristic matter more than raw distance? How does HNSW search a graph, step by step? How is an HNSW graph actually built, one insertion at a time? What can we actually prove about HNSW’s complexity, and what can’t we? Why do recall and query difficulty vary so much from query to query? Compression and quantization concepts What is vector quantization? What is scalar quantization (SQ)? What is product quantization (PQ)? What is int8 quantization? What is FP16 (half precision)? What is BF16 precision? What is full-precision reranking? What is approximate distance computation? What is",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How does HNSW search a graph, step by step?",
+   "source": "https://hierarchicalnavigablesmallworld.com/docs/algorithms-and-theory/search-algorithm/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "HNSW Explained - Spector Documentation",
+  "url": "https://spectrayan.github.io/spector/deep-dives/hnsw-explained/",
+  "snippet": "Architecture Deep Dives 🕸️ HNSW Explained How the world's most popular vector search algorithm works, from first principles. Hierarchical Navigable Small World graphs power vector search in Pinecone, Weaviate, Qdrant, pgvector, and Spector. This page explains HNSW step by step, with intuition, diagrams, and practical tuning advice.\n...\nlow 20,000 vectors: exact flat scan (SIMD, faster than HNSW for small N) Shards above 20,000 vectors: automatically promoted to HNSW with SVASQ quantization This ",
+  "full_content": "Architecture Deep Dives 🕸️ HNSW Explained How the world's most popular vector search algorithm works, from first principles. Hierarchical Navigable Small World graphs power vector search in Pinecone, Weaviate, Qdrant, pgvector, and Spector. This page explains HNSW step by step, with intuition, diagrams, and practical tuning advice.\n...\nlow 20,000 vectors: exact flat scan (SIMD, faster than HNSW for small N) Shards above 20,000 vectors: automatically promoted to HNSW with SVASQ quantization This adaptive approach avoids HNSW's overhead for small partitions while exploiting its efficiency for large ones See SpectorIndex Architecture for the full design. 📖 Further Reading ¶ Original Paper: Malkov & Yashunin, \"Efficient and robust approximate nearest neighbor using Hierarchical Navigable Small World graphs\" (2016) ANN Search Primer — Overview of all ANN algorithm families SpectorIndex Architecture — How HNSW fits into the IVF-HNSW-SVASQ design Performance Tuning — Tuning M , efConstruction , and efSearch in Spector Back to top\n...\nHNSW Explained - Spector Documentation Skip to content 🕸️ HNSW Explained ¶ How the world's most popular vector search algorithm works, from first principles. Hierarchical Navigable Small World graphs power vector search in Pinecone, Weaviate, Qdrant, pgvector, and Spector. This page explains HNSW step by step, with intuition, diagrams, and practical tuning advice. 🤔 The Intuition: Six Degrees of Separation ¶ You've probably heard that any two people on Earth are connected by at most six handshakes. This is the small-world phenomenon — in certain networks, you can reach any node in surprisingly few hops. HNSW exploits this same principle for vector search. Instead of comparing your query agai\n...\n 10 million comparisons, you make ~100. That's the magic. 📐 From Flat to Hierarchical ¶ The Problem with a Single Graph ¶ A simple navigable small-world (NSW) graph connects each vector to its nearest neighbors. Search starts at a random entry point and greedily walks toward the query — always moving to the neighbor closest to the target. This works, but it has a problem: local minima . The greedy walk can get stuck in a region that's locally optimal but globally suboptimal. The Fix: Add Layers ¶ HNSW solves this with a hierarchy — multiple layers of the same graph, each progressively sparser: graph TD subgraph \"Layer 2 (sparse — highway)\" L2A[\"A\"] --- L2D[\"D\"] L2D --- L2G[\"G\"] end subgraph ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HNSW Explained - Spector Documentation",
+   "source": "https://spectrayan.github.io/spector/deep-dives/hnsw-explained/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Hierarchical navigable small world - Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hierarchical_navigable_small_world",
+  "snippet": "Hierarchical navigable small world (HNSW) is an algorithm for approximate nearest neighbor search. It is used to find items that are similar to a query item in a large collection, without comparing the query with every item one by one.",
+  "full_content": "Hierarchical navigable small world (HNSW) is an algorithm for approximate nearest neighbor search. It is used to find items that are similar to a query item in a large collection, without comparing the query with every item one by one.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Hierarchical navigable small world - Wikipedia",
+   "source": "https://en.wikipedia.org/wiki/Hierarchical_navigable_small_world",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Approximate Nearest Neighbor Search using HNSW Index",
+  "url": "https://docs.vespa.ai/en/approximate-nn-hnsw.html",
+  "snippet": "Vespa implements a modified version of the Hierarchical Navigable Small World (HNSW) graph algorithm paper. The implementation in Vespa supports: Filteri…",
+  "full_content": "Vespa implements a modified version of the Hierarchical Navigable Small World (HNSW) graph algorithm paper. The implementation in Vespa supports: Filteri…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Approximate Nearest Neighbor Search using HNSW Index",
+   "source": "https://docs.vespa.ai/en/approximate-nn-hnsw.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\"",
+  "url": "https://arxiv.org/html/2412.01940v3",
+  "snippet": "Abstract Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search over vector embeddings has emerged as a critical computational workload. With the introduction of the seminal Hierarchical Navigable Small World (HNSW) algorithm, graph-based indexes have established themselves as the overwhelmingly dominant paradigm for efficient and ...\n...\nlayer extracted from HNSW) shown in Figure 5 . Appendix F Extended Hubness Experiments F.1 Extending ",
+  "full_content": "Abstract Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search over vector embeddings has emerged as a critical computational workload. With the introduction of the seminal Hierarchical Navigable Small World (HNSW) algorithm, graph-based indexes have established themselves as the overwhelmingly dominant paradigm for efficient and ...\n...\nlayer extracted from HNSW) shown in Figure 5 . Appendix F Extended Hubness Experiments F.1 Extending the Hub-Highway Hypothesis to LLM Embeddings Figure 12 : Log-normalized node access count distribution P m ​ ( 𝕩 i ) P_{m}(\\mathbb{x}_{i}) for ℓ 2 \\ell_{2} datasets along with MSMARCO embeddings. To evaluate whether the Hub-Highway Hypothesis generalizes beyond sythetic gaussian-distributed and ANN benchmark datasets, we apply the same analysis to large language model (LLM) embeddings used in information retrieval. In particular, we examine the MSMARCO ( Campos et al., 2016 ) dataset, a widely-used retrieval benchmark comprising millions of real-world queries and documents. Data generation. W\n...\nDown with the Hierarchy: The ‘H’ in HNSW Stands for “Hubs” Skip to main content Title: Content selection saved. Describe the issue below: Description: License: CC BY 4.0 arXiv:2412.01940v3 [cs.LG] 03 Jul 2025 Down with the Hierarchy: The ‘H’ in HNSW Stands for “Hubs” Blaise Munyampirwa Affiliation: Argmax Inc., Mountain View, CA Correspondence to: blaisemunyampirwa@gmail.com Vihan Lakshman Affiliation: MIT CSAIL, Cambridge, MA Benjamin Coleman Affiliation: Google DeepMind, Mountain View, CA Abstract Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search over vector embeddings has emerged as a critical computational workload. With the \n...\n during index construction on two Big-ANN benchmark datasets compared to hnswlib (and sizable further headroom is likely). Our results confirm the folklore of the similarity search community, conclusively demonstrating that we can remove the hierarchy on high-dimensional inputs with impunity. 2 Related Work 2.1 Near-Neighbor Benchmarks Recent years have seen the emergence of large-scale benchmarks for the k k -NNS problem. ANN Benchmarks ( Aumüller et al., 2018 ) established the first standard evaluation framework, expanding over time to cover 30+ methods across 9 datasets. However, the ANN Benchmark datasets are relatively small, with around one million points. To better reflect real-world ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\"",
+   "source": "https://arxiv.org/html/2412.01940v3",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\"",
+  "url": "https://arxiv.org/abs/2412.01940v3",
+  "snippet": "Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search over vector embeddings has emerged as a critical computational workload. With the introduction of the seminal Hierarchical Navigable Small World (HNSW) algorithm, graph-based indexes have established themselves as the overwhelmingly dominant paradigm for efficient and scalable ANN ...\n...\nubs\", by Blaise Munyampirwa and 2 other authors View PDF HTML (experimental) Abstract: Driven by ",
+  "full_content": "Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search over vector embeddings has emerged as a critical computational workload. With the introduction of the seminal Hierarchical Navigable Small World (HNSW) algorithm, graph-based indexes have established themselves as the overwhelmingly dominant paradigm for efficient and scalable ANN ...\n...\nubs\", by Blaise Munyampirwa and 2 other authors View PDF HTML (experimental) Abstract: Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search over vector embeddings has emerged as a critical computational workload. With the introduction of the seminal Hierarchical Navigable Small World (HNSW) algorithm, graph-based indexes have established themselves as the overwhelmingly dominant paradigm for efficient and scalable ANN search. As the name suggests, HNSW searches a layered hierarchical graph to quickly identify neighborhoods of similar points to a given query vector. But is this hierarchy even necessary? A rigorous experimental analys\n...\n[2412.01940v3] Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\" Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2412.01940v3 (cs) [Submitted on 2 Dec 2024 ( v1 ), last revised 3 Jul 2025 (this version, v3)] Title: Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\" Authors: Blaise Munyampirwa , Vihan Lakshman , Benjamin Coleman View a PDF of the paper titled Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\", by Blaise Munyampirwa and 2 other authors View PDF HTML (experimental) Abstract: Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search \n...\ne suggests, HNSW searches a layered hierarchical graph to quickly identify neighborhoods of similar points to a given query vector. But is this hierarchy even necessary? A rigorous experimental analysis to answer this question would provide valuable insights into the nature of algorithm design for ANN search and motivate directions for future work in this increasingly crucial domain. We conduct an extensive benchmarking study covering more large-scale datasets than prior investigations of this question. We ultimately find that a flat navigable small world graph graph retains all of the benefits of HNSW on high-dimensional datasets, with latency and recall performance essentially \\emph{identi",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\"",
+   "source": "https://arxiv.org/abs/2412.01940v3",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Building a Pure-Python HNSW Index from Scratch",
+  "url": "https://martinuke0.github.io/posts/2026-11-16-building-a-pure-python-hnsw-index-from-scratch/",
+  "snippet": "A hands-on guide to implementing a pure-Python HNSW approximate nearest neighbor index, with runnable code and production-oriented extensions.\n...\nBuilding a Pure-Python HNSW Index from Scratch | martinuke0's Blog Table of Contents TL;DR — This guide walks you through building a pure‑Python HNSW graph index for approximate nearest neighbor search, with fully runnable code. The implementation showcases algorithmic skill, testing discipline, and a clear path to production, making it a compelling C",
+  "full_content": "A hands-on guide to implementing a pure-Python HNSW approximate nearest neighbor index, with runnable code and production-oriented extensions.\n...\nBuilding a Pure-Python HNSW Index from Scratch | martinuke0's Blog Table of Contents TL;DR — This guide walks you through building a pure‑Python HNSW graph index for approximate nearest neighbor search, with fully runnable code. The implementation showcases algorithmic skill, testing discipline, and a clear path to production, making it a compelling CV project. Vector similarity search underpins modern retrieval‑augmented generation, recommendation engines, and anomaly detection. While production‑grade libraries such as FAISS or Annoy hide the complexity behind C++ kernels, the ability to reason about and implement the underlying algorithm is a strong signal for senior engineering roles. In \n...\n and replication provides resilience. Key Takeaways # Implementing HNSW from scratch reinforces graph algorithms, probabilistic layering, and greedy search. The project demonstrates end‑to‑end engineering: data structures, testing, benchmarking, and extensibility. It maps directly to roles in vector search, recommendation, and retrieval‑augmented generation. Adding persistence, parallelism, quantization, APIs, observability, and replication elevates the work to production grade. Showcasing this on a CV signals algorithmic depth, system design, and readiness for senior contributions. Further Reading # Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small \n...\nigh‑impact domains – vector search is central to RAG pipelines, embeddings‑based retrieval, and real‑time recommendation systems, making the skill set directly applicable to many teams. Signal for senior roles – building and extending an ANN index prepares you for contributions to open‑source vector databases or designing proprietary search services. Architecture Overview # The HNSW index is composed of the following components: Node – stores the vector, a list of outgoing edges per layer, and a maximum layer identifier. Layer hierarchy – each node belongs to a random layer l drawn from an exponential distribution. Higher layers contain fewer nodes and provide long‑range “highways” for fast ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Building a Pure-Python HNSW Index from Scratch",
+   "source": "https://martinuke0.github.io/posts/2026-11-16-building-a-pure-python-hnsw-index-from-scratch/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Multimodal Hybrid Retrieval-Augmented Generation for Scientific ...",
+  "url": "https://arxiv.org/pdf/2607.24799",
+  "snippet": "The retrieval phase integrates HNSW-based semantic search with GIN-based lexical search, unified through Reciprocal Rank Fusion and refined using Cross-Encoder reranking to minimize retrieval noise. To ensure conversational coherence across multi-turn interactions, a Query Condenser module is employed.",
+  "full_content": "The retrieval phase integrates HNSW-based semantic search with GIN-based lexical search, unified through Reciprocal Rank Fusion and refined using Cross-Encoder reranking to minimize retrieval noise. To ensure conversational coherence across multi-turn interactions, a Query Condenser module is employed.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Multimodal Hybrid Retrieval-Augmented Generation for Scientific ...",
+   "source": "https://arxiv.org/pdf/2607.24799",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

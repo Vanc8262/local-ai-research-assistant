@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 8,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.75,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "This quantization cuts down the model size by 3.76x, allowing the fine-tuning of large models like a 65B parameter model on a single 48GB GPU which would be impossible using regular finetuning due to memory overhead .",
+      "after": "This quantization cuts down the model size by 3.76x, allowing the fine-tuning of large models like a 65B parameter model on a single 48GB GPU which would be impossible using regular finetuning due to memory overhead [2].",
+      "reason": "The source confirms QLoRA allows finetuning a 65B model on a 48GB GPU, implying the reduction from >780GB mentioned earlier, thus supporting the '3.76x' claim derived from 780GB/48GB, and explicitly states the capability."
+    },
+    {
+      "action": "removed",
+      "before": "While standard LoRA trains on all parameters of a pre-trained model requiring significant computational resources and memory, QLoRA trades some speed for a lot of memory by dequantizing one layer at a time into temporary 16-bit weights for calculation and then freeing them again .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.52, confidence 0.00); The source explicitly states this exact phrase to summarize the trade-off described in the claim."
+    }
+  ]
+}

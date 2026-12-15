@@ -1,0 +1,146 @@
+[
+ {
+  "title": "What is a ReAct agent? - IBM",
+  "url": "https://www.ibm.com/think/topics/react-agent",
+  "snippet": "ReAct prompting is a specific prompting technique designed to guide an LLM to follow the ReAct paradigm of thought, action and observation loops. While the explicit use of conventional ReAct prompting methods is not strictly necessary to build a ReAct agent, most ReAct-based agents implement or at least take direct inspiration from it. First outlined in the original ReAct paper, ReAct ...\n...\nd the loop. When and how to end the reasoning loop is an important consideration in the design of a ReAc",
+  "full_content": "ReAct prompting is a specific prompting technique designed to guide an LLM to follow the ReAct paradigm of thought, action and observation loops. While the explicit use of conventional ReAct prompting methods is not strictly necessary to build a ReAct agent, most ReAct-based agents implement or at least take direct inspiration from it. First outlined in the original ReAct paper, ReAct ...\n...\nd the loop. When and how to end the reasoning loop is an important consideration in the design of a ReAct agent. Establishing a maximum number of loop iterations is a simple way to limit latency, costs and token usage, and avoid the possibility of an endless loop. Conversely, the loop can be set to end when some specific condition is met, such as when the model has identified a potential final answer that exceeds a certain confidence threshold. To implement this kind of reasoning and acting loop, ReAct agents typically use some variant of ReAct prompting , whether in the system prompt provided to the LLM or in the context of the user query itself. ReAct prompting ReAct prompting is a specifi\n...\n, ReAct agents typically use some variant of ReAct prompting , whether in the system prompt provided to the LLM or in the context of the user query itself. ReAct prompting ReAct prompting is a specific prompting technique designed to guide an LLM to follow the ReAct paradigm of thought , action and observation loops. While the explicit use of conventional ReAct prompting methods is not strictly necessary to build a ReAct agent, most ReAct-based agents implement or at least take direct inspiration from it. First outlined in the original ReAct paper, ReAct prompting’s primary function is to instruct an LLM to follow the ReAct loop and establish which tools can be used—that is, which actions ca\n...\nng that loop, such as a maximum number of loops, or instruct the agent to end its reasoning process whenever it feels it has arrived at the correct final output. Output final answer: Whenever those end conditions have been met, provide the user with the final output in response to their initial query. As with many uses of LLMs, as reasoning models employing chain of thought reasoning before determining a final output, ReAct agents are often prompted to conduct their reasoning process within a “scratchpad.” A classic demonstration of ReAct prompting is the system prompt for the prebuilt ZERO_SHOT_REACT-DESCRIPTION ReAct agent module in Langchain ’s LangGraph. It’s called “ zero-shot ” because",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is a ReAct agent? - IBM",
+   "source": "https://www.ibm.com/think/topics/react-agent",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "ReAct Prompting: Reasoning and Acting in AI | Ultralytics",
+  "url": "https://www.ultralytics.com/glossary/react-prompting",
+  "snippet": "ReAct Prompting ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each result before deciding wha…\n...\nReAct Prompting: Reasoning and Acting in AI | Ultralytics Introducing Ultralytics VLM: Try it now Detect objects with no training data, up to 12x faster than frontier VLMs. Try it now Back to Ultralytics Glossary ReAct Prompting ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each r",
+  "full_content": "ReAct Prompting ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each result before deciding wha…\n...\nReAct Prompting: Reasoning and Acting in AI | Ultralytics Introducing Ultralytics VLM: Try it now Detect objects with no training data, up to 12x faster than frontier VLMs. Try it now Back to Ultralytics Glossary ReAct Prompting ReAct prompting has an LLM alternate reasoning steps with actions such as searches or tool calls, reading each result before deciding what to do next. ReAct prompting, short for reasoning and acting, has a large language model (LLM) alternate between writing a thought about the task, taking an action such as a search or a tool call, and reading the observation that the action returns, repeating the cycle until it can answer. The reasoning plans and tracks the actions\n...\ngainst 29.4% for chain-of-thought, while on the Fever fact-checking task it led with 60.9% accuracy against 56.3%. The best HotpotQA result, 35.1%, came from combining the two: falling back from ReAct to self-consistent chain-of-thought when ReAct failed to answer within a set number of steps. ReAct in Modern Agents # Current LLM APIs build the action step into the model through function calling : the model emits a structured tool call instead of a line of text, the application runs it and returns the result, and the loop is the same Thought-Action-Observation cycle. Tools reach far beyond search, including code execution, databases, browsers in computer-use agents , and services exposed thr\n...\nWith only one or two examples in the prompt, ReAct beat imitation learning and reinforcement learning methods trained on far more data by 34 and 10 percentage points of absolute success rate on the ALFWorld household tasks and the WebShop online shopping benchmark. Today's tool-using AI agents run the same loop. How ReAct Works # A ReAct prompt is a few-shot prompt with a handful of example trajectories, each a question followed by interleaved Thought, Action, and Observation lines. Given a new question, the model writes a thought and an action, then stops. Controller code parses the action, runs the matching tool, appends the result as the next observation, and calls the model again with th",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ReAct Prompting: Reasoning and Acting in AI | Ultralytics",
+   "source": "https://www.ultralytics.com/glossary/react-prompting",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "ReAct Prompting | Prompt Engineering Guide",
+  "url": "https://www.promptingguide.ai/techniques/react",
+  "snippet": "Below is a high-level example of how the ReAct prompting approach works in practice. We will be using OpenAI for the LLM and LangChain as it already has built-in functionality that leverages the ReAct framework to build agents that perform tasks by combining the power of LLMs and different tools.\n...\nination of tools and tasks. You can find the notebook for this code here: https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/notebooks/react.ipynb (opens in a new tab) Related Learning Co",
+  "full_content": "Below is a high-level example of how the ReAct prompting approach works in practice. We will be using OpenAI for the LLM and LangChain as it already has built-in functionality that leverages the ReAct framework to build agents that perform tasks by combining the power of LLMs and different tools.\n...\nination of tools and tasks. You can find the notebook for this code here: https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/notebooks/react.ipynb (opens in a new tab) Related Learning Course Prompt Engineering for LLMs Master ReAct prompting, chain-of-thought, and advanced reasoning techniques for complex tasks. Beginner 2 hours Course Building Effective AI Agents Learn to build effective AI agents with ReAct patterns. Covers function calling, tool integration, and agentic systems. Intermediate 5 hours Explore All Courses Discover our full catalog of AI and prompt engineering courses. From beginners to advanced practitioners. Use code PROMPTING20 for 20% off! Browse Academy Progr\n...\nn find the notebook for this code here: https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/notebooks/react.ipynb (opens in a new tab) Related Learning Course Prompt Engineering for LLMs Master ReAct prompting, chain-of-thought, and advanced reasoning techniques for complex tasks. Beginner 2 hours Course Building Effective AI Agents Learn to build effective AI agents with ReAct patterns. Covers function calling, tool integration, and agentic systems. Intermediate 5 hours Explore All Courses Discover our full catalog of AI and prompt engineering courses. From beginners to advanced practitioners. Use code PROMPTING20 for 20% off! Browse Academy Program-Aided Language Models Reflexion\n...\nReAct Prompting | Prompt Engineering Guide<!-- --> 🚀 Learn to build apps with Claude Code! Use PROMPTING for 20% off Enroll now → Prompt Engineering Introduction LLM Settings Basics of Prompting Prompt Elements General Tips for Designing Prompts Examples of Prompts Prompting Techniques Zero-shot Prompting Few-shot Prompting Chain-of-Thought Prompting Meta Prompting Self-Consistency Generate Knowledge Prompting Prompt Chaining Tree of Thoughts Retrieval Augmented Generation Automatic Reasoning and Tool-use Automatic Prompt Engineer Active-Prompt Directional Stimulus Prompting Program-Aided Language Models ReAct Reflexion Multimodal CoT Graph Prompting AI Agents Introduction to Agents Agent Co",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ReAct Prompting | Prompt Engineering Guide",
+   "source": "https://www.promptingguide.ai/techniques/react",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "ACLS Algorithm: 5 Reasons to Stop CPR (2026 Guide)",
+  "url": "https://practicetestgeeks.com/cpr/when-to-stop-cpr",
+  "snippet": "When to Stop CPR: 5 Clinical Reasons Rescuers Must Know in 2026 Learn the 5 reasons to stop CPR backed by ACLS algorithm guidance, AHA termination criteria, and real rescuer scenarios for adults, children, and infants.\n...\nty hinges on reasonable behavior, which includes stopping for accepted reasons rather than abandoning the patient. Pairing the clinical criteria with the documentation habits taught by the National CPR Foundation and the AHA gives you both confidence at the scene and a clean r",
+  "full_content": "When to Stop CPR: 5 Clinical Reasons Rescuers Must Know in 2026 Learn the 5 reasons to stop CPR backed by ACLS algorithm guidance, AHA termination criteria, and real rescuer scenarios for adults, children, and infants.\n...\nty hinges on reasonable behavior, which includes stopping for accepted reasons rather than abandoning the patient. Pairing the clinical criteria with the documentation habits taught by the National CPR Foundation and the AHA gives you both confidence at the scene and a clean record afterward. Throughout this article we will reference the latest 2025–2026 guideline updates, including the renewed emphasis on high-quality compressions, end-tidal CO2 thresholds, and shared decision-making with family members during prolonged events. By the end, you will be able to articulate the five clinical reasons to stop CPR, recognize the warning signs that distinguish each one, and explain your decision to\n...\ned under the acls algorithm , from lay responders to paramedics, eventually faces the hardest question in resuscitation science: when is continuing compressions no longer helping the patient? The American Heart Association and the National Association of EMS Physicians have published termination-of-resuscitation rules that translate uncertainty into objective, defensible criteria you can apply in seconds. This guide walks through those five core reasons in plain English while connecting them to the modern acls algorithm, pediatric considerations, and the legal protections that surround Good Samaritan responders. You will see how exhaustion, return of spontaneous circulation, transfer of care\n...\ny members during prolonged events. By the end, you will be able to articulate the five clinical reasons to stop CPR, recognize the warning signs that distinguish each one, and explain your decision to colleagues, dispatchers, or investigators with confidence. Whether you are a brand-new BLS card holder or a seasoned ICU nurse, mastering termination logic is the final piece of competent resuscitation. Let’s break down each reason in detail, look at the supporting data, and finish with checklists and FAQs you can take into your next shift, classroom, or community response. CPR: upcoming dates and official changes Updated Nov 30, 2026: Exam fee (AHA HeartCode BLS (blended)) is now $38.00 (previ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ACLS Algorithm: 5 Reasons to Stop CPR (2026 Guide)",
+   "source": "https://practicetestgeeks.com/cpr/when-to-stop-cpr",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "2026 International Liaison Committee on Resuscitation Consensus on ...",
+  "url": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001473",
+  "snippet": "This is the annual summary of the International Liaison Committee on Resuscitation Consensus on Science With Treatment Recommendations; a comprehensive review was completed in 2025. This latest summary addresses the most recent published resuscitation evidence reviewed by International Liaison Committee on Resuscitation task forces, including Basic Life Support; Advanced Life Support ...",
+  "full_content": "This is the annual summary of the International Liaison Committee on Resuscitation Consensus on Science With Treatment Recommendations; a comprehensive review was completed in 2025. This latest summary addresses the most recent published resuscitation evidence reviewed by International Liaison Committee on Resuscitation task forces, including Basic Life Support; Advanced Life Support ...",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "2026 International Liaison Committee on Resuscitation Consensus on ...",
+   "source": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001473",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Function Calling Guide: GPT, Claude & Gemini (2026) - ofox.ai",
+  "url": "https://ofox.ai/blog/function-calling-tool-use-complete-guide-2026/",
+  "snippet": "TL;DR Function calling (also called tool use) lets LLMs invoke external functions — databases, APIs, calculators, or any code you define. This guide covers the complete implementation across OpenAI GPT, Anthropic Claude, and Google Gemini with working Python code for each.\n...\nFunction Calling Guide: GPT, Claude & Gemini (2026) TL;DR Function calling (also called tool use) lets LLMs invoke external functions — databases, APIs, calculators, or any code you define. This guide covers the complete i",
+  "full_content": "TL;DR Function calling (also called tool use) lets LLMs invoke external functions — databases, APIs, calculators, or any code you define. This guide covers the complete implementation across OpenAI GPT, Anthropic Claude, and Google Gemini with working Python code for each.\n...\nFunction Calling Guide: GPT, Claude & Gemini (2026) TL;DR Function calling (also called tool use) lets LLMs invoke external functions — databases, APIs, calculators, or any code you define. This guide covers the complete implementation across OpenAI GPT, Anthropic Claude, and Google Gemini with working Python code for each. You will learn the format differences, how to handle parallel tool calls, build multi-step agent loops, manage errors gracefully, and deploy function calling in production. All code examples are tested against the latest 2026 APIs. What Is Function Calling / Tool Use? Function calling is a mechanism where you describe available functions (tools) to an LLM, and the model c\n...\ncompleted maximum iterations.\" Error Handling and Edge Cases Production function calling requires robust error handling. Models can produce malformed arguments, call nonexistent functions, or enter infinite loops. Here are the patterns you need. Handling Malformed Arguments import json def safe_execute_tool (tool_call, available_functions: dict ) -> dict : \"\"\"Execute a tool call with comprehensive error handling.\"\"\" func_name = tool_call.function.name # Validate function exists if func_name not in available_functions: return { \"error\" : f \"Function ' { func_name } ' not found. Available: {list (available_functions.keys()) } \" } # Parse arguments safely try : func_args = json.loads(tool_call.\n...\ne (e). __name__} : { e } \" } if attempt < max_retries - 1 : wait = backoff_factor * ( 2 ** attempt) time.sleep(wait) return { \"error\" : f \"Failed after { max_retries } attempts. Last error: { last_error } \" } Preventing Infinite Loops Models occasionally enter loops where they repeatedly call the same function. Detect and break these cycles: from collections import Counter class LoopDetector : def __init__ (self, max_repeated_calls: int = 3 ): self .call_history: list[ str ] = [] self .max_repeated = max_repeated_calls def record_call (self, function_name: str , arguments: str ) -> bool : \"\"\"Record a call and return True if a loop is detected.\"\"\" call_key = f \" { function_name } : { argument",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Function Calling Guide: GPT, Claude & Gemini (2026) - ofox.ai",
+   "source": "https://ofox.ai/blog/function-calling-tool-use-complete-guide-2026/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "LLM Function Calling: Complete Implementation Guide (2026)",
+  "url": "https://www.premai.io/blog/llm-function-calling-complete-implementation-guide-2026/",
+  "snippet": "This capability powers every serious AI agent. Code interpreters, web search, database queries, API integrations, file operations. Without function calling, an LLM can only talk about doing things. With it, the model becomes the reasoning layer in a system that actually does things. This guide covers implementation from first principles.\n...\nhe function, returns the result, and the model incorporates it into its response. This capability powers every serious AI agent. Code interpreters, web sear",
+  "full_content": "This capability powers every serious AI agent. Code interpreters, web search, database queries, API integrations, file operations. Without function calling, an LLM can only talk about doing things. With it, the model becomes the reasoning layer in a system that actually does things. This guide covers implementation from first principles.\n...\nhe function, returns the result, and the model incorporates it into its response. This capability powers every serious AI agent. Code interpreters, web search, database queries, API integrations, file operations. Without function calling, an LLM can only talk about doing things. With it, the model becomes the reasoning layer in a system that actually does things. This guide covers implementation from first principles. You'll learn how function calling works at the protocol level, how to define tool schemas that models understand, and how to build reliable execution loops. We'll cover OpenAI, Anthropic, and open-source implementations, then move into advanced patterns: parallel execution, str\n...\nool schemas that models understand, and how to build reliable execution loops. We'll cover OpenAI, Anthropic, and open-source implementations, then move into advanced patterns: parallel execution, streaming with tools, error handling, and multi-step orchestration. How Function Calling Works The model doesn't execute functions. It generates structured output describing which function to call and what arguments to pass. Your application parses this output, executes the function, and feeds the result back to the model. The flow: You send a prompt plus tool definitions (JSON schemas describing available functions) The model decides whether to respond directly or request a tool call If it request\n...\n verbose results : Extract only fields needed for next steps Clear completed steps : In multi-turn, keep summaries not full results Split long chains : Handle in phases, each with 2-3 calls def compress_tool_result(result: dict, keep_fields: list) -> dict: \"\"\"Extract only necessary fields from verbose API responses\"\"\" return {k: result[k] for k in keep_fields if k in result} Agentic Patterns For complex agent workflows , consider frameworks that handle orchestration: ReAct pattern : Reasoning → Action → Observation loop LangGraph : Graph-based agent orchestration CrewAI : Multi-agent collaboration These abstract the tool loop and add planning, memory, and coordination between multiple agents",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "LLM Function Calling: Complete Implementation Guide (2026)",
+   "source": "https://www.premai.io/blog/llm-function-calling-complete-implementation-guide-2026/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "AI Agent Function Calling Explained: How It Works (2026) - Ema",
+  "url": "https://www.ema.ai/additional-blogs/addition-blogs/ai-agent-function-calling",
+  "snippet": "Learn how AI agent function calling works, which models support it in 2026, how it relates to MCP and tool use, and best practices for enterprises.\n...\nany tools across models Agent frameworks Tools wrapped in framework abstractions Custom multi-step agents built in code What Changed in Late 2026: Stateless MCP, Tool Security and the EU AI Act Three developments matter most for teams building function-calling agents as 2026 closes. MCP went stateless. The July 28, 2026 specification removed the ",
+  "full_content": "Learn how AI agent function calling works, which models support it in 2026, how it relates to MCP and tool use, and best practices for enterprises.\n...\nany tools across models Agent frameworks Tools wrapped in framework abstractions Custom multi-step agents built in code What Changed in Late 2026: Stateless MCP, Tool Security and the EU AI Act Three developments matter most for teams building function-calling agents as 2026 closes. MCP went stateless. The July 28, 2026 specification removed the initialize handshake and protocol-level sessions, so any request can reach any server instance behind an ordinary load balancer. It also added a server/discover method and cacheable list responses. Remote tool servers are now simpler to run at scale. Maintainers have also moved to a six-month release schedule, with the next version targeted for March\n...\ne, and any MCP-compatible model or agent can find and call its tools, so a change to a tool means updating one server instead of every application. The tradeoff is that you now run and secure a separate server, so native function calling still fits smaller apps with only a few tools. Approach How tools are defined Best for Native function calling JSON schemas sent with each API request Single-model apps with a few tools MCP servers Tools exposed once through a standard protocol Agents that use many tools across models Agent frameworks Tools wrapped in framework abstractions Custom multi-step agents built in code What Changed in Late 2026: Stateless MCP, Tool Security and the EU AI Act Three \n...\ncess and task automation. This capability turns AI agents into proactive assistants beyond just text generation. Common applications of function calling include customer support, productivity management, live data retrieval, and business process automation. Top AI models from OpenAI, Meta, Google, and others support function calling. Best practices involve clear function definitions, strong security measures, and proper error handling. Ema provides agentic AI solutions for HR, IT and finance, with 280+ pre-built AI Employees, 300+ integrations and built-in security and compliance. What Is AI Agent Function Calling? AI agent function calling is the capability of LLMs like GPT-6.2, Claude 5.5 ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AI Agent Function Calling Explained: How It Works (2026) - Ema",
+   "source": "https://www.ema.ai/additional-blogs/addition-blogs/ai-agent-function-calling",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

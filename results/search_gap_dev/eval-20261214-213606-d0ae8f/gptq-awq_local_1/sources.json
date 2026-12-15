@@ -1,0 +1,236 @@
+[
+ {
+  "title": "4-bit GPTQ vs AWQ: LLM Quantization Guide | Inference Systems",
+  "url": "https://inferensys.com/differences/edge-ai-and-real-time-on-device-processing/on-device-model-optimization-toolkits/4-bit-gptq-vs-4-bit-awq-llm-quantization-formats",
+  "snippet": "A technical deep dive comparing GPTQ's one-shot weight quantization against Activation-aware Weight Quantization (AWQ) for compressing LLMs to 4-bit. We analyze perplexity, inference speed on CUDA and Apple Silicon, and calibration data requirements to help AI performance engineers choose the right method.\n...\neight quantization and AWQ's activation-aware methodology for compressing LLMs to 4-bit precision. 4-bit GPTQ excels at one-shot, post-training quantization because it leverages an approxi",
+  "full_content": "A technical deep dive comparing GPTQ's one-shot weight quantization against Activation-aware Weight Quantization (AWQ) for compressing LLMs to 4-bit. We analyze perplexity, inference speed on CUDA and Apple Silicon, and calibration data requirements to help AI performance engineers choose the right method.\n...\neight quantization and AWQ's activation-aware methodology for compressing LLMs to 4-bit precision. 4-bit GPTQ excels at one-shot, post-training quantization because it leverages an approximate second-order Hessian-based method to compress weights without retraining. For example, GPTQ can quantize a 13B-parameter model in roughly 4 GPU hours on a single NVIDIA A100, achieving perplexity scores within 1% of the original FP16 baseline on WikiText-2. This makes it a highly practical choice for teams that need to quickly shrink a model for deployment on CUDA-based edge hardware like the NVIDIA Jetson Orin, where the llama.cpp and AutoGPTQ ecosystems provide mature, optimized inference kernels. 4-\n...\n that need to quickly shrink a model for deployment on CUDA-based edge hardware like the NVIDIA Jetson Orin, where the llama.cpp and AutoGPTQ ecosystems provide mature, optimized inference kernels. 4-bit AWQ takes a different approach by recognizing that not all weights are equally important. It analyzes the activation distribution of a small calibration dataset to identify the 1% of salient weight channels that disproportionately impact model output. AWQ then applies a mathematically equivalent per-channel scaling to protect these critical weights before quantization, rather than keeping them in higher precision. This results in a superior perplexity-accuracy trade-off, often outperforming \n...\necond on Ampere and Hopper GPUs. This matters for high-throughput, server-side batch inference where saturating GPU compute is the primary goal. GPTQ: Slower on Non-NVIDIA Hardware CUDA-centric design : GPTQ's custom kernels are heavily optimized for NVIDIA GPUs, leading to significantly slower inference on Apple Silicon (MPS) and AMD GPUs. This is a critical trade-off for cross-platform or local desktop deployment where hardware flexibility is required. AWQ: Superior Perplexity & Generalization Activation-aware protection : By analyzing activation magnitudes, AWQ identifies and preserves the 1% of salient weights that disproportionately impact model accuracy. This results in lower perplexit",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "4-bit GPTQ vs AWQ: LLM Quantization Guide | Inference Systems",
+   "source": "https://inferensys.com/differences/edge-ai-and-real-time-on-device-processing/on-device-model-optimization-toolkits/4-bit-gptq-vs-4-bit-awq-llm-quantization-formats",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "GPTQ and AWQ explained: 4-bit weight quantisation",
+  "url": "https://www.ozercemkelahmet.com/articles/gptq-awq-4-bit-weight-quantisation",
+  "snippet": "The same release lets AWQ and SmoothQuant be combined with GPTQ in one recipe, adds AWQ mappings for new model families, and reports at the end of a run any modules that fell back to plain rounding. Earlier in the year, version 0.11.0 (2 June) added multi-GPU AWQ, with reported speedups of 2.9 to 3.2 times on 4 GPUs.\n...\nel can match the original on average perplexity yet fail on rare but important inputs, such as long numbers, other languages or exact formatting. Test those cases explicitly. Re",
+  "full_content": "The same release lets AWQ and SmoothQuant be combined with GPTQ in one recipe, adds AWQ mappings for new model families, and reports at the end of a run any modules that fell back to plain rounding. Earlier in the year, version 0.11.0 (2 June) added multi-GPU AWQ, with reported speedups of 2.9 to 3.2 times on 4 GPUs.\n...\nel can match the original on average perplexity yet fail on rare but important inputs, such as long numbers, other languages or exact formatting. Test those cases explicitly. Reported speedups depend on kernels. The memory savings are guaranteed by arithmetic; the speed is not. It depends on whether your serving engine has a fast mixed-precision kernel for your GPU and batch size. Lower bit widths are less forgiving. Both papers show that 3-bit and 2-bit quantisation need much more care than 4-bit. Newer methods, such as rotation-based approaches and AutoRound, target that regime, and their results should be checked model by model. Watch next: how well GPTQ and AWQ hold up against hardware-n\n...\nit. Newer methods, such as rotation-based approaches and AutoRound, target that regime, and their results should be checked model by model. Watch next: how well GPTQ and AWQ hold up against hardware-native 4-bit floating point formats on Blackwell GPUs, whether combined AWQ-plus-GPTQ recipes become the default in LLM Compressor, and how expert pruning and quantisation interact for large mixture-of-experts models. Frequently asked questions What is the difference between GPTQ and AWQ? GPTQ quantises weights one column at a time and uses second-order information from the calibration inputs to push each rounding error onto weights not yet quantised. AWQ does not change the rounding procedure. I\n...\nit. vLLM QLoRA GPTQ AWQ Serving LLMs efficiently: quantization, batching, caching, routing and a llama.cpp reaches 1.0: how GGUF, quantization, ggml backends and llama-s NVFP4 and MXFP4 explained: how microscaling makes 4-bit floating point w QLoRA explained: fine-tune a frozen 4-bit model with NF4 and LoRA adapte What it means in practice For most teams, the question is not which paper is better but which checkpoint to deploy and how to check it. Here is a typical W4A16 GPTQ recipe in LLM Compressor, adapted from the project's own Llama 3 example: from transformers import AutoModelForCausalLM, AutoTokenizer from llmcompressor import oneshot from llmcompressor.modifiers.gptq import GPTQModif",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GPTQ and AWQ explained: 4-bit weight quantisation",
+   "source": "https://www.ozercemkelahmet.com/articles/gptq-awq-4-bit-weight-quantisation",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "AWQ vs GPTQ: Choosing a 4-Bit Quantization Method",
+  "url": "https://neevcloud.com/blogs/awq-vs-gptq-choosing-a-4-bit-quantization-method",
+  "snippet": "AWQ vs GPTQ gets framed as an accuracy contest, and at 4-bit it mostly isn't one: both land within a few hundredths of a perplexity point on larger models. The decision that actually matters is which kernel your serving engine runs, which NVIDIA GPU generation you're deploying on, and whether the tool that produced your checkpoint still gets bug fixes. Here's how the two algorithms quantize ...",
+  "full_content": "AWQ vs GPTQ gets framed as an accuracy contest, and at 4-bit it mostly isn't one: both land within a few hundredths of a perplexity point on larger models. The decision that actually matters is which kernel your serving engine runs, which NVIDIA GPU generation you're deploying on, and whether the tool that produced your checkpoint still gets bug fixes. Here's how the two algorithms quantize ...",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWQ vs GPTQ: Choosing a 4-Bit Quantization Method",
+   "source": "https://neevcloud.com/blogs/awq-vs-gptq-choosing-a-4-bit-quantization-method",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "AWQ vs GPTQ: Which 4-Bit LLM Quantization Wins on GPUs?",
+  "url": "https://www.machinelearningatscale.com/blog/awq-vs-gptq/",
+  "snippet": "Head-to-head comparison of AWQ vs GPTQ for 4-bit GPU LLM serving in vLLM and SGLang: accuracy preservation, Marlin kernel speed, calibration risk, and when to use each.\n...\nAWQ vs GPTQ: Which 4-Bit LLM Quantization Wins on GPUs? Direct answer: For new 4-bit GPU deployments on vLLM or SGLang , pick AWQ over GPTQ . Both shrink FP16 model weights by 4× ( 140 GB → ~38 GB on a 70B model), but AWQ protects the ~1% salient weight channels via per-channel scaling instead of iteratively modifying weights",
+  "full_content": "Head-to-head comparison of AWQ vs GPTQ for 4-bit GPU LLM serving in vLLM and SGLang: accuracy preservation, Marlin kernel speed, calibration risk, and when to use each.\n...\nAWQ vs GPTQ: Which 4-Bit LLM Quantization Wins on GPUs? Direct answer: For new 4-bit GPU deployments on vLLM or SGLang , pick AWQ over GPTQ . Both shrink FP16 model weights by 4× ( 140 GB → ~38 GB on a 70B model), but AWQ protects the ~1% salient weight channels via per-channel scaling instead of iteratively modifying weights with Hessian updates — making it faster to calibrate, less prone to overfitting your calibration dataset, slightly stronger on instruction-tuned chat models, and natively accelerated by ultra-fast Marlin kernels. Pick GPTQ mainly when a pre-quantized Hugging Face checkpoint already exists for your model or you deploy on ExLlamaV2 . Size your exact GPU count and $/1M tok\n...\nortionate impact — and you can identify them by looking at activation magnitudes, not weight magnitudes. Rather than keeping mixed-precision weights (which hurts GPU kernel speed), AWQ multiplies those salient channels by a per-channel scaling factor s > 1 before uniform INT4 quantization and folds 1/s into the preceding LayerNorm/linear layer. Because AWQ never back-solves weights to fit calibration outputs, it generalizes better across unseen domains and multimodal inputs. Production Rule of Thumb (Hopper vs. Ampere GPUs) On H100 / H200 / L40S (Hopper & Ada): Benchmark FP8 before 4-bit AWQ/GPTQ. Native FP8 tensor cores deliver ~2× memory savings, near-zero quality loss, and higher large-ba\n...\nast Marlin INT4 kernels. How much VRAM do AWQ and GPTQ save compared to FP16? Both INT4 AWQ and GPTQ reduce model weight VRAM by roughly 3.5–4× compared to FP16 (about 0.5–0.56 bytes per parameter including group scales), shrinking a 70B model from ~140 GB to ~38–40 GB. When should I still choose GPTQ over AWQ? Choose GPTQ when a verified pre-quantized Hugging Face checkpoint already exists for your exact model, when deploying on ExLlamaV2, or when experimenting with sub-4-bit (3-bit/2-bit) compression. Get the Machine Learning at Scale newsletter Join 15k+ ML engineers reading weekly deep dives on production ML systems and growing your ML career to Senior and beyond. Free on Substack . Subs",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWQ vs GPTQ: Which 4-Bit LLM Quantization Wins on GPUs?",
+   "source": "https://www.machinelearningatscale.com/blog/awq-vs-gptq/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "LLM Quantization Guide 2026 — GGUF vs AWQ vs GPTQ",
+  "url": "https://singularitymoments.com/llm-quantization-gguf-awq-gptq-guide/",
+  "snippet": "The complete LLM quantization guide for 2026: GGUF (llama.cpp), AWQ, GPTQ, BNBQ and FP8 compared. How quantization reduces VRAM requirements by 4x while preserving 95%+ quality, which format to choose for your hardware, and benchmarks for 7B/13B/70B models.\n...\nLLM Quantization Guide 2026 — GGUF vs AWQ vs GPTQ, 4-bit Models & Quality Trade-offs | Singularity Moments ← All Topics GGUF · AWQ · GPTQ · FP8 Local LLM · VRAM Reduction LLM Quantization Guide 2026 — GGUF vs AWQ vs GPTQ Quantization redu",
+  "full_content": "The complete LLM quantization guide for 2026: GGUF (llama.cpp), AWQ, GPTQ, BNBQ and FP8 compared. How quantization reduces VRAM requirements by 4x while preserving 95%+ quality, which format to choose for your hardware, and benchmarks for 7B/13B/70B models.\n...\nLLM Quantization Guide 2026 — GGUF vs AWQ vs GPTQ, 4-bit Models & Quality Trade-offs | Singularity Moments ← All Topics GGUF · AWQ · GPTQ · FP8 Local LLM · VRAM Reduction LLM Quantization Guide 2026 — GGUF vs AWQ vs GPTQ Quantization reduces LLM model size by representing weights in lower-precision formats: INT4, INT8, or FP8 instead of BF16. A 70B model that requires 140 GB of VRAM at BF16 can run in 40 GB at INT4 — fitting on a consumer setup with two RTX 3090s. The right quantization format depends on whether you are running on CPU (GGUF), serving with vLLM (AWQ), fine-tuning (GPTQ/bitsandbytes), or deploying on H100s (FP8). 4x VRAM reduction with INT4 <2% Quality loss (Q4_K_M vs BF16) GG\n...\nepends on whether you are running on CPU (GGUF), serving with vLLM (AWQ), fine-tuning (GPTQ/bitsandbytes), or deploying on H100s (FP8). 4x VRAM reduction with INT4 <2% Quality loss (Q4_K_M vs BF16) GGUF Universal CPU/GPU format GGUF llama.cpp · Ollama · LM Studio · CPU-first The dominant format for running LLMs locally on CPU, Apple Silicon, and NVIDIA GPUs via llama.cpp. Supports quantization levels Q2_K through Q8_0. GGUF files are self-contained — metadata, tokenizer, and weights in one file. Download from TheBloke or bartowski on HuggingFace. AWQ vLLM · TGI · NVIDIA GPU-first Activation-aware Weight Quantization. AWQ selects which 1% of weights are most important (based on activation mag\n...\n Download from TheBloke or bartowski on HuggingFace. AWQ vLLM · TGI · NVIDIA GPU-first Activation-aware Weight Quantization. AWQ selects which 1% of weights are most important (based on activation magnitude) and preserves them at higher precision, quantizing the remaining 99% to INT4. Result: better quality than naive INT4 at the same compression ratio. Best choice for GPU serving with vLLM. GPTQ AutoGPTQ · TGI · Layer-wise calibration Generative Pre-trained Transformer Quantization. Uses the Hessian of the loss function to find optimal INT4/INT3 quantization per layer, minimising reconstruction error. Requires a calibration dataset (typically WikiText-2). Slower to create than AWQ but can a",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "LLM Quantization Guide 2026 — GGUF vs AWQ vs GPTQ",
+   "source": "https://singularitymoments.com/llm-quantization-gguf-awq-gptq-guide/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "GPTQ vs AWQ vs GGUF: Speed, Accuracy & Cost Compared (2026) | Spheron",
+  "url": "https://www.spheron.network/blog/gptq-vs-awq-vs-gguf-4-bit-quantization-comparison-2026/",
+  "snippet": "GPTQ vs AWQ vs GGUF: What Actually Got Benchmarked, and on What GPU Two independent, reproducible benchmarks anchor this comparison, and this post converts both into a cost-per-token view that neither original write-up covered. The first is a 2026 vLLM quantization benchmark run on a single NVIDIA H200 serving Qwen2.5-32B-Instruct.\n...\nGPTQ vs AWQ vs GGUF: Speed, Accuracy & Cost Compared (2026) | Spheron Follow Spheron X @spheroncloud LinkedIn Spheron YouTube @spheronai Every \"GPTQ vs AWQ\" post ",
+  "full_content": "GPTQ vs AWQ vs GGUF: What Actually Got Benchmarked, and on What GPU Two independent, reproducible benchmarks anchor this comparison, and this post converts both into a cost-per-token view that neither original write-up covered. The first is a 2026 vLLM quantization benchmark run on a single NVIDIA H200 serving Qwen2.5-32B-Instruct.\n...\nGPTQ vs AWQ vs GGUF: Speed, Accuracy & Cost Compared (2026) | Spheron Follow Spheron X @spheroncloud LinkedIn Spheron YouTube @spheronai Every \"GPTQ vs AWQ\" post you'll find describes the Hessian math behind one and the activation-aware scaling behind the other, then declares a winner without ever touching a GPU. That's backwards. The two benchmarks behind this post, run independently on an H200 and an RTX 5090 through vLLM, show something neither format's paper mentions: swapping the serving kernel underneath the same GPTQ or AWQ weights moves throughput by up to 10.9x, while the algorithm choice accounts for a fraction of that. If you're deciding between GPTQ, AWQ, and GGUF for a productio\n...\nmpares GPTQ and AWQ across two kernel paths each, vLLM's non-Marlin default and the Marlin-accelerated path, and it also quantizes the same model to GGUF Q4 _ K _ M and reports perplexity and HumanEval scores against an FP16 baseline, all on the same weights and the same hardware. It's the source for the complete vLLM quantization guide and benchmark data cited throughout this post. The second is a community benchmark on an RTX 5090 running Qwen3-14B and Qwen3-8B under vLLM 0.11.0, comparing GPTQ against AWQ standalone throughput and file size on a consumer Blackwell card , without a GGUF leg. Between them, that's one 32B model on a datacenter Hopper card and two smaller models on a consumer\n...\nQ against AWQ standalone throughput and file size on a consumer Blackwell card , without a GGUF leg. Between them, that's one 32B model on a datacenter Hopper card and two smaller models on a consumer Blackwell card, both routed through vLLM, so the kernel effect isolates cleanly from the noise you'd otherwise get from different hardware, different model sizes, and different frameworks all changing at once. How Each Format Actually Quantizes Weights The three formats solve the same problem, shrinking 16-bit weights down to roughly 4 bits each, with three different ideas about which weights can afford to lose precision. GPTQ quantizes layer by layer using approximate second-order (Hessian) in",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GPTQ vs AWQ vs GGUF: Speed, Accuracy & Cost Compared (2026) | Spheron",
+   "source": "https://www.spheron.network/blog/gptq-vs-awq-vs-gguf-4-bit-quantization-comparison-2026/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "GPTQ vs AWQ vs GGUF: Speed, Accuracy & Cost Compared (2026) | Spheron",
+  "url": "https://www.spheron.network/blog/gptq-vs-awq-vs-gguf-4-bit-quantization-comparison-2026/",
+  "snippet": "GPTQ vs AWQ vs GGUF, benchmarked on tokens/sec, perplexity, and cost per million tokens on the same GPU: the serving kernel decides more than the algorithm does.\n...\nGPTQ vs AWQ vs GGUF: Speed, Accuracy & Cost Compared (2026) | Spheron Follow Spheron X @spheroncloud LinkedIn Spheron YouTube @spheronai Every \"GPTQ vs AWQ\" post you'll find describes the Hessian math behind one and the activation-aware scaling behind the other, then declares a winner without ever touching a GPU. That's backwards. T",
+  "full_content": "GPTQ vs AWQ vs GGUF, benchmarked on tokens/sec, perplexity, and cost per million tokens on the same GPU: the serving kernel decides more than the algorithm does.\n...\nGPTQ vs AWQ vs GGUF: Speed, Accuracy & Cost Compared (2026) | Spheron Follow Spheron X @spheroncloud LinkedIn Spheron YouTube @spheronai Every \"GPTQ vs AWQ\" post you'll find describes the Hessian math behind one and the activation-aware scaling behind the other, then declares a winner without ever touching a GPU. That's backwards. The two benchmarks behind this post, run independently on an H200 and an RTX 5090 through vLLM, show something neither format's paper mentions: swapping the serving kernel underneath the same GPTQ or AWQ weights moves throughput by up to 10.9x, while the algorithm choice accounts for a fraction of that. If you're deciding between GPTQ, AWQ, and GGUF for a productio\n...\nmpares GPTQ and AWQ across two kernel paths each, vLLM's non-Marlin default and the Marlin-accelerated path, and it also quantizes the same model to GGUF Q4 _ K _ M and reports perplexity and HumanEval scores against an FP16 baseline, all on the same weights and the same hardware. It's the source for the complete vLLM quantization guide and benchmark data cited throughout this post. The second is a community benchmark on an RTX 5090 running Qwen3-14B and Qwen3-8B under vLLM 0.11.0, comparing GPTQ against AWQ standalone throughput and file size on a consumer Blackwell card , without a GGUF leg. Between them, that's one 32B model on a datacenter Hopper card and two smaller models on a consumer\n...\nQ against AWQ standalone throughput and file size on a consumer Blackwell card , without a GGUF leg. Between them, that's one 32B model on a datacenter Hopper card and two smaller models on a consumer Blackwell card, both routed through vLLM, so the kernel effect isolates cleanly from the noise you'd otherwise get from different hardware, different model sizes, and different frameworks all changing at once. How Each Format Actually Quantizes Weights The three formats solve the same problem, shrinking 16-bit weights down to roughly 4 bits each, with three different ideas about which weights can afford to lose precision. GPTQ quantizes layer by layer using approximate second-order (Hessian) in",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GPTQ vs AWQ vs GGUF: Speed, Accuracy & Cost Compared (2026) | Spheron",
+   "source": "https://www.spheron.network/blog/gptq-vs-awq-vs-gguf-4-bit-quantization-comparison-2026/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Quantize LLM Locally: GGUF, AWQ & GPTQ Tutorial - DEV Community",
+  "url": "https://dev.to/l_o_54c2eee843f12a844b051/quantize-llm-locally-gguf-awq-gptq-tutorial-4ml",
+  "snippet": "Quantize LLM Locally: GGUF, AWQ & GPTQ Tutorial Hook - Why you should quantize LLM locally Large language models (LLMs) deliver impressive results, but they demand massive memory and compute. Quantization squeezes model weights into lower‑precision formats, cutting memory usage by up to 4‑8× while preserving most of the original quality.\n...\nQuantize LLM Locally: GGUF, AWQ & GPTQ Tutorial - DEV Community Add reaction Like Unicorn Exploding Head Raised Hands Fire Jump to Comments Save Boost Pick ",
+  "full_content": "Quantize LLM Locally: GGUF, AWQ & GPTQ Tutorial Hook - Why you should quantize LLM locally Large language models (LLMs) deliver impressive results, but they demand massive memory and compute. Quantization squeezes model weights into lower‑precision formats, cutting memory usage by up to 4‑8× while preserving most of the original quality.\n...\nQuantize LLM Locally: GGUF, AWQ & GPTQ Tutorial - DEV Community Add reaction Like Unicorn Exploding Head Raised Hands Fire Jump to Comments Save Boost Pick as gem Copy link Copied to Clipboard Share to X Share to LinkedIn Share to Facebook Share to Mastodon Share Post via... Report Abuse Quantize LLM Locally: GGUF, AWQ & GPTQ Tutorial Hook – Why you should quantize LLM locally Large language models (LLMs) deliver impressive results, but they demand massive memory and compute. Quantization squeezes model weights into lower‑precision formats, cutting memory usage by up to 4‑8× while preserving most of the original quality. Doing this locally means you don’t need expensive cloud GPUs or proprie\n...\n or check /proc/meminfo (CPU). The quantized model should occupy roughly 1/4‑1/8 of the FP16 size. Latency test – Measure the time taken for a single prompt using Python’s time module. Expect a 1.5‑2× speed‑up compared to FP16. Quality sanity check – Compare the output of the quantized model with the original FP16 model on a few benchmark prompts (e.g., Hello, world! ). Differences should be minor for GPTQ and AWQ, and acceptable for GGUF. Troubleshooting Symptom Likely Cause Fix RuntimeError: CUDA out of memory Model still too large for GPU Use bits=3 or group_size=64 in GPTQ/AWQ, or switch to GGUF for CPU inference ImportError: cannot import name 'AutoGPTQForCausalLM' Out‑dated auto-gptq v\n...\non, git , and CUDA toolkit [ ] Clone and build llama.cpp with GGUF support [ ] Download a base LLM (e.g., LLaMA‑2‑7B) [ ] Quantize with GGUF, GPTQ, and AWQ [ ] Run inference for each format [ ] Verify memory, latency, and output quality [ ] Resolve any errors using the troubleshooting table [ ] Plan next integration (RAG, CI/CD, fine‑tuning) Submit Preview Dismiss L O Follow Joined Dec 14, 2026 Build a RAG System from Scratch: Vector DB, Embeddings & LLM # python # machinelearning # ai # tutorial Building a Local‑First AI Coding Assistant with Ollama # ai # productivity # typescript # architecture We're a place where coders share, stay up-to-date and grow their careers. Log in Create account",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Quantize LLM Locally: GGUF, AWQ & GPTQ Tutorial - DEV Community",
+   "source": "https://dev.to/l_o_54c2eee843f12a844b051/quantize-llm-locally-gguf-awq-gptq-tutorial-4ml",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "LLM Quantization",
+  "url": "https://leanpub.com/llmquantization",
+  "snippet": "Learn LLM quantization from first principles: GPTQ, AWQ, SmoothQuant, and GGUF built from scratch in PyTorch, every method broken and measured. Build it, …\n...\nier Problem 6 Weights versus Activations 7 Emergent Outliers why one bad channel destroys a whole layer 8 Taming Outliers: LLM.int8() and SmoothQuant Part IV The PTQ Algorithms 9 RTN and Calibration 10 GPTQ derived from Optimal Brain Surgeon, implemented from scratch 11 AWQ and Rotation Part V Representation and Kernels 12 GGUF K-Quants, ",
+  "full_content": "Learn LLM quantization from first principles: GPTQ, AWQ, SmoothQuant, and GGUF built from scratch in PyTorch, every method broken and measured. Build it, …\n...\nier Problem 6 Weights versus Activations 7 Emergent Outliers why one bad channel destroys a whole layer 8 Taming Outliers: LLM.int8() and SmoothQuant Part IV The PTQ Algorithms 9 RTN and Calibration 10 GPTQ derived from Optimal Brain Surgeon, implemented from scratch 11 AWQ and Rotation Part V Representation and Kernels 12 GGUF K-Quants, Byte by Byte the llama.cpp format reconstructed byte for byte 13 Dequantization and Direct Block Matmul Part VI Measuring and Breaking 14 The Quality Cliff where low-bit quantization collapses, and exactly why 15 KV-Cache Quantization 16 Capstone: Quantizing a Model End to End the full size × accuracy × speed table, every number explained LLM Quantization: F\n...\nosts 40 dB, there is a derivation and a verification. What you'll build and measure The Δ²/12 noise law and the 6.02 dB-per-bit rule — derived, then verified in code A proof of why output error, not weight error , is the objective that matters GPTQ , built from the Optimal Brain Surgeon equations, rescuing 3-bit weights AWQ , SmoothQuant , and Hadamard rotation — implemented and compared The GGUF K-quant byte layout that powers llama.cpp, reconstructed byte for byte The quality cliff where low-bit quantization collapses — and exactly why no algorithm can save it A capstone that quantizes a real model end to end and explains every number in the final size × accuracy × speed table Who it's for\n...\nLLM Quantization by Hatem M. — Leanpub About About Bundles Author Contents Sample LLM Quantization $28.00 Pick your price Add to Cart LLM Quantization Minimum price $28.00 Suggested price $28.00 You pay You pay $ Author earns $ Add to Cart Add to Wishlist ✦ Also available for 2 book credits with a Reader Membership About the Book Most explanations of model quantization hand you a recipe and a number: \"use INT4, you'll lose about 1% accuracy.\" This book refuses to stop there. It asks why — and answers from the bits up. Starting from a single weight and the question of how few bits can represent it, the book builds the entire field from first principles. Every mechanism is coded from scratch i",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "LLM Quantization",
+   "source": "https://leanpub.com/llmquantization",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "[2306.00978] AWQ: Activation-aware Weight Quantization for LLM ...",
+  "url": "https://arxiv.org/abs/2306.00978",
+  "snippet": "Large language models (LLMs) have transformed numerous AI applications. On-device LLM is becoming increasingly important: running LLMs locally on edge devices can reduce the cloud computing cost and protect users' privacy. However, the astronomical model size and the limited hardware resource pose significant deployment challenges. We propose Activation-aware Weight Quantization (AWQ), a ...\n...\niao , Xingyu Dang , Chuang Gan , Song Han View a PDF of the paper titled AWQ: Activation-aware Weight",
+  "full_content": "Large language models (LLMs) have transformed numerous AI applications. On-device LLM is becoming increasingly important: running LLMs locally on edge devices can reduce the cloud computing cost and protect users' privacy. However, the astronomical model size and the limited hardware resource pose significant deployment challenges. We propose Activation-aware Weight Quantization (AWQ), a ...\n...\niao , Xingyu Dang , Chuang Gan , Song Han View a PDF of the paper titled AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration, by Ji Lin and 9 other authors View PDF HTML (experimental) Abstract: Large language models (LLMs) have transformed numerous AI applications. On-device LLM is becoming increasingly important: running LLMs locally on edge devices can reduce the cloud computing cost and protect users' privacy. However, the astronomical model size and the limited hardware resource pose significant deployment challenges. We propose Activation-aware Weight Quantization (AWQ), a hardware-friendly approach for LLM low-bit weight-only quantization. AWQ finds that not\n...\nrdware resource pose significant deployment challenges. We propose Activation-aware Weight Quantization (AWQ), a hardware-friendly approach for LLM low-bit weight-only quantization. AWQ finds that not all weights in an LLM are equally important. Protecting only 1% salient weights can greatly reduce quantization error. To identify salient weight channels, we should refer to the activation distribution, not weights. To avoid the hardware-inefficient mix-precision quantization, we mathematically derive that scaling up the salient channels can reduce the quantization error. AWQ employs an equivalent transformation to scale the salient weight channels to protect them. The scale is determined by c\n...\n[2306.00978] AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Computation and Language arXiv:2306.00978 (cs) [Submitted on 1 Jun 2023 ( v1 ), last revised 25 Apr 2026 (this version, v6)] Title: AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration Authors: Ji Lin , Jiaming Tang , Haotian Tang , Shang Yang , Wei-Ming Chen , Wei-Chen Wang , Guangxuan Xiao , Xingyu Dang , Chuang Gan , Song Han View a PDF of the paper titled AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration, by Ji Lin and 9 other authors View PDF HTML (ex",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2306.00978] AWQ: Activation-aware Weight Quantization for LLM ...",
+   "source": "https://arxiv.org/abs/2306.00978",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "Are there any studies on the actual loss of quality in a quantized GPT model? (eg GPTQ)",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/122347/are-there-any-studies-on-the-actual-loss-of-quality-in-a-quantized-gpt-model-e",
+  "snippet": "...\n...\nAre there any studies on the actual loss of quality in a quantized GPT model? (eg GPTQ) - Data Science Stack Exchange Are there any studies on the actual loss of quality in a quantized GPT model? (eg GPTQ) Asked Jun 23 '23 at 16:48 Active Jun 23 '23 at 16:48 Viewed 45 times 0 I've been trying to think of how different a GPT would perform if we swapped from floats to 8-bit. Given that we take say the top 10 words, how much fidelity is actually lost? How many tokens are actually in the top",
+  "full_content": "...\n...\nAre there any studies on the actual loss of quality in a quantized GPT model? (eg GPTQ) - Data Science Stack Exchange Are there any studies on the actual loss of quality in a quantized GPT model? (eg GPTQ) Asked Jun 23 '23 at 16:48 Active Jun 23 '23 at 16:48 Viewed 45 times 0 I've been trying to think of how different a GPT would perform if we swapped from floats to 8-bit. Given that we take say the top 10 words, how much fidelity is actually lost? How many tokens are actually in the top selection? Especially if something like beam selection is implemented, I would imagine there are few, but I really don't know. Has anyone looked into it? gpt asked Jun 23 '23 at 16:48 JuanIsFree 111 2 I was trying to flag this question.... it is difficult to answer without access to dedicated hardware (and research team ?)... have you looked into litterature ? – Lucas Morin Jun 25 '23 at 11:43 Please edit the question to limit it to a specific problem with enough detail to identify an adequate answer. – Lucas Morin Jun 25 '23 at 11:46 0 Answers 0",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Are there any studies on the actual loss of quality in a quantized GPT model? (eg GPTQ)",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/122347/are-there-any-studies-on-the-actual-loss-of-quality-in-a-quantized-gpt-model-e",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "LLM Quantization Explained: Q4_K_M vs Q8_0 vs FP16 | TecAdmin",
+  "url": "https://tecadmin.net/llm-quantization-explained/",
+  "snippet": "When you run ollama run qwen3:8b, you download a 5.2 GB file, not the 16 GB the original weights take. The difference is quantization: storing each weigh…\n...\nrmat used by llama.cpp and Ollama. All the Q-names above are GGUF quantization types. AWQ and GPTQ are 4-bit formats for GPU servers such as vLLM. FP8 is an 8-bit float format with hardware support on NVIDIA Ada, Hopper and newer GPUs. Many vendors publish official FP8 weights. MXFP4 and NVFP4 are 4-bit floating-point formats. gpt-oss ship",
+  "full_content": "When you run ollama run qwen3:8b, you download a 5.2 GB file, not the 16 GB the original weights take. The difference is quantization: storing each weigh…\n...\nrmat used by llama.cpp and Ollama. All the Q-names above are GGUF quantization types. AWQ and GPTQ are 4-bit formats for GPU servers such as vLLM. FP8 is an 8-bit float format with hardware support on NVIDIA Ada, Hopper and newer GPUs. Many vendors publish official FP8 weights. MXFP4 and NVFP4 are 4-bit floating-point formats. gpt-oss ships natively in MXFP4, and NVIDIA publishes Nemotron in NVFP4 for its newest GPUs. How to Choose a Quantization in Ollama A plain tag like qwen3:8b pulls the default build, usually Q4_K_M. To pick another level, add it to the tag. The tags page of each model on ollama.com lists what exists: ollama pull qwen3:8b-q8_0 ollama list Rules of thumb: Prefer a bigger\n...\nLLM Quantization Explained: Q4_K_M vs Q8_0 vs FP16 | TecAdmin Skip to content Close search Search for: Search Close menu Search for: Search On this page What Quantization Does Common Formats and Their Size What the Names Mean Other Formats You Will See How to Choose a Quantization in Ollama Do Not Forget the Context When you run ollama run qwen3:8b , you download a 5.2 GB file, not the 16 GB the original weights take. The difference is quantization : storing each weight with fewer bits. It is the reason a 27B model fits on a 24 GB gaming card, and choosing the right level is the easiest way to trade a little quality for a lot of memory. What Quantization Does A model is billions of numbers (\n...\nt stores a scale per small block of weights. Almost every modern GGUF uses k-quants. _S, _M, _L : small, medium, large. Medium keeps more of the sensitive layers at higher precision than small. Q4_K_M is the usual balance. _0 (Q8_0, Q4_0): older, simpler block formats. Q8_0 is still the standard 8-bit choice. IQ (IQ3_XS, IQ2_M): “i-quants” that use an importance matrix to squeeze quality out of 2–3 bits. Good for very large models on small hardware. Other Formats You Will See GGUF is the file format used by llama.cpp and Ollama. All the Q-names above are GGUF quantization types. AWQ and GPTQ are 4-bit formats for GPU servers such as vLLM. FP8 is an 8-bit float format with hardware support on",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "LLM Quantization Explained: Q4_K_M vs Q8_0 vs FP16 | TecAdmin",
+   "source": "https://tecadmin.net/llm-quantization-explained/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "4-bit GPTQ vs AWQ: LLM Quantization Guide | Inference Systems",
+  "url": "https://inferensys.com/differences/edge-ai-and-real-time-on-device-processing/on-device-model-optimization-toolkits/4-bit-gptq-vs-4-bit-awq-llm-quantization-formats",
+  "snippet": "4-bit GPTQ excels at one-shot, post-training quantization because it leverages an approximate second-order Hessian-based method to compress weights without retraining. For example, GPTQ can quantize a 13B-parameter model in roughly 4 GPU hours on a single NVIDIA A100, achieving perplexity scores within 1% of the original FP16 baseline on WikiText-2. This makes it a highly practical choice for ...\n...\n that need to quickly shrink a model for deployment on CUDA-based edge hardware like the NVIDIA ",
+  "full_content": "4-bit GPTQ excels at one-shot, post-training quantization because it leverages an approximate second-order Hessian-based method to compress weights without retraining. For example, GPTQ can quantize a 13B-parameter model in roughly 4 GPU hours on a single NVIDIA A100, achieving perplexity scores within 1% of the original FP16 baseline on WikiText-2. This makes it a highly practical choice for ...\n...\n that need to quickly shrink a model for deployment on CUDA-based edge hardware like the NVIDIA Jetson Orin, where the llama.cpp and AutoGPTQ ecosystems provide mature, optimized inference kernels. 4-bit AWQ takes a different approach by recognizing that not all weights are equally important. It analyzes the activation distribution of a small calibration dataset to identify the 1% of salient weight channels that disproportionately impact model output. AWQ then applies a mathematically equivalent per-channel scaling to protect these critical weights before quantization, rather than keeping them in higher precision. This results in a superior perplexity-accuracy trade-off, often outperforming \n...\n your deployment priorities and hardware constraints. GPTQ excels at one-shot, data-free quantization because it leverages an Optimal Brain Surgeon framework to compress weights without a full calibration dataset. For example, on a standard 7B parameter model, GPTQ can quantize to 4-bit in under an hour on a single GPU, achieving a perplexity increase of less than 0.5 points on WikiText-2. This makes it the pragmatic choice for rapid, offline compression where a small, generic calibration set is acceptable. AWQ takes a different approach by protecting salient weights identified through activation statistics. This results in a superior accuracy-efficiency trade-off, often matching or exceedin\n...\neight quantization and AWQ's activation-aware methodology for compressing LLMs to 4-bit precision. 4-bit GPTQ excels at one-shot, post-training quantization because it leverages an approximate second-order Hessian-based method to compress weights without retraining. For example, GPTQ can quantize a 13B-parameter model in roughly 4 GPU hours on a single NVIDIA A100, achieving perplexity scores within 1% of the original FP16 baseline on WikiText-2. This makes it a highly practical choice for teams that need to quickly shrink a model for deployment on CUDA-based edge hardware like the NVIDIA Jetson Orin, where the llama.cpp and AutoGPTQ ecosystems provide mature, optimized inference kernels. 4-",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "4-bit GPTQ vs AWQ: LLM Quantization Guide | Inference Systems",
+   "source": "https://inferensys.com/differences/edge-ai-and-real-time-on-device-processing/on-device-model-optimization-toolkits/4-bit-gptq-vs-4-bit-awq-llm-quantization-formats",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ }
+]

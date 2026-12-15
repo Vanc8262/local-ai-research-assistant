@@ -1,0 +1,698 @@
+{
+  "summary": {
+    "statements": 32,
+    "cited": 32,
+    "uncited": 0,
+    "supported": 32,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "SHAP (SHapley Additive exPlanations) provides a robust and sound method to interpret model predictions by making attributes of importance scores to input features .",
+      "raw": "SHAP (SHapley Additive exPlanations) provides a robust and sound method to interpret model predictions by making attributes of importance scores to input features [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It helps understand how a machine learning model makes decisions by telling us how much each input (feature) is helping or hurting the final prediction .",
+      "raw": "It helps understand how a machine learning model makes decisions by telling us how much each input (feature) is helping or hurting the final prediction [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The main idea is to fairly distribute the \"payout\" (the prediction) among all features based on their contribution .",
+      "raw": "The main idea is to fairly distribute the \"payout\" (the prediction) among all features based on their contribution [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "SHAP assigns each input feature a contribution value such that the contributions sum to the difference between the model's output on that instance and a chosen baseline .",
+      "raw": "SHAP assigns each input feature a contribution value such that the contributions sum to the difference between the model's output on that instance and a chosen baseline [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Positive contributions push the prediction above the baseline; negative contributions pull it below .",
+      "raw": "Positive contributions push the prediction above the baseline; negative contributions pull it below [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On each feature of a ML model, a Shapley value can be computed to explain how that feature contributed to the difference between the model's prediction for an example and the baseline (average or expected) model prediction .",
+      "raw": "On each feature of a ML model, a Shapley value can be computed to explain how that feature contributed to the difference between the model's prediction for an example and the baseline (average or expected) model prediction [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Short for Shapley Additive exPlanations, SHAP values are the numeric outputs of an explainability method rooted in cooperative game theory .",
+      "raw": "Short for Shapley Additive exPlanations, SHAP values are the numeric outputs of an explainability method rooted in cooperative game theory [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Imagine each feature is a player joining a coalition to produce a payout equal to the model prediction .",
+      "raw": "Imagine each feature is a player joining a coalition to produce a payout equal to the model prediction [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Shapley values fairly divide the payout across players by averaging marginal contributions across all orderings in which players can arrive .",
+      "raw": "Shapley values fairly divide the payout across players by averaging marginal contributions across all orderings in which players can arrive [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "SHAP adapts that idea to ML: coalitions correspond to subsets of features present vs replaced with background values .",
+      "raw": "SHAP adapts that idea to ML: coalitions correspond to subsets of features present vs replaced with background values [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Shapley value for a feature is its average marginal effect on the prediction as features are added in different orders .",
+      "raw": "The Shapley value for a feature is its average marginal effect on the prediction as features are added in different orders [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "SHAP values are model-agnostic, so they work with any machine learning model instead of a specific algorithm .",
+      "raw": "SHAP values are model-agnostic, so they work with any machine learning model instead of a specific algorithm [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Common examples include linear regression, decision trees, random forests, gradient boosting models, and neural networks .",
+      "raw": "Common examples include linear regression, decision trees, random forests, gradient boosting models, and neural networks [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "SHAP complements drift monitoring: attributions explain a score; distribution metrics show whether inputs moved .",
+      "raw": "SHAP complements drift monitoring: attributions explain a score; distribution metrics show whether inputs moved [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "SHAP assigns one number per feature for a given prediction .",
+      "raw": "SHAP assigns one number per feature for a given prediction [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sum those numbers and you recover the difference between the model output on that row and the baseline output the explainer uses .",
+      "raw": "Sum those numbers and you recover the difference between the model output on that row and the baseline output the explainer uses [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Changing the baseline changes the values .",
+      "raw": "Changing the baseline changes the values [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The utility of Shapley Additive Explanations (SHAP values) is to understand how each feature contributes to a model's prediction .",
+      "raw": "The utility of Shapley Additive Explanations (SHAP values) is to understand how each feature contributes to a model's prediction [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For some objectives, such as regression with RMSE as an objective function, SHAP values are in the native units of the label values .",
+      "raw": "For some objectives, such as regression with RMSE as an objective function, SHAP values are in the native units of the label values [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As you will see below, this is not the case for all objective functions .",
+      "raw": "As you will see below, this is not the case for all objective functions [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In particular, Tweedie regression objectives do not yield SHAP values in native units .",
+      "raw": "In particular, Tweedie regression objectives do not yield SHAP values in native units [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This is a problem for interpretation, as we would want to know how housing costs are impacted by features in terms of +/- dollars .",
+      "raw": "This is a problem for interpretation, as we would want to know how housing costs are impacted by features in terms of +/- dollars [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "SHAP values come with the black box local estimation advantages of LIME, but also come with theoretical guarantees about consistency and local accuracy from game theory .",
+      "raw": "SHAP values come with the black box local estimation advantages of LIME, but also come with theoretical guarantees about consistency and local accuracy from game theory [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The difference between the prediction and the average prediction is fairly distributed among the features values of the instance - the shapley efficiency property .",
+      "raw": "The difference between the prediction and the average prediction is fairly distributed among the features values of the instance - the shapley efficiency property [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This property sets the Shapley value apart from other methods like LIME .",
+      "raw": "This property sets the Shapley value apart from other methods like LIME [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "LIME does not guarantee to perfectly distribute the effects .",
+      "raw": "LIME does not guarantee to perfectly distribute the effects [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Time-series models have adapted this framework into Temporal SHAP, which adapts Shapley value calculations to assign importance scores to individual time steps in a sequence model's prediction .",
+      "raw": "Time-series models have adapted this framework into Temporal SHAP, which adapts Shapley value calculations to assign importance scores to individual time steps in a sequence model's prediction [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Temporal SHAP is an explainability method that computes the marginal contribution of each time step to a model's output by treating the sequence as a cooperative game .",
+      "raw": "Temporal SHAP is an explainability method that computes the marginal contribution of each time step to a model's output by treating the sequence as a cooperative game [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It extends the classic SHAP framework by structuring the feature space to respect temporal ordering, ensuring that the removal or masking of a time step is evaluated in the context of all possible subsequence coalitions .",
+      "raw": "It extends the classic SHAP framework by structuring the feature space to respect temporal ordering, ensuring that the removal or masking of a time step is evaluated in the context of all possible subsequence coalitions [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike static feature attribution, Temporal SHAP accounts for autocorrelation and lagged dependencies by using structured background data or dynamic masking strategies .",
+      "raw": "Unlike static feature attribution, Temporal SHAP accounts for autocorrelation and lagged dependencies by using structured background data or dynamic masking strategies [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "DynSHAP is a SHAP framework suited specifically for dynamic survival analysis by treating time-feature pairs as players in the Shapley game .",
+      "raw": "DynSHAP is a SHAP framework suited specifically for dynamic survival analysis by treating time-feature pairs as players in the Shapley game [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The D-SHAP framework transcends simple feature aggregation by reconstructing continuous importance trajectories, enabling the identification of critical temporal windows and aligning model interpretability with the phase-dependent dynamics of batch processes .",
+      "raw": "The D-SHAP framework transcends simple feature aggregation by reconstructing continuous importance trajectories, enabling the identification of critical temporal windows and aligning model interpretability with the phase-dependent dynamics of batch processes [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "SHAP (SHapley Additive exPlanations) provides a robust and sound method to interpret model predictions by making attributes of importance scores to input features .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938947,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It helps understand how a machine learning model makes decisions by telling us how much each input (feature) is helping or hurting the final prediction .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975901,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The main idea is to fairly distribute the \"payout\" (the prediction) among all features based on their contribution .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957774,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SHAP assigns each input feature a contribution value such that the contributions sum to the difference between the model's output on that instance and a chosen baseline .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968738,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Positive contributions push the prediction above the baseline; negative contributions pull it below .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958505,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On each feature of a ML model, a Shapley value can be computed to explain how that feature contributed to the difference between the model's prediction for an example and the baseline (average or expected) model prediction .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947089,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Short for Shapley Additive exPlanations, SHAP values are the numeric outputs of an explainability method rooted in cooperative game theory .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965515,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Imagine each feature is a player joining a coalition to produce a payout equal to the model prediction .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.849; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.848694,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Shapley values fairly divide the payout across players by averaging marginal contributions across all orderings in which players can arrive .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908863,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SHAP adapts that idea to ML: coalitions correspond to subsets of features present vs replaced with background values .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931874,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Shapley value for a feature is its average marginal effect on the prediction as features are added in different orders .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952346,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SHAP values are model-agnostic, so they work with any machine learning model instead of a specific algorithm .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941126,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Common examples include linear regression, decision trees, random forests, gradient boosting models, and neural networks .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.915; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.915382,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SHAP complements drift monitoring: attributions explain a score; distribution metrics show whether inputs moved .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928295,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SHAP assigns one number per feature for a given prediction .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972743,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sum those numbers and you recover the difference between the model output on that row and the baseline output the explainer uses .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.9454,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Changing the baseline changes the values .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95184,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The utility of Shapley Additive Explanations (SHAP values) is to understand how each feature contributes to a model's prediction .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955708,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For some objectives, such as regression with RMSE as an objective function, SHAP values are in the native units of the label values .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959005,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As you will see below, this is not the case for all objective functions .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.836; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.835885,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In particular, Tweedie regression objectives do not yield SHAP values in native units .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949853,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This is a problem for interpretation, as we would want to know how housing costs are impacted by features in terms of +/- dollars .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.783; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.782851,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SHAP values come with the black box local estimation advantages of LIME, but also come with theoretical guarantees about consistency and local accuracy from game theory .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.800; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.799684,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The difference between the prediction and the average prediction is fairly distributed among the features values of the instance - the shapley efficiency property .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.886; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.885807,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This property sets the Shapley value apart from other methods like LIME .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92335,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "LIME does not guarantee to perfectly distribute the effects .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921205,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Time-series models have adapted this framework into Temporal SHAP, which adapts Shapley value calculations to assign importance scores to individual time steps in a sequence model's prediction .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905722,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Temporal SHAP is an explainability method that computes the marginal contribution of each time step to a model's output by treating the sequence as a cooperative game .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953595,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It extends the classic SHAP framework by structuring the feature space to respect temporal ordering, ensuring that the removal or masking of a time step is evaluated in the context of all possible subsequence coalitions .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963059,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike static feature attribution, Temporal SHAP accounts for autocorrelation and lagged dependencies by using structured background data or dynamic masking strategies .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949483,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "DynSHAP is a SHAP framework suited specifically for dynamic survival analysis by treating time-feature pairs as players in the Shapley game .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922031,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The D-SHAP framework transcends simple feature aggregation by reconstructing continuous importance trajectories, enabling the identification of critical temporal windows and aligning model interpretability with the phase-dependent dynamics of batch processes .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.867; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.866729,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

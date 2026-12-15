@@ -1,0 +1,164 @@
+[
+ {
+  "title": "[2607.08057] Towards Efficient Large Language Model Serving: A Survey ...",
+  "url": "https://arxiv.org/abs/2607.08057",
+  "snippet": "Despite the rapid advancements of large language models (LLMs), LLM serving systems remain memory-intensive and costly. The key-value (KV) cache, which stores KV tensors during autoregressive decoding, is crucial for enabling low-latency, high-throughput LLM inference serving. In this survey, we focus on system-aware KV infrastructure for serving LLMs (abbreviated as sKis). We revisit recent ...\n...\nrving: A Survey on System-Aware KV Cache Optimization, by Jiantong Jiang and 3 other authors View",
+  "full_content": "Despite the rapid advancements of large language models (LLMs), LLM serving systems remain memory-intensive and costly. The key-value (KV) cache, which stores KV tensors during autoregressive decoding, is crucial for enabling low-latency, high-throughput LLM inference serving. In this survey, we focus on system-aware KV infrastructure for serving LLMs (abbreviated as sKis). We revisit recent ...\n...\nrving: A Survey on System-Aware KV Cache Optimization, by Jiantong Jiang and 3 other authors View PDF HTML (experimental) Abstract: Despite the rapid advancements of large language models (LLMs), LLM serving systems remain memory-intensive and costly. The key-value (KV) cache, which stores KV tensors during autoregressive decoding, is crucial for enabling low-latency, high-throughput LLM inference serving. In this survey, we focus on system-aware KV infrastructure for serving LLMs (abbreviated as sKis). We revisit recent work from a system behavior perspective, organizing existing efforts into three dimensions: execution and scheduling (temporal), placement and migration (spatial), and repre\n...\n[2607.08057] Towards Efficient Large Language Model Serving: A Survey on System-Aware KV Cache Optimization Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2607.08057 (cs) [Submitted on 9 Jul 2026] Title: Towards Efficient Large Language Model Serving: A Survey on System-Aware KV Cache Optimization Authors: Jiantong Jiang , Peiyu Yang , Rui Zhang , Feng Liu View a PDF of the paper titled Towards Efficient Large Language Model Serving: A Survey on System-Aware KV Cache Optimization, by Jiantong Jiang and 3 other authors View PDF HTML (experimental) Abstract: Despite the rapid advancements of large language models (LLMs), LLM \n...\nfindings-acl.1916 Focus to learn more DOI(s) linking to related resources Submission history From: Jiantong Jiang [ view email ] [v1] Thu, 9 Jul 2026 02:11:18 UTC (614 KB) Full-text links: Access Paper: View a PDF of the paper titled Towards Efficient Large Language Model Serving: A Survey on System-Aware KV Cache Optimization, by Jiantong Jiang and 3 other authors View PDF HTML (experimental) TeX Source view license Additional Features Audio Summary Current browse context: cs.LG < prev | next > new | recent | 2026-07 Change to browse by: cs cs.AI cs.CL References & Citations SciX Google Scholar Semantic Scholar export BibTeX citation Loading... BibTeX formatted citation × loading... Data pr",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2607.08057] Towards Efficient Large Language Model Serving: A Survey ...",
+   "source": "https://arxiv.org/abs/2607.08057",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "KV Cache Optimization Strategies for Scalable and Efficient LLM Inference",
+  "url": "https://arxiv.org/pdf/2603.20397",
+  "snippet": "However, its memory footprint scales linearly with context length, imposing critical bottlenecks on GPU memory capacity, memory bandwidth, and inference throughput as production LLMs push context windows from thousands to millions of tokens. Efficient KV cache management has thus become a first-order challenge for scalable LLM deployment.",
+  "full_content": "However, its memory footprint scales linearly with context length, imposing critical bottlenecks on GPU memory capacity, memory bandwidth, and inference throughput as production LLMs push context windows from thousands to millions of tokens. Efficient KV cache management has thus become a first-order challenge for scalable LLM deployment.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "KV Cache Optimization Strategies for Scalable and Efficient LLM Inference",
+   "source": "https://arxiv.org/pdf/2603.20397",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "The Ultimate Guide to KV Cache Optimization for LLM Inference (2026)",
+  "url": "https://www.gpuyard.com/tutorials/howto/optimize-kv-cache/",
+  "snippet": "Learn how to optimize KV Cache for LLM inference using PagedAttention, quantization, and vLLM to reduce VRAM bottlenecks and prevent OOM errors.\n...\nThe Ultimate Guide to KV Cache Optimization for LLM Inference (2026) | GPUYard The Ultimate Guide to KV Cache Optimization for LLM Inference (2026) This guide breaks down the math behind KV cache growth, the optimization techniques that keep it under control, and a working PagedAttention setup using vLLM to prevent OOM errors and maximize your GPU's",
+  "full_content": "Learn how to optimize KV Cache for LLM inference using PagedAttention, quantization, and vLLM to reduce VRAM bottlenecks and prevent OOM errors.\n...\nThe Ultimate Guide to KV Cache Optimization for LLM Inference (2026) | GPUYard The Ultimate Guide to KV Cache Optimization for LLM Inference (2026) This guide breaks down the math behind KV cache growth, the optimization techniques that keep it under control, and a working PagedAttention setup using vLLM to prevent OOM errors and maximize your GPU's serving capacity. 1. Introduction: The VRAM Bottleneck in AI Agents As highlighted in our 2026 Guide to Scaling LLM Inference , memory bandwidth is the primary bottleneck. What exactly is KV Cache? KV (Key-Value) cache is the memory a Large Language Model uses during inference to store the key and value tensors of previously processed tokens By c\n...\nthe primary bottleneck. What exactly is KV Cache? KV (Key-Value) cache is the memory a Large Language Model uses during inference to store the key and value tensors of previously processed tokens By caching these representations, the model avoids recomputing attention for the entire sequence at each step, significantly accelerating generation while consuming substantial VRAM. KV cache is the memory an LLM uses during inference to store the key and value tensors from every previously processed token, so the model doesn't have to recompute attention over the full sequence at each new step. It grows linearly with batch size and context length, and on long-running agent workloads it typically co\n...\n'll need a CUDA-capable GPU, a recent NVIDIA driver, and Python 3.9+. bash Copy pip install vllm Verify the install and check GPU visibility: bash Copy python -c \"import vllm; print(vllm.__version__)\" nvidia-smi Step 2: Starting the Inference Server vLLM's OpenAI-compatible server enables PagedAttention by default — there's no separate flag to turn it on, since it's the core memory manager. Start the server with a target model: bash Copy vllm serve meta-llama/Llama-2-70b-chat-hf \\ --gpu-memory-utilization 0.90 \\ --max-model-len 32768 \\ --dtype float16 --gpu-memory-utilization controls how much of the GPU's VRAM vLLM reserves for model weights plus the paged KV cache pool. --max-model-len cap",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The Ultimate Guide to KV Cache Optimization for LLM Inference (2026)",
+   "source": "https://www.gpuyard.com/tutorials/howto/optimize-kv-cache/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "KV Cache Management 2026: FP8 KV, MoE Memory Profiles, CPU/NVMe Offload ...",
+  "url": "https://kga-it.com/en/blog/ml-inference-kv-cache-management-2026",
+  "snippet": "The definitive 2026 guide to KV cache in LLM serving. FP8 KV quality tradeoffs, MoE routing memory profiles, paging, CPU/NVMe offloading, LMCache vs SGLang RadixAttention benchmarks, and fairness in multi-tenant isolation.\n...\nenant KV quota, with LRU for quota overflows, but capping any single tenant at 50% during normal operation. SLA tiering : premium tenants get guaranteed HBM residency; basic tenants are deprioritized to CPU/NVMe offload. Both vLLM and SGLang have pluggable schedulers for i",
+  "full_content": "The definitive 2026 guide to KV cache in LLM serving. FP8 KV quality tradeoffs, MoE routing memory profiles, paging, CPU/NVMe offloading, LMCache vs SGLang RadixAttention benchmarks, and fairness in multi-tenant isolation.\n...\nenant KV quota, with LRU for quota overflows, but capping any single tenant at 50% during normal operation. SLA tiering : premium tenants get guaranteed HBM residency; basic tenants are deprioritized to CPU/NVMe offload. Both vLLM and SGLang have pluggable schedulers for implementing custom policies. Visibility : a Prometheus exporter dashboarding per-tenant KV hit rate, eviction rate, and quota utilization allows billing and capacity planning to stay in sync. KGA's standard stack visualizes this in Grafana. Configuration Example: vLLM + LMCache + FP8 KV ```python from vllm import LLM from lmcache.integration.vllm import LMCacheConnector llm = LLM( model=\"Qwen/Qwen3-72B-Instruct\", tensor_par\n...\n, and multi-tenant isolation into a single design framework. FP8 KV Cache Quality Tradeoffs FP8 KV (typically E5M2 or E4M3) cuts HBM usage in half compared to FP16. Concerns about output quality degradation were prominent in 2025, but by 2026 both the research literature and internal benchmarks have converged on a consensus: \"with the right quantization scheme, quality loss stays within 0.5%.\" Recommendations: E5M2 (5 exp, 2 mantissa) : wider dynamic range, stronger on long context and multilingual workloads. Slightly larger precision loss than E4M3, but fewer hallucination-style failures. E4M3 (4 exp, 3 mantissa) : more mantissa bits, more precision. Well-suited for code generation and math\n...\nert parameters dominate HBM at first, but under long-context operation KV overtakes them. Three MoE-specific KV design points matter. First, MLA (Multi-head Latent Attention) models learn a compressed KV representation during training, shrinking KV capacity by over 70% compared to equivalent dense models. This dramatically reduces serving cost for DeepSeek-V3 and Qwen3-MoE lineage models. Second, mixing expert parallelism (GPU-level expert placement) with tensor parallelism (KV cache placement) creates load imbalance where some GPUs' KV overflows first. EP and TP must be cleanly separated, with KV distributed uniformly across all GPUs. Third, expert activation has hot/cold patterns — certain",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "KV Cache Management 2026: FP8 KV, MoE Memory Profiles, CPU/NVMe Offload ...",
+   "source": "https://kga-it.com/en/blog/ml-inference-kv-cache-management-2026",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "LLM KV Cache Compression: Quantization, Eviction &",
+  "url": "https://www.probackend.com/ai-infrastructure/llm-kv-cache-compression-techniques-2026",
+  "snippet": "KV cache compression techniques address this bottleneck by compressing or efficiently managing the cache without significantly compromising model quality. This article surveys three major families of approaches that have matured in 2026: Quantization — Reducing the bit width of keys and values (e.g., 4-bit AWQ/GPTQ/TurboQuant)\n...\nLLM KV Cache Compression: Quantization, Eviction & · ProBackend LLM KV Cache Compression: Quantization, Eviction & Paging Strategies for Cost-Throughput Optimization i",
+  "full_content": "KV cache compression techniques address this bottleneck by compressing or efficiently managing the cache without significantly compromising model quality. This article surveys three major families of approaches that have matured in 2026: Quantization — Reducing the bit width of keys and values (e.g., 4-bit AWQ/GPTQ/TurboQuant)\n...\nLLM KV Cache Compression: Quantization, Eviction & · ProBackend LLM KV Cache Compression: Quantization, Eviction & Paging Strategies for Cost-Throughput Optimization in 2026 AI Infrastructure · 21 Jun · 11 min read · By ProBackend Editorial A technical survey of KV cache compression techniques in 2026—quantization (4-bit AWQ/GPTQ/TurboQuant), eviction policies (RL-based KVP, attention-weighted AWE/SLIDE), and paging (PagedAttention)—with benchmarks on memory reduction (55-80%), capacity gains (2.3-3.7x), and throughput-latency tradeoffs for cost optimization. Introduction: Why KV Cache Compression Matters in 2026 Large Language Models (LLMs) have grown exponentially in parameter count and co\n...\nmarization Throughput : 2.3x improvement due to reduced memory pressure and faster attention RL-based KVP (KV Policy) A more recent approach from researchers at UC Berkeley and Meta [4] frames eviction as a reinforcement learning problem. The agent (the eviction policy) observes the current KV cache state and decides which tokens to evict or compress. Key innovations in 2026's RL-KVP: Reward shaping : Combines downstream task quality (e.g., answer accuracy), memory usage, and inference latency into a multi-objective reward Meta-learning initialization : Policies are pre-trained across multiple LLM architectures, enabling rapid adaptation to new models Hybrid policy : Combines learned policie\n...\ned June 2026. Introduction: Why KV Cache Compression Matters in 2026 On this page Introduction: Why KV Cache Compression Matters in 2026 Quantization: Compressing KV Tensors to 4-bit Precision 4-bit AWQ (Activation-Aware Quantization) GPTQ for KV Cache TurboQuant: The 2026 Breakthrough Quantization Tradeoffs Summary Eviction Policies: Managing KV Cache Growth with Intelligence The Problem: Unbounded Context Growth SLIDE: Selective Long-Context Decoding with Dynamic Eviction RL-based KVP (KV Policy) Attention-Weighted Eviction (AWE) Eviction Tradeoffs Summary Paging: PagedAttention and Beyond The Problem with Contiguous KV Cache PagedAttention: Non-Contiguous KV Cache Continuous Batching Inte",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "LLM KV Cache Compression: Quantization, Eviction &",
+   "source": "https://www.probackend.com/ai-infrastructure/llm-kv-cache-compression-techniques-2026",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "KV Cache Memory for LLM Inference - Interactive",
+  "url": "https://mbrenndoerfer.com/writing/kv-cache-memory-calculation-llm-inference-gpu",
+  "snippet": "Calculate KV cache memory requirements for transformer models. Topics include batch size, context length, GQA optimization, and GPU deployment planning.\n...\nKV Cache Memory for LLM Inference - Interactive Book contents Language AI Handbook 67 parts · 513 chapters View the whole book → Active chapter 314 of 513 Sections KV Cache Memory Sections in this chapter 14 Ch. 314 KV Cache Memory 1 / 14 Part 42 of 67 · Inference Optimization Chapter 314 KV Cache Memory Reading the full chapter · 14 section",
+  "full_content": "Calculate KV cache memory requirements for transformer models. Topics include batch size, context length, GQA optimization, and GPU deployment planning.\n...\nKV Cache Memory for LLM Inference - Interactive Book contents Language AI Handbook 67 parts · 513 chapters View the whole book → Active chapter 314 of 513 Sections KV Cache Memory Sections in this chapter 14 Ch. 314 KV Cache Memory 1 / 14 Part 42 of 67 · Inference Optimization Chapter 314 KV Cache Memory Reading the full chapter · 14 sections · 52 min 14 sections · 52 min Browse the book Book contents Loading contents… View the whole book → All 14 sections · 52 min read Track your reading progress Sign in to mark sections as read. Reading settings Definitions, links & notes Definitions Choose how many terms have tooltips. Beginner Intermediate Expert Off Article links Make inline references \n...\nelections KV Cache Memory Link Copied In the previous chapter, we saw how the KV cache eliminates redundant computation during autoregressive generation by storing keys and values from previous tokens. This memory-compute tradeoff is fundamental to efficient inference : instead of recomputing key and value projections for every token at every generation step, we store them once and read them back later. The savings in computation are real and substantial. But every saved computation comes with a cost in memory, and that cost compounds quickly as sequences grow longer and models grow larger. Understanding exactly how much memory the KV cache requires is essential for deployment planning. A se\n...\n. 14 Speculative Decoding Math: Algorithms & Speedup Limits Covers the mathematical framework for speculative decoding, including the exact acceptance criterion, rejection sampling logic. 52 min read Written by Michael Brenndoerfer Learn more about Michael Full bio Cite or share Copy citation Copy link All citation formats About the author Reference Citation details Cite or share this article. BIBTEX Academic Copy @misc{brenndoerfer2026kvcache-2, author = {Michael Brenndoerfer}, title = {KV Cache Memory for LLM Inference}, year = {2026}, url = {https://mbrenndoerfer.com/writing/kv-cache-memory-calculation-llm-inference-gpu}, organization = {mbrenndoerfer.com}, note = {Accessed: 2026-12-14} }",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "KV Cache Memory for LLM Inference - Interactive",
+   "source": "https://mbrenndoerfer.com/writing/kv-cache-memory-calculation-llm-inference-gpu",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling …",
+  "url": "https://arxiv.org/abs/2511.02230",
+  "snippet": "KV cache management is essential for efficient LLM inference. To maximize utilization, existing inference engines evict finished requests' KV cache if new…\n...\nChen , Hangrui Zhou , Huanchen Zhang , Alvin Cheung , Joseph Gonzalez , Ion Stoica View a PDF of the paper titled Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live, by Hanchen Li and 10 other authors View PDF HTML (experimental) Abstract: KV cache management is essential for efficient LLM inference",
+  "full_content": "KV cache management is essential for efficient LLM inference. To maximize utilization, existing inference engines evict finished requests' KV cache if new…\n...\nChen , Hangrui Zhou , Huanchen Zhang , Alvin Cheung , Joseph Gonzalez , Ion Stoica View a PDF of the paper titled Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live, by Hanchen Li and 10 other authors View PDF HTML (experimental) Abstract: KV cache management is essential for efficient LLM inference. To maximize utilization, existing inference engines evict finished requests' KV cache if new requests are waiting. This policy breaks for agentic workloads, which interleave LLM calls with tools, introducing pauses that prevent effective KV reuse across turns. Since many tool calls have much shorter durations than human response multi-turn chatbot, it woul\n...\nhich interleave LLM calls with tools, introducing pauses that prevent effective KV reuse across turns. Since many tool calls have much shorter durations than human response multi-turn chatbot, it would be promising to retain the KV cache in during these tools. However, many challenges remain. First, we need to consider both the potential cost of recomputation or reloading (if offloading enabled) as well as the increasing queueing delays after eviction from GPU. Second, due to the internal variance of tool call durations, the method needs to remain robust under limited predictability of tool call durations. We present Continnum, a serving system to optimize job completion time for multi-turn \n...\nhe KV cache can be automatically evicted to free up GPU memory, providing robust performance under edge cases. When combined with program-level first-come-first-serve, Continnum preserves multi-turn continuity, and reduces delay for agentic workflows. Evaluations on real-world agents (SWE-Bench, BFCL, OpenHand) with Llama-3.1 8B/70B, Gemma-3 12B, and GLM-4.5 355B shows that Continnum improves the average job completion times by over 8x while improving throughput. Subjects: Operating Systems (cs.OS) ; Artificial Intelligence (cs.AI); Networking and Internet Architecture (cs.NI) Cite as: arXiv:2511.02230 [cs.OS] (or arXiv:2511.02230v7 [cs.OS] for this version) https://doi.org/10.48550/arXiv.25",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling …",
+   "source": "https://arxiv.org/abs/2511.02230",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "What is the complete formula to get LLM VRAM usage?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/48472/what-is-the-complete-formula-to-get-llm-vram-usage",
+  "snippet": "...\n...\nr \"batch-size\" limit) ATT: Type of attention used (Full attention, Flash attention...) Other I understand how the usual formula I can find around Space = ((P × 4Bytes) / (32 / Q)) × overhead does describe some part of the picture, but does not give the full idea down to the details. large-language-models attention gpu memory edited Jan 27 '26 at 07:15 Mr. AI Cool 1,973 5 23 asked Apr 30 '25 at 15:32 rikyeah 141 2 4Bytes = 32 bit , you can just do P x Q , then you can use another quantiza",
+  "full_content": "...\n...\nr \"batch-size\" limit) ATT: Type of attention used (Full attention, Flash attention...) Other I understand how the usual formula I can find around Space = ((P × 4Bytes) / (32 / Q)) × overhead does describe some part of the picture, but does not give the full idea down to the details. large-language-models attention gpu memory edited Jan 27 '26 at 07:15 Mr. AI Cool 1,973 5 23 asked Apr 30 '25 at 15:32 rikyeah 141 2 4Bytes = 32 bit , you can just do P x Q , then you can use another quantization for the tokens, and if you preload the KV Cache, you will have to account for the number of KV tensors your model requires (number of multi attention layers). That's why it's tough to come up with a spec\n...\nWhat is the complete formula to get LLM VRAM usage? - Artificial Intelligence Stack Exchange What is the complete formula to get LLM VRAM usage? Asked Apr 30 '25 at 15:32 Active Jun 26 '26 at 10:02 Viewed 371 times 4 I would like to find the GPU size required to run an hypothetical LLM, considering all possible factors, like: P: Model parameters (total or MoE active parameters) Q: Quantization bits C: Context length cap (from what I understand, the context can be capped to allow a sort of smaller \"batch-size\" limit) ATT: Type of attention used (Full attention, Flash attention...) Other I understand how the usual formula I can find around Space = ((P × 4Bytes) / (32 / Q)) × overhead does desc\n...\n the tokens, and if you preload the KV Cache, you will have to account for the number of KV tensors your model requires (number of multi attention layers). That's why it's tough to come up with a specific formula. – Alberto Apr 30 '25 at 20:12 1 Answers 1 0 (V)RAM requirement for inference: Model size < RAM requirements < Model size * 1.2 . https://huggingface.co/spaces/hf-accelerate/model-memory-usage is helpful, e.g.: answered May 02 '25 at 01:35 Franck Dernoncourt 4,266 2 23 43 1 If the questions are similar enough where you can post the exact same answer as to a different question , please vote to close as a duplicate instead of copy-pasting your answer over. – Mithical May 02 '25 at 08:",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is the complete formula to get LLM VRAM usage?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/48472/what-is-the-complete-formula-to-get-llm-vram-usage",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "LLM Inference Optimization 2026: Serving, Batching, KV Cache",
+  "url": "https://ailearningguides.com/llm-inference-optimization-2026-serving-batching-kv-cache/",
+  "snippet": "LLM inference optimization 2026: PagedAttention, continuous batching, quantization, speculative decoding, vLLM vs TensorRT-LLM, and production patterns.\n...\n autoregressive loop KV cache — what it is, why it dominates memory Continuous batching — beyond static batching PagedAttention and memory management Speculative decoding — draft models and accept/reject Quantization for inference — INT8, FP8, INT4, AWQ, GPTQ Long-context inference — chunking, sliding window, ring attention Multi-GPU and mul",
+  "full_content": "LLM inference optimization 2026: PagedAttention, continuous batching, quantization, speculative decoding, vLLM vs TensorRT-LLM, and production patterns.\n...\n autoregressive loop KV cache — what it is, why it dominates memory Continuous batching — beyond static batching PagedAttention and memory management Speculative decoding — draft models and accept/reject Quantization for inference — INT8, FP8, INT4, AWQ, GPTQ Long-context inference — chunking, sliding window, ring attention Multi-GPU and multi-node — tensor, pipeline, expert parallelism Caching strategies — prompt caching, prefix sharing, semantic cache Streaming inference and time-to-first-token Inference engines compared — vLLM, TensorRT-LLM, SGLang, TGI Hardware choices in 2026 — H100, H200, B200, MI300, Groq Production deployment — autoscaling, monitoring, SLOs Common mistakes in inferen\n...\nn, continuous batching, prefix caching, speculative decoding, quantization, disaggregated serving — have stabilized into a known toolkit, but applying them correctly takes engineering judgment that doesn’t come from reading marketing material. This eguide is the working engineer’s guide to LLM inference optimization in 2026: what each technique actually does, when it helps and when it doesn’t, what the production-grade serving stacks (vLLM, TensorRT-LLM, SGLang, TGI) get right, and how to measure whether your optimization is actually working. Written for ML platform engineers, infrastructure teams running self-hosted models, SREs scaling inference traffic, and technical architects choosing a\n...\ne whether your optimization is actually working. Written for ML platform engineers, infrastructure teams running self-hosted models, SREs scaling inference traffic, and technical architects choosing an inference stack. No assumption that you’ve already built one; every concept introduced before it’s used. Want the complete, hands-on version of this guide? Browse the Eguides → Table of Contents The inference cost reality in 2026 — why this matters Inference fundamentals — prefill, decode, and the autoregressive loop KV cache — what it is, why it dominates memory Continuous batching — beyond static batching PagedAttention and memory management Speculative decoding — draft models and accept/rej",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "LLM Inference Optimization 2026: Serving, Batching, KV Cache",
+   "source": "https://ailearningguides.com/llm-inference-optimization-2026-serving-batching-kv-cache/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ }
+]

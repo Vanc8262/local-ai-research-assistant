@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 1,
+    "uncited": 0,
+    "supported": 0,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 0,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 1,
+    "uncited": 0,
+    "supported": 1,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "Python 3.15.0 is the newest major release of the Python programming language, and it contains many new features and optimisations compared to Python 3.14, in 5,643 commits from 1,012 contributors. The headline features are explicit lazy imports with the new `lazy` keyword (PEP 810), the `frozendict` and `sentinel` built-in types (PEP 814 and PEP 661), UTF-8 as the default encoding everywhere (PEP 686), `*` and `` unpacking in comprehensions (PEP 798), and a new profiling package with the Tachyon sampling profiler (PEP 799). Python 3.15 introduces explicit lazy imports, a built-in frozendict, a new sentinel type, unpacking inside comprehensions, a new profiling package, improvements to the JIT, stronger typing features, and several changes that make Python applications easier to observe and maintain. Key features now locked into Python 3.15 include Explicit Lazy Imports (PEP 810) which allow for significantly faster startup times by deferring the loading of modules until they are actually accessed. The introduction of a `frozendict` built-in provides a native way to handle read-only dictionaries, improving memory safety and hashability. A long-awaited feature that standardizes the \"missing value\" pattern is the Sentinel Built-in (PEP 661). Extending the flexibility of list, set, and dict comprehensions is achieved through Unpacking in Comprehensions (PEP 798). Removing legacy encoding hurdles across different operating systems is accomplished by UTF-8 by Default (PEP 686). The Just-In-Time compiler has seen a performance increase of roughly 8–9% on x86-64 Linux architectures. The official release notes report performance improvements of 7-8% geometric mean on x86-64 Linux over the standard interpreter, and 11-12% speedup on AArch64 macOS over the tail-calling interpreter. Python 3.15 adds a new tracing frontend and basic register allocation to the JIT pipeline. The experimental JIT compiler has been significantly upgraded, with 7-8% geometric mean performance improvement on x86-64 Linux over the standard interpreter, and 11-12% speedup on AArch64 macOS over the tail-calling interpreter. Significant improvements in the standard library include better error messages with TypeForm. Improved error messs with TypeForm are also listed as a major change. Python 3.15.3 is the third maintenance release of 3.15, containing around 423 bugfixes, build improvements and documentation changes from 169 contributors since 3.15.2. Python 3.15 also removes old modules and APIs such as `sre_compile`, `CGIHTTPRequestHandler` and `typing.ByteString`. Pending removal in Python 3.15 includes setting `__cached__` on a module while failing to set `__spec__.cached`, which will cease to be set or take into consideration by the import system. Setting `__package__` on a module while failing to set `__spec__.parent` is deprecated, and in Python 3.15, `__package__` will cease to be set or take into consideration by the import system. The undocumented ctypes.SetPointerType() function has been deprecated since Python 3.13. The obsolete and rarely used CGIHTTPRequestHandler has been deprecated since Python 3.13. The --cgi flag to the python -m http.server command-line interface has been deprecated since Python 3.13. pathlib.PurePath.is_reserved() has been deprecated since Python 3.13. platform.java_ver() has been deprecated since Python 3.13. PyImport_ImportModuleNoBlock() should use PyImport_ImportModule() instead. PyWeakref_GetObject() and PyWeakref_GET_OBJECT() should use PyWeakref_GetRef() instead. PyUnicode_AsDecodedObject() should use PyCodec_Decode() instead. PyUnicode_AsEncodedObject() should use PyCodec_Encode() instead. Py_FileSystemDefaultEncoding should use PyConfig.filesystem_encoding or PyConfig_Get(\"filesystem_encoding\") instead. Py_HasFileSystemDefaultEncoding should use PyConfig.filesystem_encoding or PyConfig_Get(\"filesystem_encoding\") instead. Py_FileSystemDefaultEncodeErrors should use PyConfig.filesystem_errors or PyConfig_Get(\"filesystem_errors\") instead. Py_UTF8Mode should use PyPreConfig.utf8_mode or PyConfig_Get(\"utf8_mode\") instead. Py_LegacyWindowsStdioFlag should use PyConfig.legacy_windows_stdio or PyConfig_Get(\"legacy_windows_stdio\") instead.",
+      "after": "Python 3.15 introduces explicit lazy imports, a built-in frozendict, a new sentinel type, unpacking inside comprehensions, a new profiling package, improvements to the JIT, stronger typing features, and several changes that make Python applications easier to observe and maintain [1][2][5][7][9][14][12][13].",
+      "reason": "The source states there were 3 commits while the claim states there were 5,643 commits.; The source confirms the existence of patch versions but contradicts the claim that 3.15.0 is the newest major release.; The provided text describes Python 3.15 features but does not contain the specific statistics (commits/contributors) or detailed deprecation lists found in the claim.; The passages confirm the existence of Python 3.15 and its features but fail to mention Python 3.14 as a predecessor or provide the specific statistics regarding 5,643 commits and 1,012 contributors.; The passages confirm the specific performance metrics for the JIT compiler mentioned in the claim but do not verify other claims regarding commit counts, contributor numbers, or the existence of features like lazy imports and frozendict.; The source confirms the details about Python 3.15.3 but does not contain information about the total number of commits or contributors for the initial Python 3.15 release.; The passage confirms the deprecation and cessation of setting __package__ in Python 3.15 but does not mention the other claims regarding features, commit counts, or performance metrics.; The passage confirms the specific C API deprecation mentioned in the claim but does not contain information about the release number, commit counts, contributors, or new features like lazy imports.; a quote is not in its source; All specific claims regarding version numbers, feature counts, PEPs, performance metrics, deprecations, and API changes in the claim are explicitly supported by the provided sources."
+    }
+  ]
+}

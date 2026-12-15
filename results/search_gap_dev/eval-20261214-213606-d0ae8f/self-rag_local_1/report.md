@@ -1,0 +1,22 @@
+# How does Self-RAG differ from standard retrieval-augmented generation?
+
+Retrieval Augmented Generation combines a Large Language Model with an external knowledge source to improve response accuracy and reduce hallucinations [1]. In contrast, Self Reflective Retrieval Augmented Generation builds on this by letting the model decide when to retrieve information using reflection tokens [1]. Standard RAG approaches often involve indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary or if passages are relevant [6]. Self-RAG adaptsively retrieves passages on-demand instead of following a fixed policy [6]. Unlike standard RAG which relies on fixed policies, Self-RAG employs mechanisms like self-reflection tokens, sufficiency critics, and hidden-state introspection to determine when to search externally versus using parametric knowledge [3]. There are two types of Retrieval Tokens: [Retrieve] and [No Retrieval] [2]. Self-RAG also utilizes Critique Quality Tokens to indicate the relevance and supportiveness of generated responses relative to retrieved documents [2]. The system critiques its own generated responses to assess the quality and relevance of the retrieved documents and the generated response such that it is well supported by evidence from the retrieved document [1]. Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements [6]. Standard RAG systems may suffer from uncontrolled retrieval depth, reliance on fixed policies, and lack of self-awareness regarding knowledge sufficiency, deficits that Self-RAG techniques address by incorporating adaptive decision-making [3]. While standard RAG follows a canonical two-stage pipeline of fetching k documents followed by generation, Self-RAG integrates retrieval, generation, and self-reflection mechanisms into a single arbitrary LM [6]. This integration increases complexity compared to simpler RAG systems because it requires the model to generate and interpret reflection tokens [5]. The cost of the feedback loop inherent in Self-RAG includes added latency, added complexity, and added training or orchestration overhead [5]. Self-RAG enhances an LM's quality and factuality through retrieval and self-reflection rather than solely relying on parametric knowledge [6]. Empirical results demonstrate that Self-RAG enhances accuracy and efficiency across various tasks including open-domain QA, multimodal reasoning, and query optimization [3]. Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks [6]. It shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models [7]. However, Self-RAG can increase biases present in its training data [2]. Its mechanism may generate outputs that may not be supported by the provided documents, which happens when the system "overthinks" about the data [2]. If too many tokens are spent on self reflection instead of the main response, it may weaken the overall clarity and natural flow of the output [2]. Reliability depends on accurate retrieval decisions, and unnecessary retrieval wastes resources while missed retrieval causes incomplete answers [1].
+
+## Sources
+
+[1] Self RAG (Retrieval Augmented Generation) - GeeksforGeeks  
+    https://www.geeksforgeeks.org/artificial-intelligence/self-rag-retrieval-augmented-generation/
+[2] Self RAG (Retrieval Augmented Generation) - GeeksforGeeks  
+    https://www.geeksforgeeks.org/artificial-intelligence/self-rag-retrieval-augmented-generation/
+[3] Self-RAG: Adaptive Retrieval-Augmented Generation  
+    https://www.emergentmind.com/topics/self-rag
+[4] GitHub - AkariAsai/self-rag: This includes the original implementation ...  
+    https://github.com/AkariAsai/self-rag
+[5] Corrective RAG and Self-RAG: Architecture Patterns (2026)  
+    https://iotdigitaltwinplm.com/corrective-rag-self-rag-architecture-patterns-2026/
+[6] Self-RAG: Learning to Retrieve, Generate, and Critique through Self ...  
+    https://arxiv.org/abs/2310.11511
+[7] Self-RAG: Learning to Retrieve, Generate, and Critique through Self ...  
+    https://arxiv.org/abs/2310.11511
+[8] questions/tagged/embeddings_page=2  
+    http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/tagged/embeddings_page%3D2

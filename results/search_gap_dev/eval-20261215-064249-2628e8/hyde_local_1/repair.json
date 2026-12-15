@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 24,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 5,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.792,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 22,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Users ask questions in casual language while documents contain specialized terminology, abbreviations, or just different phrasing for the same concepts, causing vocabulary mismatch where the embedding similarity falls below retrieval thresholds .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.70, confidence 0.12); The passage explicitly states the claim regarding vocabulary mismatch caused by differences between user queries and document content."
+    },
+    {
+      "action": "removed",
+      "before": "This gap is especially pronounced in domain-specific corpora where users ask questions in casual language but documents contain specialized terminology .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The source explicitly states that the vocabulary mismatch gap is pronounced in domain-specific corpora because users use casual language while documents contain specialized terminology."
+    },
+    {
+      "action": "removed",
+      "before": "Given a query, HyDE first zero-shot instructs an instruction-following language model to generate a hypothetical document that captures relevance patterns but is unreal and may contain false details .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage explicitly states that HyDE uses a language model to generate an unreal hypothetical document that captures relevance patterns but may contain false details."
+    },
+    {
+      "action": "rewritten",
+      "before": "First, high-dimensional embeddings require significant computational resources which can limit deployment on edge devices or systems with tight memory budgets .",
+      "after": "high-dimensional embeddings require significant computational resources which can limit deployment on edge devices or systems with tight memory budgets [11].",
+      "reason": "the decider doubts it (p 0.69, confidence 0.11); The passage explicitly states that high computational resource requirements can limit deployment on edge devices or systems with tight memory budgets."
+    },
+    {
+      "action": "rewritten",
+      "before": "More dimensions allow models to memorize noise or idiosyncrasies in the training set rather than learning generalizable patterns, reducing model accuracy in production .",
+      "after": "More dimensions allow models to memorize noise or idiosyncrasies in the training set rather than learning generalizable patterns [11].",
+      "reason": "the decider doubts it (p 0.69, confidence 0.11); The passage explicitly states that more dimensions enable memorization of noise instead of generalizable patterns."
+    }
+  ]
+}

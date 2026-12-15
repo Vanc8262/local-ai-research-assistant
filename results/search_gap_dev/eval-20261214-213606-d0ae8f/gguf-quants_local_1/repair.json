@@ -1,0 +1,76 @@
+{
+  "before": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 7,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.667,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 17,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 17,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 17,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Q4_K_M, Q5_K_M, and Q8_0 denote specific quantization levels within the GGUF format where the name structure indicates the nominal bit depth, the quantization method, and the mix size.",
+      "after": "",
+      "reason": "The source explains the meaning of the suffixes (K, M, S) but does not explicitly confirm that Q5_K_M or Q8_0 follow the same specific naming structure regarding mix size as stated in the claim."
+    },
+    {
+      "action": "removed",
+      "before": "The prefix letter indicates the nominal bit depth, such as 4 for Q4_K_M and 8 for Q8_0 .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.23, confidence 0.22); The passage explicitly defines the number following 'Q' as the nominal bit depth."
+    },
+    {
+      "action": "cited",
+      "before": "The suffix letter describes the mix of precision used across the model's layers, where M stands for Medium and S for Small .",
+      "after": "The suffix letter describes the mix of precision used across the model's layers, where M stands for Medium and S for Small [1].",
+      "reason": "The text explicitly defines the suffix letters 'M' and 'S' as representing 'medium' and 'small' mix sizes based on how many tensors receive higher precision."
+    },
+    {
+      "action": "cited",
+      "before": "Q4_K_M stores about 4.9 bits per weight, whereas Q5_K_M stores about 5.7 bits per weight, and Q8_0 stores about 8.5 bits per weight .",
+      "after": "Q4_K_M stores about 4.9 bits per weight, whereas Q5_K_M stores about 5.7 bits per weight, and Q8_0 stores about 8.5 bits per weight [3].",
+      "reason": "The source explicitly states that the bits-per-weight figures come from the llama.cpp quantize table and provides the specific measured/estimated sizes corresponding to approximately 4.9, 5.7, and 8.5 bits per weight for Q4_K_M, Q5_K_M, and Q8_0 respectively."
+    },
+    {
+      "action": "cited",
+      "before": "For example, a Llama 3 8B model quantized as Q4_K_M is approximately 4.58 GiB, while the same model as Q8_0 is approximately 7.96 GiB .",
+      "after": "For example, a Llama 3 8B model quantized as Q4_K_M is approximately 4.58 GiB, while the same model as Q8_0 is approximately 7.96 GiB [1].",
+      "reason": "The source explicitly lists the file sizes for Llama-3.1-8B as 4.58 GB for Q4_K_M and 7.96 GB for Q8_0."
+    },
+    {
+      "action": "removed",
+      "before": "The loss in quality manifests as a measurable increase in perplexity compared to the full-precision model.",
+      "after": "",
+      "reason": "The source provides specific data showing a measurable increase in perplexity for quantized models compared to full precision, but the provided quote does not explicitly mention the 'full-precision model' as the baseline within the text string itself."
+    },
+    {
+      "action": "removed",
+      "before": "For a Llama 3 8B model, moving from Q4_K_M to Q8_0 raises perplexity by only 0.003, whereas moving to Q4_K_M raises it by 0.175 .",
+      "after": "",
+      "reason": "its rewrite failed too: the model's quote is not in the source: The passage explicitly lists these values as the perplexity increases for Q4_K_M and Q8_0 respectively."
+    }
+  ]
+}

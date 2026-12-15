@@ -1,0 +1,467 @@
+{
+  "summary": {
+    "statements": 21,
+    "cited": 21,
+    "uncited": 0,
+    "supported": 21,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Retrieval Augmented Generation combines a Large Language Model with an external knowledge source to improve response accuracy and reduce hallucinations .",
+      "raw": "Retrieval Augmented Generation combines a Large Language Model with an external knowledge source to improve response accuracy and reduce hallucinations [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, Self Reflective Retrieval Augmented Generation builds on this by letting the model decide when to retrieve information using reflection tokens .",
+      "raw": "In contrast, Self Reflective Retrieval Augmented Generation builds on this by letting the model decide when to retrieve information using reflection tokens [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard RAG approaches often involve indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary or if passages are relevant .",
+      "raw": "Standard RAG approaches often involve indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary or if passages are relevant [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Self-RAG adaptsively retrieves passages on-demand instead of following a fixed policy .",
+      "raw": "Self-RAG adaptsively retrieves passages on-demand instead of following a fixed policy [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike standard RAG which relies on fixed policies, Self-RAG employs mechanisms like self-reflection tokens, sufficiency critics, and hidden-state introspection to determine when to search externally versus using parametric knowledge .",
+      "raw": "Unlike standard RAG which relies on fixed policies, Self-RAG employs mechanisms like self-reflection tokens, sufficiency critics, and hidden-state introspection to determine when to search externally versus using parametric knowledge [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "There are two types of Retrieval Tokens: [Retrieve] and [No Retrieval] .",
+      "raw": "There are two types of Retrieval Tokens: [Retrieve] and [No Retrieval] [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Self-RAG also utilizes Critique Quality Tokens to indicate the relevance and supportiveness of generated responses relative to retrieved documents .",
+      "raw": "Self-RAG also utilizes Critique Quality Tokens to indicate the relevance and supportiveness of generated responses relative to retrieved documents [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The system critiques its own generated responses to assess the quality and relevance of the retrieved documents and the generated response such that it is well supported by evidence from the retrieved document .",
+      "raw": "The system critiques its own generated responses to assess the quality and relevance of the retrieved documents and the generated response such that it is well supported by evidence from the retrieved document [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements .",
+      "raw": "Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard RAG systems may suffer from uncontrolled retrieval depth, reliance on fixed policies, and lack of self-awareness regarding knowledge sufficiency, deficits that Self-RAG techniques address by incorporating adaptive decision-making .",
+      "raw": "Standard RAG systems may suffer from uncontrolled retrieval depth, reliance on fixed policies, and lack of self-awareness regarding knowledge sufficiency, deficits that Self-RAG techniques address by incorporating adaptive decision-making [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While standard RAG follows a canonical two-stage pipeline of fetching k documents followed by generation, Self-RAG integrates retrieval, generation, and self-reflection mechanisms into a single arbitrary LM .",
+      "raw": "While standard RAG follows a canonical two-stage pipeline of fetching k documents followed by generation, Self-RAG integrates retrieval, generation, and self-reflection mechanisms into a single arbitrary LM [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This integration increases complexity compared to simpler RAG systems because it requires the model to generate and interpret reflection tokens .",
+      "raw": "This integration increases complexity compared to simpler RAG systems because it requires the model to generate and interpret reflection tokens [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The cost of the feedback loop inherent in Self-RAG includes added latency, added complexity, and added training or orchestration overhead .",
+      "raw": "The cost of the feedback loop inherent in Self-RAG includes added latency, added complexity, and added training or orchestration overhead [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Self-RAG enhances an LM's quality and factuality through retrieval and self-reflection rather than solely relying on parametric knowledge .",
+      "raw": "Self-RAG enhances an LM's quality and factuality through retrieval and self-reflection rather than solely relying on parametric knowledge [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Empirical results demonstrate that Self-RAG enhances accuracy and efficiency across various tasks including open-domain QA, multimodal reasoning, and query optimization .",
+      "raw": "Empirical results demonstrate that Self-RAG enhances accuracy and efficiency across various tasks including open-domain QA, multimodal reasoning, and query optimization [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks .",
+      "raw": "Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models .",
+      "raw": "It shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, Self-RAG can increase biases present in its training data .",
+      "raw": "However, Self-RAG can increase biases present in its training data [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Its mechanism may generate outputs that may not be supported by the provided documents, which happens when the system \"overthinks\" about the data .",
+      "raw": "Its mechanism may generate outputs that may not be supported by the provided documents, which happens when the system \"overthinks\" about the data [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If too many tokens are spent on self reflection instead of the main response, it may weaken the overall clarity and natural flow of the output .",
+      "raw": "If too many tokens are spent on self reflection instead of the main response, it may weaken the overall clarity and natural flow of the output [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Reliability depends on accurate retrieval decisions, and unnecessary retrieval wastes resources while missed retrieval causes incomplete answers .",
+      "raw": "Reliability depends on accurate retrieval decisions, and unnecessary retrieval wastes resources while missed retrieval causes incomplete answers [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Retrieval Augmented Generation combines a Large Language Model with an external knowledge source to improve response accuracy and reduce hallucinations .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909205,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Self Reflective Retrieval Augmented Generation builds on this by letting the model decide when to retrieve information using reflection tokens .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.843; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.843325,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard RAG approaches often involve indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary or if passages are relevant .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.919; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918822,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Self-RAG adaptsively retrieves passages on-demand instead of following a fixed policy .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957752,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike standard RAG which relies on fixed policies, Self-RAG employs mechanisms like self-reflection tokens, sufficiency critics, and hidden-state introspection to determine when to search externally versus using parametric knowledge .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95789,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "There are two types of Retrieval Tokens: [Retrieve] and [No Retrieval] .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.980; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980376,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Self-RAG also utilizes Critique Quality Tokens to indicate the relevance and supportiveness of generated responses relative to retrieved documents .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.919579,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The system critiques its own generated responses to assess the quality and relevance of the retrieved documents and the generated response such that it is well supported by evidence from the retrieved document .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.902535,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969708,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard RAG systems may suffer from uncontrolled retrieval depth, reliance on fixed policies, and lack of self-awareness regarding knowledge sufficiency, deficits that Self-RAG techniques address by incorporating adaptive decision-making .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927836,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While standard RAG follows a canonical two-stage pipeline of fetching k documents followed by generation, Self-RAG integrates retrieval, generation, and self-reflection mechanisms into a single arbitrary LM .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.565; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.564777,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This integration increases complexity compared to simpler RAG systems because it requires the model to generate and interpret reflection tokens .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936987,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The cost of the feedback loop inherent in Self-RAG includes added latency, added complexity, and added training or orchestration overhead .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958203,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Self-RAG enhances an LM's quality and factuality through retrieval and self-reflection rather than solely relying on parametric knowledge .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93108,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Empirical results demonstrate that Self-RAG enhances accuracy and efficiency across various tasks including open-domain QA, multimodal reasoning, and query optimization .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955562,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, Self-RAG outperforms ChatGPT and retrieval-augmented Llama2-chat on Open-domain QA, reasoning and fact verification tasks .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.904; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.904487,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It shows significant gains in improving factuality and citation accuracy for long-form generations relative to these models .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917763,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, Self-RAG can increase biases present in its training data .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947504,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Its mechanism may generate outputs that may not be supported by the provided documents, which happens when the system \"overthinks\" about the data .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922454,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If too many tokens are spent on self reflection instead of the main response, it may weaken the overall clarity and natural flow of the output .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928273,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reliability depends on accurate retrieval decisions, and unnecessary retrieval wastes resources while missed retrieval causes incomplete answers .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940946,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

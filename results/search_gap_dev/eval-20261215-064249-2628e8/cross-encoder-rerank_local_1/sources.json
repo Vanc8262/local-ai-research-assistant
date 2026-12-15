@@ -1,0 +1,344 @@
+[
+ {
+  "title": "Advanced RAG Retrieval: Cross-Encoders & Reranking",
+  "url": "https://towardsdatascience.com/advanced-rag-retrieval-cross-encoders-reranking/",
+  "snippet": "A deep-dive and practical guide to cross-encoders, advanced techniques, and why your retrieval pipeline deserves a second pass.",
+  "full_content": "A deep-dive and practical guide to cross-encoders, advanced techniques, and why your retrieval pipeline deserves a second pass.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Advanced RAG Retrieval: Cross-Encoders & Reranking",
+   "source": "https://towardsdatascience.com/advanced-rag-retrieval-cross-encoders-reranking/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Building a Reranking Layer for RAG: Improving Retrieval Precision with ...",
+  "url": "https://www.wickedsmartdata.com/articles/building-a-reranking-layer-for-rag-improving-retrieval-precision-with-cross-encoders-and-llm-based-scoring",
+  "snippet": "Build a RAG reranking layer using cross-encoders and LLM scoring. Complete Python code, two-stage pipeline architecture, and retrieval evaluation with MRR and Recall@k.\n...\nactually deploy, and how to evaluate whether it's actually helping. What you'll learn: Why bi-encoder retrieval has fundamental precision limits and where rerankers fit in the retrieval stack How cross-encoder models work and how to implement one using sentence-transformers How to build an LLM-based reranker using relevance s",
+  "full_content": "Build a RAG reranking layer using cross-encoders and LLM scoring. Complete Python code, two-stage pipeline architecture, and retrieval evaluation with MRR and Recall@k.\n...\nactually deploy, and how to evaluate whether it's actually helping. What you'll learn: Why bi-encoder retrieval has fundamental precision limits and where rerankers fit in the retrieval stack How cross-encoder models work and how to implement one using sentence-transformers How to build an LLM-based reranker using relevance scoring prompts How to combine both approaches in a two-stage retrieval pipeline with configurable thresholds How to benchmark the before/after precision improvement and decide which reranker strategy is right for your use case Prerequisites You should be comfortable with: Python (intermediate level — list comprehensions, dataclasses, async basics) Core RAG concepts: chun\n...\ntural two-stage architecture: Stage 1 — Recall : Bi-encoder retrieval gets you the right neighborhood fast (top 20-50 candidates) Stage 2 — Precision : A reranker rescores those candidates and reorders them so the truly relevant chunks bubble to the top Key insight You're trading a small amount of latency in stage 2 to dramatically improve the quality of what your LLM actually sees. Given that your LLM call is already the most expensive part of the pipeline, this trade-off almost always makes sense. Setting Up the Pipeline Foundation Let's establish our working environment and base pipeline first. We'll build on this throughout the lesson. pip install sentence-transformers chromadb openai ti\n...\nranking layer for RAG. Here's what you now have in your toolkit: A cross-encoder reranker that jointly scores query-document pairs for much higher precision than embedding similarity alone An LLM-based reranker with parallel scoring and fallback logic, including a domain-adaptive variant that adjusts its relevance criteria by query type A two-stage pipeline with configurable strategies (none / cross-encoder / LLM / hybrid) and score-threshold filtering An evaluation harness using Recall@k and MRR to quantify whether your reranker is actually improving things The central lesson is architectural: retrieval and ranking are separate problems that deserve separate solutions. Your vector store is ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Building a Reranking Layer for RAG: Improving Retrieval Precision with ...",
+   "source": "https://www.wickedsmartdata.com/articles/building-a-reranking-layer-for-rag-improving-retrieval-precision-with-cross-encoders-and-llm-based-scoring",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "What Is Reranking? Cross-Encoders vs Bi-Encoders Explained",
+  "url": "https://www.bestaiweb.ai/cross-encoders-bi-encoders-and-listwise-scoring-prerequisites-and-building-blocks-of-reranking",
+  "snippet": "# Cross-Encoders, Bi-Encoders, and Listwise Scoring in Reranking\n## The two-stage architecture and why it cannot be collapsed\n### What are the main components of a two-stage retrieve-and-rerank pipeline?\nThe mechanical reason both stages exist is that the same query is scored twice, by two different models, and the cost-vs-quality trade is split between them. Running a cross-encoder over the entire corpus would buy higher precision at a latency cost no production system absorbs. Skipping the cro",
+  "full_content": "# Cross-Encoders, Bi-Encoders, and Listwise Scoring in Reranking\n## The two-stage architecture and why it cannot be collapsed\n### What are the main components of a two-stage retrieve-and-rerank pipeline?\nThe mechanical reason both stages exist is that the same query is scored twice, by two different models, and the cost-vs-quality trade is split between them. Running a cross-encoder over the entire corpus would buy higher precision at a latency cost no production system absorbs. Skipping the cross-encoder and ranking by vector distance alone would publish whatever the embedding geometry happened to favor that day.\n...\nerank (mxbai-rerank) Listwise Reranking (listwise ranking) nDCG (normalized discounted cumulative gain) Retrieval Augmented Generation (RAG) Hybrid Search (sparse-dense retrieval) Agentic RAG (Agent-based RAG) Related Articles ALAN opinion 9 min Apr 30, 2026 Closed APIs and Opaque Scoring: The Ethics of Outsourced Reranking MAX guide 14 min Apr 30, 2026 Add Reranking to Your RAG Pipeline: Cohere, Voyage, Zerank-2 in 2026 MONA explainer 14 min Apr 30, 2026 Cross-Encoder Reranker Limits: Latency Walls and Domain Drift MAX Bridge 10 min Jul 8, 2026 RAG Regresses Without a Deploy: From Green Build to Live Eval AI-assisted content, human-reviewed. Images AI-generated. Editorial Standards · Our Ed\n...\nwise vs pairwise vs listwise reranking: what are the differences? Three regimes, distinguished by how much of the candidate list the model sees at once when it makes a scoring decision. Pointwise. The model looks at one (query, document) pair at a time and predicts a relevance score in isolation. Training is a regression or classification problem: given the pair, output a score. Candidates are then sorted by score independently. This is what almost every production cross-encoder does — BGE Reranker , Cohere’s rerank-v4.0-pro and rerank-v4.0-fast (Cohere Docs), Mixedbread Rerank (mxbai-rerank-large-v2), and ZeroEntropy’s Zerank ( zerank-2 ). Pointwise dominates production. It is fast, easy to\n...\n strings — a dense-only first stage will silently miss them no matter how strong the reranker is. The fix lives in retrieval (lexical or hybrid), not reranking. The same axes predict where the architecture is heading. Agentic RAG pipelines, where an LLM decides what to retrieve next based on what it has already read, push the reranker into a tighter loop with the generator. The reranker stops being a one-shot reorder and becomes a per-step relevance check. The cost calculus changes: many small reranks instead of one big one. Rule of thumb: start pointwise, measure on a labeled set, and only escalate to listwise once you have evidence of inter-document dependencies — duplicate detection, mult",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What Is Reranking? Cross-Encoders vs Bi-Encoders Explained",
+   "source": "https://www.bestaiweb.ai/cross-encoders-bi-encoders-and-listwise-scoring-prerequisites-and-building-blocks-of-reranking",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Cross-encoder rerankers compared · Balázs Csorba",
+  "url": "https://balazscsorba.com/blog/reranking-models-compared",
+  "snippet": "# Cross-encoder rerankers compared: Cohere, bge, Voyage, Jina and late interaction (2026)\n## Key takeaways\n- A reranker scores query and document together, which is accurate but too slow for a whole corpus, so it reorders the top k from a fast first stage.\n- Three architectures compete: pointwise cross-encoders, listwise rerankers that read all candidates at once, and late interaction with stored token vectors; RRF needs no model at all. [...] \nThis article compares the scoring architectures, th",
+  "full_content": "# Cross-encoder rerankers compared: Cohere, bge, Voyage, Jina and late interaction (2026)\n## Key takeaways\n- A reranker scores query and document together, which is accurate but too slow for a whole corpus, so it reorders the top k from a fast first stage.\n- Three architectures compete: pointwise cross-encoders, listwise rerankers that read all candidates at once, and late interaction with stored token vectors; RRF needs no model at all. [...] \nThis article compares the scoring architectures, the models available as of October 2026, hosted prices and self-hosting, late interaction and LLM rerankers as alternatives, and a small evaluation to choose k. Where reranking sits in the full pipeline is covered in RAG pipelines: chunking, hybrid search and reranking.\n\n## What a reranker buys you, and what it costs\n\nA reranker buys precision at the top of the list and costs latency proportional to k. [...] \n## How rerankers score: pairs, lists and token vectors\nFour ways to score RAG candidates: pointwise and listwise cross-encoders, late interaction MaxSim and rank-only RRF\n\nCross-encoders and listwise rerankers spend compute at query time, late interaction moves part of it to indexing, and RRF spends almost none.\n...\nidate document together and returns a relevance score, which makes it more accurate than comparing two embeddings and far too slow to run on a whole corpus. That is why retrieval is built in two stages: a fast retriever finds 50 to 250 candidates, and a cross-encoder reorders them so the best few reach the model. The decision is which reranker, how many candidates, and whether the gain is worth the latency. This article compares the scoring architectures, the models available as of October 2026, hosted prices and self-hosting, late interaction and LLM rerankers as alternatives, and a small evaluation to choose k. Where reranking sits in the full pipeline is covered in RAG pipelines: chunking\n...\n hosted prices and self-hosting, late interaction and LLM rerankers as alternatives, and a small evaluation to choose k. Where reranking sits in the full pipeline is covered in RAG pipelines: chunking, hybrid search and reranking . What a reranker buys you, and what it costs A reranker buys precision at the top of the list and costs latency proportional to k. The reason it cannot replace retrieval is arithmetic: the Sentence-BERT paper notes that finding the most similar pair in 10,000 sentences takes about 50 million BERT inference computations, roughly 65 hours, which “makes it unsuitable for semantic similarity search” ( SBERT ). The documented production shape is therefore a bi-encoder t\n...\nly quadruples the reranking time. In an interactive search box the user notices that; in a background RAG answer that already waits seconds for generation, it may not matter at all. Write the latency budget down before you compare models, because it decides which half of the table below is even eligible. How rerankers score: pairs, lists and token vectors There are three architectures, plus fusion without a model. A pointwise cross-encoder concatenates the query and one document and outputs one relevance logit, so k candidates mean k forward passes. A listwise reranker puts the query and all candidates into one context window and orders them in a single pass. Late interaction stores a vector",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Cross-encoder rerankers compared · Balázs Csorba",
+   "source": "https://balazscsorba.com/blog/reranking-models-compared",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "machine learning - improve precision in text classification - Cr…",
+  "url": "https://stats.stackexchange.com/a/86736",
+  "snippet": "The classifier shows good recall for both binary classes (~80%) but poor precision for class-1 (~40%). as in my application, precision is more important …",
+  "full_content": "The classifier shows good recall for both binary classes (~80%) but poor precision for class-1 (~40%). as in my application, precision is more important …",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "machine learning - improve precision in text classification - Cr…",
+   "source": "https://stats.stackexchange.com/a/86736",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Rethink Training of BERT Rerankers in Multi-Stage Retrieval Pipe…",
+  "url": "https://ui.adsabs.harvard.edu/abs/arXiv:2101.08751",
+  "snippet": "NASA/ADS Rethink Training of BERT Rerankers in Multi-Stage Retrieval Pipeline Abstract Pre-trained deep language models~(LM) have advanced the state-of-t…",
+  "full_content": "NASA/ADS Rethink Training of BERT Rerankers in Multi-Stage Retrieval Pipeline Abstract Pre-trained deep language models~(LM) have advanced the state-of-t…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Rethink Training of BERT Rerankers in Multi-Stage Retrieval Pipe…",
+   "source": "https://ui.adsabs.harvard.edu/abs/arXiv:2101.08751",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "In RAG on a single document, use only reranker?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/48286/in-rag-on-a-single-document-use-only-reranker",
+  "snippet": "...to\n...\nchat model. The PDF isn't particularly big (400 pages), and the speed by which the textpieces are processed by the reranker made me think whether I could omit the embedding vector search (and skip the BM25 step that I was planning to add), but instead let the reranker visit all the split text pieces each time a query occurs. I've never seen that mentioned anywhere and I'm not sure whether it's a good idea at all. large-language-models word-embedding information-retrieval asked Mar 22 '",
+  "full_content": "...to\n...\nchat model. The PDF isn't particularly big (400 pages), and the speed by which the textpieces are processed by the reranker made me think whether I could omit the embedding vector search (and skip the BM25 step that I was planning to add), but instead let the reranker visit all the split text pieces each time a query occurs. I've never seen that mentioned anywhere and I'm not sure whether it's a good idea at all. large-language-models word-embedding information-retrieval asked Mar 22 '25 at 21:40 Johannes Schaub - litb 175 5 1 Answers 1 3 In many RAG setups, the initial embedding search often combined with Okapi BM25 retrieval and ranking is used as a TF-IDF based fast filtering stage to qui\n...\nIn RAG on a single document, use only reranker? - Artificial Intelligence Stack Exchange In RAG on a single document, use only reranker? Asked Mar 22 '25 at 21:40 Active Jul 23 '25 at 01:30 Viewed 253 times 2 I have followed tutorials and read documentation about what RAG is and how it can be used to chat with an LLM about a document (PDF in my case). I have created a pipeline using an embedding model on text pieces (300 tokens each) from the manual, followed by a reranking model and the actual chat model. The PDF isn't particularly big (400 pages), and the speed by which the textpieces are processed by the reranker made me think whether I could omit the embedding vector search (and skip the\n...\n0 Johannes Schaub - litb 175 5 1 Answers 1 3 In many RAG setups, the initial embedding search often combined with Okapi BM25 retrieval and ranking is used as a TF-IDF based fast filtering stage to quickly narrow down the top-K candidate set from a large corpus, which not only saves computational time but also helps remove obviously irrelevant chunks before the more expensive reranking stage often employing a cross-encoder transformer such as fine-tuned BERT or RoBERTa. Even in a small corpus like yours, the BM25 ranking stage can serve as an extra filter with low false-negatives high recall performance to boost accuracy by discarding clearly irrelevant chunks before the more expensive rerank",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "In RAG on a single document, use only reranker?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/48286/in-rag-on-a-single-document-use-only-reranker",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "[2505.14432] Rank-K: Test-Time Reasoning for Listwise Reranking",
+  "url": "https://arxiv.org/abs/2505.14432",
+  "snippet": "Abstract:Retrieve-and-rerank is a popular retrieval pipeline because of its ability to make slow but effective rerankers efficient enough at query time b…\n...\nand Andrew Yates and Kathryn Ricci and Orion Weller and Vivek Chari and Benjamin Van Durme and Dawn Lawrie View PDF HTML (experimental) Abstract: Retrieve-and-rerank is a popular retrieval pipeline because of its ability to make slow but effective rerankers efficient enough at query time by reducing the number of comparisons. Recent works ",
+  "full_content": "Abstract:Retrieve-and-rerank is a popular retrieval pipeline because of its ability to make slow but effective rerankers efficient enough at query time b…\n...\nand Andrew Yates and Kathryn Ricci and Orion Weller and Vivek Chari and Benjamin Van Durme and Dawn Lawrie View PDF HTML (experimental) Abstract: Retrieve-and-rerank is a popular retrieval pipeline because of its ability to make slow but effective rerankers efficient enough at query time by reducing the number of comparisons. Recent works in neural rerankers take advantage of large language models for their capability in reasoning between queries and passages and have achieved state-of-the-art retrieval effectiveness. However, such rerankers are resource-intensive, even after heavy optimization. In this work, we introduce Rank-K, a listwise passage reranking model that leverages the reasonin\n...\netrieval effectiveness. However, such rerankers are resource-intensive, even after heavy optimization. In this work, we introduce Rank-K, a listwise passage reranking model that leverages the reasoning capability of the reasoning language model at query time that provides test time scalability to serve hard queries. We show that Rank-K improves retrieval effectiveness by 23\\% over the RankZephyr, the state-of-the-art listwise reranker, when reranking a BM25 initial ranked list and 19\\% when reranking strong retrieval results by SPLADE-v3. Since Rank-K is inherently a multilingual model, we found that it ranks passages based on queries in different languages as effectively as it does in monol\n...\n[2505.14432] Rank-K: Test-Time Reasoning for Listwise Reranking Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Information Retrieval arXiv:2505.14432 (cs) [Submitted on 20 May 2025] Title: Rank-K: Test-Time Reasoning for Listwise Reranking Authors: Eugene Yang , Andrew Yates , Kathryn Ricci , Orion Weller , Vivek Chari , Benjamin Van Durme , Dawn Lawrie View a PDF of the paper titled Rank-K: Test-Time Reasoning for Listwise Reranking, by Eugene Yang and Andrew Yates and Kathryn Ricci and Orion Weller and Vivek Chari and Benjamin Van Durme and Dawn Lawrie View PDF HTML (experimental) Abstract: Retrieve-and-rerank is a popular retrieval pipeline be",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2505.14432] Rank-K: Test-Time Reasoning for Listwise Reranking",
+   "source": "https://arxiv.org/abs/2505.14432",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "uva-irlab-conv at SemEval-2026 Task 8: Multi-Turn RAG with Learned ...",
+  "url": "https://arxiv.org/html/2606.11945v1",
+  "snippet": "An initial reranking stage selects a set of candidate passages, which are subsequently refined through LLM-based listwise reranking that leverages the full conversational context for finer-grained evidence selection Sun et al. (2023). Finally, the top-ranked passages are used to generate responses in a zero-shot RAG setting Gao et al. (2023).\n...\nroduce a complete response. We propose a multi-turn retrieval-augmented generation pipeline that combines learned sparse retrieval with LLM–based reran",
+  "full_content": "An initial reranking stage selects a set of candidate passages, which are subsequently refined through LLM-based listwise reranking that leverages the full conversational context for finer-grained evidence selection Sun et al. (2023). Finally, the top-ranked passages are used to generate responses in a zero-shot RAG setting Gao et al. (2023).\n...\nroduce a complete response. We propose a multi-turn retrieval-augmented generation pipeline that combines learned sparse retrieval with LLM–based reranking and generation. Using sparse retrieval as the primary retrieval method, we leverage its strong generalization across domains. In addition, we make use of the long-context capabilities of LLMs for conversational query rewriting, pointwise and listwise reranking, and generating the final response, each conditioned on the full conversational history. This multi-step design enables effective integration of conversational context throughout retrieval and generation, improving robustness across domains. 1 Introduction SemEval-2026 Shared Task 8\n...\nro-shot RAG setting Gao et al. (2023) . Participation in the shared task provides several insights. Our system demonstrates strong retrieval effectiveness, ranking 2nd out of 38 teams with an nDCG@5 score of 0.5475. Performance varies across domains, with the finance domain proving the most challenging and the Wikipedia-based domain the easiest. In contrast, generation performance is lower ( 23/26 and 20/29 ), primarily because our submission does not explicitly model unanswerable scenarios. Nevertheless, qualitative analysis shows that the system remains faithful when evidence from the collection is insufficient. 2 Background Conversational search and QA have been studied through several sh\n...\nssion. Early stages rely on query rewriting, while later stages leverage the full conversation history for more fine-grained processing. Task A - Retrieval nDCG @1 @5* @10 (best baseline) GPT-OSS-20b QR + ELSER – 0.4795 – LSR w/ LION-SP-8B (retrieval) 0.4910 0.4841 0.5343 + Qwen3-Reranker-8B (pointwise) 0.5120 0.5477 0.5921 + GPT-4.1 Listwise Reranking ( † \\dagger ) 0.5331 0.5475 0.5943 (Rank 2 out of 38) Table 1: Retrieval performance of our submission on Task A of the MT-RAG SemEval 2026 MTRAG Task 8. We include ablations of the different steps of our pipeline and the best baseline from the organizer (GPT-OSS query rewriting with dense retrieval). ( † \\dagger ) denotes our submission uva-1",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "uva-irlab-conv at SemEval-2026 Task 8: Multi-Turn RAG with Learned ...",
+   "source": "https://arxiv.org/html/2606.11945v1",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Listwise llm rerank - The RAG Cookbook 2026",
+  "url": "https://fareedkhan-dev.github.io/rag-cookbook-2026/recipes/05-reranking-and-fusion/listwise-llm-rerank/",
+  "snippet": "Step 4 — Compare bi-encoder, cross-encoder, listwise Three rankings, one chart. The orderings should differ in interesting ways — listwise often promotes chunks that are complementary to the top-1 rather than redundant with it.\n...\nListwise llm rerank - The RAG Cookbook 2026 Skip to content Listwise LLM Reranking — RankGPT-style Reordering ¶ What problem does this solve? ¶ Cross-encoder rerankers score one (query, chunk) pair at a time. They are powerful but blind to global context — they can't ",
+  "full_content": "Step 4 — Compare bi-encoder, cross-encoder, listwise Three rankings, one chart. The orderings should differ in interesting ways — listwise often promotes chunks that are complementary to the top-1 rather than redundant with it.\n...\nListwise llm rerank - The RAG Cookbook 2026 Skip to content Listwise LLM Reranking — RankGPT-style Reordering ¶ What problem does this solve? ¶ Cross-encoder rerankers score one (query, chunk) pair at a time. They are powerful but blind to global context — they can't see what the other top-N candidates look like. When two candidates compete for the same factual role, or when one candidate's relevance only makes sense given another's absence, pointwise scoring is structurally limited. Listwise LLM reranking asks a single language model to reorder the entire candidate set in one pass. The model sees all N candidates together, can compare them, and can reason about consistency, contradiction, a\n...\nM reranking asks a single language model to reorder the entire candidate set in one pass. The model sees all N candidates together, can compare them, and can reason about consistency, contradiction, and complementarity. The trade-off: one LLM call per query, with prompt sizes that grow with N. Where it came from ¶ Listwise reranking via LLMs was crystallised by RankGPT (Sun et al., 2023). The original paper showed that a single GPT-3.5 call reordering 20 candidates beat cross-encoder rerankers on TREC and BEIR by 2-6 points. The technique fits the natural strengths of LLMs — global reasoning over text — and bypasses the awkwardness of training a cross-encoder for every new domain or language\n...\nst, listwise picks the top-5 from the 20. Each tier adds quality at a known cost. When to use it (and when not to) ¶ Use listwise LLM reranking when quality justifies the cost. Research assistants, expert systems, tools where the user expects the top-1 to be obviously right. Production systems handling high-stakes queries (legal, medical, financial) often pay the listwise cost. Skip it when latency or cost matters more than the marginal quality. The technique adds 500-2000 ms per query and a real LLM bill. Skip it on very short shortlists. With 5 candidates a cross-encoder is already nearly optimal; the listwise call adds little. The intuition ¶ Four intuitions: Global context catches contra",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Listwise llm rerank - The RAG Cookbook 2026",
+   "source": "https://fareedkhan-dev.github.io/rag-cookbook-2026/recipes/05-reranking-and-fusion/listwise-llm-rerank/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "What is the best enterprise RAG reranking strategy in 2026, and how do you choose between cross-encoders, LLM rerankers, and hybrid retrieval? | indexical.dev",
+  "url": "https://indexical.dev/knowledge/what_is_the_best_enterprise_rag_reranking_strategy_in_2026_and_how_do_you_choose_between_cross-encoders_llm_rerankers_and_hybrid_retrieval.php",
+  "snippet": "# LLM-Based Rerankers: When to Use Them and When They're Overkill\nListwise LLM reranking costs 10–100x more per query than a distilled cross-encoder, adds 500ms to several seconds of latency, and introduces position bias — LLMs tend to favor candidates presented early in the prompt, which practitioners mitigate by shuffling candidate order and averaging multiple passes. There is also a consistency problem: the same query rerun twice can yield different orderings, which complicates evaluation and",
+  "full_content": "# LLM-Based Rerankers: When to Use Them and When They're Overkill\nListwise LLM reranking costs 10–100x more per query than a distilled cross-encoder, adds 500ms to several seconds of latency, and introduces position bias — LLMs tend to favor candidates presented early in the prompt, which practitioners mitigate by shuffling candidate order and averaging multiple passes. There is also a consistency problem: the same query rerun twice can yield different orderings, which complicates evaluation and debugging. [...] \n# Comparing Your Options: Cross-Encoders vs. LLM Rerankers vs. ColBERT-Style Late Interaction\n| Feature | Cross-Encoder Reranker | LLM Reranker (listwise/pointwise) | Late Interaction (ColBERT-style) |\n|---|---|---|---|\n| Typical latency per query | 10–50ms over 100 candidates | 500ms–3s | 30–100ms with optimized index |\n| Relative cost | Low ($0.001–0.01/query API; pennies self-hosted) | High ($0.01–0.10+/query) | Moderate (index storage heavy) | [...] \n| Accuracy gain over hybrid retrieval | +10–20 nDCG@10 points | +12–22 points on hard queries | +8–15 points, best on long docs |\n| Fine-tuning requirement | Strongly recommended for enterprise domains | Optional; prompt engineering suffices | Requires specialized training pipeline |\n...\nWhat is the best enterprise RAG reranking strategy in 2026, and how do you choose between cross-encoders, LLM rerankers, and hybrid retrieval? | indexical.dev Premium Deals Mighty Travels Premium Travel in style, save up to 90% On flights and hotels worldwide by booking the best deals when they appear. See Deals × Sponsored Key Facts Category Enterprise AI retrieval / RAG architecture Timeline Typical rollout: 2–4 weeks including eval-set construction Cost $300–800/month self-hosted GPU, or ~$1–2 per 1,000 queries via API rerankers Best for Enterprises with 100k+ chunk knowledge bases and production RAG in or near deployment Typical gain +10–20 nDCG@10 points over hybrid retrieval alone The \n...\nPremium Deals Mighty Travels Premium Travel in style, save up to 90% On flights and hotels worldwide by booking the best deals when they appear. See Deals × Sponsored Quick answers How many candidates should I rerank in a RAG pipeline? Reranking the top 50–100 candidates from hybrid retrieval is the standard practice in 2026. Below 50 you risk missing relevant documents the first-stage retriever ranked moderately; above 100–200, latency and cost grow linearly while marginal accuracy gains flatten sharply. Is a cross-encoder reranker better than using GPT-class models to rerank? For most production traffic, yes: cross-encoders deliver 90% of the accuracy benefit at 1–2% of the latency and cos\n...\nn sharply. Is a cross-encoder reranker better than using GPT-class models to rerank? For most production traffic, yes: cross-encoders deliver 90% of the accuracy benefit at 1–2% of the latency and cost. LLM rerankers win on genuinely ambiguous or compound queries, which is why the common pattern is a cross-encoder default with LLM escalation on low-confidence score bands. Do I still need BM25 if I have good embeddings? Yes, in most enterprise settings. Keyword retrieval catches exact matches on acronyms, part numbers, and internal codenames that dense embeddings miss, and hybrid fusion plus reranking consistently outperforms either signal alone on enterprise benchmarks. How much does reranki",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is the best enterprise RAG reranking strategy in 2026, and how do you choose between cross-encoders, LLM rerankers, and hybrid retrieval? | indexical.dev",
+   "source": "https://indexical.dev/knowledge/what_is_the_best_enterprise_rag_reranking_strategy_in_2026_and_how_do_you_choose_between_cross-encoders_llm_rerankers_and_hybrid_retrieval.php",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "THE SOURCE: When Listwise LLM Reranking Outperforms Traditional Approaches: The Crossover Point",
+  "url": "https://thesource-x.blogspot.com/2026/12/when-listwise-llm-reranking-outperforms.html",
+  "snippet": "# The Crossover Point: When Listwise Reranking Becomes Advantageous\nThe computational advantage of listwise LLM rerankers emerges when processing documents longer than the effective context window of smaller cross-encoders \\. This threshold represents a critical crossover point where the limitations of traditional approaches become apparent. [...] For documents that exceed approximately 4,000 tokens (the effective context window of many smaller models), cross-encoders must process the document i",
+  "full_content": "# The Crossover Point: When Listwise Reranking Becomes Advantageous\nThe computational advantage of listwise LLM rerankers emerges when processing documents longer than the effective context window of smaller cross-encoders \\. This threshold represents a critical crossover point where the limitations of traditional approaches become apparent. [...] For documents that exceed approximately 4,000 tokens (the effective context window of many smaller models), cross-encoders must process the document in multiple windows, potentially missing connections between distant sections. Listwise rerankers with longer context windows can process these documents in a single pass, capturing relationships that would otherwise be lost. [...] \n# Debates: Limitations and Tradeoffs in LLM-Based Reranking\nThe computational cost of running large models for reranking may still be prohibitive for real-time applications with strict latency requirements \\. While listwise rerankers become more efficient at scale, they still require significantly more resources than traditional cross-encoders. This cost manifests not just in terms of computation time, but also in energy consumption and hardware requirements.\n...\ng phase where the most relevant documents are selected from an initial pool of candidates. Traditional reranking approaches have evolved from simple cross-encoders to more sophisticated listwise methods that can better capture global ranking signals [1]. The cross-encoder architecture, which computes interaction between query and document pairs independently, has been the dominant approach due to its effectiveness and computational efficiency. However, as document lengths and query complexities have increased, the limitations of these pairwise comparison methods have become apparent. The emergence of Large Language Models (LLMs) has introduced new possibilities for reranking by leveraging th\n...\nhave increased, the limitations of these pairwise comparison methods have become apparent. The emergence of Large Language Models (LLMs) has introduced new possibilities for reranking by leveraging their extensive pre-training on diverse text corpora [2]. These models, such as GPT, LLaMA, and their specialized variants for ranking like RankGPT, RankZephyr, and RankLLaMA, offer fundamentally different approaches to the reranking task. Unlike traditional methods that process query-document pairs in isolation, listwise rerankers can evaluate entire result sets simultaneously, capturing global dependencies between documents that cross-encoders miss. Current retrieval-augmented generation (RAG) s\n...\nn isolation, listwise rerankers can evaluate entire result sets simultaneously, capturing global dependencies between documents that cross-encoders miss. Current retrieval-augmented generation (RAG) systems often combine multiple reranking strategies to balance accuracy and computational efficiency [3]. These systems typically employ a cascade approach: first using efficient methods like BM25 or vector similarity to narrow down a large candidate set, then applying more computationally intensive rerankers to refine the results. The choice between reranking architectures depends on factors like document length, query complexity, and available computational resources [1]. As organizations incre",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "THE SOURCE: When Listwise LLM Reranking Outperforms Traditional Approaches: The Crossover Point",
+   "source": "https://thesource-x.blogspot.com/2026/12/when-listwise-llm-reranking-outperforms.html",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "The reranking trap: when cross-encoders make things worse | Andrey Chauzov",
+  "url": "https://avchauzov.github.io/blog/2025/reranking-trap",
+  "snippet": "# The reranking trap: when cross-encoders make things worse\n## The three problems\nPointwise LLM rerankers demonstrate 2–2.7× higher latency than listwise alternatives due to sequential autoregressive decoding. In-context ranking with full fine-tuning exhibits exponential latency growth. At `N=500` documents, query latency reaches ~1.15s on a 7B model. Even efficient alternatives like ColBERT still increase query latency compared to pure vector search.\n...\nThe reranking trap: when cross-encoders ",
+  "full_content": "# The reranking trap: when cross-encoders make things worse\n## The three problems\nPointwise LLM rerankers demonstrate 2–2.7× higher latency than listwise alternatives due to sequential autoregressive decoding. In-context ranking with full fine-tuning exhibits exponential latency growth. At `N=500` documents, query latency reaches ~1.15s on a 7B model. Even efficient alternatives like ColBERT still increase query latency compared to pure vector search.\n...\nThe reranking trap: when cross-encoders make things worse | Andrey Chauzov Reranking has become a standard recommendation for improving RAG system quality. The narrative is straightforward: initial retrieval with bi-encoders casts a wide net, then cross-encoders or LLM rerankers refine the results through deeper semantic analysis. This two-stage architecture appears in virtually every production RAG guide. Production systems show different results. Adding neural rerankers introduces latency penalties reaching 200% , systematically suppresses result diversity, and often fails to improve quality for common query patterns. For high-throughput applications with strict latency requirements, this \n...\npass encodes the complete pair. LLM rerankers fall into two categories: Pointwise approaches evaluate each pair independently, often generating reasoning traces before scoring Listwise methods process multiple documents in a single forward pass, significantly reducing inference overhead compared to pointwise alternatives Late interaction models ( ColBERT ) represent a middle ground. They compute token-level embeddings for queries and documents separately, then perform MaxSim matching at retrieval time. This preserves some cross-encoder precision while maintaining better scalability. The three problems Latency kills throughput . Bi-encoders work fast because they precompute document embedding\n...\nl time. This preserves some cross-encoder precision while maintaining better scalability. The three problems Latency kills throughput . Bi-encoders work fast because they precompute document embeddings offline, enabling approximate nearest neighbor search in milliseconds. Reranking cannot leverage precomputation — it must evaluate the interaction between a specific query and document. Pointwise LLM rerankers demonstrate 2–2.7× higher latency than listwise alternatives due to sequential autoregressive decoding. In-context ranking with full fine-tuning exhibits exponential latency growth. At N=500 documents, query latency reaches ~1.15s on a 7B model. Even efficient alternatives like ColBERT s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The reranking trap: when cross-encoders make things worse | Andrey Chauzov",
+   "source": "https://avchauzov.github.io/blog/2025/reranking-trap",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "Why does my 150k chunks FAISS-based RAG system return irrelevant results for semantic search queries?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/47717/why-does-my-150k-chunks-faiss-based-rag-system-return-irrelevant-results-for-s",
+  "snippet": "...now. I think the real issue was really way too much meta data, that diluted the actual content. Cheers! – JagsUprising Jan 27 '25 at 10:08 Good to hear! So did you manually remove those 40k irrelvant noisy dense chunks? If so, you could try RAG preprocessing filtering like using a (distilled) LLM to assign relevance score or classification of embeddings, and/or postprocessing such as reranking retrieved chunks via cross-encoder model based on cross-attention. – cinch Jan 27 '25 at 19:10...\n..",
+  "full_content": "...now. I think the real issue was really way too much meta data, that diluted the actual content. Cheers! – JagsUprising Jan 27 '25 at 10:08 Good to hear! So did you manually remove those 40k irrelvant noisy dense chunks? If so, you could try RAG preprocessing filtering like using a (distilled) LLM to assign relevance score or classification of embeddings, and/or postprocessing such as reranking retrieved chunks via cross-encoder model based on cross-attention. – cinch Jan 27 '25 at 19:10...\n...\nWhy does my 150k chunks FAISS-based RAG system return irrelevant results for semantic search queries? - Artificial Intelligence Stack Exchange Why does my 150k chunks FAISS-based RAG system return irrelevant results for semantic search queries? Asked Jan 09 '25 at 09:30 Active Jul 23 '25 at 01:40 Viewed 411 times 1 What I am trying to do: Build a Retrieval-Augmented Generation (RAG) system where users can chat with a representation of a particular public figure and get responses based on semantically relevant text chunks. Setup Overview: Data and Embeddings: I’ve split the text of the person’s books, lectures, conversations, and articles into ~150,000 chunks, each around 500-600 tokens, adde\n...\nions of the embedding model in capturing the semantic nuances of the subject matter. Attempted Alternatives: Keyword Indexing: I tried creating a keyword-based index by lemmatizing and extracting root words from chunks (e.g., \"kingly\" → \"king\" ) and removing stop words. While this helps with faster text-based searches, it lacks deeper semantic understanding (e.g., \"king\" ≠ \"leader\" ). Additionally, this approach is tedious to implement and still does not solve the main problem. Questions: Is there a known limitation with FAISS or OpenAI embeddings when handling a large dataset with specific cultural or linguistic contexts (e.g., transliterated Sanskrit and Bengali terms)? Could the problem s\n...\nre a known limitation with FAISS or OpenAI embeddings when handling a large dataset with specific cultural or linguistic contexts (e.g., transliterated Sanskrit and Bengali terms)? Could the problem stem from the way embeddings condense complex semantic information into a single vector, losing important context? Are there alternative approaches or techniques to improve the relevance of retrieved chunks in such systems? chat-bots embeddings asked Jan 09 '25 at 09:30 JagsUprising 19 1 1 Answers 1 1 OpenAI's embedding-small model is pretrained on general datasets which might not capture domain-specific nuances such as your Sanskrit or Bengali terms, if such terms are frequent your embeddings ma",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Why does my 150k chunks FAISS-based RAG system return irrelevant results for semantic search queries?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/47717/why-does-my-150k-chunks-faiss-based-rag-system-return-irrelevant-results-for-s",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ },
+ {
+  "title": "Retrieval-augmented generation",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Retrieval-augmented_generation",
+  "snippet": "...Ethics of AI EU AI Act Nationalism Precautionary principle Regulation of AI US Virtual politician Propaganda Social and economic AI boom AI bubble AI data center AI effect AI literacy AI slop AI veganism AI winter Anthropomorphism Arms race Competition Environmental impact Explainable AI Generative engine optimization In architecture In education In fiction In healthcare Chatbot psychosis In marketing In video games In visual art Military applications AI warfare Workplace impact Category...\n.",
+  "full_content": "...Ethics of AI EU AI Act Nationalism Precautionary principle Regulation of AI US Virtual politician Propaganda Social and economic AI boom AI bubble AI data center AI effect AI literacy AI slop AI veganism AI winter Anthropomorphism Arms race Competition Environmental impact Explainable AI Generative engine optimization In architecture In education In fiction In healthcare Chatbot psychosis In marketing In video games In visual art Military applications AI warfare Workplace impact Category...\n...\n For example, this enables LLM-based chatbots to access internal company data or generate responses based on authoritative sources The technique was first proposed in 2020 and has since become a widely adopted approach in modern AI systems. RAG improves LLMs by incorporating information retrieval before generating responses. [ 3 ] Unlike LLMs that rely on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources. [ 1 ] According to Ars Technica , \"RAG is a way of improving LLM performance, in essence by blending the LLM process with a web search or other document look-up process to help LLMs stick to the facts.\" This method helps reduce AI hallucination\n...\nts can improve the way similarities are calculated in the vector stores (databases). [ 8 ] Performance improves by optimizing how vector similarities are calculated. Dot products enhance similarity scoring, while approximate nearest neighbor (ANN) searches improve retrieval efficiency over K-nearest neighbors (KNN) searches. [ 9 ] Accuracy may be improved with Late Interactions, which allow the system to compare words more precisely after retrieval. This helps refine document ranking and improve search relevance. [ 10 ] Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot produ\n...\n search relevance. [ 10 ] Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations. [ 8 ] Other retrieval techniques focus on improving accuracy by refining how documents are selected. Some retrieval methods combine sparse representations, such as SPLADE, with query expansion strategies to improve search accuracy and recall. [ 11 ] Retriever-centric methods These methods aim to enhance the quality of document retrieval in vector databases: Pre-training the retriever using the Inverse Cloze Task (ICT), a technique that helps the model learn retr",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Retrieval-augmented generation",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Retrieval-augmented_generation",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "15"
+ },
+ {
+  "title": "Automatic summarization",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Automatic_summarization",
+  "snippet": "...reviewing Automated essay scoring Concordancer Grammar checker Predictive text Pronunciation assessment Spell checker Natural language user interface Chatbot Interactive fiction Prompt engineering Question answering Virtual assistant Voice user interface Visual-linguistic Automatic image annotation CLIP Multimodal sentiment analysis Optical character recognition Vision-language model Vision–language–action model Related Formal semantics Gensim Hallucination Natural Language Toolkit spaCy...\n.",
+  "full_content": "...reviewing Automated essay scoring Concordancer Grammar checker Predictive text Pronunciation assessment Spell checker Natural language user interface Chatbot Interactive fiction Prompt engineering Question answering Virtual assistant Voice user interface Visual-linguistic Automatic image annotation CLIP Multimodal sentiment analysis Optical character recognition Vision-language model Vision–language–action model Related Formal semantics Gensim Hallucination Natural Language Toolkit spaCy...\n...\nies returned from our learned model. If probabilities are given, a threshold is used to select the keyphrases. Keyphrase extractors are generally evaluated using precision and recall . Precision measures how many of the proposed keyphrases are actually correct. Recall measures how many of the true keyphrases your system proposed. The two measures can be combined in an F-score, which is the harmonic mean of the two ( F = 2 PR /( P + R ) ). Matches between the proposed keyphrases and the known keyphrases can be checked after stemming or applying some other text normalization. Designing a supervised keyphrase extraction system involves deciding on several choices (some of these apply to unsuper\n...\n(Recall-Oriented Understudy for Gisting Evaluation). It is very common for summarization and translation systems in NIST 's Document Understanding Conferences. [2] ROUGE is a recall-based measure of how well a summary covers the content of human-generated summaries known as references. It calculates n-gram overlaps between automatically generated summaries and previously written human summaries. It is recall-based to encourage inclusion of all important topics in summaries. Recall can be computed with respect to unigram, bigram, trigram, or 4-gram matching. For example, ROUGE-1 is the fraction of unigrams that appear in both the reference summary and the automatic summary out of all unigrams\n...\nt appear in the text, but more closely resemble what a human might produce, such as \"political negligence\" or \"inadequate protection from floods\". Abstraction requires a deep understanding of the text , which makes it difficult for a computer system. Keyphrases have many applications. They can enable document browsing by providing a short summary, improve information retrieval (if documents have keyphrases assigned, a user could search by keyphrase to produce more reliable hits than a full-text search ), and be employed in generating index entries for a large text corpus. Depending on the different literature and the definition of key terms, words or phrases, keyword extraction is a highly r",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Automatic summarization",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Automatic_summarization",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "16"
+ },
+ {
+  "title": "Retrieval-augmented generation",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Retrieval-augmented_generation",
+  "snippet": "...\n...\nThis technique has been called \"prompt stuffing.\" Without prompt stuffing, the LLM's input is generated by a user; with prompt stuffing, additional relevant context is added to this input to guide the model's response. This approach provides the LLM with key information early in the prompt, encouraging it to prioritize the supplied data over pre-existing training knowledge. [ 6 ] Process Retrieval-augmented generation (RAG) enhances large language models (LLMs) by incorporating an inform",
+  "full_content": "...\n...\nThis technique has been called \"prompt stuffing.\" Without prompt stuffing, the LLM's input is generated by a user; with prompt stuffing, additional relevant context is added to this input to guide the model's response. This approach provides the LLM with key information early in the prompt, encouraging it to prioritize the supplied data over pre-existing training knowledge. [ 6 ] Process Retrieval-augmented generation (RAG) enhances large language models (LLMs) by incorporating an information-retrieval mechanism that allows models to access and utilize additional data beyond their original training set. Ars Technica notes that \"when new information becomes available, rather than having to re\n...\nn for pdf files. Libraries such as Unstructured or LangChain can assist with this method. Hybrid search Sometimes vector database searches can miss key facts needed to answer a user's question. One way to mitigate this is to do a traditional text search, add those results to the text chunks linked to the retrieved vectors from the vector search, and feed the combined hybrid text into the language model for generation. [ 17 ] Challenges RAG does not prevent hallucinations in LLMs. According to Ars Technica , \"It is not a direct solution because the LLM can still hallucinate around the source material in its response.\" [ 4 ] While RAG improves the accuracy of large language models (LLMs), it d\n...\ns Technica , \"It is not a direct solution because the LLM can still hallucinate around the source material in its response.\" [ 4 ] While RAG improves the accuracy of large language models (LLMs), it does not eliminate all challenges. One limitation is that while RAG reduces the need for frequent model retraining, it does not remove it entirely. Additionally, LLMs may struggle to recognize when they lack sufficient information to provide a reliable response. Without specific training, models may generate answers even when they should indicate uncertainty. According to IBM , this issue can arise when the model lacks the ability to assess its own knowledge limitations. [ 1 ] RAG poisoning RAG s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Retrieval-augmented generation",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Retrieval-augmented_generation",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "17"
+ },
+ {
+  "title": "Can we use a pre trained Encoder (BERT, XLM ) with a Decoder (GPT, Transformer-XL) to build a Chatbot instead of Language Translation?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/21811/can-we-use-a-pre-trained-encoder-bert-xlm-with-a-decoder-gpt-transformer-xl-to",
+  "snippet": "...\n...\ne mentioned are trained to translate from English to German or French. Is it possible that I can use the output of BERT as an input to my Decoder? My theory is that when I already have the trained Embeddings , I do not need to train the Encoder part. I can just add the outputs of sentences to the decoder to generate the sentences. In place of finding the loss value from the translated version, Can I compute loss on the reply of a sentence? Can someone point me toward a tutorial where I c",
+  "full_content": "...\n...\ne mentioned are trained to translate from English to German or French. Is it possible that I can use the output of BERT as an input to my Decoder? My theory is that when I already have the trained Embeddings , I do not need to train the Encoder part. I can just add the outputs of sentences to the decoder to generate the sentences. In place of finding the loss value from the translated version, Can I compute loss on the reply of a sentence? Can someone point me toward a tutorial where I can use the BERT output for the decoder part? I have a data of conversation with me. I want to build a Chatbot from that data. I have already implemented LSTM based Sequence2sequence model but it is not provid\n...\ncleus sampling multiple times in parallel to generate multiple candidates responses. We generated 30 such responses for each turn and also used the last 3 turn conversation history as extra context for generator. So, We can generate responses related to the current Context of Conversation. We used Code reference from here . you need to implement greedy nucleus sampling multiple on this code. =>Now To Choose the best-matched response from response generated I created a Reranker.I used two sub-component. =>Component one Counts Cosine similarity between Response and Query using sentence Encoder . =>In Component Two we cross-entropy error for generating original query from the response.For that \n...\nCan we use a pre trained Encoder (BERT, XLM ) with a Decoder (GPT, Transformer-XL) to build a Chatbot instead of Language Translation? - Artificial Intelligence Stack Exchange Can we use a pre trained Encoder (BERT, XLM ) with a Decoder (GPT, Transformer-XL) to build a Chatbot instead of Language Translation? Asked Jun 12 '20 at 03:26 Active Mar 30 '23 at 07:02 Viewed 757 times 2 I was wondering if the BERT or T5 models can do the task of generating sentences in English. Most of the models I have mentioned are trained to translate from English to German or French. Is it possible that I can use the output of BERT as an input to my Decoder? My theory is that when I already have the trained Emb",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Can we use a pre trained Encoder (BERT, XLM ) with a Decoder (GPT, Transformer-XL) to build a Chatbot instead of Language Translation?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/21811/can-we-use-a-pre-trained-encoder-bert-xlm-with-a-decoder-gpt-transformer-xl-to",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "18"
+ },
+ {
+  "title": "Brave Web Search API: A 2026 Integration Guide for AI - LLMrefs",
+  "url": "https://llmrefs.com/blog/brave-web-search-api",
+  "snippet": "Most RAG systems don't fail because retrieval is missing. They fail because retrieval is routed badly. That sounds subtle, but it isn't. A 2026 industry …\n...\nBrave Web Search API: A 2026 Integration Guide for AI - LLMrefs Summarize this article with ChatGPT LLMrefs Team Insights from the LLMrefs team on AI & SEO. Connect on LinkedIn Most RAG systems don't fail because retrieval is missing. They fail because retrieval is routed badly. That sounds subtle, but it isn't. A 2026 industry survey foun",
+  "full_content": "Most RAG systems don't fail because retrieval is missing. They fail because retrieval is routed badly. That sounds subtle, but it isn't. A 2026 industry …\n...\nBrave Web Search API: A 2026 Integration Guide for AI - LLMrefs Summarize this article with ChatGPT LLMrefs Team Insights from the LLMrefs team on AI & SEO. Connect on LinkedIn Most RAG systems don't fail because retrieval is missing. They fail because retrieval is routed badly. That sounds subtle, but it isn't. A 2026 industry survey found that 68% of AI engineering teams struggle with endpoint selection in multi-path search architectures , and the consequence is familiar: higher latency when raw results would've been enough, or weaker hallucination control when grounded context was needed. That's why the Brave Web Search API matters. It isn't just another search endpoint for developers. Us\n...\nional prompt assistance. Spellcheck: Helpful before retrieval when user phrasing is noisy or typo-heavy. This matters in RAG because content type affects answer reliability. A user asking for \"latest funding news\" doesn't want evergreen homepages. A user asking \"show me the product packaging\" doesn't need ten blog posts. Simple use cases that hold up in production A few patterns work consistently. News for freshness-sensitive assistants If you're building a market-monitoring bot, use the news endpoint first for recent developments, then merge those results with your internal source scoring. That keeps your retriever from overvaluing stale but authoritative pages. Suggest for query repair Aut\n...\nd assistants, evaluators, or answer engines, that's a meaningful combination of scale and accessibility. Two characteristics make this especially useful for AI systems. Independent indexing: You aren't wiring your application to a scraper-style abstraction. You're querying a search product with its own crawl, ranking, and result shaping. Privacy-first design: Brave positions the API as a non-tracking alternative, which matters when search requests contain user intent, proprietary prompts, or regulated context. That combination is easy to underestimate. In production RAG, search isn't just a source of URLs. It's a policy boundary. If your retriever leaks query data, returns ad-biased result s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Brave Web Search API: A 2026 Integration Guide for AI - LLMrefs",
+   "source": "https://llmrefs.com/blog/brave-web-search-api",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "19"
+ }
+]

@@ -1,0 +1,892 @@
+{
+  "summary": {
+    "statements": 40,
+    "cited": 40,
+    "uncited": 0,
+    "supported": 39,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.025,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The AWS Well-Architected Framework consists of six core pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability .",
+      "raw": "The AWS Well-Architected Framework consists of six core pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability [1][2][3].",
+      "citations": [
+        "1",
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Neglecting these pillars makes it challenging to build a system that delivers on expectations and requirements .",
+      "raw": "Neglecting these pillars makes it challenging to build a system that delivers on expectations and requirements [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Operational Excellence focuses on running, monitoring, and continuously improving the supporting processes of systems within AWS .",
+      "raw": "**Operational Excellence** focuses on running, monitoring, and continuously improving the supporting processes of systems within AWS [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This pillar emphasizes managing and automating operations to deliver business value through operations as code and frequent iterative changes .",
+      "raw": "This pillar emphasizes managing and automating operations to deliver business value through operations as code and frequent iterative changes [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It involves building software applications while continuously delivering great customer experiences .",
+      "raw": "It involves building software applications while continuously delivering great customer experiences [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Key areas include organization, preparation, operation, and evolution .",
+      "raw": "Key areas include organization, preparation, operation, and evolution [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The guiding question for this pillar is whether a team can change and operate a workload safely .",
+      "raw": "The guiding question for this pillar is whether a team can change and operate a workload safely [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Practical examples include using AWS CloudFormation to template infrastructure and Amazon CloudWatch for automated alarm thresholds .",
+      "raw": "Practical examples include using AWS CloudFormation to template infrastructure and Amazon CloudWatch for automated alarm thresholds [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Security is paramount in protecting information, systems, and assets .",
+      "raw": "**Security** is paramount in protecting information, systems, and assets [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Implementing a strong identity foundation, enabling traceability, and automating security best practices are crucial components .",
+      "raw": "Implementing a strong identity foundation, enabling traceability, and automating security best practices are crucial components [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The pillar focuses on protecting workloads, identities, systems, and data through risk assessment and mitigation strategies .",
+      "raw": "The pillar focuses on protecting workloads, identities, systems, and data through risk assessment and mitigation strategies [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The primary question it drives is which control model reduces risk without blocking delivery .",
+      "raw": "The primary question it drives is which control model reduces risk without blocking delivery [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Best practices include establishing a common language for discussing architectural decisions and identifying risks in technology portfolios .",
+      "raw": "Best practices include establishing a common language for discussing architectural decisions and identifying risks in technology portfolios [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Reliability defines the ability of a workload to perform its intended functions correctly and continue throughout its life cycle .",
+      "raw": "**Reliability** defines the ability of a workload to perform its intended functions correctly and continue throughout its life cycle [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The focus here is on the system's ability to recover from failures and dynamically meet changing demands .",
+      "raw": "The focus here is on the system's ability to recover from failures and dynamically meet changing demands [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Fundamental principles include automatic recovery from failure and horizontal scaling .",
+      "raw": "Fundamental principles include automatic recovery from failure and horizontal scaling [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Strategies involve maintaining availability, recovering from failures, and meeting workload requirements .",
+      "raw": "Strategies involve maintaining availability, recovering from failures, and meeting workload requirements [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It includes the ability to operate and test the workload, as well as strategies for recovery from disruptions .",
+      "raw": "It includes the ability to operate and test the workload, as well as strategies for recovery from disruptions [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The guiding question asks which failures a workload must survive or recover from .",
+      "raw": "The guiding question asks which failures a workload must survive or recover from [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Treating architecture as a living artifact and marking milestones at key changes are also part of this process .",
+      "raw": "Treating architecture as a living artifact and marking milestones at key changes are also part of this process [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Performance Efficiency advocates for the efficient use of computing resources to meet system requirements and adapt to technology evolution .",
+      "raw": "**Performance Efficiency** advocates for the efficient use of computing resources to meet system requirements and adapt to technology evolution [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It emphasizes the need for serverless architectures and global deployment strategies .",
+      "raw": "It emphasizes the need for serverless architectures and global deployment strategies [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The focus is on using cloud resources efficiently as demand changes .",
+      "raw": "The focus is on using cloud resources efficiently as demand changes [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The technical shape must match latency and throughput targets .",
+      "raw": "The technical shape must match latency and throughput targets [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Key AWS services associated with this pillar include Amazon EC2, AWS Lambda, and Amazon CloudFront .",
+      "raw": "Key AWS services associated with this pillar include Amazon EC2, AWS Lambda, and Amazon CloudFront [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Cost Optimization aims to deliver business value at the lowest sensible cost .",
+      "raw": "**Cost Optimization** aims to deliver business value at the lowest sensible cost [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It emphasizes the efficient use of computing resources and reducing environmental impact .",
+      "raw": "It emphasizes the efficient use of computing resources and reducing environmental impact [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The guiding question addresses who owns spend and whether it tracks to business value .",
+      "raw": "The guiding question addresses who owns spend and whether it tracks to business value [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Best practices help organizations fine-tune resources and design patterns to curb costs .",
+      "raw": "Best practices help organizations fine-tune resources and design patterns to curb costs [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sustainability focuses on reducing energy use and total resource demand .",
+      "raw": "**Sustainability** focuses on reducing energy use and total resource demand [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It involves sustainable growth and ensuring a brighter future for everyone and everything depending on our planet for survival .",
+      "raw": "It involves sustainable growth and ensuring a brighter future for everyone and everything depending on our planet for survival [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This pillar helps organizations reduce resource intensity without harming the workload .",
+      "raw": "This pillar helps organizations reduce resource intensity without harming the workload [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is noted as one of the most commonly forgotten pillars, added in 2021 .",
+      "raw": "It is noted as one of the most commonly forgotten pillars, added in 2021 [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework provides a consistent approach to evaluating systems against qualities expected from modern cloud-based systems .",
+      "raw": "The framework provides a consistent approach to evaluating systems against qualities expected from modern cloud-based systems [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It documents foundational questions that help understand if a specific architecture aligns well with cloud best practices .",
+      "raw": "It documents foundational questions that help understand if a specific architecture aligns well with cloud best practices [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Organizations can use the framework to identify risks, assess design decisions, and prioritize improvements throughout a workload's lifecycle .",
+      "raw": "Organizations can use the framework to identify risks, assess design decisions, and prioritize improvements throughout a workload's lifecycle [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Reviews help organizations optimize their cloud setup, ensuring it is robust, cost-effective, and aligned with short and long-term business objectives .",
+      "raw": "Reviews help organizations optimize their cloud setup, ensuring it is robust, cost-effective, and aligned with short and long-term business objectives [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The framework allows teams to establish a common language for discussing architectural decisions across teams .",
+      "raw": "The framework allows teams to establish a common language for discussing architectural decisions across teams [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It also enables tracking improvements over time by conducting reviews at milestones .",
+      "raw": "It also enables tracking improvements over time by conducting reviews at milestones [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Security and operational excellence are generally not traded off against the other pillars .",
+      "raw": "Security and operational excellence are generally not traded off against the other pillars [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The AWS Well-Architected Framework consists of six core pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932277,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The AWS Well-Architected Framework consists of six core pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944745,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The AWS Well-Architected Framework consists of six core pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955257,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Neglecting these pillars makes it challenging to build a system that delivers on expectations and requirements .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930944,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Operational Excellence focuses on running, monitoring, and continuously improving the supporting processes of systems within AWS .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966988,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This pillar emphasizes managing and automating operations to deliver business value through operations as code and frequent iterative changes .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939693,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It involves building software applications while continuously delivering great customer experiences .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940675,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Key areas include organization, preparation, operation, and evolution .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.924242,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The guiding question for this pillar is whether a team can change and operate a workload safely .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958102,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Practical examples include using AWS CloudFormation to template infrastructure and Amazon CloudWatch for automated alarm thresholds .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943806,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Security is paramount in protecting information, systems, and assets .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948738,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Implementing a strong identity foundation, enabling traceability, and automating security best practices are crucial components .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905261,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The pillar focuses on protecting workloads, identities, systems, and data through risk assessment and mitigation strategies .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.624; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.624053,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The primary question it drives is which control model reduces risk without blocking delivery .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.901697,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Best practices include establishing a common language for discussing architectural decisions and identifying risks in technology portfolios .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96663,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reliability defines the ability of a workload to perform its intended functions correctly and continue throughout its life cycle .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968102,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The focus here is on the system's ability to recover from failures and dynamically meet changing demands .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.860; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.859844,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Fundamental principles include automatic recovery from failure and horizontal scaling .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951477,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Strategies involve maintaining availability, recovering from failures, and meeting workload requirements .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.705; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.705065,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It includes the ability to operate and test the workload, as well as strategies for recovery from disruptions .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957517,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The guiding question asks which failures a workload must survive or recover from .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.901644,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Treating architecture as a living artifact and marking milestones at key changes are also part of this process .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937419,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Performance Efficiency advocates for the efficient use of computing resources to meet system requirements and adapt to technology evolution .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.927; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927314,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It emphasizes the need for serverless architectures and global deployment strategies .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.879; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.878966,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The focus is on using cloud resources efficiently as demand changes .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.819; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.819484,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The technical shape must match latency and throughput targets .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.903247,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Key AWS services associated with this pillar include Amazon EC2, AWS Lambda, and Amazon CloudFront .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.174 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.174091,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cost Optimization aims to deliver business value at the lowest sensible cost .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92246,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It emphasizes the efficient use of computing resources and reducing environmental impact .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.893; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.89293,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The guiding question addresses who owns spend and whether it tracks to business value .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.809; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.808782,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Best practices help organizations fine-tune resources and design patterns to curb costs .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952332,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sustainability focuses on reducing energy use and total resource demand .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960368,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It involves sustainable growth and ensuring a brighter future for everyone and everything depending on our planet for survival .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.803; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.803119,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This pillar helps organizations reduce resource intensity without harming the workload .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.810; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.809852,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is noted as one of the most commonly forgotten pillars, added in 2021 .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917089,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework provides a consistent approach to evaluating systems against qualities expected from modern cloud-based systems .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97868,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It documents foundational questions that help understand if a specific architecture aligns well with cloud best practices .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968384,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Organizations can use the framework to identify risks, assess design decisions, and prioritize improvements throughout a workload's lifecycle .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960577,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reviews help organizations optimize their cloud setup, ensuring it is robust, cost-effective, and aligned with short and long-term business objectives .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959673,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The framework allows teams to establish a common language for discussing architectural decisions across teams .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.981; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.981478,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It also enables tracking improvements over time by conducting reviews at milestones .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972543,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Security and operational excellence are generally not traded off against the other pillars .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957604,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

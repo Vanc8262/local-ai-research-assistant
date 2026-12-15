@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 8,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.875,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "While they are strongly recommended for enterprise domains requiring fine-tuning, they are distinct from late interaction models like ColBERT, which preserve some cross-encoder precision while maintaining better scalability through token-level matching .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.63, confidence 0.05); The passage explicitly states that late interaction models like ColBERT preserve cross-encoder precision while maintaining better scalability through their specific mechanism."
+    }
+  ]
+}

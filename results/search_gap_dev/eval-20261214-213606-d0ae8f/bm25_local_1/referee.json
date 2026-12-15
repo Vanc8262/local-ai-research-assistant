@@ -1,0 +1,533 @@
+{
+  "summary": {
+    "statements": 22,
+    "cited": 22,
+    "uncited": 0,
+    "supported": 13,
+    "not_supported": 9,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.409,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "BM25, also known as Best Matching 25 or Okapi BM25, is a probabilistic ranking function widely used in information retrieval to assign scores to documents based on their relevance to a query .",
+      "raw": "BM25, also known as Best Matching 25 or Okapi BM25, is a probabilistic ranking function widely used in information retrieval to assign scores to documents based on their relevance to a query [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It functions as an enhancement of the TF-IDF model that incorporates term frequency saturation and document length normalization to improve retrieval performance .",
+      "raw": "It functions as an enhancement of the TF-IDF model that incorporates term frequency saturation and document length normalization to improve retrieval performance [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The algorithm ranks a set of documents based on query terms appearing in each document regardless of their proximity within the document .",
+      "raw": "The algorithm ranks a set of documents based on query terms appearing in each document regardless of their proximity within the document [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Its fuller name includes the reference to the Okapi information retrieval system implemented at London's City University in the 1980s and 1990s .",
+      "raw": "Its fuller name includes the reference to the Okapi information retrieval system implemented at London's City University in the 1980s and 1990s [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The parameter $k_1$ controls the term frequency saturation curve within the BM25 formula .",
+      "raw": "The parameter $k_1$ controls the term frequency saturation curve within the BM25 formula [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It dictates how quickly the score contribution from additional term occurrences plateaus, balancing the influence of term frequency against document length normalization .",
+      "raw": "It dictates how quickly the score contribution from additional term occurrences plateaus, balancing the influence of term frequency against document length normalization [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A higher $k_1$ value allows term frequency impact to become linear with no saturation, whereas a lower value forces rapid saturation so that a term's second occurrence is treated almost as valuable as its tenth .",
+      "raw": "A higher $k_1$ value allows term frequency impact to become linear with no saturation, whereas a lower value forces rapid saturation so that a term's second occurrence is treated almost as valuable as its tenth [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Typical default values for $k_1$ range around 1.2 to 2, though valid ranges can extend from 0 to infinity or typically 0 to 3 depending on the implementation .",
+      "raw": "Typical default values for $k_1$ range around 1.2 to 2, though valid ranges can extend from 0 to infinity or typically 0 to 3 depending on the implementation [1][2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Setting $k_1$ to 0 ignores term frequency entirely, resulting in binary term presence only .",
+      "raw": "Setting $k_1$ to 0 ignores term frequency entirely, resulting in binary term presence only [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Setting $k_1$ to infinity makes term frequency impact linear without any saturation .",
+      "raw": "Setting $k_1$ to infinity makes term frequency impact linear without any saturation [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Testing $k_1$ values between 0.5 and 2.5 allows tuning the system to prefer exact matches over repetition or to reward repetition heavily, respectively .",
+      "raw": "Testing $k_1$ values between 0.5 and 2.5 allows tuning the system to prefer exact matches over repetition or to reward repetition heavily, respectively [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The parameter $b$ controls the degree of document length normalization in the BM25 scoring function .",
+      "raw": "The parameter $b$ controls the degree of document length normalization in the BM25 scoring function [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A typical default value for $b$ is 0.75, which represents a balance where long documents are weighted with higher term frequencies but penalized for their length .",
+      "raw": "A typical default value for $b$ is 0.75, which represents a balance where long documents are weighted with higher term frequencies but penalized for their length [1][4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Setting $b$ to 0 disables length normalization, giving long documents an unfair advantage if they contain repeated terms .",
+      "raw": "Setting $b$ to 0 disables length normalization, giving long documents an unfair advantage if they contain repeated terms [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Choosing a larger $b$ value benefits documents that touch on several different topics broadly by penalizing irrelevant topics more strongly .",
+      "raw": "Choosing a larger $b$ value benefits documents that touch on several different topics broadly by penalizing irrelevant topics more strongly [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, smaller $b$ values might favor concise, focused documents .",
+      "raw": "Conversely, smaller $b$ values might favor concise, focused documents [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Together, $k_1$ and $b$ act as tuning knobs that control how much term frequency matters and how much document length should be penalized in relevance scoring .",
+      "raw": "Together, $k_1$ and $b$ act as tuning knobs that control how much term frequency matters and how much document length should be penalized in relevance scoring [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "They allow the algorithm to solve problems faced by raw term frequency models, such as unfairly scoring long documents like technical manuals or research papers that naturally contain more word repetitions .",
+      "raw": "They allow the algorithm to solve problems faced by raw term frequency models, such as unfairly scoring long documents like technical manuals or research papers that naturally contain more word repetitions [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The optimal values for these parameters depend heavily on corpus characteristics and the specific retrieval framework being used .",
+      "raw": "The optimal values for these parameters depend heavily on corpus characteristics and the specific retrieval framework being used [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Most production systems, including Elasticsearch 8.x+, Pinecone, and Qdrant, use $k_1=1.2$ and $b=0.75$ as defaults .",
+      "raw": "Most production systems, including Elasticsearch 8.x+, Pinecone, and Qdrant, use $k_1=1.2$ and $b=0.75$ as defaults [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, picking these parameters generally is not the first step when users are struggling to find documents quickly; other techniques like boosting exact phrases or adding synonyms are often tried first .",
+      "raw": "However, picking these parameters generally is not the first step when users are struggling to find documents quickly; other techniques like boosting exact phrases or adding synonyms are often tried first [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ultimately, one should test any parameters set because relevance is tightly bound to having similar documents with similar language and structure in the same index .",
+      "raw": "Ultimately, one should test any parameters set because relevance is tightly bound to having similar documents with similar language and structure in the same index [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "BM25, also known as Best Matching 25 or Okapi BM25, is a probabilistic ranking function widely used in information retrieval to assign scores to documents based on their relevance to a query .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.069 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.06858,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It functions as an enhancement of the TF-IDF model that incorporates term frequency saturation and document length normalization to improve retrieval performance .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962873,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The algorithm ranks a set of documents based on query terms appearing in each document regardless of their proximity within the document .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960958,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Its fuller name includes the reference to the Okapi information retrieval system implemented at London's City University in the 1980s and 1990s .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963532,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The parameter $k_1$ controls the term frequency saturation curve within the BM25 formula .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963437,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It dictates how quickly the score contribution from additional term occurrences plateaus, balancing the influence of term frequency against document length normalization .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927801,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A higher $k_1$ value allows term frequency impact to become linear with no saturation, whereas a lower value forces rapid saturation so that a term's second occurrence is treated almost as valuable as its tenth .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.846248,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Typical default values for $k_1$ range around 1.2 to 2, though valid ranges can extend from 0 to infinity or typically 0 to 3 depending on the implementation .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.015 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.015469,
+      "missing": [
+        "0",
+        "3"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Typical default values for $k_1$ range around 1.2 to 2, though valid ranges can extend from 0 to infinity or typically 0 to 3 depending on the implementation .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.387329,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Setting $k_1$ to 0 ignores term frequency entirely, resulting in binary term presence only .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963926,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Setting $k_1$ to infinity makes term frequency impact linear without any saturation .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.655366,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Testing $k_1$ values between 0.5 and 2.5 allows tuning the system to prefer exact matches over repetition or to reward repetition heavily, respectively .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950811,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The parameter $b$ controls the degree of document length normalization in the BM25 scoring function .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931934,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A typical default value for $b$ is 0.75, which represents a balance where long documents are weighted with higher term frequencies but penalized for their length .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.624; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.624014,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A typical default value for $b$ is 0.75, which represents a balance where long documents are weighted with higher term frequencies but penalized for their length .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922123,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Setting $b$ to 0 disables length normalization, giving long documents an unfair advantage if they contain repeated terms .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.864038,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Choosing a larger $b$ value benefits documents that touch on several different topics broadly by penalizing irrelevant topics more strongly .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947007,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, smaller $b$ values might favor concise, focused documents .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.772; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.771717,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Together, $k_1$ and $b$ act as tuning knobs that control how much term frequency matters and how much document length should be penalized in relevance scoring .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93785,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "They allow the algorithm to solve problems faced by raw term frequency models, such as unfairly scoring long documents like technical manuals or research papers that naturally contain more word repetitions .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940817,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The optimal values for these parameters depend heavily on corpus characteristics and the specific retrieval framework being used .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957069,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Most production systems, including Elasticsearch 8.x+, Pinecone, and Qdrant, use $k_1=1.2$ and $b=0.75$ as defaults .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951812,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, picking these parameters generally is not the first step when users are struggling to find documents quickly; other techniques like boosting exact phrases or adding synonyms are often tried first .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960542,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ultimately, one should test any parameters set because relevance is tightly bound to having similar documents with similar language and structure in the same index .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.895; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.894868,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

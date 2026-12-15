@@ -1,0 +1,164 @@
+[
+ {
+  "title": "CAP Theorem",
+  "url": "http://influxdata.com/glossary/cap-theorem/",
+  "snippet": "CAP Theorem What is CAP Theorem? When network failure occurs, CAP theorem, also called Brewer’s theorem, describes a trade-off between three components o…",
+  "full_content": "CAP Theorem What is CAP Theorem? When network failure occurs, CAP theorem, also called Brewer’s theorem, describes a trade-off between three components o…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CAP Theorem",
+   "source": "http://influxdata.com/glossary/cap-theorem/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "The CAP Theorem in DBMS - GeeksforGeeks",
+  "url": "https://www.geeksforgeeks.org/dbms/the-cap-theorem-in-dbms/",
+  "snippet": "The CAP Theorem is a key idea in distributed systems that explains why building a perfectly reliable, networked data system is impossible. When a network partition occurs, a distributed system can provide either Consistency or Availability, but not both simultaneously.\n...\nThe CAP Theorem in DBMS - GeeksforGeeks Courses Tutorials Interview Prep DBMS Tutorial Interview Questions Quizzes Acid Properties ER Model Data Warehousing Notes Indexing SQL Compiler Design Computer Network Digital Electroni",
+  "full_content": "The CAP Theorem is a key idea in distributed systems that explains why building a perfectly reliable, networked data system is impossible. When a network partition occurs, a distributed system can provide either Consistency or Availability, but not both simultaneously.\n...\nThe CAP Theorem in DBMS - GeeksforGeeks Courses Tutorials Interview Prep DBMS Tutorial Interview Questions Quizzes Acid Properties ER Model Data Warehousing Notes Indexing SQL Compiler Design Computer Network Digital Electronics The CAP Theorem in DBMS Last Updated : 3 Jul, 2026 The CAP Theorem is a key idea in distributed systems that explains why building a perfectly reliable, networked data system is impossible. When a network partition occurs, a distributed system can provide either Consistency or Availability, but not both simultaneously. CAP diagram CAP Theorem Properties 1. Consistency Consistency means that all the nodes (databases) inside a network will have the same copies of a rep\n...\nncy or Availability, but not both simultaneously. CAP diagram CAP Theorem Properties 1. Consistency Consistency means that all the nodes (databases) inside a network will have the same copies of a replicated data item visible for various transactions. It guarantees that every node in a distributed cluster returns the same, most recent, and successful write. It refers to every client having the same view of the data. There are various types of consistency models. Consistency problem Example: A user checks his account balance and knows that he has 500 rupees. He spends 200 rupees on some products. Hence the amount of 200 must be deducted, changing his account balance to 300 rupees. Both DB1 an\n...\nr availability depends on its design (CP or AP). Network partitions are a fact of life. Distributed systems guaranteeing partition tolerance can gracefully recover from partitions once the partition heals. Partition Tolerance Example: Take the example of the same social media network where two users are trying to find the subscriber count of a particular channel. Due to some technical fault, a network outage occurs. A network partition breaks the communication between the primary database (DB1) and its replica (DB2). User 2 accesses the last replicated data (1000 subscribers) stored in DB2. Both databases continue operating independently, ensuring Partition Tolerance. The CAP theorem states ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The CAP Theorem in DBMS - GeeksforGeeks",
+   "source": "https://www.geeksforgeeks.org/dbms/the-cap-theorem-in-dbms/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "What Is the CAP Theorem? | IBM",
+  "url": "https://www.ibm.com/topics/cap-theorem",
+  "snippet": "The CAP theorem says that a distributed system can deliver on only two of three desired characteristics: consistency, availability and partition tolerance…\n...\nWhat Is the CAP Theorem? | IBM What is the CAP theorem? The CAP theorem says that a distributed system can deliver only two of three desired characteristics: consistency , availability and partition tolerance (the ‘ C ,’ ‘ A ’ and ‘ P ’ in CAP). Have you ever seen an advertisement for a landscaper, house painter, or some other tradesperso",
+  "full_content": "The CAP theorem says that a distributed system can deliver on only two of three desired characteristics: consistency, availability and partition tolerance…\n...\nWhat Is the CAP Theorem? | IBM What is the CAP theorem? The CAP theorem says that a distributed system can deliver only two of three desired characteristics: consistency , availability and partition tolerance (the ‘ C ,’ ‘ A ’ and ‘ P ’ in CAP). Have you ever seen an advertisement for a landscaper, house painter, or some other tradesperson that starts with the headline, “Cheap, Fast, and Good: Pick Two”? The CAP theorem applies a similar type of logic to distributed systems. A distributed system is a network that stores data on more than one node (physical or virtual machines ) at the same time. Because all cloud applications are distributed systems, it’s essential to understand the CAP theo\n...\n is a network that stores data on more than one node (physical or virtual machines ) at the same time. Because all cloud applications are distributed systems, it’s essential to understand the CAP theorem when designing a cloud app so that you can choose a data management system that delivers the characteristics your application needs most. The CAP theorem is also called Brewer’s Theorem, because it was first advanced by Professor Eric A. Brewer during a talk he gave on distributed computing in 2000. Two years later, MIT professors Seth Gilbert and Nancy Lynch published a proof of “Brewer’s Conjecture.” The latest tech news, backed by expert insights Stay up to date on the most important—and \n...\nients can't make any write requests during this interval, the data remains consistent across the entire network. Cassandra and the CAP theorem (AP) Apache Cassandra is an open source NoSQL database maintained by the Apache Software Foundation. It’s a wide-column database that lets you store data on a distributed network. However, unlike MongoDB, Cassandra has a masterless architecture, and as a result, it has multiple points of failure, rather than a single one. Relative to the CAP theorem, Cassandra is an AP database—it delivers availability and partition tolerance but can't deliver consistency all the time. Because Cassandra doesn't have a master node, all the nodes must be available conti",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What Is the CAP Theorem? | IBM",
+   "source": "https://www.ibm.com/topics/cap-theorem",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "CAP theorem",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/CAP_theorem",
+  "snippet": "\n...\n1 ] Availability as defined in CAP theorem is different from high availability in software architecture. [ 7 ] Partition tolerance The system continues to operate despite an arbitrary number of messages being dropped (or delayed) by the network between nodes. [ 8 ] When a network partition failure happens, it must be decided whether to do one of the following: cancel the operation and thus decrease the availability but ensure consistency proceed with the operation and thus provide availabil",
+  "full_content": "\n...\n1 ] Availability as defined in CAP theorem is different from high availability in software architecture. [ 7 ] Partition tolerance The system continues to operate despite an arbitrary number of messages being dropped (or delayed) by the network between nodes. [ 8 ] When a network partition failure happens, it must be decided whether to do one of the following: cancel the operation and thus decrease the availability but ensure consistency proceed with the operation and thus provide availability but risk inconsistency. This does not necessarily mean that system is highly available to its users. [ 7 ] Thus, if there is a network partition, one has to choose between consistency or availability. \n...\nr replicated to all the other nodes in the system before the write is deemed ‘successful’ [ 4 ] . Consistency as defined in the CAP theorem is quite different from the consistency guaranteed in ACID database transactions . [ 5 ] Availability Every request received by a non-failing node in the system must result in a response, without the guarantee that it contains the most recent version of the data [ 6 ] . This is the definition of availability in CAP theorem as defined by Gilbert and Lynch. [ 1 ] Availability as defined in CAP theorem is different from high availability in software architecture. [ 7 ] Partition tolerance The system continues to operate despite an arbitrary number of messag\n...\nut risk inconsistency. This does not necessarily mean that system is highly available to its users. [ 7 ] Thus, if there is a network partition, one has to choose between consistency or availability. During times of normal operations, a data store covers all three. [ 9 ] Explanation No distributed system is safe from network failures, thus network partitioning generally has to be tolerated. [ 10 ] [ 11 ] In the presence of a partition, one is then left with two options: consistency or availability . When choosing consistency over availability, the system will return an error or a time out if particular information cannot be guaranteed to be up to date due to network partitioning. When choosi",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CAP theorem",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/CAP_theorem",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "What Is the CAP Theorem? | IBM",
+  "url": "https://www.ibm.com/topics/cap-theorem",
+  "snippet": "The CAP theorem says that a distributed system can deliver on only two of three desired characteristics: consistency, availability and partition tolerance…\n...\nients can't make any write requests during this interval, the data remains consistent across the entire network. Cassandra and the CAP theorem (AP) Apache Cassandra is an open source NoSQL database maintained by the Apache Software Foundation. It’s a wide-column database that lets you store data on a distributed network. However, unlike M",
+  "full_content": "The CAP theorem says that a distributed system can deliver on only two of three desired characteristics: consistency, availability and partition tolerance…\n...\nients can't make any write requests during this interval, the data remains consistent across the entire network. Cassandra and the CAP theorem (AP) Apache Cassandra is an open source NoSQL database maintained by the Apache Software Foundation. It’s a wide-column database that lets you store data on a distributed network. However, unlike MongoDB, Cassandra has a masterless architecture, and as a result, it has multiple points of failure, rather than a single one. Relative to the CAP theorem, Cassandra is an AP database—it delivers availability and partition tolerance but can't deliver consistency all the time. Because Cassandra doesn't have a master node, all the nodes must be available conti\n...\nWhat Is the CAP Theorem? | IBM What is the CAP theorem? The CAP theorem says that a distributed system can deliver only two of three desired characteristics: consistency , availability and partition tolerance (the ‘ C ,’ ‘ A ’ and ‘ P ’ in CAP). Have you ever seen an advertisement for a landscaper, house painter, or some other tradesperson that starts with the headline, “Cheap, Fast, and Good: Pick Two”? The CAP theorem applies a similar type of logic to distributed systems. A distributed system is a network that stores data on more than one node (physical or virtual machines ) at the same time. Because all cloud applications are distributed systems, it’s essential to understand the CAP theo\n...\nonsistency and availability across all nodes. It can’t do this if there is a partition between any two nodes in the system, however, and therefore can’t deliver fault tolerance. We listed the CA database type last for a reason—in a distributed system, partitions can’t be avoided. So, while we can discuss a CA distributed database in theory, for all practical purposes a CA distributed database can’t exist. This doesn’t mean you can’t have a CA database for your distributed application if you need one. Many relational databases , such as PostgreSQL , deliver consistency and availability and can be deployed to multiple nodes using replication. What is AI Data Management? Discover, Clean, & Secu",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What Is the CAP Theorem? | IBM",
+   "source": "https://www.ibm.com/topics/cap-theorem",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "CAP theorem - Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/CAP_theorem",
+  "snippet": "The PACELC theorem, introduced in 2010, [13] builds on CAP by stating that even in the absence of partitioning, there is another trade-off between latency and consistency.",
+  "full_content": "The PACELC theorem, introduced in 2010, [13] builds on CAP by stating that even in the absence of partitioning, there is another trade-off between latency and consistency.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CAP theorem - Wikipedia",
+   "source": "https://en.wikipedia.org/wiki/CAP_theorem",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "The CAP theorem is a very strong limit on providing both availab…",
+  "url": "http://news.ycombinator.com/item?id=859704",
+  "snippet": "The CAP theorem is a very strong limit on providing both availability and consistency in any distributed system. In your sharding+replication example, wh…\n...\nThe CAP theorem is a very strong limit on providing both availability *and* cons... | Hacker News Hacker News new | past | comments | ask | show | jobs | submit login mbrubeck on Oct 4, 2009 | parent | context | favorite | on: SQL Databases Don't Scale The CAP theorem is a very strong limit on providing both availability and consistency in",
+  "full_content": "The CAP theorem is a very strong limit on providing both availability and consistency in any distributed system. In your sharding+replication example, wh…\n...\nThe CAP theorem is a very strong limit on providing both availability *and* cons... | Hacker News Hacker News new | past | comments | ask | show | jobs | submit login mbrubeck on Oct 4, 2009 | parent | context | favorite | on: SQL Databases Don't Scale The CAP theorem is a very strong limit on providing both availability and consistency in any distributed system. In your sharding+replication example, what happens when the datacenters containing your master and slave lose their network link? There's no way you can maintain write availability for clients in both datacenters while also providing the ACID Consistency guarantee. (But systems like Dynamo or CouchDB can do so while guaranteeing eve\n...\no ACID, and so have not actually thought about whether they \"need\" it, and (b) most businesses do not yet have the knowledge they need to weigh ACID's benefits against its availability costs. ecq on Oct 4, 2009 [–] I agree with the CAP theorem and it applies to my example. In my example replication only provides a backup copy of the data and is not used by the application, that's why it's active-passive (provides reliability). This configuration provides the highest level of data protection that is possible without affecting the performance of the master database/shard. This is accomplished by allowing a transaction to commit writes to the master database. The same transaction is also writte\n...\ne's no way you can maintain write availability for clients in both datacenters while also providing the ACID Consistency guarantee. (But systems like Dynamo or CouchDB can do so while guaranteeing eventual consistency.) After seeing some real-world, big business problems solved with weakened consistency guarentees, I'm skeptical that there are as many problems that \"need\" ACID as most people think. Rather, I think that (a) most engineers have not yet been exposed to the reasonable alternatives to ACID, and so have not actually thought about whether they \"need\" it, and (b) most businesses do not yet have the knowledge they need to weigh ACID's benefits against its availability costs. ecq on O",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The CAP theorem is a very strong limit on providing both availab…",
+   "source": "http://news.ycombinator.com/item?id=859704",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "CAP Theorem Explained with Real Examples - Techoral",
+  "url": "https://techoral.com/systemdesign/cap-theorem-explained.html",
+  "snippet": "CAP theorem explained simply with real examples — what consistency, availability, and partition tolerance mean in practice, CP vs AP databases, and how to apply CAP in system design interviews.\n...\nhe CAP \"CA\" category is largely theoretical for distributed systems # Don't say \"we'll use CA\" in an interview — it means single-node, which doesn't scale 3 What Consistency and Availability Actually Mean Consistency — not all or nothing CAP's \"Consistency\" is specifically linearizability (the stronge",
+  "full_content": "CAP theorem explained simply with real examples — what consistency, availability, and partition tolerance mean in practice, CP vs AP databases, and how to apply CAP in system design interviews.\n...\nhe CAP \"CA\" category is largely theoretical for distributed systems # Don't say \"we'll use CA\" in an interview — it means single-node, which doesn't scale 3 What Consistency and Availability Actually Mean Consistency — not all or nothing CAP's \"Consistency\" is specifically linearizability (the strongest form): after a write completes, any subsequent read from any node must return that write's value. This is different from the \"C\" in ACID (which means data integrity constraints are maintained). In practice, consistency is a spectrum: Level Guarantee Example Strong (Linearizable) All reads see the latest write instantly, globally Google Spanner, etcd Sequential All nodes agree on the order of \n...\nn each. 8 Quick Reference Cheat Sheet CAP Theorem: C = Linearizability (all nodes see same data at same time) A = Every request gets a response (may be stale) P = System works despite network partition (P is ALWAYS required) → Real choice: CP (error on partition) or AP (stale data on partition) CP Databases: HBase, ZooKeeper, etcd, Spanner, PostgreSQL (single-node) AP Databases: Cassandra, DynamoDB, CouchDB, Riak, Redis (cluster) Tunable: MongoDB (writeConcern), Cassandra (consistency level), DynamoDB (read type) Consistency Levels (weakest → strongest): Eventual → Read-your-writes → Session → Bounded staleness → Strong (Linearizable) When to choose CP: banking, inventory, booking, auth, lea\n...\nce CA (not distributed) Important nuance : Most modern databases let you tune the consistency level per operation. Cassandra can act as CP if you use QUORUM reads and writes. DynamoDB has a \"strongly consistent reads\" option. The default matters most for interview discussions. 5 How to Apply CAP in System Design Interviews When you choose a database or describe a distributed component, always articulate your CAP trade-off explicitly. Here's a template: \"For the [component], I'm choosing [CP/AP] because: - This system values [consistency/availability] more because [business reason] - During a network partition, it's better to [return an error / return stale data] because [user impact is accep",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CAP Theorem Explained with Real Examples - Techoral",
+   "source": "https://techoral.com/systemdesign/cap-theorem-explained.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "CAP Theorem Explained: The Complete Guide (2026)",
+  "url": "https://vickybytes.com/blog/cap-theorem-explained",
+  "snippet": "Modern consistency models like causal consistency also occupy useful ground that CAP's binary framing hides. What is the difference between CP and AP? Under the CAP theorem, during a network partition, a CP system stops serving requests it cannot answer consistently, so clients on the minority side get errors while the data stays correct.\n...\nCAP Theorem Explained: The Complete Guide (2026)",
+  "full_content": "Modern consistency models like causal consistency also occupy useful ground that CAP's binary framing hides. What is the difference between CP and AP? Under the CAP theorem, during a network partition, a CP system stops serving requests it cannot answer consistently, so clients on the minority side get errors while the data stays correct.\n...\nCAP Theorem Explained: The Complete Guide (2026)",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CAP Theorem Explained: The Complete Guide (2026)",
+   "source": "https://vickybytes.com/blog/cap-theorem-explained",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ }
+]

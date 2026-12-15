@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 12,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.857,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 14,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "GPTQ typically requires a larger calibration dataset (e.g., 128–192 sequences) and carries a higher risk of overfitting to that specific calibration set, which can lead to poor generalization if the data does not match the deployment domain .",
+      "after": "GPTQ carries a higher risk of overfitting to that specific calibration set, which can lead to poor generalization if the data does not match the deployment domain [3][7].",
+      "reason": "the model's quote is not in the source: The table explicitly states that GPTQ uses large calibration data (128-192 sequences) and carries high overfitting risk.; The source confirms GPTQ requires calibration data but does not mention the specific dataset size (128–192 sequences) or the risk of overfitting to that set.; the decider doubts it (p 0.20, confidence 0.29); Source [3] provides the specific calibration data size range, high overfitting risk, and domain-specific generalization limitations for GPTQ, while Source [7] explicitly confirms that GPTQ requires a representative calibration dataset unlike other methods."
+    },
+    {
+      "action": "cited",
+      "before": "Furthermore, AWQ avoids mixed-precision layouts entirely by scaling weights so that uniform INT4 quantization can be used directly, whereas GPTQ produces group-wise files that may require more complex dequantization kernels depending on the serving engine .",
+      "after": "Furthermore, AWQ avoids mixed-precision layouts entirely by scaling weights so that uniform INT4 quantization can be used directly, whereas GPTQ produces group-wise files that may require more complex dequantization kernels depending on the serving engine [8].",
+      "reason": "The passage confirms AWQ uses uniform INT4 scaling while GPTQ uses complex group-wise dequantization."
+    }
+  ]
+}

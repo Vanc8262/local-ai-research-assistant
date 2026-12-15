@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 1,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.905,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "Common values for K include 5 or 10, though the choice depends on the dataset size and problem requirements .",
+      "after": "Common values for K include 10, though the choice depends on the dataset size and problem requirements [3].",
+      "reason": "The source confirms k=10 is common and mentions dataset dependence, but does not explicitly list k=5 as a common value."
+    },
+    {
+      "action": "removed",
+      "before": "Caret's 'repeatedcv' method in R can perform both repeated K-fold cross-validation and nested K-fold cross validation depending on the configuration .",
+      "after": "",
+      "reason": "The cited source explicitly states that 'repeatedcv' does not perform nested cross-validation, noting that the user's understanding is 'not entirely correct' and that these are separate issues."
+    }
+  ]
+}

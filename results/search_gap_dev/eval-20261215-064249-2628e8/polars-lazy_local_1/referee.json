@@ -1,0 +1,446 @@
+{
+  "summary": {
+    "statements": 20,
+    "cited": 20,
+    "uncited": 0,
+    "supported": 20,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Polars supports two distinct modes of operation: the eager API and the lazy API .",
+      "raw": "Polars supports two distinct modes of operation: the eager API and the lazy API [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In the eager API, a query is executed immediately when a method is called, returning intermediate results after each step .",
+      "raw": "In the eager API, a query is executed immediately when a method is called, returning intermediate results after each step [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, in the lazy API, the query is only evaluated once a specific action, such as `collect`, is invoked .",
+      "raw": "Conversely, in the lazy API, the query is only evaluated once a specific action, such as `collect`, is invoked [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This deferral of execution until the final step provides significant performance advantages, making the lazy API preferred in most cases .",
+      "raw": "This deferral of execution until the final step provides significant performance advantages, making the lazy API preferred in most cases [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While the eager API executes operations right away, the lazy API waits until you explicitly call `collect()` to trigger execution .",
+      "raw": "While the eager API executes operations right away, the lazy API waits until you explicitly call `collect()` to trigger execution [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The fundamental difference lies in how data is processed during these operations .",
+      "raw": "The fundamental difference lies in how data is processed during these operations [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, the lazy API creates a `LazyFrame`, which represents a recipe or query plan rather than loading data .",
+      "raw": "In contrast, the lazy API creates a `LazyFrame`, which represents a recipe or query plan rather than loading data [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When using the lazy API, methods like `.filter()` or `.select()` simply add another step to this plan without performing computation or using much memory .",
+      "raw": "When using the lazy API, methods like `.filter()` or `.select()` simply add another step to this plan without performing computation or using much memory [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The entire optimized plan is executed only when `.collect()` or `.sink_parquet()` is called .",
+      "raw": "The entire optimized plan is executed only when `.collect()` or `.sink_parquet()` is called [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because the lazy API builds a complete logical plan before execution, the query planner can perform various optimizations that are not possible in the eager API .",
+      "raw": "Because the lazy API builds a complete logical plan before execution, the query planner can perform various optimizations that are not possible in the eager API [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These optimizations include predicate pushdown, where filters are applied as early as possible to reduce data read .",
+      "raw": "These optimizations include predicate pushdown, where filters are applied as early as possible to reduce data read [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Projection pushdown also occurs, selecting only the needed columns to eliminate the need to load additional data .",
+      "raw": "Projection pushdown also occurs, selecting only the needed columns to eliminate the need to load additional data [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, the query optimizer can reorder operations, such as performing column selection and row filtering before a join, thereby reducing the amount of work done .",
+      "raw": "Furthermore, the query optimizer can reorder operations, such as performing column selection and row filtering before a join, thereby reducing the amount of work done [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Implicit type casts may also be added to the plan to prevent type errors during execution .",
+      "raw": "Implicit type casts may also be added to the plan to prevent type errors during execution [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The lazy API supports a subset of the operations available in the eager API .",
+      "raw": "The lazy API supports a subset of the operations available in the eager API [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It replaces the standard `DataFrame` with a `LazyFrame` to expose these lazy capabilities .",
+      "raw": "It replaces the standard `DataFrame` with a `LazyFrame` to expose these lazy capabilities [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Most operations on a `LazyFrame` consume the current frame and return a new `LazyFrame` with an updated plan .",
+      "raw": "Most operations on a `LazyFrame` consume the current frame and return a new `LazyFrame` with an updated plan [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If a `LazyFrame` needs to be used multiple times, it should be cloned or cached beforehand .",
+      "raw": "If a `LazyFrame` needs to be used multiple times, it should be cloned or cached beforehand [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The lazy API is particularly useful for large datasets that do not fit in memory, complex queries with multiple steps, repeated operations on the same data, and production pipelines .",
+      "raw": "The lazy API is particularly useful for large datasets that do not fit in memory, complex queries with multiple steps, repeated operations on the same data, and production pipelines [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For simple, one-off operations or interactive data exploration, the eager API remains suitable .",
+      "raw": "For simple, one-off operations or interactive data exploration, the eager API remains suitable [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Polars supports two distinct modes of operation: the eager API and the lazy API .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962302,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In the eager API, a query is executed immediately when a method is called, returning intermediate results after each step .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961497,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, in the lazy API, the query is only evaluated once a specific action, such as `collect`, is invoked .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946718,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This deferral of execution until the final step provides significant performance advantages, making the lazy API preferred in most cases .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97824,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the eager API executes operations right away, the lazy API waits until you explicitly call `collect()` to trigger execution .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970541,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The fundamental difference lies in how data is processed during these operations .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.887; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.886953,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, the lazy API creates a `LazyFrame`, which represents a recipe or query plan rather than loading data .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957295,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When using the lazy API, methods like `.filter()` or `.select()` simply add another step to this plan without performing computation or using much memory .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957075,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The entire optimized plan is executed only when `.collect()` or `.sink_parquet()` is called .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971044,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the lazy API builds a complete logical plan before execution, the query planner can perform various optimizations that are not possible in the eager API .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.915703,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These optimizations include predicate pushdown, where filters are applied as early as possible to reduce data read .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.925; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.924754,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Projection pushdown also occurs, selecting only the needed columns to eliminate the need to load additional data .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948612,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, the query optimizer can reorder operations, such as performing column selection and row filtering before a join, thereby reducing the amount of work done .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940598,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Implicit type casts may also be added to the plan to prevent type errors during execution .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.919715,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The lazy API supports a subset of the operations available in the eager API .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978907,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It replaces the standard `DataFrame` with a `LazyFrame` to expose these lazy capabilities .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965949,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Most operations on a `LazyFrame` consume the current frame and return a new `LazyFrame` with an updated plan .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957555,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If a `LazyFrame` needs to be used multiple times, it should be cloned or cached beforehand .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956031,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The lazy API is particularly useful for large datasets that do not fit in memory, complex queries with multiple steps, repeated operations on the same data, and production pipelines .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.531; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.530921,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For simple, one-off operations or interactive data exploration, the eager API remains suitable .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.693; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.693239,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

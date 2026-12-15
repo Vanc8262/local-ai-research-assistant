@@ -1,0 +1,551 @@
+{
+  "summary": {
+    "statements": 25,
+    "cited": 25,
+    "uncited": 0,
+    "supported": 25,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Position embeddings serve as a critical backbone for modern Transformers, evolving from early sinusoidal vectors in 2017 to current methods including rotary, bias-based, and Fourier encodings .",
+      "raw": "Position embeddings serve as a critical backbone for modern Transformers, evolving from early sinusoidal vectors in 2017 to current methods including rotary, bias-based, and Fourier encodings [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE, or rotary position embeddings, encodes position by rotating query and key vectors inside self-attention .",
+      "raw": "RoPE, or rotary position embeddings, encodes position by rotating query and key vectors inside self-attention [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike learned absolute positional embeddings, which add a fixed vector for every position to the token embedding before the first transformer block, RoPE gives the query-key interaction a useful relative-position structure without a fixed learned position table .",
+      "raw": "Unlike learned absolute positional embeddings, which add a fixed vector for every position to the token embedding before the first transformer block, RoPE gives the query-key interaction a useful relative-position structure without a fixed learned position table [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This approach allows RoPE to evaluate position indices beyond those used during training, although this capability alone does not guarantee that the model will work well at longer lengths .",
+      "raw": "This approach allows RoPE to evaluate position indices beyond those used during training, although this capability alone does not guarantee that the model will work well at longer lengths [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The move from GPT-2-style absolute embeddings to RoPE represents a change in how attention represents position by supplying relative-offset structure without a learned position table .",
+      "raw": "The move from GPT-2-style absolute embeddings to RoPE represents a change in how attention represents position by supplying relative-offset structure without a learned position table [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE supplies this relative-offset structure and is easier to adapt to new context lengths compared to methods relying on a learned position table .",
+      "raw": "RoPE supplies this relative-offset structure and is easier to adapt to new context lengths compared to methods relying on a learned position table [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Actual extrapolation performance still depends on frequencies, training lengths, scaling method, and evaluation task rather than just the ability to handle new indices .",
+      "raw": "Actual extrapolation performance still depends on frequencies, training lengths, scaling method, and evaluation task rather than just the ability to handle new indices [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In terms of implementation mechanics, RoPE multiplies pairs of features in queries and keys by position-dependent rotations so that dot products depend on relative distance .",
+      "raw": "In terms of implementation mechanics, RoPE multiplies pairs of features in queries and keys by position-dependent rotations so that dot products depend on relative distance [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Values do not participate in the dot product that determines attention scores, so they are not rotated to preserve the content's representation independent of its position .",
+      "raw": "Values do not participate in the dot product that determines attention scores, so they are not rotated to preserve the content's representation independent of its position [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The original method was introduced in the RoFormer paper .",
+      "raw": "The original method was introduced in the RoFormer paper [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Modern implementations often use split-half pairing versus interleaved pairing, with split-half being the modern default .",
+      "raw": "Modern implementations often use split-half pairing versus interleaved pairing, with split-half being the modern default [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Head dimensions are sometimes split into a leading non-rotary segment and a trailing rotary segment, where the rotary segment undergoes rotation while the non-rotary segment passes through scaled .",
+      "raw": "Head dimensions are sometimes split into a leading non-rotary segment and a trailing rotary segment, where the rotary segment undergoes rotation while the non-rotary segment passes through scaled [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For example, the head dim D is split into a leading no-PE segment of size D \u2212 rope_dim and a trailing ROPE segment of size rope_dim .",
+      "raw": "For example, the head dim D is split into a leading no-PE segment of size D \u2212 rope_dim and a trailing ROPE segment of size rope_dim [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "From an optimization perspective, RoPE is a first-class backend operation within NVIDIA cuDNN rather than an SDPA attribute .",
+      "raw": "From an optimization perspective, RoPE is a first-class backend operation within NVIDIA cuDNN rather than an SDPA attribute [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The backend op-graph contains operations like RoPE(Q), RoPE(K), and SDPA(Q', K', V) run as a single execution unit via pattern matching .",
+      "raw": "The backend op-graph contains operations like RoPE(Q), RoPE(K), and SDPA(Q', K', V) run as a single execution unit via pattern matching [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The kernel takes raw freqs (angles) instead of pre-computed cos+sin values .",
+      "raw": "The kernel takes raw freqs (angles) instead of pre-computed cos+sin values [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It computes sincosf(freqs) once per position into shared memory, amortized across heads .",
+      "raw": "It computes sincosf(freqs) once per position into shared memory, amortized across heads [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "One tensor is used instead of two, matching conventions where RotaryEmbedding already caches raw angles .",
+      "raw": "One tensor is used instead of two, matching conventions where RotaryEmbedding already caches raw angles [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While standard RoPE relies on static, input-independent sinusoidal frequency patterns, newer proposals like CARoPE aim to address limitations regarding context-sensitive relationships .",
+      "raw": "While standard RoPE relies on static, input-independent sinusoidal frequency patterns, newer proposals like CARoPE aim to address limitations regarding context-sensitive relationships [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "CARoPE is a novel generalization of RoPE that dynamically generates head-specific frequency patterns conditioned on token embeddings .",
+      "raw": "CARoPE is a novel generalization of RoPE that dynamically generates head-specific frequency patterns conditioned on token embeddings [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This design introduces token- and context-sensitive positional representations while preserving RoPE efficiency and architectural simplicity .",
+      "raw": "This design introduces token- and context-sensitive positional representations while preserving RoPE efficiency and architectural simplicity [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In CARoPE, input-dependent phase shifts are computed using a bounded transformation of token embeddings and integrated into the rotary mechanism across attention heads .",
+      "raw": "In CARoPE, input-dependent phase shifts are computed using a bounded transformation of token embeddings and integrated into the rotary mechanism across attention heads [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Experimental results show that CARoPE consistently outperforms RoPE and other common positional encoding baselines on specific datasets .",
+      "raw": "Experimental results show that CARoPE consistently outperforms RoPE and other common positional encoding baselines on specific datasets [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Other variations include partial RoPE, which rotates only a subset of head dimensions to save small table memory, and NoPE layers, which rely on causal masks without explicit encoding .",
+      "raw": "Other variations include partial RoPE, which rotates only a subset of head dimensions to save small table memory, and NoPE layers, which rely on causal masks without explicit encoding [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Some approaches also utilize learned relative bias added to attention logits as a different inductive bias for long gaps .",
+      "raw": "Some approaches also utilize learned relative bias added to attention logits as a different inductive bias for long gaps [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Position embeddings serve as a critical backbone for modern Transformers, evolving from early sinusoidal vectors in 2017 to current methods including rotary, bias-based, and Fourier encodings .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918422,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE, or rotary position embeddings, encodes position by rotating query and key vectors inside self-attention .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.984; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.983939,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike learned absolute positional embeddings, which add a fixed vector for every position to the token embedding before the first transformer block, RoPE gives the query-key interaction a useful relative-position structure without a fixed learned position table .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949256,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This approach allows RoPE to evaluate position indices beyond those used during training, although this capability alone does not guarantee that the model will work well at longer lengths .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938724,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The move from GPT-2-style absolute embeddings to RoPE represents a change in how attention represents position by supplying relative-offset structure without a learned position table .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938318,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE supplies this relative-offset structure and is easier to adapt to new context lengths compared to methods relying on a learned position table .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947732,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Actual extrapolation performance still depends on frequencies, training lengths, scaling method, and evaluation task rather than just the ability to handle new indices .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.914429,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In terms of implementation mechanics, RoPE multiplies pairs of features in queries and keys by position-dependent rotations so that dot products depend on relative distance .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929199,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Values do not participate in the dot product that determines attention scores, so they are not rotated to preserve the content's representation independent of its position .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.911; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.911448,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The original method was introduced in the RoFormer paper .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953153,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Modern implementations often use split-half pairing versus interleaved pairing, with split-half being the modern default .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969518,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Head dimensions are sometimes split into a leading non-rotary segment and a trailing rotary segment, where the rotary segment undergoes rotation while the non-rotary segment passes through scaled .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.834; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.834433,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, the head dim D is split into a leading no-PE segment of size D \u2212 rope_dim and a trailing ROPE segment of size rope_dim .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.843; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.843403,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "From an optimization perspective, RoPE is a first-class backend operation within NVIDIA cuDNN rather than an SDPA attribute .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.749; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.748505,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The backend op-graph contains operations like RoPE(Q), RoPE(K), and SDPA(Q', K', V) run as a single execution unit via pattern matching .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970422,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The kernel takes raw freqs (angles) instead of pre-computed cos+sin values .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974868,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It computes sincosf(freqs) once per position into shared memory, amortized across heads .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910279,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "One tensor is used instead of two, matching conventions where RotaryEmbedding already caches raw angles .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927819,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While standard RoPE relies on static, input-independent sinusoidal frequency patterns, newer proposals like CARoPE aim to address limitations regarding context-sensitive relationships .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94165,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "CARoPE is a novel generalization of RoPE that dynamically generates head-specific frequency patterns conditioned on token embeddings .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965038,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This design introduces token- and context-sensitive positional representations while preserving RoPE efficiency and architectural simplicity .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923786,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In CARoPE, input-dependent phase shifts are computed using a bounded transformation of token embeddings and integrated into the rotary mechanism across attention heads .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972742,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Experimental results show that CARoPE consistently outperforms RoPE and other common positional encoding baselines on specific datasets .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.823; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.823112,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Other variations include partial RoPE, which rotates only a subset of head dimensions to save small table memory, and NoPE layers, which rely on causal masks without explicit encoding .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.915696,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Some approaches also utilize learned relative bias added to attention logits as a different inductive bias for long gaps .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.838; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.838013,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+{
+  "summary": {
+    "statements": 19,
+    "cited": 19,
+    "uncited": 0,
+    "supported": 19,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Speculative decoding speeds up large language model inference by allowing a smaller, faster draft model to propose multiple candidate tokens that a larger target model verifies in a single forward pass .",
+      "raw": "Speculative decoding speeds up large language model inference by allowing a smaller, faster draft model to propose multiple candidate tokens that a larger target model verifies in a single forward pass [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traditionally, autoregressive generation processes tokens sequentially, requiring a full forward pass for every single token produced .",
+      "raw": "Traditionally, autoregressive generation processes tokens sequentially, requiring a full forward pass for every single token produced [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, speculative decoding transforms this process by proposing several tokens simultaneously before verification, which reduces latency by roughly two to three times .",
+      "raw": "In contrast, speculative decoding transforms this process by proposing several tokens simultaneously before verification, which reduces latency by roughly two to three times [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Correct guesses made by the draft model are kept, while the first incorrect guess triggers a correction step where the target model generates the correct token from its own distribution .",
+      "raw": "Correct guesses made by the draft model are kept, while the first incorrect guess triggers a correction step where the target model generates the correct token from its own distribution [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This mechanism ensures that the final output matches what the large model would have produced on its own without sacrificing accuracy .",
+      "raw": "This mechanism ensures that the final output matches what the large model would have produced on its own without sacrificing accuracy [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The technique works transparently with sampling settings like temperature and top-p because the correction step preserves the target model's original output distribution .",
+      "raw": "The technique works transparently with sampling settings like temperature and top-p because the correction step preserves the target model's original output distribution [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Several variants of speculative decoding exist beyond the standard two-model approach .",
+      "raw": "Several variants of speculative decoding exist beyond the standard two-model approach [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Medusa attaches extra lightweight decoding heads directly to the target model itself to predict tokens at different future positions without using a separate draft model .",
+      "raw": "Medusa attaches extra lightweight decoding heads directly to the target model itself to predict tokens at different future positions without using a separate draft model [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "EAGLE performs autoregression on the target model's internal feature representations rather than on tokens directly, achieving significant latency reductions .",
+      "raw": "EAGLE performs autoregression on the target model's internal feature representations rather than on tokens directly, achieving significant latency reductions [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "MTP (Multi-Token Prediction) uses specialized prediction heads baked into the model architecture during training to propose multiple future tokens in a single forward pass .",
+      "raw": "MTP (Multi-Token Prediction) uses specialized prediction heads baked into the model architecture during training to propose multiple future tokens in a single forward pass [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "SpecGuard proposes selecting the most consistent draft step using model-internal signals like attention-based grounding scores and log-probability-based confidence scores .",
+      "raw": "SpecGuard proposes selecting the most consistent draft step using model-internal signals like attention-based grounding scores and log-probability-based confidence scores [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Principled Coarse-Graining (PCG) verifies proposals at the level of Acoustic Similarity Groups for speech models instead of exact token matching to increase acceptance rates .",
+      "raw": "Principled Coarse-Graining (PCG) verifies proposals at the level of Acoustic Similarity Groups for speech models instead of exact token matching to increase acceptance rates [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Practical implementation involves managing tradeoffs between speedup gains and system overhead .",
+      "raw": "Practical implementation involves managing tradeoffs between speedup gains and system overhead [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If the acceptance rate drops below 40%, the overhead of speculative decoding is not worth it and should be disabled .",
+      "raw": "If the acceptance rate drops below 40%, the overhead of speculative decoding is not worth it and should be disabled [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Verification time as a percentage of cycle time should stay within a range of 42-95% for optimal performance .",
+      "raw": "Verification time as a percentage of cycle time should stay within a range of 42-95% for optimal performance [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Speculative decoding shines for latency-sensitive, low-concurrency serving scenarios but may not yield maximum throughput under heavy load compared to aggressive batching .",
+      "raw": "Speculative decoding shines for latency-sensitive, low-concurrency serving scenarios but may not yield maximum throughput under heavy load compared to aggressive batching [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Memory efficiency is improved by quantizing the draft model's key-value (KV) cache while keeping the target cache in BF16 precision .",
+      "raw": "Memory efficiency is improved by quantizing the draft model's key-value (KV) cache while keeping the target cache in BF16 precision [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Grouped per-channel keys can mitigate negative impacts on acceptance rates caused by naive per-token quantizers .",
+      "raw": "Grouped per-channel keys can mitigate negative impacts on acceptance rates caused by naive per-token quantizers [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Benchmarking with realistic prompts across various task domains is crucial to navigate the tradeoff between acceleration and draft overhead .",
+      "raw": "Benchmarking with realistic prompts across various task domains is crucial to navigate the tradeoff between acceleration and draft overhead [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Speculative decoding speeds up large language model inference by allowing a smaller, faster draft model to propose multiple candidate tokens that a larger target model verifies in a single forward pass .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.806; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.805705,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditionally, autoregressive generation processes tokens sequentially, requiring a full forward pass for every single token produced .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96053,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, speculative decoding transforms this process by proposing several tokens simultaneously before verification, which reduces latency by roughly two to three times .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954203,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Correct guesses made by the draft model are kept, while the first incorrect guess triggers a correction step where the target model generates the correct token from its own distribution .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.886; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.885552,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This mechanism ensures that the final output matches what the large model would have produced on its own without sacrificing accuracy .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.907; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.907287,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The technique works transparently with sampling settings like temperature and top-p because the correction step preserves the target model's original output distribution .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930355,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Several variants of speculative decoding exist beyond the standard two-model approach .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.898; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.898221,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Medusa attaches extra lightweight decoding heads directly to the target model itself to predict tokens at different future positions without using a separate draft model .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965415,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "EAGLE performs autoregression on the target model's internal feature representations rather than on tokens directly, achieving significant latency reductions .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949722,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "MTP (Multi-Token Prediction) uses specialized prediction heads baked into the model architecture during training to propose multiple future tokens in a single forward pass .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956709,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SpecGuard proposes selecting the most consistent draft step using model-internal signals like attention-based grounding scores and log-probability-based confidence scores .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949351,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Principled Coarse-Graining (PCG) verifies proposals at the level of Acoustic Similarity Groups for speech models instead of exact token matching to increase acceptance rates .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94431,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Practical implementation involves managing tradeoffs between speedup gains and system overhead .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.9241,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the acceptance rate drops below 40%, the overhead of speculative decoding is not worth it and should be disabled .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973248,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Verification time as a percentage of cycle time should stay within a range of 42-95% for optimal performance .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973502,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Speculative decoding shines for latency-sensitive, low-concurrency serving scenarios but may not yield maximum throughput under heavy load compared to aggressive batching .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.819; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.819091,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Memory efficiency is improved by quantizing the draft model's key-value (KV) cache while keeping the target cache in BF16 precision .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.900362,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Grouped per-channel keys can mitigate negative impacts on acceptance rates caused by naive per-token quantizers .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960203,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Benchmarking with realistic prompts across various task domains is crucial to navigate the tradeoff between acceleration and draft overhead .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909474,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "summary": {
+    "statements": 16,
+    "cited": 16,
+    "uncited": 0,
+    "supported": 16,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The CAP theorem states that a distributed data store can provide at most two of three desired guarantees simultaneously: Consistency, Availability, and Partition Tolerance .",
+      "raw": "The CAP theorem states that a distributed data store can provide at most two of three desired guarantees simultaneously: Consistency, Availability, and Partition Tolerance [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a network partition occurs, preventing nodes from communicating, the system faces a trade-off between providing Consistency and Availability, meaning it cannot guarantee both at the same time .",
+      "raw": "When a network partition occurs, preventing nodes from communicating, the system faces a trade-off between providing Consistency and Availability, meaning it cannot guarantee both at the same time [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, the theorem asserts that during a network partition, a distributed system must choose to either maintain strong Consistency or maintain Availability, but not both .",
+      "raw": "Specifically, the theorem asserts that during a network partition, a distributed system must choose to either maintain strong Consistency or maintain Availability, but not both [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consistency means that all nodes return the same, most recent, and successful write for every client .",
+      "raw": "Consistency means that all nodes return the same, most recent, and successful write for every client [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Availability means that every request receives a non-error response, though it may not contain the most recent write .",
+      "raw": "Availability means that every request receives a non-error response, though it may not contain the most recent write [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Partition Tolerance refers to the system's ability to continue functioning despite network failures that prevent nodes from exchanging messages .",
+      "raw": "Partition Tolerance refers to the system's ability to continue functioning despite network failures that prevent nodes from exchanging messages [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because network partitions are a fact of life in distributed systems, the practical implication is that architects must prioritize either Consistency or Availability when communication is disrupted .",
+      "raw": "Because network partitions are a fact of life in distributed systems, the practical implication is that architects must prioritize either Consistency or Availability when communication is disrupted [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Some systems, known as CP systems, sacrifice Availability by returning errors or blocking requests to ensure no client reads inconsistent data .",
+      "raw": "Some systems, known as CP systems, sacrifice Availability by returning errors or blocking requests to ensure no client reads inconsistent data [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Other systems, known as AP systems, sacrifice Consistency by returning locally available (potentially stale) data to ensure the service remains responsive .",
+      "raw": "Other systems, known as AP systems, sacrifice Consistency by returning locally available (potentially stale) data to ensure the service remains responsive [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The theorem was first advanced by Professor Eric A .",
+      "raw": "The theorem was first advanced by Professor Eric A [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Brewer in 2000 and later formally proven by Seth Gilbert and Nancy Lynch .",
+      "raw": "Brewer in 2000 and later formally proven by Seth Gilbert and Nancy Lynch [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The core logic dictates that if a node cannot confirm a write with its peers due to a partition, it must either reject the request (sacrificing Availability) or accept it and risk inconsistency (sacrificing Consistency) .",
+      "raw": "The core logic dictates that if a node cannot confirm a write with its peers due to a partition, it must either reject the request (sacrificing Availability) or accept it and risk inconsistency (sacrificing Consistency) [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Real-world examples include Apache Cassandra, which defaults to an AP model by delivering availability and partition tolerance but not always consistency .",
+      "raw": "Real-world examples include Apache Cassandra, which defaults to an AP model by delivering availability and partition tolerance but not always consistency [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, systems like ZooKeeper and etcd are structured as CP by default, refusing to serve potentially stale reads or commit writes during a partition .",
+      "raw": "Conversely, systems like ZooKeeper and etcd are structured as CP by default, refusing to serve potentially stale reads or commit writes during a partition [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is important to note that a system labeled \"CA\" (Consistent and Available) essentially assumes no partitions occur, which is practically equivalent to a single-node database rather than a true distributed system .",
+      "raw": "It is important to note that a system labeled \"CA\" (Consistent and Available) essentially assumes no partitions occur, which is practically equivalent to a single-node database rather than a true distributed system [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Therefore, in any genuine distributed environment where partitions are possible, the choice effectively reduces to a binary decision between CP and AP behaviors .",
+      "raw": "Therefore, in any genuine distributed environment where partitions are possible, the choice effectively reduces to a binary decision between CP and AP behaviors [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The CAP theorem states that a distributed data store can provide at most two of three desired guarantees simultaneously: Consistency, Availability, and Partition Tolerance .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959509,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a network partition occurs, preventing nodes from communicating, the system faces a trade-off between providing Consistency and Availability, meaning it cannot guarantee both at the same time .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97612,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, the theorem asserts that during a network partition, a distributed system must choose to either maintain strong Consistency or maintain Availability, but not both .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972234,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consistency means that all nodes return the same, most recent, and successful write for every client .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.778; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.77788,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Availability means that every request receives a non-error response, though it may not contain the most recent write .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975152,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Partition Tolerance refers to the system's ability to continue functioning despite network failures that prevent nodes from exchanging messages .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951814,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because network partitions are a fact of life in distributed systems, the practical implication is that architects must prioritize either Consistency or Availability when communication is disrupted .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970277,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Some systems, known as CP systems, sacrifice Availability by returning errors or blocking requests to ensure no client reads inconsistent data .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.877; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.877096,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Other systems, known as AP systems, sacrifice Consistency by returning locally available (potentially stale) data to ensure the service remains responsive .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921471,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The theorem was first advanced by Professor Eric A .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.897; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.897266,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Brewer in 2000 and later formally proven by Seth Gilbert and Nancy Lynch .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.834; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.834316,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The core logic dictates that if a node cannot confirm a write with its peers due to a partition, it must either reject the request (sacrificing Availability) or accept it and risk inconsistency (sacrificing Consistency) .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957783,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Real-world examples include Apache Cassandra, which defaults to an AP model by delivering availability and partition tolerance but not always consistency .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.897; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.896774,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, systems like ZooKeeper and etcd are structured as CP by default, refusing to serve potentially stale reads or commit writes during a partition .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.893; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.892893,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is important to note that a system labeled \"CA\" (Consistent and Available) essentially assumes no partitions occur, which is practically equivalent to a single-node database rather than a true distributed system .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.881; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.880934,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Therefore, in any genuine distributed environment where partitions are possible, the choice effectively reduces to a binary decision between CP and AP behaviors .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97399,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

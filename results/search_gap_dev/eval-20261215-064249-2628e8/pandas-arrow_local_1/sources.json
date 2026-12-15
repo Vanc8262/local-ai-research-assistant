@@ -1,0 +1,506 @@
+[
+ {
+  "title": "Welcoming pandas 2.0 | Patrick Hoefler",
+  "url": "https://phofl.github.io/pandas-20.html",
+  "snippet": "# Welcoming pandas 2.0\n## Improvements and new features\n### Pyarrow-backed DataFrames\nWe expect these extension arrays to provide a vast improvement when operating on string-columns, since the NumPy object representation is not very efficient. The string representation is mostly equivalent to`string[pyarrow]` that has been around for quite some time. The PyArrow-specific extension array supports all other PyArrow dtypes on top of it. Users can now create columns with any PyArrow dtype and/or use",
+  "full_content": "# Welcoming pandas 2.0\n## Improvements and new features\n### Pyarrow-backed DataFrames\nWe expect these extension arrays to provide a vast improvement when operating on string-columns, since the NumPy object representation is not very efficient. The string representation is mostly equivalent to`string[pyarrow]` that has been around for quite some time. The PyArrow-specific extension array supports all other PyArrow dtypes on top of it. Users can now create columns with any PyArrow dtype and/or use PyArrow nullable semantics. Those come out of the box when using PyArrow dtypes. [...] A PyArrow-backed column can be requested specifically by casting to or specifying a column's dtype as `f\"{dtype}[pyarrow]\"`, e.g. `\"int64[pyarrow]\"` for an integer column. Alternatively, a PyArrow dtype can be created through:\n\n`import pandas as pd import pyarrow as pa dtype = pd.ArrowDtype(pa.int64)`\n\nThe API in 1.5.0 was pretty raw and experimental and fell back to NumPy quite often. [...] With pandas 2.0 and an increased minimum version of PyArrow (7.0 for pandas 2.0), we can now utilize the corresponding PyArrow compute functions in many more methods. This improves performance significantly and gets rid of many `PerformanceWarnings` that were raised before when falling back to NumPy. Similarly to the nullable dtypes, most I/O methods can return PyArrow-backed DataFrames through the keyword `dtype_backend=\"pyarrow\"`\n...\n[\"x\", \"y\", \"z\"]}) In[3] df.mean() Out[3]: a 2.0 dtype: float64 This operation now raises an error to avoid dropping relevant columns in these aggregations: TypeError: Could not convert ['xyz'] to numeric Improvements and new features pandas 2.0 brings a some interesting new functionalities like PyArrow-backed DataFrames, non-nanosecond resolution/accuracy for timestamps and many Copy-on-Write improvements. Let's take a closer look at some of those now. Improved support for nullable dtypes and extension arrays The 2.0 release brings a vast improvement for nullable dtypes and extension arrays in general. Internally, many operations now use nullable semantics instead of casting to object when u\n...\nWelcoming pandas 2.0 | Patrick Hoefler How the API is changing and how to leverage new functionalities Introduction After 3 years of development, the second pandas 2.0 release candidate was released on the 16th of March. There are many new features in pandas 2.0, including improved extension array support, pyarrow support for DataFrames and non-nanosecond datetime resolution, but also many enforced deprecations and hence API changes. Before we investigate how new features can improve your workflow, we take a look at some enforced deprecations. API changes The 2.0 release is a major release for pandas (check out the versioning policy ), hence all deprecations added in the 1.x series were enfo\n...\now, we take a look at some enforced deprecations. API changes The 2.0 release is a major release for pandas (check out the versioning policy ), hence all deprecations added in the 1.x series were enforced. There were around 150 different warnings in the latest 1.5.3 release. If your code runs without warnings on 1.5.3, you should be good to go on 2.0. We will have a quick look at some subtle or more noticeable deprecations before jumping into new features. You can check out the complete release notes here . Index now supports arbitrary NumPy dtypes Before the 2.0 release, an Index only supported int64 , float64 and uint64 dtypes which resulted in an Int64Index , Float64Index or UInt64Index .",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Welcoming pandas 2.0 | Patrick Hoefler",
+   "source": "https://phofl.github.io/pandas-20.html",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Eidos Blog - 5 things you should know about pandas 2.0",
+  "url": "https://www.eidos.ai/blog-posts/5-things-you-should-know-about-pandas-2-0",
+  "snippet": "Apache Arrow provides better support for data types such as strings and missing values, which were limitations in NumPy. This change has been implemented in stages, starting with the addition of an API for Extension Arrays in pandas 1.5 and the implementation of a string data type based on Arrow in 2020. With the addition of Apache Arrow support for all data types in pandas 2.0, it marks a major milestone in the evolution of pandas and justifies the release of a new major version. [...] Starting",
+  "full_content": "Apache Arrow provides better support for data types such as strings and missing values, which were limitations in NumPy. This change has been implemented in stages, starting with the addition of an API for Extension Arrays in pandas 1.5 and the implementation of a string data type based on Arrow in 2020. With the addition of Apache Arrow support for all data types in pandas 2.0, it marks a major milestone in the evolution of pandas and justifies the release of a new major version. [...] Starting with version 1.5, Apache Arrow support for all data types was added to pandas (though it was deemed experimental at the time). In pandas 2.0, this support was made official, with the pyarrow backend providing substantial memory usage reduction and performance improvements when dealing with non-numeric data types (see these examples). This is especially true when compared to the numpy backend, which was not optimized for these types. [...] By using Arrow, pandas can rely on a standard method for handling missing values that is consistent across all data types, without having to create separate solutions for each type.\n\nIn Pandas 2.0, new options were added to specify the data type backend for the returned DataFrame. By setting dtype\\_backend to \"numpy\\_nullable\", a DataFrame backed by NumPy nullable dtypes will be returned, whereas setting it to \"pyarrow\" will return a pyarrow-backed nullable ArrowDtype DataFrame.\n...\nataFrames can be backed by numpy nullable or pyarrow nullable data types In Pandas 2.0, new options were added to specify the data type backend for the returned DataFrame. By setting dtype_backend to \"numpy_nullable\", a DataFrame backed by NumPy nullable dtypes will be returned, whereas setting it to \"pyarrow\" will return a pyarrow-backed nullable ArrowDtype DataFrame. These options provide a more flexible and powerful way to work with missing values across all data types consistently, and can be used with functions like read_csv, read_xml, read_sql, convert_dtypes, among others . The advantage of using nullable types is that it avoids cases or operations where None and NaN are treated diffe\n...\nEidos Blog - 5 things you should know about pandas 2.0 Back to Blog 5 things you should know about pandas 2.0 Valeria Romero May 3, 2023 Introduction On April 3, 2023, pandas 2.0 was released, marking a significant change in how data representation in memory is handled by pandas. Despite this change, the release has been designed to avoid breaking existing pandas code or disrupting users' familiarity with pandas. Pandas has been decoupling from its initial reliance on NumPy and gradually incorporating Apache Arrow as a backend for DataFrame and Series operations. Apache Arrow provides better support for data types such as strings and missing values, which were limitations in NumPy. This chan\n...\nrating Apache Arrow as a backend for DataFrame and Series operations. Apache Arrow provides better support for data types such as strings and missing values, which were limitations in NumPy. This change has been implemented in stages, starting with the addition of an API for Extension Arrays in pandas 1.5 and the implementation of a string data type based on Arrow in 2020. With the addition of Apache Arrow support for all data types in pandas 2.0, it marks a major milestone in the evolution of pandas and justifies the release of a new major version. Pandas 2 is backwards compatible By default, pandas 2.0 will continue to use the original data types when creating Series or DataFrame objects. ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Eidos Blog - 5 things you should know about pandas 2.0",
+   "source": "https://www.eidos.ai/blog-posts/5-things-you-should-know-about-pandas-2-0",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Eidos Blog - 5 things you should know about pandas 2.0",
+  "url": "https://www.eidos.ai/blog-posts/5-things-you-should-know-about-pandas-2-0",
+  "snippet": "Starting with version 1.5, Apache Arrow support for all data types was added to pandas (though it was deemed experimental at the time). In pandas 2.0, this support was made official, with the pyarrow backend providing substantial memory usage reduction and performance improvements when dealing with non-numeric data types (see these examples). This is especially true when compared to the numpy backend, which was not optimized for these types.\n...\nataFrames can be backed by numpy nullable or pyarr",
+  "full_content": "Starting with version 1.5, Apache Arrow support for all data types was added to pandas (though it was deemed experimental at the time). In pandas 2.0, this support was made official, with the pyarrow backend providing substantial memory usage reduction and performance improvements when dealing with non-numeric data types (see these examples). This is especially true when compared to the numpy backend, which was not optimized for these types.\n...\nataFrames can be backed by numpy nullable or pyarrow nullable data types In Pandas 2.0, new options were added to specify the data type backend for the returned DataFrame. By setting dtype_backend to \"numpy_nullable\", a DataFrame backed by NumPy nullable dtypes will be returned, whereas setting it to \"pyarrow\" will return a pyarrow-backed nullable ArrowDtype DataFrame. These options provide a more flexible and powerful way to work with missing values across all data types consistently, and can be used with functions like read_csv, read_xml, read_sql, convert_dtypes, among others . The advantage of using nullable types is that it avoids cases or operations where None and NaN are treated diffe\n...\nl data types by default, while also providing the flexibility to use the new Arrow-backed data types when desired. There are some incompatibilities, however. Check out the documentation for specifics. Pandas 2 uses Apache Arrow, a highly efficient data framework Apache Arrow is an open-source software framework that provides a standard, language-independent way of representing data in memory. It enables efficient, high-performance interactions between different systems and programming languages. PyArrow is the Python implementation of Apache Arrow and provides a set of APIs for working with Arrow data structures, as well as for reading and writing Arrow data from various data sources, such a\n...\n PyArrow is the Python implementation of Apache Arrow and provides a set of APIs for working with Arrow data structures, as well as for reading and writing Arrow data from various data sources, such as CSV and Parquet. Starting with version 1.5, Apache Arrow support for all data types was added to pandas (though it was deemed experimental at the time). In pandas 2.0, this support was made official, with the pyarrow backend providing substantial memory usage reduction and performance improvements when dealing with non-numeric data types (see these examples ). This is especially true when compared to the numpy backend, which was not optimized for these types. By using Arrow, pandas can rely on",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Eidos Blog - 5 things you should know about pandas 2.0",
+   "source": "https://www.eidos.ai/blog-posts/5-things-you-should-know-about-pandas-2-0",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "How can I construct a DataFrame that uses the PyArrow backend directly ...",
+  "url": "https://stackoverflow.com/questions/75939770/how-can-i-construct-a-dataframe-that-uses-the-pyarrow-backend-directly-i-e-wi",
+  "snippet": "Pandas 2.0 introduces the option to use PyArrow as the backend rather than NumPy. As of version 2.0, using it seems to require either calling one of the pd.read_xxx () methods with type_backend='pyarrow', or else constructing a DataFrame that's NumPy-backed and then calling .convert_dtypes on it. Is there a more direct way to construct a PyArrow-backed DataFrame?",
+  "full_content": "Pandas 2.0 introduces the option to use PyArrow as the backend rather than NumPy. As of version 2.0, using it seems to require either calling one of the pd.read_xxx () methods with type_backend='pyarrow', or else constructing a DataFrame that's NumPy-backed and then calling .convert_dtypes on it. Is there a more direct way to construct a PyArrow-backed DataFrame?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How can I construct a DataFrame that uses the PyArrow backend directly ...",
+   "source": "https://stackoverflow.com/questions/75939770/how-can-i-construct-a-dataframe-that-uses-the-pyarrow-backend-directly-i-e-wi",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Pandas 2.x Performance Guide — Copy-on-Write, PyArrow Backends, and Memory Efficiency | datasops Blog",
+  "url": "https://www.datasops.com/blog/pandas-2-performance",
+  "snippet": "# What Changed in Pandas 2.x\nCopy-on-Write\n\nViews no longer silently modify the parent DataFrame. Every operation that modifies data returns a new object backed by independent memory, making mutation behavior predictable and testable.\n\nPyArrow Backend\n\nColumns backed by PyArrow arrays instead of NumPy. Strings store as dictionary-encoded Arrow arrays — 3–8× less memory than Python object arrays. Native null support without sentinel NaN values.\n\nArrow I/O [...] \n# Memory Optimization — Downcastin",
+  "full_content": "# What Changed in Pandas 2.x\nCopy-on-Write\n\nViews no longer silently modify the parent DataFrame. Every operation that modifies data returns a new object backed by independent memory, making mutation behavior predictable and testable.\n\nPyArrow Backend\n\nColumns backed by PyArrow arrays instead of NumPy. Strings store as dictionary-encoded Arrow arrays — 3–8× less memory than Python object arrays. Native null support without sentinel NaN values.\n\nArrow I/O [...] \n# Memory Optimization — Downcasting and Categorical Types\n/ 1e6:.2f} MB\") )`\n\n## Nullable Integer and Float Types\n\nPandas introduced nullable integer types (`Int8`, `Int16`, `Int32`, `Int64`) to solve the problem of integer columns silently becoming float when they contain nulls. The pandas nullable types use a separate boolean mask array alongside the NumPy integer array, while the PyArrow-backed types use Arrow's native validity bitmap — the Arrow approach is more memory efficient and integrates better with Parquet.\n\n`import pandas as pd import [...] \n# Production Checklist\nUse dtype\\_backend='pyarrow' for all read\\_parquet, read\\_csv, and read\\_json calls in new pipelines. The PyArrow backend eliminates float upcasting of nullable integers, reduces string column memory by 5–15×, and enables zero-copy data exchange with DuckDB, Apache Arrow Flight, and other Arrow-native consumers without intermediate conversion.\n...\nobserved=True).agg( total_revenue=(\"revenue\", \"sum\"), order_count=(\"order_id\", \"count\"), ) # Categorical read from CSV df = pd.read_csv( \"orders.csv\", dtype={ \"status\": \"category\", \"country\": \"category\", \"product_category\": \"category\", }, ) # Check memory usage per column print( df.memory_usage(deep=True) .sort_values(ascending=False) .apply(lambda x: f\"{x / 1e6:.2f} MB\") ) Nullable Integer and Float Types Pandas introduced nullable integer types ( Int8 , Int16 , Int32 , Int64 ) to solve the problem of integer columns silently becoming float when they contain nulls. The pandas nullable types use a separate boolean mask array alongside the NumPy integer array, while the PyArrow-backed types u\n...\nblem of integer columns silently becoming float when they contain nulls. The pandas nullable types use a separate boolean mask array alongside the NumPy integer array, while the PyArrow-backed types use Arrow's native validity bitmap — the Arrow approach is more memory efficient and integrates better with Parquet. import pandas as pd import numpy as np # Problem: NumPy int64 cannot represent NA — silently upcasts to float64 s_numpy = pd.Series([1, 2, None, 4], dtype=\"float64\") # forced to float print(s_numpy.dtype) # float64 print(s_numpy[2]) # nan — not NA, causing .isna() inconsistencies # Solution A: pandas nullable integer (NumPy-backed with mask) s_nullable = pd.Series([1, 2, None, 4], \n...\nPandas 2.x Performance Guide — Copy-on-Write, PyArrow Backends, and Memory Efficiency | datasops Blog Back to Blog Pandas Python Data Engineering PyArrow Performance Copy-on-Write Memory Optimization Data Science NumPy Analytics Pandas 2.x Performance Guide — Copy-on-Write, PyArrow Backends, and Memory Efficiency A practical guide to pandas 2.x performance: Copy-on-Write semantics that replace the SettingWithCopyWarning era with predictable mutation behavior where every derived DataFrame is always independent, the three activation paths for the PyArrow dtype backend — dtype_backend='pyarrow' at read time, convert_dtypes(dtype_backend='pyarrow') on existing DataFrames, and explicit pd.ArrowDt",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Pandas 2.x Performance Guide — Copy-on-Write, PyArrow Backends, and Memory Efficiency | datasops Blog",
+   "source": "https://www.datasops.com/blog/pandas-2-performance",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "pandas 2.0 and the Arrow revolution (part I)",
+  "url": "https://datapythonista.me/blog/pandas-20-and-the-arrow-revolution-part-i.html",
+  "snippet": "# Why Arrow?\n## Speed\n| Operation | Time with NumPy | Time with Arrow | Speed up |\n|---|---|---|---|\n| read parquet (50Mb) | 141 ms | 87 ms | 1.6x |\n| mean (int64) | 2.03 ms | 1.11 ms | 1.8x |\n| mean (float64) | 3.56 ms | 1.73 ms | 2.1x |\n| endswith (string) | 471 ms | 14.9 ms | 31.6x |\n...\n data representation includes an equivalent representation as part of its specification. By using Arrow, pandas is able to deal with missing values without having to implement its own version for each data ty",
+  "full_content": "# Why Arrow?\n## Speed\n| Operation | Time with NumPy | Time with Arrow | Speed up |\n|---|---|---|---|\n| read parquet (50Mb) | 141 ms | 87 ms | 1.6x |\n| mean (int64) | 2.03 ms | 1.11 ms | 1.8x |\n| mean (float64) | 3.56 ms | 1.73 ms | 2.1x |\n| endswith (string) | 471 ms | 14.9 ms | 31.6x |\n...\n data representation includes an equivalent representation as part of its specification. By using Arrow, pandas is able to deal with missing values without having to implement its own version for each data type. Speed There are many operations that can be done with dataframes. And each case would require its own analysis, but in general we can assume that the Arrow implementation is able to perform operations faster. Some examples, using a dataframe with 2.5 million rows in my laptop: Operation Time with NumPy Time with Arrow Speed up read parquet (50Mb) 141 ms 87 ms 1.6x mean (int64) 2.03 ms 1.11 ms 1.8x mean (float64) 3.56 ms 1.73 ms 2.1x endswith (string) 471 ms 14.9 ms 31.6x We can see h\n...\n) 0 1 1 2 2 3 3 4 dtype : int64 >>> pandas . Series ([ 'foo' , 'bar' , 'foobar' ]) 0 foo 1 bar 2 foobar dtype : object Nothing really changed. But we can change the dtype to use Arrow: >>> pandas . Series ([ 1 , 2 , 3 , 4 ], dtype = 'int64[pyarrow]' ) 0 1 1 2 2 3 3 4 dtype : int64 [ pyarrow ] >>> pandas . Series ([ 'foo' , 'bar' , 'foobar' ], dtype = 'string[pyarrow]' ) 0 foo 1 bar 2 foobar dtype : string In the pandas 2.0 release candidates there was a dtype_backend option to let pandas know we want Arrow backed types by default. The option was confusing since not all operations support generating Arrow backed data yet, and it was removed. For I/O operators that support creating Arrow-backe\n...\nTime with NumPy Time with Arrow Speed up read parquet (50Mb) 141 ms 87 ms 1.6x mean (int64) 2.03 ms 1.11 ms 1.8x mean (float64) 3.56 ms 1.73 ms 2.1x endswith (string) 471 ms 14.9 ms 31.6x We can see how Arrow seems to be consistenly faster. And in the case of dealing with strings, the difference is huge, since NumPy is not really designed to work with strings (even if it can support them). Interoperability In the same way a CSV is a file format that different projects understand (pandas, R, Excel, etc), Arrow is also a program independent format. It may be less obvious, since it's an in-memory format, not a file format. But even if it doesn't have a file extension associated, you can think o",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "pandas 2.0 and the Arrow revolution (part I)",
+   "source": "https://datapythonista.me/blog/pandas-20-and-the-arrow-revolution-part-i.html",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "pandas 2.0 and the Arrow revolution (part I)",
+  "url": "https://datapythonista.me/blog/pandas-20-and-the-arrow-revolution-part-i",
+  "snippet": "# pandas 2.0 and the Arrow revolution (part I)\n## Why Arrow?\n### Speed\n| Operation | Time with NumPy | Time with Arrow | Speed up |\n| --- | --- | --- | --- |\n| read parquet (50Mb) | 141 ms | 87 ms | 1.6x |\n| mean (int64) | 2.03 ms | 1.11 ms | 1.8x |\n| mean (float64) | 3.56 ms | 1.73 ms | 2.1x |\n| endswith (string) | 471 ms | 14.9 ms | 31.6x |\n...\n data representation includes an equivalent representation as part of its specification. By using Arrow, pandas is able to deal with missing values wit",
+  "full_content": "# pandas 2.0 and the Arrow revolution (part I)\n## Why Arrow?\n### Speed\n| Operation | Time with NumPy | Time with Arrow | Speed up |\n| --- | --- | --- | --- |\n| read parquet (50Mb) | 141 ms | 87 ms | 1.6x |\n| mean (int64) | 2.03 ms | 1.11 ms | 1.8x |\n| mean (float64) | 3.56 ms | 1.73 ms | 2.1x |\n| endswith (string) | 471 ms | 14.9 ms | 31.6x |\n...\n data representation includes an equivalent representation as part of its specification. By using Arrow, pandas is able to deal with missing values without having to implement its own version for each data type. Speed There are many operations that can be done with dataframes. And each case would require its own analysis, but in general we can assume that the Arrow implementation is able to perform operations faster. Some examples, using a dataframe with 2.5 million rows in my laptop: Operation Time with NumPy Time with Arrow Speed up read parquet (50Mb) 141 ms 87 ms 1.6x mean (int64) 2.03 ms 1.11 ms 1.8x mean (float64) 3.56 ms 1.73 ms 2.1x endswith (string) 471 ms 14.9 ms 31.6x We can see h\n...\n) 0 1 1 2 2 3 3 4 dtype : int64 >>> pandas . Series ([ 'foo' , 'bar' , 'foobar' ]) 0 foo 1 bar 2 foobar dtype : object Nothing really changed. But we can change the dtype to use Arrow: >>> pandas . Series ([ 1 , 2 , 3 , 4 ], dtype = 'int64[pyarrow]' ) 0 1 1 2 2 3 3 4 dtype : int64 [ pyarrow ] >>> pandas . Series ([ 'foo' , 'bar' , 'foobar' ], dtype = 'string[pyarrow]' ) 0 foo 1 bar 2 foobar dtype : string In the pandas 2.0 release candidates there was a dtype_backend option to let pandas know we want Arrow backed types by default. The option was confusing since not all operations support generating Arrow backed data yet, and it was removed. For I/O operators that support creating Arrow-backe\n...\nTime with NumPy Time with Arrow Speed up read parquet (50Mb) 141 ms 87 ms 1.6x mean (int64) 2.03 ms 1.11 ms 1.8x mean (float64) 3.56 ms 1.73 ms 2.1x endswith (string) 471 ms 14.9 ms 31.6x We can see how Arrow seems to be consistenly faster. And in the case of dealing with strings, the difference is huge, since NumPy is not really designed to work with strings (even if it can support them). Interoperability In the same way a CSV is a file format that different projects understand (pandas, R, Excel, etc), Arrow is also a program independent format. It may be less obvious, since it's an in-memory format, not a file format. But even if it doesn't have a file extension associated, you can think o",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "pandas 2.0 and the Arrow revolution (part I)",
+   "source": "https://datapythonista.me/blog/pandas-20-and-the-arrow-revolution-part-i",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "PyArrow Functionality — pandas 2.0.3 documentation",
+  "url": "https://pandas.pydata.org/pandas-docs/version/2.0/user_guide/pyarrow.html",
+  "snippet": "Data Structure Integration # A Series, Index, or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar to a NumPy array. To construct these from the main pandas data structures, you can pass in a string of the type followed by [pyarrow], e.g. \"int64 [pyarrow]\"\" into the dtype parameter\n...\nPyArrow Functionality — pandas 2.0.3 documentation Ctrl + K 2.0.3 GitHub Twitter PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve th",
+  "full_content": "Data Structure Integration # A Series, Index, or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar to a NumPy array. To construct these from the main pandas data structures, you can pass in a string of the type followed by [pyarrow], e.g. \"int64 [pyarrow]\"\" into the dtype parameter\n...\nPyArrow Functionality — pandas 2.0.3 documentation Ctrl + K 2.0.3 GitHub Twitter PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve the performance of various APIs. This includes: More extensive data types compared to NumPy Missing data support (NA) for all data types Performant IO reader integration Facilitate interoperability with other dataframe libraries based on the Apache Arrow specification (e.g. polars, cuDF) To use this functionality, please ensure you have installed the minimum supported PyArrow version. Data Structure Integration # A Series , Index , or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar \n...\no_pandas() method with types_mapper=pd.ArrowDtype . In [33]: table = pa . table ([ pa . array ([ 1 , 2 , 3 ], type = pa . int64 ())], names = [ \"a\" ]) In [34]: df = table . to_pandas ( types_mapper = pd . ArrowDtype ) In [35]: df Out[35]: a 0 1 1 2 2 3 In [36]: df . dtypes Out[36]: a int64[pyarrow] dtype: object Operations # PyArrow data structure integration is implemented through pandas’ ExtensionArray interface ; therefore, supported functionality exists where this interface is integrated within the pandas API. Additionally, this functionality is accelerated with PyArrow compute functions where available. This includes: Numeric aggregations Numeric arithmetic Numeric rounding Logical and \n...\nders can return PyArrow-backed data by specifying the parameter dtype_backend=\"pyarrow\" . A reader does not need to set engine=\"pyarrow\" to necessarily return PyArrow-backed data. In [55]: import io In [56]: data = io . StringIO ( \"\"\"a,b,c,d,e,f,g,h,i ....: 1,2.5,True,a,,,,, ....: 3,4.5,False,b,6,7.5,True,a, ....: \"\"\" ) ....: In [57]: df_pyarrow = pd . read_csv ( data , dtype_backend = \"pyarrow\" ) In [58]: df_pyarrow . dtypes Out[58]: a int64[pyarrow] b double[pyarrow] c bool[pyarrow] d string[pyarrow] e int64[pyarrow] f double[pyarrow] g bool[pyarrow] h string[pyarrow] i null[pyarrow] dtype: object Several non-IO reader functions can also use the dtype_backend argument to return PyArrow-bac",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PyArrow Functionality — pandas 2.0.3 documentation",
+   "source": "https://pandas.pydata.org/pandas-docs/version/2.0/user_guide/pyarrow.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Python Data Processing 2026: Deep Dive into Pandas, Polars, and DuckDB - DEV Community",
+  "url": "https://dev.to/dataformathub/python-data-processing-2026-deep-dive-into-pandas-polars-and-duckdb-2c1",
+  "snippet": "# Python Data Processing 2026: Deep Dive into Pandas, Polars, and DuckDB\n## Pandas 2.x and Beyond: Performance-Centric CSV Ingestion\n### Deep Dive: `engine='pyarrow'` and `dtype_backend='pyarrow'`\nThis not only offers further performance gains but dramatically reduces memory consumption, especially for string columns and columns with missing values, where Arrow's bit-packed booleans and variable-length strings are far more efficient.\n\n### Expert Insight: Copy-on-Write for Efficiency\n\nBeyond I/O,",
+  "full_content": "# Python Data Processing 2026: Deep Dive into Pandas, Polars, and DuckDB\n## Pandas 2.x and Beyond: Performance-Centric CSV Ingestion\n### Deep Dive: `engine='pyarrow'` and `dtype_backend='pyarrow'`\nThis not only offers further performance gains but dramatically reduces memory consumption, especially for string columns and columns with missing values, where Arrow's bit-packed booleans and variable-length strings are far more efficient.\n\n### Expert Insight: Copy-on-Write for Efficiency\n\nBeyond I/O, Pandas 2.0 introduced significant improvements to its Copy-on-Write (CoW) mechanism. [...] \n## Memory Optimization Strategies for Gigabyte-Scale Files\n### Explicit `dtype` Specification\nHere's how to approach it:\n2. Map to Minimal Types: Map your columns to the smallest possible data type that accommodates their values.\n   * Integers: `int8`, `int16`, `int32`, `int64` (or `uint` equivalents for non-negative).\n   * Floats: `float32`, `float664`.\n   * Strings: Use `pd.StringDtype()` or `string[pyarrow]` for nullable strings. Avoid `object` if possible.\n   * Booleans: `bool` is fine, but `boolean[pyarrow]` is even more memory efficient. [...] \n```\nint32 ', ' Category ': ' category ', ' Value_SmallInt ': ' int8 ', ' Value_LargeInt ': ' int32 ', ' Description ': 'string[pyarrow] ', # Use PyArrow string type for efficiency and nullability ' IsActive ': 'boolean[pyarrow] ' # Use PyArrow boolean type for efficiency and nullability } print(\" --- Reading with explicit, optimized dtypes (PyArrow backend) --- \") df_optimized = pd. read_csv('large_data_for_opt.csv ', dtype = optimized_dtypes, dtype_backend = ' pyarrow ', engine = ' pyarrow ') \n...\nsum () / ( 1024 ** 2 ) : . 2 f } MB \" ) # Clean up import os os . remove ( ' large_data.csv ' ) You'll observe that engine='pyarrow' alone provides a speed boost for parsing. However, the real game-changer is dtype_backend='pyarrow' . This parameter ensures that the DataFrame's internal data representation uses Apache Arrow's native types directly, bypassing the conversion to NumPy types. This not only offers further performance gains but dramatically reduces memory consumption, especially for string columns and columns with missing values, where Arrow's bit-packed booleans and variable-length strings are far more efficient. Expert Insight: Copy-on-Write for Efficiency Beyond I/O, Pandas 2.0\n...\nbyte-scale datasets. Historically, Pandas, built on NumPy, has been a workhorse, but its architecture had inherent limitations when it came to memory representation and multi-threaded operations. This is precisely where recent developments have converged, offering us new avenues for optimization and speed. Pandas 2.x and Beyond: Performance-Centric CSV Ingestion Pandas 2.0, released in April 2023, marked a pivotal shift in the library's architecture, primarily through its deeper integration with Apache Arrow. This isn't just an incremental update; it's a foundational change that impacts how we ingest and manage data, especially from CSVs. The key here is leveraging Apache Arrow's columnar me\n...\ntring columns and columns with missing values, where Arrow's bit-packed booleans and variable-length strings are far more efficient. Expert Insight: Copy-on-Write for Efficiency Beyond I/O, Pandas 2.0 introduced significant improvements to its Copy-on-Write (CoW) mechanism. This is a \"lazy copy\" strategy where modifications to a DataFrame (or a view of a DataFrame) don't immediately trigger a full memory copy. Instead, the copy is deferred until it's absolutely necessary, typically when the original or copied data is about to be independently modified. This can lead to substantial performance improvements and reduced memory spikes in complex data manipulation pipelines where intermediate ope",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Python Data Processing 2026: Deep Dive into Pandas, Polars, and DuckDB - DEV Community",
+   "source": "https://dev.to/dataformathub/python-data-processing-2026-deep-dive-into-pandas-polars-and-duckdb-2c1",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Pandas 2.0: A Game-Changer for Data Scientists? | Towards Data Science",
+  "url": "https://towardsdatascience.com/pandas-2-0-a-game-changer-for-data-scientists-3cd281fcc4b4",
+  "snippet": "# Pandas 2.0: A Game-Changer for Data Scientists?\n## 1. Performance, Speed, and Memory-Efficiency\n`pyarrow`, all features are using the Arrow dtypes: note the `[pyarrow]` annotation and the different types of data: `int64` , `float64` , `string` , `timestamp` , and `double` :\n\n## 2. Arrow Data Types and Numpy Indices\n\nBeyond reading data, which is the simplest case, you can expect additional improvements for a series of other operations, especially those involving string operations, since `pyarr",
+  "full_content": "# Pandas 2.0: A Game-Changer for Data Scientists?\n## 1. Performance, Speed, and Memory-Efficiency\n`pyarrow`, all features are using the Arrow dtypes: note the `[pyarrow]` annotation and the different types of data: `int64` , `float64` , `string` , `timestamp` , and `double` :\n\n## 2. Arrow Data Types and Numpy Indices\n\nBeyond reading data, which is the simplest case, you can expect additional improvements for a series of other operations, especially those involving string operations, since `pyarrow`'s implementation of the string datatype is quite efficient: [...] In fact, Arrow has more (and better support for) data types than `numpy`, which are needed outside the scientific (numerical) scope: dates and times, duration, binary, decimals, lists, and maps. Skimming through the equivalence between pyarrow-backed and `numpy` data types might actually be a good exercise in case you want to learn how to leverage them.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Pandas 2.0: A Game-Changer for Data Scientists? | Towards Data Science",
+   "source": "https://towardsdatascience.com/pandas-2-0-a-game-changer-for-data-scientists-3cd281fcc4b4",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "Medium",
+  "url": "https://medium.com/artificial-corner/pandas-2-0-a-faster-version-of-pandas-with-apache-arrow-backend-57d13b838a97",
+  "snippet": "# Pandas 2.0: A Faster Version of Pandas with Apache Arrow Backend\n## Here’s everything you need to know about the new Pandas 2.0\n### Using Arrow in the backend\n`>>> pd.Series([5, 6, 7, 8], dtype='int64[pyarrow]') 0 5 1 6 2 7 3 8 dtype: int64[pyarrow]`\n\nAs you can see, now we can use the `dtype` parameter to use Arrow in the backend. That’s why now we get a data type `int64[pyarrow]` instead of `int64` that we’d get if Numpy was used in the backend.\n\nIn addition to that, we can set Arrow backed ",
+  "full_content": "# Pandas 2.0: A Faster Version of Pandas with Apache Arrow Backend\n## Here’s everything you need to know about the new Pandas 2.0\n### Using Arrow in the backend\n`>>> pd.Series([5, 6, 7, 8], dtype='int64[pyarrow]') 0 5 1 6 2 7 3 8 dtype: int64[pyarrow]`\n\nAs you can see, now we can use the `dtype` parameter to use Arrow in the backend. That’s why now we get a data type `int64[pyarrow]` instead of `int64` that we’d get if Numpy was used in the backend.\n\nIn addition to that, we can set Arrow backed types by default instead of on a particular function as shown before.\n\n`import pandas as pd pd.options.mode.dtype_backend = 'pyarrow'` [...] \n### 1. Missing values\nHere’s an example.\n\n`>>> pd.Series([5, 6, 7, None]) 0 5 1 6 2 7 3 NaN dtype: float64`\n\nHowever, this isn’t optimal and has side effects.\n\nIn contrast, by using Arrow, pandas can deal with missing values without having to implement its own version for each data type.\n\nLet’s see the same example, but now using Arrow backed types.\n\n`>>> pd.Series([5, 6, 7, None], dtype='int64[pyarrow]') 0 5 1 6 2 7 3 <NA> dtype: int64[pyarrow]` [...] \n### 4. Arrow Data types\nIn case you’re curious to see the equivalent pyarrow-backed, pandas extension, and numpy types check this table.\n\n### Conclusion\n\nOverall, we’ve seen that the Arrow implementation in Pandas 2.0 offers faster and more memory-efficient operations thanks to its data types and the way it deals with missing values.\n\nFor more information about the new Pandas 2.0, read the official documentation.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Medium",
+   "source": "https://medium.com/artificial-corner/pandas-2-0-a-faster-version-of-pandas-with-apache-arrow-backend-57d13b838a97",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "Utilizing PyArrow to improve pandas and Dask workflows — Coiled documentation",
+  "url": "https://docs.coiled.io/blog/pyarrow-in-pandas-and-dask.html",
+  "snippet": "# Utilizing PyArrow to improve pandas and Dask workflows\n## Introduction\npandas users often complain to me that pandas does not support missing values in arbitrary dtypes or that non-standard dtypes are not very well supported. A particularly annoying problem for Dask users is running out of memory with large datasets. PyArrow backed string columns consume up to 70% less memory compared to NumPy object columns and thus have the potential to mitigate this problem as well as providing a huge perfo",
+  "full_content": "# Utilizing PyArrow to improve pandas and Dask workflows\n## Introduction\npandas users often complain to me that pandas does not support missing values in arbitrary dtypes or that non-standard dtypes are not very well supported. A particularly annoying problem for Dask users is running out of memory with large datasets. PyArrow backed string columns consume up to 70% less memory compared to NumPy object columns and thus have the potential to mitigate this problem as well as providing a huge performance improvement. [...] \n## pandas StringDtype backed by PyArrow\nOn top of providing huge performance improvements, PyArrow strings consume significantly less memory. An average Dask DataFrame with PyArrow strings consumes around 33-50% of the original memory compared to NumPy object. This solves the biggest pain point for Dask users that is running out of memory when operating on large datasets. The option enables global testing in Dask’s test suite. This ensures that PyArrow backed strings are mature enough to provide a smooth user experience.\n...\nop of providing huge performance improvements, PyArrow strings consume significantly less memory. An average Dask DataFrame with PyArrow strings consumes around 33-50% of the original memory compared to NumPy object. This solves the biggest pain point for Dask users that is running out of memory when operating on large datasets. The option enables global testing in Dask’s test suite. This ensures that PyArrow backed strings are mature enough to provide a smooth user experience. Let’s look at a few operations that represent typical string operations. We will start with a couple of pandas examples before switching over to operations on our Dask cluster. We will use df.convert_dtypes to convert\n...\nDask . This solves a bunch of long-standing pains for users of both libraries. pandas users often complain to me that pandas does not support missing values in arbitrary dtypes or that non-standard dtypes are not very well supported. A particularly annoying problem for Dask users is running out of memory with large datasets. PyArrow backed string columns consume up to 70% less memory compared to NumPy object columns and thus have the potential to mitigate this problem as well as providing a huge performance improvement. Support for PyArrow dtypes in pandas, and by extension Dask, is still relatively new. I would recommend caution when opting into the PyArrow dtype_backend until at least pand\n...\nonsumes around 240GB of memory on our cluster. import dask.dataframe as dd from distributed import wait df = dd . read_parquet ( \"s3://coiled-datasets/uber-lyft-tlc/\" , storage_options = { \"anon\" : True }, ) df = df . persist () wait ( df ) We read the dataset in 3 different configurations. First with the default NumPy dtypes, then with the PyArrow string option turned on: dask . config . set ({ \"dataframe.convert-string\" : True }) And lastly with dtype_backend=\"pyarrow\" . Let’s look at what this means performance-wise: Similar to our pandas example, we can see that converting to NumPy dtypes takes up a huge chunk of our runtime. The PyArrow dtypes give us a nice performance improvement. Bot",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Utilizing PyArrow to improve pandas and Dask workflows — Coiled documentation",
+   "source": "https://docs.coiled.io/blog/pyarrow-in-pandas-and-dask.html",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "Utilizing PyArrow to improve pandas and Dask workflows | Patrick Hoefler",
+  "url": "https://phofl.github.io/pyarrow-pandas-dask.html",
+  "snippet": "# Utilizing PyArrow to improve pandas and Dask workflows\n## Introduction\npandas users often complain to me that pandas does not support missing values in arbitrary dtypes or that non-standard dtypes are not very well supported. A particularly annoying problem for Dask users is running out of memory with large datasets. PyArrow backed string columns consume up to 70% less memory compared to NumPy object columns and thus have the potential to mitigate this problem as well as providing a huge perfo",
+  "full_content": "# Utilizing PyArrow to improve pandas and Dask workflows\n## Introduction\npandas users often complain to me that pandas does not support missing values in arbitrary dtypes or that non-standard dtypes are not very well supported. A particularly annoying problem for Dask users is running out of memory with large datasets. PyArrow backed string columns consume up to 70% less memory compared to NumPy object columns and thus have the potential to mitigate this problem as well as providing a huge performance improvement. [...] \n## pandas StringDtype backed by PyArrow\nOn top of providing huge performance improvements, PyArrow strings consume significantly less memory. An average Dask DataFrame with PyArrow strings consumes around 33-50% of the original memory compared to NumPy object. This solves the biggest pain point for Dask users that is running out of memory when operating on large datasets. The option enables global testing in Dask's test suite. This ensures that PyArrow backed strings are mature enough to provide a smooth user experience. [...] The results are more or less as we expected. The string based comparisons are significantly faster when performed on PyArrow strings. Most string accessors should provide a huge performance improvement. Another interesting observation is memory usage, it is reduced by roughly 50% compared to NumPy object dtype. We will take a closer look at this with Dask.\n...\nes or that non-standard dtypes are not very well supported. A particularly annoying problem for Dask users is running out of memory with large datasets. PyArrow backed string columns consume up to 70% less memory compared to NumPy object columns and thus have the potential to mitigate this problem as well as providing a huge performance improvement. Support for PyArrow dtypes in pandas, and by extension Dask, is still relatively new. I would recommend caution when opting into the PyArrow dtype_backend until at least pandas 2.1 is released. Not every part of both APIs is optimized yet. You should be able to get a big improvement in certain workflows though. This post will go over a couple of \n...\n columns to PyArrow string arrays. There are more efficient ways of getting PyArrow dtypes in pandas that we will explore later. We will use the Uber-Lyft dataset from December 2022, this file fits comfortably into memory on my machine. import pandas as pd pd.options.mode.string_storage = \"pyarrow\" df = pd.read_parquet( \"fhvhv_tripdata_2022-10.parquet\", columns=[ \"tips\", \"hvfhs_license_num\", \"driver_pay\", \"base_passenger_fare\", \"dispatching_base_num\", ], ) df = df.convert_dtypes( convert_boolean=False, convert_floating=False, convert_integer=False, ) Our DataFrame has NumPy dtypes for all non-string columns in this example. Let's start with filtering for all rides that were operated by Uber.\n...\ng the file. We are reading the whole Uber-Lyft dataset, which consumes around 240GB of memory on our cluster. import dask.dataframe as dd from distributed import wait df = dd.read_parquet( \"s3://coiled-datasets/uber-lyft-tlc/\", storage_options={\"anon\": True}, ) df = df.persist() wait(df) We read the dataset in 3 different configurations. First with the default NumPy dtypes, then with the PyArrow string option turned on: dask.config.set({\"dataframe.convert-string\": True}) And lastly with dtype_backend=\"pyarrow\" . Let's look at what this means performance-wise: Similar to our pandas example, we can see that converting to NumPy dtypes takes up a huge chunk of our runtime. The PyArrow dtypes giv",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Utilizing PyArrow to improve pandas and Dask workflows | Patrick Hoefler",
+   "source": "https://phofl.github.io/pyarrow-pandas-dask.html",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ },
+ {
+  "title": "pandas - Python Data Analysis Library",
+  "url": "https://pandas.pydata.org///pdeps/0010-required-pyarrow-dependency.html",
+  "snippet": "# PDEP-10: PyArrow as a required dependency for default string inference implementation\n## Background\nPyArrow is an optional dependency of pandas that provides a wide range of supplemental features to pandas:\n- Since pandas 1.5.0, pandas provided an `ArrowExtensionArray` and `ArrowDtype` to support all PyArrow data types within the `ExtensionArray` interface\n- Since pandas 2.0.0, all I/O readers have the option to return PyArrow-backed data types, and many methods now utilize PyArrow compute fun",
+  "full_content": "# PDEP-10: PyArrow as a required dependency for default string inference implementation\n## Background\nPyArrow is an optional dependency of pandas that provides a wide range of supplemental features to pandas:\n- Since pandas 1.5.0, pandas provided an `ArrowExtensionArray` and `ArrowDtype` to support all PyArrow data types within the `ExtensionArray` interface\n- Since pandas 2.0.0, all I/O readers have the option to return PyArrow-backed data types, and many methods now utilize PyArrow compute functions to accelerate PyArrow-backed data in pandas, notably string and datetime types. [...] \nAs of pandas 2.0, one can feasibly utilize PyArrow as an alternative data representation to NumPy with advantages such as:\n1. Consistent `NA` support for all data types;\n2. Broader support of data types such as `decimal`, `date` and nested types;\n3. Better interoperability with other dataframe libraries based on Arrow.\n...\npandas - Python Data Analysis Library PDEP-10: PyArrow as a required dependency for default string inference implementation # Created: 17 April 2023 Status: Accepted Discussion: #52711 #52509 Author: Matthew Roeschke Patrick Hoefler Revision: 1 Table of Contents Abstract Background Motivation Immediate User Benefit 1: pyarrow strings Immediate User Benefit 2: Nested Datatypes Immediate User Benefit 3: Interoperability Future User Benefits: Drawbacks F.A.Q. PDEP-10 History Note While this PDEP mentions adding pyarrow as a required dependency in pandas 3.0, this aspect has been delayed until after pandas 3.0 (see the abstract of PDEP-14 ). Therefore, pandas 3.0 will not have a hard requirement\n...\nis will ensure that only one warning is raised and users can easily silence it if necessary. This warning will point to the feedback issue. Starting in pandas 3.0, the default type inferred for string data will be ArrowDtype with pyarrow.string instead of object . Additionally, we will infer all dtypes that are listed below as well instead of storing as object. This will bring immediate benefits to users , as well as opening up the door for significant further benefits in the future. Background # PyArrow is an optional dependency of pandas that provides a wide range of supplemental features to pandas: Since pandas 0.21.0, PyArrow provided I/O reading functionality for Parquet Since pandas 1.\n...\n# PyArrow is an optional dependency of pandas that provides a wide range of supplemental features to pandas: Since pandas 0.21.0, PyArrow provided I/O reading functionality for Parquet Since pandas 1.2.0, pandas integrated PyArrow into the ExtensionArray interface to provide an optional string data type backed by PyArrow Since pandas 1.4.0, PyArrow provided I/0 reading functionality for CSV Since pandas 1.5.0, pandas provided an ArrowExtensionArray and ArrowDtype to support all PyArrow data types within the ExtensionArray interface Since pandas 2.0.0, all I/O readers have the option to return PyArrow-backed data types, and many methods now utilize PyArrow compute functions to accelerate PyAr",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "pandas - Python Data Analysis Library",
+   "source": "https://pandas.pydata.org///pdeps/0010-required-pyarrow-dependency.html",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "14"
+ },
+ {
+  "title": "pandas - Python Data Analysis Library",
+  "url": "https://pandas.pydata.org/pdeps/0010-required-pyarrow-dependency.html",
+  "snippet": "# PDEP-10: PyArrow as a required dependency for default string inference implementation\n## Background\nPyArrow is an optional dependency of pandas that provides a wide range of supplemental features to pandas:\n* Since pandas 1.5.0, pandas provided an `ArrowExtensionArray` and `ArrowDtype` to support all PyArrow data types within the `ExtensionArray` interface\n* Since pandas 2.0.0, all I/O readers have the option to return PyArrow-backed data types, and many methods now utilize PyArrow compute fun",
+  "full_content": "# PDEP-10: PyArrow as a required dependency for default string inference implementation\n## Background\nPyArrow is an optional dependency of pandas that provides a wide range of supplemental features to pandas:\n* Since pandas 1.5.0, pandas provided an `ArrowExtensionArray` and `ArrowDtype` to support all PyArrow data types within the `ExtensionArray` interface\n* Since pandas 2.0.0, all I/O readers have the option to return PyArrow-backed data types, and many methods now utilize PyArrow compute functions to accelerate PyArrow-backed data in pandas, notably string and datetime types.\n...\npandas - Python Data Analysis Library PDEP-10: PyArrow as a required dependency for default string inference implementation # Created: 17 April 2023 Status: Accepted Discussion: #52711 #52509 Author: Matthew Roeschke Patrick Hoefler Revision: 1 Table of Contents Abstract Background Motivation Immediate User Benefit 1: pyarrow strings Immediate User Benefit 2: Nested Datatypes Immediate User Benefit 3: Interoperability Future User Benefits: Drawbacks F.A.Q. PDEP-10 History Note While this PDEP mentions adding pyarrow as a required dependency in pandas 3.0, this aspect has been delayed until after pandas 3.0 (see the abstract of PDEP-14 ). Therefore, pandas 3.0 will not have a hard requirement\n...\nis will ensure that only one warning is raised and users can easily silence it if necessary. This warning will point to the feedback issue. Starting in pandas 3.0, the default type inferred for string data will be ArrowDtype with pyarrow.string instead of object . Additionally, we will infer all dtypes that are listed below as well instead of storing as object. This will bring immediate benefits to users , as well as opening up the door for significant further benefits in the future. Background # PyArrow is an optional dependency of pandas that provides a wide range of supplemental features to pandas: Since pandas 0.21.0, PyArrow provided I/O reading functionality for Parquet Since pandas 1.\n...\n# PyArrow is an optional dependency of pandas that provides a wide range of supplemental features to pandas: Since pandas 0.21.0, PyArrow provided I/O reading functionality for Parquet Since pandas 1.2.0, pandas integrated PyArrow into the ExtensionArray interface to provide an optional string data type backed by PyArrow Since pandas 1.4.0, PyArrow provided I/0 reading functionality for CSV Since pandas 1.5.0, pandas provided an ArrowExtensionArray and ArrowDtype to support all PyArrow data types within the ExtensionArray interface Since pandas 2.0.0, all I/O readers have the option to return PyArrow-backed data types, and many methods now utilize PyArrow compute functions to accelerate PyAr",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "pandas - Python Data Analysis Library",
+   "source": "https://pandas.pydata.org/pdeps/0010-required-pyarrow-dependency.html",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "15"
+ },
+ {
+  "title": "pandas documentation — pandas 3.2.0.dev0 documentation",
+  "url": "https://pandas.pydata.org/docs/dev/",
+  "snippet": "The reference guide contains a detailed description of the pandas API. The reference describes how the methods work and which parameters can be used. It …\n...\npandas documentation — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon pandas documentation # Date : Dec 14, 2026 Version : 3.2.0.dev0+923.g4d82a3e524 Download documentation : Zipped HTML Previous versions : Documentation of previous pandas versions is av",
+  "full_content": "The reference guide contains a detailed description of the pandas API. The reference describes how the methods work and which parameters can be used. It …\n...\npandas documentation — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon pandas documentation # Date : Dec 14, 2026 Version : 3.2.0.dev0+923.g4d82a3e524 Download documentation : Zipped HTML Previous versions : Documentation of previous pandas versions is available in the version switcher at the top of the page. Useful links : Binary Installers | Source Repository | Issues & Ideas | Q&A Support | Mailing List pandas is an open source, BSD-licensed library providing high-performance, easy-to-use data structures and data analysis tools for the Python programming language. Getting started New to pandas ? Check ou\n...\nas is an open source, BSD-licensed library providing high-performance, easy-to-use data structures and data analysis tools for the Python programming language. Getting started New to pandas ? Check out the getting started guides. They contain an introduction to pandas’ main concepts and links to additional tutorials. To the getting started guides User guide The user guide provides in-depth information on the key concepts of pandas with useful background information and explanation. To the user guide API reference The reference guide contains a detailed description of the pandas API. The reference describes how the methods work and which parameters can be used. It assumes that you have an und\n...\nexplanation. To the user guide API reference The reference guide contains a detailed description of the pandas API. The reference describes how the methods work and which parameters can be used. It assumes that you have an understanding of the key concepts. To the reference guide Developer guide Saw a typo in the documentation? Want to improve existing functionalities? The contributing guidelines will guide you through the process of improving pandas. To the development guide With the support of: The full list of companies supporting pandas is available in the sponsors page . Latest version: 3.1.2 What's new in 3.1.2 Release date: Nov 30, 2026 Download source code Follow us Recommended books",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "pandas documentation — pandas 3.2.0.dev0 documentation",
+   "source": "https://pandas.pydata.org/docs/dev/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "16"
+ },
+ {
+  "title": "PyArrow Functionality — pandas 3.2.0.dev0 documentation",
+  "url": "https://pandas.pydata.org/docs/dev/user_guide/pyarrow.html",
+  "snippet": "Data Structure Integration # A Series, Index, or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar to a NumPy array. To construct these from the main pandas data structures, you can pass in a string of the type followed by [pyarrow], e.g. \"int64 [pyarrow]\" into the dtype parameter\n...\nPyArrow Functionality — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon Collapse Side",
+  "full_content": "Data Structure Integration # A Series, Index, or the columns of a DataFrame can be directly backed by a pyarrow.ChunkedArray which is similar to a NumPy array. To construct these from the main pandas data structures, you can pass in a string of the type followed by [pyarrow], e.g. \"int64 [pyarrow]\" into the dtype parameter\n...\nPyArrow Functionality — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon Collapse Sidebar Expand Sidebar PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve the performance of various APIs. This includes: More extensive data types compared to NumPy Missing data support (NA) for all data types Performant IO reader integration Facilitate interoperability with other dataframe libraries based on the Apache Arrow specification (e.g. polars, cuDF) To use this functionality, please ensure you have installed the minimum supported PyArrow version. Data Structure Integration # A Seri\n...\npd.ArrowDtype(pa.string()) . Generally, operations on the data will behave similarly except pd.StringDtype(\"pyarrow\") can return NumPy-backed nullable types while pd.ArrowDtype(pa.string()) will return ArrowDtype . In [7]: import pyarrow as pa In [8]: data = list ( \"abc\" ) In [9]: ser_sd = pd . Series ( data , dtype = \"string[pyarrow]\" ) In [10]: ser_ad = pd . Series ( data , dtype = pd . ArrowDtype ( pa . string ())) In [11]: ser_ad . dtype == ser_sd . dtype Out[11]: False In [12]: ser_sd . str . contains ( \"a\" ) Out[12]: 0 True 1 False 2 False dtype: boolean In [13]: ser_ad . str . contains ( \"a\" ) Out[13]: 0 True 1 False 2 False dtype: bool[pyarrow] For PyArrow types that accept parameter\n...\nser = pd . Series ([ - 1.5 , 0.2 , None ], dtype = \"float32[pyarrow]\" ) In [2]: ser Out[2]: 0 -1.5 1 0.2 2 <NA> dtype: float[pyarrow] In [3]: idx = pd . Index ([ True , None ], dtype = \"bool[pyarrow]\" ) In [4]: idx Out[4]: Index([True, <NA>], dtype='bool[pyarrow]') In [5]: df = pd . DataFrame ([[ 1 , 2 ], [ 3 , 4 ]], dtype = \"uint64[pyarrow]\" ) In [6]: df Out[6]: 0 1 0 1 2 1 3 4 Note The string alias \"string[pyarrow]\" maps to pd.StringDtype(\"pyarrow\") which is not equivalent to specifying dtype=pd.ArrowDtype(pa.string()) . Generally, operations on the data will behave similarly except pd.StringDtype(\"pyarrow\") can return NumPy-backed nullable types while pd.ArrowDtype(pa.string()) will retur",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PyArrow Functionality — pandas 3.2.0.dev0 documentation",
+   "source": "https://pandas.pydata.org/docs/dev/user_guide/pyarrow.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "17"
+ },
+ {
+  "title": "Library 2.0",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Library_2.0",
+  "snippet": "...\n...\n improve on a constant and rapid basis. The user is participant, co-creator, builder and consultant – whether the product is virtual or physical. An advantage in pursuing digital services is that the library can target more people - including those who may not have previously used the library service. [ 1 ] A concern that Library 2.0 is trying to address is that potential users turn to Google and Wikipedia because they are \"good enough\", and perceive libraries to be slow and irrelevant. ",
+  "full_content": "...\n...\n improve on a constant and rapid basis. The user is participant, co-creator, builder and consultant – whether the product is virtual or physical. An advantage in pursuing digital services is that the library can target more people - including those who may not have previously used the library service. [ 1 ] A concern that Library 2.0 is trying to address is that potential users turn to Google and Wikipedia because they are \"good enough\", and perceive libraries to be slow and irrelevant. [ 3 ] Key principles Browser + Web 2.0 Applications + Connectivity = Full-featured OPAC Harness the library user in both design and implementation of services Library users should be able to craft and modify \n...\nh Library 2.0, library services are frequently evaluated and updated to meet the changing needs of library users. Library 2.0 also calls for libraries to encourage user participation and feedback in the development and maintenance of library services. The active and empowered library user is a significant component of Library 2.0. With information and ideas flowing in both directions – from the library to the user and from the user to the library – library services have the ability to evolve and improve on a constant and rapid basis. The user is participant, co-creator, builder and consultant – whether the product is virtual or physical. An advantage in pursuing digital services is that the \n...\ny principles Browser + Web 2.0 Applications + Connectivity = Full-featured OPAC Harness the library user in both design and implementation of services Library users should be able to craft and modify library provided services Harvest and integrate ideas and products from peripheral fields into library service models Continue to examine and improve services and be willing to replace them at any time with newer and better services. In 2009, Holmberg et al. identified seven key principles for Library 2.0: \"interactivity, users, participation, libraries and library services, web and web 2.0, social aspects, and technology and tools\", and offer the following definition for Library 2.0: \"Library 2",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Library 2.0",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Library_2.0",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "18"
+ },
+ {
+  "title": "Web 2.0",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Web_2.0",
+  "snippet": "...\n...\n it became common for average web users to have social-networking profiles (on sites such as Myspace and Facebook) and personal blogs (sites like Blogger , Tumblr and LiveJournal ) through either a low-cost web hosting service or through a dedicated host. In general, content was generated dynamically, allowing readers to comment directly on pages in a way that was not common previously. Some Web 2.0 capabilities were present in the days of Web 1.0, but were implemented differently. For e",
+  "full_content": "...\n...\n it became common for average web users to have social-networking profiles (on sites such as Myspace and Facebook) and personal blogs (sites like Blogger , Tumblr and LiveJournal ) through either a low-cost web hosting service or through a dedicated host. In general, content was generated dynamically, allowing readers to comment directly on pages in a way that was not common previously. Some Web 2.0 capabilities were present in the days of Web 1.0, but were implemented differently. For example, a Web 1.0 site may have had a guestbook page for visitor comments, instead of a comment section at the end of each page (typical of Web 2.0). During Web 1.0, server performance and bandwidth had to be\n...\n Ajax, and the DOM. However, frameworks smooth over inconsistencies between Web browsers and extend the functionality available to developers. Many of them also come with customizable, prefabricated ' widgets ' that accomplish such common tasks as picking a date from a calendar, displaying a data chart, or making a tabbed panel. On the server-side , Web 2.0 uses many of the same technologies as Web 1.0. Languages such as Perl , PHP , Python , Ruby , as well as Enterprise Java (J2EE) and Microsoft.NET Framework , are used by developers to output data dynamically using information from files and databases. This allows websites and web services to share machine readable formats such as XML ( At\n...\nt.NET Framework , are used by developers to output data dynamically using information from files and databases. This allows websites and web services to share machine readable formats such as XML ( Atom , RSS , etc.) and JSON . When data is available in one of these formats, another website can use it to integrate a portion of that site's functionality . Concepts Web 2.0 can be described in three parts: Rich web application – defines the experience brought from desktop to browser, whether it is \"rich\" from a graphical point of view or a usability/interactivity or features point of view. Web-oriented architecture (WOA) – defines how Web 2.0 applications expose their functionality so that othe",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Web 2.0",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Web_2.0",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "19"
+ },
+ {
+  "title": "SAML 2.0",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/SAML_2.0",
+  "snippet": "...\n...\nting a man-in-the-middle attack . Metadata aggregates In the previous examples, each <md:EntityDescriptor> element is shown to be digitally signed. In practice, however, multiple <md:EntityDescriptor> elements are grouped together under an <md:EntitiesDescriptor> element with a single digital signature over the entire aggregate: <md:EntitiesDescriptor validUntil= \"2013-03-22T23:00:00Z\" xmlns:md= \"urn:oasis:names:tc:SAML:2.0:metadata\" xmlns:saml= \"urn:oasis:names:tc:SAML:2.0:assertion\" xm",
+  "full_content": "...\n...\nting a man-in-the-middle attack . Metadata aggregates In the previous examples, each <md:EntityDescriptor> element is shown to be digitally signed. In practice, however, multiple <md:EntityDescriptor> elements are grouped together under an <md:EntitiesDescriptor> element with a single digital signature over the entire aggregate: <md:EntitiesDescriptor validUntil= \"2013-03-22T23:00:00Z\" xmlns:md= \"urn:oasis:names:tc:SAML:2.0:metadata\" xmlns:saml= \"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:ds= \"http://www.w3.org/2000/09/xmldsig#\" > <!-- insert ds:Signature element (omitted) --> <md:EntityDescriptor entityID= \"https://idp.example.org/SAML2\" > ... </md:EntityDescriptor> <md:EntityDescriptor e\n...\n provider. Moreover, since the assertion is signed, the user can push this assertion to a relying party, and as long as the user can prove possession of the corresponding private key (hence the name \"holder-of-key\"), the relying party can be assured that the assertion is authentic. SAML 2.0 metadata Quite literally, metadata is what makes SAML work (or work well). Some important uses of metadata include: A service provider prepares to transmit a <samlp:AuthnRequest> element to an identity provider via the browser. How does the service provider know the identity provider is authentic and not some evil identity provider trying to phish the user's password? The service provider consults its lis\n...\ner via the browser. How does the service provider know the identity provider is authentic and not some evil identity provider trying to phish the user's password? The service provider consults its list of trusted identity providers in metadata before issuing an authentication request. In the previous scenario, how does the service provider know where to send the user with the authentication request? The service provider looks up a pre-arranged endpoint location of the trusted identity provider in metadata . An identity provider receives a <samlp:AuthnRequest> element from a service provider via the browser. How does the identity provider know the service provider is authentic and not some ev",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SAML 2.0",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/SAML_2.0",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "20"
+ },
+ {
+  "title": "Memory Sandbox 2.0: A Framework for Enabling HBM2e vs HBM2 Performance ...",
+  "url": "https://dl.acm.org/doi/10.1145/3767110.3767114",
+  "snippet": "In this position paper, we present the ongoing development of Memory Sandbox 2.0, a modular, open-source framework for analyzing memory behavior across both performance (throughput, latency) and telemetry (temperature, power).",
+  "full_content": "In this position paper, we present the ongoing development of Memory Sandbox 2.0, a modular, open-source framework for analyzing memory behavior across both performance (throughput, latency) and telemetry (temperature, power).",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Memory Sandbox 2.0: A Framework for Enabling HBM2e vs HBM2 Performance ...",
+   "source": "https://dl.acm.org/doi/10.1145/3767110.3767114",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "21"
+ },
+ {
+  "title": "VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness",
+  "url": "http://arxiv.org/abs/2503.21755",
+  "snippet": "Video generation has advanced significantly, evolving from producing unrealistic outputs to generating videos that appear visually convincing and temporally coherent. To evaluate these video generative models, benchmarks such as VBench have been developed to assess their faithfulness, measuring factors like per-frame aesthetics, temporal consistency, and basic prompt adherence. However, these aspects mainly represent superficial faithfulness, which focus on whether the video appears visually con",
+  "full_content": "Video generation has advanced significantly, evolving from producing unrealistic outputs to generating videos that appear visually convincing and temporally coherent. To evaluate these video generative models, benchmarks such as VBench have been developed to assess their faithfulness, measuring factors like per-frame aesthetics, temporal consistency, and basic prompt adherence. However, these aspects mainly represent superficial faithfulness, which focus on whether the video appears visually convincing rather than whether it adheres to real-world principles. While recent models perform increasingly well on these metrics, they still struggle to generate videos that are not just visually plausible but fundamentally realistic. To achieve real \"world models\" through video generation, the next frontier lies in intrinsic faithfulness to ensure that generated videos adhere to physical laws, commonsense reasoning, anatomical correctness, and compositional integrity. Achieving this level of realism is essential for applications such as AI-assisted filmmaking and simulated world modeling. To bridge this gap, we introduce VBench-2.0, a next-generation benchmark designed to automatically evaluate video generative models for their intrinsic faithfulness. VBench-2.0 assesses five key dimensions: Human Fidelity, Controllability, Creativity, Physics, and Commonsense, each further broken down into fine-grained capabilities. Tailored to individual dimensions, our evaluation framework integrates generalists such as SOTA VLMs and LLMs, and specialists, including anomaly detection methods proposed for video generation. We conduct extensive human annotations to ensure evaluation alignment with human judgment. By pushing beyond superficial faithfulness toward intrinsic faithfulness, VBench-2.0 aims to set a new standard for the next generation of video generative models in pursuit of intrinsic faithfulness.\n...\nulu Gu , Yuanhan Zhang , Jingwen He , Wei-Shi Zheng , Yu Qiao , Ziwei Liu View a PDF of the paper titled VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness, by Dian Zheng and 11 other authors View PDF HTML (experimental) Abstract: Video generation has advanced significantly, evolving from producing unrealistic outputs to generating videos that appear visually convincing and temporally coherent. To evaluate these video generative models, benchmarks such as VBench have been developed to assess their faithfulness, measuring factors like per-frame aesthetics, temporal consistency, and basic prompt adherence. However, these aspects mainly represent superficial faith\n...\n[2503.21755] VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Computer Vision and Pattern Recognition arXiv:2503.21755 (cs) [Submitted on 27 Mar 2025 ( v1 ), last revised 20 Aug 2025 (this version, v2)] Title: VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness Authors: Dian Zheng , Ziqi Huang , Hongbo Liu , Kai Zou , Yinan He , Fan Zhang , Lulu Gu , Yuanhan Zhang , Jingwen He , Wei-Shi Zheng , Yu Qiao , Ziwei Liu View a PDF of the paper titled VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness, by Dian Zhen\n...\nchieve real \"world models\" through video generation, the next frontier lies in intrinsic faithfulness to ensure that generated videos adhere to physical laws, commonsense reasoning, anatomical correctness, and compositional integrity. Achieving this level of realism is essential for applications such as AI-assisted filmmaking and simulated world modeling. To bridge this gap, we introduce VBench-2.0, a next-generation benchmark designed to automatically evaluate video generative models for their intrinsic faithfulness. VBench-2.0 assesses five key dimensions: Human Fidelity, Controllability, Creativity, Physics, and Commonsense, each further broken down into fi...[cut 32 chars]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness",
+   "source": "http://arxiv.org/abs/2503.21755",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "22"
+ },
+ {
+  "title": "JalaalW/JalaalStorageAccountAzureLab",
+  "url": "https://github.com/JalaalW/JalaalStorageAccountAzureLab",
+  "snippet": "This project demonstrates the implementation of Azure governance and compliance controls within a cloud environment aligned to NIST CSF 2.0 and Microsoft Cloud Security Benchmark standards. It showcases my ability to configure, monitor, and enforce Azure Policy and apply role-based access control (RBAC).\n...\nGitHub - JalaalW/JalaalStorageAccountAzureLab: This project demonstrates the implementation of Azure governance and compliance controls within a cloud environment aligned to NIST CSF 2.0 and",
+  "full_content": "This project demonstrates the implementation of Azure governance and compliance controls within a cloud environment aligned to NIST CSF 2.0 and Microsoft Cloud Security Benchmark standards. It showcases my ability to configure, monitor, and enforce Azure Policy and apply role-based access control (RBAC).\n...\nGitHub - JalaalW/JalaalStorageAccountAzureLab: This project demonstrates the implementation of Azure governance and compliance controls within a cloud environment aligned to NIST CSF 2.0 and Microsoft Cloud Security Benchmark standards. It showcases my ability to configure, monitor, and enforce Azure Policy and apply role-based access control (RBAC). · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest co\n...\n and should not be used for any other purpose outside of a lab or educational context. 📚 By using this project, you acknowledge that the information presented is not factual, and it should not be applied to real-world situations without further validation and verification. ✔️ 🌐 Azure Governance & Compliance Lab 🧭 Overview This project demonstrates the implementation of Azure governance and compliance controls within a cloud environment aligned to NIST CSF 2.0 and Microsoft Cloud Security Benchmark standards. It showcases my ability to configure, monitor, and enforce Azure Policy , apply role-based access control (RBAC) , and strengthen an organization’s cloud security posture using native Mi\n...\nud alerts. Create custom Azure Monitor Dashboards to visualize compliance metrics. Extend policy coverage to network security , resource tagging , and cost governance . 🏷️ Tags Azure Policy Microsoft Defender for Cloud NIST CSF Cloud Security Governance RBAC Compliance Azure Administration About This project demonstrates the implementation of Azure governance and compliance controls within a cloud environment aligned to NIST CSF 2.0 and Microsoft Cloud Security Benchmark standards. It showcases my ability to configure, monitor, and enforce Azure Policy and apply role-based access control (RBAC). Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repo",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "JalaalW/JalaalStorageAccountAzureLab",
+   "source": "https://github.com/JalaalW/JalaalStorageAccountAzureLab",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "23"
+ },
+ {
+  "title": "Getting the Best Performance on MLPerf Inference 2.0",
+  "url": "https://developer.nvidia.com/blog/getting-the-best-performance-on-mlperf-inference-2-0/",
+  "snippet": "NVIDIA Jetson AGX Orin delivers up to 5x more performance and up to 2.3x more energy efficiency than the previous generation across MLPerf Inference 2.0 edge workloads. NVIDIA A100 achieves the best per-accelerator performance across all data center tests in both Offline and Server scenarios, with consistent results across x86 and Arm CPU pairings. TensorRT 8.4 extends optimized GPU kernels ...\n...\nce. To evaluate that performance, MLPerf is the only industry-standard AI benchmark that tests dat",
+  "full_content": "NVIDIA Jetson AGX Orin delivers up to 5x more performance and up to 2.3x more energy efficiency than the previous generation across MLPerf Inference 2.0 edge workloads. NVIDIA A100 achieves the best per-accelerator performance across all data center tests in both Offline and Server scenarios, with consistent results across x86 and Arm CPU pairings. TensorRT 8.4 extends optimized GPU kernels ...\n...\nce. To evaluate that performance, MLPerf is the only industry-standard AI benchmark that tests data center and edge platforms across a half-dozen applications, measuring throughput, latency, and energy efficiency. In MLPerf Inference 2.0, NVIDIA delivered leading results across all workloads and scenarios with both data center GPUs and the newest entrant, the NVIDIA Jetson AGX Orin SoC platform built for edge devices and robotics. Beyond the hardware, it takes great software and optimization work to get the most out of these platforms. The results of MLPerf Inference 2.0 demonstrate how to get the kind of performance needed to tackle today’s increasingly large and complex AI models. Here’s a\n...\nower; Performance/Watt from MLPerf results for respective submissions for Data Center and Edge, Offline Throughput, and Power. NVIDIA Xavier AGX Xavier: 1.1-110 and 1.1-111 | Jetson AGX Orin: 2.0-140 and 2.0-141. MLPerf name and logo are trademarks. Source: http://www.mlcommons.org/en .​ Figure 1 shows that Jetson AGX Orin delivers up to 5x more performance compared to previous generation. It brings on average about 3.4x more performance across the full breadth of usages tested. In addition, Jetson AGX Orin delivers up to 2.3x more energy efficiency. Jetson Orin AGX is an SoC that brings up to 275 TOPS of AI compute for multiple concurrent AI inference pipelines, plus high-speed interface su\n...\nGetting the Best Performance on MLPerf Inference 2.0 | NVIDIA Technical Blog Technical Blog Subscribe Related Resources Simulation / Modeling / Design Getting the Best Performance on MLPerf Inference 2.0 Apr 06, 2022 By Dave Salvator , Ashwin Nanjappa , Jinho Suh , Ian Tramble and Madhumitha Sridhara Like Discuss (0) L T F R E AI-Generated Summary NVIDIA Jetson AGX Orin delivers up to 5x more performance and up to 2.3x more energy efficiency than the previous generation across MLPerf Inference 2.0 edge workloads. NVIDIA A100 achieves the best per-accelerator performance across all data center tests in both Offline and Server scenarios, with consistent results across x86 and Arm CPU pairings.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Getting the Best Performance on MLPerf Inference 2.0",
+   "source": "https://developer.nvidia.com/blog/getting-the-best-performance-on-mlperf-inference-2-0/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "24"
+ },
+ {
+  "title": "Terminal-Bench 2.0: The AI Agent Benchmark That Actually Matters",
+  "url": "https://explainx.ai/blog/terminal-bench-2-0-ai-agent-benchmark-evaluation",
+  "snippet": "Terminal-Bench 2.0 is a carefully curated hard benchmark composed of 89 tasks in computer terminal environments inspired by problems from real workflows. Unlike academic benchmarks that test knowledge recall or isolated code generation, Terminal-Bench measures:",
+  "full_content": "Terminal-Bench 2.0 is a carefully curated hard benchmark composed of 89 tasks in computer terminal environments inspired by problems from real workflows. Unlike academic benchmarks that test knowledge recall or isolated code generation, Terminal-Bench measures:",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Terminal-Bench 2.0: The AI Agent Benchmark That Actually Matters",
+   "source": "https://explainx.ai/blog/terminal-bench-2-0-ai-agent-benchmark-evaluation",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "25"
+ },
+ {
+  "title": "TGB 2.0: A Benchmark for Learning on Temporal Knowledge Graphs and Heterogeneous Graphs",
+  "url": "https://doi.org/10.52202/079017-4450",
+  "snippet": "Multi-relational temporal graphs are powerful tools for modeling real-world data, capturing the evolving and interconnected nature of entities over time. Recently, many novel models are proposed for ML on such graphs intensifying the need for robust evaluation and standardized benchmark datasets. However, the availability of such resources remains scarce and evaluation faces added complexity due to reproducibility issues in experimental protocols. To address these challenges, we introduce Tempor",
+  "full_content": "Multi-relational temporal graphs are powerful tools for modeling real-world data, capturing the evolving and interconnected nature of entities over time. Recently, many novel models are proposed for ML on such graphs intensifying the need for robust evaluation and standardized benchmark datasets. However, the availability of such resources remains scarce and evaluation faces added complexity due to reproducibility issues in experimental protocols. To address these challenges, we introduce Temporal Graph Benchmark 2.0 (TGB 2.0), a novel benchmarking framework tailored for evaluating methods for predicting future links on Temporal Knowledge Graphs and Temporal Heterogeneous Graphs with a focus on large-scale datasets, extending the Temporal Graph Benchmark. TGB 2.0 facilitates comprehensive evaluations by presenting eight novel datasets spanning five domains with up to 53 million edges. TGB 2.0 datasets are significantly larger than existing datasets in terms of number of nodes, edges, or timestamps. In addition, TGB 2.0 provides a reproducible and realistic evaluation pipeline for multi-relational temporal graphs. Through extensive experimentation, we observe that 1) leveraging edge-type information is crucial to obtain high performance, 2) simple heuristic baselines are often competitive with more complex methods, 3) most methods fail to run on our largest datasets, highlighting the need for research on more scalable methods.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "TGB 2.0: A Benchmark for Learning on Temporal Knowledge Graphs and Heterogeneous Graphs",
+   "source": "https://doi.org/10.52202/079017-4450",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "26"
+ },
+ {
+  "title": "lo2cin4/lo2cin4bt-2.0-beta",
+  "url": "https://github.com/lo2cin4/lo2cin4bt-2.0-beta",
+  "snippet": "lo2cin4bt 2.0 beta: local AI-assisted quantitative research and backtesting framework.\n...\nGitHub - lo2cin4/lo2cin4bt-2.0-beta: lo2cin4bt 2.0 beta: local AI-assisted quantitative research and backtesting framework. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} This ",
+  "full_content": "lo2cin4bt 2.0 beta: local AI-assisted quantitative research and backtesting framework.\n...\nGitHub - lo2cin4/lo2cin4bt-2.0-beta: lo2cin4bt 2.0 beta: local AI-assisted quantitative research and backtesting framework. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} This repository was archived by the owner on Jul 27, 2026. It is now read-only. main Branches Tags Go to file Code Open more actions menu Latest commit History 13 Commits 13 Commits Folders and files Name Name Last commit message Last commit date .github .github .semgrep .semgrep Lecture Lecture\n...\n Policy Contributing Troubleshooting AI 文件 skills/lo2cin4bt/SKILL.md docs/ai/AI_MANUAL_SKILL.md docs/ai/AI_SKILL_LECTURE_GUIDE.md skills/lo2cin4bt/agents/openai.yaml 授權聲明 本專案以開源形式提供，詳情請見 LICENSE 。回測結果只供研究，不構成投資建議或收益承諾。 聯絡方式或商務合作 如需合作、教學、研究流程設計或商務聯絡，請透過 Telegram 或 Discord 聯絡 lo2cin4。 About lo2cin4bt 2.0 beta: local AI-assisted quantitative research and backtesting framework. Topics ai-agents backtesting python quant react trading-research Resources Readme GPL-3.0 license Contributing Contributing Security policy Security policy Activity Stars 12 stars Watchers 1 watching Forks 1 fork Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\n main.py pyproject.toml pyproject.toml pytest.ini pytest.ini requirements-brokers.txt requirements-brokers.txt requirements-dev.lock requirements-dev.lock requirements-dev.txt requirements-dev.txt requirements.lock requirements.lock requirements.txt requirements.txt rust-toolchain.toml rust-toolchain.toml setup.cfg setup.cfg View all files Repository files navigation lo2cin4bt 2.0 English 你現在是 lo2cin4 的 PM。派 sub agent 幫我開發 BTCUSDT 日線雙均線交易策略，其他參數用新手安全預設；只做本機回測，不要實盤交易。 甚麼是 lo2cin4bt lo2cin4bt 是量化策略研究與回測平台。你可以由一句策略想法開始，讓 AI 建立策略設定檔，在本機跑回測，並在瀏覽器打開回測平台檢測結果。 留意：lo2cin4bt 並非投資建議、實盤交易軟件或下單系統。 為何使用 lo2cin4bt 完全開源 ：用戶可瀏覽所有代碼，理解框架如何處理資料、訊號和回測結果。 本地運行 ：完全在本地主機運行，策略和資料不用上傳到雲端。 新手也可開始 ：先把策略想法交給 AI，由 AI 建立",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "lo2cin4/lo2cin4bt-2.0-beta",
+   "source": "https://github.com/lo2cin4/lo2cin4bt-2.0-beta",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "27"
+ },
+ {
+  "title": "How to Easily Use Pandas 2.0 for Large Data - Deepsim Insights",
+  "url": "https://insights.deepsim.ca/pandas-2-large-data",
+  "snippet": "# Read Data with PyArrow Engine\nIt only takes 2.591 seconds, which is much faster than that of Pandas default NumPy backend. [...] \n# Copy-on-Write (CoW) Improvements\nTime to read data with pandas copy on write: 17.187 seconds\n\n### Conclusion\n\nPandas 2.0 can greatly increase the speed of date processing. Compared with Pandas default NumPy backend, PyArrow Engine, PyArrow Backend, both PyArrow Engine and PyArrow Backend, it shows that using combination of `PyArrow Engine` and `PyArrow` backend ha",
+  "full_content": "# Read Data with PyArrow Engine\nIt only takes 2.591 seconds, which is much faster than that of Pandas default NumPy backend. [...] \n# Copy-on-Write (CoW) Improvements\nTime to read data with pandas copy on write: 17.187 seconds\n\n### Conclusion\n\nPandas 2.0 can greatly increase the speed of date processing. Compared with Pandas default NumPy backend, PyArrow Engine, PyArrow Backend, both PyArrow Engine and PyArrow Backend, it shows that using combination of `PyArrow Engine` and `PyArrow` backend has the fastest speed, and using `PyArrow Engine` also significantly speeds up data handling process.\n\nOriginally published at  on June 26, 2023.\n...\n processing. Arrow is an open-source software library for in-memory data processing that provides a standardized way to represent and manipulate data across different programming languages and platforms. By integrating Arrow, Pandas 2.0 is able to take advantage of the efficient memory handling and data serialization capabilities of Arrow. This allows Pandas to process and manipulate large datasets more quickly and efficiently than before. Some of the key benefits of integrating Arrow with Pandas include: Improved performance: Arrow provides a more efficient way to handle and process data, resulting in faster computation times and reduced memory usage. Scalability: Arrow’s standardized data \n...\nver, it does have some limitations when it comes to handling large data due to memory limitations, limited support for out-of-core computing, limited support for parallel processing, etc. Pandas 2.0.0 was officially released on April 2, 2023, which is a major release from the pandas 1 series. There are many changes and updates in the Panadas 2.0, and one of major update is the new Apache Arrow backend for pandas data. Pandas 2.0 integrates Arrow to improve the performance and scalability of data processing. Arrow is an open-source software library for in-memory data processing that provides a standardized way to represent and manipulate data across different programming languages and platfor\n...\ns include: Improved performance: Arrow provides a more efficient way to handle and process data, resulting in faster computation times and reduced memory usage. Scalability: Arrow’s standardized data format allows for easy integration with other data processing tools, making it easier to scale data processing pipelines. Interoperability: Arrow provides a common data format that can be used across different programming languages and platforms, making it easier to share data between different systems. Overall, integrating Arrow with Pandas 2.0 provides a significant performance boost and improves the scalability and interoperability of data processing workflows. Install Pandas 2.0 You should i",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to Easily Use Pandas 2.0 for Large Data - Deepsim Insights",
+   "source": "https://insights.deepsim.ca/pandas-2-large-data",
+   "engine": "tavily",
+   "layer": "cloud"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "28"
+ }
+]

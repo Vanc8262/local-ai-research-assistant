@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 41,
+    "uncited": 0,
+    "supported": 38,
+    "partial": 3,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.927,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 41,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 39,
+    "uncited": 0,
+    "supported": 39,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 39,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Major new features of the 3.15 series include PEP 810 which provides explicit lazy imports for faster startup times .",
+      "after": "Major new features of the 3.15 series include PEP 810 which provides explicit lazy imports for faster startup times [7].",
+      "reason": "The source explicitly lists PEP 810 providing explicit lazy imports for faster startup times as a major new feature of the 3.15 series."
+    },
+    {
+      "action": "removed",
+      "before": "Setting __package__ on a module while failing to set __spec__.parent is also deprecated in Python 3.15 .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.52, confidence 0.00); The passage explicitly states that this specific deprecation applies in Python 3.15."
+    },
+    {
+      "action": "removed",
+      "before": "We don't have proper free-threading support yet for the JIT in Python 3.15, but we're aiming for that in 3.15/3.16 .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.79, confidence 0.26); The passage explicitly states the lack of current free-threading support and the target versions 3.15/3.16, matching the claim exactly."
+    }
+  ]
+}
