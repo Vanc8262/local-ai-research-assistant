@@ -232,3 +232,32 @@ def test_seed_search_runs_once(tmp_path, monkeypatch):
     assert len(queries) == 3
     assert queries[0] == "first question" and queries[1] == "Python lazy imports speed startup"
     assert queries[2] == "second question"
+
+
+def test_ldr_retriever_keeps_every_hit_of_the_first_search(tmp_path):
+    """LDR's retriever engine keeps only docs[:search.max_results]; the first search can hold 8 router hits,
+    5 Tavily hits and the seed search's hits, so the limit must leave room for all of them."""
+    from assistant.web_pages import TAVILY_FALLBACK_K
+    settings = settings_for(tmp_path)
+    settings.research.web_pages = 8
+    overrides = build_overrides(settings, tier="local", search="searxng",
+                                proxy_url="http://127.0.0.1:5555/v1", private=True)
+    assert overrides["search.max_results"] == 2 * (8 + TAVILY_FALLBACK_K) >= 26
+
+
+def test_replayed_tavily_row_counts_only_tavily_hits(tmp_path):
+    from assistant.snapshot import SearchSnapshot
+    settings = settings_for(tmp_path)
+    mixed = [{"title": "a", "url": "http://a", "content": "x", "engine": "kiwix_wikipedia"},
+             {"title": "b", "url": "http://b", "content": "x", "engine": "tavily"}]
+    folder = tmp_path / "saved"
+    folder.mkdir()
+    (folder / "searches.jsonl").write_text(json.dumps({"query": "q", "results": mixed}) + "\n", encoding="utf-8")
+    script = tmp_path / "searching_ldr.py"
+    script.write_text(SEARCHING_LDR, encoding="utf-8")
+    settings.research.web_pages = 8
+    log = RunLog(settings.runs_dir)
+    run_research(settings, "q", log, runner=[sys.executable, str(script)], transport=upstream([]),
+                 snapshot=SearchSnapshot(folder, "replay"))
+    rows = [r for s in read_run(log.path) if s.get("kind") == "search" for r in s["sources"] if r["source"] == "tavily"]
+    assert rows and all(r["hits"] == 1 for r in rows)

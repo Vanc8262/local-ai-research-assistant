@@ -29,6 +29,7 @@ from .gateway import Gateway, PrivacyError, TierNotReady
 from .proxy import Proxy, make_server
 from .runlog import RunLog
 from .sources import keywords
+from .web_pages import TAVILY_FALLBACK_K
 
 # For local writers: most claims the repair step removed were uncited or inferred
 # (results/stage2_eval_2026-11-12.md). LDR puts this at the top of its answer prompts.
@@ -86,6 +87,9 @@ def build_overrides(settings: Settings, *, tier: str, search: str, proxy_url: st
         "search.tool": search,
         "search.engine.web.searxng.default_params.instance_url": settings.searxng_url,
         "search.iterations": research.iterations,
+        # LDR's retriever engine keeps only docs[:search.max_results]. A first search can return the router's
+        # web_pages hits, up to TAVILY_FALLBACK_K from Tavily and the seed search's hits; none may be cut.
+        "search.max_results": 2 * (research.web_pages + TAVILY_FALLBACK_K),
         "web.host": "127.0.0.1",   # LDR's default, 0.0.0.0, would expose its UI to the LAN
     }
     if settings.tier(tier).kind == "local":
@@ -158,7 +162,8 @@ def run_research(settings: Settings, query: str, log: RunLog, *, tier: str | Non
                 results = snapshot.wrap(lambda t: live_search(t, status))(text)
                 status.append({"source": f"snapshot-{snapshot.mode}", "hits": len(results), **snapshot.counts})
             if any(r["engine"] == "tavily" for r in results) and not any(s.get("source") == "tavily" for s in status):
-                status.append({"source": "tavily", "outcome": "ok", "hits": len(results), "reason": "thin"})   # replayed
+                status.append({"source": "tavily", "outcome": "ok", "reason": "thin",
+                               "hits": sum(r["engine"] == "tavily" for r in results)})   # replayed
             engines = sorted({r["engine"] for r in results})
             layers = {layer: sum(r.get("layer") == layer for r in results)
                       for layer in ("offline", "live", "bonus", "cloud") if any(r.get("layer") == layer for r in results)}

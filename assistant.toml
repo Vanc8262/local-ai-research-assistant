@@ -19,7 +19,7 @@ iterations = 3
 timeout_s = 3600
 embed_model = "text-embedding-nomic-embed-text-v1.5"   # codex index embeddings, served by llama-swap
 codex_k = 8                                            # codex chunks returned per search
-tavily_fallback = true                                 # public questions only: ask Tavily when SearXNG returns nothing (needs TAVILY_API_KEY)
+tavily_fallback = true                                 # public questions only: top up a thin search with Tavily (needs TAVILY_API_KEY)
 web_pages = 8                                          # searxng results per search, each with page passages; 0 = snippets only
 
 # The search router (assistant/sources.py) behind --search searxng and --search offline.

@@ -538,3 +538,12 @@ def test_dead_search_abort():
     _abort_on_dead_search([{"searches": 10, "empty_searches": 5}])
     _abort_on_dead_search([{"searches": 9, "empty_searches": 9}])
     _abort_on_dead_search([{}])
+
+
+def test_summary_shows_the_fallback_share_per_mode():
+    from assistant.evaluate import summary_markdown
+    row = {**_stub_row(Question(id="q", text="q"), "local", 10, 0), "searches": 12, "fallback_searches": 3, "empty_searches": 1}
+    old = _stub_row(Question(id="q", text="q"), "codex", 10, 0)   # no search counts: no line
+    text = summary_markdown([row, old])
+    assert "Tavily topped up 3 of 12 searches; 1 of 12 came back empty." in text
+    assert text.count("topped up") == 1

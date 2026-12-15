@@ -294,8 +294,8 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
     label, started = ram.label, time.perf_counter()
     ram.label = f"{label}: research"
     try:
-        # A public question's local mode may use the Tavily fallback when SearXNG returns
-        # nothing. The model still runs locally; tavily_sources records the use.
+        # A public question's local mode may use the Tavily fallback, which tops up a thin search.
+        # The model still runs locally; tavily_sources records the use.
         result = run_research(settings, question.text, log, tier=tier, search=search, public=public and question.public,
                               runner=runner, transport=transport, public_search=question.public,
                               snapshot=snapshot)
@@ -421,8 +421,12 @@ def summary_markdown(rows: list[dict], lowest_ram: tuple | None = None) -> str:
             lines[-1] += ". The checker returned no verdict (cut off, empty or unreadable); these claims stay unchecked and unrepaired."
         used = [r for r in done if int(r.get("tavily_sources") or 0)]
         if used:
-            lines.append(f"Tavily fallback (SearXNG returned nothing): {len(used)} of these reports used it, "
+            lines.append(f"Tavily fallback (topped up thin searches): {len(used)} of these reports used it, "
                          f"for {sum(int(r['tavily_sources']) for r in used)} sources in all.")
+        searches = sum(int(r.get("searches") or 0) for r in done)
+        if searches:
+            lines.append(f"Tavily topped up {sum(int(r.get('fallback_searches') or 0) for r in done)} of {searches} searches; "
+                         f"{sum(int(r.get('empty_searches') or 0) for r in done)} of {searches} came back empty.")
         layered = {layer: sum(int(r.get(f"{layer}_sources") or 0) for r in done) for layer in ("offline", "live", "bonus")}
         total = sum(int(r.get("sources") or 0) for r in done)
         if any(layered.values()) and total:

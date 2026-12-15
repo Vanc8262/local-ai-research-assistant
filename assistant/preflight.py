@@ -48,7 +48,9 @@ def search_problems(settings, router=None, environ=os.environ, get=httpx.get) ->
         return problems, warnings
     if router is None:
         from .research import make_router
-        router = make_router(settings)
+        import dataclasses
+        # No cache: the queries never change, so a 7-day cache would answer for a source that is down.
+        router = dataclasses.replace(make_router(settings), cache_dir=None)
     k = settings.research.web_pages
     searxng_seen = False
 

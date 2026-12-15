@@ -236,3 +236,13 @@ def test_preflight_refuses_a_different_served_gguf(bench, monkeypatch, capsys):
     bench.state["served"] = str(bench.tmp / "other.gguf")
     assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 2
     assert "other.gguf" in capsys.readouterr().out and not bench.calls
+
+
+def test_default_preflight_router_has_no_cache(monkeypatch):
+    """The 7-day search cache would answer the preflight's fixed queries after one good run, hiding a source that is down."""
+    seen = []
+
+    monkeypatch.setattr("assistant.sources.Router.search", lambda self, q, k, **kw: (seen.append(self) or ([
+        {"source": s} for s in ("kiwix_wikipedia", "stackexchange", "searxng", "openalex")], [])))
+    assert search_problems(_settings(), None, {}, _ok) == ([], [])
+    assert seen and all(router.cache_dir is None for router in seen)
