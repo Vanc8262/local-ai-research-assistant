@@ -208,3 +208,27 @@ def test_ldr_gets_the_research_step_max_tokens(tmp_path):
     overrides = build_overrides(settings, tier="local", search="searxng",
                                 proxy_url="http://127.0.0.1:5555/v1", private=True)
     assert overrides["llm.max_tokens"] == 7000
+
+
+TWO_SEARCH_LDR = FAKE_LDR.replace(
+    'echo = o.get("search.engine.web.tavily.api_key", "")',
+    'for q in ("first question", "second question"):\n'
+    '    urllib.request.urlopen(urllib.request.Request(job["pages"]["search_url"], '
+    'json.dumps({"query": q}).encode(), {"Content-Type": "application/json"}))\n'
+    'echo = ""')
+
+
+def test_seed_search_runs_once(tmp_path, monkeypatch):
+    import assistant.web_pages
+    monkeypatch.setattr(assistant.web_pages, "MIN_GAP_S", 0)
+    script = tmp_path / "two_search_ldr.py"
+    script.write_text(TWO_SEARCH_LDR, encoding="utf-8")
+    settings, log = settings_for(tmp_path), None
+    settings.search.router = False
+    log = RunLog(settings.runs_dir)
+    run_research(settings, "How does Python lazy imports speed startup?", log, runner=[sys.executable, str(script)],
+                 transport=search_upstream([]))
+    queries = [s["query"] for s in read_run(log.path) if s.get("kind") == "search"]
+    assert len(queries) == 3
+    assert queries[0] == "first question" and queries[1] == "Python lazy imports speed startup"
+    assert queries[2] == "second question"

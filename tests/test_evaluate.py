@@ -9,6 +9,7 @@ import pytest
 
 import fake_model
 from assistant.config import Settings, Tier
+from assistant.runlog import RunLog
 from assistant.evaluate import Question, load_questions, report_body, rescore, run_eval
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -517,3 +518,14 @@ def test_abort_waits_for_100_claims_mid_eval_but_not_at_the_end(tmp_path, monkey
         _abort_on_check_errors(rows, False, final=True)
     with pytest.raises(EvalAborted):   # 3 in 100 is over the limit even mid-eval
         _abort_on_check_errors([_stub_row(Question(id="q", text="q"), "local", 100, 3)], False)
+
+
+def test_summary_counts_searches(tmp_path):
+    from assistant.evaluate import search_counts
+    log = RunLog(tmp_path, task="counts")
+    log.step("search", query="a", hits=4, sources=[{"source": "kiwix_wikipedia", "hits": 4}])
+    log.step("search", query="b", hits=5, sources=[{"source": "github", "hits": 1}, {"source": "tavily", "hits": 4}])
+    log.step("search", query="c", hits=0, sources=[])
+    log.step("search", query="d", hits=2, sources=[])
+    log.step("model", purpose="proxy")
+    assert search_counts(log) == {"searches": 4, "fallback_searches": 1, "empty_searches": 1}

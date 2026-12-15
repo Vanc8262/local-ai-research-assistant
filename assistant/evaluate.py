@@ -84,7 +84,7 @@ FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repai
           "coverage_before", "accuracy_before", "facts_before", "cited", "rewritten", "removed",
           "removed_share", "changed", "changed_share", "unchecked", "gate_failures", "doubted", "decider_errors", "decider_calls", "check_errors", "min_free_ram_mb", "local_tokens", "cloud_tokens",
           "gate", "run_id", "error", "tavily_sources", "offline_sources", "live_sources", "bonus_sources",
-          "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed")
+          "searches", "fallback_searches", "empty_searches", "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed")
 
 
 class EvalAborted(RuntimeError):
@@ -290,6 +290,7 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
         row.update({f"snapshot_{key}": value for key, value in snapshot.counts.items()})
     row["research_s"] = round(time.perf_counter() - started, 1)
     row["sources"], row["tavily_sources"] = len(result.sources), result.tavily_sources
+    row.update(search_counts(log))
     for layer in ("offline", "live", "bonus"):
         row[f"{layer}_sources"] = result.layer_sources.get(layer, 0)
     if search != "codex" and result.summary and not result.sources:   # blocked search, not a bad report
@@ -340,6 +341,14 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
                unchecked=summary.get("unchecked", 0), gate_failures=" ".join(failed),
                gate="fail" if failed else "pass", error=result.error, **_tokens(log))
     return row
+
+
+def search_counts(log: RunLog) -> dict:
+    """Searches in the run, those that asked Tavily (a tavily row in their sources) and those with no hits."""
+    steps = [s for s in read_run(log.path) if s.get("kind") == "search"]
+    return {"searches": len(steps),
+            "fallback_searches": sum(any(r.get("source") == "tavily" for r in s.get("sources") or []) for s in steps),
+            "empty_searches": sum(not s.get("hits") for s in steps)}
 
 
 def _tokens(log: RunLog) -> dict:

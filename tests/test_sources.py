@@ -197,7 +197,8 @@ def test_a_failing_source_is_reported_not_raised_and_tavily_is_last(tmp_path):
     hits = search_pages("http://127.0.0.1:8888", "QLoRA paper", k=3, transport=httpx.MockTransport(handler),
                         tavily_key="tvly-k", router=router(tmp_path), status=status)
     assert [h["engine"] for h in hits] == ["tavily"] and hits[0]["layer"] == "cloud"
-    assert all(s["outcome"].startswith("error: HTTPStatusError") for s in status)
+    assert all(s["outcome"].startswith("error: HTTPStatusError") for s in status if s["source"] != "tavily")
+    assert status[-1] == {"source": "tavily", "outcome": "ok", "hits": 1, "reason": "thin"}
     assert not (tmp_path / "cache").exists() or not any((tmp_path / "cache").iterdir())   # errors are not cached
 
 

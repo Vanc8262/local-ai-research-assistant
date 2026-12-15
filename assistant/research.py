@@ -28,6 +28,7 @@ from .config import Settings
 from .gateway import Gateway, PrivacyError, TierNotReady
 from .proxy import Proxy, make_server
 from .runlog import RunLog
+from .sources import keywords
 
 # For local writers: most claims the repair step removed were uncited or inferred
 # (results/stage2_eval_2026-11-12.md). LDR puts this at the top of its answer prompts.
@@ -146,15 +147,18 @@ def run_research(settings: Settings, query: str, log: RunLog, *, tier: str | Non
             from .web_pages import search_pages   # see web_pages.py for why this runs here, not in LDR
             return search_pages(settings.searxng_url, text, settings.research.web_pages,
                                 transport=transport, tavily_key=fallback_key, router=router,
-                                offline=offline, status=status)
+                                offline=offline, status=status,
+                                thin=(settings.search.thin_explainers, settings.search.thin_total))
 
-        def page_search(text: str) -> list[dict]:
+        def one_search(text: str) -> list[dict]:
             started, status = time.perf_counter(), []
             if snapshot is None:
                 results = live_search(text, status)
             else:   # record: search and save; replay: answer from the saved searches, no network
                 results = snapshot.wrap(lambda t: live_search(t, status))(text)
                 status.append({"source": f"snapshot-{snapshot.mode}", "hits": len(results), **snapshot.counts})
+            if any(r["engine"] == "tavily" for r in results) and not any(s.get("source") == "tavily" for s in status):
+                status.append({"source": "tavily", "outcome": "ok", "hits": len(results), "reason": "thin"})   # replayed
             engines = sorted({r["engine"] for r in results})
             layers = {layer: sum(r.get("layer") == layer for r in results)
                       for layer in ("offline", "live", "bonus", "cloud") if any(r.get("layer") == layer for r in results)}
@@ -162,6 +166,21 @@ def run_research(settings: Settings, query: str, log: RunLog, *, tier: str | Non
                      tier_kind="cloud" if "tavily" in engines else "local", query=text,
                      outcome="ok" if results else "empty", hits=len(results), layers=layers, sources=status,
                      total_s=round(time.perf_counter() - started, 3))
+            return results
+
+        seeded, seed_lock = [], threading.Lock()
+
+        def page_search(text: str) -> list[dict]:
+            """The search, and on the run's first call also one of the question's keywords: LDR's
+            own queries are often questions that the router's sources answer thinly."""
+            results = one_search(text)
+            with seed_lock:
+                first = not seeded
+                seeded.append(True)
+            seed = " ".join(keywords(query, 6))
+            if first and seed:   # logged as its own search step, through the same (snapshot-wrapped) function
+                have = {r["url"] for r in results}
+                results = results + [r for r in one_search(seed) if r["url"] not in have]
             return results
 
     gateway = Gateway(settings, log, transport=transport)
