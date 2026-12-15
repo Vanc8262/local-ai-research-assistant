@@ -31,10 +31,58 @@ def test_search_problems_reports_down_services():
         if "s:8888" in url:
             raise httpx.ConnectError("refused")
         return SimpleNamespace(status_code=200)
-    (problem,) = search_problems(settings, get=get)
+    (problem,), _ = search_problems(settings, environ={"TAVILY_API_KEY": "k"}, get=get)
     assert "http://s:8888/search?q=test&format=json" in problem and "docker compose up -d" in problem
-    assert search_problems(settings, get=lambda url, timeout: SimpleNamespace(status_code=200)) == []
-    assert len(search_problems(settings, get=lambda url, timeout: SimpleNamespace(status_code=500))) == 2
+    assert len(search_problems(settings, environ={"TAVILY_API_KEY": "k"}, get=lambda url, timeout: SimpleNamespace(status_code=500))[0]) == 2
+
+
+class FakeRouter:
+    def __init__(self, by_query=None, default=("kiwix_wikipedia", "stackexchange", "searxng", "openalex")):
+        self.by_query, self.default, self.asked = by_query or {}, default, []
+
+    def search(self, query, k, **kw):
+        self.asked.append(query)
+        return [{"source": s, "url": f"http://x/{s}"} for s in self.by_query.get(query, self.default)], []
+
+
+def _ok(url, timeout):
+    return SimpleNamespace(status_code=200)
+
+
+def _settings(fallback=False):
+    settings = Settings(searxng_url="http://s:8888", search=SearchSettings(kiwix_url="http://k:8090"))
+    settings.research.tavily_fallback = fallback
+    return settings
+
+
+def test_preflight_passes_with_real_hits():
+    router = FakeRouter()
+    assert search_problems(_settings(), router, {}, _ok) == ([], [])
+    assert len(router.asked) == 4
+
+
+def test_preflight_fails_without_wikipedia():
+    router = FakeRouter({"softmax temperature sampling": ("stackexchange", "searxng")})
+    problems, warnings = search_problems(_settings(), router, {}, _ok)
+    assert len(problems) == 1 and "softmax temperature sampling" in problems[0] and "Kiwix Wikipedia" in problems[0]
+
+
+def test_preflight_warns_on_empty_searxng():
+    router = FakeRouter(default=("kiwix_wikipedia", "stackexchange", "openalex"))
+    problems, warnings = search_problems(_settings(), router, {}, _ok)
+    assert problems == [] and len(warnings) == 1 and "SearXNG" in warnings[0]
+
+
+def test_preflight_needs_tavily_key_when_fallback_on():
+    problems, _ = search_problems(_settings(fallback=True), FakeRouter(), {}, _ok)
+    assert len(problems) == 1 and "TAVILY_API_KEY" in problems[0]
+    assert search_problems(_settings(fallback=True), FakeRouter(), {"TAVILY_API_KEY": "k"}, _ok) == ([], [])
+
+
+def test_preflight_skips_queries_when_search_is_down():
+    router = FakeRouter()
+    problems, _ = search_problems(_settings(), router, {}, lambda url, timeout: SimpleNamespace(status_code=500))
+    assert len(problems) == 2 and router.asked == []
 
 
 def test_log_problems_flags_length_empty_and_p90(tmp_path):
@@ -110,7 +158,7 @@ def _good_run(bench):
 
 def _real_rule(monkeypatch):
     monkeypatch.setattr(cli.preflight, "require_passed", REAL_REQUIRE)
-    monkeypatch.setattr(cli.preflight, "search_problems", lambda settings: [])
+    monkeypatch.setattr(cli.preflight, "search_problems", lambda settings: ([], []))
 
 
 def test_test_split_refuses_without_preflight(bench, monkeypatch, capsys):
@@ -152,7 +200,7 @@ def test_preflight_refusals(bench, monkeypatch, capsys):
 
 def test_preflight_stops_before_the_eval_when_search_is_down(bench, monkeypatch, capsys):
     _real_rule(monkeypatch)
-    monkeypatch.setattr(cli.preflight, "search_problems", lambda settings: ["http://s down; start Docker"])
+    monkeypatch.setattr(cli.preflight, "search_problems", lambda settings: (["http://s down; start Docker"], []))
     assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 4
     assert not bench.calls and "start Docker" in capsys.readouterr().out
 

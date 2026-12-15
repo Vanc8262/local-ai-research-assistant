@@ -3,6 +3,7 @@ setup (cut-off replies, empty answers, dead search, slow or starved runs) shows 
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,9 +24,16 @@ class BenchRefused(Exception):
     """A bench run that must not start; the message says why."""
 
 
-def search_problems(settings, get=httpx.get) -> list[str]:
-    """SearXNG and Kiwix must both answer 200 within 10 s."""
-    problems = []
+PREFLIGHT_QUERIES = ("python method resolution order", "semantic versioning major minor patch",
+                     "softmax temperature sampling")   # explanatory: each needs Wikipedia and Stack Exchange hits
+PREFLIGHT_PAPER_QUERY = "attention is all you need transformer paper"   # needs an OpenAlex or arXiv hit
+
+
+def search_problems(settings, router=None, environ=os.environ, get=httpx.get) -> tuple[list[str], list[str]]:
+    """(problems, warnings). SearXNG and Kiwix must both answer 200 within 10 s; only when both do,
+    four real queries go through the search router and must find what the research needs. A missing
+    Tavily key with the fallback on is a problem; SearXNG finding nothing is only a warning."""
+    problems, warnings = [], []
     for url in (f"{settings.searxng_url}/search?q=test&format=json", settings.search.kiwix_url):
         try:
             status = get(url, timeout=10).status_code
@@ -34,7 +42,34 @@ def search_problems(settings, get=httpx.get) -> list[str]:
             failure = f"did not answer ({type(exc).__name__})"
         if failure:
             problems.append(f"{url} {failure}; {START_SEARCH}")
-    return problems
+    if settings.research.tavily_fallback and not environ.get("TAVILY_API_KEY"):
+        problems.append("the Tavily fallback is on but TAVILY_API_KEY is not set in the environment")
+    if problems and any(START_SEARCH in p for p in problems):
+        return problems, warnings
+    if router is None:
+        from .research import make_router
+        router = make_router(settings)
+    k = settings.research.web_pages
+    searxng_seen = False
+
+    def sources_of(query: str) -> set[str]:
+        nonlocal searxng_seen
+        hits, _ = router.search(query, k)
+        found = {h.get("source") for h in hits}
+        searxng_seen = searxng_seen or "searxng" in found
+        return found
+    for query in PREFLIGHT_QUERIES:
+        found = sources_of(query)
+        if "kiwix_wikipedia" not in found:
+            problems.append(f'search "{query}" found no Kiwix Wikipedia page; is the Wikipedia ZIM loaded in kiwix-serve?')
+        if "stackexchange" not in found:
+            problems.append(f'search "{query}" found no Stack Exchange hit; is Stack Exchange reachable?')
+    if not sources_of(PREFLIGHT_PAPER_QUERY) & {"openalex", "arxiv"}:
+        problems.append(f'search "{PREFLIGHT_PAPER_QUERY}" found no OpenAlex or arXiv hit; are the paper indexes reachable?')
+    if not searxng_seen:
+        warnings.append("SearXNG returned no hits for any of the preflight queries; its upstream engines may "
+                        f"be blocked ({START_SEARCH} will not fix that)")
+    return problems, warnings
 
 
 def _p90(values: list[int]) -> int:

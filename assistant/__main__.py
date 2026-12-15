@@ -556,7 +556,9 @@ def _bench_eval(settings, args, plan: dict) -> int:
     eval_id = new_run_id()
     attempt = f"eval-{eval_id}"
     if plan["preflight"]:
-        down = preflight.search_problems(settings)
+        down, warned = preflight.search_problems(settings)
+        for line in warned:
+            print(f"warning: {line}")
         if down:
             return _preflight_result(bench["candidate_key"], "", down)
     if plan["test"]:

@@ -78,6 +78,9 @@ RUNS = 2
 # model's checking; it stops instead of scoring a checker that was cut off or silent.
 MAX_CHECK_ERROR_SHARE = 0.02
 MIN_CLAIMS_FOR_ABORT = 100   # fewer claims than this is too few for a share; only the end of the eval judges it
+# An eval in which most searches come back with no hits at all is not measuring the model; it stops.
+MIN_SEARCHES_FOR_ABORT = 10
+MAX_EMPTY_SEARCH_SHARE = 0.5
 RELOAD_EVERY = 40   # verification model calls between reloads; a 58-claim report makes ~100
 FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repair_s", "sources", "claims", "coverage",
           "accuracy", "supported", "partial", "unsupported", "uncited", "facts", "claims_before",
@@ -239,6 +242,7 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
                     rows.append({**row, "run": run, "min_free_ram_mb": ram.low})
                     write_summary(out_dir, rows, ram.lowest)   # after every run, so a long eval can be read as it goes
                     _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes)
+                    _abort_on_dead_search(rows)
             if number == 0 and offload_probe is not None and bench is not None:
                 _save_offload(out_dir, manifest, offload_probe)
     write_summary(out_dir, rows, ram.lowest)
@@ -258,6 +262,17 @@ def _abort_on_check_errors(rows: list[dict], own_only: bool, final: bool = False
         raise EvalAborted(f"{errors} of {claims} claims got no verdict from the checker (cut off, empty or "
                           f"unreadable), above the {MAX_CHECK_ERROR_SHARE:.0%} limit; the eval stopped. "
                           "See check_errors in summary.csv.")
+
+
+def _abort_on_dead_search(rows: list[dict]) -> None:
+    """Raise EvalAborted when, after MIN_SEARCHES_FOR_ABORT searches, more than MAX_EMPTY_SEARCH_SHARE
+    of all searches so far found no hits at all."""
+    searches = sum(int(r.get("searches") or 0) for r in rows)
+    empty = sum(int(r.get("empty_searches") or 0) for r in rows)
+    if searches >= MIN_SEARCHES_FOR_ABORT and empty > MAX_EMPTY_SEARCH_SHARE * searches:
+        raise EvalAborted(f"{empty} of {searches} searches came back empty, above the "
+                          f"{MAX_EMPTY_SEARCH_SHARE:.0%} limit; search is down or blocked "
+                          "(check SearXNG and Kiwix, and the sources in summary.csv); the eval stopped.")
 
 
 def _save_offload(out_dir: Path, manifest: dict, probe) -> None:

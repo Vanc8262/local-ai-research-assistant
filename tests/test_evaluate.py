@@ -529,3 +529,12 @@ def test_summary_counts_searches(tmp_path):
     log.step("search", query="d", hits=2, sources=[])
     log.step("model", purpose="proxy")
     assert search_counts(log) == {"searches": 4, "fallback_searches": 1, "empty_searches": 1}
+
+
+def test_dead_search_abort():
+    from assistant.evaluate import EvalAborted, _abort_on_dead_search
+    with pytest.raises(EvalAborted, match="6 of 10"):
+        _abort_on_dead_search([{"searches": 4, "empty_searches": 3}, {"searches": 6, "empty_searches": 3}])
+    _abort_on_dead_search([{"searches": 10, "empty_searches": 5}])
+    _abort_on_dead_search([{"searches": 9, "empty_searches": 9}])
+    _abort_on_dead_search([{}])
