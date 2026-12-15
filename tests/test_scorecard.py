@@ -35,7 +35,7 @@ CALIBRATION = """# Referee calibration: referee
 
 def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev", candidate="gemma-e4b",
               tree_clean=True, offload=(49, 49), referee=True, gguf=None, questions=None, runs_per_q=1,
-              spec_sha=None):
+              spec_sha=None, search=None):
     """An eval folder: manifest.json with a bench block, summary.csv, and referee.csv for the ok runs.
     Each run dict: question, outcome (default ok), minutes, facts, errors (the share of `statements`,
     default 100, that are not_supported), referee_failed (statements), complete, mode, run."""
@@ -77,6 +77,8 @@ def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev"
              "ledger": "results/bench_ledger.csv" if split == "test" else None,
              "question_files": {str(qfile): sha256_file(qfile)},
              "offload": list(offload) if offload else None}
+    if search is not None:
+        bench["search"] = search   # runs from before the fallback flag have no such key
     ids = questions or list(dict.fromkeys(r["question"] for r in runs if r.get("mode", "local") == "local"))
     manifest = {"git_dirty": True, "runs": runs_per_q, "questions": ids, "bench": bench,
                 "gguf": gguf or {"GEMMA_GGUF": {"path": "D:\\models\\gemma-4-e4b-it-qat.gguf"},
@@ -258,6 +260,15 @@ def test_referee_family_flag(tmp_path):
     (a,), _ = build_cards([same], SPEC, env={})
     (b,), _ = build_cards([other], SPEC, env={})
     assert "referee family" in a.flags and "referee family" not in b.flags
+
+
+def test_scorecard_flags_fallback_and_replay(tmp_path):
+    marked = make_eval(tmp_path, "eval-a", questions(3), search={"tavily_fallback": True, "snapshot": "replay"})
+    plain = make_eval(tmp_path, "eval-b", questions(3), search={"tavily_fallback": False, "snapshot": "record"})
+    old = make_eval(tmp_path, "eval-c", questions(3))   # an old manifest: no search key
+    (a, b, c), _ = build_cards([marked, plain, old], SPEC, env={})
+    assert "fallback on" in a.flags and "replayed" in a.flags
+    assert not {"fallback on", "replayed"} & set(b.flags) and not {"fallback on", "replayed"} & set(c.flags)
 
 
 def test_card_numbers_fit_and_unknown_gpu(tmp_path):

@@ -328,6 +328,34 @@ def test_test_split_refuses_flags_that_change_the_run(bench, capsys, flag):
     assert flag[0] in capsys.readouterr().out and not bench.calls
 
 
+def test_tavily_fallback_flag_dev_only(bench, capsys):
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--tavily-fallback") == 0
+    (call,) = bench.calls
+    assert call["settings"].research.tavily_fallback is True
+    assert call["bench"]["search"] == {"tavily_fallback": True, "snapshot": None}
+    capsys.readouterr()
+    for argv in (["--split", "test"], ["--split", "dev", "--preflight"]):
+        bench.calls.clear()
+        assert bench("--candidate", "gemma-e4b", *argv, "--tavily-fallback") == 2
+        out = capsys.readouterr().out
+        assert "--tavily-fallback" in out and "dev" in out and not bench.calls
+
+
+def test_tavily_fallback_contradicts_no_tavily(bench, capsys):
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--tavily-fallback", "--no-tavily") == 2
+    assert "--tavily-fallback" in capsys.readouterr().out and not bench.calls
+
+
+def test_bench_stamp_records_search_arm_and_snapshot(bench):
+    assert bench("--candidate", "gemma-e4b", "--split", "dev") == 0
+    assert bench.calls[-1]["bench"]["search"] == {"tavily_fallback": False, "snapshot": None}
+    snap = bench.tmp / "snap"
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--record-search", str(snap)) == 0
+    assert bench.calls[-1]["bench"]["search"]["snapshot"] == "record"
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--replay-search", str(snap)) == 0
+    assert bench.calls[-1]["bench"]["search"]["snapshot"] == "replay"
+
+
 def test_referee_pin_is_checked_before_the_candidate_gguf_is_hashed(bench, monkeypatch):
     hashed = []
     monkeypatch.setattr(cli, "sha256_file", lambda path: hashed.append(Path(path).name) or "0" * 64)
