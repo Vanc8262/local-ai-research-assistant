@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 1,
+    "uncited": 1,
+    "supported": 0,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.0,
+    "citation_accuracy": null,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 0,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 0,
+    "uncited": 0,
+    "supported": 0,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": null,
+    "citation_accuracy": null,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 0,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Error: Error code: 502 - {'error': {'message': 'HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (160317 tokens) exceeds the available context size (32768 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":160317,\"n_ctx\":32768}}', 'type': 'upstream_error'}}",
+      "after": "",
+      "reason": "no likely source supports it"
+    }
+  ]
+}

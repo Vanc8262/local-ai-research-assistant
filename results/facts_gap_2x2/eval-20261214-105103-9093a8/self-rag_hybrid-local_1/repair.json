@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 1,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.917,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Self-RAG (Self-Reflective Retrieval-Augmented Generation) differs significantly from standard (or native) Retrieval-Augmented Generation (RAG) in several key operational and architectural aspects:",
+      "after": "",
+      "reason": "no likely source supports it"
+    }
+  ]
+}

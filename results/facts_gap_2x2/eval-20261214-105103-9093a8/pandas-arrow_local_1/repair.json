@@ -1,0 +1,82 @@
+{
+  "before": {
+    "claims": 8,
+    "uncited": 1,
+    "supported": 0,
+    "partial": 5,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 0.875,
+    "citation_accuracy": 0.0,
+    "dangling_citations": 0,
+    "doubted": 5,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 2,
+    "uncited": 0,
+    "supported": 2,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 3,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The provided sources do not contain any information regarding what pandas 2.0 adds with its PyArrow-backed data types.",
+      "after": "",
+      "reason": "The provided passages discuss optimizing TensorFlow 2.0 code for policy gradient problems and are unrelated to pandas 2.0 or PyArrow-backed data types."
+    },
+    {
+      "action": "removed",
+      "before": "Source discusses improving TensorFlow 2.0 code for policy gradient by converting weights to numpy arrays and using decorators [].",
+      "after": "",
+      "reason": "the decider doubts it (p 0.61, confidence 0.03); The source explicitly suggests removing the numpy conversion and adding the @tf.function decorator as methods to improve the code."
+    },
+    {
+      "action": "removed",
+      "before": "Source describes a Streamlit web application for analyzing student survey data that incorporates new functionalities and improvements in version 2.0 [].",
+      "after": "",
+      "reason": "the decider doubts it (p 0.13, confidence 0.43); The source explicitly states that the project was created to develop and deploy version 2.0 with new functionalities and improvements."
+    },
+    {
+      "action": "rewritten",
+      "before": "Source details features added in C# 2.0 such as anonymous delegates and nullable value types [].",
+      "after": "Source details features added in C# 2.0 such as anonymous delegates [] [3].",
+      "reason": "The source confirms C# 2.0 added anonymous delegates but does not mention nullable value types."
+    },
+    {
+      "action": "removed",
+      "before": "Source mentions changes made to a Rock-Paper-Scissors project in version 2.0, including adding a UI and making the page responsive [].",
+      "after": "",
+      "reason": "the decider doubts it (p 0.33, confidence 0.09); The source explicitly states that version 2.0 includes a UI with buttons and is fully responsive."
+    },
+    {
+      "action": "rewritten",
+      "before": "Source and Source explain how to load the pandas package and its basic usage but do not mention PyArrow-backed data types or specific additions in pandas 2.0 [], [].",
+      "after": "Source and Source explain how to load the pandas package and its basic usage but do not mention PyArrow-backed data types [5][6].",
+      "reason": "The passage confirms the instructions on loading pandas and its alias but provides no information about PyArrow-backed data types or pandas 2.0 specific additions.; the decider doubts it (p 0.67, confidence 0.09); The passage confirms the import method and alias without mentioning PyArrow or pandas 2.0 specific additions.; the decider doubts it (p 0.54, confidence 0.01); The sources confirm the loading method and explicitly state the version 2.0.3 while omitting any mention of PyArrow-backed data types."
+    },
+    {
+      "action": "removed",
+      "before": "Sources , , and others discuss benchmarks for robotics and long-term memory in LLMs without mentioning pandas updates [], [].",
+      "after": "",
+      "reason": "The provided text describes a benchmark for robotic manipulation but does not mention pandas updates or explicitly discuss long-term memory in LLMs.; The provided text describes a benchmark and framework for long-term memory in LLMs but does not mention 'pandas updates'."
+    },
+    {
+      "action": "removed",
+      "before": "Therefore, no part of the question can be answered using the provided text.",
+      "after": "",
+      "reason": "no likely source supports it"
+    }
+  ]
+}

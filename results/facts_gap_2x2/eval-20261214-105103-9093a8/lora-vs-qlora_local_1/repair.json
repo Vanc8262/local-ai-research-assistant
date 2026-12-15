@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.818,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The approach backpropagates gradients only through these frozen, 4-bit quantized weights and into separate Low Rank Adapters~(LoRA) .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.70, confidence 0.12); The source explicitly states that gradients are backpropagated through the frozen 4-bit quantized model into LoRA adapters."
+    },
+    {
+      "action": "removed",
+      "before": "A study on consumer-grade GPUs confirms that paged optimizers improve throughput, which indirectly supports efficient memory management under strict constraints like 8 GB VRAM limits .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.59, confidence 0.02); The passage explicitly states that paged optimizers improve throughput by up to 25%, confirming the claim."
+    }
+  ]
+}

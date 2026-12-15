@@ -1,0 +1,425 @@
+{
+  "summary": {
+    "statements": 19,
+    "cited": 19,
+    "uncited": 0,
+    "supported": 19,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.667,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "K-fold cross-validation is a resampling technique used to evaluate the performance of a machine learning model .",
+      "raw": "K-fold cross-validation is a resampling technique used to evaluate the performance of a machine learning model [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It works by dividing the dataset into K parts, or folds, and training the model K times .",
+      "raw": "It works by dividing the dataset into K parts, or folds, and training the model K times [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In each run, one fold is used for validation while the remaining folds are used for training .",
+      "raw": "In each run, one fold is used for validation while the remaining folds are used for training [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This process repeats K times so that every observation is used for validation exactly once .",
+      "raw": "This process repeats K times so that every observation is used for validation exactly once [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of trusting one split, the model is evaluated across multiple folds and the results are aggregated .",
+      "raw": "Instead of trusting one split, the model is evaluated across multiple folds and the results are aggregated [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The primary reason practitioners use k-fold cross-validation is that it extracts more value from available samples when the dataset is limited .",
+      "raw": "The primary reason practitioners use k-fold cross-validation is that it extracts more value from available samples when the dataset is limited [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It makes efficient use of all available data for both training and evaluation without data leakage .",
+      "raw": "It makes efficient use of all available data for both training and evaluation without data leakage [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By averaging results over multiple iterations, it provides a more stable and accurate performance estimate compared to a single train-test split .",
+      "raw": "By averaging results over multiple iterations, it provides a more stable and accurate performance estimate compared to a single train-test split [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A single split can lead to high variance where performance depends heavily on how the data is partitioned .",
+      "raw": "A single split can lead to high variance where performance depends heavily on how the data is partitioned [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "K-fold cross-validation mitigates this issue by averaging results over multiple iterations .",
+      "raw": "K-fold cross-validation mitigates this issue by averaging results over multiple iterations [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It helps prevent overfitting by exposing the model to different subsets of data during training and validation .",
+      "raw": "It helps prevent overfitting by exposing the model to different subsets of data during training and validation [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Every data point is used for both training and validation, ensuring no data is wasted .",
+      "raw": "Every data point is used for both training and validation, ensuring no data is wasted [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This approach reduces the risk of overfitting, where the model memorizes training data rather than learning general patterns .",
+      "raw": "This approach reduces the risk of overfitting, where the model memorizes training data rather than learning general patterns [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, it provides a more realistic estimate of how the model will behave on unseen data .",
+      "raw": "Furthermore, it provides a more realistic estimate of how the model will behave on unseen data [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The method yields a less biased or less optimistic estimate of model skill than other methods, such as a simple train/test split .",
+      "raw": "The method yields a less biased or less optimistic estimate of model skill than other methods, such as a simple train/test split [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, k-fold cross-validation serves as a practical tool for model selection since it reveals whether one model generalizes better than another before a final test set is touched .",
+      "raw": "Additionally, k-fold cross-validation serves as a practical tool for model selection since it reveals whether one model generalizes better than another before a final test set is touched [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It facilitates hyperparameter tuning by offering a robust framework for fine-tuning hyperparameters to achieve optimal model performance .",
+      "raw": "It facilitates hyperparameter tuning by offering a robust framework for fine-tuning hyperparameters to achieve optimal model performance [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The technique allows practitioners to compare models on a more representative basis by reducing dependence on any one lucky or unlucky partition .",
+      "raw": "The technique allows practitioners to compare models on a more representative basis by reducing dependence on any one lucky or unlucky partition [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Finally, it supports regulatory compliance by documenting validation methodology for auditors .",
+      "raw": "Finally, it supports regulatory compliance by documenting validation methodology for auditors [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "K-fold cross-validation is a resampling technique used to evaluate the performance of a machine learning model .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972038,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It works by dividing the dataset into K parts, or folds, and training the model K times .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975764,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In each run, one fold is used for validation while the remaining folds are used for training .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978441,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This process repeats K times so that every observation is used for validation exactly once .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958635,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of trusting one split, the model is evaluated across multiple folds and the results are aggregated .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969633,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The primary reason practitioners use k-fold cross-validation is that it extracts more value from available samples when the dataset is limited .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956881,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It makes efficient use of all available data for both training and evaluation without data leakage .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969796,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By averaging results over multiple iterations, it provides a more stable and accurate performance estimate compared to a single train-test split .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.982; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.982399,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A single split can lead to high variance where performance depends heavily on how the data is partitioned .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976374,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "K-fold cross-validation mitigates this issue by averaging results over multiple iterations .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931355,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It helps prevent overfitting by exposing the model to different subsets of data during training and validation .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968314,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Every data point is used for both training and validation, ensuring no data is wasted .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965665,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This approach reduces the risk of overfitting, where the model memorizes training data rather than learning general patterns .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968401,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, it provides a more realistic estimate of how the model will behave on unseen data .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950954,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The method yields a less biased or less optimistic estimate of model skill than other methods, such as a simple train/test split .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930168,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, k-fold cross-validation serves as a practical tool for model selection since it reveals whether one model generalizes better than another before a final test set is touched .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971089,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It facilitates hyperparameter tuning by offering a robust framework for fine-tuning hyperparameters to achieve optimal model performance .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960373,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The technique allows practitioners to compare models on a more representative basis by reducing dependence on any one lucky or unlucky partition .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.989; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.988958,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Finally, it supports regulatory compliance by documenting validation methodology for auditors .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925916,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

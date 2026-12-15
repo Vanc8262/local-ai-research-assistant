@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.947,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 18,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Its size scales linearly with the sequence length, the number of layers, the number of attention heads, and the hidden dimension .",
+      "after": "",
+      "reason": "The source specifies the formula uses 'hidden dimension d' but defines the actual dimension variable as 'd_k', whereas the claim implies the hidden dimension itself scales the memory."
+    }
+  ]
+}

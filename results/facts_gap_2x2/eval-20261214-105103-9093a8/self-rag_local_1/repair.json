@@ -1,0 +1,58 @@
+{
+  "before": {
+    "claims": 22,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 2,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.818,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 19,
+    "uncited": 0,
+    "supported": 19,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Early results show improvements in factual accuracy using this method .",
+      "after": "Early results show improvements in factual accuracy using this method [2].",
+      "reason": "The text explicitly states that experiments showed significant gains in improving factuality, which supports the claim about early results showing improvements."
+    },
+    {
+      "action": "removed",
+      "before": "The framework allows the model to perform self-critique reliability checks .",
+      "after": "",
+      "reason": "The passage states that 'self-critique reliability' is an area where more work is needed, implying the current framework does not yet achieve this capability."
+    },
+    {
+      "action": "removed",
+      "before": "(Note: Other sources discuss variations like SAM-RAG for multimodal contexts, SEMA-RAG for medical multi-agent reasoning, Modular RAG for unified paradigms, FARSIQA for iterative refinement in religious domains, Ontology-RAG for multi-hop reasoning without offline LLM calls, RAG-Studio for domain adaptation via synthetic data, Speculative RAG for drafting and verification, Online-Optimized RAG for deployment-time embedding adaptation, OA-RAG for ontology-based reasoning, MrM for privacy attacks, Agentic RAG surveys, but these describe specific variants or general improvements rather than the core definition of \"Self-RAG\" as presented in source .",
+      "after": "",
+      "reason": "The source confirms Self-RAG improves factuality and citation accuracy but does not explicitly define 'Self-RAG' as distinct from the other listed variants in the provided text."
+    },
+    {
+      "action": "removed",
+      "before": "Source is the only source that explicitly defines \"Self-RAG\" and contrasts its adaptive, reflective mechanism against the limitations of standard/ad-hoc RAG.)",
+      "after": "",
+      "reason": "The provided passages define Self-RAG and mention its adaptive nature but do not explicitly contrast it against the specific limitations of standard/ad-hoc RAG as claimed."
+    }
+  ]
+}

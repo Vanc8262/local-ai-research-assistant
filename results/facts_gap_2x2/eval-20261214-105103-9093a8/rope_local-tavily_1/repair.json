@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 27,
+    "uncited": 0,
+    "supported": 26,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.963,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 27,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 27,
+    "uncited": 0,
+    "supported": 27,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 27,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "RoPE enables better context length extension through scaling techniques, which turned out to be critical as the field pushed from 4K to 128K+ token contexts .",
+      "after": "RoPE enables better context length extension through scaling techniques, which turned out to be critical as the field pushed from 4K to 128K+ token contexts [8].",
+      "reason": "The passage confirms that extending context to 128k+ requires specific scaling techniques like adjusting the base theta or re-scaling indices, matching the claim."
+    }
+  ]
+}

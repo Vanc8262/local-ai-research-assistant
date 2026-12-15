@@ -1,0 +1,551 @@
+{
+  "summary": {
+    "statements": 25,
+    "cited": 25,
+    "uncited": 0,
+    "supported": 25,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "HyDE stands for Hypothetical Document Embeddings, which is a retrieval technique that asks a large language model (LLM) to draft a likely answer or document first, then uses that generated text's embedding as the search query .",
+      "raw": "HyDE stands for Hypothetical Document Embeddings, which is a retrieval technique that asks a large language model (LLM) to draft a likely answer or document first, then uses that generated text's embedding as the search query [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This method is designed to improve zero-shot dense retrieval when you do not have relevance labels .",
+      "raw": "This method is designed to improve zero-shot dense retrieval when you do not have relevance labels [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In the original formulation, an instruction-following LLM generates a hypothetical document that resembles a relevant passage or answer, and an unsupervised dense encoder embeds that generated text .",
+      "raw": "In the original formulation, an instruction-following LLM generates a hypothetical document that resembles a relevant passage or answer, and an unsupervised dense encoder embeds that generated text [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The core problem HyDE addresses is the semantic mismatch between short, vague user queries and longer, more detailed source documents .",
+      "raw": "The core problem HyDE addresses is the semantic mismatch between short, vague user queries and longer, more detailed source documents [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By turning a query into a document-like text, HyDE moves the search vector closer to the kind of passages it should match .",
+      "raw": "By turning a query into a document-like text, HyDE moves the search vector closer to the kind of passages it should match [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The workflow typically involves three main steps: the LLM generates a hypothetical document that would answer the query, the system embeds this hypothetical document rather than the raw query, and vector search finds similar real documents .",
+      "raw": "The workflow typically involves three main steps: the LLM generates a hypothetical document that would answer the query, the system embeds this hypothetical document rather than the raw query, and vector search finds similar real documents [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The resulting single embedding can be used to identify a neighborhood in the document embedding space from which similar actual documents are retrieved based on vector similarity .",
+      "raw": "The resulting single embedding can be used to identify a neighborhood in the document embedding space from which similar actual documents are retrieved based on vector similarity [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Some implementations construct query representations by averaging embeddings of multiple generated texts to enhance dense retrieval performance .",
+      "raw": "Some implementations construct query representations by averaging embeddings of multiple generated texts to enhance dense retrieval performance [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The generated hypothetical document captures the essence of relevance despite potentially containing factual errors .",
+      "raw": "The generated hypothetical document captures the essence of relevance despite potentially containing factual errors [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even though the hypothetical document may include made-up details, its purpose is to capture the essence of what the user is asking for .",
+      "raw": "Even though the hypothetical document may include made-up details, its purpose is to capture the essence of what the user is asking for [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The embedding model distills the document's meaning into the vector, ignoring any minor inaccuracies in the text and focusing on key themes and terms .",
+      "raw": "The embedding model distills the document's meaning into the vector, ignoring any minor inaccuracies in the text and focusing on key themes and terms [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HyDE operates as a query translation technique used just before the retrieval step in Retrieval-Augmented Generation (RAG) to improve the effectiveness of the user's input query .",
+      "raw": "HyDE operates as a query translation technique used just before the retrieval step in Retrieval-Augmented Generation (RAG) to improve the effectiveness of the user's input query [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of simply rephrasing the query, HyDE operates by generating a hypothetical document based on the query, embedding this document, and using it to guide the retrieval process .",
+      "raw": "Instead of simply rephrasing the query, HyDE operates by generating a hypothetical document based on the query, embedding this document, and using it to guide the retrieval process [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The technique shifts the focus from question/query similarity to answer-to-answer embedding similarity, improving retrieval accuracy .",
+      "raw": "The technique shifts the focus from question/query similarity to answer-to-answer embedding similarity, improving retrieval accuracy [16].",
+      "citations": [
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A fake answer looks a lot more like a real answer in vector space than a short question ever could .",
+      "raw": "A fake answer looks a lot more like a real answer in vector space than a short question ever could [25].",
+      "citations": [
+        "25"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because answers resemble answers, a hypothetical answer is shaped like a real document, so document-to-document similarity finds matching passages more reliably .",
+      "raw": "Because answers resemble answers, a hypothetical answer is shaped like a real document, so document-to-document similarity finds matching passages more reliably [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This approach effectively transforms the initial query into a more detailed, context-rich representation that mirrors the content one would expect to find in relevant documents .",
+      "raw": "This approach effectively transforms the initial query into a more detailed, context-rich representation that mirrors the content one would expect to find in relevant documents [27].",
+      "citations": [
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HyDE is especially useful for semantic search, question answering, fact verification, and other dense retrieval tasks where the wording of a user query may be short, vague, or mismatched with the source documents .",
+      "raw": "HyDE is especially useful for semantic search, question answering, fact verification, and other dense retrieval tasks where the wording of a user query may be short, vague, or mismatched with the source documents [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It supports zero-shot dense retrieval and self-learning variants, yielding notable performance gains in domains such as medical retrieval and developer support .",
+      "raw": "It supports zero-shot dense retrieval and self-learning variants, yielding notable performance gains in domains such as medical retrieval and developer support [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Researchers report that it works across web search tasks, QA benchmarks, and even in multilingual settings .",
+      "raw": "Researchers report that it works across web search tasks, QA benchmarks, and even in multilingual settings [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On hard, abstract queries it lifts retrieval precision sharply .",
+      "raw": "On hard, abstract queries it lifts retrieval precision sharply [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HyDE improves retrieval by first asking a language model to imagine a fake answer document, then searching with that document's embedding instead of the raw query .",
+      "raw": "HyDE improves retrieval by first asking a language model to imagine a fake answer document, then searching with that document's embedding instead of the raw query [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The synthetic answer can hallucinate freely \u2014 it is never shown to the user .",
+      "raw": "The synthetic answer can hallucinate freely \u2014 it is never shown to the user [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It only acts as a richer query vector .",
+      "raw": "It only acts as a richer query vector [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HyDE is a method for dense retrieval that does not require relevance labels for training .",
+      "raw": "HyDE is a method for dense retrieval that does not require relevance labels for training [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "HyDE stands for Hypothetical Document Embeddings, which is a retrieval technique that asks a large language model (LLM) to draft a likely answer or document first, then uses that generated text's embedding as the search query .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943868,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This method is designed to improve zero-shot dense retrieval when you do not have relevance labels .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968107,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In the original formulation, an instruction-following LLM generates a hypothetical document that resembles a relevant passage or answer, and an unsupervised dense encoder embeds that generated text .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935102,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The core problem HyDE addresses is the semantic mismatch between short, vague user queries and longer, more detailed source documents .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.395; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.395076,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By turning a query into a document-like text, HyDE moves the search vector closer to the kind of passages it should match .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961257,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The workflow typically involves three main steps: the LLM generates a hypothetical document that would answer the query, the system embeds this hypothetical document rather than the raw query, and vector search finds similar real documents .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950271,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The resulting single embedding can be used to identify a neighborhood in the document embedding space from which similar actual documents are retrieved based on vector similarity .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96713,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Some implementations construct query representations by averaging embeddings of multiple generated texts to enhance dense retrieval performance .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952242,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The generated hypothetical document captures the essence of relevance despite potentially containing factual errors .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960981,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even though the hypothetical document may include made-up details, its purpose is to capture the essence of what the user is asking for .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974316,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The embedding model distills the document's meaning into the vector, ignoring any minor inaccuracies in the text and focusing on key themes and terms .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974519,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE operates as a query translation technique used just before the retrieval step in Retrieval-Augmented Generation (RAG) to improve the effectiveness of the user's input query .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960496,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of simply rephrasing the query, HyDE operates by generating a hypothetical document based on the query, embedding this document, and using it to guide the retrieval process .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967503,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The technique shifts the focus from question/query similarity to answer-to-answer embedding similarity, improving retrieval accuracy .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969812,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A fake answer looks a lot more like a real answer in vector space than a short question ever could .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.893; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.892647,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because answers resemble answers, a hypothetical answer is shaped like a real document, so document-to-document similarity finds matching passages more reliably .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934044,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This approach effectively transforms the initial query into a more detailed, context-rich representation that mirrors the content one would expect to find in relevant documents .",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974636,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE is especially useful for semantic search, question answering, fact verification, and other dense retrieval tasks where the wording of a user query may be short, vague, or mismatched with the source documents .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956971,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It supports zero-shot dense retrieval and self-learning variants, yielding notable performance gains in domains such as medical retrieval and developer support .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959684,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Researchers report that it works across web search tasks, QA benchmarks, and even in multilingual settings .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971421,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On hard, abstract queries it lifts retrieval precision sharply .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975948,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE improves retrieval by first asking a language model to imagine a fake answer document, then searching with that document's embedding instead of the raw query .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948213,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The synthetic answer can hallucinate freely \u2014 it is never shown to the user .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951981,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It only acts as a richer query vector .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90837,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE is a method for dense retrieval that does not require relevance labels for training .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.735; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.734819,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

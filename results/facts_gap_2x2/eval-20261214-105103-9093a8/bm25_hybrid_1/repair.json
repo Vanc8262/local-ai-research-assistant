@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 21,
+    "uncited": 1,
+    "supported": 18,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.952,
+    "citation_accuracy": 0.9,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 32,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 32,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "BM25 (short for Best Matching 25) is a ranking function and probabilistic retrieval algorithm used by search engines and information retrieval systems to estimate the relevance of documents to a given search query .",
+      "after": "BM25 (short for Best Matching 25) is a ranking function and probabilistic retrieval algorithm used by search engines and information retrieval systems to estimate the relevance of documents to a given search query [9].",
+      "reason": "The source explicitly defines BM25 as a probabilistic ranking function used to estimate document relevance to a query."
+    },
+    {
+      "action": "cited",
+      "before": "$$\\text{score}(D, Q) = \\sum \\text{IDF}(q_i) \\cdot \\frac{f(q_i, D) \\cdot (k_1 + 1)}{f(q_i, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{|D|}{\\text{avgdl}}\\right)}$$",
+      "after": "$$\\text{score}(D, Q) = \\sum \\text{IDF}(q_i) \\cdot \\frac{f(q_i, D) \\cdot (k_1 + 1)}{f(q_i, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{|D|}{\\text{avgdl}}\\right)}$$ [7]",
+      "reason": "The passage explicitly presents the formula identical to the claim, defining the score as a summation of IDF multiplied by the normalized term frequency component."
+    },
+    {
+      "action": "removed",
+      "before": "The $b$ parameter scales the saturation denominator by comparing an individual document's length ($|D}$) to the average document length ($\\text{avgdl}$) .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage explicitly states that the parameter b determines the correction based on the comparison between document length and average length.; The source states that parameter b controls how document length affects the score, but does not explicitly define the specific scaling mechanism described in the claim.; a quote is not in its source; Passage [2] defines b as controlling the penalty for long documents within the saturation denominator, while Passage [7] explicitly shows the formula where b scales the denominator using the ratio of individual document length to average document length."
+    }
+  ]
+}

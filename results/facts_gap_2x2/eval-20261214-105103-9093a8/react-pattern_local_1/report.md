@@ -1,0 +1,22 @@
+# What is the ReAct prompting pattern for LLM agents?
+
+ReAct-based prompting is an advanced strategy that empowers Large Language Models (LLMs) to solve complex tasks traditionally requiring reinforcement learning [3]. Some methods such as ReAct-based prompting have gained popularity for claiming to enhance sequential decision-making abilities of agentic LLMs [1]. This pattern involves generating reasoning steps followed by actions in a sequential manner to guide the model through task-oriented dialogue or other complex processes [3]. However, systematic variations to the input prompt reveal that performance is minimally influenced by the "interleaving reasoning trace with action execution" or the content of the generated reasoning traces in ReAct, contrary to original claims and common usage [1]. Instead, the performance of LLMs is driven by the similarity between input example tasks and queries [1]. This mechanism implicitly forces the prompt designer to provide instance-specific examples which significantly increases the cognitive burden on the human [1]. Our investigation shows that the perceived reasoning abilities of LLMs stem from the exemplar-query similarity and approximate retrieval rather than any inherent reasoning abilities [1]. While ReAct-based LLMs severely underperform state-of-the-art approaches on success rate in simulation, this difference becomes less pronounced in human evaluation [3]. Moreover, compared to the baseline, humans report higher subjective satisfaction with ReAct-LLM despite its lower success rate, most likely thanks to its natural and confidently phrased responses [3]. Prompts are instructions given to an LLM to enforce rules, automate processes, and ensure specific qualities of generated output [4]. Prompt patterns are a knowledge transfer method analogous to software patterns since they provide reusable solutions to common problems faced in a particular context [4]. Step-by-step reasoning is widely used to enhance the reasoning ability of large language models (LLMs) in complex problems [7]. Evaluating the quality of reasoning traces is crucial for understanding and improving LLM reasoning [7]. Existing benchmarks evaluate models in a one-shot setting, requiring full solution generation in a single response, unlike humans, who work in interactive environments step-by-step [6]. Spatial-Gym introduces a Gymnasium environment that isolates spatial constraint reasoning by testing pathfinding in 2D-grid puzzles as a sequential decision task with optional backtracking [6]. Step-by-step format helps weaker models by removing formatting errors but hurts stronger models by constraining global planning [6]. Backtracking improves episode completion, but increases solve rate only for weaker models; stronger models rarely backtrack and do not benefit from it [6]. Extended chain-of-thought reasoning retains a 3-5x accuracy advantage over standard inference even in the step-by-step setting [6]. Evaluation criteria for step-by-step reasoning remain highly unstandardized, leading to fragmented efforts in developing metrics and meta-evaluation benchmarks [7]. A survey proposes a taxonomy of evaluation criteria with four top-level categories: groundedness, validity, coherence, and utility [7].
+
+## Sources
+
+[1] On the Brittle Foundations of ReAct Prompting for Agentic Large Language Models  
+    http://arxiv.org/abs/2405.13966v1
+[2] On the Brittle Foundations of ReAct Prompting for Agentic Large Language Models  
+    https://huggingface.co/papers/2405.13966
+[3] Exploring ReAct Prompting for Task-Oriented Dialogue: Insights and Shortcomings  
+    http://arxiv.org/abs/2412.01262v2
+[4] A Prompt Pattern Catalog to Enhance Prompt Engineering with ChatGPT  
+    https://huggingface.co/papers/2302.11382
+[5] How to Formulate a realiable ChatGPT Prompt for Sentiment Analysis of a Text, and show that it is reliable?  
+    http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/41262/how-to-formulate-a-realiable-chatgpt-prompt-for-sentiment-analysis-of-a-text-a
+[6] Mind the Gap Between Spatial Reasoning and Acting! Step-by-Step Evaluation of Agents With Spatial-Gym  
+    http://arxiv.org/abs/2604.09338v1
+[7] Evaluating Step-by-step Reasoning Traces: A Survey  
+    https://huggingface.co/papers/2502.12289
+[8] Sixth Term Examination Paper  
+    http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Sixth_Term_Examination_Paper

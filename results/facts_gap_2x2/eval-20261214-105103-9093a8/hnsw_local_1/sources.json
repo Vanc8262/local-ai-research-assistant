@@ -1,0 +1,218 @@
+[
+ {
+  "title": "Fast Approximate Search: HNSW - Qdrant",
+  "url": "https://qdrant.tech/course/beginners/module-2/hnsw/",
+  "snippet": "Learn how the HNSW graph index makes search over millions of vectors fast, and what recall you trade for that speed.\n...\nFast Approximate Search: HNSW - Qdrant Qdrant Academy Qdrant Beginner Course Module 2: First Principles of Vector Search Fast Approximate Search: HNSW Copy as Markdown Module 2 Fast Approximate Search: HNSW Searching millions of vectors by computing similarity against every single one (brute force) is slow. Qdrant uses HNSW (Hierarchical Navigable Small World), a graph-based a",
+  "full_content": "Learn how the HNSW graph index makes search over millions of vectors fast, and what recall you trade for that speed.\n...\nFast Approximate Search: HNSW - Qdrant Qdrant Academy Qdrant Beginner Course Module 2: First Principles of Vector Search Fast Approximate Search: HNSW Copy as Markdown Module 2 Fast Approximate Search: HNSW Searching millions of vectors by computing similarity against every single one (brute force) is slow. Qdrant uses HNSW (Hierarchical Navigable Small World), a graph-based approximate nearest neighbor (ANN) index that makes large-scale search fast at a small, measurable recall cost. How HNSW Works Graph structure : Each vector is a node. Nodes are connected to their nearest neighbors by bidirectional edges, forming a navigable graph. Hierarchical layers : The graph has multiple layers. The\n...\norks Graph structure : Each vector is a node. Nodes are connected to their nearest neighbors by bidirectional edges, forming a navigable graph. Hierarchical layers : The graph has multiple layers. The top layer has few nodes and long-range connections. Lower layers are denser with short-range connections. Search by traversal : Query entry starts at the top layer. The search “jumps” through neighbors, zooming in on the region of interest at each layer. Approximate, not exact : HNSW trades some recall (see below) for massive speed gains. Whether that trade-off is worth it depends on your data and queries, so measure recall on queries representative of your actual workload rather than assuming \n...\ncall (see below) for massive speed gains. Whether that trade-off is worth it depends on your data and queries, so measure recall on queries representative of your actual workload rather than assuming it. Tunable Parameters HNSW exposes three tunable parameters: m , ef_construct , and hnsw_ef . They balance search speed, recall (the fraction of true nearest neighbors found), memory usage, and indexing time. Defaults work well for most use cases, so tune them only after benchmarking a real recall or latency gap. This course won’t cover tuning in detail; see the Qdrant Essentials Course when you’re ready. Real-world queries often combine similarity with metadata filters. Qdrant applies these fi",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Fast Approximate Search: HNSW - Qdrant",
+   "source": "https://qdrant.tech/course/beginners/module-2/hnsw/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+  "url": "https://huggingface.co/papers/1603.09320",
+  "snippet": "We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable hierarchy (Hierarchical NSW, HNSW). The proposed solution is fully graph-based, without any need for additional search structures, which are typically used at the coarse search stage of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the",
+  "full_content": "We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable hierarchy (Hierarchical NSW, HNSW). The proposed solution is fully graph-based, without any need for additional search structures, which are typically used at the coarse search stage of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the stored elements. The maximum layer in which an element is present is selected randomly with an exponentially decaying probability distribution. This allows producing graphs similar to the previously studied Navigable Small World (NSW) structures while additionally having the links separated by their characteristic distance scales. Starting search from the upper layer together with utilizing the scale separation boosts the performance compared to NSW and allows a logarithmic complexity scaling. Additional employment of a heuristic for selecting proximity graph neighbors significantly increases performance at high recall and in case of highly clustered data. Performance evaluation has demonstrated that the proposed general metric space search index is able to strongly outperform previous opensource state-of-the-art vector-only approaches. Similarity of the algorithm to the skip list structure allows straightforward balanced distributed implementation.\n...\nPaper page - Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs Papers arxiv:1603.09320 Copy markdown Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs Published on Mar 30, 2016 Upvote 1 Authors: Yu. A. Malkov , D. A. Yashunin Abstract A new graph-based approach, Hierarchical NSW (HNSW), enhances K-nearest neighbor search by using a multi-layer hierarchical structure, achieving superior performance and scalability. Generated by Qwen/Qwen2.5-Coder-32B-Instruct We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable\n...\nerformance and scalability. Generated by Qwen/Qwen2.5-Coder-32B-Instruct We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable hierarchy ( Hierarchical NSW , HNSW ). The proposed solution is fully graph-based, without any need for additional search structures, which are typically used at the coarse search stage of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the stored elements. The maximum layer in which an element is present is selected randomly with an exponentially decaying proba\n...\nfrom hierarchical set of proximity graphs (layers) for nested subsets of the stored elements. The maximum layer in which an element is present is selected randomly with an exponentially decaying probability distribution. This allows producing graphs similar to the previously studied Navigable Small World (NSW) structures while additionally having the links separated by their characteristic distance scales. Starting search from the upper layer together with utilizing the scale separation boosts the performance compared to NSW and allows a logarithmic complexity scaling. Additional employment of a heuristic for selecting proximity graph neighbors significantly increases performance at high rec",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+   "source": "https://huggingface.co/papers/1603.09320",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Rewind-HNSW: Memory-Efficient Rewindable HNSW",
+  "url": "http://arxiv.org/abs/2612.03064v1",
+  "snippet": "Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for querying earlier states of an evolving vector collection, such as agent memory services whose revisions need to be inspected or rolled back. However, providing such versioning support in HNSW is non-trivial: search follows graph topology which is rewired by vector inserts and replacements, so searching for an earlier version",
+  "full_content": "Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for querying earlier states of an evolving vector collection, such as agent memory services whose revisions need to be inspected or rolled back. However, providing such versioning support in HNSW is non-trivial: search follows graph topology which is rewired by vector inserts and replacements, so searching for an earlier version requires that version's topology, not only visible vectors. Existing approaches often keep a full index per version or per update, which bloat memory usage and add non-trivial performance overhead. We present Rewind-HNSW, a memory-efficient, multi-version HNSW index that retains high query performance. The key idea is to version the graph at the granularity of individual adjacency lists. Rewind-HNSW stores each vector and its latest adjacency list only once, and rolls back to older versions on demand using reverse deltas that store older adjacency lists as differences from newer ones. Each historical query traverses exactly the graph of its target version. Rewind-HNSW uses on average 86.9% less memory than prior approaches on various datasets, while retaining high performance for querying the latest index version.\n...\nxperimental) Abstract: Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for querying earlier states of an evolving vector collection, such as agent memory services whose revisions need to be inspected or rolled back. However, providing such versioning support in HNSW is non-trivial: search follows graph topology which is rewired by vector inserts and replacements, so searching for an earlier version requires that version's topology, not only visible vectors. Existing approaches often keep a full index per version or per update, which bloat memory usage and add non-trivial \n...\n[2612.03064v1] Rewind-HNSW: Memory-Efficient Rewindable HNSW Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Databases arXiv:2612.03064v1 (cs) [Submitted on 2 Dec 2026] Title: Rewind-HNSW: Memory-Efficient Rewindable HNSW Authors: Victor Harry Shea , Qi Chen , Baotong Lu , Qianxi Zhang , Tianzheng Wang , Kaisong Huang View a PDF of the paper titled Rewind-HNSW: Memory-Efficient Rewindable HNSW, by Victor Harry Shea and 5 other authors View PDF HTML (experimental) Abstract: Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for que\n...\n for an earlier version requires that version's topology, not only visible vectors. Existing approaches often keep a full index per version or per update, which bloat memory usage and add non-trivial performance overhead. We present Rewind-HNSW, a memory-efficient, multi-version HNSW index that retains high query performance. The key idea is to version the graph at the granularity of individual adjacency lists. Rewind-HNSW stores each vector and its latest adjacency list only once, and rolls back to older versions on demand using reverse deltas that store older adjacency lists as differences from newer ones. Each historical query traverses exactly the graph of its target version. Rewind-HNSW",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Rewind-HNSW: Memory-Efficient Rewindable HNSW",
+   "source": "http://arxiv.org/abs/2612.03064v1",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Rewind-HNSW: Memory-Efficient Rewindable HNSW",
+  "url": "https://arxiv.org/abs/2612.03064",
+  "snippet": "Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for querying earlier states of an evolving vector collection, such as agent memory services whose revisions need to be inspected or rolled back. However, providing such versioning support in HNSW is non-trivial: search follows graph topology which is rewired by vector inserts and replacements, so searching for an earlier version",
+  "full_content": "Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for querying earlier states of an evolving vector collection, such as agent memory services whose revisions need to be inspected or rolled back. However, providing such versioning support in HNSW is non-trivial: search follows graph topology which is rewired by vector inserts and replacements, so searching for an earlier version requires that version's topology, not only visible vectors. Existing approaches often keep a full index per version or per update, which bloat memory usage and add non-trivial performance overhead. We present Rewind-HNSW, a memory-efficient, multi-version HNSW index that retains high query performance. The key idea is to version the graph at the granularity of individual adjacency lists. Rewind-HNSW stores each vector and its latest adjacency list only once, and rolls back to older versions on demand using reverse deltas that store older adjacency lists as differences from newer ones. Each historical query traverses exactly the graph of its target version. Rewind-HNSW uses on average 86.9% less memory than prior approaches on various datasets, while retaining high performance for querying the latest index version.\n...\nimental) Abstract: Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for querying earlier states of an evolving vector collection, such as agent memory services whose revisions need to be inspected or rolled back. However, providing such versioning support in HNSW is non-trivial: search follows graph topology which is rewired by vector inserts and replacements, so searching for an earlier version requires that version's topology, not only visible vectors. Existing approaches often keep a full index per version or per update, which bloat memory usage and add non-trivial perf\n...\n[2612.03064] Rewind-HNSW: Memory-Efficient Rewindable HNSW Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Databases arXiv:2612.03064 (cs) [Submitted on 2 Dec 2026] Title: Rewind-HNSW: Memory-Efficient Rewindable HNSW Authors: Victor Harry Shea , Qi Chen , Baotong Lu , Qianxi Zhang , Tianzheng Wang , Kaisong Huang View a PDF of the paper titled Rewind-HNSW: Memory-Efficient Rewindable HNSW, by Victor Harry Shea and 5 other authors View PDF HTML (experimental) Abstract: Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for queryin\n...\n an earlier version requires that version's topology, not only visible vectors. Existing approaches often keep a full index per version or per update, which bloat memory usage and add non-trivial performance overhead. We present Rewind-HNSW, a memory-efficient, multi-version HNSW index that retains high query performance. The key idea is to version the graph at the granularity of individual adjacency lists. Rewind-HNSW stores each vector and its latest adjacency list only once, and rolls back to older versions on demand using reverse deltas that store older adjacency lists as differences from newer ones. Each historical query traverses exactly the graph of its target version. Rewind-HNSW use",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Rewind-HNSW: Memory-Efficient Rewindable HNSW",
+   "source": "https://arxiv.org/abs/2612.03064",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Question about Vector Search: Cosine Search vs. HNSW",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/45917/question-about-vector-search-cosine-search-vs-hnsw",
+  "snippet": "\n...\nQuestion about Vector Search: Cosine Search vs. HNSW - Artificial Intelligence Stack Exchange Question about Vector Search: Cosine Search vs. HNSW Asked Jun 07 '24 at 15:57 Active Jun 07 '24 at 15:57 Viewed 232 times 0 I have a question about vector search. When I look into vector search, I come across two concepts: Cosine Search and HNSW (Hierarchical Navigable Small World). Both seem to be used for searching similar vector data, but I'm not sure whether they are used simultaneously or for",
+  "full_content": "\n...\nQuestion about Vector Search: Cosine Search vs. HNSW - Artificial Intelligence Stack Exchange Question about Vector Search: Cosine Search vs. HNSW Asked Jun 07 '24 at 15:57 Active Jun 07 '24 at 15:57 Viewed 232 times 0 I have a question about vector search. When I look into vector search, I come across two concepts: Cosine Search and HNSW (Hierarchical Navigable Small World). Both seem to be used for searching similar vector data, but I'm not sure whether they are used simultaneously or for different purposes. Could someone clarify the differences between Cosine Search and HNSW? Are they used together in some scenarios, or are they typically employed for distinct purposes? Any examples or explanations would be greatly appreciated. vector-space asked Jun 07 '24 at 15:57 shinyatk 123 3 Can you clarify what you mean by \"vector search\"? I think I know, but it would be great if you provided more info about your specific context. – nbro Jun 08 '24 at 03:43 In my understanding, vector search returns data with similar vector values, accompanied by a similarity score. I would like to know how HNSW and Cosine similarity work to score data similarities. – shinyatk Jun 08 '24 at 13:26 0 Answers 0",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Question about Vector Search: Cosine Search vs. HNSW",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/45917/question-about-vector-search-cosine-search-vs-hnsw",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Approximate Nearest Neighbor Search using HNSW Index",
+  "url": "https://docs.vespa.ai/en/approximate-nn-hnsw.html",
+  "snippet": "Vespa implements a modified version of the Hierarchical Navigable Small World (HNSW) graph algorithm paper. The implementation in Vespa supports: Filteri…\n...\nRedirecting… Redirecting… Click here if you are not redirected.",
+  "full_content": "Vespa implements a modified version of the Hierarchical Navigable Small World (HNSW) graph algorithm paper. The implementation in Vespa supports: Filteri…\n...\nRedirecting… Redirecting… Click here if you are not redirected.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Approximate Nearest Neighbor Search using HNSW Index",
+   "source": "https://docs.vespa.ai/en/approximate-nn-hnsw.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "HNSW: meaning of \"length scale\" and \"characteristic radius\"",
+  "url": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/454680/hnsw-meaning-of-length-scale-and-characteristic-radius",
+  "snippet": "...\n...\nHNSW: meaning of \"length scale\" and \"characteristic radius\" - Cross Validated HNSW: meaning of \"length scale\" and \"characteristic radius\" Asked Mar 18 '20 at 18:59 Active Mar 18 '20 at 18:59 Viewed 448 times 4 I'm reading through the paper behind the well known Hierarchical Navigable Small World (HNSW) graphs for approximate nearest neighbor search, but I don't understand one of the core concepts. The idea of Hierarchical NSW algorithm is to separate the links according to their length s",
+  "full_content": "...\n...\nHNSW: meaning of \"length scale\" and \"characteristic radius\" - Cross Validated HNSW: meaning of \"length scale\" and \"characteristic radius\" Asked Mar 18 '20 at 18:59 Active Mar 18 '20 at 18:59 Viewed 448 times 4 I'm reading through the paper behind the well known Hierarchical Navigable Small World (HNSW) graphs for approximate nearest neighbor search, but I don't understand one of the core concepts. The idea of Hierarchical NSW algorithm is to separate the links according to their length scale into different layers and then search in a multilayer graph. What does \"length scale\" mean? Does \"characteristic radius\" mean the same thing? Does \"length scale\" refer to the number of edges between two \n...\no different layers and then search in a multilayer graph. What does \"length scale\" mean? Does \"characteristic radius\" mean the same thing? Does \"length scale\" refer to the number of edges between two vertices or does it refer to the distance measured by the user specified distance metric, like cosine or euclidean distance? I'm working on an image similarity search project, and when I use non-graph-based approximate-nearest-neighbor methods like random projections I measure the similarity (or distance) between two vectors based on their cosine similarity. k-nearest-neighbour graph-theory asked Mar 18 '20 at 18:59 Ryan Zotti 6,837 1 There's surprisingly very little that explains HNSW, and most\n...\nuser specified distance metric, like cosine or euclidean distance? I'm working on an image similarity search project, and when I use non-graph-based approximate-nearest-neighbor methods like random projections I measure the similarity (or distance) between two vectors based on their cosine similarity. k-nearest-neighbour graph-theory asked Mar 18 '20 at 18:59 Ryan Zotti 6,837 1 There's surprisingly very little that explains HNSW, and most explanations I see in videos or on blog posts just gloss over the paper. Have you found the answers to your questions? Have you found anything that explains the paper better/in a more easy to understand fashion? – max_max_mir Jun 07 '21 at 14:08 0 Answers 0",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "HNSW: meaning of \"length scale\" and \"characteristic radius\"",
+   "source": "http://127.0.0.1:8090/content/stats.stackexchange.com_en_all_2026-10/questions/454680/hnsw-meaning-of-length-scale-and-characteristic-radius",
+   "engine": "kiwix:stats.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\"",
+  "url": "http://arxiv.org/abs/2412.01940v3",
+  "snippet": "Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search over vector embeddings has emerged as a critical computational workload. With the introduction of the seminal Hierarchical Navigable Small World (HNSW) algorithm, graph-based indexes have established themselves as the overwhelmingly dominant paradigm for efficient and scalable ANN search. As the name suggests, HNSW searches a layered hierarchical graph to quickly identify neighborhood",
+  "full_content": "Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search over vector embeddings has emerged as a critical computational workload. With the introduction of the seminal Hierarchical Navigable Small World (HNSW) algorithm, graph-based indexes have established themselves as the overwhelmingly dominant paradigm for efficient and scalable ANN search. As the name suggests, HNSW searches a layered hierarchical graph to quickly identify neighborhoods of similar points to a given query vector. But is this hierarchy even necessary? A rigorous experimental analysis to answer this question would provide valuable insights into the nature of algorithm design for ANN search and motivate directions for future work in this increasingly crucial domain. We conduct an extensive benchmarking study covering more large-scale datasets than prior investigations of this question. We ultimately find that a flat navigable small world graph graph retains all of the benefits of HNSW on high-dimensional datasets, with latency and recall performance essentially \\emph{identical} to the original algorithm but with less memory overhead. Furthermore, we go a step further and study \\emph{why} the hierarchy of HNSW provides no benefit in high dimensions, hypothesizing that navigable small world graphs contain a well-connected, frequently traversed ``highway\" of hub nodes that maintain the same purported function as the hierarchical layers. We present compelling empirical evidence that the \\emph{Hub Highway Hypothesis} holds for real datasets and investigate the mechanisms by which the highway forms. The implications of this hypothesis may also provide future research directions in developing enhancements to graph-based ANN search.\n...\nubs\", by Blaise Munyampirwa and 2 other authors View PDF HTML (experimental) Abstract: Driven by recent breakthrough advances in neural representation learning, approximate near-neighbor (ANN) search over vector embeddings has emerged as a critical computational workload. With the introduction of the seminal Hierarchical Navigable Small World (HNSW) algorithm, graph-based indexes have established themselves as the overwhelmingly dominant paradigm for efficient and scalable ANN search. As the name suggests, HNSW searches a layered hierarchical graph to quickly identify neighborhoods of similar points to a given query vector. But is this hierarchy even necessary? A rigorous experimental analys\n...\ne suggests, HNSW searches a layered hierarchical graph to quickly identify neighborhoods of similar points to a given query vector. But is this hierarchy even necessary? A rigorous experimental analysis to answer this question would provide valuable insights into the nature of algorithm design for ANN search and motivate directions for future work in this increasingly crucial domain. We conduct an extensive benchmarking study covering more large-scale datasets than prior investigations of this question. We ultimately find that a flat navigable small world graph graph retains all of the benefits of HNSW on high-dimensional datasets, with latency and recall performance essentially \\emph{identi\n...\nuestion. We ultimately find that a flat navigable small world graph graph retains all of the benefits of HNSW on high-dimensional datasets, with latency and recall performance essentially \\emph{identical} to the original algorithm but with less memory overhead. Furthermore, we go a step further and study \\emph{why} the hierarchy of HNSW provides no benefit in high dimensions, hypothesizing that navigable small world graphs contain a well-connected, frequently traversed ``highway\" of hub nodes that maintain the same purported function as the hierarchical layers. We present compelling empirical evidence that the \\emph{Hub Highway Hypothesis} holds for real datasets and investigate the mechanis",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\"",
+   "source": "http://arxiv.org/abs/2412.01940v3",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Down with the Hierarchy: The ‘H’ in HNSW Stands for “Hubs”",
+  "url": "https://doi.org/10.1007/978-3-032-21324-2_3",
+  "snippet": "\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "full_content": "\n...\nClient Challenge A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. Please check your connection, disable any ad blockers, or try using a different browser.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Down with the Hierarchy: The ‘H’ in HNSW Stands for “Hubs”",
+   "source": "https://doi.org/10.1007/978-3-032-21324-2_3",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "comptech-winter-school/image-finder",
+  "url": "https://github.com/comptech-winter-school/image-finder",
+  "snippet": "Search relevant images by text query, using CLIP/ruCLIP embedder and HNSW index\n...\n functions for user-friendly web-service faissindexer.py — contains FAISS indexer that stores image embeddings and searches nearest neighbors for given text embedding; dummyindexer.py — contains simple indexer that stores image embbeddings and searches nearest neighbors for given text embedding by one-vs-all comparison; hnsw_indexer.py — contains HNSW indexer that stores image embbeddings and searches nearest nei",
+  "full_content": "Search relevant images by text query, using CLIP/ruCLIP embedder and HNSW index\n...\n functions for user-friendly web-service faissindexer.py — contains FAISS indexer that stores image embeddings and searches nearest neighbors for given text embedding; dummyindexer.py — contains simple indexer that stores image embbeddings and searches nearest neighbors for given text embedding by one-vs-all comparison; hnsw_indexer.py — contains HNSW indexer that stores image embbeddings and searches nearest neighbors for given text embedding by approximate nearest neighbor search; embedder.py — contains wrapper-classes for different CLIP models; searchmodel.py — classes that connect indexers and CLIP embedders, load and store indexed images and their paths; CLIP_attention_maps.py — attenti\n...\nrary of algorithms for finding nearest neighbors in linear space. nmslib — cross-platform similarity search library. streamlit — open-source app framework, the fastest way to build and share data apps. torch — open source deep learning framework. Datasets: Cifar100; URL: https://www.cs.toronto.edu/%7Ekriz/cifar.html Unsplash; URL: https://unsplash.com/data Team Developers: Anna Glushkova, Vasiliy Dronov, Kirill Keller, Alexandr Minin, Maxim Mashtakov, Vladislav Kuznetsov, Dmitry Moskalev Team Lead: Dmitry Moskalev Mentors: Amir Uteuov, Vladimir Kilyazov. About Search relevant images by text query, using CLIP/ruCLIP embedder and HNSW index Topics computer-vision nlp transfer-learning Resource\n...\nGitHub - comptech-winter-school/image-finder: Search relevant images by text query, using CLIP/ruCLIP embedder and HNSW index · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 179 Commits 179 Commits Folders and files Name Name Last commit message Last commit date assets assets colabs colabs docs docs test test CLIP_attention_maps.py CLIP_attention_maps.py Dockerfile Dockerfile README.MD",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "comptech-winter-school/image-finder",
+   "source": "https://github.com/comptech-winter-school/image-finder",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "UNIFY: Unified Index for Range Filtered Approximate Nearest Neighbors Search",
+  "url": "https://doi.org/10.14778/3717755.3717770",
+  "snippet": "This paper presents an efficient and scalable framework for Range Filtered Approximate Nearest Neighbors Search (RF-ANNS) over high-dimensional vectors associated with attribute values. Given a query vector q and a range [l, h], RF-ANNS aims to find the approximate k nearest neighbors of q among data whose attribute values fall within [l, h]. Existing methods including pre-, post-, and hybrid filtering strategies that perform attribute range filtering before, after, or during the ANNS process, a",
+  "full_content": "This paper presents an efficient and scalable framework for Range Filtered Approximate Nearest Neighbors Search (RF-ANNS) over high-dimensional vectors associated with attribute values. Given a query vector q and a range [l, h], RF-ANNS aims to find the approximate k nearest neighbors of q among data whose attribute values fall within [l, h]. Existing methods including pre-, post-, and hybrid filtering strategies that perform attribute range filtering before, after, or during the ANNS process, all suffer from significant performance degradation when query ranges shift. Though building dedicated indexes for each strategy and selecting the best one based on the query range can address this problem, it leads to index consistency and maintenance issues. Our framework, called UNIFY, constructs a unified Proximity Graph-based (PG-based) index that seamlessly supports all three strategies. In UNIFY, we introduce SIG, a novel S egmented I nclusive G raph, which segments the dataset by attribute values. It ensures the PG of objects from any segment combinations is a sub-graph of SIG, thereby enabling efficient hybrid filtering by reconstructing and searching a PG from relevant segments. Moreover, we present H ierarchical S egmented I nclusive G raph (HSIG), a variant of SIG which incorporates a hierarchical structure inspired by HNSW to achieve logarithmic hybrid filtering complexity. We also implement pre- and post-filtering for HSIG by fusing skip list connections and compressed HNSW edges into the hierarchical graph. Experimental results show that UNIFY delivers state-of-the-art RF-ANNS performance across small, mid, and large query ranges.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "UNIFY: Unified Index for Range Filtered Approximate Nearest Neighbors Search",
+   "source": "https://doi.org/10.14778/3717755.3717770",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "kunal190399/collectible-visual-search",
+  "url": "https://github.com/kunal190399/collectible-visual-search",
+  "snippet": "Field Index finds visually similar trading cards with Hugging Face ViT embeddings, FAISS HNSW, and FastAPI.\n...\nGitHub - kunal190399/collectible-visual-search: Field Index finds visually similar trading cards with Hugging Face ViT embeddings, FAISS HNSW, and FastAPI. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to re",
+  "full_content": "Field Index finds visually similar trading cards with Hugging Face ViT embeddings, FAISS HNSW, and FastAPI.\n...\nGitHub - kunal190399/collectible-visual-search: Field Index finds visually similar trading cards with Hugging Face ViT embeddings, FAISS HNSW, and FastAPI. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date demo demo docs docs tests tests ui ui .dockerignore .dockerignore .gitignore .gitignore Dockerfile \n...\n commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date demo demo docs docs tests tests ui ui .dockerignore .dockerignore .gitignore .gitignore Dockerfile Dockerfile README.md README.md demo_data.py demo_data.py encoder.py encoder.py requirements-vit.txt requirements-vit.txt requirements.txt requirements.txt retrieval.py retrieval.py searchctl.py searchctl.py service.py service.py View all files Repository files navigation Field Index Find visually similar collectible cards with a FastAPI service, Hugging Face ViT embeddings and a FAISS HNSW index. The browser interface supports image upload, ranked results and side-by-side comparison for catalogu\n...\nmilar collectible cards with a FastAPI service, Hugging Face ViT embeddings and a FAISS HNSW index. The browser interface supports image upload, ranked results and side-by-side comparison for catalogue review. Run locally python -m venv .venv source .venv/bin/activate python -m pip install -r requirements.txt uvicorn service:app --host 127.0.0.1 --port 8000 Open Field Index . The default demo descriptor works without downloading model weights. To run the ViT Tiny workflow shown in the screenshots, install the additional dependencies and restart with the encoder selected. python -m pip install -r requirements-vit.txt FIELD_ENCODER=WinKawaks/vit-tiny-patch16-224 uvicorn service:app --host 127.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "kunal190399/collectible-visual-search",
+   "source": "https://github.com/kunal190399/collectible-visual-search",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ }
+]

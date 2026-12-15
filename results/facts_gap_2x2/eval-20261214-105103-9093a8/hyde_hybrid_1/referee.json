@@ -1,0 +1,858 @@
+{
+  "summary": {
+    "statements": 16,
+    "cited": 16,
+    "uncited": 0,
+    "supported": 13,
+    "not_supported": 3,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.188,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "HyDE (Hypothetical Document Embeddings) is an advanced information retrieval technique used in Retrieval-Augmented Generation (RAG) and semantic search pipelines to bridge the semantic and vocabulary gaps between user queries and target documents .",
+      "raw": "**HyDE (Hypothetical Document Embeddings)** is an advanced information retrieval technique used in Retrieval-Augmented Generation (RAG) and semantic search pipelines to bridge the semantic and vocabulary gaps between user queries and target documents [2, 3, 5, 21].",
+      "citations": [
+        "2",
+        "3",
+        "5",
+        "21"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of directly embedding a raw user query and searching a vector database for similar text, HyDE inverts the process by transforming the query into a document-like representation before retrieval .",
+      "raw": "Instead of directly embedding a raw user query and searching a vector database for similar text, HyDE inverts the process by transforming the query into a document-like representation before retrieval [3, 9, 20].",
+      "citations": [
+        "3",
+        "9",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Hypothetical Generation: When a user submits a query, it is passed to a Large Language Model (LLM) along with a specific prompt or task instruction (e.g., *\"Write a short document that would answer this query\"* or *\"Write a factual paragraph from a reference document\"*) .",
+      "raw": "**Hypothetical Generation:** When a user submits a query, it is passed to a Large Language Model (LLM) along with a specific prompt or task instruction (e.g., *\"Write a short document that would answer this query\"* or *\"Write a factual paragraph from a reference document\"*) [1][2][5][10][25].",
+      "citations": [
+        "1",
+        "2",
+        "5",
+        "10",
+        "25"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The LLM then generates a synthetic, query-specific hypothetical document or answer .",
+      "raw": "The LLM then generates a synthetic, query-specific hypothetical document or answer [1, 2, 5, 10, 25].",
+      "citations": [
+        "1",
+        "2",
+        "5",
+        "10",
+        "25"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "*Critical Insight:* Factual accuracy or perfection is not required at this stage .",
+      "raw": "*Critical Insight:* Factual accuracy or perfection is not required at this stage [6, 9].",
+      "citations": [
+        "6",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The generated document may contain invented details or minor hallucinations, but its primary purpose is to mimic the language, style, structure, density, and vocabulary of the actual documents in the corpus .",
+      "raw": "The generated document may contain invented details or minor hallucinations, but its primary purpose is to mimic the language, style, structure, density, and vocabulary of the actual documents in the corpus [2, 6, 9, 16, 17].",
+      "citations": [
+        "2",
+        "6",
+        "9",
+        "16",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Embedding the Hypothetical Text: Rather than embedding the original question, the system encodes the generated hypothetical document into a dense vector (or embedding) using an embedding model or contrastive encoder (such as Contriever) .",
+      "raw": "**Embedding the Hypothetical Text:** Rather than embedding the original question, the system encodes the generated hypothetical document into a dense vector (or embedding) using an embedding model or contrastive encoder (such as Contriever) [1, 4, 16, 22].",
+      "citations": [
+        "1",
+        "4",
+        "16",
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Vector Similarity Search: The vector of the hypothetical document is used to run a nearest-neighbor search (via metrics like cosine similarity or inner product) against pre-encoded real documents in the vector index or database .",
+      "raw": "**Vector Similarity Search:** The vector of the hypothetical document is used to run a nearest-neighbor search (via metrics like cosine similarity or inner product) against pre-encoded real documents in the vector index or database [3, 14, 29, 30].",
+      "citations": [
+        "3",
+        "14",
+        "29",
+        "30"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because the hypothetical document shares a similar linguistic style and register with real texts, it maps to the correct neighborhood in the embedding space .",
+      "raw": "Because the hypothetical document shares a similar linguistic style and register with real texts, it maps to the correct neighborhood in the embedding space [9, 16].",
+      "citations": [
+        "9",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Retrieval and Filtering: The system retrieves the top-$k$ real, corpus-grounded documents that are most similar to the hypothetical embedding .",
+      "raw": "**Retrieval and Filtering:** The system retrieves the top-$k$ real, corpus-grounded documents that are most similar to the hypothetical embedding [14, 16].",
+      "citations": [
+        "14",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The dense bottleneck of the encoder acts as a lossy filter that retains the broad semantic intent while filtering out specific false details or hallucinations from the generated text, ensuring that only actual, on-topic documents are returned .",
+      "raw": "The dense bottleneck of the encoder acts as a lossy filter that retains the broad semantic intent while filtering out specific false details or hallucinations from the generated text, ensuring that only actual, on-topic documents are returned [16, 18].",
+      "citations": [
+        "16",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Final Response Generation (in RAG): The retrieved real documents (and optionally the original query) are passed to a final generation LLM to synthesize a grounded, accurate final answer for the user .",
+      "raw": "**Final Response Generation (in RAG):** The retrieved real documents (and optionally the original query) are passed to a final generation LLM to synthesize a grounded, accurate final answer for the user [14, 29].",
+      "citations": [
+        "14",
+        "29"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Vector Averaging / Multi-HyDE: To minimize the influence of a single bad generation, some systems generate multiple hypothetical documents ($N$), embed each one, and average their vectors together (often incorporating the original query vector as an anchor/regularizer) to form a single robust search vector .",
+      "raw": "**Vector Averaging / Multi-HyDE:** To minimize the influence of a single bad generation, some systems generate multiple hypothetical documents ($N$), embed each one, and average their vectors together (often incorporating the original query vector as an anchor/regularizer) to form a single robust search vector [4, 15, 17].",
+      "citations": [
+        "4",
+        "15",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ensembles and Reranking: HyDE is frequently paired with hybrid retrieval methods, pseudo-relevance feedback (PRF), or cross-encoder rerankers (using the original query) to clean up rankings and maximize both recall and precision .",
+      "raw": "**Ensembles and Reranking:** HyDE is frequently paired with hybrid retrieval methods, pseudo-relevance feedback (PRF), or cross-encoder rerankers (using the original query) to clean up rankings and maximize both recall and precision [4, 5, 6, 25, 30].",
+      "citations": [
+        "4",
+        "5",
+        "6",
+        "25",
+        "30"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Benefits: HyDE is especially powerful for zero-shot dense retrieval, out-of-domain topics, and scenarios where user queries are short, vague, ambiguous, or poorly matched with the terminology used in source documents .",
+      "raw": "**Benefits:** HyDE is especially powerful for zero-shot dense retrieval, out-of-domain topics, and scenarios where user queries are short, vague, ambiguous, or poorly matched with the terminology used in source documents [3, 7, 21].",
+      "citations": [
+        "3",
+        "7",
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Trade-offs: The primary drawback is computational cost and latency, as it introduces an extra LLM generation call prior to the embedding and retrieval steps .",
+      "raw": "**Trade-offs:** The primary drawback is computational cost and latency, as it introduces an extra LLM generation call prior to the embedding and retrieval steps [2, 28].",
+      "citations": [
+        "2",
+        "28"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "HyDE (Hypothetical Document Embeddings) is an advanced information retrieval technique used in Retrieval-Augmented Generation (RAG) and semantic search pipelines to bridge the semantic and vocabulary gaps between user queries and target documents .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.060 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.060305,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE (Hypothetical Document Embeddings) is an advanced information retrieval technique used in Retrieval-Augmented Generation (RAG) and semantic search pipelines to bridge the semantic and vocabulary gaps between user queries and target documents .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.206 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.206244,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE (Hypothetical Document Embeddings) is an advanced information retrieval technique used in Retrieval-Augmented Generation (RAG) and semantic search pipelines to bridge the semantic and vocabulary gaps between user queries and target documents .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.175 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.174865,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE (Hypothetical Document Embeddings) is an advanced information retrieval technique used in Retrieval-Augmented Generation (RAG) and semantic search pipelines to bridge the semantic and vocabulary gaps between user queries and target documents .",
+      "index": "21",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.034 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.034179,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of directly embedding a raw user query and searching a vector database for similar text, HyDE inverts the process by transforming the query into a document-like representation before retrieval .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.86358,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of directly embedding a raw user query and searching a vector database for similar text, HyDE inverts the process by transforming the query into a document-like representation before retrieval .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970297,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of directly embedding a raw user query and searching a vector database for similar text, HyDE inverts the process by transforming the query into a document-like representation before retrieval .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.630; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.629701,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hypothetical Generation: When a user submits a query, it is passed to a Large Language Model (LLM) along with a specific prompt or task instruction (e.g., *\"Write a short document that would answer this query\"* or *\"Write a factual paragraph from a reference document\"*) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack Write a short document that would answer this query, Write a factual paragraph from a reference document",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.773218,
+      "missing": [
+        "Write a short document that would answer this query",
+        "Write a factual paragraph from a reference document"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hypothetical Generation: When a user submits a query, it is passed to a Large Language Model (LLM) along with a specific prompt or task instruction (e.g., *\"Write a short document that would answer this query\"* or *\"Write a factual paragraph from a reference document\"*) .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.150 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.149552,
+      "missing": [
+        "Write a short document that would answer this query",
+        "Write a factual paragraph from a reference document"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hypothetical Generation: When a user submits a query, it is passed to a Large Language Model (LLM) along with a specific prompt or task instruction (e.g., *\"Write a short document that would answer this query\"* or *\"Write a factual paragraph from a reference document\"*) .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack Write a short document that would answer this query, Write a factual paragraph from a reference document",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.70674,
+      "missing": [
+        "Write a short document that would answer this query",
+        "Write a factual paragraph from a reference document"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hypothetical Generation: When a user submits a query, it is passed to a Large Language Model (LLM) along with a specific prompt or task instruction (e.g., *\"Write a short document that would answer this query\"* or *\"Write a factual paragraph from a reference document\"*) .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.084 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.08381,
+      "missing": [
+        "Write a short document that would answer this query",
+        "Write a factual paragraph from a reference document"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hypothetical Generation: When a user submits a query, it is passed to a Large Language Model (LLM) along with a specific prompt or task instruction (e.g., *\"Write a short document that would answer this query\"* or *\"Write a factual paragraph from a reference document\"*) .",
+      "index": "25",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack Write a short document that would answer this query, Write a factual paragraph from a reference document",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.560631,
+      "missing": [
+        "Write a short document that would answer this query",
+        "Write a factual paragraph from a reference document"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The LLM then generates a synthetic, query-specific hypothetical document or answer .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.885; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.885001,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The LLM then generates a synthetic, query-specific hypothetical document or answer .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.686; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.685614,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The LLM then generates a synthetic, query-specific hypothetical document or answer .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.882; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.882224,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The LLM then generates a synthetic, query-specific hypothetical document or answer .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.477; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.47667,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The LLM then generates a synthetic, query-specific hypothetical document or answer .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.785; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.784603,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Critical Insight:* Factual accuracy or perfection is not required at this stage .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.872997,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*Critical Insight:* Factual accuracy or perfection is not required at this stage .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.838; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.83815,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The generated document may contain invented details or minor hallucinations, but its primary purpose is to mimic the language, style, structure, density, and vocabulary of the actual documents in the corpus .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.529; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.529268,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The generated document may contain invented details or minor hallucinations, but its primary purpose is to mimic the language, style, structure, density, and vocabulary of the actual documents in the corpus .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.495; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.494632,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The generated document may contain invented details or minor hallucinations, but its primary purpose is to mimic the language, style, structure, density, and vocabulary of the actual documents in the corpus .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.690; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.689852,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The generated document may contain invented details or minor hallucinations, but its primary purpose is to mimic the language, style, structure, density, and vocabulary of the actual documents in the corpus .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.451; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.450705,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The generated document may contain invented details or minor hallucinations, but its primary purpose is to mimic the language, style, structure, density, and vocabulary of the actual documents in the corpus .",
+      "index": "17",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.083 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.082832,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Embedding the Hypothetical Text: Rather than embedding the original question, the system encodes the generated hypothetical document into a dense vector (or embedding) using an embedding model or contrastive encoder (such as Contriever) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.141 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.141112,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Embedding the Hypothetical Text: Rather than embedding the original question, the system encodes the generated hypothetical document into a dense vector (or embedding) using an embedding model or contrastive encoder (such as Contriever) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.692; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.691874,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Embedding the Hypothetical Text: Rather than embedding the original question, the system encodes the generated hypothetical document into a dense vector (or embedding) using an embedding model or contrastive encoder (such as Contriever) .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939556,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Embedding the Hypothetical Text: Rather than embedding the original question, the system encodes the generated hypothetical document into a dense vector (or embedding) using an embedding model or contrastive encoder (such as Contriever) .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.273; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.273457,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vector Similarity Search: The vector of the hypothetical document is used to run a nearest-neighbor search (via metrics like cosine similarity or inner product) against pre-encoded real documents in the vector index or database .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.226; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.22571,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vector Similarity Search: The vector of the hypothetical document is used to run a nearest-neighbor search (via metrics like cosine similarity or inner product) against pre-encoded real documents in the vector index or database .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.623; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.623491,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vector Similarity Search: The vector of the hypothetical document is used to run a nearest-neighbor search (via metrics like cosine similarity or inner product) against pre-encoded real documents in the vector index or database .",
+      "index": "29",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.919875,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vector Similarity Search: The vector of the hypothetical document is used to run a nearest-neighbor search (via metrics like cosine similarity or inner product) against pre-encoded real documents in the vector index or database .",
+      "index": "30",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.868; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.867947,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the hypothetical document shares a similar linguistic style and register with real texts, it maps to the correct neighborhood in the embedding space .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936882,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the hypothetical document shares a similar linguistic style and register with real texts, it maps to the correct neighborhood in the embedding space .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.592; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.591867,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Retrieval and Filtering: The system retrieves the top-$k$ real, corpus-grounded documents that are most similar to the hypothetical embedding .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.535; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.535228,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Retrieval and Filtering: The system retrieves the top-$k$ real, corpus-grounded documents that are most similar to the hypothetical embedding .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.221; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.220686,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The dense bottleneck of the encoder acts as a lossy filter that retains the broad semantic intent while filtering out specific false details or hallucinations from the generated text, ensuring that only actual, on-topic documents are returned .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967364,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The dense bottleneck of the encoder acts as a lossy filter that retains the broad semantic intent while filtering out specific false details or hallucinations from the generated text, ensuring that only actual, on-topic documents are returned .",
+      "index": "18",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.021 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.021124,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Final Response Generation (in RAG): The retrieved real documents (and optionally the original query) are passed to a final generation LLM to synthesize a grounded, accurate final answer for the user .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.792; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.791657,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Final Response Generation (in RAG): The retrieved real documents (and optionally the original query) are passed to a final generation LLM to synthesize a grounded, accurate final answer for the user .",
+      "index": "29",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.165 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.165428,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vector Averaging / Multi-HyDE: To minimize the influence of a single bad generation, some systems generate multiple hypothetical documents ($N$), embed each one, and average their vectors together (often incorporating the original query vector as an anchor/regularizer) to form a single robust search vector .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.298; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.298301,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vector Averaging / Multi-HyDE: To minimize the influence of a single bad generation, some systems generate multiple hypothetical documents ($N$), embed each one, and average their vectors together (often incorporating the original query vector as an anchor/regularizer) to form a single robust search vector .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.656; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.656234,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vector Averaging / Multi-HyDE: To minimize the influence of a single bad generation, some systems generate multiple hypothetical documents ($N$), embed each one, and average their vectors together (often incorporating the original query vector as an anchor/regularizer) to form a single robust search vector .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.851; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.851358,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ensembles and Reranking: HyDE is frequently paired with hybrid retrieval methods, pseudo-relevance feedback (PRF), or cross-encoder rerankers (using the original query) to clean up rankings and maximize both recall and precision .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.075 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.074963,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ensembles and Reranking: HyDE is frequently paired with hybrid retrieval methods, pseudo-relevance feedback (PRF), or cross-encoder rerankers (using the original query) to clean up rankings and maximize both recall and precision .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.024 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.023779,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ensembles and Reranking: HyDE is frequently paired with hybrid retrieval methods, pseudo-relevance feedback (PRF), or cross-encoder rerankers (using the original query) to clean up rankings and maximize both recall and precision .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.006 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.006071,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ensembles and Reranking: HyDE is frequently paired with hybrid retrieval methods, pseudo-relevance feedback (PRF), or cross-encoder rerankers (using the original query) to clean up rankings and maximize both recall and precision .",
+      "index": "25",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.021 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.020977,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ensembles and Reranking: HyDE is frequently paired with hybrid retrieval methods, pseudo-relevance feedback (PRF), or cross-encoder rerankers (using the original query) to clean up rankings and maximize both recall and precision .",
+      "index": "30",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.049 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.04876,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Benefits: HyDE is especially powerful for zero-shot dense retrieval, out-of-domain topics, and scenarios where user queries are short, vague, ambiguous, or poorly matched with the terminology used in source documents .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.265; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.265426,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Benefits: HyDE is especially powerful for zero-shot dense retrieval, out-of-domain topics, and scenarios where user queries are short, vague, ambiguous, or poorly matched with the terminology used in source documents .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.093 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.092757,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Benefits: HyDE is especially powerful for zero-shot dense retrieval, out-of-domain topics, and scenarios where user queries are short, vague, ambiguous, or poorly matched with the terminology used in source documents .",
+      "index": "21",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.015 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.015062,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Trade-offs: The primary drawback is computational cost and latency, as it introduces an extra LLM generation call prior to the embedding and retrieval steps .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.150 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.149729,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Trade-offs: The primary drawback is computational cost and latency, as it introduces an extra LLM generation call prior to the embedding and retrieval steps .",
+      "index": "28",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.808; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.808135,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

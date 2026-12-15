@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 28,
+    "uncited": 0,
+    "supported": 27,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.964,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 29,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 28,
+    "uncited": 0,
+    "supported": 28,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 30,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "By employing a fast, lightweight draft mechanism to propose sequences of candidate tokens and verifying them concurrently in a single forward pass of the larger target model, speculative decoding achieves 2x to 4x latency reductions .",
+      "after": "By employing a fast, lightweight draft mechanism to propose sequences of candidate tokens and verifying them concurrently in a single forward pass of the larger target model, speculative decoding achieves 2x to 4x latency reductions [22].",
+      "reason": "The passage confirms that speculative decoding accelerates inference by amortizing costs over multiple tokens, supporting the claim of latency reduction."
+    }
+  ]
+}

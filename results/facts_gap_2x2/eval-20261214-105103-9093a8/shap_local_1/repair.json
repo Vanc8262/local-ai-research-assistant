@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 3,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.769,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Modern implementations also include the Owen value, which is a hierarchical generalization of the Shapley value that supports group attributions to address dependency violations in vision tasks .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.08, confidence 0.59); The source explicitly states that modern implementations include the Owen value as a hierarchical generalization of the Shapley value for group attributions."
+    },
+    {
+      "action": "removed",
+      "before": "Additionally, strategies such as adopting $k$-additive games and using Choquet integrals can reduce computational effort while approximating SHAP values for local interpretability .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.62, confidence 0.04); The source explicitly states that adopting k-additive games reduces computational effort when estimating SHAP values."
+    },
+    {
+      "action": "rewritten",
+      "before": "While some studies utilize SHAP to interpret non-linear models for economic forecasting, others explore using Large Language Models to translate technical SHAP outputs into plain language explanations for non-technical audiences .",
+      "after": "others explore using Large Language Models to translate technical SHAP outputs into plain language explanations for non-technical audiences [3].",
+      "reason": "The source confirms the second part about using LLMs to translate SHAP outputs but does not mention SHAP being used for economic forecasting or non-linear models."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.917,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 21,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 21,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Research shows that using HyDE can increase response times significantly (e.g., by 25–40% in certain system implementations) and can occasionally introduce hallucination risks in specific retrieval contexts like personal data .",
+      "after": "",
+      "reason": "source does not mention 40%; The passage explicitly confirms the 25-40% response time increase and hallucination risks specifically in personal-data retrieval contexts."
+    }
+  ]
+}

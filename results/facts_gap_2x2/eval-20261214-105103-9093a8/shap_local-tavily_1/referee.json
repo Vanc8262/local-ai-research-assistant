@@ -1,0 +1,509 @@
+{
+  "summary": {
+    "statements": 23,
+    "cited": 23,
+    "uncited": 0,
+    "supported": 22,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.043,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "SHAP values explain a machine learning model's predictions by measuring the contribution of each input feature to a specific prediction relative to a baseline value .",
+      "raw": "SHAP values explain a machine learning model's predictions by measuring the contribution of each input feature to a specific prediction relative to a baseline value [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The name SHAP stands for SHapley Additive exPlanations, referring to a framework introduced by Scott Lundberg and Su-In Lee that applies concepts from cooperative game theory to explain model decisions .",
+      "raw": "The name SHAP stands for SHapley Additive exPlanations, referring to a framework introduced by Scott Lundberg and Su-In Lee that applies concepts from cooperative game theory to explain model decisions [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For any given prediction, SHAP provides an exact decomposition where the final output equals a base value plus the sum of individual feature contributions .",
+      "raw": "For any given prediction, SHAP provides an exact decomposition where the final output equals a base value plus the sum of individual feature contributions [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The base value represents the model's average prediction over the training data, serving as the starting point before feature effects are applied .",
+      "raw": "The base value represents the model's average prediction over the training data, serving as the starting point before feature effects are applied [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each SHAP value ($\\phi_j(x)$) quantifies how much feature $j$ pushes the prediction away from this base value toward the actual predicted value $f(x)$ .",
+      "raw": "Each SHAP value ($\\phi_j(x)$) quantifies how much feature $j$ pushes the prediction away from this base value toward the actual predicted value $f(x)$ [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This attribution is considered \"fair\" because it satisfies mathematical properties derived from game theory, ensuring that no credit is lost or created out of thin air .",
+      "raw": "This attribution is considered \"fair\" because it satisfies mathematical properties derived from game theory, ensuring that no credit is lost or created out of thin air [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In practice, positive SHAP values indicate that a feature pushes the prediction higher than the baseline, while negative values indicate a push lower than the baseline .",
+      "raw": "In practice, positive SHAP values indicate that a feature pushes the prediction higher than the baseline, while negative values indicate a push lower than the baseline [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Visualizations like summary plots (beeswarm plots) display these contributions, where the horizontal position shows the magnitude of the push and the color indicates whether the feature's actual value was high or low .",
+      "raw": "Visualizations like summary plots (beeswarm plots) display these contributions, where the horizontal position shows the magnitude of the push and the color indicates whether the feature's actual value was high or low [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "High values of a feature consistently pushing the prediction up appear as red dots to the right, while low values pulling it down appear as blue dots to the left .",
+      "raw": "High values of a feature consistently pushing the prediction up appear as red dots to the right, while low values pulling it down appear as blue dots to the left [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These plots allow analysts to see at a glance which feature values correlate with increased or decreased predictions .",
+      "raw": "These plots allow analysts to see at a glance which feature values correlate with increased or decreased predictions [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "SHAP values offer both local and global interpretability, distinguishing them from other techniques that may only show aggregated results .",
+      "raw": "SHAP values offer both local and global interpretability, distinguishing them from other techniques that may only show aggregated results [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Local interpretability allows one to calculate SHAP values for each individual prediction to know exactly how features contribute to that single outcome .",
+      "raw": "Local interpretability allows one to calculate SHAP values for each individual prediction to know exactly how features contribute to that single outcome [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Global interpretability is achieved by aggregating SHAP values across all data points, often by taking the average of absolute SHAP values for each feature .",
+      "raw": "Global interpretability is achieved by aggregating SHAP values across all data points, often by taking the average of absolute SHAP values for each feature [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Features with large average absolute values are identified as more influential to the model's output overall .",
+      "raw": "Features with large average absolute values are identified as more influential to the model's output overall [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The calculation involves determining the average marginal contribution of a feature value across all possible feature coalitions .",
+      "raw": "The calculation involves determining the average marginal contribution of a feature value across all possible feature coalitions [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This systematic approach guarantees impartial feature attributions and provides a holistic understanding of influence .",
+      "raw": "This systematic approach guarantees impartial feature attributions and provides a holistic understanding of influence [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because SHAP belongs to the class of additive feature attribution methods, the sum of all SHAP values for a particular instance always equals the difference between the actual prediction and the baseline value .",
+      "raw": "Because SHAP belongs to the class of additive feature attribution methods, the sum of all SHAP values for a particular instance always equals the difference between the actual prediction and the baseline value [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This additivity property ensures that the explanations can precisely reproduce the model's output when combined with the base value .",
+      "raw": "This additivity property ensures that the explanations can precisely reproduce the model's output when combined with the base value [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, SHAP handles missing features by assigning them zero attribution, adhering to the dummy player axiom .",
+      "raw": "Additionally, SHAP handles missing features by assigning them zero attribution, adhering to the dummy player axiom [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Beyond simple importance ranking, SHAP values can reveal interactions between features and potential biases in the model .",
+      "raw": "Beyond simple importance ranking, SHAP values can reveal interactions between features and potential biases in the model [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By analyzing these values, developers can pinpoint specific features or combinations responsible for incorrect predictions, aiding in model debugging .",
+      "raw": "By analyzing these values, developers can pinpoint specific features or combinations responsible for incorrect predictions, aiding in model debugging [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The method is model-agnostic, meaning it works with various algorithms including Random Forests, XGBoost, and neural networks to provide consistent interpretability standards .",
+      "raw": "The method is model-agnostic, meaning it works with various algorithms including Random Forests, XGBoost, and neural networks to provide consistent interpretability standards [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ultimately, SHAP distributes the \"credit\" for a prediction among features fairly, similar to splitting a restaurant bill based on what each person ordered .",
+      "raw": "Ultimately, SHAP distributes the \"credit\" for a prediction among features fairly, similar to splitting a restaurant bill based on what each person ordered [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "SHAP values explain a machine learning model's predictions by measuring the contribution of each input feature to a specific prediction relative to a baseline value .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.195 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.194744,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The name SHAP stands for SHapley Additive exPlanations, referring to a framework introduced by Scott Lundberg and Su-In Lee that applies concepts from cooperative game theory to explain model decisions .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976617,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For any given prediction, SHAP provides an exact decomposition where the final output equals a base value plus the sum of individual feature contributions .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977645,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The base value represents the model's average prediction over the training data, serving as the starting point before feature effects are applied .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949092,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each SHAP value ($\\phi_j(x)$) quantifies how much feature $j$ pushes the prediction away from this base value toward the actual predicted value $f(x)$ .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948663,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This attribution is considered \"fair\" because it satisfies mathematical properties derived from game theory, ensuring that no credit is lost or created out of thin air .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.825; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.82545,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In practice, positive SHAP values indicate that a feature pushes the prediction higher than the baseline, while negative values indicate a push lower than the baseline .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944937,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Visualizations like summary plots (beeswarm plots) display these contributions, where the horizontal position shows the magnitude of the push and the color indicates whether the feature's actual value was high or low .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94769,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High values of a feature consistently pushing the prediction up appear as red dots to the right, while low values pulling it down appear as blue dots to the left .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976213,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These plots allow analysts to see at a glance which feature values correlate with increased or decreased predictions .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972315,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SHAP values offer both local and global interpretability, distinguishing them from other techniques that may only show aggregated results .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974941,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Local interpretability allows one to calculate SHAP values for each individual prediction to know exactly how features contribute to that single outcome .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971961,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Global interpretability is achieved by aggregating SHAP values across all data points, often by taking the average of absolute SHAP values for each feature .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965889,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Features with large average absolute values are identified as more influential to the model's output overall .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978344,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The calculation involves determining the average marginal contribution of a feature value across all possible feature coalitions .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971432,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This systematic approach guarantees impartial feature attributions and provides a holistic understanding of influence .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948454,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because SHAP belongs to the class of additive feature attribution methods, the sum of all SHAP values for a particular instance always equals the difference between the actual prediction and the baseline value .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960896,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This additivity property ensures that the explanations can precisely reproduce the model's output when combined with the base value .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.907765,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, SHAP handles missing features by assigning them zero attribution, adhering to the dummy player axiom .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95256,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Beyond simple importance ranking, SHAP values can reveal interactions between features and potential biases in the model .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973534,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By analyzing these values, developers can pinpoint specific features or combinations responsible for incorrect predictions, aiding in model debugging .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974524,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The method is model-agnostic, meaning it works with various algorithms including Random Forests, XGBoost, and neural networks to provide consistent interpretability standards .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935683,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ultimately, SHAP distributes the \"credit\" for a prediction among features fairly, similar to splitting a restaurant bill based on what each person ordered .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964723,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

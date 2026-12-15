@@ -1,0 +1,383 @@
+{
+  "summary": {
+    "statements": 17,
+    "cited": 17,
+    "uncited": 0,
+    "supported": 17,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.667,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Rerankers, typically cross-encoders, are often used to re-score the documents retrieved by cheaper initial IR systems because they are assumed to be more effective despite being expensive .",
+      "raw": "Rerankers, typically cross-encoders, are often used to re-score the documents retrieved by cheaper initial IR systems because they are assumed to be more effective despite being expensive [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, experiments reveal a surprising trend where the best existing rerankers provide diminishing returns when scoring progressively more documents and actually degrade quality beyond a certain limit .",
+      "raw": "However, experiments reveal a surprising trend where the best existing rerankers provide diminishing returns when scoring progressively more documents and actually degrade quality beyond a certain limit [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In fact, in this setting, rerankers can frequently assign high scores to documents with no lexical or semantic overlap with the query .",
+      "raw": "In fact, in this setting, rerankers can frequently assign high scores to documents with no lexical or semantic overlap with the query [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Cross-encoder rerankers are hard to distinguish when it comes to re-rerank SPLADE on MS MARCO .",
+      "raw": "Cross-encoder rerankers are hard to distinguish when it comes to re-rerank SPLADE on MS MARCO [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Observations shift in the out-of-domain scenario, where both the type of model and the number of documents to re-rank have an impact on effectiveness .",
+      "raw": "Observations shift in the out-of-domain scenario, where both the type of model and the number of documents to re-rank have an impact on effectiveness [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traditional cross-encoders remain very competitive even though GPT-4 demonstrates impressive zero-shot performance .",
+      "raw": "Traditional cross-encoders remain very competitive even though GPT-4 demonstrates impressive zero-shot performance [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike traditional fact-based retrieval, rationale-based retrieval typically necessitates cross-encoding of query-document pairs using large language models, incurring substantial computational costs .",
+      "raw": "Unlike traditional fact-based retrieval, rationale-based retrieval typically necessitates cross-encoding of query-document pairs using large language models, incurring substantial computational costs [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Rabtriever optimizes the teacher's quadratic complexity on the document length to linear, verified both theoretically and empirically .",
+      "raw": "Rabtriever optimizes the teacher's quadratic complexity on the document length to linear, verified both theoretically and empirically [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Our findings indicate that cross-encoder re-rankers can efficiently be improved without additional computational burden and extra steps in the pipeline by explicitly adding the output of the first-stage ranker to the model input .",
+      "raw": "Our findings indicate that cross-encoder re-rankers can efficiently be improved without additional computational burden and extra steps in the pipeline by explicitly adding the output of the first-stage ranker to the model input [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Point-of-Interest (POI) reranking in local search must model query-conditioned tradeoffs among lexical semantics, geospatial proximity, and numerical quality signals such as rating and review count, while remaining practical under real-time serving constraints .",
+      "raw": "Point-of-Interest (POI) reranking in local search must model query-conditioned tradeoffs among lexical semantics, geospatial proximity, and numerical quality signals such as rating and review count, while remaining practical under real-time serving constraints [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "H2CE then applies a two-stage architecture: Stage 1 scores all candidates pointwise for scalable filtering, and Stage 2 performs head-to-head pairwise comparison among the top-$K$ candidates with Copeland aggregation, making fine-grained relative tradeoffs explicit while reducing pairwise cost from O(N^2) to O(N+K(K-1)) .",
+      "raw": "H2CE then applies a two-stage architecture: Stage 1 scores all candidates pointwise for scalable filtering, and Stage 2 performs head-to-head pairwise comparison among the top-$K$ candidates with Copeland aggregation, making fine-grained relative tradeoffs explicit while reducing pairwise cost from O(N^2) to O(N+K(K-1)) [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Retrieval-augmented generation commonly serves separate models for reranking and answering, duplicating model residency and passage processing .",
+      "raw": "Retrieval-augmented generation commonly serves separate models for reranking and answering, duplicating model residency and passage processing [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Glance achieves nDCG@10 of 0.741 on SciFact and 0.345 on NFCorpus, compared with 0.721 and 0.326 for bge-reranker-v2-m3 .",
+      "raw": "Glance achieves nDCG@10 of 0.741 on SciFact and 0.345 on NFCorpus, compared with 0.721 and 0.326 for bge-reranker-v2-m3 [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In a scaling study, reranking quality keeps rising up to 200 candidates (43k tokens) scored from one shared prefill, where it exceeds the cross-encoder by 0.058 nDCG@10 .",
+      "raw": "In a scaling study, reranking quality keeps rising up to 200 candidates (43k tokens) scored from one shared prefill, where it exceeds the cross-encoder by 0.058 nDCG@10 [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In many RAG setups, the initial embedding search often combined with Okapi BM25 retrieval and ranking is used as a TF-IDF based fast filtering stage to quickly narrow down the top-K candidate set from a large corpus .",
+      "raw": "In many RAG setups, the initial embedding search often combined with Okapi BM25 retrieval and ranking is used as a TF-IDF based fast filtering stage to quickly narrow down the top-K candidate set from a large corpus [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This initial stage helps remove obviously irrelevant chunks before the more expensive reranking stage often employing a cross-encoder transformer .",
+      "raw": "This initial stage helps remove obviously irrelevant chunks before the more expensive reranking stage often employing a cross-encoder transformer [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even in a small corpus, the BM25 ranking stage can serve as an extra filter with low false-negatives high recall performance to boost accuracy by discarding clearly irrelevant chunks before the more expensive rerank .",
+      "raw": "Even in a small corpus, the BM25 ranking stage can serve as an extra filter with low false-negatives high recall performance to boost accuracy by discarding clearly irrelevant chunks before the more expensive rerank [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Rerankers, typically cross-encoders, are often used to re-score the documents retrieved by cheaper initial IR systems because they are assumed to be more effective despite being expensive .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964453,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, experiments reveal a surprising trend where the best existing rerankers provide diminishing returns when scoring progressively more documents and actually degrade quality beyond a certain limit .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945854,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In fact, in this setting, rerankers can frequently assign high scores to documents with no lexical or semantic overlap with the query .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940946,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Cross-encoder rerankers are hard to distinguish when it comes to re-rerank SPLADE on MS MARCO .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916198,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Observations shift in the out-of-domain scenario, where both the type of model and the number of documents to re-rank have an impact on effectiveness .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943461,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditional cross-encoders remain very competitive even though GPT-4 demonstrates impressive zero-shot performance .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952485,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike traditional fact-based retrieval, rationale-based retrieval typically necessitates cross-encoding of query-document pairs using large language models, incurring substantial computational costs .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.899; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.899274,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rabtriever optimizes the teacher's quadratic complexity on the document length to linear, verified both theoretically and empirically .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969903,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Our findings indicate that cross-encoder re-rankers can efficiently be improved without additional computational burden and extra steps in the pipeline by explicitly adding the output of the first-stage ranker to the model input .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961554,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Point-of-Interest (POI) reranking in local search must model query-conditioned tradeoffs among lexical semantics, geospatial proximity, and numerical quality signals such as rating and review count, while remaining practical under real-time serving constraints .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.902569,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "H2CE then applies a two-stage architecture: Stage 1 scores all candidates pointwise for scalable filtering, and Stage 2 performs head-to-head pairwise comparison among the top-$K$ candidates with Copeland aggregation, making fine-grained relative tradeoffs explicit while reducing pairwise cost from O(N^2) to O(N+K(K-1)) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962554,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Retrieval-augmented generation commonly serves separate models for reranking and answering, duplicating model residency and passage processing .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.866; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.866283,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Glance achieves nDCG@10 of 0.741 on SciFact and 0.345 on NFCorpus, compared with 0.721 and 0.326 for bge-reranker-v2-m3 .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.883; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.883282,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In a scaling study, reranking quality keeps rising up to 200 candidates (43k tokens) scored from one shared prefill, where it exceeds the cross-encoder by 0.058 nDCG@10 .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964849,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In many RAG setups, the initial embedding search often combined with Okapi BM25 retrieval and ranking is used as a TF-IDF based fast filtering stage to quickly narrow down the top-K candidate set from a large corpus .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.890; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.889813,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This initial stage helps remove obviously irrelevant chunks before the more expensive reranking stage often employing a cross-encoder transformer .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even in a small corpus, the BM25 ranking stage can serve as an extra filter with low false-negatives high recall performance to boost accuracy by discarding clearly irrelevant chunks before the more expensive rerank .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933738,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "title": "The 6 Pillars of the AWS Well-Architected Framework",
+  "url": "https://aws.amazon.com/blogs/apn/the-6-pillars-of-the-aws-well-architected-framework/",
+  "snippet": "May 15, 2018 ... When building technology solutions on Amazon Web Services (AWS), if you neglect the six pillars of operational excellence, security, reliability ...\n...\nystems. This allows you to focus on the other aspects of design, such as functional requirements. The AWS Well-Architected Framework helps cloud architects build the most secure, high-performing, resilient, and efficient infrastructure possible for their applications. The framework provides a consistent approach for customers an",
+  "full_content": "May 15, 2018 ... When building technology solutions on Amazon Web Services (AWS), if you neglect the six pillars of operational excellence, security, reliability ...\n...\nystems. This allows you to focus on the other aspects of design, such as functional requirements. The AWS Well-Architected Framework helps cloud architects build the most secure, high-performing, resilient, and efficient infrastructure possible for their applications. The framework provides a consistent approach for customers and AWS Partners to evaluate architectures, and provides guidance to implement designs that scale with your application needs over time. In this post, we provide an overview of the Well-Architected Framework’s six pillars and explore design principles and best practices. You can find more details—including definitions, FAQs, and resources—in each pillar’s whitepaper we \n...\nthe foundation is not solid, structural problems can undermine the integrity and function of the building. When building technology solutions on Amazon Web Services (AWS), if you neglect the six pillars of operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability, it can become challenging to build a system that delivers on your expectations and requirements. Incorporating these pillars into your architecture helps produce stable and efficient systems. This allows you to focus on the other aspects of design, such as functional requirements. The AWS Well-Architected Framework helps cloud architects build the most secure, high-performing, resi\n...\nThe 6 Pillars of the AWS Well-Architected Framework | AWS Partner Network (APN) Blog Skip to Main Content AWS Partner Network (APN) Blog The 6 Pillars of the AWS Well-Architected Framework Editor’s note: This post was updated in February 2022 to reflect the most current information. By Seth Eliot, Principal Reliability Solutions Architect – AWS Well-Architected By Lara Valverde – Product Marketing Leader – AWS Well-Architected Creating a software system is a lot like constructing a building. If the foundation is not solid, structural problems can undermine the integrity and function of the building. When building technology solutions on Amazon Web Services (AWS), if you neglect the six pilla",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The 6 Pillars of the AWS Well-Architected Framework",
+   "source": "https://aws.amazon.com/blogs/apn/the-6-pillars-of-the-aws-well-architected-framework/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "The 6 Pillars of the AWS Well-Architected Framework",
+  "url": "https://aws.amazon.com/blogs/apn/the-6-pillars-of-the-aws-well-architected-framework/",
+  "snippet": "May 15, 2018 ... When building technology solutions on Amazon Web Services (AWS), if you neglect the six pillars of operational excellence, security, reliability ...\n...\nThe 6 Pillars of the AWS Well-Architected Framework | AWS Partner Network (APN) Blog Skip to Main Content AWS Partner Network (APN) Blog The 6 Pillars of the AWS Well-Architected Framework Editor’s note: This post was updated in February 2022 to reflect the most current information. By Seth Eliot, Principal Reliability Solutions",
+  "full_content": "May 15, 2018 ... When building technology solutions on Amazon Web Services (AWS), if you neglect the six pillars of operational excellence, security, reliability ...\n...\nThe 6 Pillars of the AWS Well-Architected Framework | AWS Partner Network (APN) Blog Skip to Main Content AWS Partner Network (APN) Blog The 6 Pillars of the AWS Well-Architected Framework Editor’s note: This post was updated in February 2022 to reflect the most current information. By Seth Eliot, Principal Reliability Solutions Architect – AWS Well-Architected By Lara Valverde – Product Marketing Leader – AWS Well-Architected Creating a software system is a lot like constructing a building. If the foundation is not solid, structural problems can undermine the integrity and function of the building. When building technology solutions on Amazon Web Services (AWS), if you neglect the six pilla\n...\nystems. This allows you to focus on the other aspects of design, such as functional requirements. The AWS Well-Architected Framework helps cloud architects build the most secure, high-performing, resilient, and efficient infrastructure possible for their applications. The framework provides a consistent approach for customers and AWS Partners to evaluate architectures, and provides guidance to implement designs that scale with your application needs over time. In this post, we provide an overview of the Well-Architected Framework’s six pillars and explore design principles and best practices. You can find more details—including definitions, FAQs, and resources—in each pillar’s whitepaper we \n...\nw of the Well-Architected Framework’s six pillars and explore design principles and best practices. You can find more details—including definitions, FAQs, and resources—in each pillar’s whitepaper we link to below. Read the full Well-Architected whitepaper >> 1. Operational Excellence The Operational Excellence pillar includes the ability to support development and run workloads effectively, gain insight into their operation, and continuously improve supporting processes and procedures to delivery business value. You can find prescriptive guidance on implementation in the Operational Excellence Pillar whitepaper . Design Principles There are five design principles for operational excellence ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The 6 Pillars of the AWS Well-Architected Framework",
+   "source": "https://aws.amazon.com/blogs/apn/the-6-pillars-of-the-aws-well-architected-framework/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "The Five Pillars of the Framework - AWS Well-Architected Framework",
+  "url": "https://wa.aws.amazon.com/wellarchitected/2020-07-02T19-33-23/wat.pillars.wa-pillars.en.html",
+  "snippet": "When architecting technology solutions, if you neglect the five pillars of operational excellence, security, reliability, performance efficiency, and cost ...\n...\nThe Five Pillars of the Framework - AWS Well-Architected Framework AWS Well-Architected Framework The Five Pillars of the Framework This content is outdated. This version of the Well-Architected Framework is now found at: https://docs.aws.amazon.com/en_us/wellarchitected/2022-03-31/framework/the-pillars-of-the-framework.html The Five P",
+  "full_content": "When architecting technology solutions, if you neglect the five pillars of operational excellence, security, reliability, performance efficiency, and cost ...\n...\nThe Five Pillars of the Framework - AWS Well-Architected Framework AWS Well-Architected Framework The Five Pillars of the Framework This content is outdated. This version of the Well-Architected Framework is now found at: https://docs.aws.amazon.com/en_us/wellarchitected/2022-03-31/framework/the-pillars-of-the-framework.html The Five Pillars of the Framework Creating a software system is a lot like constructing a building. If the foundation is not solid, structural problems can undermine the integrity and function of the building. When architecting technology solutions, if you neglect the five pillars of operational excellence, security , reliability , performance efficiency , and cost optimization , it can become challenging to build a system that delivers on your expectations and requirements. Incorporating these pillars into your architecture will help you produce stable and efficient systems. This will allow you to focus on the other aspects of design, such as functional requirements. Operational Excellence Security Reliability Performance Efficiency Cost Optimization",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The Five Pillars of the Framework - AWS Well-Architected Framework",
+   "source": "https://wa.aws.amazon.com/wellarchitected/2020-07-02T19-33-23/wat.pillars.wa-pillars.en.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "manishknema/aws-well-architected-handbook",
+  "url": "https://github.com/manishknema/aws-well-architected-handbook",
+  "snippet": "Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns\n...\nGitHub - manishknema/aws-well-architected-handbook: Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refres",
+  "full_content": "Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns\n...\nGitHub - manishknema/aws-well-architected-handbook: Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date .gitignore .gitignore AWS_Well_Architected_handbook.md AWS_Well_Architected_handbook.md modern-data-arch-11.png modern-data-arch-11.png View all files About Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "manishknema/aws-well-architected-handbook",
+   "source": "https://github.com/manishknema/aws-well-architected-handbook",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+  "url": "https://github.com/anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+  "snippet": "A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool.\n...\ncklist. It surfaces risk and forces you to justify decisions. There are six pillars. Sustainability (added in 2021) is the one most people forget, and scalability is not a pillar at all; it lives within Reliability. Even a single S3 bucket generates meaningful architectural questions across all six pillars. The framewor",
+  "full_content": "A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool.\n...\ncklist. It surfaces risk and forces you to justify decisions. There are six pillars. Sustainability (added in 2021) is the one most people forget, and scalability is not a pillar at all; it lives within Reliability. Even a single S3 bucket generates meaningful architectural questions across all six pillars. The framework gives teams a common language for risk, cost, resilience, security, and business value. It turns cloud architecture from opinion-based design into structured, evidence-based decision-making. Skills Demonstrated AWS Well-Architected Framework (all six pillars) and the AWS Well-Architected Tool Amazon S3 architecture: encryption, access control, versioning, lifecycle policies,\n...\nhind each trade-off. Workload under review: a secure S3 bucket with server-side encryption, deployed in a single region and treated as a production workload for the purpose of the review. Tooling: AWS Well-Architected Tool (workload definition, pillar-by-pillar review, risk identification, improvement plan, milestone tracking). What I Did Defined the workload in the AWS Well-Architected Tool, capturing its environment, region, and business context. Reviewed the workload against all six pillars , answering the framework's questions honestly rather than aspirationally. Identified risks and let the tool classify them by severity (High, Medium, Low). Generated an improvement plan that prioritise\n...\n answering the framework's questions honestly rather than aspirationally. Identified risks and let the tool classify them by severity (High, Medium, Low). Generated an improvement plan that prioritises high-risk items and maps each to AWS best practices. Saved a milestone (\"Initial Architecture Review\") to baseline the workload so future reviews can measure real progress. The Six Pillars Applied to an S3 Workload The value of the framework is that it turns a simple storage bucket into a series of pointed questions. These are the areas I assessed for each pillar. 1. Operational Excellence Is activity visible through CloudTrail and CloudWatch (logging, metrics, alerts)? Can the workload be red",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+   "source": "https://github.com/anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+  "url": "https://github.com/anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+  "snippet": "A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool.\n...\nGitHub - anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence: A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool. · GitHub Skip to content You signed in with another tab o",
+  "full_content": "A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool.\n...\nGitHub - anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence: A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commi\n...\nh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date README.md README.md View all files Repository files navigation AWS Well-Architected Framework Review: Architecting for Excellence A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool. Overview Most engineers treat an architecture review as a security review. This challenge proved that assumption wrong. The objective was to take a pre-deployed, encrypted S3 storage workl\n...\nhind each trade-off. Workload under review: a secure S3 bucket with server-side encryption, deployed in a single region and treated as a production workload for the purpose of the review. Tooling: AWS Well-Architected Tool (workload definition, pillar-by-pillar review, risk identification, improvement plan, milestone tracking). What I Did Defined the workload in the AWS Well-Architected Tool, capturing its environment, region, and business context. Reviewed the workload against all six pillars , answering the framework's questions honestly rather than aspirationally. Identified risks and let the tool classify them by severity (High, Medium, Low). Generated an improvement plan that prioritise",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+   "source": "https://github.com/anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "AWS Well-Architected Framework",
+  "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/framework/wellarchitected-framework.pdf",
+  "snippet": "Nov 16, 2026 ... Page 1. Framework. AWS Well-Architected Framework. Copyright © 2026 Amazon Web Services, Inc. and/or its affiliates. All rights reserved. Page 2 ...",
+  "full_content": "Nov 16, 2026 ... Page 1. Framework. AWS Well-Architected Framework. Copyright © 2026 Amazon Web Services, Inc. and/or its affiliates. All rights reserved. Page 2 ...",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWS Well-Architected Framework",
+   "source": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/framework/wellarchitected-framework.pdf",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "AWS Well-Architected Framework",
+  "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/framework/wellarchitected-framework.pdf",
+  "snippet": "Nov 16, 2026 ... All other trademarks not owned by Amazon are the property of their respective owners, who may or may not be affiliated with, connected to, or.",
+  "full_content": "Nov 16, 2026 ... All other trademarks not owned by Amazon are the property of their respective owners, who may or may not be affiliated with, connected to, or.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWS Well-Architected Framework",
+   "source": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/framework/wellarchitected-framework.pdf",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

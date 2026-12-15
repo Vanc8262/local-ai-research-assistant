@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 18,
+    "uncited": 1,
+    "supported": 17,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.944,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 21,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 22,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "When there are no partitions, systems can achieve both high consistency and availability.",
+      "after": "When there are no partitions, systems can achieve both high consistency and availability [3].",
+      "reason": "The passage states that when partitions are absent, systems can achieve high consistency and availability through advances in partition recovery."
+    }
+  ]
+}

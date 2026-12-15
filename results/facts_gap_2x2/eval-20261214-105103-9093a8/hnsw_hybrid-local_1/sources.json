@@ -1,0 +1,236 @@
+[
+ {
+  "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+  "url": "http://arxiv.org/abs/1603.09320v4",
+  "snippet": "We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable hierarchy (Hierarchical NSW, HNSW). The proposed solution is fully graph-based, without any need for additional search structures, which are typically used at the coarse search stage of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the",
+  "full_content": "We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable hierarchy (Hierarchical NSW, HNSW). The proposed solution is fully graph-based, without any need for additional search structures, which are typically used at the coarse search stage of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the stored elements. The maximum layer in which an element is present is selected randomly with an exponentially decaying probability distribution. This allows producing graphs similar to the previously studied Navigable Small World (NSW) structures while additionally having the links separated by their characteristic distance scales. Starting search from the upper layer together with utilizing the scale separation boosts the performance compared to NSW and allows a logarithmic complexity scaling. Additional employment of a heuristic for selecting proximity graph neighbors significantly increases performance at high recall and in case of highly clustered data. Performance evaluation has demonstrated that the proposed general metric space search index is able to strongly outperform previous opensource state-of-the-art vector-only approaches. Similarity of the algorithm to the skip list structure allows straightforward balanced distributed implementation.\n...\niew a PDF of the paper titled Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs, by Yu. A. Malkov and 1 other authors View PDF Abstract: We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable hierarchy (Hierarchical NSW, HNSW). The proposed solution is fully graph-based, without any need for additional search structures, which are typically used at the coarse search stage of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the stored \n...\n[1603.09320v4] Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Data Structures and Algorithms arXiv:1603.09320v4 (cs) [Submitted on 30 Mar 2016 ( v1 ), last revised 14 Aug 2018 (this version, v4)] Title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs Authors: Yu. A. Malkov , D. A. Yashunin View a PDF of the paper titled Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs, by Yu. A. Malkov and 1 other authors View PDF Abstract: We prese\n...\nge of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the stored elements. The maximum layer in which an element is present is selected randomly with an exponentially decaying probability distribution. This allows producing graphs similar to the previously studied Navigable Small World (NSW) structures while additionally having the links separated by their characteristic distance scales. Starting search from the upper layer together with utilizing the scale separation boosts the performance compared to NSW and allows a logarithmic complexity scaling. Addition",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+   "source": "http://arxiv.org/abs/1603.09320v4",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+  "url": "https://huggingface.co/papers/1603.09320",
+  "snippet": "We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable hierarchy (Hierarchical NSW, HNSW). The proposed solution is fully graph-based, without any need for additional search structures, which are typically used at the coarse search stage of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the",
+  "full_content": "We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable hierarchy (Hierarchical NSW, HNSW). The proposed solution is fully graph-based, without any need for additional search structures, which are typically used at the coarse search stage of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the stored elements. The maximum layer in which an element is present is selected randomly with an exponentially decaying probability distribution. This allows producing graphs similar to the previously studied Navigable Small World (NSW) structures while additionally having the links separated by their characteristic distance scales. Starting search from the upper layer together with utilizing the scale separation boosts the performance compared to NSW and allows a logarithmic complexity scaling. Additional employment of a heuristic for selecting proximity graph neighbors significantly increases performance at high recall and in case of highly clustered data. Performance evaluation has demonstrated that the proposed general metric space search index is able to strongly outperform previous opensource state-of-the-art vector-only approaches. Similarity of the algorithm to the skip list structure allows straightforward balanced distributed implementation.\n...\nerformance and scalability. Generated by Qwen/Qwen2.5-Coder-32B-Instruct We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable hierarchy ( Hierarchical NSW , HNSW ). The proposed solution is fully graph-based, without any need for additional search structures, which are typically used at the coarse search stage of the most proximity graph techniques. Hierarchical NSW incrementally builds a multi-layer structure consisting from hierarchical set of proximity graphs (layers) for nested subsets of the stored elements. The maximum layer in which an element is present is selected randomly with an exponentially decaying proba\n...\nPaper page - Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs Papers arxiv:1603.09320 Copy markdown Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs Published on Mar 30, 2016 Upvote 1 Authors: Yu. A. Malkov , D. A. Yashunin Abstract A new graph-based approach, Hierarchical NSW (HNSW), enhances K-nearest neighbor search by using a multi-layer hierarchical structure, achieving superior performance and scalability. Generated by Qwen/Qwen2.5-Coder-32B-Instruct We present a new approach for the approximate K-nearest neighbor search based on navigable small world graphs with controllable\n...\nfrom hierarchical set of proximity graphs (layers) for nested subsets of the stored elements. The maximum layer in which an element is present is selected randomly with an exponentially decaying probability distribution. This allows producing graphs similar to the previously studied Navigable Small World (NSW) structures while additionally having the links separated by their characteristic distance scales. Starting search from the upper layer together with utilizing the scale separation boosts the performance compared to NSW and allows a logarithmic complexity scaling. Additional employment of a heuristic for selecting proximity graph neighbors significantly increases performance at high rec",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+   "source": "https://huggingface.co/papers/1603.09320",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Fast Approximate Search: HNSW - Qdrant",
+  "url": "https://qdrant.tech/course/beginners/module-2/hnsw/",
+  "snippet": "Learn how the HNSW graph index makes search over millions of vectors fast, and what recall you trade for that speed.\n...\nFast Approximate Search: HNSW - Qdrant Qdrant Academy Qdrant Beginner Course Module 2: First Principles of Vector Search Fast Approximate Search: HNSW Copy as Markdown Module 2 Fast Approximate Search: HNSW Searching millions of vectors by computing similarity against every single one (brute force) is slow. Qdrant uses HNSW (Hierarchical Navigable Small World), a graph-based a",
+  "full_content": "Learn how the HNSW graph index makes search over millions of vectors fast, and what recall you trade for that speed.\n...\nFast Approximate Search: HNSW - Qdrant Qdrant Academy Qdrant Beginner Course Module 2: First Principles of Vector Search Fast Approximate Search: HNSW Copy as Markdown Module 2 Fast Approximate Search: HNSW Searching millions of vectors by computing similarity against every single one (brute force) is slow. Qdrant uses HNSW (Hierarchical Navigable Small World), a graph-based approximate nearest neighbor (ANN) index that makes large-scale search fast at a small, measurable recall cost. How HNSW Works Graph structure : Each vector is a node. Nodes are connected to their nearest neighbors by bidirectional edges, forming a navigable graph. Hierarchical layers : The graph has multiple layers. The\n...\norks Graph structure : Each vector is a node. Nodes are connected to their nearest neighbors by bidirectional edges, forming a navigable graph. Hierarchical layers : The graph has multiple layers. The top layer has few nodes and long-range connections. Lower layers are denser with short-range connections. Search by traversal : Query entry starts at the top layer. The search “jumps” through neighbors, zooming in on the region of interest at each layer. Approximate, not exact : HNSW trades some recall (see below) for massive speed gains. Whether that trade-off is worth it depends on your data and queries, so measure recall on queries representative of your actual workload rather than assuming \n...\ncall (see below) for massive speed gains. Whether that trade-off is worth it depends on your data and queries, so measure recall on queries representative of your actual workload rather than assuming it. Tunable Parameters HNSW exposes three tunable parameters: m , ef_construct , and hnsw_ef . They balance search speed, recall (the fraction of true nearest neighbors found), memory usage, and indexing time. Defaults work well for most use cases, so tune them only after benchmarking a real recall or latency gap. This course won’t cover tuning in detail; see the Qdrant Essentials Course when you’re ready. Real-world queries often combine similarity with metadata filters. Qdrant applies these fi",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Fast Approximate Search: HNSW - Qdrant",
+   "source": "https://qdrant.tech/course/beginners/module-2/hnsw/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "A Comparative Study of HNSW Implementations for Scalable Approximate Nearest Neighbor Search",
+  "url": "https://doi.org/10.36227/techrxiv.175321947.71782908/v1",
+  "snippet": "Hierarchical Navigable Small World (HNSW) graphs are among the most widely adopted algorithms for an approximate nearest neighbor (ANN) search in high-dimensional data, supporting applications across machine learning, recommendation, and computer vision. Multiple open source libraries including FAISS-HNSW, HNSWlib, and NMSLIB-HNSW implement HNSW with different design choices and performance characteristics, yet comprehensive comparisons between them remain limited. This paper presents an empiric",
+  "full_content": "Hierarchical Navigable Small World (HNSW) graphs are among the most widely adopted algorithms for an approximate nearest neighbor (ANN) search in high-dimensional data, supporting applications across machine learning, recommendation, and computer vision. Multiple open source libraries including FAISS-HNSW, HNSWlib, and NMSLIB-HNSW implement HNSW with different design choices and performance characteristics, yet comprehensive comparisons between them remain limited. This paper presents an empirical benchmarking study of these three libraries, systematically varying the size of the data set, the vector dimension, and key HNSW parameters (ef_construction and M). We evaluated each library on four critical metrics: indexing time, memory usage, query latency, and recall. Our results reveal distinct trade-offs: NMSLIB-HNSW provides the fastest index construction and highest recall, but suffers from significantly slower query times at scale. FAISS-HNSW offers the most balanced overall performance, while HNSWlib excels in smaller-scale settings. All benchmarks were conducted on CPU-based synthetic in-memory datasets. The findings offer actionable guidance for practitioners selecting and tuning HNSW libraries for varied deployment scenarios.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "A Comparative Study of HNSW Implementations for Scalable Approximate Nearest Neighbor Search",
+   "source": "https://doi.org/10.36227/techrxiv.175321947.71782908/v1",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Approximate Nearest Neighbor Search using HNSW Index",
+  "url": "https://docs.vespa.ai/en/approximate-nn-hnsw.html",
+  "snippet": "Vespa implements a modified version of the Hierarchical Navigable Small World (HNSW) graph algorithm paper. The implementation in Vespa supports: Filteri…\n...\nRedirecting… Redirecting… Click here if you are not redirected.",
+  "full_content": "Vespa implements a modified version of the Hierarchical Navigable Small World (HNSW) graph algorithm paper. The implementation in Vespa supports: Filteri…\n...\nRedirecting… Redirecting… Click here if you are not redirected.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Approximate Nearest Neighbor Search using HNSW Index",
+   "source": "https://docs.vespa.ai/en/approximate-nn-hnsw.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "asad-mj/micro-vectordb",
+  "url": "https://github.com/asad-mj/micro-vectordb",
+  "snippet": "High-performance approximate nearest neighbor (ANN) vector database built from scratch featuring multi-layer HNSW graph indexing and 8-bit scalar quantization (4x memory compression).\n...\ncom/asad-mj/micro-vectordb.git](https://github.com/asad-mj/micro-vectordb.git) cd micro-vectordb pip install -r requirements.txt python -m pytest tests/ -v # Start REST API Server uvicorn main:app --reload --port 8000 # Launch Interactive Benchmark Workbench streamlit run app.py About High-performance approxima",
+  "full_content": "High-performance approximate nearest neighbor (ANN) vector database built from scratch featuring multi-layer HNSW graph indexing and 8-bit scalar quantization (4x memory compression).\n...\ncom/asad-mj/micro-vectordb.git](https://github.com/asad-mj/micro-vectordb.git) cd micro-vectordb pip install -r requirements.txt python -m pytest tests/ -v # Start REST API Server uvicorn main:app --reload --port 8000 # Launch Interactive Benchmark Workbench streamlit run app.py About High-performance approximate nearest neighbor (ANN) vector database built from scratch featuring multi-layer HNSW graph indexing and 8-bit scalar quantization (4x memory compression). Topics algorithm fastapi hnsw information-retrieval machine-learning numpy quantization vector-database Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Lan\n...\n/asad-mj/micro-vectordb.git) cd micro-vectordb pip install -r requirements.txt python -m pytest tests/ -v # Start REST API Server uvicorn main:app --reload --port 8000 # Launch Interactive Benchmark Workbench streamlit run app.py About High-performance approximate nearest neighbor (ANN) vector database built from scratch featuring multi-layer HNSW graph indexing and 8-bit scalar quantization (4x memory compression). Topics algorithm fastapi hnsw information-retrieval machine-learning numpy quantization vector-database Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - asad-mj/micro-vectordb: High-performance approximate nearest neighbor (ANN) vector database built from scratch featuring multi-layer HNSW graph indexing and 8-bit scalar quantization (4x memory compression). · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 26 Commits 26 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflow",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "asad-mj/micro-vectordb",
+   "source": "https://github.com/asad-mj/micro-vectordb",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Rewind-HNSW: Memory-Efficient Rewindable HNSW",
+  "url": "https://arxiv.org/abs/2612.03064",
+  "snippet": "Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for querying earlier states of an evolving vector collection, such as agent memory services whose revisions need to be inspected or rolled back. However, providing such versioning support in HNSW is non-trivial: search follows graph topology which is rewired by vector inserts and replacements, so searching for an earlier version",
+  "full_content": "Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for querying earlier states of an evolving vector collection, such as agent memory services whose revisions need to be inspected or rolled back. However, providing such versioning support in HNSW is non-trivial: search follows graph topology which is rewired by vector inserts and replacements, so searching for an earlier version requires that version's topology, not only visible vectors. Existing approaches often keep a full index per version or per update, which bloat memory usage and add non-trivial performance overhead. We present Rewind-HNSW, a memory-efficient, multi-version HNSW index that retains high query performance. The key idea is to version the graph at the granularity of individual adjacency lists. Rewind-HNSW stores each vector and its latest adjacency list only once, and rolls back to older versions on demand using reverse deltas that store older adjacency lists as differences from newer ones. Each historical query traverses exactly the graph of its target version. Rewind-HNSW uses on average 86.9% less memory than prior approaches on various datasets, while retaining high performance for querying the latest index version.\n...\nimental) Abstract: Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for querying earlier states of an evolving vector collection, such as agent memory services whose revisions need to be inspected or rolled back. However, providing such versioning support in HNSW is non-trivial: search follows graph topology which is rewired by vector inserts and replacements, so searching for an earlier version requires that version's topology, not only visible vectors. Existing approaches often keep a full index per version or per update, which bloat memory usage and add non-trivial perf\n...\n[2612.03064] Rewind-HNSW: Memory-Efficient Rewindable HNSW Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Databases arXiv:2612.03064 (cs) [Submitted on 2 Dec 2026] Title: Rewind-HNSW: Memory-Efficient Rewindable HNSW Authors: Victor Harry Shea , Qi Chen , Baotong Lu , Qianxi Zhang , Tianzheng Wang , Kaisong Huang View a PDF of the paper titled Rewind-HNSW: Memory-Efficient Rewindable HNSW, by Victor Harry Shea and 5 other authors View PDF HTML (experimental) Abstract: Hierarchical navigable small world (HNSW) indexes are widely used for in-memory approximate nearest neighbor search. Increasingly, many applications also require support for queryin\n...\n an earlier version requires that version's topology, not only visible vectors. Existing approaches often keep a full index per version or per update, which bloat memory usage and add non-trivial performance overhead. We present Rewind-HNSW, a memory-efficient, multi-version HNSW index that retains high query performance. The key idea is to version the graph at the granularity of individual adjacency lists. Rewind-HNSW stores each vector and its latest adjacency list only once, and rolls back to older versions on demand using reverse deltas that store older adjacency lists as differences from newer ones. Each historical query traverses exactly the graph of its target version. Rewind-HNSW use",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Rewind-HNSW: Memory-Efficient Rewindable HNSW",
+   "source": "https://arxiv.org/abs/2612.03064",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "REWEAVE: Online Learning for Workload-Adaptive HNSW Indexes",
+  "url": "https://arxiv.org/abs/2611.16060",
+  "snippet": "Vector databases rely on Hierarchical Navigable Small World (HNSW) indexes for similarity search, but a graph built from data alone can be poorly matched to a skewed or changing query workload. We present REWEAVE (Reward-Guided Rewiring of Vector Graphs), an online index-maintenance method that learns edge utility from query feedback and periodically rewires the bottom layer within the original per-node degree cap. The method supports sparse exact-neighbor feedback combined with self-labels, and",
+  "full_content": "Vector databases rely on Hierarchical Navigable Small World (HNSW) indexes for similarity search, but a graph built from data alone can be poorly matched to a skewed or changing query workload. We present REWEAVE (Reward-Guided Rewiring of Vector Graphs), an online index-maintenance method that learns edge utility from query feedback and periodically rewires the bottom layer within the original per-node degree cap. The method supports sparse exact-neighbor feedback combined with self-labels, and standard HNSW serving without learning overhead once adaptation is disabled. Under explicit assumptions we prove value-estimation and graph-stabilization guarantees. Under stationary skew, REWEAVE improves held-out recall by up to 23.3 percentage points over HNSW. In comparisons with query-aware baselines on up to 100M vectors, it achieves up to 3.3x NGFix's query throughput at recall@100 of 0.80. On Amazon-ESCI with query drift, it increases stream recall@100 from 0.745 to 0.979 with 34% fewer search distance computations than frozen HNSW. These results illustrate the potential to improve retrieval quality and reduce search effort within an existing graph-degree budget, while incurring additional work during adaptation.\n...\ntract: Vector databases rely on Hierarchical Navigable Small World (HNSW) indexes for similarity search, but a graph built from data alone can be poorly matched to a skewed or changing query workload. We present REWEAVE (Reward-Guided Rewiring of Vector Graphs), an online index-maintenance method that learns edge utility from query feedback and periodically rewires the bottom layer within the original per-node degree cap. The method supports sparse exact-neighbor feedback combined with self-labels, and standard HNSW serving without learning overhead once adaptation is disabled. Under explicit assumptions we prove value-estimation and graph-stabilization guarantees. Under stationary skew, REW\n...\nls, and standard HNSW serving without learning overhead once adaptation is disabled. Under explicit assumptions we prove value-estimation and graph-stabilization guarantees. Under stationary skew, REWEAVE improves held-out recall by up to 23.3 percentage points over HNSW. In comparisons with query-aware baselines on up to 100M vectors, it achieves up to 3.3x NGFix's query throughput at recall@100 of 0.80. On Amazon-ESCI with query drift, it increases stream recall@100 from 0.745 to 0.979 with 34% fewer search distance computations than frozen HNSW. These results illustrate the potential to improve retrieval quality and reduce search effort within an existing graph-degree budget, while incurr\n...\n[2611.16060] REWEAVE: Online Learning for Workload-Adaptive HNSW Indexes Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Databases arXiv:2611.16060 (cs) [Submitted on 11 Nov 2026] Title: REWEAVE: Online Learning for Workload-Adaptive HNSW Indexes Authors: Minghao Li , Nick Koudas , Raghav Mittal View a PDF of the paper titled REWEAVE: Online Learning for Workload-Adaptive HNSW Indexes, by Minghao Li and 2 other authors View PDF HTML (experimental) Abstract: Vector databases rely on Hierarchical Navigable Small World (HNSW) indexes for similarity search, but a graph built from data alone can be poorly matched to a skewed or changing query workload.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "REWEAVE: Online Learning for Workload-Adaptive HNSW Indexes",
+   "source": "https://arxiv.org/abs/2611.16060",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "hyperskill-content/further-steps-with-qdrant",
+  "url": "https://github.com/hyperskill-content/further-steps-with-qdrant",
+  "snippet": "Qdrant optimization tasks: ANN vs. exact k-NN precision, HNSW ef tuning, and vector quantization trade-offs between speed, accuracy, and storage. Continues from https://hyperskill.org/projects/510, which covers the foundations.\n...\nGitHub - hyperskill-content/further-steps-with-qdrant: Qdrant optimization tasks: ANN vs. exact k-NN precision, HNSW ef tuning, and vector quantization trade-offs between speed, accuracy, and storage. Continues from https://hyperskill.org/projects/510, which covers th",
+  "full_content": "Qdrant optimization tasks: ANN vs. exact k-NN precision, HNSW ef tuning, and vector quantization trade-offs between speed, accuracy, and storage. Continues from https://hyperskill.org/projects/510, which covers the foundations.\n...\nGitHub - hyperskill-content/further-steps-with-qdrant: Qdrant optimization tasks: ANN vs. exact k-NN precision, HNSW ef tuning, and vector quantization trade-offs between speed, accuracy, and storage. Continues from https://hyperskill.org/projects/510, which covers the foundations. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last co\n...\nw. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 12 Commits 12 Commits Folders and files Name Name Last commit message Last commit date .github .github dataset dataset tasks tasks .gitignore .gitignore README.md README.md pyproject.toml pyproject.toml uv.lock uv.lock View all files Repository files navigation Introduction This project demonstrates the optimizations of Qdrant, a vector-first database, showcasing how to understand the search quality, balance search speed and accuracy, modify the index, and quantize the stored embeddings. Project Structure Here are the main starter directories and file\n...\nowcasing how to understand the search quality, balance search speed and accuracy, modify the index, and quantize the stored embeddings. Project Structure Here are the main starter directories and files in this repo: ├── .github/ │ └── PULL_REQUEST_TEMPLATE.md ├── tasks/ │ ├── task_1.md │ ├── task_2.md │ ├── task_3.md │ └── SOLUTION.md ├── dataset/ │ └── queries_embeddings.json ├── README.md ├── pyproject.toml ├── uv.lock └── .gitignore Setup This project uses uv to manage the Python environment and dependencies. Install uv if you don't have it yet (see the installation guide ) Install the project dependencies: uv sync Run your solution script for a task: uv run python <your_script>.py Tasks ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "hyperskill-content/further-steps-with-qdrant",
+   "source": "https://github.com/hyperskill-content/further-steps-with-qdrant",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "comptech-winter-school/image-finder",
+  "url": "https://github.com/comptech-winter-school/image-finder",
+  "snippet": "Search relevant images by text query, using CLIP/ruCLIP embedder and HNSW index\n...\n functions for user-friendly web-service faissindexer.py — contains FAISS indexer that stores image embeddings and searches nearest neighbors for given text embedding; dummyindexer.py — contains simple indexer that stores image embbeddings and searches nearest neighbors for given text embedding by one-vs-all comparison; hnsw_indexer.py — contains HNSW indexer that stores image embbeddings and searches nearest nei",
+  "full_content": "Search relevant images by text query, using CLIP/ruCLIP embedder and HNSW index\n...\n functions for user-friendly web-service faissindexer.py — contains FAISS indexer that stores image embeddings and searches nearest neighbors for given text embedding; dummyindexer.py — contains simple indexer that stores image embbeddings and searches nearest neighbors for given text embedding by one-vs-all comparison; hnsw_indexer.py — contains HNSW indexer that stores image embbeddings and searches nearest neighbors for given text embedding by approximate nearest neighbor search; embedder.py — contains wrapper-classes for different CLIP models; searchmodel.py — classes that connect indexers and CLIP embedders, load and store indexed images and their paths; CLIP_attention_maps.py — attenti\n...\nrary of algorithms for finding nearest neighbors in linear space. nmslib — cross-platform similarity search library. streamlit — open-source app framework, the fastest way to build and share data apps. torch — open source deep learning framework. Datasets: Cifar100; URL: https://www.cs.toronto.edu/%7Ekriz/cifar.html Unsplash; URL: https://unsplash.com/data Team Developers: Anna Glushkova, Vasiliy Dronov, Kirill Keller, Alexandr Minin, Maxim Mashtakov, Vladislav Kuznetsov, Dmitry Moskalev Team Lead: Dmitry Moskalev Mentors: Amir Uteuov, Vladimir Kilyazov. About Search relevant images by text query, using CLIP/ruCLIP embedder and HNSW index Topics computer-vision nlp transfer-learning Resource\n...\nGitHub - comptech-winter-school/image-finder: Search relevant images by text query, using CLIP/ruCLIP embedder and HNSW index · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 179 Commits 179 Commits Folders and files Name Name Last commit message Last commit date assets assets colabs colabs docs docs test test CLIP_attention_maps.py CLIP_attention_maps.py Dockerfile Dockerfile README.MD",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "comptech-winter-school/image-finder",
+   "source": "https://github.com/comptech-winter-school/image-finder",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "kunal190399/collectible-visual-search",
+  "url": "https://github.com/kunal190399/collectible-visual-search",
+  "snippet": "Field Index finds visually similar trading cards with Hugging Face ViT embeddings, FAISS HNSW, and FastAPI.\n...\nGitHub - kunal190399/collectible-visual-search: Field Index finds visually similar trading cards with Hugging Face ViT embeddings, FAISS HNSW, and FastAPI. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to re",
+  "full_content": "Field Index finds visually similar trading cards with Hugging Face ViT embeddings, FAISS HNSW, and FastAPI.\n...\nGitHub - kunal190399/collectible-visual-search: Field Index finds visually similar trading cards with Hugging Face ViT embeddings, FAISS HNSW, and FastAPI. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date demo demo docs docs tests tests ui ui .dockerignore .dockerignore .gitignore .gitignore Dockerfile \n...\n commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date demo demo docs docs tests tests ui ui .dockerignore .dockerignore .gitignore .gitignore Dockerfile Dockerfile README.md README.md demo_data.py demo_data.py encoder.py encoder.py requirements-vit.txt requirements-vit.txt requirements.txt requirements.txt retrieval.py retrieval.py searchctl.py searchctl.py service.py service.py View all files Repository files navigation Field Index Find visually similar collectible cards with a FastAPI service, Hugging Face ViT embeddings and a FAISS HNSW index. The browser interface supports image upload, ranked results and side-by-side comparison for catalogu\n...\nmilar collectible cards with a FastAPI service, Hugging Face ViT embeddings and a FAISS HNSW index. The browser interface supports image upload, ranked results and side-by-side comparison for catalogue review. Run locally python -m venv .venv source .venv/bin/activate python -m pip install -r requirements.txt uvicorn service:app --host 127.0.0.1 --port 8000 Open Field Index . The default demo descriptor works without downloading model weights. To run the ViT Tiny workflow shown in the screenshots, install the additional dependencies and restart with the encoder selected. python -m pip install -r requirements-vit.txt FIELD_ENCODER=WinKawaks/vit-tiny-patch16-224 uvicorn service:app --host 127.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "kunal190399/collectible-visual-search",
+   "source": "https://github.com/kunal190399/collectible-visual-search",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "shaebaratheon/vector-index-ann-engine",
+  "url": "https://github.com/shaebaratheon/vector-index-ann-engine",
+  "snippet": "Approximate Nearest Neighbor (ANN) vector indexing engine using HNSW graph algorithm in Python.\n...\nory 4 Commits 4 Commits Folders and files Name Name Last commit message Last commit date docs docs tests tests vector_index_ann_engine vector_index_ann_engine CHANGELOG.md CHANGELOG.md README.md README.md pyproject.toml pyproject.toml View all files Repository files navigation vector-index-ann-engine Approximate Nearest Neighbor (ANN) vector indexing engine using HNSW graph algorithm in Python. Ar",
+  "full_content": "Approximate Nearest Neighbor (ANN) vector indexing engine using HNSW graph algorithm in Python.\n...\nory 4 Commits 4 Commits Folders and files Name Name Last commit message Last commit date docs docs tests tests vector_index_ann_engine vector_index_ann_engine CHANGELOG.md CHANGELOG.md README.md README.md pyproject.toml pyproject.toml View all files Repository files navigation vector-index-ann-engine Approximate Nearest Neighbor (ANN) vector indexing engine using HNSW graph algorithm in Python. Architecture & Design This project implements a high-reliability distributed architecture designed for production workloads. Core Components hnsw_graph : Core subsystem handling specific domain logic, invariants, and performance guarantees. distance_metrics : Core subsystem handling specific domain lo\n...\ninvariants, and performance guarantees. index_serializer : Core subsystem handling specific domain logic, invariants, and performance guarantees. search_router : Core subsystem handling specific domain logic, invariants, and performance guarantees. dimension_reducer : Core subsystem handling specific domain logic, invariants, and performance guarantees. Testing and Verification Run the test suite via standard tooling. About Approximate Nearest Neighbor (ANN) vector indexing engine using HNSW graph algorithm in Python. Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - shaebaratheon/vector-index-ann-engine: Approximate Nearest Neighbor (ANN) vector indexing engine using HNSW graph algorithm in Python. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 4 Commits 4 Commits Folders and files Name Name Last commit message Last commit date docs docs tests tests vector_index_ann_engine vector_index_ann_engine CHANGELOG.md CHANGELOG.md README.md READM",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "shaebaratheon/vector-index-ann-engine",
+   "source": "https://github.com/shaebaratheon/vector-index-ann-engine",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "whoashish115/wintergreen",
+  "url": "https://github.com/whoashish115/wintergreen",
+  "snippet": "Vector search library built from scratch with exact and approximate nearest-neighbor indexes. Includes Flat, IVF, HNSW, Product Quantization, and K-Means implementations.\n...\n PyTorch only for the demo. Demo Search a folder of photos by describing them. All six indexes answer the same query, so their latency and accuracy sit side by side. python - m pip install - r demo / requirements.txt python demo / download_dataset.py python demo / generate_embeddings.py . / build.ps1 - RunDemo The indexes I",
+  "full_content": "Vector search library built from scratch with exact and approximate nearest-neighbor indexes. Includes Flat, IVF, HNSW, Product Quantization, and K-Means implementations.\n...\n PyTorch only for the demo. Demo Search a folder of photos by describing them. All six indexes answer the same query, so their latency and accuracy sit side by side. python - m pip install - r demo / requirements.txt python demo / download_dataset.py python demo / generate_embeddings.py . / build.ps1 - RunDemo The indexes Index Exact Idea FlatIndex ✅ Compare against every vector. Threads past 32k rows. IVFIndex ❌ Cluster the vectors, scan the nprobe nearest clusters. HNSWIndex ❌ Link each vector to its neighbours, walk the graph. ProductQuantizer ❌ 512 floats down to 8 bytes, distances from a lookup table. KMeans - Lloyd iteration with k-means++ seeding. FlatIndex always returns the true nea\n...\nouze and Schmid, Product Quantization , TPAMI 2011 - https://inria.hal.science/inria-00514462 Arthur and Vassilvitskii, k-means++ , SODA 2007 - https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf Radford et al., CLIP , 2021 - https://arxiv.org/abs/2103.00020 https://github.com/facebookresearch/faiss https://ann-benchmarks.com/ About Vector search library built from scratch with exact and approximate nearest-neighbor indexes. Includes Flat, IVF, HNSW, Product Quantization, and K-Means implementations. Topics algorithms cpp23 flat-search hnsw ivf k-means k-means-clustering nearest-neighbor-search product-quantization vector-search Resources Readme MIT license Activity Stars 22 stars W\n...\nA 2007 - https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf Radford et al., CLIP , 2021 - https://arxiv.org/abs/2103.00020 https://github.com/facebookresearch/faiss https://ann-benchmarks.com/ About Vector search library built from scratch with exact and approximate nearest-neighbor indexes. Includes Flat, IVF, HNSW, Product Quantization, and K-Means implementations. Topics algorithms cpp23 flat-search hnsw ivf k-means k-means-clustering nearest-neighbor-search product-quantization vector-search Resources Readme MIT license Activity Stars 22 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "whoashish115/wintergreen",
+   "source": "https://github.com/whoashish115/wintergreen",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ }
+]

@@ -1,0 +1,497 @@
+{
+  "summary": {
+    "statements": 18,
+    "cited": 18,
+    "uncited": 0,
+    "supported": 16,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.111,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "According to the CAP theorem, a distributed system (a network storing data across multiple physical or virtual nodes) can only deliver on two of three desired characteristics simultaneously: Consistency (C), Availability (A), and Partition tolerance (P) .",
+      "raw": "According to the CAP theorem, a distributed system (a network storing data across multiple physical or virtual nodes) can only deliver on two of three desired characteristics simultaneously: **Consistency (C), Availability (A), and Partition tolerance (P)** [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consistency: Every node in the system reflects the most recent write to any part of the system , meaning all nodes see the same data at the same time.",
+      "raw": "**Consistency:** Every node in the system reflects the most recent write to any part of the system [5], meaning all nodes see the same data at the same time.",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "*(Note: This is distinct from the consistency guaranteed in traditional ACID database transactions) .*",
+      "raw": "*(Note: This is distinct from the consistency guaranteed in traditional ACID database transactions) [3].*",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Availability: Every non-failing node must return a response to every received request, though it is not guaranteed to contain the most recent version of the data .",
+      "raw": "**Availability:** Every non-failing node must return a response to every received request, though it is not guaranteed to contain the most recent version of the data [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "*(Note: This definition differs from high availability in software architecture) .*",
+      "raw": "*(Note: This definition differs from high availability in software architecture) [3].*",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Partition tolerance: The system continues to operate despite an arbitrary number of message drops or delays (network partitions) occurring between nodes .",
+      "raw": "**Partition tolerance:** The system continues to operate despite an arbitrary number of message drops or delays (network partitions) occurring between nodes [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The \"Two-Out-Of-Three\" Misconception: While the theorem is often summarized as \"pick two\" out of consistency, availability, and partition tolerance, system creator Eric Brewer noted that this framing can be somewhat misleading .",
+      "raw": "**The \"Two-Out-Of-Three\" Misconception:** While the theorem is often summarized as \"pick two\" out of consistency, availability, and partition tolerance, system creator Eric Brewer noted that this framing can be somewhat misleading [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Network partitions are an inevitable reality in distributed networks rather than a feature a designer can simply \"choose\" not to have .",
+      "raw": "Network partitions are an inevitable reality in distributed networks rather than a feature a designer can simply \"choose\" not to have [3][5].",
+      "citations": [
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Therefore, the theorem fundamentally dictates that in the presence of a network partition (P), designers must trade off between consistency (C) and availability (A) .",
+      "raw": "Therefore, the theorem fundamentally dictates that **in the presence of a network partition (P), designers must trade off between consistency (C) and availability (A)** [3, 5].",
+      "citations": [
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When there are no partitions, systems can achieve both high consistency and availability .",
+      "raw": "When there are no partitions, systems can achieve both high consistency and availability [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "AP): NoSQL and distributed databases are often classified based on which of these trade-offs they prioritize during network partitions :",
+      "raw": "AP):** NoSQL and distributed databases are often classified based on which of these trade-offs they prioritize during network partitions [1]:",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "CP Databases: Deliver consistency and partition tolerance at the expense of availability .",
+      "raw": "**CP Databases:** Deliver consistency and partition tolerance at the expense of availability [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If a partition occurs, the system will make non-consistent nodes unavailable until the partition is resolved .",
+      "raw": "If a partition occurs, the system will make non-consistent nodes unavailable until the partition is resolved [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traditional RDBMS and some NoSQL systems (such as MongoDB and Redis) prioritize consistency .",
+      "raw": "Traditional RDBMS and some NoSQL systems (such as MongoDB and Redis) prioritize consistency [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "AP Databases: Deliver availability and partition tolerance at the expense of strict consistency .",
+      "raw": "**AP Databases:** Deliver availability and partition tolerance at the expense of strict consistency [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Systems like Apache Cassandra, CouchDB, and Riak ensure availability and performance during partitions, relying instead on eventual consistency .",
+      "raw": "Systems like Apache Cassandra, CouchDB, and Riak ensure availability and performance during partitions, relying instead on eventual consistency [2, 4, 5].",
+      "citations": [
+        "2",
+        "4",
+        "5"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Modern System Flexibilities: Many modern distributed databases offer flexible configuration options allowing users to tune consistency and availability levels depending on specific application requirements .",
+      "raw": "**Modern System Flexibilities:** Many modern distributed databases offer flexible configuration options allowing users to tune consistency and availability levels depending on specific application requirements [4, 5].",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, advances in partition recovery techniques and infrastructure (such as worldwide private fiber networks and GPS clock synchronization used by cloud services like Google Spanner) help minimize the frequency and impact of network partitions .",
+      "raw": "Furthermore, advances in partition recovery techniques and infrastructure (such as worldwide private fiber networks and GPS clock synchronization used by cloud services like Google Spanner) help minimize the frequency and impact of network partitions [3, 4, 5].",
+      "citations": [
+        "3",
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "According to the CAP theorem, a distributed system (a network storing data across multiple physical or virtual nodes) can only deliver on two of three desired characteristics simultaneously: Consistency (C), Availability (A), and Partition tolerance (P) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964662,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consistency: Every node in the system reflects the most recent write to any part of the system , meaning all nodes see the same data at the same time.",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.700; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.699942,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*(Note: This is distinct from the consistency guaranteed in traditional ACID database transactions) .*",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.736; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.736058,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Availability: Every non-failing node must return a response to every received request, though it is not guaranteed to contain the most recent version of the data .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951888,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "*(Note: This definition differs from high availability in software architecture) .*",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.730; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.729922,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Partition tolerance: The system continues to operate despite an arbitrary number of message drops or delays (network partitions) occurring between nodes .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957634,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The \"Two-Out-Of-Three\" Misconception: While the theorem is often summarized as \"pick two\" out of consistency, availability, and partition tolerance, system creator Eric Brewer noted that this framing can be somewhat misleading .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack pick two",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.903432,
+      "missing": [
+        "pick two"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Network partitions are an inevitable reality in distributed networks rather than a feature a designer can simply \"choose\" not to have .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.894; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.894226,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Network partitions are an inevitable reality in distributed networks rather than a feature a designer can simply \"choose\" not to have .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.796; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.796018,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Therefore, the theorem fundamentally dictates that in the presence of a network partition (P), designers must trade off between consistency (C) and availability (A) .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960871,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Therefore, the theorem fundamentally dictates that in the presence of a network partition (P), designers must trade off between consistency (C) and availability (A) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965737,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When there are no partitions, systems can achieve both high consistency and availability .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.666; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.666227,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "AP): NoSQL and distributed databases are often classified based on which of these trade-offs they prioritize during network partitions :",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.767; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.767194,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "CP Databases: Deliver consistency and partition tolerance at the expense of availability .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956843,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If a partition occurs, the system will make non-consistent nodes unavailable until the partition is resolved .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955457,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditional RDBMS and some NoSQL systems (such as MongoDB and Redis) prioritize consistency .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.274; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.274369,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "AP Databases: Deliver availability and partition tolerance at the expense of strict consistency .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.876; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.876323,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Systems like Apache Cassandra, CouchDB, and Riak ensure availability and performance during partitions, relying instead on eventual consistency .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.048 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.047786,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Systems like Apache Cassandra, CouchDB, and Riak ensure availability and performance during partitions, relying instead on eventual consistency .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.073 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.073087,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Systems like Apache Cassandra, CouchDB, and Riak ensure availability and performance during partitions, relying instead on eventual consistency .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.030 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.030466,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Modern System Flexibilities: Many modern distributed databases offer flexible configuration options allowing users to tune consistency and availability levels depending on specific application requirements .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.853; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.85338,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Modern System Flexibilities: Many modern distributed databases offer flexible configuration options allowing users to tune consistency and availability levels depending on specific application requirements .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963119,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, advances in partition recovery techniques and infrastructure (such as worldwide private fiber networks and GPS clock synchronization used by cloud services like Google Spanner) help minimize the frequency and impact of network partitions .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.323; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.323251,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, advances in partition recovery techniques and infrastructure (such as worldwide private fiber networks and GPS clock synchronization used by cloud services like Google Spanner) help minimize the frequency and impact of network partitions .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.343; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.343445,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, advances in partition recovery techniques and infrastructure (such as worldwide private fiber networks and GPS clock synchronization used by cloud services like Google Spanner) help minimize the frequency and impact of network partitions .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.022 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.021741,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

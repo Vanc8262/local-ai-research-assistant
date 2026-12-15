@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.917,
+    "dangling_citations": 0,
+    "doubted": 4,
+    "decider_errors": 0,
+    "decider_calls": 25,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 24,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "PyArrow implements strings using contiguous memory and dictionary encoding (such as for repeated country codes), which can reduce memory consumption by 5 to 10 times compared to traditional NumPy object arrays and run significantly faster .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.68, confidence 0.09); The passage explicitly confirms the mechanism (dictionary encoding and contiguous memory) and the comparative result (tiny fraction of memory vs NumPy object arrays) mentioned in the claim.; The source states PyArrow strings are 3.5 times more efficient, contradicting the claim's specific figure of 5 to 10 times reduction.; The passages confirm memory savings (5-10x) and the use of dictionary/contiguous memory, but they cite a different efficiency figure (3.5x) for speed rather than supporting the claim's assertion that it runs 'significantly faster' without specifying that figure, while also lacking specific citations for the exact '5 to 10 times' reduction phrasing in the context of speed directly."
+    }
+  ]
+}

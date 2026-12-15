@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 27,
+    "uncited": 0,
+    "supported": 24,
+    "partial": 3,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.889,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 26,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 25,
+    "uncited": 0,
+    "supported": 25,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 25,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Q8_0 is roughly 8 bits and is considered a near-lossless format where the difference from 16-bit is usually within noise .",
+      "after": "Q8_0 is roughly 8 bits and is considered a near-lossless format where the difference from 16-bit is usually within noise [4].",
+      "reason": "The source explicitly states that Q8_0 is a near-lossless format where the difference from 16-bit is usually within noise."
+    },
+    {
+      "action": "removed",
+      "before": "For most laptops, Q4_K_M is the sensible first pick due to its balance between size and quality .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.04, confidence 0.74); The passage explicitly states that for most laptops, Q4_K_M is the sensible first pick due to its balance between size and quality."
+    },
+    {
+      "action": "removed",
+      "before": "Testing a model for meeting summaries requires using Q4_K_M or higher to avoid dropping action items or merging people incorrectly .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.68, confidence 0.09); The source explicitly states that for testing a model for meeting summaries, one should use Q4_K_M or higher."
+    }
+  ]
+}

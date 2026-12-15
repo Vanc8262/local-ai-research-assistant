@@ -19,6 +19,7 @@
     python -m assistant eval --bench evals/bench_v1.toml --candidate gemma-e4b --split dev|test
                                                             a research bench run of one candidate; the test
                                                             split is capped and logged in results/bench_ledger.csv
+                                                            [--tavily-fallback]   dev only: Tavily tops up thin public searches
     python -m assistant rescore runs/eval-<id>               score a finished eval again from its saved reports
     python -m assistant referee runs/eval-<id> --bench evals/bench_v1.toml
                                                             judge an eval's reports with the pinned referee
@@ -358,6 +359,7 @@ def cmd_eval(settings, args) -> int:
 
 
 BENCH_MODES = ("local", "hybrid")   # the candidate, and Gemini as a reference row
+BENCH_DIAGNOSTIC_MODES = ("local-tavily", "hybrid-local")   # dev only; they split the facts gap by writer and search
 
 
 def _snapshot_options(args) -> dict:
@@ -439,16 +441,27 @@ def _bench_plan(settings, args) -> dict:
     if tier is None or tier.kind != "local":
         raise BenchRefused(f"candidate {args.candidate!r} runs on tier {ref.tier!r}, which is not a local tier in "
                            f"{args.config}")
-    other = [m for m in args.mode or [] if m not in BENCH_MODES]
+    diagnostic = [m for m in BENCH_DIAGNOSTIC_MODES if m in (args.mode or [])]
+    other = [m for m in args.mode or [] if m not in BENCH_MODES + BENCH_DIAGNOSTIC_MODES]
     if other:
-        raise BenchRefused(f"with --bench only local mode runs, plus hybrid as a reference row; not {', '.join(other)}")
+        raise BenchRefused(f"with --bench only local mode runs, plus hybrid as a reference row (and on dev, the "
+                           f"diagnostic modes {', '.join(BENCH_DIAGNOSTIC_MODES)}); not {', '.join(other)}")
     if spec.search != MODES["local"][1]:
         raise BenchRefused(f"the spec's search {spec.search!r} is not the local mode's {MODES['local'][1]!r}")
     split = args.split or "dev"
     test = split == "test"
     pre = bool(args.preflight)
+    if args.tavily_fallback and args.no_tavily:
+        raise BenchRefused("--tavily-fallback and --no-tavily contradict each other: one turns the Tavily top-up "
+                           "on, the other off")
+    if args.tavily_fallback and (test or pre):
+        raise BenchRefused("--tavily-fallback is a dev-only flag: it runs on --split dev, not on the test split "
+                           "or in a --preflight")
     if pre and args.split != "dev":
         raise BenchRefused("--preflight is a dev run; use --split dev")
+    if diagnostic and (test or pre):
+        raise BenchRefused(f"{', '.join(diagnostic)} are dev-only diagnostics: they run on --split dev, not on "
+                           "the test split or in a --preflight")
     if test or pre:
         changed = [flag for flag, value in (("--only", args.only), ("--verify-tier", args.verify_tier),
                                             ("--no-tavily", args.no_tavily), ("--replay-search", args.replay_search))
@@ -511,14 +524,16 @@ def _bench_plan(settings, args) -> dict:
                                  fetch=served_model_path)
     if warning:
         print(warning)
-    modes = ["local"] + (["hybrid"] if "hybrid" in (args.mode or []) and not pre else [])
+    modes = ["local"] + [m for m in ("hybrid", *BENCH_DIAGNOSTIC_MODES) if m in (args.mode or []) and not pre]
     named = lambda path: _repo_path(Path(path)) or Path(path).as_posix()
+    snapshot = "replay" if args.replay_search else "record" if args.record_search else None
     bench = {"version": spec.version, "split": split, "candidate": args.candidate, "candidate_key": key,
              "candidate_gguf_sha256": gguf_sha, "tree_clean": bool(commit) and not dirty,
              "question_files": {named(f): sha256_file(Path(f)) for f in files},
              "spec": {"path": named(spec_path), "sha256": sha256_file(spec_path)},
              "referee_prompt_version": PROMPT_VERSION, "referee_prompt_hash": PROMPT_HASH,
              "ledger": ledger_rel if test else None,
+             "search": {"tavily_fallback": _bench_fallback(spec, args), "snapshot": snapshot},
              "retest_reason": (getattr(args, "retest_reason", "") or "").strip()}
     return {"spec": spec, "tier": ref.tier, "questions": questions, "modes": modes, "test": test,
             "commit": commit, "bench": bench, "preflight": pre}
@@ -539,6 +554,11 @@ def _mark_error_command(eval_id: str) -> str:
             f"finish_attempt('{DEFAULT_LEDGER}', '{eval_id}', 'error')\"")
 
 
+def _bench_fallback(spec, args) -> bool:
+    """Whether the Tavily top-up is on: the spec says so, or a dev run asks for it (never with --no-tavily)."""
+    return bool((spec.tavily_fallback or args.tavily_fallback) and not args.no_tavily)
+
+
 def _bench_eval(settings, args, plan: dict) -> int:
     """Run the candidate. On the test split the attempt goes in the ledger before the first
     question, and is marked "error" if the eval raises or any of the candidate's own (local) runs
@@ -546,11 +566,13 @@ def _bench_eval(settings, args, plan: dict) -> int:
     or missed later. A ledger that can't be written (open in Excel) is reported with the command to
     run once it is closed; it never hides an exception from the eval itself."""
     spec, bench, ledger = plan["spec"], plan["bench"], Path(args.ledger)
-    settings.research.tavily_fallback = spec.tavily_fallback and not args.no_tavily
+    settings.research.tavily_fallback = _bench_fallback(spec, args)
     eval_id = new_run_id()
     attempt = f"eval-{eval_id}"
     if plan["preflight"]:
-        down = preflight.search_problems(settings)
+        down, warned = preflight.search_problems(settings)
+        for line in warned:
+            print(f"warning: {line}")
         if down:
             return _preflight_result(bench["candidate_key"], "", down)
     if plan["test"]:
@@ -1679,6 +1701,8 @@ def main(argv: list[str] | None = None) -> int:
     evaluate.add_argument("--runs", type=int, default=None, help="runs per question and mode (default 2)")
     evaluate.add_argument("--no-tavily", action="store_true",
                           help="never fall back to Tavily, even for these public questions")
+    evaluate.add_argument("--tavily-fallback", action="store_true",
+                          help="with --bench, dev split only: top up thin searches of public questions with Tavily")
     evaluate.add_argument("--no-reload", action="store_true",
                           help="keep the loaded model instead of reloading it before each question")
     evaluate.add_argument("--bench", default=None, metavar="SPEC",

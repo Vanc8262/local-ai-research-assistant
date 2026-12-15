@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.833,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "The overall performance and speedup of speculative decoding depend heavily on factors such as the draft model's latency , the chosen draft strategy , and the rate at which the target model accepts the proposed tokens .",
+      "after": "The overall performance and speedup of speculative decoding depend heavily on factors such as the draft model's latency and the chosen draft model [1][5][2].",
+      "reason": "The source confirms dependence on draft model latency and choice but does not mention the draft strategy or the acceptance rate of the target model.; The passage confirms that acceptance rates vary by task type, supporting the factor of 'rate at which the target model accepts', but does not explicitly mention the other factors like draft model latency or draft strategy in the provided text.; The passage mentions the trade-off between acceptance rate and decoding speed caused by the draft model's limited capacity, but does not explicitly list all three factors (draft latency, draft strategy, and target acceptance rate) mentioned in the claim.; Sources confirm the claim regarding draft model choice, latency, and acceptance rates, but no source explicitly mentions 'draft strategy' as a distinct factor affecting performance."
+    }
+  ]
+}

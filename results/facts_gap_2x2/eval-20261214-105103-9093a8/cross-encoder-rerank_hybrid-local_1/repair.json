@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.857,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 8,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Computational Cost: Because they cross-encode every candidate query-document pair, they introduce high computational overhead and latency.",
+      "after": "**Computational Cost:** Because they cross-encode every candidate query-document pair, they introduce high computational overhead and latency [4].",
+      "reason": "The passage explicitly states that cross-encoding query-document pairs incurs substantial computational costs."
+    }
+  ]
+}

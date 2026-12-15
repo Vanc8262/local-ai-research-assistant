@@ -1,0 +1,653 @@
+{
+  "summary": {
+    "statements": 28,
+    "cited": 28,
+    "uncited": 0,
+    "supported": 27,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.036,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Speculative decoding accelerates autoregressive LLM generation by having a small, fast draft mechanism propose several candidate tokens ahead of time, and then the full target model verifies all of them in a single parallel forward pass .",
+      "raw": "Speculative decoding accelerates autoregressive LLM generation by having a small, fast draft mechanism propose several candidate tokens ahead of time, and then the full target model verifies all of them in a single parallel forward pass [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This process reclaims memory bandwidth that one-token-at-a-time decoding wastes because standard decoding requires the GPU to read all model weights for every single token, leaving compute units mostly idle .",
+      "raw": "This process reclaims memory bandwidth that one-token-at-a-time decoding wastes because standard decoding requires the GPU to read all model weights for every single token, leaving compute units mostly idle [1][7].",
+      "citations": [
+        "1",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of running the large model to produce one token per forward pass, a fast draft model predicts the next several tokens and hands them to the large target model to score in parallel .",
+      "raw": "Instead of running the large model to produce one token per forward pass, a fast draft model predicts the next several tokens and hands them to the large target model to score in parallel [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Verification is much cheaper than generation because checking if a token belongs in a sequence requires only the output layer computation, whereas generating that token requires the full forward pass .",
+      "raw": "Verification is much cheaper than generation because checking if a token belongs in a sequence requires only the output layer computation, whereas generating that token requires the full forward pass [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A modern LLM might spend 80 percent of its compute on the forward pass and 20 percent on output layer calculations, meaning verification can happen 4 to 5 times cheaper than generation .",
+      "raw": "A modern LLM might spend 80 percent of its compute on the forward pass and 20 percent on output layer calculations, meaning verification can happen 4 to 5 times cheaper than generation [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By employing a fast, lightweight draft mechanism to propose sequences of candidate tokens and verifying them concurrently in a single forward pass of the larger target model, speculative decoding achieves 2x to 4x latency reductions .",
+      "raw": "By employing a fast, lightweight draft mechanism to propose sequences of candidate tokens and verifying them concurrently in a single forward pass of the larger target model, speculative decoding achieves 2x to 4x latency reductions [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The intuition behind the core idea is to \"draft first, verify after,\" where a much smaller and faster draft model proposes a handful of future tokens in one shot .",
+      "raw": "The intuition behind the core idea is to \"draft first, verify after,\" where a much smaller and faster draft model proposes a handful of future tokens in one shot [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Normally the target model computes one token per step, but during verification it processes the entire candidate sequence as known input in one forward pass, collapsing multiple serial weight loads into a single parallel load .",
+      "raw": "Normally the target model computes one token per step, but during verification it processes the entire candidate sequence as known input in one forward pass, collapsing multiple serial weight loads into a single parallel load [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The draft model plays the recall role by quickly proposing candidate tokens, while the target model plays the reranking role by making the authoritative call .",
+      "raw": "The draft model plays the recall role by quickly proposing candidate tokens, while the target model plays the reranking role by making the authoritative call [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The technique relies on a draft-target model pair where the draft model is a smaller, faster model that proposes a sequence of future tokens .",
+      "raw": "The technique relies on a draft-target model pair where the draft model is a smaller, faster model that proposes a sequence of future tokens [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of generating tokens one-by-one, the target model performs a single forward pass on the draft's proposed sequence and uses the Jacobian to check each token in parallel .",
+      "raw": "Instead of generating tokens one-by-one, the target model performs a single forward pass on the draft's proposed sequence and uses the Jacobian to check each token in parallel [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The draft model's rapid proposals hide the latency of the target model's larger forward pass, amortizing the cost of the target model's single pass over multiple tokens .",
+      "raw": "The draft model's rapid proposals hide the latency of the target model's larger forward pass, amortizing the cost of the target model's single pass over multiple tokens [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In practice, speculative decoding can achieve 2x-3x latency reduction for models like Llama 2 and GPT-3, with the exact gain depending on the draft model's quality and the task's predictability .",
+      "raw": "In practice, speculative decoding can achieve 2x-3x latency reduction for models like Llama 2 and GPT-3, with the exact gain depending on the draft model's quality and the task's predictability [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The critical insight is that verifying D tokens in parallel costs nearly the same wall-clock time as generating one because the memory bandwidth cost dominates and the weights are loaded just once .",
+      "raw": "The critical insight is that verifying D tokens in parallel costs nearly the same wall-clock time as generating one because the memory bandwidth cost dominates and the weights are loaded just once [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The algorithm has three phases: first, a small draft model autoregressively generates D candidate tokens; second, the large target model processes the entire draft sequence in a single forward pass; and third, a verification step walks through the draft tokens from left to right, accepting each token whose probability under the target model passes a modified rejection sampling criterion .",
+      "raw": "The algorithm has three phases: first, a small draft model autoregressively generates D candidate tokens; second, the large target model processes the entire draft sequence in a single forward pass; and third, a verification step walks through the draft tokens from left to right, accepting each token whose probability under the target model passes a modified rejection sampling criterion [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Output stays statistically identical to normal decoding, but fewer expensive passes are needed because the acceptance rule preserves the target model's output distribution .",
+      "raw": "Output stays statistically identical to normal decoding, but fewer expensive passes are needed because the acceptance rule preserves the target model's output distribution [7][17].",
+      "citations": [
+        "7",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When the draft model's guesses align with what the target model would have produced, we get multiple tokens for the cost of one large-model forward pass .",
+      "raw": "When the draft model's guesses align with what the target model would have produced, we get multiple tokens for the cost of one large-model forward pass [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The result is 2 to 4 times faster inference with mathematically identical output quality and no retraining or parameter changes .",
+      "raw": "The result is 2 to 4 times faster inference with mathematically identical output quality and no retraining or parameter changes [1][2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because verifying several tokens costs roughly the same as generating one, each expensive pass of the large model can produce several tokens instead of one whenever the draft guesses well .",
+      "raw": "Because verifying several tokens costs roughly the same as generating one, each expensive pass of the large model can produce several tokens instead of one whenever the draft guesses well [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The most important takeaway is that speculative decoding is an optimization of the process of text generation, not the result, ensuring the output quality is perfectly preserved .",
+      "raw": "The most important takeaway is that speculative decoding is an optimization of the process of text generation, not the result, ensuring the output quality is perfectly preserved [21].",
+      "citations": [
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even if every guess is wrong, the round still produces one correct token from the full model, which means the worst case is mild .",
+      "raw": "Even if every guess is wrong, the round still produces one correct token from the full model, which means the worst case is mild [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Acceptance depends on how predictable the text is, as boilerplate, structured output, and text that repeats the input are easy to guess .",
+      "raw": "Acceptance depends on how predictable the text is, as boilerplate, structured output, and text that repeats the input are easy to guess [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When the target model verifies multiple draft tokens at once, it makes better use of GPU resources and reduces inter-token latency .",
+      "raw": "When the target model verifies multiple draft tokens at once, it makes better use of GPU resources and reduces inter-token latency [27].",
+      "citations": [
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Speculative decoding specifically targets the sequential Decode bottleneck to reduce the number of sequential Target Model Decode steps required to produce the same output sequence .",
+      "raw": "Speculative decoding specifically targets the sequential Decode bottleneck to reduce the number of sequential Target Model Decode steps required to produce the same output sequence [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These technologies solve different problems and can often be used together with KV Cache, Paged Attention, Continuous Batching, and Quantization .",
+      "raw": "These technologies solve different problems and can often be used together with KV Cache, Paged Attention, Continuous Batching, and Quantization [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Adaptive speculative decoding can modify aspects of the speculation process, such as relaxing the acceptance criterion to let more \"close enough\" tokens through, which accelerates generation but allows the output to drift from the exact distribution .",
+      "raw": "Adaptive speculative decoding can modify aspects of the speculation process, such as relaxing the acceptance criterion to let more \"close enough\" tokens through, which accelerates generation but allows the output to drift from the exact distribution [27].",
+      "citations": [
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In vLLM, speculative decoding is integrated with continuous batching architecture where different requests are processed together in a single batch, enabling higher throughput .",
+      "raw": "In vLLM, speculative decoding is integrated with continuous batching architecture where different requests are processed together in a single batch, enabling higher throughput [29].",
+      "citations": [
+        "29"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Some methods add additional layers or heads to the large model itself to predict multiple tokens in a single forward pass, reducing the need for a separate draft model .",
+      "raw": "Some methods add additional layers or heads to the large model itself to predict multiple tokens in a single forward pass, reducing the need for a separate draft model [29].",
+      "citations": [
+        "29"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Speculative decoding accelerates autoregressive LLM generation by having a small, fast draft mechanism propose several candidate tokens ahead of time, and then the full target model verifies all of them in a single parallel forward pass .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960352,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This process reclaims memory bandwidth that one-token-at-a-time decoding wastes because standard decoding requires the GPU to read all model weights for every single token, leaving compute units mostly idle .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939275,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This process reclaims memory bandwidth that one-token-at-a-time decoding wastes because standard decoding requires the GPU to read all model weights for every single token, leaving compute units mostly idle .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.858; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.858037,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of running the large model to produce one token per forward pass, a fast draft model predicts the next several tokens and hands them to the large target model to score in parallel .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951935,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Verification is much cheaper than generation because checking if a token belongs in a sequence requires only the output layer computation, whereas generating that token requires the full forward pass .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97565,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A modern LLM might spend 80 percent of its compute on the forward pass and 20 percent on output layer calculations, meaning verification can happen 4 to 5 times cheaper than generation .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918419,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By employing a fast, lightweight draft mechanism to propose sequences of candidate tokens and verifying them concurrently in a single forward pass of the larger target model, speculative decoding achieves 2x to 4x latency reductions .",
+      "index": "22",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.019 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.019272,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The intuition behind the core idea is to \"draft first, verify after,\" where a much smaller and faster draft model proposes a handful of future tokens in one shot .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962055,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Normally the target model computes one token per step, but during verification it processes the entire candidate sequence as known input in one forward pass, collapsing multiple serial weight loads into a single parallel load .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952144,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The draft model plays the recall role by quickly proposing candidate tokens, while the target model plays the reranking role by making the authoritative call .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954007,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The technique relies on a draft-target model pair where the draft model is a smaller, faster model that proposes a sequence of future tokens .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948619,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of generating tokens one-by-one, the target model performs a single forward pass on the draft's proposed sequence and uses the Jacobian to check each token in parallel .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97381,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The draft model's rapid proposals hide the latency of the target model's larger forward pass, amortizing the cost of the target model's single pass over multiple tokens .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939296,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In practice, speculative decoding can achieve 2x-3x latency reduction for models like Llama 2 and GPT-3, with the exact gain depending on the draft model's quality and the task's predictability .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959364,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The critical insight is that verifying D tokens in parallel costs nearly the same wall-clock time as generating one because the memory bandwidth cost dominates and the weights are loaded just once .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955127,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The algorithm has three phases: first, a small draft model autoregressively generates D candidate tokens; second, the large target model processes the entire draft sequence in a single forward pass; and third, a verification step walks through the draft tokens from left to right, accepting each token whose probability under the target model passes a modified rejection sampling criterion .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954848,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Output stays statistically identical to normal decoding, but fewer expensive passes are needed because the acceptance rule preserves the target model's output distribution .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.914354,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Output stays statistically identical to normal decoding, but fewer expensive passes are needed because the acceptance rule preserves the target model's output distribution .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921704,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When the draft model's guesses align with what the target model would have produced, we get multiple tokens for the cost of one large-model forward pass .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944533,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The result is 2 to 4 times faster inference with mathematically identical output quality and no retraining or parameter changes .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.669; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.668642,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The result is 2 to 4 times faster inference with mathematically identical output quality and no retraining or parameter changes .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943498,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because verifying several tokens costs roughly the same as generating one, each expensive pass of the large model can produce several tokens instead of one whenever the draft guesses well .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952015,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The most important takeaway is that speculative decoding is an optimization of the process of text generation, not the result, ensuring the output quality is perfectly preserved .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956139,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even if every guess is wrong, the round still produces one correct token from the full model, which means the worst case is mild .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929018,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Acceptance depends on how predictable the text is, as boilerplate, structured output, and text that repeats the input are easy to guess .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949665,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When the target model verifies multiple draft tokens at once, it makes better use of GPU resources and reduces inter-token latency .",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969381,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Speculative decoding specifically targets the sequential Decode bottleneck to reduce the number of sequential Target Model Decode steps required to produce the same output sequence .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963198,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These technologies solve different problems and can often be used together with KV Cache, Paged Attention, Continuous Batching, and Quantization .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.898; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.898242,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Adaptive speculative decoding can modify aspects of the speculation process, such as relaxing the acceptance criterion to let more \"close enough\" tokens through, which accelerates generation but allows the output to drift from the exact distribution .",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.937; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937034,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In vLLM, speculative decoding is integrated with continuous batching architecture where different requests are processed together in a single batch, enabling higher throughput .",
+      "index": "29",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97764,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Some methods add additional layers or heads to the large model itself to predict multiple tokens in a single forward pass, reducing the need for a separate draft model .",
+      "index": "29",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967045,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

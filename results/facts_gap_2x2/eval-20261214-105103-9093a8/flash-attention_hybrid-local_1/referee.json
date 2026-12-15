@@ -1,0 +1,215 @@
+{
+  "summary": {
+    "statements": 9,
+    "cited": 9,
+    "uncited": 0,
+    "supported": 9,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "FlashAttention speeds up attention in transformers by addressing the performance bottlenecks of standard attention mechanisms, which are traditionally slow and memory-hungry on long sequences because their time and memory complexity scale quadratically with sequence length .",
+      "raw": "FlashAttention speeds up attention in transformers by addressing the performance bottlenecks of standard attention mechanisms, which are traditionally slow and memory-hungry on long sequences because their time and memory complexity scale quadratically with sequence length [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FlashAttention introduces an \"IO-aware\" algorithm that accounts for reads and writes across levels of the GPU memory hierarchy .",
+      "raw": "FlashAttention introduces an \"IO-aware\" algorithm that accounts for reads and writes across levels of the GPU memory hierarchy [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By exploiting the asymmetric GPU memory hierarchy, it significantly reduces HBM access .",
+      "raw": "By exploiting the asymmetric GPU memory hierarchy, it significantly reduces HBM access [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Tiling: FlashAttention uses tiling to load blocks of the input sequence from HBM into the much faster on-chip SRAM, compute the attention locally, and incrementally update the output without ever materializing the full quadratic attention matrix in HBM .",
+      "raw": "**Tiling:** FlashAttention uses tiling to load blocks of the input sequence from HBM into the much faster on-chip SRAM, compute the attention locally, and incrementally update the output without ever materializing the full quadratic attention matrix in HBM [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Online Softmax Integration: Calculating attention traditionally involves matrix operations interspersed with softmax rescaling that require processing the entire input sequence .",
+      "raw": "**Online Softmax Integration:** Calculating attention traditionally involves matrix operations interspersed with softmax rescaling that require processing the entire input sequence [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FlashAttention builds on online softmax computation to integrate softmax calculations directly with matrix arithmetic, enabling tiled computation that is independent of sequence length .",
+      "raw": "FlashAttention builds on online softmax computation to integrate softmax calculations directly with matrix arithmetic, enabling tiled computation that is independent of sequence length [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FlashAttention-2 improves GPU work partitioning and parallelism by reducing non-matmul FLOPs, parallelizing computation across thread blocks even for a single head, and minimizing communication through shared memory within each thread block .",
+      "raw": "**FlashAttention-2** improves GPU work partitioning and parallelism by reducing non-matmul FLOPs, parallelizing computation across thread blocks even for a single head, and minimizing communication through shared memory within each thread block [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FlashAttention-3 leverages newer hardware (such as Hopper GPUs) by exploiting asynchrony in Tensor Cores and TMA (Tensor Memory Accelerator) to overlap computation with data movement via warp-specialization, interleaving block-wise matmul and softmax operations, and utilizing FP8 low-precision support .",
+      "raw": "**FlashAttention-3** leverages newer hardware (such as Hopper GPUs) by exploiting asynchrony in Tensor Cores and TMA (Tensor Memory Accelerator) to overlap computation with data movement via warp-specialization, interleaving block-wise matmul and softmax operations, and utilizing FP8 low-precision support [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "FlashAttention-4 adapts to asymmetric hardware scaling on newer architectures like Blackwell (B200/GB200) by utilizing fully asynchronous MMA operations, software-emulated exponential and conditional softmax rescaling, and tensor memory to reduce shared memory traffic .",
+      "raw": "**FlashAttention-4** adapts to asymmetric hardware scaling on newer architectures like Blackwell (B200/GB200) by utilizing fully asynchronous MMA operations, software-emulated exponential and conditional softmax rescaling, and tensor memory to reduce shared memory traffic [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "FlashAttention speeds up attention in transformers by addressing the performance bottlenecks of standard attention mechanisms, which are traditionally slow and memory-hungry on long sequences because their time and memory complexity scale quadratically with sequence length .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910217,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FlashAttention introduces an \"IO-aware\" algorithm that accounts for reads and writes across levels of the GPU memory hierarchy .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962302,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By exploiting the asymmetric GPU memory hierarchy, it significantly reduces HBM access .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.564; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.56427,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Tiling: FlashAttention uses tiling to load blocks of the input sequence from HBM into the much faster on-chip SRAM, compute the attention locally, and incrementally update the output without ever materializing the full quadratic attention matrix in HBM .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.748; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.747635,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Online Softmax Integration: Calculating attention traditionally involves matrix operations interspersed with softmax rescaling that require processing the entire input sequence .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.865; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.864744,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FlashAttention builds on online softmax computation to integrate softmax calculations directly with matrix arithmetic, enabling tiled computation that is independent of sequence length .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965055,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FlashAttention-2 improves GPU work partitioning and parallelism by reducing non-matmul FLOPs, parallelizing computation across thread blocks even for a single head, and minimizing communication through shared memory within each thread block .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931387,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FlashAttention-3 leverages newer hardware (such as Hopper GPUs) by exploiting asynchrony in Tensor Cores and TMA (Tensor Memory Accelerator) to overlap computation with data movement via warp-specialization, interleaving block-wise matmul and softmax operations, and utilizing FP8 low-precision support .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.817; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.817189,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "FlashAttention-4 adapts to asymmetric hardware scaling on newer architectures like Blackwell (B200/GB200) by utilizing fully asynchronous MMA operations, software-emulated exponential and conditional softmax rescaling, and tensor memory to reduce shared memory traffic .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905141,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

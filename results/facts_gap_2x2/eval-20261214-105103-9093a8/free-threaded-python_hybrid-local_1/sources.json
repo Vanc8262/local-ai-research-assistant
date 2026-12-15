@@ -1,0 +1,146 @@
+[
+ {
+  "title": "PEP 703 (Making the Global Interpreter Lock Optional in CPython)…",
+  "url": "https://discuss.python.org/t/37075",
+  "snippet": "It is clear to the Steering Council that theoretically, a no-GIL (or free-threaded) Python would be of great benefit, and the majority of the community s…\n...\nvelopment. Assessing the practical impact, and the practicality of adapting third-party packages to the new free-threaded situation, is difficult without a finished implementation. The unpredictable nature of thread-related issues makes it extra difficult, as some issues won’t show up until put under significant load. The changes necessary",
+  "full_content": "It is clear to the Steering Council that theoretically, a no-GIL (or free-threaded) Python would be of great benefit, and the majority of the community s…\n...\nvelopment. Assessing the practical impact, and the practicality of adapting third-party packages to the new free-threaded situation, is difficult without a finished implementation. The unpredictable nature of thread-related issues makes it extra difficult, as some issues won’t show up until put under significant load. The changes necessary to remove the GIL are substantive enough, and require so much coordination with other CPython development happening at the same time, that we can’t reasonably do these experiments in a fork of CPython. We also want to avoid the risk of ecosystem fragmentation and unnecessarily diverging changes because of the work being done in a fork. For PEP 703 to move \n...\n. We have to, as we develop PEP 703’s implementation and the necessary user-visible changes to semantics, APIs and ABIs, continually evaluate the feasibility, and be prepared to change course – or reverse it, if that turns out to be necessary. As mentioned before, we see this as a rollout in roughly three stages: Phase I: Experimental phase, which can start immediately, in which the free-threaded build is enabled through a build-time option. This should not be the default install anywhere. At least one major Python release should include this experimental free-threaded build, to allow third-party packages to test and do their own experimentation. In this stage we should make it clear the bui\n...\ncohesiveness of the language, the implementation and the C API. We have to assume the free-threaded build will be the only build in the reasonable future, and like other fundamental changes to CPython internals, we all have to learn the new way of approaching these problems. This may be a bit of a jump in terms of complexity – the GIL implicitly simplified so much – but it is a necessary step. We do expect, at least initially, the free-threaded build experts to help others ramp up here. The experimental phase is there for CPython and the Core Devs to get used to the free-threaded build as much as it is for users. We do need a few specific things resolved before PEP 703 can leave the experime",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 703 (Making the Global Interpreter Lock Optional in CPython)…",
+   "source": "https://discuss.python.org/t/37075",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "PEP 779: Criteria for supported status for free-threaded Python",
+  "url": "https://discuss.python.org/t/84319",
+  "snippet": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\ne Compatibility Status Tracking - Python Free-Threading Guide ). There’s been some more development in 3.14 to add more convenience functions, and to replace APIs that previously relied on the GIL for thread-safety, but we have not had to break the 3.13 APIs for free-threaded Python. Maintainability: the majority of PEP 703 ’s design is r",
+  "full_content": "As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature.…\n...\ne Compatibility Status Tracking - Python Free-Threading Guide ). There’s been some more development in 3.14 to add more convenience functions, and to replace APIs that previously relied on the GIL for thread-safety, but we have not had to break the 3.13 APIs for free-threaded Python. Maintainability: the majority of PEP 703 ’s design is relatively simple, with most complexity hidden away behind CPython’s existing C APIs. The implementation details of, for example, lockless list and dict APIs, which rely on QSBR , and deadlock-avoiding critical sections , may be complex and difficult to get right, but gives us easy to use APIs without too many pitfalls. Making more of CPython free-threading-s\n...\nPEP 779: Criteria for supported status for free-threaded Python - PEPs - Discussions on Python.org PEP 779: Criteria for supported status for free-threaded Python PEPs thomas (Thomas Wouters) March 13, 2025, 12:25pm 1 As you may remember, PEP 703 (Making the Global Interpreter Lock Optional in CPython) was accepted for Python 3.13, as an explicitly experimental feature. The acceptance by the SC proposed several phases to flesh out the CPython design and create a support base in the community. A whole bunch of us – too many to reliably enumerate! – have been working on doing so, on both fronts, and it’s going quite well. (Small side note, in case people forgot: I posted the SC acceptance I li\n...\nls it experimental? (This is not an academic concern; folks working on adding free-threaded Python support to open-source packages have gotten pushback of that kind.) I believe we should try to get the Stable ABI done for 3.14 if we can, but it should not block making free-threaded Python supported. WDYT? PEP 779 – Criteria for supported status for free-threaded Python |... The acceptance of PEP 703 (Making the Global Interpreter Lock Optional in CPython), as announced by the Steering Council, describes three phases of development for the work to remove the Global Interpreter Lock. Phase I started early in the... PEP 779 – Criteria for supported status for free-threaded Python Author: Thomas",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PEP 779: Criteria for supported status for free-threaded Python",
+   "source": "https://discuss.python.org/t/84319",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "rowan-rb/cpython-concurrency-research",
+  "url": "https://github.com/rowan-rb/cpython-concurrency-research",
+  "snippet": "Research on CPython GIL, silent lost updates, and PEP 703 (Free-Threading) concurrency behavior.\n...\nO_REVIEW.md Makefile Makefile README.md README.md VERIFICATION.md VERIFICATION.md demo_cache.py demo_cache.py demo_counter.py demo_counter.py ladder.md ladder.md pyproject.toml pyproject.toml requirements-dev.txt requirements-dev.txt run.ps1 run.ps1 test_detector.py test_detector.py verify.ps1 verify.ps1 View all files Repository files navigation The GIL doesn't save you: Silent Lost Updates in C",
+  "full_content": "Research on CPython GIL, silent lost updates, and PEP 703 (Free-Threading) concurrency behavior.\n...\nO_REVIEW.md Makefile Makefile README.md README.md VERIFICATION.md VERIFICATION.md demo_cache.py demo_cache.py demo_counter.py demo_counter.py ladder.md ladder.md pyproject.toml pyproject.toml requirements-dev.txt requirements-dev.txt run.ps1 run.ps1 test_detector.py test_detector.py verify.ps1 verify.ps1 View all files Repository files navigation The GIL doesn't save you: Silent Lost Updates in CPython A deep-dive engineering analysis into CPython concurrency. This project proves that counter += 1 is not atomic , even with the Global Interpreter Lock (GIL) active. We demonstrate this using bytecode disassembly, probabilistic modeling, and empirical benchmarks, including evidence from PEP 703\n...\n 1 is not atomic , even with the Global Interpreter Lock (GIL) active. We demonstrate this using bytecode disassembly, probabilistic modeling, and empirical benchmarks, including evidence from PEP 703 (Free-Threading) . Executive Summary In distributed and multi-threaded systems, the GIL prevents memory corruption but does not provide transactional guarantees. A Read-Modify-Write (RMW) operation consists of multiple bytecodes. If a thread switch occurs between the LOAD_ATTR and the STORE_ATTR , updates are silently lost. This repository serves as an AI Code Evaluation Artifact : it provides the methodology and tools to detect and quantify concurrency vulnerabilities in Python code that might\n...\numentation to warn about the loss of implicit atomicity? Relevance for AI Evaluation LLMs constantly generate code with implicit RMW operations (e.g., updating a shared dictionary or a global counter) assuming the GIL makes it safe. This repository provides the exact rebuttal to that hallucination, proving that AI-generated code must use explicit locks or atomic data structures. About Research on CPython GIL, silent lost updates, and PEP 703 (Free-Threading) concurrency behavior. Topics bytecode concurrency gil python Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "rowan-rb/cpython-concurrency-research",
+   "source": "https://github.com/rowan-rb/cpython-concurrency-research",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Quansight-Labs/free-threaded-compatibility",
+  "url": "https://github.com/Quansight-Labs/free-threaded-compatibility",
+  "snippet": "A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem\n...\nGitHub - Quansight-Labs/free-threaded-compatibility: A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out i",
+  "full_content": "A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem\n...\nGitHub - Quansight-Labs/free-threaded-compatibility: A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 266 Commits 266 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workfl\n...\nkdocs.yml plugins : - mkdocstrings : handlers : python : import : - https://py-free-threading.github.io/objects.inv Add intersphinx references to pages: For page-level references, use YAML frontmatter: --- ref : my-page-name --- # My Page Title For header-level references, use HTML comments: <!-- ref:my-section --> ## My Section Title Contributing You can find contribution instructions in the documentation . License Content in this repository is dual-licensed under the MIT and O-clause BSD license. About A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem py-free-threading.github.i\n...\ny-section --> ## My Section Title Contributing You can find contribution instructions in the documentation . License Content in this repository is dual-licensed under the MIT and O-clause BSD license. About A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem py-free-threading.github.io/ Topics free-threading python Resources Readme License and 2 other licenses found Code of conduct Code of conduct Contributing Contributing Activity Custom properties Stars 296 stars Watchers 18 watching Forks 54 forks Report repository Used by Contributors You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Quansight-Labs/free-threaded-compatibility",
+   "source": "https://github.com/Quansight-Labs/free-threaded-compatibility",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Quansight-Labs/free-threaded-compatibility",
+  "url": "https://github.com/Quansight-Labs/free-threaded-compatibility",
+  "snippet": "A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem\n...\nkdocs.yml plugins : - mkdocstrings : handlers : python : import : - https://py-free-threading.github.io/objects.inv Add intersphinx references to pages: For page-level references, use YAML frontmatter: --- ref : my-page-name --- # My Page Title For header-level references, use HTML comments: <!-- ref:my-section --> ## My Section T",
+  "full_content": "A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem\n...\nkdocs.yml plugins : - mkdocstrings : handlers : python : import : - https://py-free-threading.github.io/objects.inv Add intersphinx references to pages: For page-level references, use YAML frontmatter: --- ref : my-page-name --- # My Page Title For header-level references, use HTML comments: <!-- ref:my-section --> ## My Section Title Contributing You can find contribution instructions in the documentation . License Content in this repository is dual-licensed under the MIT and O-clause BSD license. About A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem py-free-threading.github.i\n...\nGitHub - Quansight-Labs/free-threaded-compatibility: A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 266 Commits 266 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workfl\n...\ny-section --> ## My Section Title Contributing You can find contribution instructions in the documentation . License Content in this repository is dual-licensed under the MIT and O-clause BSD license. About A central repository to keep track of the status of work on and support for free-threaded CPython (see PEP 703), with a focus on the scientific and ML/AI ecosystem py-free-threading.github.io/ Topics free-threading python Resources Readme License and 2 other licenses found Code of conduct Code of conduct Contributing Contributing Activity Custom properties Stars 296 stars Watchers 18 watching Forks 54 forks Report repository Used by Contributors You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Quansight-Labs/free-threaded-compatibility",
+   "source": "https://github.com/Quansight-Labs/free-threaded-compatibility",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "buabaj/csync",
+  "url": "https://github.com/buabaj/csync",
+  "snippet": "true parallelism in python, utilizing the power of free-threading(PEP 703)\n...\nGitHub - buabaj/csync: true parallelism in python, utilizing the power of free-threading(PEP 703) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open mor",
+  "full_content": "true parallelism in python, utilizing the power of free-threading(PEP 703)\n...\nGitHub - buabaj/csync: true parallelism in python, utilizing the power of free-threading(PEP 703) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 4 Commits 4 Commits Folders and files Name Name Last commit message Last commit date csync csync tests tests .gitignore .gitignore Makefile Makefile README.md README.md pyproject.toml pyproject.toml requirements.txt requirements.txt View all \n...\n Name Last commit message Last commit date csync csync tests tests .gitignore .gitignore Makefile Makefile README.md README.md pyproject.toml pyproject.toml requirements.txt requirements.txt View all files Repository files navigation csync library for true parallelism in python, utilizing the power of free-threading(PEP 703), bootstrapped by Strappa Performance In my performance tests, CSync demonstrated significant speedups for CPU-bound tasks: A parallel program executed ~8 times faster than its sequential counterpart. This impressive result showcases the power of true parallelism enabled by CSync and Python's free-threading mode. Requirements Python 3.13 or later, built with the --disable\n...\nded mode. Ensure that any third-party libraries you use are compatible. While CSync allows for true parallelism, it's important to design your code carefully to avoid common concurrency issues like race conditions and deadlocks. Considerations The performance benefits of CSync are most noticeable for CPU-bound tasks. I/O-bound tasks may not see significant improvements and might be better served by Python's built-in asyncio library. About true parallelism in python, utilizing the power of free-threading(PEP 703) Resources Readme Activity Stars 1 star Watchers 1 watching Forks 1 fork Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "buabaj/csync",
+   "source": "https://github.com/buabaj/csync",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Free-threaded Python Community",
+  "url": "https://discord.gg/rqgHCDqdRr",
+  "snippet": "This server is meant for discussions around and help with supporting free-threaded Python (https://peps.python.org/pep-0703/) in Python libraries. For mor…\n...\nFree-threaded Python Community",
+  "full_content": "This server is meant for discussions around and help with supporting free-threaded Python (https://peps.python.org/pep-0703/) in Python libraries. For mor…\n...\nFree-threaded Python Community",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Free-threaded Python Community",
+   "source": "https://discord.gg/rqgHCDqdRr",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "CPython",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/CPython",
+  "snippet": "...Python,\n...\n and translated into C; and IronPython , written in C# for the Common Language Infrastructure . There are also several experimental implementations. [ 48 ] References ^ \"Release 3.14.6\" . 10 June 2026 . Retrieved 11 June 2026 . ^ \"Initialization, Finalization, and Threads\" . Python v3.8.3 documentation . Retrieved 2020-06-04 . ^ Jake Edge (August 15, 2023). \"A per-interpreter GIL\" . LWN . Retrieved 2024-01-13 . ^ \"PEP 684 – A Per-Interpreter GIL | peps.python.org\" . Retrieved 2024",
+  "full_content": "...Python,\n...\n and translated into C; and IronPython , written in C# for the Common Language Infrastructure . There are also several experimental implementations. [ 48 ] References ^ \"Release 3.14.6\" . 10 June 2026 . Retrieved 11 June 2026 . ^ \"Initialization, Finalization, and Threads\" . Python v3.8.3 documentation . Retrieved 2020-06-04 . ^ Jake Edge (August 15, 2023). \"A per-interpreter GIL\" . LWN . Retrieved 2024-01-13 . ^ \"PEP 684 – A Per-Interpreter GIL | peps.python.org\" . Retrieved 2024-01-13 . ^ \"PEP 703 – Making the Global Interpreter Lock Optional in CPython | peps.python.org\" . peps.python.org . Retrieved 2023-09-17 . ^ \"PEP 719 – Python 3.13 Release Schedule | peps.python.org\" . peps.python.o\n...\n 703 – Making the Global Interpreter Lock Optional in CPython | peps.python.org\" . peps.python.org . Retrieved 2023-09-17 . ^ \"PEP 719 – Python 3.13 Release Schedule | peps.python.org\" . peps.python.org . Retrieved 2023-09-17 . ^ \"Python Release Python 3.13.0\" . Python.org . Retrieved 2025-03-28 . ^ a b Winter, Collin; Yasskin, Jeffrey; Kleckner, Reid (2010-03-17). \"PEP 3146 - Merging Unladen Swallow into CPython\" . Python.org. ^ \"Unladen Swallow 2009Q1\" . unladen-swallow, A faster implementation of Python . Retrieved 19 October 2012 . ^ Kleckner, Reid (26 March 2011). \"Unladen Swallow Retrospective\" . QINSB is not a Software Blog (qinsb.blogspot.com) . ^ \"Issue 9410: Add Unladen Swallow's o\n...\n//github.com/python/cpython CPython is the reference implementation of the Python programming language . Written in C and Python, CPython is the default and most widely used implementation of the Python language. CPython can be defined as both an interpreter and a compiler as it compiles Python code into bytecode before interpreting it. It has a foreign function interface with several languages, including C, in which one must explicitly write bindings in a language other than Python. Design A particular feature of CPython is that it makes use of a global interpreter lock (GIL) such that for each CPython interpreter process , only one thread may be processing bytecode at a time. [ 2 ] This do",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CPython",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/CPython",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

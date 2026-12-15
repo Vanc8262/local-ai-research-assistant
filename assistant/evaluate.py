@@ -63,6 +63,9 @@ from .verify import verify_run
 MODES = {
     "local": (None, "searxng", False),
     "hybrid": ("gemini", "tavily", True),
+    # dev-only diagnostics that split the hybrid-versus-local facts gap into a search share and a writer share
+    "local-tavily": (None, "tavily", True),   # the candidate writes (WRITER_RULES kept), Tavily searches
+    "hybrid-local": ("gemini", "searxng", True),   # Gemini writes, the local search router searches
     "codex": (None, "codex", False),   # local, from the codex papers; only questions marked codex = true
     "offline": (None, "offline", False),   # local, Kiwix copies only: nothing leaves the PC (reported, not gated)
 }
@@ -75,13 +78,16 @@ RUNS = 2
 # model's checking; it stops instead of scoring a checker that was cut off or silent.
 MAX_CHECK_ERROR_SHARE = 0.02
 MIN_CLAIMS_FOR_ABORT = 100   # fewer claims than this is too few for a share; only the end of the eval judges it
+# An eval in which most searches come back with no hits at all is not measuring the model; it stops.
+MIN_SEARCHES_FOR_ABORT = 10
+MAX_EMPTY_SEARCH_SHARE = 0.5
 RELOAD_EVERY = 40   # verification model calls between reloads; a 58-claim report makes ~100
 FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repair_s", "sources", "claims", "coverage",
           "accuracy", "supported", "partial", "unsupported", "uncited", "facts", "claims_before",
           "coverage_before", "accuracy_before", "facts_before", "cited", "rewritten", "removed",
           "removed_share", "changed", "changed_share", "unchecked", "gate_failures", "doubted", "decider_errors", "decider_calls", "check_errors", "min_free_ram_mb", "local_tokens", "cloud_tokens",
           "gate", "run_id", "error", "tavily_sources", "offline_sources", "live_sources", "bonus_sources",
-          "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed")
+          "searches", "fallback_searches", "empty_searches", "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed")
 
 
 class EvalAborted(RuntimeError):
@@ -236,6 +242,7 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
                     rows.append({**row, "run": run, "min_free_ram_mb": ram.low})
                     write_summary(out_dir, rows, ram.lowest)   # after every run, so a long eval can be read as it goes
                     _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes)
+                    _abort_on_dead_search(rows)
             if number == 0 and offload_probe is not None and bench is not None:
                 _save_offload(out_dir, manifest, offload_probe)
     write_summary(out_dir, rows, ram.lowest)
@@ -257,6 +264,17 @@ def _abort_on_check_errors(rows: list[dict], own_only: bool, final: bool = False
                           "See check_errors in summary.csv.")
 
 
+def _abort_on_dead_search(rows: list[dict]) -> None:
+    """Raise EvalAborted when, after MIN_SEARCHES_FOR_ABORT searches, more than MAX_EMPTY_SEARCH_SHARE
+    of all searches so far found no hits at all."""
+    searches = sum(int(r.get("searches") or 0) for r in rows)
+    empty = sum(int(r.get("empty_searches") or 0) for r in rows)
+    if searches >= MIN_SEARCHES_FOR_ABORT and empty > MAX_EMPTY_SEARCH_SHARE * searches:
+        raise EvalAborted(f"{empty} of {searches} searches came back empty, above the "
+                          f"{MAX_EMPTY_SEARCH_SHARE:.0%} limit; search is down or blocked "
+                          "(check SearXNG and Kiwix, and the sources in summary.csv); the eval stopped.")
+
+
 def _save_offload(out_dir: Path, manifest: dict, probe) -> None:
     try:
         found = probe()
@@ -276,8 +294,8 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
     label, started = ram.label, time.perf_counter()
     ram.label = f"{label}: research"
     try:
-        # A public question's local mode may use the Tavily fallback when SearXNG returns
-        # nothing. The model still runs locally; tavily_sources records the use.
+        # A public question's local mode may use the Tavily fallback, which tops up a thin search.
+        # The model still runs locally; tavily_sources records the use.
         result = run_research(settings, question.text, log, tier=tier, search=search, public=public and question.public,
                               runner=runner, transport=transport, public_search=question.public,
                               snapshot=snapshot)
@@ -287,6 +305,7 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
         row.update({f"snapshot_{key}": value for key, value in snapshot.counts.items()})
     row["research_s"] = round(time.perf_counter() - started, 1)
     row["sources"], row["tavily_sources"] = len(result.sources), result.tavily_sources
+    row.update(search_counts(log))
     for layer in ("offline", "live", "bonus"):
         row[f"{layer}_sources"] = result.layer_sources.get(layer, 0)
     if search != "codex" and result.summary and not result.sources:   # blocked search, not a bad report
@@ -337,6 +356,14 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
                unchecked=summary.get("unchecked", 0), gate_failures=" ".join(failed),
                gate="fail" if failed else "pass", error=result.error, **_tokens(log))
     return row
+
+
+def search_counts(log: RunLog) -> dict:
+    """Searches in the run, those that asked Tavily (a tavily row in their sources) and those with no hits."""
+    steps = [s for s in read_run(log.path) if s.get("kind") == "search"]
+    return {"searches": len(steps),
+            "fallback_searches": sum(any(r.get("source") == "tavily" for r in s.get("sources") or []) for s in steps),
+            "empty_searches": sum(not s.get("hits") for s in steps)}
 
 
 def _tokens(log: RunLog) -> dict:
@@ -394,8 +421,12 @@ def summary_markdown(rows: list[dict], lowest_ram: tuple | None = None) -> str:
             lines[-1] += ". The checker returned no verdict (cut off, empty or unreadable); these claims stay unchecked and unrepaired."
         used = [r for r in done if int(r.get("tavily_sources") or 0)]
         if used:
-            lines.append(f"Tavily fallback (SearXNG returned nothing): {len(used)} of these reports used it, "
+            lines.append(f"Tavily fallback (topped up thin searches): {len(used)} of these reports used it, "
                          f"for {sum(int(r['tavily_sources']) for r in used)} sources in all.")
+        searches = sum(int(r.get("searches") or 0) for r in done)
+        if searches:
+            lines.append(f"Tavily topped up {sum(int(r.get('fallback_searches') or 0) for r in done)} of {searches} searches; "
+                         f"{sum(int(r.get('empty_searches') or 0) for r in done)} of {searches} came back empty.")
         layered = {layer: sum(int(r.get(f"{layer}_sources") or 0) for r in done) for layer in ("offline", "live", "bonus")}
         total = sum(int(r.get("sources") or 0) for r in done)
         if any(layered.values()) and total:

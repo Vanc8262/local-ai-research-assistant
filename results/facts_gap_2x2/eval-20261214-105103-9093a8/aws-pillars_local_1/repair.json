@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.818,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "The framework includes Sustainability as a pillar added in 2021 .",
+      "after": "The framework includes Sustainability as a pillar added in 2021 [4].",
+      "reason": "The source explicitly states that Sustainability was added as a pillar in 2021."
+    },
+    {
+      "action": "removed",
+      "before": "Even a single workload can generate meaningful architectural questions across all six pillars .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.56, confidence 0.01); The passage explicitly states that even a single workload (specifically an S3 bucket) generates meaningful architectural questions across all six pillars."
+    }
+  ]
+}

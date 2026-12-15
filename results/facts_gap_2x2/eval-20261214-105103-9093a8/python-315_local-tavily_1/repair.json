@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 97,
+    "uncited": 0,
+    "supported": 92,
+    "partial": 4,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.948,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 93,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 95,
+    "uncited": 0,
+    "supported": 95,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 95,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "The UTF-8 change matters most on Windows, Linux Compatible reports .",
+      "after": "The UTF-8 change matters most on Windows [5].",
+      "reason": "The source explicitly states the claim appears twice, but omits the specific version number (Python 3.15.0) mentioned in the claim."
+    },
+    {
+      "action": "cited",
+      "before": "The JIT, a compiler that turns hot Python code into machine code while it runs, is now faster .",
+      "after": "The JIT, a compiler that turns hot Python code into machine code while it runs, is now faster [14].",
+      "reason": "The text explicitly states that the JIT is 'now faster' due to a significant upgrade."
+    },
+    {
+      "action": "removed",
+      "before": "Headline features are explicit lazy imports with the new `lazy` keyword (PEP 810), the `frozendict` and `sentinel` built-in types (PEP 814 and PEP 661), UTF-8 as the default encoding everywhere (PEP 686), `*` and `` unpacking in comprehensions (PEP 798), and a new `profiling` package with the Tachyon sampling profiler (PEP 799) .",
+      "after": "",
+      "reason": "The source text lists the same features but fails to include the specific PEP numbers (e.g., PEP 810, PEP 814) mentioned in the claim."
+    },
+    {
+      "action": "cited",
+      "before": "More color .",
+      "after": "More color [4].",
+      "reason": "The source explicitly lists 'More color' as one of the changes in Python 3.15."
+    },
+    {
+      "action": "removed",
+      "before": "Python 3.15 focuses heavily on better performance, stronger type checking, improved developer experience, more reliable concurrency, and easier debugging .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.19, confidence 0.29); The text explicitly lists the five areas mentioned in the claim as the focus of Python 3.15."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 3,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.722,
+    "dangling_citations": 0,
+    "doubted": 6,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 15,
+    "uncited": 0,
+    "supported": 15,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 19,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "GPTQ works \"after the fact\" by quantizing a weight, measuring the introduced error, and pushing that error directly into the remaining unquantized weights via inverse Hessian correction applied directly to weight values .",
+      "after": "GPTQ works \"after the fact\" by quantizing a weight, measuring the introduced error, and pushing that error directly into the remaining unquantized weights via inverse Hessian correction applied directly to weight values [16].",
+      "reason": "The source explicitly states that GPTQ distributes error to remaining unquantized weights using Hessian information after rounding."
+    },
+    {
+      "action": "removed",
+      "before": "The two methods also differ significantly in computational efficiency and calibration speed.",
+      "after": "",
+      "reason": "The passages discuss accuracy and mechanical differences but do not mention 'calibration speed' or confirm significant differences in computational efficiency."
+    },
+    {
+      "action": "cited",
+      "before": "GPTQ requires materializing the Hessian for each layer, which involves an `[in_features, in_features]` matrix in FP32 plus working memory for the inverse, whereas AWQ only needs activation statistics and FP16 layer outputs .",
+      "after": "GPTQ requires materializing the Hessian for each layer, which involves an `[in_features, in_features]` matrix in FP32 plus working memory for the inverse, whereas AWQ only needs activation statistics and FP16 layer outputs [5].",
+      "reason": "The passage explicitly states that GPTQ requires materializing the Hessian as an [in_features, in_features] matrix in FP32 plus inverse memory, while AWQ only requires activation statistics and FP16 layer outputs."
+    },
+    {
+      "action": "removed",
+      "before": "On consumer GPUs, AWQ can deliver up to 31% faster latency per token compared to standard GPTQ implementations, although standard AWQ without Marlin kernels can sometimes be slower than standard GPTQ due to non-optimized weight layouts .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.79, confidence 0.25); The passage explicitly states that on an RTX 4090, AWQ is roughly 31% faster per token than GPTQ, which matches the claim."
+    },
+    {
+      "action": "removed",
+      "before": "GPTQ relies on specific custom CUDA kernels found in libraries like AutoGPTQ and ExLlamaV2, which may limit its ease of deployment compared to general-purpose solutions that support AWQ natively .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.39, confidence 0.04); The source explicitly states that GPTQ requires custom CUDA kernels unlike AWQ, which limits its ease of deployment."
+    }
+  ]
+}

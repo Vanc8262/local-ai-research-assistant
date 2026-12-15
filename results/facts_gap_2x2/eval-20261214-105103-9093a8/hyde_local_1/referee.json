@@ -1,0 +1,446 @@
+{
+  "summary": {
+    "statements": 20,
+    "cited": 20,
+    "uncited": 0,
+    "supported": 20,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "HyDE, which stands for Hypothetical Document Embeddings, is a technique used in semantic search to find documents based on similarities in semantic embedding .",
+      "raw": "HyDE, which stands for Hypothetical Document Embeddings, is a technique used in semantic search to find documents based on similarities in semantic embedding [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is a zero-shot learning technique, meaning it can make predictions about data it has not been trained on .",
+      "raw": "It is a zero-shot learning technique, meaning it can make predictions about data it has not been trained on [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In the context of search, HyDE works by generating a hypothetical answer to a query using a language model .",
+      "raw": "In the context of search, HyDE works by generating a hypothetical answer to a query using a language model [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This hypothetical answer is then embedded into a vector space, similar to how real documents are embedded .",
+      "raw": "This hypothetical answer is then embedded into a vector space, similar to how real documents are embedded [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a search query comes in, similar real documents are retrieved based on vector similarity to the hypothetical document .",
+      "raw": "When a search query comes in, similar real documents are retrieved based on vector similarity to the hypothetical document [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, HyDE uses an LLM to create a hypothetical answer to a query, which is turned into a vector embedding and placed in the same space as real documents .",
+      "raw": "Specifically, HyDE uses an LLM to create a hypothetical answer to a query, which is turned into a vector embedding and placed in the same space as real documents [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When you search for something, the system finds real documents that best match this hypothetical answer .",
+      "raw": "When you search for something, the system finds real documents that best match this hypothetical answer [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To address the difficulty of creating effective fully zero-shot dense retrieval systems when no relevance label is available, HyDE first zero-shot instructs an instruction-following language model to generate a hypothetical document given a query .",
+      "raw": "To address the difficulty of creating effective fully zero-shot dense retrieval systems when no relevance label is available, HyDE first zero-shot instructs an instruction-following language model to generate a hypothetical document given a query [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The generated document captures relevance patterns but is unreal and may contain false details .",
+      "raw": "The generated document captures relevance patterns but is unreal and may contain false details [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Then, an unsupervised contrastively learned encoder encodes the document into an embedding vector .",
+      "raw": "Then, an unsupervised contrastively learned encoder encodes the document into an embedding vector [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This vector identifies a neighborhood in the corpus embedding space, where similar real documents are retrieved based on vector similarity .",
+      "raw": "This vector identifies a neighborhood in the corpus embedding space, where similar real documents are retrieved based on vector similarity [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This second step grounds the generated document to the actual corpus, with the encoder's dense bottleneck filtering out the incorrect details .",
+      "raw": "This second step grounds the generated document to the actual corpus, with the encoder's dense bottleneck filtering out the incorrect details [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For medical information retrieval, a novel approach called Self-Learning Hypothetical Document Embeddings (SL-HyDE) was introduced to tackle issues arising from the lack of relevance-labeled data .",
+      "raw": "For medical information retrieval, a novel approach called Self-Learning Hypothetical Document Embeddings (SL-HyDE) was introduced to tackle issues arising from the lack of relevance-labeled data [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "SL-HyDE leverages large language models as generators to generate hypothetical documents based on a given query .",
+      "raw": "SL-HyDE leverages large language models as generators to generate hypothetical documents based on a given query [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These generated documents encapsulate key medical context, guiding a dense retriever in identifying the most relevant documents .",
+      "raw": "These generated documents encapsulate key medical context, guiding a dense retriever in identifying the most relevant documents [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The self-learning framework progressively refines both pseudo-document generation and retrieval, utilizing unlabeled medical corpora without requiring any relevance-labeled data .",
+      "raw": "The self-learning framework progressively refines both pseudo-document generation and retrieval, utilizing unlabeled medical corpora without requiring any relevance-labeled data [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Recent approaches have also evaluated whether leveraging feedback algorithms such as Rocchio to extract and weight expansion terms can substantially improve HyDE's effectiveness .",
+      "raw": "Recent approaches have also evaluated whether leveraging feedback algorithms such as Rocchio to extract and weight expansion terms can substantially improve HyDE's effectiveness [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Other studies note that while HyDE enhances semantic relevance\u2014particularly for complex physics prompts\u2014it incurs an increase in response time and a non-negligible hallucination rate in personal-data retrieval compared to RAG .",
+      "raw": "Other studies note that while HyDE enhances semantic relevance\u2014particularly for complex physics prompts\u2014it incurs an increase in response time and a non-negligible hallucination rate in personal-data retrieval compared to RAG [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Scaling model size magnifies HyDE's computational overhead and variability, positioning RAG as the pragmatic choice for on-device personal assistants powered by small-scale LLMs .",
+      "raw": "Scaling model size magnifies HyDE's computational overhead and variability, positioning RAG as the pragmatic choice for on-device personal assistants powered by small-scale LLMs [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HyDE significantly outperforms the state-of-the-art unsupervised dense retriever Contriever and shows strong performance comparable to fine-tuned retrievers across various tasks and languages .",
+      "raw": "HyDE significantly outperforms the state-of-the-art unsupervised dense retriever Contriever and shows strong performance comparable to fine-tuned retrievers across various tasks and languages [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "HyDE, which stands for Hypothetical Document Embeddings, is a technique used in semantic search to find documents based on similarities in semantic embedding .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937817,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is a zero-shot learning technique, meaning it can make predictions about data it has not been trained on .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959644,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In the context of search, HyDE works by generating a hypothetical answer to a query using a language model .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950678,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This hypothetical answer is then embedded into a vector space, similar to how real documents are embedded .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959948,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a search query comes in, similar real documents are retrieved based on vector similarity to the hypothetical document .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944917,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, HyDE uses an LLM to create a hypothetical answer to a query, which is turned into a vector embedding and placed in the same space as real documents .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955131,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When you search for something, the system finds real documents that best match this hypothetical answer .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93551,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To address the difficulty of creating effective fully zero-shot dense retrieval systems when no relevance label is available, HyDE first zero-shot instructs an instruction-following language model to generate a hypothetical document given a query .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938651,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The generated document captures relevance patterns but is unreal and may contain false details .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.967085,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Then, an unsupervised contrastively learned encoder encodes the document into an embedding vector .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951034,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This vector identifies a neighborhood in the corpus embedding space, where similar real documents are retrieved based on vector similarity .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951009,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This second step grounds the generated document to the actual corpus, with the encoder's dense bottleneck filtering out the incorrect details .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934817,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For medical information retrieval, a novel approach called Self-Learning Hypothetical Document Embeddings (SL-HyDE) was introduced to tackle issues arising from the lack of relevance-labeled data .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959382,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "SL-HyDE leverages large language models as generators to generate hypothetical documents based on a given query .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963804,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These generated documents encapsulate key medical context, guiding a dense retriever in identifying the most relevant documents .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955676,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The self-learning framework progressively refines both pseudo-document generation and retrieval, utilizing unlabeled medical corpora without requiring any relevance-labeled data .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970466,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Recent approaches have also evaluated whether leveraging feedback algorithms such as Rocchio to extract and weight expansion terms can substantially improve HyDE's effectiveness .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.861; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.861441,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Other studies note that while HyDE enhances semantic relevance\u2014particularly for complex physics prompts\u2014it incurs an increase in response time and a non-negligible hallucination rate in personal-data retrieval compared to RAG .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.552; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.551941,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Scaling model size magnifies HyDE's computational overhead and variability, positioning RAG as the pragmatic choice for on-device personal assistants powered by small-scale LLMs .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917021,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE significantly outperforms the state-of-the-art unsupervised dense retriever Contriever and shows strong performance comparable to fine-tuned retrievers across various tasks and languages .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951163,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

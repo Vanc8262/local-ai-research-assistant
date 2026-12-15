@@ -1,0 +1,404 @@
+{
+  "summary": {
+    "statements": 18,
+    "cited": 18,
+    "uncited": 0,
+    "supported": 18,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The AWS Well-Architected Framework consists of six pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability .",
+      "raw": "The AWS Well-Architected Framework consists of six pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Operational Excellence focuses on running and monitoring systems to deliver business value while continually improving supporting processes and procedures .",
+      "raw": "**Operational Excellence** focuses on running and monitoring systems to deliver business value while continually improving supporting processes and procedures [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It emphasizes automating changes using Infrastructure as Code (IaC) and automated deployments to minimize human error and maximize efficiency .",
+      "raw": "It emphasizes automating changes using Infrastructure as Code (IaC) and automated deployments to minimize human error and maximize efficiency [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Best practices include conducting post-incident reviews, maintaining centralized operational metrics and logs, and having runbooks for common tasks .",
+      "raw": "Best practices include conducting post-incident reviews, maintaining centralized operational metrics and logs, and having runbooks for common tasks [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The goal is to make small, reversible changes and to ensure that operations support evolution over time in response to changing business context and customer needs .",
+      "raw": "The goal is to make small, reversible changes and to ensure that operations support evolution over time in response to changing business context and customer needs [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Security prioritizes safeguarding information, systems, and assets by assessing risk and developing mitigation planning strategies .",
+      "raw": "**Security** prioritizes safeguarding information, systems, and assets by assessing risk and developing mitigation planning strategies [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The pillar enforces the principle of least privilege, granting users and services only the necessary access levels, and requires strong identity foundations via centralized mechanisms like IAM .",
+      "raw": "The pillar enforces the principle of least privilege, granting users and services only the necessary access levels, and requires strong identity foundations via centralized mechanisms like IAM [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Static credentials must be avoided, and there must be a robust system for tracking, logging, and alerting user access .",
+      "raw": "Static credentials must be avoided, and there must be a robust system for tracking, logging, and alerting user access [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Reliability ensures that a workload performs its intended function correctly and consistently when expected throughout its total lifecycle .",
+      "raw": "**Reliability** ensures that a workload performs its intended function correctly and consistently when expected throughout its total lifecycle [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Comprehensive disaster recovery and business continuity plans are developed, and mechanisms are implemented to detect and respond to failures automatically .",
+      "raw": "Comprehensive disaster recovery and business continuity plans are developed, and mechanisms are implemented to detect and respond to failures automatically [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Performance Efficiency focuses on using computing, storage, database, and network resources efficiently to meet system requirements and maintain efficiency as demand changes and technologies evolve .",
+      "raw": "**Performance Efficiency** focuses on using computing, storage, database, and network resources efficiently to meet system requirements and maintain efficiency as demand changes and technologies evolve [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Teams analyze and attribute expenditure, match supply and demand, and delete unused resources to avoid unnecessary costs .",
+      "raw": "Teams analyze and attribute expenditure, match supply and demand, and delete unused resources to avoid unnecessary costs [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Decisions consider business value, engineering effort, licensing, support, data transfer, and operational risk .",
+      "raw": "Decisions consider business value, engineering effort, licensing, support, data transfer, and operational risk [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unit economics, such as cost per transaction or order, are monitored to show how efficiency changes as the business grows .",
+      "raw": "Unit economics, such as cost per transaction or order, are monitored to show how efficiency changes as the business grows [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Sustainability guides teams in reducing the environmental impact of cloud workloads .",
+      "raw": "**Sustainability** guides teams in reducing the environmental impact of cloud workloads [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Core practices involve measuring and tracking the environmental impact, understanding that direct reduction comes from maximizing resource utilization rather than running underutilized hosts .",
+      "raw": "Core practices involve measuring and tracking the environmental impact, understanding that direct reduction comes from maximizing resource utilization rather than running underutilized hosts [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Teams establish clear sustainability goals and implement strategies to achieve them .",
+      "raw": "Teams establish clear sustainability goals and implement strategies to achieve them [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The pillar treats sustainability as a full component of the framework rather than an appendix, aiming to reduce resource intensity per useful outcome .",
+      "raw": "The pillar treats sustainability as a full component of the framework rather than an appendix, aiming to reduce resource intensity per useful outcome [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The AWS Well-Architected Framework consists of six pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974114,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Operational Excellence focuses on running and monitoring systems to deliver business value while continually improving supporting processes and procedures .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948155,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It emphasizes automating changes using Infrastructure as Code (IaC) and automated deployments to minimize human error and maximize efficiency .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95144,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Best practices include conducting post-incident reviews, maintaining centralized operational metrics and logs, and having runbooks for common tasks .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908781,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The goal is to make small, reversible changes and to ensure that operations support evolution over time in response to changing business context and customer needs .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948875,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Security prioritizes safeguarding information, systems, and assets by assessing risk and developing mitigation planning strategies .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953526,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The pillar enforces the principle of least privilege, granting users and services only the necessary access levels, and requires strong identity foundations via centralized mechanisms like IAM .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.764; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.763816,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Static credentials must be avoided, and there must be a robust system for tracking, logging, and alerting user access .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968941,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reliability ensures that a workload performs its intended function correctly and consistently when expected throughout its total lifecycle .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953957,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Comprehensive disaster recovery and business continuity plans are developed, and mechanisms are implemented to detect and respond to failures automatically .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945845,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Performance Efficiency focuses on using computing, storage, database, and network resources efficiently to meet system requirements and maintain efficiency as demand changes and technologies evolve .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.450; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.449863,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Teams analyze and attribute expenditure, match supply and demand, and delete unused resources to avoid unnecessary costs .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.840; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.839883,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Decisions consider business value, engineering effort, licensing, support, data transfer, and operational risk .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931073,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unit economics, such as cost per transaction or order, are monitored to show how efficiency changes as the business grows .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916172,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Sustainability guides teams in reducing the environmental impact of cloud workloads .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977998,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Core practices involve measuring and tracking the environmental impact, understanding that direct reduction comes from maximizing resource utilization rather than running underutilized hosts .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.855; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.854909,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Teams establish clear sustainability goals and implement strategies to achieve them .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.743; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.743083,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The pillar treats sustainability as a full component of the framework rather than an appendix, aiming to reduce resource intensity per useful outcome .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978589,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

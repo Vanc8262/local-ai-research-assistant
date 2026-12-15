@@ -1,0 +1,70 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 1,
+    "supported": 6,
+    "partial": 5,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.917,
+    "citation_accuracy": 0.545,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 6,
+    "uncited": 0,
+    "supported": 6,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "It averages roughly 4.5 bits per weight (storing most weights at 4 bits while keeping more sensitive parts of the model at higher precision) .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.69, confidence 0.11); The text explicitly states that Q4_K has 4.5 bits per weight in the provided reference table."
+    },
+    {
+      "action": "removed",
+      "before": "Q5_K_M (Medium K-Quant): This is a 5-bit mixed-precision K-quant scheme (averaging approximately 5.5 bits per weight) .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.32, confidence 0.09); The source explicitly lists Q5_K with a base bit width of 5.5 bits, supporting the description of Q5_K_M as a 5-bit mixed-precision scheme."
+    },
+    {
+      "action": "removed",
+      "before": "It uses about 8 bits per weight uniformly across the model .",
+      "after": "",
+      "reason": "The source states that Q8_0 uses about 8 bits, but the claim incorrectly implies this applies uniformly across the entire model rather than just the Q8_0 variant."
+    },
+    {
+      "action": "removed",
+      "before": "Size and Speed: Moving from higher-bit to lower-bit formats reduces file size and memory bandwidth pressure, which generally yields smaller, faster-loading files . `Q8_0` produces the largest file size among the three, followed by `Q5_K_M`, with `Q4_K_M` being the most compact.",
+      "after": "",
+      "reason": "The passage confirms that lower-bit formats result in smaller, faster-loading files, but it does not explicitly state the specific ordering of file sizes among Q8_0, Q5_K_M, and Q4_K_M provided in the claim.; The provided text describes the study's scope and objectives but does not contain the specific results regarding file sizes or the ranking of Q8_0, Q5_K_M, and Q4_K_M.; The provided passages describe general principles of quantization and experimental setups but do not contain the specific comparative data stating that Q8_0 produces the largest file size while Q4_K_M is the most compact."
+    },
+    {
+      "action": "removed",
+      "before": "Q8_0 offers near-lossless or very high fidelity compared to unquantized baselines because it retains roughly 8 bits of precision, though it consumes significantly more memory and VRAM.",
+      "after": "",
+      "reason": "no likely source supports it"
+    },
+    {
+      "action": "removed",
+      "before": "Q4_K_M is frequently recommended as a sensible first pick for standard laptops and consumer hardware because it provides a strong balance, significantly reducing size while intelligently preserving precision in sensitive layers (performing better than a naive uniform 4-bit quantization like `Q4_K_S`) .",
+      "after": "",
+      "reason": "its rewrite failed too: The source confirms Q4_K_M is recommended for laptops but omits specific details about 'significantly reducing size' and 'intelligently preserving precision in sensitive layers'."
+    }
+  ]
+}

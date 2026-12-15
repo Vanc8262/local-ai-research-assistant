@@ -1,0 +1,164 @@
+[
+ {
+  "title": "What Is the CAP Theorem? | IBM",
+  "url": "https://www.ibm.com/think/topics/cap-theorem",
+  "snippet": "The CAP theorem says that a distributed system can deliver on only two of three desired characteristics: consistency, availability and partition tolerance…\n...\nWhat Is the CAP Theorem? | IBM What is the CAP theorem? The CAP theorem says that a distributed system can deliver only two of three desired characteristics: consistency , availability and partition tolerance (the ‘ C ,’ ‘ A ’ and ‘ P ’ in CAP). Have you ever seen an advertisement for a landscaper, house painter, or some other tradesperso",
+  "full_content": "The CAP theorem says that a distributed system can deliver on only two of three desired characteristics: consistency, availability and partition tolerance…\n...\nWhat Is the CAP Theorem? | IBM What is the CAP theorem? The CAP theorem says that a distributed system can deliver only two of three desired characteristics: consistency , availability and partition tolerance (the ‘ C ,’ ‘ A ’ and ‘ P ’ in CAP). Have you ever seen an advertisement for a landscaper, house painter, or some other tradesperson that starts with the headline, “Cheap, Fast, and Good: Pick Two”? The CAP theorem applies a similar type of logic to distributed systems. A distributed system is a network that stores data on more than one node (physical or virtual machines ) at the same time. Because all cloud applications are distributed systems, it’s essential to understand the CAP theo\n...\nients can't make any write requests during this interval, the data remains consistent across the entire network. Cassandra and the CAP theorem (AP) Apache Cassandra is an open source NoSQL database maintained by the Apache Software Foundation. It’s a wide-column database that lets you store data on a distributed network. However, unlike MongoDB, Cassandra has a masterless architecture, and as a result, it has multiple points of failure, rather than a single one. Relative to the CAP theorem, Cassandra is an AP database—it delivers availability and partition tolerance but can't deliver consistency all the time. Because Cassandra doesn't have a master node, all the nodes must be available conti\n...\nL databases are horizontally scalable and distributed by design—they can rapidly scale across a growing network consisting of multiple interconnected nodes. (See \" SQL vs. NoSQL Databases: What's the Difference? \" for more information.) Today, NoSQL databases are classified based on the two CAP characteristics they support: CP database: A CP database delivers consistency and partition tolerance at the expense of availability. When a partition occurs between any two nodes, the system has to shut down the non-consistent node (i.e., make it unavailable) until the partition is resolved. AP database: An AP database delivers availability and partition tolerance at the expense of consistency. When ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What Is the CAP Theorem? | IBM",
+   "source": "https://www.ibm.com/think/topics/cap-theorem",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "The CAP theorem is a very strong limit on providing both availab…",
+  "url": "http://news.ycombinator.com/item?id=859704",
+  "snippet": "The CAP theorem is a very strong limit on providing both availability and consistency in any distributed system. In your sharding+replication example, wh…\n...\nThe CAP theorem is a very strong limit on providing both availability *and* cons... | Hacker News Hacker News new | past | comments | ask | show | jobs | submit login mbrubeck on Oct 4, 2009 | parent | context | favorite | on: SQL Databases Don't Scale The CAP theorem is a very strong limit on providing both availability and consistency in",
+  "full_content": "The CAP theorem is a very strong limit on providing both availability and consistency in any distributed system. In your sharding+replication example, wh…\n...\nThe CAP theorem is a very strong limit on providing both availability *and* cons... | Hacker News Hacker News new | past | comments | ask | show | jobs | submit login mbrubeck on Oct 4, 2009 | parent | context | favorite | on: SQL Databases Don't Scale The CAP theorem is a very strong limit on providing both availability and consistency in any distributed system. In your sharding+replication example, what happens when the datacenters containing your master and slave lose their network link? There's no way you can maintain write availability for clients in both datacenters while also providing the ACID Consistency guarantee. (But systems like Dynamo or CouchDB can do so while guaranteeing eve\n...\ne's no way you can maintain write availability for clients in both datacenters while also providing the ACID Consistency guarantee. (But systems like Dynamo or CouchDB can do so while guaranteeing eventual consistency.) After seeing some real-world, big business problems solved with weakened consistency guarentees, I'm skeptical that there are as many problems that \"need\" ACID as most people think. Rather, I think that (a) most engineers have not yet been exposed to the reasonable alternatives to ACID, and so have not actually thought about whether they \"need\" it, and (b) most businesses do not yet have the knowledge they need to weigh ACID's benefits against its availability costs. ecq on O\n...\no ACID, and so have not actually thought about whether they \"need\" it, and (b) most businesses do not yet have the knowledge they need to weigh ACID's benefits against its availability costs. ecq on Oct 4, 2009 [–] I agree with the CAP theorem and it applies to my example. In my example replication only provides a backup copy of the data and is not used by the application, that's why it's active-passive (provides reliability). This configuration provides the highest level of data protection that is possible without affecting the performance of the master database/shard. This is accomplished by allowing a transaction to commit writes to the master database. The same transaction is also writte",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The CAP theorem is a very strong limit on providing both availab…",
+   "source": "http://news.ycombinator.com/item?id=859704",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "CAP theorem",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/CAP_theorem",
+  "snippet": "\n...\newer clarified some of his positions, including why the often-used \"two out of three\" concept can be somewhat misleading because system designers only need to sacrifice consistency or availability in the presence of partitions; partition management and recovery techniques exist. Brewer also noted the different definition of consistency used in the CAP theorem relative to the definition used in ACID . [ 14 ] [ 17 ] A similar theorem stating the trade-off between consistency and availability ",
+  "full_content": "\n...\newer clarified some of his positions, including why the often-used \"two out of three\" concept can be somewhat misleading because system designers only need to sacrifice consistency or availability in the presence of partitions; partition management and recovery techniques exist. Brewer also noted the different definition of consistency used in the CAP theorem relative to the definition used in ACID . [ 14 ] [ 17 ] A similar theorem stating the trade-off between consistency and availability in distributed systems had been published by Birman and Friedman in 1996. [ 18 ] Birman and Friedman's result had restricted this lower bound to non-commuting operations. The PACELC theorem , introduced in\n...\nr replicated to all the other nodes in the system before the write is deemed ‘successful’ [ 4 ] . Consistency as defined in the CAP theorem is quite different from the consistency guaranteed in ACID database transactions . [ 5 ] Availability Every request received by a non-failing node in the system must result in a response, without the guarantee that it contains the most recent version of the data [ 6 ] . This is the definition of availability in CAP theorem as defined by Gilbert and Lynch. [ 1 ] Availability as defined in CAP theorem is different from high availability in software architecture. [ 7 ] Partition tolerance The system continues to operate despite an arbitrary number of messag\n...\nowards Robust Distributed Systems\" (PDF) . ^ Carpenter, Jeff; Hewitt, Eben (July 2016). Cassandra: The Definitive Guide (2nd ed.). O'Reilly Media. ISBN 9781491933657 . In February 2012, Eric Brewer provided an updated perspective on his CAP theorem ... Brewer now describes the \"2 out of 3\" axiom as somewhat misleading. He notes that designers only need sacrifice consistency or availability in the presence of partitions, and that advances in partition recovery techniques have made it possible for designers to achieve high levels of both consistency and availability. ^ Ken Birman; Roy Friedman (April 1996). \"Trading Consistency for Availability in Distributed Systems\" . hdl : 1813/7235 . ^ Des",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CAP theorem",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/CAP_theorem",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "CAP theorem",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/CAP_theorem",
+  "snippet": "...\n...\natabases one would classify as CA. [ 9 ] Most modern distributed databases offer configuration options for both consistency and availability. [ 6 ] Some cloud services choose strong consistency but use worldwide private fiber networks and GPS clock synchronization to minimize the frequency of network partitions. Finally, consistent shared-nothing architectures may use techniques such as geographic sharding to maintain availability of data owned by the queried node, but without being avai",
+  "full_content": "...\n...\natabases one would classify as CA. [ 9 ] Most modern distributed databases offer configuration options for both consistency and availability. [ 6 ] Some cloud services choose strong consistency but use worldwide private fiber networks and GPS clock synchronization to minimize the frequency of network partitions. Finally, consistent shared-nothing architectures may use techniques such as geographic sharding to maintain availability of data owned by the queried node, but without being available for arbitrary requests during a network partition. History According to computer scientist Eric Brewer of the University of California, Berkeley , the theorem first appeared in autumn 1998. [ 14 ] It wa\n...\nr arbitrary requests during a network partition. History According to computer scientist Eric Brewer of the University of California, Berkeley , the theorem first appeared in autumn 1998. [ 14 ] It was published as the CAP principle in 1999 [ 15 ] and presented as a conjecture by Brewer at the 2000 Symposium on Principles of Distributed Computing (PODC). [ 16 ] In 2002, Seth Gilbert and Nancy Lynch of MIT published a formal proof of Brewer's conjecture, rendering it a theorem . [ 1 ] In 2012, Brewer clarified some of his positions, including why the often-used \"two out of three\" concept can be somewhat misleading because system designers only need to sacrifice consistency or availability in \n...\n can be satisfied. [ 13 ] Database systems designed with traditional ACID guarantees in mind such as RDBMS choose consistency over availability, whereas systems designed around the BASE philosophy, common in the NoSQL movement for example, choose availability over consistency, [ 14 ] but MongoDB and Redis resolve network partitions by maintaining consistency while compromising on availability. [ 4 ] [ 9 ] CouchDB , Cassandra , and ScyllaDB are examples of AP databases. [ 9 ] There are no NoSQL databases one would classify as CA. [ 9 ] Most modern distributed databases offer configuration options for both consistency and availability. [ 6 ] Some cloud services choose strong consistency but us",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CAP theorem",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/CAP_theorem",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Devinterview-io/cap-theorem-interview-questions",
+  "url": "https://github.com/Devinterview-io/cap-theorem-interview-questions",
+  "snippet": "🟣 Cap Theorem interview questions and answers to help you prepare for your next software architecture and design patterns interview in 2026.\n...\ntions. Cassandra and Riak : Favored by distributed systems for their AP potential, especially in settings where availability and partition tolerance are crucial. Why CAP Matters Understanding the CAP theorem is foundational for the design, deployment, and operation of distributed systems. It helps in making informed decisions about the data store's desi",
+  "full_content": "🟣 Cap Theorem interview questions and answers to help you prepare for your next software architecture and design patterns interview in 2026.\n...\ntions. Cassandra and Riak : Favored by distributed systems for their AP potential, especially in settings where availability and partition tolerance are crucial. Why CAP Matters Understanding the CAP theorem is foundational for the design, deployment, and operation of distributed systems. It helps in making informed decisions about the data store's design, performance, and trade-offs, aligning with the specific needs of the application. While it's tempting to achieve the \"Holy Grail\" of a system that delivers on all three CAP attributes, in practice, prioritizing two may streamline the system's potential issues and enhance its overall functionality. 2. How does the CAP Theorem define consist\n...\nsidered true distributed systems because they can't operate if the full network is not reachable. Example: Locally replicated databases where all instances are expected to maintain consistency. CAP Theorem in Real-World Examples Google's Spanner : Balances between strong consistency and low latency using atomic clocks but not under network partitions. Amazon's DynamoDB : Ensures availability and performance at the expenses of strong consistency, offering tunable consistency levels for read operations. Cassandra and Riak : Favored by distributed systems for their AP potential, especially in settings where availability and partition tolerance are crucial. Why CAP Matters Understanding the CAP \n...\n that delivers on all three CAP attributes, in practice, prioritizing two may streamline the system's potential issues and enhance its overall functionality. 2. How does the CAP Theorem define consistency in the context of a distributed system ? In the context of distributed systems, consistency emphasizes that all nodes in the system reflect the most recent write to any part of the system . The CAP theorem, however, suggests that in the presence of a network partition (P), a choice has to be made between availability and consistency. This results in two main consistency models: Eventual Consistency : Under this model, updates made to the system will propagate and reach all nodes eventually.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Devinterview-io/cap-theorem-interview-questions",
+   "source": "https://github.com/Devinterview-io/cap-theorem-interview-questions",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "aksinghdce/CAP-Theorem",
+  "url": "https://github.com/aksinghdce/CAP-Theorem",
+  "snippet": "A set of notes on Distributed Systems Models\n...\nGitHub - aksinghdce/CAP-Theorem: A set of notes on Distributed Systems Models · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3",
+  "full_content": "A set of notes on Distributed Systems Models\n...\nGitHub - aksinghdce/CAP-Theorem: A set of notes on Distributed Systems Models · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date .gitignore .gitignore README.md README.md bottleneck.png bottleneck.png response6_consistency_wow.tex response6_consistency_wow.tex understanding_consistency.pdf understanding_consistency.pdf understanding_consistency.tex understanding_consistency.tex View all files Repository files navigation CAP-Theorem A set of notes on Distributed Systems Models About A set of notes on Distributed Systems Models Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "aksinghdce/CAP-Theorem",
+   "source": "https://github.com/aksinghdce/CAP-Theorem",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "markjbrown/cosmos-global-distribution-demos",
+  "url": "https://github.com/markjbrown/cosmos-global-distribution-demos",
+  "snippet": "Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk\n...\nGitHub - markjbrown/cosmos-global-distribution-demos: Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss aler",
+  "full_content": "Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk\n...\nGitHub - markjbrown/cosmos-global-distribution-demos: Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 66 Commits 66 Commits Folders and files Name Name Last commit message Last commit date CosmosGlobalDistDemos CosmosGlobalDistDemos .gitattributes .gitattributes .gitignore .gitignore LICENSE.md L\n...\n is set at the container level at 400 RU/s. [!IMPORTANT] This solution has 11 containers provisioned at 400 RU/s each. It is recommended that you run \"Initialize\" each time you run this solution and \"Clean up\" when you are done which will delete all the databases and containers for this sample. This will reduce your costs to zero for Cosmos DB. You may also want to Stop the VM as well if not being used. About Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk Resources Readme MIT license Activity Stars 40 stars Watchers 5 watching Forks 19 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\ntory 66 Commits 66 Commits Folders and files Name Name Last commit message Last commit date CosmosGlobalDistDemos CosmosGlobalDistDemos .gitattributes .gitattributes .gitignore .gitignore LICENSE.md LICENSE.md README.md README.md View all files Repository files navigation Cosmos Global Distribution Demos Introduction This solution contains a series of benchmarks that demonstrate various concepts for distributed databases, particularly around consistency and latency. The tests in this solution include: 1. Read latency between single region and multi-region replicated accounts This test shows the difference in read latency for an account with a single master in SouthEast Asia region with a fro",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "markjbrown/cosmos-global-distribution-demos",
+   "source": "https://github.com/markjbrown/cosmos-global-distribution-demos",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "moguchev/CAP-PACELC-DEMO",
+  "url": "https://github.com/moguchev/CAP-PACELC-DEMO",
+  "snippet": "CAP & PACELC Theorems\n...\nтенд должен быть поднят. Чтобы в PDF сохранились текст и ссылки, поставьте pip install pypdf . Что почитать Полный список литературы — на последнем слайде. Начать стоит с этих трёх: Kleppmann M. Please stop calling databases CP or AP. 2015. — https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html Abadi D. Consistency Tradeoffs in Modern Distributed Database System Design // Computer. 2012. — https://doi.org/10.1109/MC.2012.33 Kingsbury K. Co",
+  "full_content": "CAP & PACELC Theorems\n...\nтенд должен быть поднят. Чтобы в PDF сохранились текст и ссылки, поставьте pip install pypdf . Что почитать Полный список литературы — на последнем слайде. Начать стоит с этих трёх: Kleppmann M. Please stop calling databases CP or AP. 2015. — https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html Abadi D. Consistency Tradeoffs in Modern Distributed Database System Design // Computer. 2012. — https://doi.org/10.1109/MC.2012.33 Kingsbury K. Consistency Models // Jepsen. — https://jepsen.io/consistency About CAP & PACELC Theorems Resources Readme Activity Stars 2 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You c\n...\nохранились текст и ссылки, поставьте pip install pypdf . Что почитать Полный список литературы — на последнем слайде. Начать стоит с этих трёх: Kleppmann M. Please stop calling databases CP or AP. 2015. — https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html Abadi D. Consistency Tradeoffs in Modern Distributed Database System Design // Computer. 2012. — https://doi.org/10.1109/MC.2012.33 Kingsbury K. Consistency Models // Jepsen. — https://jepsen.io/consistency About CAP & PACELC Theorems Resources Readme Activity Stars 2 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - moguchev/CAP-PACELC-DEMO: CAP & PACELC Theorems · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date cassandra cassandra chaos chaos console console postgres postgres scripts scripts .gitignore .gitignore Makefile Makefile README.md README.md docker-compose.yml docker-compose.yml notes.md notes.md ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "moguchev/CAP-PACELC-DEMO",
+   "source": "https://github.com/moguchev/CAP-PACELC-DEMO",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "substratum-labs/harmonia",
+  "url": "https://github.com/substratum-labs/harmonia",
+  "snippet": "Harmonia (Ἁρμονία): Lean 4 formal foundations and verified theorems for distributed systems (Quorum, CAP, FLP, Causal Clocks, QuorumLease)\n...\n state-machine interpreter and a compiler syntax bridge. 🤝 Contributing Use GitHub Issues to report an issue or suggest a formalization. For a new proof, identify the model, state the assumptions, and include the Lean check that verifies the result. The source library contains the definitions and proofs. HarmoniaTests and the audit scripts check the libra",
+  "full_content": "Harmonia (Ἁρμονία): Lean 4 formal foundations and verified theorems for distributed systems (Quorum, CAP, FLP, Causal Clocks, QuorumLease)\n...\n state-machine interpreter and a compiler syntax bridge. 🤝 Contributing Use GitHub Issues to report an issue or suggest a formalization. For a new proof, identify the model, state the assumptions, and include the Lean check that verifies the result. The source library contains the definitions and proofs. HarmoniaTests and the audit scripts check the library and its proof dependencies. 📄 License Harmonia is licensed under the Apache License 2.0 . About Harmonia (Ἁρμονία): Lean 4 formal foundations and verified theorems for distributed systems (Quorum, CAP, FLP, Causal Clocks, QuorumLease) Topics consensus distributed-systems formal-verification lean4 theorem-proving Resources Readme Apache-2.\n...\numptions, and include the Lean check that verifies the result. The source library contains the definitions and proofs. HarmoniaTests and the audit scripts check the library and its proof dependencies. 📄 License Harmonia is licensed under the Apache License 2.0 . About Harmonia (Ἁρμονία): Lean 4 formal foundations and verified theorems for distributed systems (Quorum, CAP, FLP, Causal Clocks, QuorumLease) Topics consensus distributed-systems formal-verification lean4 theorem-proving Resources Readme Apache-2.0 license Activity Custom properties Stars 5 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - substratum-labs/harmonia: Harmonia (Ἁρμονία): Lean 4 formal foundations and verified theorems for distributed systems (Quorum, CAP, FLP, Causal Clocks, QuorumLease) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 5 Commits 5 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows Harmonia Harmonia HarmoniaTests HarmoniaTes",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "substratum-labs/harmonia",
+   "source": "https://github.com/substratum-labs/harmonia",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ }
+]

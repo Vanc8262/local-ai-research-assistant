@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 11,
+    "uncited": 1,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.909,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "$$\\text{Desired Replicas} = \\lceil \\text{Current Replicas} \\times \\left( \\frac{\\text{Current Metric Value}}{\\text{Target Metric Value}} \\right) \\rceil$$",
+      "after": "",
+      "reason": "no likely source supports it"
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+[
+ {
+  "title": "SHAP for additively modeled features in a boosted trees model",
+  "url": "https://arxiv.org/abs/2207.14490",
+  "snippet": "An important technique to explore a black-box machine learning (ML) model is called SHAP (SHapley Additive exPlanation). SHAP values decompose predictions…\n...\n[2207.14490] SHAP for additively modeled features in a boosted trees model Skip to main content Search arXiv Press Enter to search · Advanced search Statistics > Machine Learning arXiv:2207.14490 (stat) [Submitted on 29 Jul 2022] Title: SHAP for additively modeled features in a boosted trees model Authors: Michael Mayer View a PDF of the ",
+  "full_content": "An important technique to explore a black-box machine learning (ML) model is called SHAP (SHapley Additive exPlanation). SHAP values decompose predictions…\n...\n[2207.14490] SHAP for additively modeled features in a boosted trees model Skip to main content Search arXiv Press Enter to search · Advanced search Statistics > Machine Learning arXiv:2207.14490 (stat) [Submitted on 29 Jul 2022] Title: SHAP for additively modeled features in a boosted trees model Authors: Michael Mayer View a PDF of the paper titled SHAP for additively modeled features in a boosted trees model, by Michael Mayer View PDF HTML (experimental) Abstract: An important technique to explore a black-box machine learning (ML) model is called SHAP (SHapley Additive exPlanation). SHAP values decompose predictions into contributions of the features in a fair way. We will show that for a\n...\nplore a black-box machine learning (ML) model is called SHAP (SHapley Additive exPlanation). SHAP values decompose predictions into contributions of the features in a fair way. We will show that for a boosted trees model with some or all features being additively modeled, the SHAP dependence plot of such a feature corresponds to its partial dependence plot up to a vertical shift. We illustrate the result with XGBoost. Comments: 15 pages, 5 figures Subjects: Machine Learning (stat.ML) ; Machine Learning (cs.LG) Cite as: arXiv:2207.14490 [stat.ML] (or arXiv:2207.14490v1 [stat.ML] for this version) https://doi.org/10.48550/arXiv.2207.14490 Focus to learn more arXiv-issued DOI via DataCite Submi\n...\nearning (cs.LG) Cite as: arXiv:2207.14490 [stat.ML] (or arXiv:2207.14490v1 [stat.ML] for this version) https://doi.org/10.48550/arXiv.2207.14490 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Michael Mayer [ view email ] [v1] Fri, 29 Jul 2022 05:56:00 UTC (336 KB) Full-text links: Access Paper: View a PDF of the paper titled SHAP for additively modeled features in a boosted trees model, by Michael Mayer View PDF HTML (experimental) TeX Source view license Current browse context: stat.ML < prev | next > new | recent | 2022-07 Change to browse by: cs cs.LG stat References & Citations SciX Google Scholar Semantic Scholar export BibTeX citation Loading... BibTeX forma",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SHAP for additively modeled features in a boosted trees model",
+   "source": "https://arxiv.org/abs/2207.14490",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Using SHAP to Explain Machine Learning Models | by KTH AI Societ…",
+  "url": "https://medium.com/p/3f8f9c3b1f5e",
+  "snippet": "Using SHAP to Explain Machine Learning Models Do you understand how your machine learning model works? Despite the ever-increasing usage of machine learn…",
+  "full_content": "Using SHAP to Explain Machine Learning Models Do you understand how your machine learning model works? Despite the ever-increasing usage of machine learn…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Using SHAP to Explain Machine Learning Models | by KTH AI Societ…",
+   "source": "https://medium.com/p/3f8f9c3b1f5e",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Highest Voted 'shap' Questions",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap",
+  "snippet": "...[\n...\n`) I have a model and I want to derive its interpretability by using feature contributions. In the end, I want to have some contribution per feature such that the sum of contributions equals the prediction of the model. One approach may be to use… machine-learning explainable-ai interpretation shap asked Nov 06 '20 at 14:17 David Masip 6,206 2 29 62 6 votes 1 answer How to achieve SHAP values for a CatBoost model in R? I'm asked to create a SHAP analysis in R but I cannot find it how to",
+  "full_content": "...[\n...\n`) I have a model and I want to derive its interpretability by using feature contributions. In the end, I want to have some contribution per feature such that the sum of contributions equals the prediction of the model. One approach may be to use… machine-learning explainable-ai interpretation shap asked Nov 06 '20 at 14:17 David Masip 6,206 2 29 62 6 votes 1 answer How to achieve SHAP values for a CatBoost model in R? I'm asked to create a SHAP analysis in R but I cannot find it how to obtain it for a CatBoost model. I can get the SHAP values of an XGBoost model with shap_values <- shap.values(xgb_model = model, X_train = train_X) but not for CatBoost . Here is… machine-learning classificat\n...\n each model using SHAP, and compare relative importance across models. What is… explainable-ai shap asked Aug 10 '19 at 21:55 DKL 88 1 5 6 votes 1 answer Why do Shapley value solutions remain consistent when the value function of the empty set changes in the ML context? Hey there data science stack exchange - question about SHAP. In the original Shapley value formulation from Lloyd, one assumption is that the value function of the empty set equals zero, $v(\\emptyset) = 0$ . In other words, if no players are playing… machine-learning explainable-ai shap interpretation game asked May 21 '24 at 17:03 shay 163 3 5 votes 1 answer Explanation of how DeepExplainer works to obtain SHAP values in sim\n...\n players are playing… machine-learning explainable-ai shap interpretation game asked May 21 '24 at 17:03 shay 163 3 5 votes 1 answer Explanation of how DeepExplainer works to obtain SHAP values in simple terms I have been using DeepExplainer (DE) to obtain the approximate SHAP values for my MLP model. I am following the SHAP Python library . Now I'd like learn the logic behind DE more. From the relevant paper it is not clear to me how SHAP values are… neural-network deep-learning explainable-ai shap asked Aug 27 '19 at 08:20 mlee_jordan 153 1 8 5 votes 1 answer Why the mean shap values of 1 class are X2 than the other class? I'm looking on the explanation of shap from: datacamp I looked on t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Highest Voted 'shap' Questions",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Explanation of Machine Learning Models of Colon Cancer Using SHAP Considering Interaction Effects",
+  "url": "http://arxiv.org/abs/2208.03112v1",
+  "snippet": "When using machine learning techniques in decision-making processes, the interpretability of the models is important. Shapley additive explanation (SHAP) is one of the most promising interpretation methods for machine learning models. Interaction effects occur when the effect of one variable depends on the value of another variable. Even if each variable has little effect on the outcome, its combination can have an unexpectedly large impact on the outcome. Understanding interactions is important",
+  "full_content": "When using machine learning techniques in decision-making processes, the interpretability of the models is important. Shapley additive explanation (SHAP) is one of the most promising interpretation methods for machine learning models. Interaction effects occur when the effect of one variable depends on the value of another variable. Even if each variable has little effect on the outcome, its combination can have an unexpectedly large impact on the outcome. Understanding interactions is important for understanding machine learning models; however, naive SHAP analysis cannot distinguish between the main effect and interaction effects. In this paper, we introduce the Shapley-Taylor index as an interpretation method for machine learning models using SHAP considering interaction effects. We apply the method to the cancer cohort data of Kyushu University Hospital (N=29,080) to analyze what combination of factors contributes to the risk of colon cancer.\n...\n Even if each variable has little effect on the outcome, its combination can have an unexpectedly large impact on the outcome. Understanding interactions is important for understanding machine learning models; however, naive SHAP analysis cannot distinguish between the main effect and interaction effects. In this paper, we introduce the Shapley-Taylor index as an interpretation method for machine learning models using SHAP considering interaction effects. We apply the method to the cancer cohort data of Kyushu University Hospital (N=29,080) to analyze what combination of factors contributes to the risk of colon cancer. Subjects: Machine Learning (cs.LG) Cite as: arXiv:2208.03112 [cs.LG] (or \n...\n[2208.03112v1] Explanation of Machine Learning Models of Colon Cancer Using SHAP Considering Interaction Effects Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2208.03112v1 (cs) [Submitted on 5 Aug 2022] Title: Explanation of Machine Learning Models of Colon Cancer Using SHAP Considering Interaction Effects Authors: Yasunobu Nohara , Toyoshi Inoguchi , Chinatsu Nojiri , Naoki Nakashima View a PDF of the paper titled Explanation of Machine Learning Models of Colon Cancer Using SHAP Considering Interaction Effects, by Yasunobu Nohara and 3 other authors View PDF HTML (experimental) Abstract: When using machine learning techni\n...\n of Machine Learning Models of Colon Cancer Using SHAP Considering Interaction Effects, by Yasunobu Nohara and 3 other authors View PDF HTML (experimental) Abstract: When using machine learning techniques in decision-making processes, the interpretability of the models is important. Shapley additive explanation (SHAP) is one of the most promising interpretation methods for machine learning models. Interaction effects occur when the effect of one variable depends on the value of another variable. Even if each variable has little effect on the outcome, its combination can have an unexpectedly large impact on the outcome. Understanding interactions is important for understanding machine learnin",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Explanation of Machine Learning Models of Colon Cancer Using SHAP Considering Interaction Effects",
+   "source": "http://arxiv.org/abs/2208.03112v1",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "shapiq: Shapley Interactions for Machine Learning",
+  "url": "https://huggingface.co/papers/2410.01649",
+  "snippet": "Originally rooted in game theory, the Shapley Value (SV) has recently become an important tool in machine learning research. Perhaps most notably, it is used for feature attribution and data valuation in explainable artificial intelligence. Shapley Interactions (SIs) naturally extend the SV and address its limitations by assigning joint contributions to groups of entities, which enhance understanding of black box machine learning models. Due to the exponential complexity of computing SVs and SIs",
+  "full_content": "Originally rooted in game theory, the Shapley Value (SV) has recently become an important tool in machine learning research. Perhaps most notably, it is used for feature attribution and data valuation in explainable artificial intelligence. Shapley Interactions (SIs) naturally extend the SV and address its limitations by assigning joint contributions to groups of entities, which enhance understanding of black box machine learning models. Due to the exponential complexity of computing SVs and SIs, various methods have been proposed that exploit structural assumptions or yield probabilistic estimates given limited resources. In this work, we introduce shapiq, an open-source Python package that unifies state-of-the-art algorithms to efficiently compute SVs and any-order SIs in an application-agnostic framework. Moreover, it includes a benchmarking suite containing 11 machine learning applications of SIs with pre-computed games and ground-truth values to systematically assess computational performance across domains. For practitioners, shapiq is able to explain and visualize any-order feature interactions in predictions of models, including vision transformers, language models, as well as XGBoost and LightGBM with TreeSHAP-IQ. With shapiq, we extend shap beyond feature attributions and consolidate the application of SVs and SIs in machine learning that facilitates future research. The source code and documentation are available at https://github.com/mmschlk/shapiq.\n...\nions of SIs with pre-computed games and ground-truth values to systematically assess computational performance across domains. For practitioners, shapiq is able to explain and visualize any-order feature interactions in predictions of models, including vision transformers , language models , as well as XGBoost and LightGBM with TreeSHAP-IQ . With shapiq, we extend shap beyond feature attribution s and consolidate the application of SVs and SIs in machine learning that facilitates future research. The source code and documentation are available at https://github.com/mmschlk/shapiq. View arXiv page View PDF Add to collection Community Edit Preview Upload images, audio, and videos by dragging i\n...\n for these techniques across various model types. Generated by Qwen/Qwen2.5-Coder-32B-Instruct Originally rooted in game theory, the Shapley Value (SV) has recently become an important tool in machine learning research. Perhaps most notably, it is used for feature attribution and data valuation in explainable artificial intelligence . Shapley Interactions (SIs) naturally extend the SV and address its limitations by assigning joint contributions to groups of entities, which enhance understanding of black box machine learning models . Due to the exponential complexity of computing SVs and SIs, various methods have been proposed that exploit structural assumptions or yield probabilistic estimat\n...\nPaper page - shapiq: Shapley Interactions for Machine Learning Papers arxiv:2410.01649 shapiq: Shapley Interactions for Machine Learning Published on Oct 2, 2024 Upvote - Authors: Maximilian Muschalik , Hubert Baniecki , Fabian Fumagalli , Patrick Kolpaczki , Barbara Hammer , Eyke Hüllermeier Abstract The Shapley Value and Shapley Interactions are being applied to explain machine learning models, with a new open-source package providing efficient computation methods and benchmarking capabilities for these techniques across various model types. Generated by Qwen/Qwen2.5-Coder-32B-Instruct Originally rooted in game theory, the Shapley Value (SV) has recently become an important tool in machine",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "shapiq: Shapley Interactions for Machine Learning",
+   "source": "https://huggingface.co/papers/2410.01649",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "A $k$-additive Choquet integral-based approach to approximate the SHAP values for local interpretability in machine learning",
+  "url": "http://arxiv.org/abs/2211.02166v1",
+  "snippet": "Besides accuracy, recent studies on machine learning models have been addressing the question on how the obtained results can be interpreted. Indeed, while complex machine learning models are able to provide very good results in terms of accuracy even in challenging applications, it is difficult to interpret them. Aiming at providing some interpretability for such models, one of the most famous methods, called SHAP, borrows the Shapley value concept from game theory in order to locally explain t",
+  "full_content": "Besides accuracy, recent studies on machine learning models have been addressing the question on how the obtained results can be interpreted. Indeed, while complex machine learning models are able to provide very good results in terms of accuracy even in challenging applications, it is difficult to interpret them. Aiming at providing some interpretability for such models, one of the most famous methods, called SHAP, borrows the Shapley value concept from game theory in order to locally explain the predicted outcome of an instance of interest. As the SHAP values calculation needs previous computations on all possible coalitions of attributes, its computational cost can be very high. Therefore, a SHAP-based method called Kernel SHAP adopts an efficient strategy that approximate such values with less computational effort. In this paper, we also address local interpretability in machine learning based on Shapley values. Firstly, we provide a straightforward formulation of a SHAP-based method for local interpretability by using the Choquet integral, which leads to both Shapley values and Shapley interaction indices. Moreover, we also adopt the concept of $k$-additive games from game theory, which contributes to reduce the computational effort when estimating the SHAP values. The obtained results attest that our proposal needs less computations on coalitions of attributes to approximate the SHAP values.\n...\nl Grabisch View a PDF of the paper titled A $k$-additive Choquet integral-based approach to approximate the SHAP values for local interpretability in machine learning, by Guilherme Dean Pelegrina and 2 other authors View PDF HTML (experimental) Abstract: Besides accuracy, recent studies on machine learning models have been addressing the question on how the obtained results can be interpreted. Indeed, while complex machine learning models are able to provide very good results in terms of accuracy even in challenging applications, it is difficult to interpret them. Aiming at providing some interpretability for such models, one of the most famous methods, called SHAP, borrows the Shapley value\n...\ny even in challenging applications, it is difficult to interpret them. Aiming at providing some interpretability for such models, one of the most famous methods, called SHAP, borrows the Shapley value concept from game theory in order to locally explain the predicted outcome of an instance of interest. As the SHAP values calculation needs previous computations on all possible coalitions of attributes, its computational cost can be very high. Therefore, a SHAP-based method called Kernel SHAP adopts an efficient strategy that approximate such values with less computational effort. In this paper, we also address local interpretability in machine learning based on Shapley values. Firstly, we pro\n...\n[2211.02166v1] A $k$-additive Choquet integral-based approach to approximate the SHAP values for local interpretability in machine learning Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2211.02166v1 (cs) [Submitted on 3 Nov 2022] Title: A $k$-additive Choquet integral-based approach to approximate the SHAP values for local interpretability in machine learning Authors: Guilherme Dean Pelegrina , Leonardo Tomazeli Duarte , Michel Grabisch View a PDF of the paper titled A $k$-additive Choquet integral-based approach to approximate the SHAP values for local interpretability in machine learning, by Guilherme Dean Pelegrina and ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "A $k$-additive Choquet integral-based approach to approximate the SHAP values for local interpretability in machine learning",
+   "source": "http://arxiv.org/abs/2211.02166v1",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "questions/tagged/shap_page=3",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap_page%3D3",
+  "snippet": "...[\n...\nges? Can we calculate the difference between Shapley values to interpret changes in the output? More precisely, if we get Shapley values for two different inputs, can we compare them to understand how much each feature led to the increase/decrease of the… machine-learning explainable-ai interpretation shap asked Apr 13 '20 at 16:56 giogix 163 5 1 vote 0 answers Difference between shap values and feature contributions I always found both concepts a bit confusing since they are quite simi",
+  "full_content": "...[\n...\nges? Can we calculate the difference between Shapley values to interpret changes in the output? More precisely, if we get Shapley values for two different inputs, can we compare them to understand how much each feature led to the increase/decrease of the… machine-learning explainable-ai interpretation shap asked Apr 13 '20 at 16:56 giogix 163 5 1 vote 0 answers Difference between shap values and feature contributions I always found both concepts a bit confusing since they are quite similar. Would someone provide clear example where to apply each? Shap values ref: https://towardsdatascience.com/explain-your-model-with-the-shap-values-bc36aac4de3d decision-trees prediction interpretation shap \n...\n my logistic regression model predicting hypertension, I want to calculate Shapley-adjusted odds ratios (ORs) and 95% confidence intervals (CIs) for each predictor in my model based on Shap values across my whole… machine-learning r logistic-regression shap predictor-importance asked Mar 09 '25 at 18:19 Raf 11 2 1 vote 1 answer Alternative way to gather insights from SHAP beeswarm/summary plot everyone. I have been trying to find a way to use SHAP to explain my ML models. However, I find the interpretation of the beeswarm/summary plot a bit troublesome and ambiguous. The interpretation depends on the concentration, dispersion, and… machine-learning deep-learning explainable-ai shap asked Dec\n...\nHighest Voted 'shap' Questions - Data Science Stack Exchange Questions tagged [shap] 72 questions 2 votes 1 answer How to interpret SHAP summary plot? I already referred these posts here and here . So, please don't mark it as duplicate I am doing a binary classification using random forest and class labels are 1 and 0. What is the likelihood that supplier will meet the target I got the below… machine-learning classification predictive-modeling random-forest shap asked Mar 17 '22 at 10:03 The Great 2,845 4 25 53 2 votes 0 answers Shapley values for channel attribution equal to linear attribution I am looking into Shapley values for online marketing attribution. In recent time many articles se",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "questions/tagged/shap_page=3",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap_page%3D3",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Highest Voted 'shap' Questions",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap",
+  "snippet": "...[\n...\n each model using SHAP, and compare relative importance across models. What is… explainable-ai shap asked Aug 10 '19 at 21:55 DKL 88 1 5 6 votes 1 answer Why do Shapley value solutions remain consistent when the value function of the empty set changes in the ML context? Hey there data science stack exchange - question about SHAP. In the original Shapley value formulation from Lloyd, one assumption is that the value function of the empty set equals zero, $v(\\emptyset) = 0$ . In other wor",
+  "full_content": "...[\n...\n each model using SHAP, and compare relative importance across models. What is… explainable-ai shap asked Aug 10 '19 at 21:55 DKL 88 1 5 6 votes 1 answer Why do Shapley value solutions remain consistent when the value function of the empty set changes in the ML context? Hey there data science stack exchange - question about SHAP. In the original Shapley value formulation from Lloyd, one assumption is that the value function of the empty set equals zero, $v(\\emptyset) = 0$ . In other words, if no players are playing… machine-learning explainable-ai shap interpretation game asked May 21 '24 at 17:03 shay 163 3 5 votes 1 answer Explanation of how DeepExplainer works to obtain SHAP values in sim\n...\n players are playing… machine-learning explainable-ai shap interpretation game asked May 21 '24 at 17:03 shay 163 3 5 votes 1 answer Explanation of how DeepExplainer works to obtain SHAP values in simple terms I have been using DeepExplainer (DE) to obtain the approximate SHAP values for my MLP model. I am following the SHAP Python library . Now I'd like learn the logic behind DE more. From the relevant paper it is not clear to me how SHAP values are… neural-network deep-learning explainable-ai shap asked Aug 27 '19 at 08:20 mlee_jordan 153 1 8 5 votes 1 answer Why the mean shap values of 1 class are X2 than the other class? I'm looking on the explanation of shap from: datacamp I looked on t\n...\n`) I have a model and I want to derive its interpretability by using feature contributions. In the end, I want to have some contribution per feature such that the sum of contributions equals the prediction of the model. One approach may be to use… machine-learning explainable-ai interpretation shap asked Nov 06 '20 at 14:17 David Masip 6,206 2 29 62 6 votes 1 answer How to achieve SHAP values for a CatBoost model in R? I'm asked to create a SHAP analysis in R but I cannot find it how to obtain it for a CatBoost model. I can get the SHAP values of an XGBoost model with shap_values <- shap.values(xgb_model = model, X_train = train_X) but not for CatBoost . Here is… machine-learning classificat",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Highest Voted 'shap' Questions",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/tagged/shap",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "SHAP values through General Fourier Representations: Theory and Applications",
+  "url": "http://arxiv.org/abs/2511.00185v1",
+  "snippet": "This article establishes a rigorous spectral framework for the mathematical analysis of SHAP values. We show that any predictive model defined on a discrete or multi-valued input space admits a generalized Fourier expansion with respect to an orthonormalisation tensor-product basis constructed under a product probability measure. Within this setting, each SHAP attribution can be represented as a linear functional of the model's Fourier coefficients. Two complementary regimes are studied. In the ",
+  "full_content": "This article establishes a rigorous spectral framework for the mathematical analysis of SHAP values. We show that any predictive model defined on a discrete or multi-valued input space admits a generalized Fourier expansion with respect to an orthonormalisation tensor-product basis constructed under a product probability measure. Within this setting, each SHAP attribution can be represented as a linear functional of the model's Fourier coefficients. Two complementary regimes are studied. In the deterministic regime, we derive quantitative stability estimates for SHAP values under Fourier truncation, showing that the attribution map is Lipschitz continuous with respect to the distance between predictors. In the probabilistic regime, we consider neural networks in their infinite-width limit and prove convergence of SHAP values toward those induced by the corresponding Gaussian process prior, with explicit error bounds in expectation and with high probability based on concentration inequalities. We also provide a numerical experiment on a clinical unbalanced dataset to validate the theoretical findings.\n...\n[2511.00185v1] SHAP values through General Fourier Representations: Theory and Applications Skip to main content Search arXiv Press Enter to search · Advanced search Mathematics > Optimization and Control arXiv:2511.00185v1 (math) [Submitted on 31 Oct 2025] Title: SHAP values through General Fourier Representations: Theory and Applications Authors: Roberto Morales View a PDF of the paper titled SHAP values through General Fourier Representations: Theory and Applications, by Roberto Morales View PDF HTML (experimental) Abstract: This article establishes a rigorous spectral framework for the mathematical analysis of SHAP values. We show that any predictive model defined on a discrete or multi-\n...\nPDF HTML (experimental) Abstract: This article establishes a rigorous spectral framework for the mathematical analysis of SHAP values. We show that any predictive model defined on a discrete or multi-valued input space admits a generalized Fourier expansion with respect to an orthonormalisation tensor-product basis constructed under a product probability measure. Within this setting, each SHAP attribution can be represented as a linear functional of the model's Fourier coefficients. Two complementary regimes are studied. In the deterministic regime, we derive quantitative stability estimates for SHAP values under Fourier truncation, showing that the attribution map is Lipschitz continuous wi\n...\nlity based on concentration inequalities. We also provide a numerical experiment on a clinical unbalanced dataset to validate the theoretical findings. Subjects: Optimization and Control (math.OC) ; Analysis of PDEs (math.AP); Machine Learning (stat.ML) MSC classes: 68T07, 42B10, 60G15, 65T50 Cite as: arXiv:2511.00185 [math.OC] (or arXiv:2511.00185v1 [math.OC] for this version) https://doi.org/10.48550/arXiv.2511.00185 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Roberto Morales [ view email ] [v1] Fri, 31 Oct 2025 18:41:36 UTC (344 KB) Full-text links: Access Paper: View a PDF of the paper titled SHAP values through General Fourier Representations: Theory and A",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "SHAP values through General Fourier Representations: Theory and Applications",
+   "source": "http://arxiv.org/abs/2511.00185v1",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Generalized SHAP: Generating multiple types of explanations in machine learning",
+  "url": "http://arxiv.org/abs/2006.07155v2",
+  "snippet": "Many important questions about a model cannot be answered just by explaining how much each feature contributes to its output. To answer a broader set of questions, we generalize a popular, mathematically well-grounded explanation technique, Shapley Additive Explanations (SHAP). Our new method - Generalized Shapley Additive Explanations (G-SHAP) - produces many additional types of explanations, including: 1) General classification explanations; Why is this sample more likely to belong to one clas",
+  "full_content": "Many important questions about a model cannot be answered just by explaining how much each feature contributes to its output. To answer a broader set of questions, we generalize a popular, mathematically well-grounded explanation technique, Shapley Additive Explanations (SHAP). Our new method - Generalized Shapley Additive Explanations (G-SHAP) - produces many additional types of explanations, including: 1) General classification explanations; Why is this sample more likely to belong to one class rather than another? 2) Intergroup differences; Why do our model's predictions differ between groups of observations? 3) Model failure; Why does our model perform poorly on a given sample? We formally define these types of explanations and illustrate their practical use on real data.\n...\nypes of explanations in machine learning, by Dillon Bowen and 1 other authors View PDF HTML (experimental) Abstract: Many important questions about a model cannot be answered just by explaining how much each feature contributes to its output. To answer a broader set of questions, we generalize a popular, mathematically well-grounded explanation technique, Shapley Additive Explanations (SHAP). Our new method - Generalized Shapley Additive Explanations (G-SHAP) - produces many additional types of explanations, including: 1) General classification explanations; Why is this sample more likely to belong to one class rather than another? 2) Intergroup differences; Why do our model's predictions di\n...\n[2006.07155v2] Generalized SHAP: Generating multiple types of explanations in machine learning Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2006.07155v2 (cs) [Submitted on 12 Jun 2020 ( v1 ), last revised 15 Jun 2020 (this version, v2)] Title: Generalized SHAP: Generating multiple types of explanations in machine learning Authors: Dillon Bowen , Lyle Ungar View a PDF of the paper titled Generalized SHAP: Generating multiple types of explanations in machine learning, by Dillon Bowen and 1 other authors View PDF HTML (experimental) Abstract: Many important questions about a model cannot be answered just by explaining how mu\n...\nith the original concept, code, data analysis, and initial paper draft. Lyle Ungar is credited with contributions to the draft and mathematical notation. Documentation can be found at this https URL Subjects: Machine Learning (cs.LG) ; Machine Learning (stat.ML) Cite as: arXiv:2006.07155 [cs.LG] (or arXiv:2006.07155v2 [cs.LG] for this version) https://doi.org/10.48550/arXiv.2006.07155 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Dillon Bowen [ view email ] [v1] Fri, 12 Jun 2020 13:13:24 UTC (108 KB) [v2] Mon, 15 Jun 2020 12:12:00 UTC (108 KB) Full-text links: Access Paper: View a PDF of the paper titled Generalized SHAP: Generating multiple types of explanations",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Generalized SHAP: Generating multiple types of explanations in machine learning",
+   "source": "http://arxiv.org/abs/2006.07155v2",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ },
+ {
+  "title": "Owen-based Semantics and Hierarchy-Aware Explanation (O-Shap)",
+  "url": "https://huggingface.co/papers/2602.17107",
+  "snippet": "Shapley value-based methods have become foundational in explainable artificial intelligence (XAI), offering theoretically grounded feature attributions through cooperative game theory. However, in practice, particularly in vision tasks, the assumption of feature independence breaks down, as features (i.e., pixels) often exhibit strong spatial and semantic dependencies. To address this, modern SHAP implementations now include the Owen value, a hierarchical generalization of the Shapley value that",
+  "full_content": "Shapley value-based methods have become foundational in explainable artificial intelligence (XAI), offering theoretically grounded feature attributions through cooperative game theory. However, in practice, particularly in vision tasks, the assumption of feature independence breaks down, as features (i.e., pixels) often exhibit strong spatial and semantic dependencies. To address this, modern SHAP implementations now include the Owen value, a hierarchical generalization of the Shapley value that supports group attributions. While the Owen value preserves the foundations of Shapley values, its effectiveness critically depends on how feature groups are defined. We show that commonly used segmentations (e.g., axis-aligned or SLIC) violate key consistency properties, and propose a new segmentation approach that satisfies the T-property to ensure semantic alignment across hierarchy levels. This hierarchy enables computational pruning while improving attribution accuracy and interpretability. Experiments on image and tabular datasets demonstrate that O-Shap outperforms baseline SHAP variants in attribution precision, semantic coherence, and runtime efficiency, especially when structure matters.\n...\nof the Shapley value that supports group attributions . While the Owen value preserves the foundations of Shapley value s, its effectiveness critically depends on how feature groups are defined. We show that commonly used segmentations (e.g., axis-aligned or SLIC) violate key consistency properties, and propose a new segmentation approach that satisfies the T-property to ensure semantic alignment across hierarchy levels. This hierarchy enables computational pruning while improving attribution accuracy and interpretability. Experiments on image and tabular datasets demonstrate that O-Shap outperforms baseline SHAP variants in attribution precision , semantic coherence , and runtime efficiency\n...\nPaper page - Owen-based Semantics and Hierarchy-Aware Explanation (O-Shap) Papers arxiv:2602.17107 Copy markdown Owen-based Semantics and Hierarchy-Aware Explanation (O-Shap) Published on Feb 19 Upvote - Authors: Xiangyu Zhou , Chenhan Xiao , Yang Weng Abstract SHAP methods using Owen values with properly defined feature hierarchies improve attribution accuracy and interpretability in vision tasks by addressing dependency violations in traditional segmentation approaches. Generated by Qwen/Qwen2.5-Coder-32B-Instruct Shapley value -based methods have become foundational in explainable artificial intelligence (XAI), offering theoretically grounded feature attributions through cooperative game \n...\n.5-Coder-32B-Instruct Shapley value -based methods have become foundational in explainable artificial intelligence (XAI), offering theoretically grounded feature attributions through cooperative game theory . However, in practice, particularly in vision tasks, the assumption of feature independence breaks down, as features (i.e., pixels) often exhibit strong spatial and semantic dependencies. To address this, modern SHAP implementations now include the Owen value , a hierarchical generalization of the Shapley value that supports group attributions . While the Owen value preserves the foundations of Shapley value s, its effectiveness critically depends on how feature groups are defined. We sh",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Owen-based Semantics and Hierarchy-Aware Explanation (O-Shap)",
+   "source": "https://huggingface.co/papers/2602.17107",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "11"
+ },
+ {
+  "title": "zabrodschiipavel-sketch/treeshap",
+  "url": "https://github.com/zabrodschiipavel-sketch/treeshap",
+  "snippet": "Pure-Rust, zero-dependency SHAP explainability for tree ensembles (TreeSHAP, KernelSHAP). #![forbid(unsafe_code)]\n...\nGitHub - zabrodschiipavel-sketch/treeshap: Pure-Rust, zero-dependency SHAP explainability for tree ensembles (TreeSHAP, KernelSHAP). #![forbid(unsafe_code)] · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reloa",
+  "full_content": "Pure-Rust, zero-dependency SHAP explainability for tree ensembles (TreeSHAP, KernelSHAP). #![forbid(unsafe_code)]\n...\nGitHub - zabrodschiipavel-sketch/treeshap: Pure-Rust, zero-dependency SHAP explainability for tree ensembles (TreeSHAP, KernelSHAP). #![forbid(unsafe_code)] · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 13 Commits 13 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows docs docs fuzz fuzz tools tools treeshap treeshap .gitigno\n...\noracles, interventional + path-dependent (test/verification tools) ✅ Done, tested Batch API ( shap_values_batch , alloc-free _into variant, no_std -compatible) ✅ Done, tested Multi-threaded batch ( shap_values_batch_parallel , std::thread::scope , feature std ) ✅ Done, tested — deterministic by construction (rows are independent, no cross-thread reduction) Interventional TreeSHAP ( TreeExplainer::interventional ) ✅ Done, tested — no pure reference to transcribe for this mode, so verified by oracle + real fixtures instead; does not have path-dependent's known limitation below Linear (quadrature) interventional ( TreeExplainer::linear_interventional ) ✅ Done, tested — gate G3 met (0.88–0.90x o\n...\nLightGBM 4.7.0 install ( treeshap/tests/lightgbm_fixtures.rs ); caught two real bugs, see below Benchmarks + performance gates G1, G2, G3 (§8, NFR-7) ✅ All three met by the quadrature ( linear* ) backends (path-dependent: faster than single-thread XGBoost, 2.7–4.6x over classic; interventional: 0.88–0.90x of shap, 1.6–1.8x over classic). The classic backends alone are ~0.5x single-thread — the gap was algorithmic, closed by the new backends; see below LightGBM categorical splits, multiclass; XGBoost UBJSON/multiclass ❌ Not started (explicitly rejected with a clear error, not silently mishandled) KernelSHAP, PermutationExplainer, CLI ❌ Not started Known limitation (algorithm, not a bug): path",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "zabrodschiipavel-sketch/treeshap",
+   "source": "https://github.com/zabrodschiipavel-sketch/treeshap",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "12"
+ },
+ {
+  "title": "DCanha/FUNCXAI-11",
+  "url": "https://github.com/DCanha/FUNCXAI-11",
+  "snippet": "Functionally-grounded benchmark framework for evaluating XAI methods. Includes metric formulations, example evaluations on LIME, KernelSHAP, and TreeSHAP, and results visualization.\n...\nbook that guides the reader through the evaluation process, applying the benchmark to LIME, KernelSHAP, and TreeSHAP . generated/ – Stores the results of the benchmark evaluations: CSV files containing scores for all FUNCXAI-11 properties . ALL.csv – Aggregated scores for all evaluated methods. Spider plots used ",
+  "full_content": "Functionally-grounded benchmark framework for evaluating XAI methods. Includes metric formulations, example evaluations on LIME, KernelSHAP, and TreeSHAP, and results visualization.\n...\nbook that guides the reader through the evaluation process, applying the benchmark to LIME, KernelSHAP, and TreeSHAP . generated/ – Stores the results of the benchmark evaluations: CSV files containing scores for all FUNCXAI-11 properties . ALL.csv – Aggregated scores for all evaluated methods. Spider plots used in Section 4 of the paper to visualize the properties of the XAI methods. How to Use To follow the evaluation step-by-step, open framework_example.ipynb and execute the cells sequentially. This notebook provides: A demonstration of how to compute and compare the 11 properties for different XAI methods. The application of the framework using a Random Forest classifier as the black-box\n...\n os , warnings ) Published Work For a detailed explanation of the framework, methodology, and results, please refer to the associated paper: Dulce Canha, Sylvain Kubler, Kary Främling, and Guy Fagherazzi. 2025. A Functionally-Grounded Benchmark Framework for XAI Methods: Insights and Foundations from a Systematic Literature Review. ACM Comput. Surv. (May 2025). https://doi.org/10.1145/3737445 For questions or contributions, feel free to open an issue in this repository. 🚀 About Functionally-grounded benchmark framework for evaluating XAI methods. Includes metric formulations, example evaluations on LIME, KernelSHAP, and TreeSHAP, and results visualization. Resources Readme Activity Stars 2 s\n...\nDulce Canha, Sylvain Kubler, Kary Främling, and Guy Fagherazzi. 2025. A Functionally-Grounded Benchmark Framework for XAI Methods: Insights and Foundations from a Systematic Literature Review. ACM Comput. Surv. (May 2025). https://doi.org/10.1145/3737445 For questions or contributions, feel free to open an issue in this repository. 🚀 About Functionally-grounded benchmark framework for evaluating XAI methods. Includes metric formulations, example evaluations on LIME, KernelSHAP, and TreeSHAP, and results visualization. Resources Readme Activity Stars 2 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "DCanha/FUNCXAI-11",
+   "source": "https://github.com/DCanha/FUNCXAI-11",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "13"
+ }
+]

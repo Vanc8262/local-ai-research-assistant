@@ -1,0 +1,425 @@
+{
+  "summary": {
+    "statements": 19,
+    "cited": 19,
+    "uncited": 0,
+    "supported": 19,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.333,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Standard Retrieval-Augmented Generation (RAG) is described as an *ad hoc* approach that augments large language models with the retrieval of relevant knowledge to decrease factual inaccuracies stemming from sole reliance on parametric knowledge .",
+      "raw": "Standard Retrieval-Augmented Generation (RAG) is described as an *ad hoc* approach that augments large language models with the retrieval of relevant knowledge to decrease factual inaccuracies stemming from sole reliance on parametric knowledge [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, standard RAG often involves indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary or if the passages are relevant .",
+      "raw": "However, standard RAG often involves indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary or if the passages are relevant [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This indiscriminate process can diminish the versatility of the large language model or lead to unhelpful response generation .",
+      "raw": "This indiscriminate process can diminish the versatility of the large language model or lead to unhelpful response generation [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, traditional RAG systems are noted to rely on generally pre-trained LLMs and retrievers which often fall short in specialized domains and applications .",
+      "raw": "Additionally, traditional RAG systems are noted to rely on generally pre-trained LLMs and retrievers which often fall short in specialized domains and applications [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traditional RAG systems are also constrained by static workflows and lack the adaptability required for multi-step reasoning and complex task management .",
+      "raw": "Traditional RAG systems are also constrained by static workflows and lack the adaptability required for multi-step reasoning and complex task management [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In many medical applications, the predominantly single-round, static retrieval paradigm of RAG misaligns with the multi-stage process of clinical reasoning .",
+      "raw": "In many medical applications, the predominantly single-round, static retrieval paradigm of RAG misaligns with the multi-stage process of clinical reasoning [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, traditional RAG methods are limited by their reliance on a fixed number of retrieved documents, often leading to incomplete or noisy information .",
+      "raw": "Furthermore, traditional RAG methods are limited by their reliance on a fixed number of retrieved documents, often leading to incomplete or noisy information [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Existing RAG systems relying on simplistic single-pass pipelines also fall short on complex, multi-hop queries requiring multi-step reasoning and evidence aggregation .",
+      "raw": "Existing RAG systems relying on simplistic single-pass pipelines also fall short on complex, multi-hop queries requiring multi-step reasoning and evidence aggregation [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard cross-encoders used in some retrieval architectures may demote unstated second-hop passages .",
+      "raw": "Standard cross-encoders used in some retrieval architectures may demote unstated second-hop passages [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Finally, existing MIA methods targeting RAG systems predominantly focus on the textual modality while the visual modality remains relatively underexplored .",
+      "raw": "Finally, existing MIA methods targeting RAG systems predominantly focus on the textual modality while the visual modality remains relatively underexplored [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Self-RAG differs from this standard approach by introducing a framework that enhances an LM's quality and factuality through retrieval and self-reflection .",
+      "raw": "Self-RAG differs from this standard approach by introducing a framework that enhances an LM's quality and factuality through retrieval and self-reflection [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike standard RAG which uses a fixed number of passages, Self-RAG trains a single arbitrary LM that adaptively retrieves passages on-demand .",
+      "raw": "Unlike standard RAG which uses a fixed number of passages, Self-RAG trains a single arbitrary LM that adaptively retrieves passages on-demand [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It utilizes special tokens called reflection tokens to generate and reflect on retrieved passages and its own generations .",
+      "raw": "It utilizes special tokens called reflection tokens to generate and reflect on retrieved passages and its own generations [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements .",
+      "raw": "Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Experiments show that Self-RAG significantly outperforms state-of-the-art LLMs and retrieval-augmented models on a diverse set of tasks including Open-domain QA, reasoning, and fact verification .",
+      "raw": "Experiments show that Self-RAG significantly outperforms state-of-the-art LLMs and retrieval-augmented models on a diverse set of tasks including Open-domain QA, reasoning, and fact verification [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, Self-RAG shows significant gains in improving factuality and citation accuracy for long-form generations relative to ChatGPT and retrieval-augmented Llama2-chat .",
+      "raw": "Specifically, Self-RAG shows significant gains in improving factuality and citation accuracy for long-form generations relative to ChatGPT and retrieval-augmented Llama2-chat [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Researchers made LMs learn to notice their own mistakes and retrieve knowledge to correct themselves within this framework .",
+      "raw": "Researchers made LMs learn to notice their own mistakes and retrieve knowledge to correct themselves within this framework [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Early results show improvements in factual accuracy using this method .",
+      "raw": "Early results show improvements in factual accuracy using this method [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By adapting retrieval and reflection, Self-RAG addresses the issue where indiscriminate retrieval diminishes LM versatility found in standard approaches .",
+      "raw": "By adapting retrieval and reflection, Self-RAG addresses the issue where indiscriminate retrieval diminishes LM versatility found in standard approaches [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Standard Retrieval-Augmented Generation (RAG) is described as an *ad hoc* approach that augments large language models with the retrieval of relevant knowledge to decrease factual inaccuracies stemming from sole reliance on parametric knowledge .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.90872,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, standard RAG often involves indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary or if the passages are relevant .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922708,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This indiscriminate process can diminish the versatility of the large language model or lead to unhelpful response generation .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939193,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, traditional RAG systems are noted to rely on generally pre-trained LLMs and retrievers which often fall short in specialized domains and applications .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.898; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.897521,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditional RAG systems are also constrained by static workflows and lack the adaptability required for multi-step reasoning and complex task management .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933439,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In many medical applications, the predominantly single-round, static retrieval paradigm of RAG misaligns with the multi-stage process of clinical reasoning .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940416,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, traditional RAG methods are limited by their reliance on a fixed number of retrieved documents, often leading to incomplete or noisy information .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905609,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Existing RAG systems relying on simplistic single-pass pipelines also fall short on complex, multi-hop queries requiring multi-step reasoning and evidence aggregation .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920582,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard cross-encoders used in some retrieval architectures may demote unstated second-hop passages .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.888; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.887883,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Finally, existing MIA methods targeting RAG systems predominantly focus on the textual modality while the visual modality remains relatively underexplored .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.801; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.801145,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Self-RAG differs from this standard approach by introducing a framework that enhances an LM's quality and factuality through retrieval and self-reflection .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939646,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike standard RAG which uses a fixed number of passages, Self-RAG trains a single arbitrary LM that adaptively retrieves passages on-demand .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968039,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It utilizes special tokens called reflection tokens to generate and reflect on retrieved passages and its own generations .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976242,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Generating reflection tokens makes the LM controllable during the inference phase, enabling it to tailor its behavior to diverse task requirements .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962006,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Experiments show that Self-RAG significantly outperforms state-of-the-art LLMs and retrieval-augmented models on a diverse set of tasks including Open-domain QA, reasoning, and fact verification .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965033,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, Self-RAG shows significant gains in improving factuality and citation accuracy for long-form generations relative to ChatGPT and retrieval-augmented Llama2-chat .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.913562,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Researchers made LMs learn to notice their own mistakes and retrieve knowledge to correct themselves within this framework .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.904; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.904208,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Early results show improvements in factual accuracy using this method .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.815; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.814874,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By adapting retrieval and reflection, Self-RAG addresses the issue where indiscriminate retrieval diminishes LM versatility found in standard approaches .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960877,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

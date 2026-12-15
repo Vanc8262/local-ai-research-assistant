@@ -1,0 +1,404 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 11,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "HyDE (Hypothetical Document Embeddings) is a zero-shot retrieval technique used in semantic search and Retrieval-Augmented Generation (RAG) to find relevant documents without requiring prior training on task-specific data or explicit relevance-labeled data .",
+      "raw": "**HyDE (Hypothetical Document Embeddings)** is a zero-shot retrieval technique used in semantic search and Retrieval-Augmented Generation (RAG) to find relevant documents without requiring prior training on task-specific data or explicit relevance-labeled data [1, 2, 5].",
+      "citations": [
+        "1",
+        "2",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Hypothetical Document Generation: When a user submits a search query, a language model (such as an instruction-following LLM) is used to generate a \"fake\" or hypothetical answer to that query .",
+      "raw": "**Hypothetical Document Generation:** When a user submits a search query, a language model (such as an instruction-following LLM) is used to generate a \"fake\" or hypothetical answer to that query [1, 2, 5].",
+      "citations": [
+        "1",
+        "2",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Although this generated document is unreal and may contain inaccuracies or false details, it successfully captures the expected relevance patterns, terminology, and semantic context of a real answer .",
+      "raw": "Although this generated document is unreal and may contain inaccuracies or false details, it successfully captures the expected relevance patterns, terminology, and semantic context of a real answer [3, 5].",
+      "citations": [
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Vector Embedding and Retrieval: The hypothetical document is then converted into a vector embedding using an unsupervised encoder (such as a contrastively learned encoder like Contriever) .",
+      "raw": "**Vector Embedding and Retrieval:** The hypothetical document is then converted into a vector embedding using an unsupervised encoder (such as a contrastively learned encoder like Contriever) [1, 5].",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This embedding is placed into a vector space alongside real documents .",
+      "raw": "This embedding is placed into a vector space alongside real documents [1, 2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The system then retrieves actual documents from the corpus based on vector similarity to the hypothetical document .",
+      "raw": "The system then retrieves actual documents from the corpus based on vector similarity to the hypothetical document [1, 5].",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The dense bottleneck of the encoder helps filter out any incorrect details present in the generated text while using the semantic neighborhood to anchor the search to the actual corpus .",
+      "raw": "The dense bottleneck of the encoder helps filter out any incorrect details present in the generated text while using the semantic neighborhood to anchor the search to the actual corpus [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Versatility and Zero-Shot Performance: Because it does not rely on training datasets or relevance labels, HyDE can generalize well across various tasks (such as web search, question answering, and fact verification) and multiple languages .",
+      "raw": "**Versatility and Zero-Shot Performance:** Because it does not rely on training datasets or relevance labels, HyDE can generalize well across various tasks (such as web search, question answering, and fact verification) and multiple languages [2, 3, 5].",
+      "citations": [
+        "2",
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It often outperforms standard unsupervised dense retrievers and performs comparably to fine-tuned models .",
+      "raw": "It often outperforms standard unsupervised dense retrievers and performs comparably to fine-tuned models [2, 5].",
+      "citations": [
+        "2",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Computational and Latency Costs: While HyDE enhances semantic relevance\u2014particularly for complex prompts\u2014it introduces notable computational overhead .",
+      "raw": "**Computational and Latency Costs:** While HyDE enhances semantic relevance\u2014particularly for complex prompts\u2014it introduces notable computational overhead [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Enhancements: To further optimize HyDE, recent studies explore combining it with traditional pseudo-relevance feedback (PRF) models\u2014such as Rocchio\u2014to better extract and weight expansion terms, thereby improving retrieval accuracy .",
+      "raw": "**Enhancements:** To further optimize HyDE, recent studies explore combining it with traditional pseudo-relevance feedback (PRF) models\u2014such as Rocchio\u2014to better extract and weight expansion terms, thereby improving retrieval accuracy [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "HyDE (Hypothetical Document Embeddings) is a zero-shot retrieval technique used in semantic search and Retrieval-Augmented Generation (RAG) to find relevant documents without requiring prior training on task-specific data or explicit relevance-labeled data .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.048 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.047814,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE (Hypothetical Document Embeddings) is a zero-shot retrieval technique used in semantic search and Retrieval-Augmented Generation (RAG) to find relevant documents without requiring prior training on task-specific data or explicit relevance-labeled data .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.899974,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HyDE (Hypothetical Document Embeddings) is a zero-shot retrieval technique used in semantic search and Retrieval-Augmented Generation (RAG) to find relevant documents without requiring prior training on task-specific data or explicit relevance-labeled data .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.064 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.063676,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hypothetical Document Generation: When a user submits a search query, a language model (such as an instruction-following LLM) is used to generate a \"fake\" or hypothetical answer to that query .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack fake",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.636187,
+      "missing": [
+        "fake"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hypothetical Document Generation: When a user submits a search query, a language model (such as an instruction-following LLM) is used to generate a \"fake\" or hypothetical answer to that query .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951513,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Hypothetical Document Generation: When a user submits a search query, a language model (such as an instruction-following LLM) is used to generate a \"fake\" or hypothetical answer to that query .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack fake",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.790484,
+      "missing": [
+        "fake"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Although this generated document is unreal and may contain inaccuracies or false details, it successfully captures the expected relevance patterns, terminology, and semantic context of a real answer .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.643; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.643362,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Although this generated document is unreal and may contain inaccuracies or false details, it successfully captures the expected relevance patterns, terminology, and semantic context of a real answer .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.046 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.046142,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vector Embedding and Retrieval: The hypothetical document is then converted into a vector embedding using an unsupervised encoder (such as a contrastively learned encoder like Contriever) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.014 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.014115,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Vector Embedding and Retrieval: The hypothetical document is then converted into a vector embedding using an unsupervised encoder (such as a contrastively learned encoder like Contriever) .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909804,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This embedding is placed into a vector space alongside real documents .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964897,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This embedding is placed into a vector space alongside real documents .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976607,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The system then retrieves actual documents from the corpus based on vector similarity to the hypothetical document .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961344,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The system then retrieves actual documents from the corpus based on vector similarity to the hypothetical document .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.889; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.888943,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The dense bottleneck of the encoder helps filter out any incorrect details present in the generated text while using the semantic neighborhood to anchor the search to the actual corpus .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.854; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.853653,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Versatility and Zero-Shot Performance: Because it does not rely on training datasets or relevance labels, HyDE can generalize well across various tasks (such as web search, question answering, and fact verification) and multiple languages .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.916; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916446,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Versatility and Zero-Shot Performance: Because it does not rely on training datasets or relevance labels, HyDE can generalize well across various tasks (such as web search, question answering, and fact verification) and multiple languages .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.869; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.868704,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Versatility and Zero-Shot Performance: Because it does not rely on training datasets or relevance labels, HyDE can generalize well across various tasks (such as web search, question answering, and fact verification) and multiple languages .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.723; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.722517,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It often outperforms standard unsupervised dense retrievers and performs comparably to fine-tuned models .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.741; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.740873,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It often outperforms standard unsupervised dense retrievers and performs comparably to fine-tuned models .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.891; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.890884,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Computational and Latency Costs: While HyDE enhances semantic relevance\u2014particularly for complex prompts\u2014it introduces notable computational overhead .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.896; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.896405,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Enhancements: To further optimize HyDE, recent studies explore combining it with traditional pseudo-relevance feedback (PRF) models\u2014such as Rocchio\u2014to better extract and weight expansion terms, thereby improving retrieval accuracy .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.828; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.828209,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

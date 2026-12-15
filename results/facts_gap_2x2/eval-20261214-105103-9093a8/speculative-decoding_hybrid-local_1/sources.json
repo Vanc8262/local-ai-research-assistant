@@ -1,0 +1,164 @@
+[
+ {
+  "title": "Decoding Speculative Decoding",
+  "url": "https://doi.org/10.18653/v1/2025.naacl-long.328",
+  "snippet": "Speculative Decoding is a widely used technique to speed up inference for Large Language Models (LLMs) without sacrificing quality. When performing inference, speculative decoding uses a smaller draft model to generate speculative tokens and then uses the target LLM to verify those draft tokens. The speedup provided by speculative decoding heavily depends on the choice of the draft model. In this work, we perform a detailed study comprising over 350 experiments with LLaMA-65B and OPT-66B using s",
+  "full_content": "Speculative Decoding is a widely used technique to speed up inference for Large Language Models (LLMs) without sacrificing quality. When performing inference, speculative decoding uses a smaller draft model to generate speculative tokens and then uses the target LLM to verify those draft tokens. The speedup provided by speculative decoding heavily depends on the choice of the draft model. In this work, we perform a detailed study comprising over 350 experiments with LLaMA-65B and OPT-66B using speculative decoding and delineate the factors that affect the performance gain provided by speculative decoding. Our experiments indicate that the performance of speculative decoding depends heavily on the latency of the draft model, and the draft model’s capability in language modeling does not correlate strongly with its performance in speculative decoding. Based on these insights we explore a new design space for draft models and design hardware-efficient draft models for speculative decoding. Our newly designed draft model can provide 111% higher throughput than existing draft models and our approach generalizes further to all LLaMA models (1/2/3.1) and supervised fine-tuned models.\n...\n typewriter text , <url>...</url> for URLs, <a href=...> for hyperlinks, and <par/> for paragraph breaks. Verification against PDF Ensure that the new title/authors match the snapshot below. (If there is no snapshot or it is too small, consult the PDF .) Authors concatenated from the text boxes above: ALL author names match the snapshot above—including middle initials, hyphens, and accents. Create GitHub issue for staff review Abstract Speculative Decoding is a widely used technique to speed up inference for Large Language Models (LLMs) without sacrificing quality. When performing inference, speculative decoding uses a smaller draft model to generate speculative tokens and then uses the targ\n...\nme> <originInfo> <publisher>Association for Computational Linguistics</publisher> <place> <placeTerm type=\"text\">Albuquerque, New Mexico</placeTerm> </place> </originInfo> <genre authority=\"marcgt\">conference publication</genre> <identifier type=\"isbn\">979-8-89176-189-6</identifier> </relatedItem> <abstract>Speculative Decoding is a widely used technique to speed up inference for Large Language Models (LLMs) without sacrificing quality. When performing inference, speculative decoding uses a smaller draft model to generate speculative tokens and then uses the target LLM to verify those draft tokens. The speedup provided by speculative decoding heavily depends on the choice of the draft model.\n...\nler draft model to generate speculative tokens and then uses the target LLM to verify those draft tokens. The speedup provided by speculative decoding heavily depends on the choice of the draft model. In this work, we perform a detailed study comprising over 350 experiments with LLaMA-65B and OPT-66B using speculative decoding and delineate the factors that affect the performance gain provided by speculative decoding. Our experiments indicate that the performance of speculative decoding depends heavily on the latency of the draft model, and the draft model’s capability in language modeling does not correlate strongly with its performance in speculative decoding. Based on these insights we ex",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Decoding Speculative Decoding",
+   "source": "https://doi.org/10.18653/v1/2025.naacl-long.328",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Automatic Task Detection and Heterogeneous LLM Speculative Decoding",
+  "url": "https://huggingface.co/papers/2505.08600",
+  "snippet": "Speculative decoding, which combines a draft model with a target model, has emerged as an effective approach to accelerate large language model (LLM) inference. However, existing methods often face a trade-off between the acceptance rate and decoding speed in downstream tasks due to the limited capacity of the draft model, making it difficult to ensure efficiency across diverse tasks. To address this problem, we propose a speculative decoding algorithm tailored for downstream task optimization. ",
+  "full_content": "Speculative decoding, which combines a draft model with a target model, has emerged as an effective approach to accelerate large language model (LLM) inference. However, existing methods often face a trade-off between the acceptance rate and decoding speed in downstream tasks due to the limited capacity of the draft model, making it difficult to ensure efficiency across diverse tasks. To address this problem, we propose a speculative decoding algorithm tailored for downstream task optimization. It includes an automatic task partitioning and assigning method, which automatically categorizes downstream tasks into different sub-tasks and assigns them to a set of heterogeneous draft models. Each draft model is aligned with the target model using task-specific data, thereby enhancing the consistency of inference results. In addition, our proposed method incorporates an online lightweight prompt classifier to dynamically route prompts to the appropriate draft model. Experimental results demonstrate that the proposed method improves draft accuracy by 6% to 50% over vanilla speculative decoding, while achieving a speedup of 1.10x to 2.64x in LLM inference.\n...\n. Generated by thinkingmachines/Inkling-Small Speculative decoding , which combines a draft model with a target model , has emerged as an effective approach to accelerate large language model (LLM) inference. However, existing methods often face a trade-off between the acceptance rate and decoding speed in downstream tasks due to the limited capacity of the draft model , making it difficult to ensure efficiency across diverse tasks. To address this problem, we propose a speculative decoding algorithm tailored for downstream task optimization. It includes an automatic task partitioning and assigning method, which automatically categorizes downstream tasks into different sub-tasks and assigns \n...\nappropriate draft model . Experimental results demonstrate that the proposed method improves draft accuracy by 6% to 50% over vanilla speculative decoding , while achieving a speedup of 1.10x to 2.64x in LLM inference. View arXiv page View PDF Add to collection Community Edit Preview Upload images, audio, and videos by dragging in the text input, pasting, or clicking here . Tap or paste here to upload images Comment · Sign up or log in to comment Upvote - Get this paper in your agent: hf papers read 2505.08600 Don't have the latest CLI? curl -LsSf https://hf.co/cli/install.sh | bash Models citing this paper 1 Datasets citing this paper 0 No dataset linking this paper Cite arxiv.org/abs/2505.\n...\nPaper page - Automatic Task Detection and Heterogeneous LLM Speculative Decoding Papers arxiv:2505.08600 Copy markdown Automatic Task Detection and Heterogeneous LLM Speculative Decoding Published on May 13, 2025 Upvote - Authors: Danying Ge , Jianhua Gao , Qizhi Jiang , Yifei Feng , Weixing Ji Abstract A speculative decoding approach using automatic task partitioning, heterogeneous draft models, and online prompt routing improves draft accuracy and accelerates LLM inference across diverse tasks. Generated by thinkingmachines/Inkling-Small Speculative decoding , which combines a draft model with a target model , has emerged as an effective approach to accelerate large language model (LLM) in",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Automatic Task Detection and Heterogeneous LLM Speculative Decoding",
+   "source": "https://huggingface.co/papers/2505.08600",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "CONTEXTUAL CORRECTION OF PARALLEL DRAFTS FOR SPECULATIVE DECODING",
+  "url": "https://arxiv.org/pdf/2610.12570",
+  "snippet": "Speculative decoding accelerates large language model inference by using a lightweight drafter to propose multiple tokens that are subsequently verified i…",
+  "full_content": "Speculative decoding accelerates large language model inference by using a lightweight drafter to propose multiple tokens that are subsequently verified i…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CONTEXTUAL CORRECTION OF PARALLEL DRAFTS FOR SPECULATIVE DECODING",
+   "source": "https://arxiv.org/pdf/2610.12570",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation",
+  "url": "http://arxiv.org/abs/2203.16487v6",
+  "snippet": "We propose Speculative Decoding (SpecDec), for the first time ever, to formally study exploiting the idea of speculative execution to accelerate autoregressive (AR) decoding. Speculative Decoding has two innovations: Spec-Drafter -- an independent model specially optimized for efficient and accurate drafting -- and Spec-Verification -- a reliable method for verifying the drafted tokens efficiently in the decoding paradigm. Experimental results on various seq2seq tasks including machine translati",
+  "full_content": "We propose Speculative Decoding (SpecDec), for the first time ever, to formally study exploiting the idea of speculative execution to accelerate autoregressive (AR) decoding. Speculative Decoding has two innovations: Spec-Drafter -- an independent model specially optimized for efficient and accurate drafting -- and Spec-Verification -- a reliable method for verifying the drafted tokens efficiently in the decoding paradigm. Experimental results on various seq2seq tasks including machine translation and abstractive summarization show our approach can achieve around $5\\times$ speedup for the popular Transformer architectures with comparable generation quality to beam search decoding, refreshing the impression that the draft-then-verify paradigm introduces only $1.4\\times$$\\sim$$2\\times$ speedup. In addition to the remarkable speedup, we also demonstrate 3 additional advantages of SpecDec, revealing its practical value for accelerating generative models in real-world applications. Our models and codes are available at https://github.com/hemingkx/SpecDec.\n...\nng Sui View a PDF of the paper titled Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation, by Heming Xia and 5 other authors View PDF HTML (experimental) Abstract: We propose Speculative Decoding (SpecDec), for the first time ever, to formally study exploiting the idea of speculative execution to accelerate autoregressive (AR) decoding. Speculative Decoding has two innovations: Spec-Drafter -- an independent model specially optimized for efficient and accurate drafting -- and Spec-Verification -- a reliable method for verifying the drafted tokens efficiently in the decoding paradigm. Experimental results on various seq2seq tasks including machine transl\n...\needup. In addition to the remarkable speedup, we also demonstrate 3 additional advantages of SpecDec, revealing its practical value for accelerating generative models in real-world applications. Our models and codes are available at this https URL . Comments: $\\textbf{v1-v4}$ (Early 2022): Initially announced with the name \"Generalized Aggressive Decoding\"; $\\textbf{v5}$ (September 2022): Renamed to \"Speculative Decoding\" as the ICLR'23 submission ( this https URL ), marking $\\textbf{the first time}$ \"Speculative Decoding\" has been publicly proposed. $\\textbf{v6}$: EMNLP'23 Findings camera ready Subjects: Computation and Language (cs.CL) ; Machine Learning (cs.LG) Cite as: arXiv:2203.16487 [\n...\n[2203.16487v6] Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Computation and Language arXiv:2203.16487v6 (cs) [Submitted on 30 Mar 2022 ( v1 ), last revised 30 Oct 2023 (this version, v6)] Title: Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation Authors: Heming Xia , Tao Ge , Peiyi Wang , Si-Qing Chen , Furu Wei , Zhifang Sui View a PDF of the paper titled Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation, by Heming Xia and 5 other authors View PDF HTML (experimental) Abstrac",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation",
+   "source": "http://arxiv.org/abs/2203.16487v6",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Distributed Adaptive Speculative Decoding: Accelerating Large Language Model Inference With Context-Aware Draft Selection",
+  "url": "https://doi.org/10.1109/isdfs69419.2026.11459120",
+  "snippet": "Large Language Models (LLMs) have revolutionized natural language processing, yet their autoregressive generation process remains a critical bottleneck for real-time applications. Speculative decoding has emerged as a promising approach to accelerate inference by leveraging smaller draft models to predict future tokens, which are then verified in parallel by the target model. However, existing methods rely on fixed draft models and single-node execution, limiting their effectiveness across diver",
+  "full_content": "Large Language Models (LLMs) have revolutionized natural language processing, yet their autoregressive generation process remains a critical bottleneck for real-time applications. Speculative decoding has emerged as a promising approach to accelerate inference by leveraging smaller draft models to predict future tokens, which are then verified in parallel by the target model. However, existing methods rely on fixed draft models and single-node execution, limiting their effectiveness across diverse input distributions and scalability in production environments. We propose Distributed Adaptive Speculative Decoding (DASD), a novel framework that introduces three key innovations: (1) context-aware draft model selection using a lightweight routing network that dynamically chooses optimal draft models based on input characteristics, (2) asynchronous distributed speculation that pipelines draft generation and target verification across multiple GPUs with fault-tolerant rollback mechanisms, and (3) adaptive speculation length that adjusts the number of speculative tokens based on real-time acceptance rates. Through extensive experiments on NVIDIA A4000 GPUs using Llama-3-8B and multiple draft models, we demonstrate that DASD achieves$\\mathbf{2. 6 - 2. 8} \\times$speedup compared to standard autoregressive decoding and$\\mathbf{1 5} \\boldsymbol{-} \\mathbf{2 0} \\boldsymbol{\\%}$improvement over fixed-strategy speculative decoding, while maintaining identical output quality. Our approach shows consistent gains across code generation (76 % acceptance), factual QA (72 % acceptance), and conversational tasks (68 % acceptance). The proposed distributed protocol reduces end-to-end latency by 42 % in multi-GPU settings and provides graceful degradation under GPU failures. We release our implementation and comprehensive benchmarks to facilitate future research in efficient LLM serving.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Distributed Adaptive Speculative Decoding: Accelerating Large Language Model Inference With Context-Aware Draft Selection",
+   "source": "https://doi.org/10.1109/isdfs69419.2026.11459120",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Accelerating Production LLMs with Combined Token/Embedding Speculators",
+  "url": "https://huggingface.co/papers/2404.19124",
+  "snippet": "This technical report describes the design and training of novel speculative decoding draft models, for accelerating the inference speeds of large language models in a production environment. By conditioning draft predictions on both context vectors and sampled tokens, we can train our speculators to efficiently predict high-quality n-grams, which the base model then accepts or rejects. This allows us to effectively predict multiple tokens per inference forward pass, accelerating wall-clock infe",
+  "full_content": "This technical report describes the design and training of novel speculative decoding draft models, for accelerating the inference speeds of large language models in a production environment. By conditioning draft predictions on both context vectors and sampled tokens, we can train our speculators to efficiently predict high-quality n-grams, which the base model then accepts or rejects. This allows us to effectively predict multiple tokens per inference forward pass, accelerating wall-clock inference speeds of highly optimized base model implementations by a factor of 2-3x. We explore these initial results and describe next steps for further improvements.\n...\nPaper page - Accelerating Production LLMs with Combined Token/Embedding Speculators Papers arxiv:2404.19124 Copy markdown Accelerating Production LLMs with Combined Token/Embedding Speculators Published on Apr 29, 2024 Upvote - Authors: Davis Wertheimer , Joshua Rosenkranz , Thomas Parnell , Sahil Suneja , Pavithra Ranganathan , Raghu Ganti , Mudhakar Srivatsa Abstract Speculative decoding draft models accelerate large language model inference by predicting multiple tokens per pass based on context vectors and sampled tokens. Generated by Qwen/Qwen2.5-Coder-32B-Instruct This technical report describes the design and training of novel speculative decoding draft models, for accelerating the in\n...\next vectors and sampled tokens. Generated by Qwen/Qwen2.5-Coder-32B-Instruct This technical report describes the design and training of novel speculative decoding draft models, for accelerating the inference speeds of large language models in a production environment. By conditioning draft predictions on both context vectors and sampled tokens , we can train our speculators to efficiently predict high-quality n-grams , which the base model then accepts or rejects. This allows us to effectively predict multiple tokens per inference forward pass, accelerating wall-clock inference speeds of highly optimized base model implementations by a factor of 2-3x. We explore these initial results and des\n...\nredict multiple tokens per inference forward pass, accelerating wall-clock inference speeds of highly optimized base model implementations by a factor of 2-3x. We explore these initial results and describe next steps for further improvements. View arXiv page View PDF Add to collection Community Edit Preview Upload images, audio, and videos by dragging in the text input, pasting, or clicking here . Tap or paste here to upload images Comment · Sign up or log in to comment Upvote - Get this paper in your agent: hf papers read 2404.19124 Don't have the latest CLI? curl -LsSf https://hf.co/cli/install.sh | bash Models citing this paper 0 No model linking this paper Cite arxiv.org/abs/2404.19124 i",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Accelerating Production LLMs with Combined Token/Embedding Speculators",
+   "source": "https://huggingface.co/papers/2404.19124",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "ELIAS: Efficient LLM Inference via Adaptive Speculative Decoding in the Collaborative Edge-Cloud Continuum",
+  "url": "http://arxiv.org/abs/2612.13901v1",
+  "snippet": "Nowadays, LLMs are transforming smart mobile applications but demand high-quality, efficient responses. Edge computing is a solution, yet existing methods (model compression, distributed partitioned LLM inference) often compromise either response quality or efficiency. To this end, we reposition speculative decoding for robust and efficient LLM inference at the collaborative edge-cloud continuum. A lightweight edge-based draft LLM generates candidate tokens, which a powerful cloud-based target L",
+  "full_content": "Nowadays, LLMs are transforming smart mobile applications but demand high-quality, efficient responses. Edge computing is a solution, yet existing methods (model compression, distributed partitioned LLM inference) often compromise either response quality or efficiency. To this end, we reposition speculative decoding for robust and efficient LLM inference at the collaborative edge-cloud continuum. A lightweight edge-based draft LLM generates candidate tokens, which a powerful cloud-based target LLM batch-verifies to preserve cloud LLM-level output quality. However, naively deploying speculative decoding at edge-cloud falls short in: (1) suboptimal edge draft LLM configurations can waste local computations and slow candidate token generation, impairing end-to-end speculative decoding throughput; (2) it is non-trivial to sustain high-performance speculative decoding in dynamic edge-cloud environments. Therefore, we propose ELIAS (Efficient LLM Inference via Adaptive Speculative Decoding) in collaborative edge-cloud. ELIAS learns the user-query pattern and the speculative decoding behavior on heterogeneous edge devices, based on which edge draft LLM deployment decisions are made by solving a per-edge optimization problem. Furthermore, ELIAS includes a distributed, workload-aware mechanism to tune the edge speculative decoding length at runtime with theoretically-provable close-to-optimal performance guarantees. Experimental results demonstrate that ELIAS improves speculative edge-cloud decoding throughput, reaching 1.48x speedup in different situations over key baselines.\n...\nficient LLM inference at the collaborative edge-cloud continuum. A lightweight edge-based draft LLM generates candidate tokens, which a powerful cloud-based target LLM batch-verifies to preserve cloud LLM-level output quality. However, naively deploying speculative decoding at edge-cloud falls short in: (1) suboptimal edge draft LLM configurations can waste local computations and slow candidate token generation, impairing end-to-end speculative decoding throughput; (2) it is non-trivial to sustain high-performance speculative decoding in dynamic edge-cloud environments. Therefore, we propose ELIAS (Efficient LLM Inference via Adaptive Speculative Decoding) in collaborative edge-cloud. ELIAS \n...\n Artificial Intelligence (cs.AI) ; Distributed, Parallel, and Cluster Computing (cs.DC); Networking and Internet Architecture (cs.NI); Performance (cs.PF) Cite as: arXiv:2612.13901 [cs.AI] (or arXiv:2612.13901v1 [cs.AI] for this version) https://doi.org/10.48550/arXiv.2612.13901 Focus to learn more arXiv-issued DOI via DataCite (pending registration) Submission history From: Songyuan Li [ view email ] [v1] Tue, 8 Dec 2026 19:25:51 UTC (3,287 KB) Full-text links: Access Paper: View a PDF of the paper titled ELIAS: Efficient LLM Inference via Adaptive Speculative Decoding in the Collaborative Edge-Cloud Continuum, by Songyuan Li and Ahmed M. Abdelmoniem View PDF HTML (experimental) TeX Source \n...\naper titled ELIAS: Efficient LLM Inference via Adaptive Speculative Decoding in the Collaborative Edge-Cloud Continuum, by Songyuan Li and Ahmed M. Abdelmoniem View PDF HTML (experimental) TeX Source view license Additional Features Audio Summary Current browse context: cs.AI < prev | next > new | recent | 2026-12 Change to browse by: cs cs.DC cs.NI cs.PF References & Citations SciX Google Scholar Semantic Scholar export BibTeX citation Loading... BibTeX formatted citation × loading... Data provided by: Bookmark Bibliographic Tools Bibliographic and Citation Tools Bibliographic Explorer Toggle Bibliographic Explorer ( What is the Explorer? ) Connected Papers Toggle Connected Papers ( What is",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ELIAS: Efficient LLM Inference via Adaptive Speculative Decoding in the Collaborative Edge-Cloud Continuum",
+   "source": "http://arxiv.org/abs/2612.13901v1",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Speculative decoding",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Speculative_decoding",
+  "snippet": "...Wei, Fangyun; Zhang, Chao; Zhang, Hongyang (2025-03-04), EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty, arXiv, doi:10.48550/arXiv.2401.15077, arXiv:2401.15077, retrieved 2026-04-05 ^ \"Boost Llama 3.3 70B Inference Throughput 3x with NVIDIA TensorRT-LLM Speculative Decoding\". NVIDIA Technical Blog. 2024-12-17. Retrieved 2026-04-05. ^ Ryu, Hyun; Kim, Eric (2024-11-20). \"Closer Look at Efficient Inference Methods: A Survey of Speculative Decoding\". arXiv:2411.13157 [cs.CL].",
+  "full_content": "...Wei, Fangyun; Zhang, Chao; Zhang, Hongyang (2025-03-04), EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty, arXiv, doi:10.48550/arXiv.2401.15077, arXiv:2401.15077, retrieved 2026-04-05 ^ \"Boost Llama 3.3 70B Inference Throughput 3x with NVIDIA TensorRT-LLM Speculative Decoding\". NVIDIA Technical Blog. 2024-12-17. Retrieved 2026-04-05. ^ Ryu, Hyun; Kim, Eric (2024-11-20). \"Closer Look at Efficient Inference Methods: A Survey of Speculative Decoding\". arXiv:2411.13157 [cs.CL]....\n...\naft trees (EAGLE-2) and further optimizations (EAGLE-3), reaching 3–6.5x speedup. [ 9 ] Adoption By 2024, speculative decoding had become a standard part of production LLM serving. Google uses it in the AI Overviews feature of Google Search . [ 3 ] Open-source inference frameworks such as vLLM, NVIDIA's TensorRT-LLM, and SGLang all include built-in support for speculative decoding and its variants. [ 5 ] [ 10 ] Apple , AWS , and Meta have also published research extending the method or deploying it at scale. [ 11 ] See also Transformer (deep learning architecture) Large language model Speculative execution Autoregressive model References ^ a b c d e Leviathan, Yaniv; Kalman, Matan; Matias, Y\n...\n Accelerating Generative Large Language Model Serving with Tree-based Speculative Inference and Verification , arXiv, doi : 10.48550/arXiv.2305.09781 , arXiv:2305.09781 , retrieved 2026-04-05 ^ Cai, Tianle; Li, Yuhong; Geng, Zhengyang; Peng, Hongwu; Lee, Jason D.; Chen, Deming; Dao, Tri (2024-06-14), Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads , arXiv, doi : 10.48550/arXiv.2401.10774 , arXiv:2401.10774 , retrieved 2026-04-05 ^ Li, Yuhui; Wei, Fangyun; Zhang, Chao; Zhang, Hongyang (2025-03-04), EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty , arXiv, doi : 10.48550/arXiv.2401.15077 , arXiv:2401.15077 , retrieved 2026-04-05 ^ \"Boost Llam\n...\nSpeculative decoding Speculative decoding is an inference -time optimization for autoregressive large language models (LLMs) that generates multiple tokens per decoding step instead of one. A smaller draft model proposes a sequence of candidate tokens, and the larger target model verifies them in a single forward pass through a modified rejection sampling scheme. The verification preserves the target model's original output distribution , so the technique produces the same results as standard decoding while cutting latency by roughly two to three times. [ 1 ] [ 2 ] The name is an analogy to speculative execution in CPU design, where a processor runs instructions along a predicted branch befo",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Speculative decoding",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Speculative_decoding",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "KV Cache",
+  "url": "https://www.ultralytics.com/glossary/kv-cache",
+  "snippet": "A KV cache stores the keys and values of past tokens so a transformer skips recomputing them, speeding up LLM generation. How it works and its memory cost.\n...\nKV Cache: Faster Transformer Inference | Ultralytics Introducing Ultralytics VLM: Try it now Detect objects with no training data, up to 12x faster than frontier VLMs. Try it now Back to Ultralytics Glossary KV Cache A KV cache stores the keys and values of past tokens so a transformer skips recomputing them, speeding up LLM generation. H",
+  "full_content": "A KV cache stores the keys and values of past tokens so a transformer skips recomputing them, speeding up LLM generation. How it works and its memory cost.\n...\nKV Cache: Faster Transformer Inference | Ultralytics Introducing Ultralytics VLM: Try it now Detect objects with no training data, up to 12x faster than frontier VLMs. Try it now Back to Ultralytics Glossary KV Cache A KV cache stores the keys and values of past tokens so a transformer skips recomputing them, speeding up LLM generation. How it works and its memory cost. A KV cache (key-value cache) stores the key and value vectors that a transformer 's attention layers have already computed for earlier tokens, so they are not recomputed when the model generates the next token. Large language models (LLMs) produce text one token at a time, and each new token must attend to every token before \n...\nearlier tokens, so they are not recomputed when the model generates the next token. Large language models (LLMs) produce text one token at a time, and each new token must attend to every token before it. With a KV cache, each generation step computes keys and values only for the newest token and reads the rest from memory, which makes long responses practical. The cost is memory: the cache grows with every token and often takes more GPU memory than the model weights in long-context or high-batch serving . How the KV Cache Works # In each attention layer, every token is projected into a query, a key, and a value. A token's query is compared against the keys of all tokens it can see, and the r\n...\n serving . How the KV Cache Works # In each attention layer, every token is projected into a query, a key, and a value. A token's query is compared against the keys of all tokens it can see, and the resulting weights mix their values into the output. In a decoder-only LLM, a token can only see itself and earlier tokens, so the keys and values of past tokens never change once computed. Generation therefore runs in two phases. In the prefill phase , the model processes the whole prompt in parallel and fills the cache. In the decode phase, it generates one token per step, adding that token's key and value to the cache, until it emits an end-of-sequence token or reaches a length limit: flowchart",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "KV Cache",
+   "source": "https://www.ultralytics.com/glossary/kv-cache",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ }
+]
