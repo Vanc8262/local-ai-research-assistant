@@ -1,4 +1,5 @@
 import httpx
+import pytest
 
 from assistant.config import load_settings
 from assistant.sources import Router, abstract, keywords, merge, pick_live, query_kinds
@@ -23,6 +24,12 @@ KIWIX_DOCS = """<?xml version="1.0" encoding="UTF-8"?>
   <item><title>QLoRA docs</title><link>/content/devdocs_en_python_2026-10/A/qlora</link>
   <description>QLoRA reference</description></item>
 </channel></rss>"""
+
+
+@pytest.fixture(autouse=True)
+def _no_real_sleeps(monkeypatch):
+    """Any 429 in these tests takes the retry path; never wait for real."""
+    monkeypatch.setattr("assistant.sources.time.sleep", lambda s: None)
 
 
 def upstream(seen: list):
