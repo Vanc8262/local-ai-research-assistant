@@ -419,6 +419,20 @@ def test_score_eval_reuses_existing_referee_json(tmp_path):
     assert third.calls == 1
 
 
+def test_reused_summary_without_matcher_version_reads_as_1(tmp_path):
+    eval_dir, spec, settings, env = eval_folder(tmp_path)
+    reply = verdict("supported", "BM25 uses term frequency to rank documents")
+    score_eval(eval_dir, spec, settings, FakeGateway([reply]), env=env, served=served(env), reloader=lambda *a: None)
+    for path in eval_dir.glob("**/referee.json"):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["summary"].pop("matcher_version", None)
+        path.write_text(json.dumps(data), encoding="utf-8")
+    again = FakeGateway([reply])
+    rows = score_eval(eval_dir, spec, settings, again, env=env, served=served(env), reloader=lambda *a: None)
+    assert again.calls == 0 and rows[0]["matcher_version"] == 1
+    assert "matcher_version" in (eval_dir / "referee.csv").read_text(encoding="utf-8")
+
+
 def test_score_eval_unknown_question_id(tmp_path):
     eval_dir, spec, settings, env = eval_folder(tmp_path)
     (tmp_path / "qs.toml").write_text('[[question]]\nid = "other"\ntext = "x"\n', encoding="utf-8")

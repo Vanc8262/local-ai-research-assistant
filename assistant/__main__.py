@@ -568,7 +568,8 @@ def _bench_eval(settings, args, plan: dict) -> int:
         base_url = settings.tier(plan["tier"]).base_url
         out_dir, rows = run_eval(settings, plan["questions"], plan["modes"], verify_tier=args.verify_tier,
                                  reload=not args.no_reload, runs=spec.runs, candidate_tier=plan["tier"],
-                                 bench=bench, eval_id=eval_id, **_snapshot_options(args),
+                                 bench=bench, eval_id=eval_id, matcher_version=spec.matcher_version,
+                                 **_snapshot_options(args),
                                  offload_probe=lambda: parse_offload(fetch_llama_swap_log(base_url)))
     except BaseException as stopped:   # a crash or Ctrl-C still used up the attempt
         if plan["test"]:

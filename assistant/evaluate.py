@@ -46,7 +46,7 @@ from pathlib import Path
 
 import httpx
 
-from .matcher import group_hit
+from .matcher import MATCHER_VERSIONS, group_hit
 from .sysmon import Timeline
 
 from .config import Settings
@@ -208,6 +208,8 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
     (layers on the GPU, layers in the model) or None when unknown; saved in manifest.json as
     bench.offload for the fit check (assistant/fit.py). A probe that raises counts as unknown.
     Only a bench eval (bench given) is probed."""
+    if type(matcher_version) is not int or matcher_version not in MATCHER_VERSIONS:
+        raise ValueError(f"matcher version must be one of {MATCHER_VERSIONS}, not {matcher_version!r}")
     if candidate_tier is not None and settings.tier(candidate_tier).kind != "local":
         raise ValueError(f"candidate tier {candidate_tier!r} is not local; bench candidates run on this PC")
     verify_tier = verify_tier or candidate_tier

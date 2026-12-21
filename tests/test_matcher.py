@@ -46,7 +46,7 @@ def test_v1_parity_with_fact_pattern_on_every_expected_term():
     ("event loop", "the Event-Loop runs"),
     ("11,434", "about 11434 tokens"),
     ("11434", "about 11,434 tokens"),
-    ("11 434", "about 11434 tokens"),
+    ("11\u202f434", "about 11434 tokens"),
     ("11\u202f434", "about 11434 tokens"),
     ("11_434", "about 11434 tokens"),
     ("fine", "a \ufb01ne point"),          # NFKC: the fi ligature
@@ -196,8 +196,9 @@ def test_bench_spec_matcher_version(tmp_path):
 
     assert load_bench(variant(2)).matcher_version == 2
     assert load_bench(variant(1)).matcher_version == 1
-    with pytest.raises(ValueError):
-        load_bench(variant(3))
+    for bad in (3, "2.0", "true"):
+        with pytest.raises(ValueError):
+            load_bench(variant(bad))
     assert issubclass(BenchSpecError, ValueError)
 
 
@@ -206,3 +207,36 @@ def test_facts_found_uses_the_version():
     report = "# q\n\nThe Event-loop is busy; the index shrinks.\n\n## Sources\n[1] x"
     assert question.facts_found(report) == 0.0
     assert question.facts_found(report, matcher_version=2) == 1.0
+
+
+def test_snippet_uses_whole_words_of_the_original():
+    hit = match("event loop", "the prevent loop. x yyy Event-loop", 2)
+    assert hit.kind == "normalized" and "Event-loop" in hit.snippet
+
+
+@pytest.mark.parametrize("term,text", [("str", "a string here"), ("string", "a str here"),
+                                       ("dur", "during it"), ("during", "the dur is"),
+                                       ("us", "uses it"), ("uses", "we us it"), ("y", "yes"), ("yes", "a y axis")])
+def test_short_stems_do_not_match(term, text):
+    assert match(term, text, 2) is None
+
+
+def test_stems_of_enough_letters_still_match():
+    assert match("caching", "a cache", 2).kind == "lemma"
+    assert match("uses", "one use", 2).kind == "plural"
+    assert match("cities", "a city", 2).kind == "plural"
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("11,434", "11434"), ("11\u202f434", "11434"), ("11\u00a0434", "11434"), ("11\u2009434", "11434"),
+    ("11_434", "11434"), ("1,234,567", "1234567"),
+    ("0.123 456", "0.123 456"), ("0.123,456", "0.123,456"), ("chapter 3 100 tokens", "chapter 3 100 tokens")])
+def test_thousands_separators(text, expected):
+    assert normalize(text) == expected
+
+
+def test_evaluate_rejects_a_bad_matcher_version(tmp_path):
+    from assistant.evaluate import run_eval
+    for bad in (3, True, 2.0, "2"):
+        with pytest.raises(ValueError):
+            run_eval(None, [], [], matcher_version=bad)

@@ -18,7 +18,8 @@ NUMBER_WORDS = {word: str(number) for number, word in enumerate(
     "two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
     "eighteen nineteen twenty".split(), start=2)}   # "one" is left out: it is usually a pronoun
 _NUMBER_WORD = re.compile(r"(?<!\w)(" + "|".join(NUMBER_WORDS) + r")(?!\w)")
-_THOUSANDS = re.compile(r"(?<!\d)(\d{1,3})((?:[, \u202f_]\d{3})+)(?!\d)")
+# Not a plain space ("chapter 3 100 tokens") and not after a decimal point ("0.123,456").
+_THOUSANDS = re.compile(r"(?<!\d)(?<!\d\.)(\d{1,3})((?:[,\u00a0\u2009\u202f_]\d{3})+)(?!\d)")
 _DASHES = re.compile("[-_\u2010-\u2015\u2212]")
 _SNIPPET = 60
 
@@ -40,8 +41,8 @@ class Match:
 
 def normalize(text: str, numbers: bool = True) -> str:
     """The v2 text form. numbers=False skips the number-word step (to tell "normalized" from "number_word")."""
+    text = _THOUSANDS.sub(lambda m: m.group(1) + re.sub(r"\D", "", m.group(2)), text)   # before NFKC turns U+202F into " "
     text = unicodedata.normalize("NFKC", text).casefold()
-    text = _THOUSANDS.sub(lambda m: m.group(1) + re.sub(r"\D", "", m.group(2)), text)
     text = _DASHES.sub(" ", text)
     if numbers:
         text = _NUMBER_WORD.sub(lambda m: NUMBER_WORDS[m.group(1)], text)
@@ -56,11 +57,11 @@ def word_forms(word: str) -> set[str]:
     forms |= {word + "s", word + "es"}
     if word.endswith("y") and word[-2] not in "aeiou":
         forms.add(word[:-1] + "ies")
-    if word.endswith("ies"):
+    if word.endswith("ies") and len(word) >= 6:   # a stem of at least 3 letters: "yes" is not "y"
         forms.add(word[:-3] + "y")
-    if word.endswith("es"):
+    if word.endswith("es") and len(word) >= 5:
         forms.add(word[:-2])
-    if word.endswith("s"):
+    if word.endswith("s") and len(word) >= 4:
         forms.add(word[:-1])
     return forms | _IRREGULAR.get(word, set())
 
@@ -73,7 +74,7 @@ def verb_forms(word: str) -> set[str]:
     forms |= {word + "ed", word + "ing"}
     if word.endswith("e"):
         forms |= {word + "d", word[:-1] + "ing"}
-    if word.endswith("ing") and len(word) > 5:
+    if word.endswith("ing") and len(word) >= 7:   # a stem of at least 4 letters: "string" is not "str"
         forms |= {word[:-3], word[:-3] + "e"}
     if word.endswith("ed") and len(word) > 4:
         forms |= {word[:-2], word[:-2] + "e", word[:-1]}
@@ -100,7 +101,7 @@ def _snippet(found: re.Match, original: str, normalized: str) -> str:
     words = found.group(0).split()
     if words:
         sep = r"[\s_\-\u2010-\u2015\u2212]+"
-        located = re.search(sep.join(re.escape(w) for w in words), original, re.IGNORECASE)
+        located = re.search(r"(?<!\w)" + sep.join(re.escape(w) for w in words) + r"(?!\w)", original, re.IGNORECASE)
         if located:
             return _window(original, located.start(), located.end())
     return _window(normalized, found.start(), found.end())
@@ -128,6 +129,7 @@ def match(term: str, text: str, version: int = MATCHER_VERSION_DEFAULT) -> Match
     if found:
         return Match(term, "number_word", _snippet(found, text, ntext))
     words = nterm.split()
+    # A hit that needs a number word AND a plural or lemma form is reported as plural/lemma, not number_word.
     found = _form_pattern(words, word_forms).search(ntext)
     if found:
         return Match(term, "plural", _snippet(found, text, ntext))

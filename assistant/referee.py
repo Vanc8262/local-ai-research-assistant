@@ -555,7 +555,9 @@ def score_eval(eval_dir: Path, spec: BenchSpec, settings: Settings, gateway, *, 
     for row in wanted:
         run_dir = Path(settings.runs_dir) / row["run_id"]
         summary = _earlier_summary(run_dir, spec, sha)
-        if summary is None:
+        if summary is not None:
+            summary.setdefault("matcher_version", 1)   # an older summary was scored by v1
+        else:
             summary = score_run(run_dir, questions[row["question"]], gateway, spec.referee.tier, spec.referee,
                                  matcher_version=spec.matcher_version)
             summary["referee_sha256"] = sha

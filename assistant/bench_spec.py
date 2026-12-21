@@ -149,7 +149,7 @@ def load_bench(path: str | Path) -> BenchSpec:
         top[key] = data[key]
     if "matcher_version" in data:
         version = data["matcher_version"]
-        if isinstance(version, bool) or version not in MATCHER_VERSIONS:
+        if type(version) is not int or version not in MATCHER_VERSIONS:
             raise BenchSpecError(f"bench spec: matcher_version must be one of {MATCHER_VERSIONS}, not {version!r}")
         top["matcher_version"] = version
     spec = BenchSpec(
