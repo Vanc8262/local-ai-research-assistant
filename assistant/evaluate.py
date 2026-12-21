@@ -52,7 +52,7 @@ from .sysmon import Timeline
 from .config import Settings
 from .decide import Decider
 from .gateway import Gateway
-from .manifest import build_manifest, write_manifest
+from .manifest import build_manifest, refresh_run_facts, write_manifest
 from .repair import RepairError, repair_run
 from .research import run_research
 from .runlog import RunLog, new_run_id, read_run
@@ -219,32 +219,35 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
                               questions_path=questions_path, bench=bench, server_tier=candidate_tier)
     write_manifest(out_dir, manifest)
     rows = []
-    with Timeline(out_dir / "ram.csv", interval_s=ram_interval_s) as ram:
-        for number, question in enumerate(questions):
-            for run in range(1, runs + 1):
-                if reload:
-                    reloader(settings, verify_tier)
-                for mode in modes:
-                    if mode == "codex" and not question.codex:
-                        continue
-                    if MODES[mode][2] and not question.public:
-                        continue   # a private question never runs on a cloud mode
-                    ram.label = f"{question.id} {mode} run {run}"
-                    ram.reset_low()
-                    snapshot = None
-                    if snapshot_dir and MODES[mode][1] in ("searxng", "offline"):
-                        snapshot = SearchSnapshot(Path(snapshot_dir) / f"{question.id}-{mode}", snapshot_mode)
-                    row = _one(settings, question, mode, verify_tier, runner, transport,
-                               (lambda: reloader(settings, verify_tier)) if reload else None, ram, snapshot,
-                               writer_tier=candidate_tier, matcher_version=matcher_version)
-                    ram.sample()
-                    rows.append({**row, "run": run, "min_free_ram_mb": ram.low, "matcher_version": matcher_version})
-                    write_summary(out_dir, rows, ram.lowest)   # after every run, so a long eval can be read as it goes
-                    _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes)
-            if number == 0 and offload_probe is not None and bench is not None:
-                _save_offload(out_dir, manifest, offload_probe)
-    write_summary(out_dir, rows, ram.lowest)
-    _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes, final=True)
+    try:
+        with Timeline(out_dir / "ram.csv", interval_s=ram_interval_s) as ram:
+            for number, question in enumerate(questions):
+                for run in range(1, runs + 1):
+                    if reload:
+                        reloader(settings, verify_tier)
+                    for mode in modes:
+                        if mode == "codex" and not question.codex:
+                            continue
+                        if MODES[mode][2] and not question.public:
+                            continue   # a private question never runs on a cloud mode
+                        ram.label = f"{question.id} {mode} run {run}"
+                        ram.reset_low()
+                        snapshot = None
+                        if snapshot_dir and MODES[mode][1] in ("searxng", "offline"):
+                            snapshot = SearchSnapshot(Path(snapshot_dir) / f"{question.id}-{mode}", snapshot_mode)
+                        row = _one(settings, question, mode, verify_tier, runner, transport,
+                                   (lambda: reloader(settings, verify_tier)) if reload else None, ram, snapshot,
+                                   writer_tier=candidate_tier, matcher_version=matcher_version)
+                        ram.sample()
+                        rows.append({**row, "run": run, "min_free_ram_mb": ram.low, "matcher_version": matcher_version})
+                        write_summary(out_dir, rows, ram.lowest)   # after every run: a long eval can be read as it goes
+                        _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes)
+                if number == 0 and offload_probe is not None and bench is not None:
+                    _save_offload(out_dir, manifest, offload_probe)
+        write_summary(out_dir, rows, ram.lowest)
+        _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes, final=True)
+    finally:
+        _save_run_facts(settings, out_dir, manifest, rows, candidate_tier)
     return out_dir, rows
 
 
@@ -260,6 +263,16 @@ def _abort_on_check_errors(rows: list[dict], own_only: bool, final: bool = False
         raise EvalAborted(f"{errors} of {claims} claims got no verdict from the checker (cut off, empty or "
                           f"unreadable), above the {MAX_CHECK_ERROR_SHARE:.0%} limit; the eval stopped. "
                           "See check_errors in summary.csv.")
+
+
+def _save_run_facts(settings: Settings, out_dir: Path, manifest: dict, rows: list[dict], tier: str | None) -> None:
+    """The seed, the calls each step was sent and the server's draft lines, rewritten after the last
+    run (also an aborted one). Errors here are ignored: they must not hide the eval's own error."""
+    try:
+        refresh_run_facts(settings, manifest, [r["run_id"] for r in rows if r.get("run_id")], tier)
+        write_manifest(out_dir, manifest)
+    except Exception:   # noqa: BLE001
+        pass
 
 
 def _save_offload(out_dir: Path, manifest: dict, probe) -> None:
