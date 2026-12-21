@@ -47,7 +47,8 @@ from .bench_spec import (CHECKER_CONTEXTS, CHECKER_FORMATS, REFEREE_CAVEAT, Benc
                          check_referee_pin, check_served_model, normal_hash, question_file_problems, served_model_path)
 from .config import Settings
 from .detail_check import DETAIL_CHECK_VERSION, clean_sentence, missing
-from .evaluate import Question, fact_pattern, load_questions, reload_model
+from .evaluate import Question, load_questions, reload_model
+from .matcher import group_hit
 from .ledger import committed_eval_ids
 from .manifest import REPO_ROOT, sha256_file
 from .remarks import PATTERNS as REMARK_PATTERNS, REMARK_RULE_VERSION, is_source_remark
@@ -416,7 +417,8 @@ def statement_verdict(judgements: list[Judgement]) -> str:
     return "supported" if "supported" in verdicts else "not_supported" if "not_supported" in verdicts else "unclear"
 
 
-def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: RefereePin | None = None) -> dict:
+def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: RefereePin | None = None,
+              matcher_version: int = 1) -> dict:
     run_dir = Path(run_dir)
     report = (run_dir / "report.md").read_text(encoding="utf-8")
     sources = {str(s.get("index") or n): s for n, s in
@@ -443,8 +445,7 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: Refere
     supported_raw = [st.raw for st, v in zip(found, verdicts) if v == "supported"]
     facts = None
     if question.expect:
-        hits = sum(any(fact_pattern(term).search(raw) for raw in supported_raw for term in group)
-                   for group in question.expect)
+        hits = sum(group_hit(group, supported_raw, matcher_version) is not None for group in question.expect)
         facts = round(hits / len(question.expect), 3)
     summary = {
         "statements": len(found), "cited": len(found) - uncited, "uncited": uncited,
@@ -459,6 +460,7 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: Refere
         "prompt_hash": PROMPT_HASH,
         "setup_hash": setup_hash(pin),
         "referee_setup": describe(pin),
+        "matcher_version": matcher_version,
     }
     summary["complete"] = summary["referee_errors"] == 0   # False: some judgements were not made
     (run_dir / "referee.json").write_text(json.dumps({
@@ -471,7 +473,7 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: Refere
 
 SCORE_KEYS = ("statements", "cited", "uncited", "supported", "not_supported", "unclear",
               "referee_errors", "referee_failed", "quote_unmatched", "facts_right", "errors_through", "prompt_version", "prompt_hash",
-              "referee_sha256", "complete", "setup_hash", "referee_setup")
+              "referee_sha256", "complete", "setup_hash", "referee_setup", "matcher_version")
 
 
 def _bench_questions(spec: BenchSpec) -> dict[str, Question]:
@@ -502,7 +504,8 @@ def _earlier_summary(run_dir: Path, spec: BenchSpec, sha: str) -> dict | None:
     same = (summary.get("complete") is True and summary.get("prompt_version") == spec.referee.prompt_version
             and summary.get("prompt_hash") == PROMPT_HASH and "referee_failed" in summary
             and summary.get("setup_hash") == setup_hash(spec.referee)
-            and normal_hash(summary.get("referee_sha256")) == sha)
+            and normal_hash(summary.get("referee_sha256")) == sha
+            and summary.get("matcher_version", 1) == spec.matcher_version)
     return summary if same else None
 
 
@@ -553,7 +556,8 @@ def score_eval(eval_dir: Path, spec: BenchSpec, settings: Settings, gateway, *, 
         run_dir = Path(settings.runs_dir) / row["run_id"]
         summary = _earlier_summary(run_dir, spec, sha)
         if summary is None:
-            summary = score_run(run_dir, questions[row["question"]], gateway, spec.referee.tier, spec.referee)
+            summary = score_run(run_dir, questions[row["question"]], gateway, spec.referee.tier, spec.referee,
+                                 matcher_version=spec.matcher_version)
             summary["referee_sha256"] = sha
             path = run_dir / "referee.json"
             data = json.loads(path.read_text(encoding="utf-8"))

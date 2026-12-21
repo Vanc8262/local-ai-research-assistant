@@ -46,6 +46,7 @@ from pathlib import Path
 
 import httpx
 
+from .matcher import group_hit
 from .sysmon import Timeline
 
 from .config import Settings
@@ -81,7 +82,7 @@ FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repai
           "coverage_before", "accuracy_before", "facts_before", "cited", "rewritten", "removed",
           "removed_share", "changed", "changed_share", "unchecked", "gate_failures", "doubted", "decider_errors", "decider_calls", "check_errors", "min_free_ram_mb", "local_tokens", "cloud_tokens",
           "gate", "run_id", "error", "tavily_sources", "offline_sources", "live_sources", "bonus_sources",
-          "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed")
+          "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed", "matcher_version")
 
 
 class EvalAborted(RuntimeError):
@@ -97,15 +98,17 @@ class Question:
     codex: bool = False     # the codex holds primary sources for it, so it also runs in codex mode
     public: bool = False    # holds nothing private: may run in hybrid mode and use the Tavily fallback
 
-    def facts_found(self, report: str, exact: bool = True) -> float | None:
+    def facts_found(self, report: str, exact: bool = True, matcher_version: int = 1) -> float | None:
         """Share of the expected facts the report's body states. The title (the question
         itself) and the Sources list don't count, or a fact named in the question or in a
         source title would score for free."""
         if not self.expect:
             return None
         body = report_body(report)
-        if exact:
+        if exact and matcher_version == 1:
             hits = sum(any(fact_pattern(term).search(body) for term in group) for group in self.expect)
+        elif exact:   # matcher v2 (assistant/matcher.py)
+            hits = sum(group_hit(group, [body], matcher_version) is not None for group in self.expect)
         else:   # the substring match used up to 2026-11-14, for rescoring old evals side by side
             hits = sum(any(term.lower() in body.lower() for term in group) for group in self.expect)
         return round(hits / len(self.expect), 3)
@@ -189,7 +192,7 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
              reloader=reload_model, runs: int = RUNS, ram_interval_s: float = 15.0,
              questions_path: str | Path | None = None, snapshot_dir: str | Path | None = None,
              snapshot_mode: str = "record", candidate_tier: str | None = None, bench: dict | None = None,
-             eval_id: str | None = None,
+             eval_id: str | None = None, matcher_version: int = 1,
              offload_probe: Callable[[], tuple[int, int] | None] | None = None) -> tuple[Path, list[dict]]:
     """snapshot_dir: record the page searches of local and offline modes there, one folder per
     question and mode (snapshot_mode "record"), or answer them from an earlier recording
@@ -231,9 +234,9 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
                         snapshot = SearchSnapshot(Path(snapshot_dir) / f"{question.id}-{mode}", snapshot_mode)
                     row = _one(settings, question, mode, verify_tier, runner, transport,
                                (lambda: reloader(settings, verify_tier)) if reload else None, ram, snapshot,
-                               writer_tier=candidate_tier)
+                               writer_tier=candidate_tier, matcher_version=matcher_version)
                     ram.sample()
-                    rows.append({**row, "run": run, "min_free_ram_mb": ram.low})
+                    rows.append({**row, "run": run, "min_free_ram_mb": ram.low, "matcher_version": matcher_version})
                     write_summary(out_dir, rows, ram.lowest)   # after every run, so a long eval can be read as it goes
                     _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes)
             if number == 0 and offload_probe is not None and bench is not None:
@@ -268,7 +271,7 @@ def _save_offload(out_dir: Path, manifest: dict, probe) -> None:
 
 
 def _one(settings, question: Question, mode: str, verify_tier, runner, transport, reload, ram,
-         snapshot: SearchSnapshot | None = None, writer_tier: str | None = None) -> dict:
+         snapshot: SearchSnapshot | None = None, writer_tier: str | None = None, matcher_version: int = 1) -> dict:
     tier, search, public = MODES[mode]
     tier = tier or writer_tier   # a mode with no tier of its own writes with the candidate, else the default
     log = RunLog(settings.runs_dir, task=f"eval {question.id} ({mode}): {question.text}")
@@ -303,7 +306,8 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
                        reload_every=RELOAD_EVERY if reload else 0, reloader=reload, decider=decider)
         verified = verify_run(result.run_dir, gateway, log, **options).summary()
         row["verify_s"] = round(time.perf_counter() - started, 1)
-        facts_before = question.facts_found(result.report_path.read_text(encoding="utf-8"))
+        facts_before = question.facts_found(result.report_path.read_text(encoding="utf-8"),
+                                             matcher_version=matcher_version)
         started = time.perf_counter()
         ram.label = f"{label}: repair"
         try:
@@ -320,7 +324,7 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
     summary = repair.after
     coverage, accuracy = summary["citation_coverage"], summary["citation_accuracy"]
     removed_share = round(repair.count("removed") / repair.before["claims"], 3) if repair.before["claims"] else 0
-    facts = question.facts_found(result.report_path.read_text(encoding="utf-8"))
+    facts = question.facts_found(result.report_path.read_text(encoding="utf-8"), matcher_version=matcher_version)
     changed = repair.count("removed") + repair.count("rewritten")
     failed = gate_failures(summary, repair.before, removed=repair.count("removed"),
                            rewritten=repair.count("rewritten"), facts=facts)
