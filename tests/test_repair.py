@@ -7,7 +7,7 @@ import fake_model
 from assistant.config import Settings, Tier
 from assistant.gateway import Gateway
 from assistant.repair import RepairError, _only_deletes, _tidy, _with_citations, repair_run
-from assistant.runlog import RunLog
+from assistant.runlog import RunLog, read_run
 from assistant.verify import split_claims, verify_run
 
 PAGE_ONE = "QLoRA stores the base model in 4-bit NF4. Double quantization saves 0.37 bits per parameter."
@@ -305,3 +305,42 @@ def test_repair_uses_repair_step(tmp_path):
     repair_run(run_dir, gateway, log, transport=httpx.MockTransport(handler))
     rewrites = [b for b in bodies if "failed a citation check" in b["messages"][0]["content"]]
     assert rewrites and all(b["max_tokens"] == 777 and b["temperature"] == 0.2 for b in rewrites)
+
+
+def repair_steps(log: RunLog) -> list[dict]:
+    """The model calls the repair step made, read back from the run log."""
+    return [r for r in read_run(log.path) if r.get("kind") == "model" and r.get("sent", {}).get("step") == "repair"]
+
+
+def test_repair_makes_no_repair_call_and_records_no_change_when_verify_fails_nothing(tmp_path):
+    clean = ("# Q\n\nQLoRA stores the base model in 4-bit NF4 [1].\n\n## Sources\n\n"
+             "[1] QLoRA\n    https://example.test/one\n")
+    run_dir = make_run(tmp_path, clean)
+    settings = settings_for(tmp_path)
+    log = RunLog(settings.runs_dir)
+    gateway = Gateway(settings, log, transport=transport([]))
+    verify_run(run_dir, gateway, log, transport=transport([]))
+    assert (run_dir / "report.md").read_text(encoding="utf-8") == clean
+    result = repair_run(run_dir, gateway, log, transport=transport([]))
+    gateway.close()
+    assert repair_steps(log) == []
+    assert result.changes == []
+    assert (run_dir / "report.md").read_text(encoding="utf-8") == clean
+    assert json.loads((run_dir / "repair.json").read_text(encoding="utf-8"))["changes"] == []
+
+
+def test_one_failed_claim_gets_a_repair_call_and_a_recorded_change(tmp_path):
+    one_bad = ("# Q\n\nQLoRA was invented by a committee of penguins working on Mars [2].\n\n## Sources\n\n"
+               "[1] QLoRA\n    https://example.test/one\n[2] Paging\n    https://example.test/two\n")
+    run_dir = make_run(tmp_path, one_bad)
+    settings = settings_for(tmp_path)
+    log = RunLog(settings.runs_dir)
+    gateway = Gateway(settings, log, transport=transport([]))
+    verify_run(run_dir, gateway, log, transport=transport([]))
+    result = repair_run(run_dir, gateway, log, transport=transport([]))
+    gateway.close()
+    assert repair_steps(log)
+    assert [c.action for c in result.changes] == ["removed"]
+    saved = json.loads((run_dir / "repair.json").read_text(encoding="utf-8"))
+    assert [c["action"] for c in saved["changes"]] == ["removed"]
+    assert "penguins" not in (run_dir / "report.md").read_text(encoding="utf-8")
