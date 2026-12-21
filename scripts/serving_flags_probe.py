@@ -126,11 +126,12 @@ def rollup(rows: list[dict]) -> dict:
 def ask(probe: q4.Probe, step: str, prompt: str, max_tokens: int, check=None) -> tuple[dict, str]:
     """One chat through Probe.chat, reading content and reasoning_content; row is appended to probe.jsonl."""
     row: dict = {"step": step}
-    content = ""
+    content = reasoning = ""
     try:
         reply = probe.chat(prompt, max_tokens)
         choice = reply["choices"][0]
         content = choice["message"].get("content") or ""
+        reasoning = choice["message"].get("reasoning_content") or ""
         row.update(q4.parse_timings(reply), finish_reason=choice.get("finish_reason"),
                    has_reasoning=bool(choice["message"].get("reasoning_content")), content_tail=content[-300:])
         row["pass"] = bool(check(content)) if check else None
@@ -140,22 +141,47 @@ def ask(probe: q4.Probe, step: str, prompt: str, max_tokens: int, check=None) ->
     probe.rows.append(row)
     with open(probe.out / "probe.jsonl", "a", encoding="utf-8") as handle:
         handle.write(json.dumps(row) + "\n")
-    return row, content
+    return row, content + reasoning  # under thinking a short reply can be all reasoning_content
 
 
-def stop(proc: subprocess.Popen) -> None:
+def seed_identical(results: list[tuple[dict, str]]) -> bool | None:
+    """None when a request failed or both replies are empty: equal empty strings prove nothing."""
+    if any("error" in row for row, _ in results) or not any(text for _, text in results):
+        return None
+    return results[0][1] == results[1][1]
+
+
+def stop(proc: subprocess.Popen, port: int) -> None:
     proc.terminate()
     try:
         proc.wait(30)
     except subprocess.TimeoutExpired:
         proc.kill()
         proc.wait()
+    deadline = time.perf_counter() + 30  # the next variant binds the same port
+    while port_busy(port) and time.perf_counter() < deadline:
+        time.sleep(0.5)
+
+
+def run_all(names: list[str], variants: dict[str, list[str]], out: Path, runner) -> None:
+    """One variant crashing must not skip the rest or the table."""
+    for name in names:
+        print(f"== {name}")
+        try:
+            runner(name, variants[name])
+        except Exception as error:  # noqa: BLE001
+            summary = {"name": name, "status": "crashed", "error": f"{type(error).__name__}: {error}"}
+            (out / name).mkdir(parents=True, exist_ok=True)
+            (out / name / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+            print(f"{name} crashed: {summary['error']}", file=sys.stderr)
 
 
 def run_variant(name: str, extra: list[str], out: Path, args, server: Path, qwen: Path, draft: Path,
                 help_text: str, sampling: dict, background: list[str]) -> dict:
     vdir = out / name
     vdir.mkdir(parents=True, exist_ok=True)
+    for stale in ("ram.csv", "probe.jsonl", "summary.json", "server.log"):  # Timeline and Probe append
+        (vdir / stale).unlink(missing_ok=True)
     extra = [t.replace("{dir}", str(vdir)) for t in extra]
     command = build_command(server, qwen, draft, args.port, extra)
     summary: dict = {"name": name, "status": "ok", "extra_args": extra, "command": command,
@@ -201,15 +227,18 @@ def run_variant(name: str, extra: list[str], out: Path, args, server: Path, qwen
                     probe.measure(step, prompt, 256, timeline)
                 for step, prompt, check in SANITY:
                     ask(probe, step, prompt, 3000, check)
-                warm = q4.Probe(base_url, MODEL_ID, vdir, {**sampling, "temperature": 0.8}, 64)
-                texts = [ask(warm, f"seed-{i}", "Write one sentence about the sea.", 64)[1] for i in (1, 2)]
-                summary["seed_identical"] = texts[0] == texts[1]
+                warm = q4.Probe(base_url, MODEL_ID, vdir, {**sampling, "temperature": 0.8}, 512)
+                # 512 tokens: thinking can use 64 before any content
+                summary["seed_identical"] = seed_identical(
+                    [ask(warm, f"seed-{i}", "Write one sentence about the sea.", 512) for i in (1, 2)])
                 rows = probe.rows + warm.rows
         finally:
-            stop(proc)
+            stop(proc, args.port)
     log_lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
     draft_lines = [ln for ln in log_lines if "draft" in ln and "accept" in ln.lower()]
     summary.update(rollup(rows))
+    if summary["status"] != "ok":
+        summary["sanity_passed"] = None
     summary.update(min_free_ram_mb=timeline.lowest[0] if timeline.lowest else None,
                    swap_growth_mb=swap_growth(vdir / "ram.csv", swap_start),
                    draft_log_count=len(draft_lines), draft_log_tail=draft_lines[-5:])
@@ -280,9 +309,8 @@ def run(args) -> int:
     help_text = helped.stdout + helped.stderr  # older builds print help to stderr
     sampling = json.loads(args.sampling)
     args.out.mkdir(parents=True, exist_ok=True)
-    for name in chosen:
-        print(f"== {name}")
-        run_variant(name, variants[name], args.out, args, server, qwen, draft, help_text, sampling, background)
+    run_all(chosen, variants, args.out, lambda name, extra: run_variant(
+        name, extra, args.out, args, server, qwen, draft, help_text, sampling, background))
     write_table(args.out)
     return 0
 

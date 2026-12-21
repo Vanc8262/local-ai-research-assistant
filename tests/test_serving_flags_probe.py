@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,3 +83,39 @@ def test_refuses_when_llama_processes_run_or_port_busy():
     reasons = sfp.refuse_reasons(["LLAMA-SERVER.exe", "llama-swap.exe", "llama-server.exe"], 10099, True)
     assert reasons == ["LLAMA-SERVER.exe is running", "llama-server.exe is running", "llama-swap.exe is running",
                        "port 10099 is in use"]
+
+
+def test_seed_identical_is_none_when_it_proves_nothing():
+    ok = {"step": "seed-1"}
+    assert sfp.seed_identical([(ok, "a sea"), (ok, "a sea")]) is True
+    assert sfp.seed_identical([(ok, "a sea"), (ok, "the sea")]) is False
+    assert sfp.seed_identical([(ok, ""), (ok, "")]) is None
+    assert sfp.seed_identical([(ok, "a sea"), ({"error": "x"}, "")]) is None
+
+
+def test_a_crashing_variant_is_recorded_and_the_rest_still_run(tmp_path):
+    seen = []
+
+    def runner(name, extra):
+        seen.append(name)
+        if name == "lazy":
+            raise RuntimeError("boom")
+
+    sfp.run_all(["base", "lazy", "seed"], {"base": [], "lazy": [], "seed": []}, tmp_path, runner)
+    assert seen == ["base", "lazy", "seed"]
+    crashed = json.loads((tmp_path / "lazy" / "summary.json").read_text(encoding="utf-8"))
+    assert crashed["status"] == "crashed" and "boom" in crashed["error"]
+    assert sfp.render_table([crashed]).splitlines()[2].startswith("| lazy | crashed | - |")
+
+
+def test_failed_load_shows_no_sanity_and_stale_files_are_cleared(tmp_path):
+    (tmp_path / "base").mkdir()
+    for f in ("ram.csv", "probe.jsonl", "server.log"):
+        (tmp_path / "base" / f).write_text("stale", encoding="utf-8")
+    args = types.SimpleNamespace(port=10099)
+    # flag_unknown returns before any server starts, but the stale files must already be gone
+    summary = sfp.run_variant("base", ["--nope"], tmp_path, args, Path("s"), Path("q"), Path("d"), "-c", {}, [])
+    assert summary["status"] == "flag_unknown"
+    assert not (tmp_path / "base" / "ram.csv").exists() and not (tmp_path / "base" / "probe.jsonl").exists()
+    row = sfp.render_table([{"name": "base", "status": "load_failed", "sanity_passed": None}]).splitlines()[2]
+    assert row.split(" | ")[-2] == "-"
