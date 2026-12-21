@@ -13,7 +13,7 @@ import tomllib
 from collections import Counter
 from pathlib import Path
 
-from .evaluate import Question, report_body
+from .evaluate import Question, fact_pattern, report_body
 from .matcher import NUMBER_WORDS, group_hit, normalize, verb_forms, word_forms
 
 PER_FACT_COLUMNS = ["eval", "candidate", "question", "mode", "run", "group_index", "terms", "referee_v1", "referee_v2",
@@ -169,10 +169,11 @@ def audit(questions_dir: Path = Path("evals")) -> str:
                     rows.append((path.name, entry["id"], group[0]))
                 for term in group:
                     if group_hit([term], [entry.get("text", "")], 2):
-                        leaks.append((path.name, entry["id"], term))
+                        leaks.append((path.name, entry["id"], term,
+                                      bool(fact_pattern(term).search(entry.get("text", "")))))
     lines = ["# Single-spelling expect groups", "", f"single-spelling groups: {len(rows)}", "",
              "| file | question | term | v2 rules that can widen it | proposed extra spellings |", "|---|---|---|---|---|"]
     lines += [f"| {f} | {q} | {t.replace('|', chr(92) + '|')} | {', '.join(widening_rules(t)) or 'none'} |  |" for f, q, t in rows]
     lines += ["", "## v2 leaks (a term matches its own question text under v2)", ""]
-    lines += [f"- {f}: {q}: {t}" for f, q, t in leaks] or ["no v2 leaks"]
+    lines += [f"- {f}: {q}: {t}{' (also v1)' if v1 else ''}" for f, q, t, v1 in leaks] or ["no v2 leaks"]
     return "\n".join(lines) + "\n"

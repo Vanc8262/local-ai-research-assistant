@@ -91,3 +91,30 @@ def test_call_summary_groups_by_tier_and_step(tmp_path):
     assert {"max_tokens": 200} .items() <= [e for e in check["sent"] if e["count"] == 1][0]["sent"].items()
     bare = summary["local/-"]
     assert bare["calls"] == 1 and bare["draft_n"] == 0 and bare["acceptance"] is None
+
+
+def test_call_summary_skips_a_half_written_line_keeps_good_ones(tmp_path):
+    log = tmp_path / "a.jsonl"
+    good = json.dumps(_step("local", "check", {}, 10, 5))
+    log.write_text(good + "\n" + good + '\n{"event": "step", "kind": "mo', encoding="utf-8")
+    other = tmp_path / "b.jsonl"
+    other.write_text(good, encoding="utf-8")
+    summary = call_summary([log, other])
+    assert summary["local/check"]["calls"] == 1   # the log with the bad line is skipped, the other still counts
+
+
+def test_server_info_fetches_logs_after_props(tmp_path):
+    from assistant.manifest import server_info
+    settings = Settings(runs_dir=tmp_path, default_tier="local")
+    settings.tiers["local"] = Tier(name="local", kind="local", base_url="http://localhost/v1", model="gemma")
+    order = []
+
+    def props(url):
+        order.append("props")
+        return {"build_info": "b1"}
+
+    def logs(url):
+        order.append("logs")
+        return "draft acceptance 0.7"
+    info = server_info(settings, fetch_props=props, config_path=tmp_path / "none.yaml", fetch_logs=logs)
+    assert order == ["props", "logs"] and info["llama_cpp_build"] == "b1" and info["draft_lines"]

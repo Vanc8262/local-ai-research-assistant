@@ -153,3 +153,17 @@ def test_cli_matcher_rescore_and_audit(tmp_path, capsys):
     assert cli.main(base + ["audit", "--out", str(target), "--questions-dir", str(folder)]) == 0
     assert "dash-q" in target.read_text(encoding="utf-8")
     assert cli.main(base + ["rescore", "--out", str(out)]) == 1   # no eval dirs
+
+
+def test_audit_marks_a_leak_that_v1_also_has(tmp_path):
+    folder = tmp_path / "evals"
+    folder.mkdir()
+    (folder / "x_questions.toml").write_text(
+        '[[question]]\nid = "both"\ntext = "Explain cross-attention."\nexpect = [["cross-attention"]]\n\n'
+        '[[question]]\nid = "v2only"\ntext = "What are cross attention layers?"\nexpect = [["cross-attention"]]\n',
+        encoding="utf-8")
+    lines = mr.audit(folder).splitlines()
+    both = [l for l in lines if l.startswith("- ") and ": both:" in l]
+    only = [l for l in lines if l.startswith("- ") and ": v2only:" in l]
+    assert both and both[0].endswith("(also v1)")
+    assert only and "(also v1)" not in only[0]

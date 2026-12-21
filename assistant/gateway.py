@@ -61,8 +61,10 @@ class Gateway:
             step_temp, step_max, step_extra = tier.temperature, tier.max_tokens, tier.extra_body
         body_extra = {**step_extra, **(extra_body or {})}
         # Every local call carries a seed (a tier's own extra_body seed wins); it goes out once, as `seed`.
-        # A cloud tier gets none.
-        seed = body_extra.pop("seed", self.settings.seed) if tier.kind == "local" else None
+        # A cloud tier gets none: a seed in its extra_body is dropped too.
+        seed = body_extra.pop("seed", self.settings.seed)
+        if tier.kind != "local":
+            seed = None
         sent = {"temperature": step_temp if temperature is None else temperature,
                 "max_tokens": max_tokens or step_max,
                 "extra_body": body_extra,

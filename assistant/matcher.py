@@ -4,6 +4,8 @@ v1 (the default) only ever answers "exact", through fact_pattern itself, so it c
 frozen bench v1 scoring. v2 adds, in this order: normalization (case, NFKC, dashes and underscores,
 thousands separators, number words), plural forms, and a small verb-form fallback. Each match says
 which step found it (kind), so a score can be audited. Standard library only.
+Known limits: fullwidth comma/underscore separators are not folded (the separator step runs before NFKC);
+underscores fold to spaces, so SQL names like ROW_NUMBER can match plain English "row number" (a v2 false-positive class).
 """
 from __future__ import annotations
 

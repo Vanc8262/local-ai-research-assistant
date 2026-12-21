@@ -77,3 +77,14 @@ def test_a_tier_seed_wins_and_is_sent_once(tmp_path):
     bodies, sent = _seen_bodies(tmp_path, settings, local={})
     assert bodies[0]["seed"] == 20261115 and bodies[0]["top_k"] == 20
     assert sent[0]["seed"] == 20261115 and sent[0]["extra_body"] == {"top_k": 20}
+
+
+def test_cloud_tier_sends_no_seed_even_from_its_extra_body(tmp_path, monkeypatch):
+    monkeypatch.setenv("TEST_CLOUD_KEY", "k")
+    settings = Settings(runs_dir=tmp_path, default_tier="local", seed=20261221)
+    settings.tiers["local"] = Tier(name="local", kind="local", base_url="http://localhost/v1", model="gemma")
+    settings.tiers["cloud"] = Tier(name="cloud", kind="cloud", base_url="http://cloud/v1", model="g",
+                                   api_key_env="TEST_CLOUD_KEY", extra_body={"seed": 5, "top_k": 3})
+    bodies, sent = _seen_bodies(tmp_path, settings, cloud={})
+    assert "seed" not in bodies[0] and bodies[0]["top_k"] == 3
+    assert sent[0]["seed"] is None and "seed" not in sent[0]["extra_body"]

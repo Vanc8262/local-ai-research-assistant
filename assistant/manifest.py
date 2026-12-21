@@ -77,7 +77,8 @@ DRAFT_LINE = re.compile(r"(?i)draft|speculative|mtp")
 
 def server_draft_lines(base_url: str, fetch_logs=None) -> list[str]:
     """Up to 20 lines of llama-swap's log that mention draft, speculative decoding or MTP: the proof
-    the server really ran it. Best effort: any error gives []."""
+    the server really ran it. The lines are server-wide, not tied to one model or run: the per-call
+    draft_n / draft_n_accepted in the run log are the proof MTP ran for a call. Best effort: any error gives []."""
     fetch_logs = fetch_logs or _fetch_logs
     try:
         text = fetch_logs(f"{base_url.removesuffix('/').removesuffix('/v1')}/logs")
@@ -92,7 +93,7 @@ def call_summary(run_logs: list[Path]) -> dict:
     for path in run_logs:
         try:
             steps = read_run(Path(path))
-        except OSError:
+        except (OSError, ValueError):   # a missing log, or a half-written JSONL line
             continue
         for step in steps:
             if step.get("kind") != "model":
@@ -134,12 +135,12 @@ def server_info(settings: Settings, tier_name: str | None = None, fetch_props=No
     build = ""
     draft_lines: list[str] = []
     if used.kind == "local":
-        draft_lines = server_draft_lines(used.base_url, fetch_logs)
         url = f"{used.base_url.removesuffix('/').removesuffix('/v1')}/upstream/{used.model}/props"
         try:
             build = str(fetch_props(url).get("build_info") or "")
         except Exception:   # noqa: BLE001 - the manifest must not fail because the server is down
             pass
+        draft_lines = server_draft_lines(used.base_url, fetch_logs)   # after /props, which loads the model
     try:
         text = config_path.read_text(encoding="utf-8")
     except OSError:
