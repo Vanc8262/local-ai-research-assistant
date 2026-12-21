@@ -1,0 +1,71 @@
+{
+  "name": "lazy",
+  "status": "ok",
+  "extra_args": [
+    "--lazy-mode",
+    "on"
+  ],
+  "command": [
+    "C:\\Users\\vanc8\\tools\\llama.cpp\\b12292\\llama-server.exe",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "10099",
+    "-m",
+    "D:\\models\\lmstudio-community\\Qwen3.5-9B-GGUF\\Qwen3.5-9B-Q4_K_M.gguf",
+    "-c",
+    "32768",
+    "-ngl",
+    "99",
+    "-lm",
+    "mmap",
+    "-cram",
+    "0",
+    "-np",
+    "1",
+    "-kvu",
+    "-fa",
+    "auto",
+    "-t",
+    "4",
+    "--no-mmproj",
+    "--model-draft",
+    "D:\\models\\qwen3.5-9b-mtp\\Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf",
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-max",
+    "2",
+    "--lazy-mode",
+    "on"
+  ],
+  "background_apps": [
+    "msedge.exe"
+  ],
+  "help_lines": [
+    "-lzm,  --lazy-mode MODE                 on-demand reading of certain tensors, for example per-layer embeddings"
+  ],
+  "swap_start_mb": 88,
+  "load_s": 6.4,
+  "vram_after_load_mb": 7741,
+  "seed_identical": false,
+  "decode_tps_2k": 49.85,
+  "prefill_tps_2k": 947.21,
+  "decode_tps_16k": 58.82,
+  "prefill_tps_16k": 1492.05,
+  "decode_tps_long": null,
+  "prefill_tps_long": null,
+  "draft_accept_rate": 0.7345454545454545,
+  "peak_vram_mb": 7765,
+  "sanity_passed": 3,
+  "errors": [],
+  "min_free_ram_mb": 4160,
+  "swap_growth_mb": 28,
+  "draft_log_count": 9,
+  "draft_log_tail": [
+    "1.00.782.363 I slot print_timing: id  0 | task 444 | draft acceptance = 0.82979 (  234 accepted /   282 generated), mean len =  2.66",
+    "1.06.178.708 I slot print_timing: id  0 | task 588 | draft acceptance = 0.76630 (  141 accepted /   184 generated), mean len =  2.53",
+    "1.25.120.938 I slot print_timing: id  0 | task 683 | draft acceptance = 0.70640 (  486 accepted /   688 generated), mean len =  2.41",
+    "1.37.671.754 I slot print_timing: id  0 | task 1030 | draft acceptance = 0.66438 (  291 accepted /   438 generated), mean len =  2.33",
+    "1.50.171.088 I slot print_timing: id  0 | task 1253 | draft acceptance = 0.63053 (  285 accepted /   452 generated), mean len =  2.26"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "name": "lm-none",
+  "status": "ok",
+  "extra_args": [
+    "-lm",
+    "none"
+  ],
+  "command": [
+    "C:\\Users\\vanc8\\tools\\llama.cpp\\b12292\\llama-server.exe",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "10099",
+    "-m",
+    "D:\\models\\lmstudio-community\\Qwen3.5-9B-GGUF\\Qwen3.5-9B-Q4_K_M.gguf",
+    "-c",
+    "32768",
+    "-ngl",
+    "99",
+    "-lm",
+    "mmap",
+    "-cram",
+    "0",
+    "-np",
+    "1",
+    "-kvu",
+    "-fa",
+    "auto",
+    "-t",
+    "4",
+    "--no-mmproj",
+    "--model-draft",
+    "D:\\models\\qwen3.5-9b-mtp\\Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf",
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-max",
+    "2",
+    "-lm",
+    "none"
+  ],
+  "background_apps": [
+    "msedge.exe"
+  ],
+  "help_lines": [
+    "-lm,   --load-mode MODE                 model loading mode (default: auto)"
+  ],
+  "swap_start_mb": 88,
+  "load_s": 7.8,
+  "vram_after_load_mb": 7741,
+  "seed_identical": false,
+  "decode_tps_2k": 48.41,
+  "prefill_tps_2k": 925.7,
+  "decode_tps_16k": 56.94,
+  "prefill_tps_16k": 1475.82,
+  "decode_tps_long": null,
+  "prefill_tps_long": null,
+  "draft_accept_rate": 0.772215269086358,
+  "peak_vram_mb": 7765,
+  "sanity_passed": 3,
+  "errors": [],
+  "min_free_ram_mb": 8617,
+  "swap_growth_mb": 0,
+  "draft_log_count": 9,
+  "draft_log_tail": [
+    "1.08.762.310 I slot print_timing: id  0 | task 433 | draft acceptance = 0.81328 (  392 accepted /   482 generated), mean len =  2.63",
+    "1.11.799.763 I slot print_timing: id  0 | task 677 | draft acceptance = 0.87234 (   82 accepted /    94 generated), mean len =  2.74",
+    "1.18.715.949 I slot print_timing: id  0 | task 727 | draft acceptance = 0.87179 (  204 accepted /   234 generated), mean len =  2.74",
+    "1.31.557.884 I slot print_timing: id  0 | task 847 | draft acceptance = 0.63333 (  285 accepted /   450 generated), mean len =  2.27",
+    "1.43.999.532 I slot print_timing: id  0 | task 1076 | draft acceptance = 0.65011 (  288 accepted /   443 generated), mean len =  2.30"
+  ]
+}
