@@ -168,3 +168,18 @@ def test_streamed_logprobs_are_kept():
     result = client_for(stream(first, last, "[DONE]")).chat("m", [{"role": "user", "content": "x"}], max_tokens=1)
     assert result.content == "Yes" and len(result.logprobs) == 1
     assert [t["token"] for t in result.logprobs[0]["top_logprobs"]] == ["Yes", "No"]
+
+
+def test_draft_counts_are_read_from_timings_on_any_chunk():
+    timings = {"draft_n": 30, "draft_n_accepted": 21, "predicted_n": 40}
+    result = client_for(stream(delta(content="Hi"), {"choices": [], "usage": {"prompt_tokens": 5, "completion_tokens": 2},
+                                                     "timings": timings}, "[DONE]")).chat("m", [])
+    assert (result.draft_n, result.draft_n_accepted) == (30, 21)
+    record = result.timing()
+    assert (record["draft_n"], record["draft_n_accepted"]) == (30, 21)
+
+
+def test_draft_counts_stay_none_without_timings():
+    result = client_for(lambda r: httpx.Response(200, content=fake_model.sse({"content": "x"}))).chat("m", [])
+    assert result.draft_n is None and result.draft_n_accepted is None
+    assert result.timing()["draft_n"] is None

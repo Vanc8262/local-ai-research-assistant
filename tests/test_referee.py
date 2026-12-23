@@ -12,8 +12,8 @@ from assistant.bench_spec import REFEREE_CAVEAT, BenchSpecError, load_bench
 from assistant.config import Settings, Tier
 from assistant.evaluate import Question
 from assistant.manifest import sha256_file
-from assistant.referee import (PROMPT, PROMPT_HASH, PROMPT_VERSION, Judgement, check_prompt, judge, prompt_hash,
-                               score_eval, score_run, statement_verdict, statements, words_in_order)
+from assistant.referee import (PROMPT, PROMPT_HASH, PROMPT_VERSION, SCORE_KEYS, Judgement, check_prompt, judge,
+                               prompt_hash, score_eval, score_run, statement_verdict, statements, words_in_order)
 
 PAGE = ("BM25 uses term frequency to rank documents. It also applies saturation so that repeated "
         "terms add less and less to the score of a document.")
@@ -417,6 +417,20 @@ def test_score_eval_reuses_existing_referee_json(tmp_path):
     score_eval(eval_dir, spec, settings, third, env={"REFEREE_GGUF": str(other)},
                served=lambda b, m: str(other), reloader=lambda *a: None)
     assert third.calls == 1
+
+
+def test_reused_summary_without_matcher_version_reads_as_1(tmp_path):
+    eval_dir, spec, settings, env = eval_folder(tmp_path)
+    reply = verdict("supported", "BM25 uses term frequency to rank documents")
+    score_eval(eval_dir, spec, settings, FakeGateway([reply]), env=env, served=served(env), reloader=lambda *a: None)
+    for path in eval_dir.glob("**/referee.json"):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["summary"].pop("matcher_version", None)
+        path.write_text(json.dumps(data), encoding="utf-8")
+    again = FakeGateway([reply])
+    rows = score_eval(eval_dir, spec, settings, again, env=env, served=served(env), reloader=lambda *a: None)
+    assert again.calls == 0 and rows[0]["matcher_version"] == 1
+    assert "matcher_version" in (eval_dir / "referee.csv").read_text(encoding="utf-8")
 
 
 def test_score_eval_unknown_question_id(tmp_path):
@@ -906,3 +920,22 @@ def test_cli_referee_refuses_v2_holdout_runs_before_the_sealed_look(tmp_path, mo
     looks.write_text("look,setup\n1,minicheck\n", encoding="utf-8")            # the sealed look is taken
     cli.main(argv)
     assert len(seen) == 2
+
+
+def test_summary_carries_matcher_version_and_v1_facts_right_is_unchanged(tmp_path):
+    run = make_run(tmp_path, "# Q\n\nBM25 uses term frequency [1]. It has saturation [1].\n")
+    gw = FakeGateway([verdict("supported", "BM25 uses term frequency to rank documents"), verdict("not_supported")])
+    summary = score_run(run, q([["term frequency"], ["saturation"]]), gw, "referee")
+    assert summary["matcher_version"] == 1 and summary["facts_right"] == 0.5
+    assert "matcher_version" in SCORE_KEYS and SCORE_KEYS[-1] == "matcher_version"
+
+
+def test_facts_right_under_matcher_v2_counts_normalized_matches(tmp_path):
+    report = "# Q\n\nBM25 uses term-frequency [1].\n"
+    expect = [["term frequency"]]
+    v1 = score_run(make_run(tmp_path / "a", report), q(expect), FakeGateway([verdict("supported", "term frequency")]),
+                   "referee")
+    v2 = score_run(make_run(tmp_path / "b", report), q(expect), FakeGateway([verdict("supported", "term frequency")]),
+                   "referee", matcher_version=2)
+    assert (v1["facts_right"], v1["matcher_version"]) == (0.0, 1)
+    assert (v2["facts_right"], v2["matcher_version"]) == (1.0, 2)

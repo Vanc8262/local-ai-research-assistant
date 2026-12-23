@@ -46,12 +46,13 @@ from pathlib import Path
 
 import httpx
 
+from .matcher import MATCHER_VERSIONS, group_hit
 from .sysmon import Timeline
 
 from .config import Settings
 from .decide import Decider
 from .gateway import Gateway
-from .manifest import build_manifest, write_manifest
+from .manifest import build_manifest, refresh_run_facts, write_manifest
 from .repair import RepairError, repair_run
 from .research import run_research
 from .runlog import RunLog, new_run_id, read_run
@@ -81,7 +82,7 @@ FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repai
           "coverage_before", "accuracy_before", "facts_before", "cited", "rewritten", "removed",
           "removed_share", "changed", "changed_share", "unchecked", "gate_failures", "doubted", "decider_errors", "decider_calls", "check_errors", "min_free_ram_mb", "local_tokens", "cloud_tokens",
           "gate", "run_id", "error", "tavily_sources", "offline_sources", "live_sources", "bonus_sources",
-          "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed")
+          "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed", "matcher_version")
 
 
 class EvalAborted(RuntimeError):
@@ -97,15 +98,17 @@ class Question:
     codex: bool = False     # the codex holds primary sources for it, so it also runs in codex mode
     public: bool = False    # holds nothing private: may run in hybrid mode and use the Tavily fallback
 
-    def facts_found(self, report: str, exact: bool = True) -> float | None:
+    def facts_found(self, report: str, exact: bool = True, matcher_version: int = 1) -> float | None:
         """Share of the expected facts the report's body states. The title (the question
         itself) and the Sources list don't count, or a fact named in the question or in a
         source title would score for free."""
         if not self.expect:
             return None
         body = report_body(report)
-        if exact:
+        if exact and matcher_version == 1:
             hits = sum(any(fact_pattern(term).search(body) for term in group) for group in self.expect)
+        elif exact:   # matcher v2 (assistant/matcher.py)
+            hits = sum(group_hit(group, [body], matcher_version) is not None for group in self.expect)
         else:   # the substring match used up to 2026-11-14, for rescoring old evals side by side
             hits = sum(any(term.lower() in body.lower() for term in group) for group in self.expect)
         return round(hits / len(self.expect), 3)
@@ -189,7 +192,7 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
              reloader=reload_model, runs: int = RUNS, ram_interval_s: float = 15.0,
              questions_path: str | Path | None = None, snapshot_dir: str | Path | None = None,
              snapshot_mode: str = "record", candidate_tier: str | None = None, bench: dict | None = None,
-             eval_id: str | None = None,
+             eval_id: str | None = None, matcher_version: int = 1,
              offload_probe: Callable[[], tuple[int, int] | None] | None = None) -> tuple[Path, list[dict]]:
     """snapshot_dir: record the page searches of local and offline modes there, one folder per
     question and mode (snapshot_mode "record"), or answer them from an earlier recording
@@ -205,6 +208,8 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
     (layers on the GPU, layers in the model) or None when unknown; saved in manifest.json as
     bench.offload for the fit check (assistant/fit.py). A probe that raises counts as unknown.
     Only a bench eval (bench given) is probed."""
+    if type(matcher_version) is not int or matcher_version not in MATCHER_VERSIONS:
+        raise ValueError(f"matcher version must be one of {MATCHER_VERSIONS}, not {matcher_version!r}")
     if candidate_tier is not None and settings.tier(candidate_tier).kind != "local":
         raise ValueError(f"candidate tier {candidate_tier!r} is not local; bench candidates run on this PC")
     verify_tier = verify_tier or candidate_tier
@@ -214,32 +219,35 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
                               questions_path=questions_path, bench=bench, server_tier=candidate_tier)
     write_manifest(out_dir, manifest)
     rows = []
-    with Timeline(out_dir / "ram.csv", interval_s=ram_interval_s) as ram:
-        for number, question in enumerate(questions):
-            for run in range(1, runs + 1):
-                if reload:
-                    reloader(settings, verify_tier)
-                for mode in modes:
-                    if mode == "codex" and not question.codex:
-                        continue
-                    if MODES[mode][2] and not question.public:
-                        continue   # a private question never runs on a cloud mode
-                    ram.label = f"{question.id} {mode} run {run}"
-                    ram.reset_low()
-                    snapshot = None
-                    if snapshot_dir and MODES[mode][1] in ("searxng", "offline"):
-                        snapshot = SearchSnapshot(Path(snapshot_dir) / f"{question.id}-{mode}", snapshot_mode)
-                    row = _one(settings, question, mode, verify_tier, runner, transport,
-                               (lambda: reloader(settings, verify_tier)) if reload else None, ram, snapshot,
-                               writer_tier=candidate_tier)
-                    ram.sample()
-                    rows.append({**row, "run": run, "min_free_ram_mb": ram.low})
-                    write_summary(out_dir, rows, ram.lowest)   # after every run, so a long eval can be read as it goes
-                    _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes)
-            if number == 0 and offload_probe is not None and bench is not None:
-                _save_offload(out_dir, manifest, offload_probe)
-    write_summary(out_dir, rows, ram.lowest)
-    _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes, final=True)
+    try:
+        with Timeline(out_dir / "ram.csv", interval_s=ram_interval_s) as ram:
+            for number, question in enumerate(questions):
+                for run in range(1, runs + 1):
+                    if reload:
+                        reloader(settings, verify_tier)
+                    for mode in modes:
+                        if mode == "codex" and not question.codex:
+                            continue
+                        if MODES[mode][2] and not question.public:
+                            continue   # a private question never runs on a cloud mode
+                        ram.label = f"{question.id} {mode} run {run}"
+                        ram.reset_low()
+                        snapshot = None
+                        if snapshot_dir and MODES[mode][1] in ("searxng", "offline"):
+                            snapshot = SearchSnapshot(Path(snapshot_dir) / f"{question.id}-{mode}", snapshot_mode)
+                        row = _one(settings, question, mode, verify_tier, runner, transport,
+                                   (lambda: reloader(settings, verify_tier)) if reload else None, ram, snapshot,
+                                   writer_tier=candidate_tier, matcher_version=matcher_version)
+                        ram.sample()
+                        rows.append({**row, "run": run, "min_free_ram_mb": ram.low, "matcher_version": matcher_version})
+                        write_summary(out_dir, rows, ram.lowest)   # after every run: a long eval can be read as it goes
+                        _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes)
+                if number == 0 and offload_probe is not None and bench is not None:
+                    _save_offload(out_dir, manifest, offload_probe)
+        write_summary(out_dir, rows, ram.lowest)
+        _abort_on_check_errors(rows, candidate_tier is not None and "hybrid" in modes, final=True)
+    finally:
+        _save_run_facts(settings, out_dir, manifest, rows, candidate_tier)
     return out_dir, rows
 
 
@@ -257,6 +265,16 @@ def _abort_on_check_errors(rows: list[dict], own_only: bool, final: bool = False
                           "See check_errors in summary.csv.")
 
 
+def _save_run_facts(settings: Settings, out_dir: Path, manifest: dict, rows: list[dict], tier: str | None) -> None:
+    """The seed, the calls each step was sent and the server's draft lines, rewritten after the last
+    run (also an aborted one). Errors here are ignored: they must not hide the eval's own error."""
+    try:
+        refresh_run_facts(settings, manifest, [r["run_id"] for r in rows if r.get("run_id")], tier)
+        write_manifest(out_dir, manifest)
+    except Exception:   # noqa: BLE001
+        pass
+
+
 def _save_offload(out_dir: Path, manifest: dict, probe) -> None:
     try:
         found = probe()
@@ -268,7 +286,7 @@ def _save_offload(out_dir: Path, manifest: dict, probe) -> None:
 
 
 def _one(settings, question: Question, mode: str, verify_tier, runner, transport, reload, ram,
-         snapshot: SearchSnapshot | None = None, writer_tier: str | None = None) -> dict:
+         snapshot: SearchSnapshot | None = None, writer_tier: str | None = None, matcher_version: int = 1) -> dict:
     tier, search, public = MODES[mode]
     tier = tier or writer_tier   # a mode with no tier of its own writes with the candidate, else the default
     log = RunLog(settings.runs_dir, task=f"eval {question.id} ({mode}): {question.text}")
@@ -303,7 +321,8 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
                        reload_every=RELOAD_EVERY if reload else 0, reloader=reload, decider=decider)
         verified = verify_run(result.run_dir, gateway, log, **options).summary()
         row["verify_s"] = round(time.perf_counter() - started, 1)
-        facts_before = question.facts_found(result.report_path.read_text(encoding="utf-8"))
+        facts_before = question.facts_found(result.report_path.read_text(encoding="utf-8"),
+                                             matcher_version=matcher_version)
         started = time.perf_counter()
         ram.label = f"{label}: repair"
         try:
@@ -320,7 +339,7 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
     summary = repair.after
     coverage, accuracy = summary["citation_coverage"], summary["citation_accuracy"]
     removed_share = round(repair.count("removed") / repair.before["claims"], 3) if repair.before["claims"] else 0
-    facts = question.facts_found(result.report_path.read_text(encoding="utf-8"))
+    facts = question.facts_found(result.report_path.read_text(encoding="utf-8"), matcher_version=matcher_version)
     changed = repair.count("removed") + repair.count("rewritten")
     failed = gate_failures(summary, repair.before, removed=repair.count("removed"),
                            rewritten=repair.count("rewritten"), facts=facts)

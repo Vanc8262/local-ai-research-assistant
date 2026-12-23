@@ -11,6 +11,11 @@ codex_dir = "~/Desktop/local-ai-codex"   # papers and books (private, outside th
 vault_dir = "D:/model-vault"             # verified model weights (outside the repo); see assistant/vault.py
 model_server = "llama-swap"              # or "lmstudio"; start it with scripts/start_llama_swap.ps1 (README, "Model server")
 
+# One fixed seed for every local model call, so reruns are comparable. llama.cpp results still vary with
+# batch/slot state, so equal seeds do not promise equal output. A tier's own extra_body seed wins.
+[run]
+seed = 20261221
+
 # Stage 2: Local Deep Research, run in its own venv and pointed at the gateway proxy.
 [research]
 ldr_python = "~/.venvs/ldr/Scripts/python.exe"

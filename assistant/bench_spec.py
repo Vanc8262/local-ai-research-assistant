@@ -22,6 +22,7 @@ import httpx
 
 from .config import Tier
 from .manifest import sha256_file
+from .matcher import MATCHER_VERSIONS
 
 REFEREE_CAVEAT = "A referee pass means the referee accepted the report, not that every sentence is true."
 SPLITS = ("dev", "test")
@@ -83,6 +84,7 @@ class BenchSpec:
     runs: int
     search: str
     tavily_fallback: bool
+    matcher_version: int = 1   # assistant/matcher.py; bench v1 stays on 1
 
 
 def _section(data: Mapping, name: str) -> Mapping:
@@ -145,6 +147,11 @@ def load_bench(path: str | Path) -> BenchSpec:
         if key not in data:
             raise BenchSpecError(f"bench spec: missing key {key!r}")
         top[key] = data[key]
+    if "matcher_version" in data:
+        version = data["matcher_version"]
+        if type(version) is not int or version not in MATCHER_VERSIONS:
+            raise BenchSpecError(f"bench spec: matcher_version must be one of {MATCHER_VERSIONS}, not {version!r}")
+        top["matcher_version"] = version
     spec = BenchSpec(
         questions={split: list(paths) for split, paths in questions.items()},
         referee=_build(RefereePin, _section(data, "referee"), "[referee]"),
