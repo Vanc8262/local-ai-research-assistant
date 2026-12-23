@@ -496,3 +496,26 @@ def test_abort_waits_for_100_claims_mid_eval_but_not_at_the_end(tmp_path, monkey
         _abort_on_check_errors(rows, False, final=True)
     with pytest.raises(EvalAborted):   # 3 in 100 is over the limit even mid-eval
         _abort_on_check_errors([_stub_row(Question(id="q", text="q"), "local", 100, 3)], False)
+
+
+def test_manifest_gets_calls_seed_and_draft_lines_also_when_the_eval_aborts(tmp_path, monkeypatch, stub_manifest):
+    from assistant.evaluate import EvalAborted
+    from assistant.runlog import RunLog
+    monkeypatch.setattr("assistant.manifest.server_draft_lines", lambda base_url, fetch=None: ["mtp on"])
+    settings = settings_for(tmp_path)
+    settings.seed = 20261221
+    logs = []
+
+    def fake_one(settings, question, mode, *a, **k):
+        log = RunLog(settings.runs_dir)
+        log.step("model", tier="local", sent={"temperature": 0.0, "max_tokens": 9, "extra_body": {}, "seed": 20261221,
+                                              "step": "check"}, draft_n=10, draft_n_accepted=8)
+        logs.append(log.path)
+        return {**_stub_row(question, mode, 10, 1), "run_id": log.run_id}
+    monkeypatch.setattr("assistant.evaluate._one", fake_one)
+    with pytest.raises(EvalAborted):
+        run_eval(settings, [Question(id="q", text="q")], ["local"], runs=1, ram_interval_s=60, candidate_tier="local")
+    (out_dir,) = settings.runs_dir.glob("eval-*")
+    manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["seed"] == 20261221 and manifest["server"]["draft_lines"] == ["mtp on"]
+    assert manifest["calls"]["local/check"]["calls"] == 1 and manifest["calls"]["local/check"]["acceptance"] == 0.8

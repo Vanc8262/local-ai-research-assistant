@@ -134,6 +134,7 @@ class Settings:
     tiers: dict[str, Tier] = field(default_factory=dict)
     research: ResearchSettings = field(default_factory=ResearchSettings)
     search: SearchSettings = field(default_factory=SearchSettings)
+    seed: int | None = None              # [run] seed: sent on every local call; None sends none
 
     def tier(self, name: str) -> Tier:
         try:
@@ -159,6 +160,8 @@ def load_settings(path: str | Path = "assistant.toml") -> Settings:
         raise ValueError(f"model_server must be one of {MODEL_SERVERS}, not {settings.model_server!r}")
     settings.research = ResearchSettings(**raw.get("research", {}))
     settings.search = SearchSettings(**raw.get("search", {}))
+    seed = raw.get("run", {}).get("seed")
+    settings.seed = None if seed is None else int(seed)
     for name, entry in raw.get("tiers", {}).items():
         settings.tiers[name] = Tier(name=name, **entry)
     for name in (settings.default_tier, settings.backup_tier):

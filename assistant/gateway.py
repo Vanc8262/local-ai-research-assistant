@@ -59,13 +59,20 @@ class Gateway:
             step_temp, step_max, step_extra = tier.for_step(step)
         else:
             step_temp, step_max, step_extra = tier.temperature, tier.max_tokens, tier.extra_body
+        body_extra = {**step_extra, **(extra_body or {})}
+        # Every local call carries a seed (a tier's own extra_body seed wins); it goes out once, as `seed`.
+        # A cloud tier gets none: a seed in its extra_body is dropped too.
+        seed = body_extra.pop("seed", self.settings.seed)
+        if tier.kind != "local":
+            seed = None
         sent = {"temperature": step_temp if temperature is None else temperature,
                 "max_tokens": max_tokens or step_max,
-                "extra_body": {**step_extra, **(extra_body or {})},
+                "extra_body": body_extra,
+                "seed": seed,
                 "step": step}
         result = self._client(tier).chat(
             tier.model, messages, tools=tools, temperature=sent["temperature"],
-            max_tokens=sent["max_tokens"], extra_body=sent["extra_body"])
+            max_tokens=sent["max_tokens"], seed=seed, extra_body=sent["extra_body"])
         # gen_tps counts from the first streamed token. Cloud tiers that think without
         # streaming it send the whole answer at the end, so overall_tps is the fair comparison.
         overall_tps = (round(result.completion_tokens / result.total_s, 3)

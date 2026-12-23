@@ -40,6 +40,9 @@ class ChatResult:
     error: str | None = None
     # per-token logprobs when the request asked for them (OpenAI format: token, logprob, top_logprobs)
     logprobs: list[dict] = field(default_factory=list)
+    # speculative decoding (MTP or a draft model): llama-server's `timings` on a streamed chunk
+    draft_n: int | None = None
+    draft_n_accepted: int | None = None
 
     @property
     def gen_tps(self) -> float | None:
@@ -79,6 +82,8 @@ class ChatResult:
             "tokens_estimated": self.tokens_estimated,
             "reasoning_chars": len(self.reasoning),
             "finish_reason": self.finish_reason,
+            "draft_n": self.draft_n,
+            "draft_n_accepted": self.draft_n_accepted,
         }
         # When a reply is cut off or empty, keep the end of the reasoning so you can
         # see whether the model was looping or still making progress.
@@ -184,6 +189,10 @@ class ChatClient:
         if chunk.get("error"):
             result.error = json.dumps(chunk["error"])[:500]
             return
+        timings = chunk.get("timings")
+        if isinstance(timings, dict):
+            result.draft_n = timings.get("draft_n", result.draft_n)
+            result.draft_n_accepted = timings.get("draft_n_accepted", result.draft_n_accepted)
         usage = chunk.get("usage")
         if usage:
             result.prompt_tokens = usage.get("prompt_tokens", result.prompt_tokens)
