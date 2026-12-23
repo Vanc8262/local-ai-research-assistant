@@ -1,12 +1,12 @@
 # Bench v2 design
 
-Status: draft for Van's approval. No code is written until he approves it. It replaces the draft of 2026-12-13 (`2026-12-13-bench-v2-design.md`).
+Status: draft for Van's approval. No code is written before that. It replaces the draft of 2026-12-13 (`2026-12-13-bench-v2-design.md`).
 
 Bench v2 keeps v1's referee model and pass line, fixes five scoring faults that the 150 labelled pairs exposed, turns on the Tavily fallback, and doubles the test questions to 50. v1 stays frozen and reproducible, and v1 and v2 scores are never compared.
 
 ## Decisions for Van
 
-Approving the spec accepts the recommended answer in each row unless he says otherwise.
+Approving the spec accepts the recommended answer in each row unless Van says otherwise.
 
 | # | Question | Recommended | Why |
 |---|---|---|---|
