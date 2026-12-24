@@ -1,6 +1,6 @@
 # Bench v2 design
 
-Status: draft for Van's approval. No code is written before that. It replaces the draft of 2026-12-13 (`2026-12-13-bench-v2-design.md`).
+Status: approved by Van on 2026-12-23 (New York time), with 50 test questions. It replaces the draft of 2026-12-13 (`2026-12-13-bench-v2-design.md`).
 
 Bench v2 keeps v1's referee model and pass line, fixes five scoring faults that the 150 labelled pairs exposed, turns on the Tavily fallback, and doubles the test questions to 50. v1 stays frozen and reproducible, and v1 and v2 scores are never compared.
 
@@ -175,7 +175,7 @@ Passing checks 3 and 4 is partly circular, because the fixes were designed on th
 ## Order of work
 
 1. Van merges PR #45. PR #46 is already merged.
-2. Build the scoring rules, writer setting, spec fields, scorecard and pins, test first, by subagents with a review between tasks. One pull request. Its first task adds Van's 150 labels and the referee's key to `results/gold_bench/`, because checks 2 to 4 need them. The repo is public, so Van's label notes become public with them.
+2. Build the scoring rules, writer setting, spec fields, scorecard and pins, test first, by subagents with a review between tasks. One pull request. Its first task adds Van's 150 labels and the referee's key to `results/gold_bench/`, because checks 2 to 4 need them. The repo is public, so only the labels go in. Van's notes stay in the project files.
 3. Draft 25 new test questions in a fresh session that hasn't read the v1 reports. Van approves them, and they stay out of the build threads.
 4. Apply `-lm none` on the PC, then run checks 3 to 6. Van opens Docker Desktop first.
 5. Freeze `evals/bench_v2.toml` with Van's yes.
