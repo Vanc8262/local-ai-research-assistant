@@ -11,9 +11,9 @@ from assistant import scorecard
 from assistant.bench_spec import REFEREE_CAVEAT, PassLine, load_bench
 from assistant.ledger import LEDGER_FIELDS, read_ledger, record_attempt
 from assistant.manifest import sha256_file
-from assistant.referee import PROMPT_HASH, PROMPT_VERSION, describe, setup_hash
-from assistant.scorecard import (Card, Pairwise, ScorecardRefused, build_cards, paired_bootstrap, per_question, rank,
-                                 referee_family, scorecard_markdown, write_scorecard)
+from assistant.referee import PROMPT_HASH, PROMPT_VERSION, describe, prompt_hash_for, setup_hash
+from assistant.scorecard import (Card, Pairwise, ScorecardRefused, build_cards, outcome_section, paired_bootstrap,
+                                 per_question, rank, referee_family, scorecard_markdown, write_scorecard)
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC_PATH = ROOT / "evals" / "bench_v1.toml"
@@ -872,3 +872,191 @@ def test_a_variance_probe_is_never_shown_as_pass_or_miss(repo, tmp_path):
     with out.with_suffix(".csv").open(encoding="utf-8") as handle:
         first = next(csv.DictReader(handle))
     assert first["result"] == "-" and first["passes"] == ""
+
+
+# --- scoring 2 --------------------------------------------------------------------------------
+
+GOLDEN = ROOT / "tests" / "data"
+SPEC2 = replace(SPEC, version=2, scoring=2,
+                referee=replace(SPEC.referee, prompt_hash=prompt_hash_for(2), measured_on="a test holdout",
+                                measured_supported_recall=0.9, measured_not_supported_recall=0.7))
+V2_DEFAULTS = {"statements": 10, "cited": 9, "uncited": 0, "supported": 10, "not_supported": 0, "unclear": 0,
+               "referee_failed": 0, "labels": 0, "gaps": 0, "skipped": 0, "broken_only": 0,
+               "supported_together": 0, "broken_citations": 0, "broken_statements": 0, "facts_total": 4,
+               "facts_accepted": 3, "facts_in_sources": 1, "facts_absent": 0}
+
+
+def v1_cards(tmp_path):
+    """A v1 scorecard with two candidates, a hybrid reference and a run without a report."""
+    a = make_eval(tmp_path, "eval-a", questions(10, facts=0.9, errors=0.01, claims_before=20, check_errors=1)
+                  + questions(3, mode="hybrid", facts=0.7))
+    b = make_eval(tmp_path, "eval-b", questions(9, facts=0.5, errors=0.02, minutes=5)
+                  + [{"question": "q09", "outcome": "no_report"}], candidate="qwen-9b")
+    cards, reference = build_cards([a, b], SPEC, env={})
+    return rank(cards, SPEC.pass_line), reference
+
+
+def test_v1_markdown_is_unchanged(tmp_path):
+    cards, reference = v1_cards(tmp_path)
+    out = tmp_path / "card.md"
+    write_scorecard(out, cards, SPEC, calibration_md=CALIBRATION, reference=reference)
+    for suffix in (".md", ".csv"):
+        assert out.with_suffix(suffix).read_text(encoding="utf-8") == (
+            GOLDEN / f"scorecard_v1{suffix}").read_text(encoding="utf-8")
+
+
+def make_v2(root, name, runs, *, files=None, candidate="gemma-e4b", drop=(), scoring=2, search=True):
+    """A bench v2 eval. Each run dict: question, outcome, minutes, facts, mode, and any V2_DEFAULTS column.
+    files: question file name -> question ids (each expects 4 facts); default one file with every question.
+    drop: referee.csv columns left out; scoring: what the referee.csv rows say they were scored with."""
+    out = make_eval(root, name, runs, version=2, candidate=candidate)
+    ids = list(dict.fromkeys(r["question"] for r in runs))
+    recorded = {}
+    for filename, wanted in (files or {"questions.toml": ids}).items():
+        path = out / filename
+        path.write_text("".join(f'[[question]]\nid = "{q}"\ntext = "?"\nexpect = [["a"], ["b"], ["c"], ["d"]]\n'
+                                for q in wanted), encoding="utf-8")
+        recorded[str(path)] = sha256_file(path)
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    manifest["bench"]["question_files"] = recorded
+    (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    rows, refs = [], []
+    for n, r in enumerate(runs):
+        run_id = f"{name}-r{n}"
+        row = {"question": r["question"], "mode": r.get("mode", "local"), "run": 1,
+               "outcome": r.get("outcome", "ok"), "research_s": 360, "verify_s": 180, "repair_s": 60,
+               "min_free_ram_mb": 4000, "run_id": run_id, "facts": 0.123}   # evaluate.py's facts: never read
+        if search:
+            row |= {"searches": r.get("searches", 5), "fallback_searches": r.get("fallback_searches", 2)}
+        rows.append(row)
+        if row["outcome"] != "ok":
+            continue
+        values = {key: r.get(key, default) for key, default in V2_DEFAULTS.items()}
+        errors = values["not_supported"] / values["statements"] if values["statements"] else ""
+        refs.append({"question": r["question"], "run": 1, "mode": row["mode"], "run_id": run_id, **values,
+                     "facts_right": r.get("facts", 0.75), "errors_through": errors, "complete": True,
+                     "referee_sha256": SPEC.referee.sha256, "prompt_version": PROMPT_VERSION,
+                     "prompt_hash": prompt_hash_for(2), "setup_hash": setup_hash(SPEC2.referee, 2),
+                     "scoring": scoring})
+    summary_fields = list(dict.fromkeys(key for row in rows for key in row))
+    referee_fields = [f for f in dict.fromkeys((*REFEREE_FIELDS, *V2_DEFAULTS, "scoring")) if f not in drop]
+    for filename, fields, data in (("summary.csv", summary_fields, rows), ("referee.csv", referee_fields, refs)):
+        with (out / filename).open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(data)
+    return out
+
+
+def v2_eval(tmp_path):
+    """Two reports and one run without one, over an old and a new question file."""
+    return make_v2(tmp_path, "eval-a", [
+        {"question": "q1", "statements": 10, "supported": 6, "supported_together": 1, "uncited": 1,
+         "broken_only": 1, "not_supported": 3, "labels": 2, "gaps": 3, "skipped": 4, "broken_citations": 3,
+         "broken_statements": 2, "facts": 0.75},
+        {"question": "q2", "statements": 30, "supported": 27, "uncited": 2, "not_supported": 3, "unclear": 0,
+         "gaps": 1, "facts": 0.5, "facts_accepted": 2, "facts_in_sources": 1, "facts_absent": 1},
+        {"question": "q3", "outcome": "no_report"},
+    ], files={"old.toml": ["q1", "q2"], "new.toml": ["q3"]})
+
+
+def test_v2_card_counts_every_outcome_and_the_facts(tmp_path):
+    (c,), _ = build_cards([v2_eval(tmp_path)], SPEC2, env={})
+    assert c.counts == {
+        "supported": 33, "supported_together": 1, "not_supported": 2, "uncited": 3, "broken_only": 1,
+        "unclear": 0, "labels": 2, "gaps": 4, "skipped": 4, "broken_citations": 3, "broken_statements": 2,
+        "facts_total": 12, "facts_accepted": 5, "facts_in_sources": 2, "facts_absent": 1,
+        "searches": 15, "fallback_searches": 6, "no_report": 1}
+    assert c.errors_through == pytest.approx(6 / 40)   # (uncited + broken_only + rejected) / statements
+    assert c.facts_right == pytest.approx((0.75 + 0.5 + 0) / 3)   # the referee's, a run without a report 0
+    assert c.halves == {"old.toml": pytest.approx(0.625), "new.toml": 0.0}
+
+
+def test_v2_section_has_a_row_for_every_count(tmp_path):
+    cards, reference = build_cards([v2_eval(tmp_path)], SPEC2, env={})
+    text = "\n".join(outcome_section(cards))
+    assert "| gemma-e4b | 33 | 1 | 2 | 3 | 1 | 0 | 2 | 4 | 4 |" in text
+    # broken citations, sentences with one, gap share, no answer, searches, topped up
+    assert "| gemma-e4b | 3 | 2 | 8.0% | 1 of 3 | 15 | 6 (40.0%) |" in text   # 4 gaps of 40 + 2 + 4 + 4
+    # written, in the sources only, in no source, no report: shares of the 12 expected facts
+    assert "| gemma-e4b | 12 | 41.7% | 16.7% | 8.3% | 33.3% |" in text
+    assert "| Candidate | old.toml | new.toml |" in text and "| gemma-e4b | 62.5% | 0.0% |" in text
+    assert "Nobody checks whether a gap line is true." in text
+
+
+def test_v2_one_question_file_has_no_halves_table(tmp_path):
+    cards, _ = build_cards([make_v2(tmp_path, "eval-a", [{"question": "q1"}])], SPEC2, env={})
+    assert "questions.toml" not in "\n".join(outcome_section(cards))
+
+
+def test_v2_scorecard_and_csv(tmp_path):
+    hybrid = [{"question": "q1", "mode": "hybrid"}]
+    out = make_v2(tmp_path, "eval-a", [{"question": "q1"}] + hybrid)
+    cards, reference = build_cards([out], SPEC2, env={})
+    card_path = tmp_path / "card.md"
+    write_scorecard(card_path, rank(cards, SPEC2.pass_line), SPEC2, calibration_md=CALIBRATION,
+                    reference=reference)
+    text = card_path.read_text(encoding="utf-8")
+    assert "## Outcomes" in text and "gemma-e4b (hybrid reference)" in text
+    assert REFEREE_CAVEAT in text
+    # the measured rates stand where v1 has the calibration report
+    assert "## Referee calibration" not in text and "supported recall: 95" not in text
+    assert "## Referee measured rates" in text and "caught 70.0%" in text
+    with card_path.with_suffix(".csv").open(encoding="utf-8") as handle:
+        row = next(csv.DictReader(handle))
+    assert row["supported"] == "10" and row["facts_accepted"] == "3" and row["fallback_searches"] == "2"
+    assert row["no_report"] == "0" and float(row["facts_right questions.toml"]) == 0.75
+
+
+def test_v2_says_no_clear_difference_when_the_interval_holds_0(tmp_path):
+    a = make_v2(tmp_path, "eval-a", questions(10, facts=0.75))
+    b = make_v2(tmp_path, "eval-b", questions(10, facts=0.75), candidate="qwen-9b")
+    cards, _ = build_cards([a, b], SPEC2, env={})
+    line = next(l for l in scorecard_markdown(rank(cards, SPEC2.pass_line), SPEC2, None).splitlines()
+                if l.startswith("- gemma-e4b"))
+    assert line.count("no clear difference") == 2
+    c = make_v2(tmp_path, "eval-c", questions(10, facts=0.25), candidate="qwen-9b")
+    cards, _ = build_cards([a, c], SPEC2, env={})
+    line = next(l for l in scorecard_markdown(rank(cards, SPEC2.pass_line), SPEC2, None).splitlines()
+                if l.startswith("- gemma-e4b"))
+    assert line.count("no clear difference") == 1   # facts differ, errors through don't
+
+
+def test_v2_refuses_referee_scores_from_scoring_1(tmp_path):
+    out = make_v2(tmp_path, "eval-a", questions(2), scoring="")   # referee.csv leaves it empty under scoring 1
+    with pytest.raises(ScorecardRefused, match="scored with scoring 1, but the spec is scoring 2"):
+        build_cards([out], SPEC2, env={})
+
+
+def test_v1_refuses_referee_scores_from_scoring_2(tmp_path):
+    out = make_v2(tmp_path, "eval-a", questions(2))
+    with pytest.raises(ScorecardRefused, match="scored with scoring 2, but the spec is scoring 1"):
+        build_cards([out], replace(SPEC, version=2), env={})
+
+
+def test_v2_refuses_missing_columns_instead_of_counting_0(tmp_path):
+    out = make_v2(tmp_path, "eval-a", questions(2), drop=("gaps", "facts_in_sources"))
+    with pytest.raises(ScorecardRefused, match="gaps, facts_in_sources"):
+        build_cards([out], SPEC2, env={})
+
+
+def test_v2_unrecorded_searches_show_a_dash_not_0(tmp_path):
+    cards, _ = build_cards([make_v2(tmp_path, "eval-a", questions(2), search=False)], SPEC2, env={})
+    assert not {"searches", "fallback_searches"} & set(cards[0].counts)
+    assert "| 0 of 2 | - | - |" in "\n".join(outcome_section(cards))
+
+
+def test_v2_refuses_a_question_in_none_of_its_files(tmp_path):
+    out = make_v2(tmp_path, "eval-a", questions(2), files={"old.toml": ["q00"]})
+    with pytest.raises(ScorecardRefused, match="q01"):
+        build_cards([out], SPEC2, env={})
+
+
+def test_v2_variance_probe_keeps_its_dash(tmp_path):
+    out = make_v2(tmp_path, "eval-a", questions(2))
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    manifest["bench"]["run_class"] = "variance_probe"
+    (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    cards, _ = build_cards([out], SPEC2, env={})
+    assert scorecard.result(cards[0]) == "-"

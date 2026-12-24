@@ -32,6 +32,11 @@ the spec's [pins], that has no referee.csv, or whose attempt isn't in the commit
 attempt passed or missed, so the result is written only for an attempt that can no longer be quietly
 undone. An attempt the ledger already holds as "error" stays "error", and its card shows
 "error (scored passed|missed)".
+
+Under scoring 2 the referee's `statements` already leave out labels and gaps and its `not_supported`
+already holds uncited, broken_only and rejected, so errors through pools the same way. Such a card
+also carries the referee's counts per outcome, the split of the expected facts and facts right per
+question file (outcome_section), and prints the referee's measured rates, not the calibration report.
 """
 from __future__ import annotations
 
@@ -41,11 +46,12 @@ import os
 import random
 import re
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .bench_spec import (REFEREE_CAVEAT, BenchSpec, PassLine, normal_hash, pin_problems,
                          pinned_question_hashes, question_file_problems)
+from .evaluate import load_questions
 from .referee import PROMPT_HASH, describe, setup_hash
 from .fit import _number, fit_failures, report_seconds
 from .ledger import committed_eval_ids
@@ -56,6 +62,12 @@ SEED = 20261115
 LOCAL = "local"
 VARIANCE_PROBE = "variance_probe"   # manifest bench.run_class of a dev rerun that never passes or misses
 MIN_SHARED = 10   # paired questions a measure needs before it can separate two candidates
+# scoring 2: the referee.csv columns a card counts, then summary.csv's
+V2_COLUMNS = ("supported", "supported_together", "not_supported", "uncited", "broken_only", "unclear", "labels",
+              "gaps", "skipped", "broken_citations", "broken_statements", "facts_total", "facts_accepted",
+              "facts_in_sources", "facts_absent")
+SEARCH_COLUMNS = ("searches", "fallback_searches")
+COUNT_KEYS = (*V2_COLUMNS, *SEARCH_COLUMNS, "no_report")
 
 
 class ScorecardRefused(Exception):
@@ -85,6 +97,11 @@ class Card:
     referee_failed_share: float | None = None   # statements the referee could not judge, of all statements
     check_error_share: float | None = None   # claims the checker gave no verdict on, of all claims checked
     run_class: str = "bench"   # "bench" or VARIANCE_PROBE
+    # scoring 2 only. counts: COUNT_KEYS summed over the card's runs; here not_supported is the outcome
+    # alone (rejected), and facts_total also holds the facts of runs without a report
+    counts: dict[str, int] = field(default_factory=dict)
+    halves: dict[str, float] = field(default_factory=dict)   # question file name -> facts right
+    runs: int = 0              # scoring 2 only: the runs behind the counts
 
 
 @dataclass
@@ -179,6 +196,42 @@ def pooled(per_q: dict[str, dict], key: str = "not_supported") -> float | None:
     """sum of `key` over sum of statements, across every question: the spec's pooled share."""
     statements = sum(v.get("statements") or 0 for v in per_q.values())
     return sum(v.get(key) or 0 for v in per_q.values()) / statements if statements else None
+
+
+def _question_files(bench: dict, root: Path) -> dict[str, dict[str, int]]:
+    """File name -> {question id: expected facts}, from the question files the eval ran with."""
+    return {re.split(r"[\\/]", name)[-1]: {q.id: len(q.expect or []) for q in load_questions(Path(root) / name)}
+            for name in bench.get("question_files") or {}}
+
+
+def _v2_counts(eval_dir: Path, mode: str, files: dict[str, dict[str, int]]) -> dict[str, int]:
+    """A scoring 2 card's counts. A run without a report counts as no_report, and its question's
+    expected facts go into facts_total alone: none written, found in a source or absent. A search
+    count that a finished run lacks is left out, not read as 0."""
+    referee = _referee_rows(eval_dir) or {}
+    expected = {q: n for found in files.values() for q, n in found.items()}
+    counts = dict.fromkeys(COUNT_KEYS, 0)
+    unknown = set()
+    for row in eval_rows(eval_dir, mode):
+        if row["question"] not in expected:
+            raise ScorecardRefused(f"{Path(eval_dir).name}: question {row['question']} is in none of the eval's "
+                                   "question files")
+        for key in SEARCH_COLUMNS:
+            counts[key] += _count(row.get(key))
+        if row.get("outcome") == "ok":
+            unknown |= {key for key in SEARCH_COLUMNS if (row.get(key) or "") == ""}
+            for key in V2_COLUMNS:
+                counts[key] += _count(referee[row["run_id"]][key])
+        else:
+            counts["no_report"] += 1
+            counts["facts_total"] += expected[row["question"]]
+    counts["not_supported"] -= counts["uncited"] + counts["broken_only"]
+    return {key: value for key, value in counts.items() if key not in unknown}
+
+
+def _halves(per_q: dict[str, dict], files: dict[str, dict[str, int]]) -> dict[str, float]:
+    found = {name: _mean(per_q[q]["facts_right"] for q in ids if q in per_q) for name, ids in files.items()}
+    return {name: value for name, value in found.items() if value is not None}
 
 
 # --- the bootstrap -----------------------------------------------------------------------------
@@ -389,6 +442,16 @@ def _referee_problems(eval_dir: Path, spec: BenchSpec, test: bool) -> list[str]:
         problems.append(f"{name}: judged with another referee setup (kind, checker format, threshold or scoring "
                         f"version) than the spec's {describe(spec.referee)} under scoring {spec.scoring}; "
                         f"re-run `assistant referee {name}`")
+    scored = {(r.get("scoring") or "").strip() or "1" for r in referee.values()}   # scoring 1 leaves it empty
+    others = ", ".join(sorted(scored - {str(spec.scoring)}))
+    if others:
+        problems.append(f"{name}: referee.csv was scored with scoring {others}, but the spec is scoring "
+                        f"{spec.scoring}; re-run `assistant referee {name}`")
+    elif spec.scoring == 2:   # an empty cell must not count as 0
+        missing = [key for key in V2_COLUMNS if any((r.get(key) or "").strip() == "" for r in referee.values())]
+        if missing:
+            problems.append(f"{name}: referee.csv has no value for {', '.join(missing)}; "
+                            f"re-run `assistant referee {name}`")
     pinned = normal_hash(spec.referee.sha256)
     if pinned and any(normal_hash(r.get("referee_sha256")) != pinned for r in referee.values()):
         problems.append(f"{name}: judged by another referee file than the spec pins")
@@ -398,7 +461,7 @@ def _referee_problems(eval_dir: Path, spec: BenchSpec, test: bool) -> list[str]:
 _committed_eval_ids = committed_eval_ids   # the ledger's helper, under its old name here
 
 
-def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env) -> Card:
+def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env, root: Path) -> Card:
     bench = manifest["bench"]
     per_q = per_question(eval_dir, mode)
     candidate = bench.get("candidate", "")
@@ -436,6 +499,11 @@ def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env) -> Ca
                 check_error_share=(sum(_count(r.get("check_errors")) for r in rows) / claims
                                    if claims and rows and "check_errors" in rows[0] else None))   # round-1 evals lack the column
     card.passes = mode == LOCAL and _passes(card, spec.pass_line)
+    if spec.scoring == 2:
+        files = _question_files(bench, root)
+        card.counts = _v2_counts(eval_dir, mode, files)
+        card.halves = _halves(per_q, files)
+        card.runs = len(eval_rows(eval_dir, mode))
     return card
 
 
@@ -490,10 +558,11 @@ def build_cards(eval_dirs: list[Path], spec: BenchSpec, *, env=os.environ, commi
     if problems:
         raise ScorecardRefused("\n".join(problems))
     cards, reference = [], []
+    root = Path(repo_root or REPO_ROOT)
     for eval_dir, manifest in manifests.items():
-        cards.append(_card(eval_dir, manifest, spec, LOCAL, env))
+        cards.append(_card(eval_dir, manifest, spec, LOCAL, env, root))
         other = {r.get("mode") for r in _read_csv(eval_dir / "summary.csv")} - {LOCAL}
-        reference += [_card(eval_dir, manifest, spec, mode, env) for mode in sorted(other)]
+        reference += [_card(eval_dir, manifest, spec, mode, env, root) for mode in sorted(other)]
     limit = spec.referee.max_referee_failed
     failed = [f"{c.eval_id} ({c.mode}): the referee could not judge {_pct(c.referee_failed_share)} of its "
               f"statements, above the spec's {_pct(limit)} ([referee] max_referee_failed)"
@@ -540,15 +609,17 @@ def _labels(cards: list[Card]) -> dict[int, str]:
     return {id(c): c.candidate if names.count(c.candidate) == 1 else f"{c.candidate} ({c.eval_id})" for c in cards}
 
 
-def _measure(found, n: int, what: str) -> str:
+def _measure(found, n: int, what: str, say_unclear: bool = False) -> str:
     if found is None:
         return f"{what}: no shared scores"
     mean, low, high = found
     note = "" if n >= MIN_SHARED else f", fewer than {MIN_SHARED} so tied"
+    if say_unclear and low <= 0 <= high:
+        note += ", no clear difference"
     return f"{what} {mean:+.1%} ({low:+.1%} to {high:+.1%}) over {n} shared questions{note}"
 
 
-def _pairwise_lines(cards: list[Card]) -> list[str]:
+def _pairwise_lines(cards: list[Card], say_unclear: bool = False) -> list[str]:
     """The pairwise decisions behind the ranks, and a note for each cycle. cards in rank order."""
     pairs = pairwise(cards)
     if not pairs:
@@ -558,8 +629,9 @@ def _pairwise_lines(cards: list[Card]) -> list[str]:
     for p in pairs:
         verdict = ("tied on everything" if p.winner is None else
                    f"{label[id(p.winner)]} wins the pair on {p.decided_by}")
-        lines.append(f"- {label[id(p.a)]} vs {label[id(p.b)]}: {_measure(p.facts, p.facts_n, 'facts right')}; "
-                     f"{_measure(p.errors, p.errors_n, 'errors through')}; {verdict}.")
+        lines.append(f"- {label[id(p.a)]} vs {label[id(p.b)]}: "
+                     f"{_measure(p.facts, p.facts_n, 'facts right', say_unclear)}; "
+                     f"{_measure(p.errors, p.errors_n, 'errors through', say_unclear)}; {verdict}.")
     position = {id(c): n for n, c in enumerate((c for c in cards if not c.fit), start=1)}
     for group in cycles(pairs):
         group.sort(key=lambda c: position[id(c)])
@@ -617,16 +689,69 @@ def _referee_rates_paragraph(spec: BenchSpec) -> str:
             "is judged by the same referee, so they are compared on equal terms.")
 
 
+def _table(header: list[str], rows: list[list]) -> list[str]:
+    return ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)] + [
+        "| " + " | ".join(map(str, row)) + " |" for row in rows]
+
+
+def _share(count: int, total: int) -> str:
+    return _pct(count / total if total else None)
+
+
+def outcome_section(cards: list[Card]) -> list[str]:
+    """Scoring 2's counts, one row per card: outcomes, citations and searches, the split of the expected
+    facts, and facts right per question file when there are two or more. A card of another mode than
+    local is marked as a reference."""
+    local = _labels([c for c in cards if c.mode == LOCAL])
+    label = {id(c): local[id(c)] if c.mode == LOCAL else f"{c.candidate} ({c.mode} reference)" for c in cards}
+    rows = lambda cells: [[label[id(c)], *cells(c, c.counts)] for c in cards]
+    outcomes = ("supported", "supported_together", "not_supported", "uncited", "broken_only", "unclear")
+
+    def citations(card, n):
+        lines = sum(n[key] for key in (*outcomes, "labels", "gaps", "skipped"))
+        searches, topped = n.get("searches"), n.get("fallback_searches")
+        return [n["broken_citations"], n["broken_statements"], _share(n["gaps"], lines),
+                f"{n['no_report']} of {card.runs}", "-" if searches is None else searches,
+                "-" if searches is None or topped is None else f"{topped} ({_share(topped, searches)})"]
+
+    facts = ("facts_accepted", "facts_in_sources", "facts_absent")
+    lines = ["## Outcomes", "",
+             "Every sentence of the reports by its outcome. Errors through counts the not supported, uncited and "
+             "broken only ones, over all but labels and gaps.", ""]
+    lines += _table(["Candidate", "Supported", "Supported together", "Not supported", "Uncited", "Broken only",
+                     "Unclear", "Labels", "Gaps", "Skipped"],
+                    rows(lambda c, n: [n[key] for key in (*outcomes, "labels", "gaps", "skipped")]))
+    lines += ["", "Gap share: gaps over every sentence or line counted above. Nobody checks whether a gap line "
+                  "is true.", ""]
+    lines += _table(["Candidate", "Broken citations", "Sentences with one", "Gap share", "Reports with no answer",
+                     "Searches", "Topped up by Tavily"], rows(citations))
+    lines += ["", "Expected facts, all questions together (so the first share can differ from facts right, an "
+                  "average over questions). No report: the facts of runs without a report, all missed.", ""]
+    lines += _table(["Candidate", "Expected facts", "In accepted text", "In the sources, not written",
+                     "Not in any source", "No report"],
+                    rows(lambda c, n: [n["facts_total"], *(_share(n[key], n["facts_total"]) for key in facts),
+                                       _share(n["facts_total"] - sum(n[key] for key in facts), n["facts_total"])]))
+    names = list(dict.fromkeys(name for card in cards for name in card.halves))
+    if len(names) > 1:
+        lines += ["", "Facts right per question file.", ""]
+        lines += _table(["Candidate", *names], rows(lambda c, n: [_pct(c.halves.get(name)) for name in names]))
+    return lines
+
+
 def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str | None,
                        reference: list[Card] = ()) -> str:
     """cards in rank order (see rank)."""
     split = cards[0].split if cards else ""
+    v2 = spec.scoring == 2
+    counted = ("the not_supported statements of all the card's reports over all their statements" if not v2 else
+               "the uncited, broken only and not supported sentences of all the card's reports over all their "
+               "sentences except labels and gaps")
     fit, line = spec.fit, spec.pass_line
     lines = [f"# Research bench v{spec.version} scorecard ({split or 'no'} split)", "", REFEREE_CAVEAT, "",
-             _referee_rates_paragraph(spec), "",
+             *([] if v2 else [_referee_rates_paragraph(spec), ""]),
              f"Pass line: facts right at least {line.min_facts_right:.0%} and errors through at most "
              f"{line.max_errors_through:.0%} on the test split, plus fit. Errors through is pooled over all final "
-             "statements: the not_supported statements of all the card's reports over all their statements. "
+             f"statements: {counted}. "
              f"Fit: fully on the GPU at {fit.context} context, "
              f"free RAM never below {fit.min_free_ram_mb} MB, at most {fit.max_report_minutes:g} minutes per report, "
              f"at most {fit.max_error_share:.0%} of runs without a report. `gpu?` means the offload was not "
@@ -659,7 +784,7 @@ def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str |
                      f"{card.gguf_sha256[:12] or '-'} | {_fit_cell(card)} | {_with_ci(card.facts_right, card.facts_ci)} | "
                      f"{_with_ci(card.errors_through, card.errors_ci)} | {_pct(card.referee_failed_share)} | "
                      f"{_pct(card.check_error_share)} | {_minutes(card.median_minutes)} | {flags} | {result(card)} |")
-    pairs = _pairwise_lines(cards)
+    pairs = _pairwise_lines(cards, say_unclear=v2)
     if pairs:
         lines += [""] + pairs
     if reference:
@@ -673,8 +798,12 @@ def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str |
             lines.append(f"| {card.mode} | {card.candidate} | {card.eval_id} | {_with_ci(card.facts_right, card.facts_ci)} | "
                          f"{_with_ci(card.errors_through, card.errors_ci)} | {_pct(card.referee_failed_share)} | "
                          f"{_minutes(card.median_minutes)} |")
-    lines += [""] + _calibration_lines(spec, calibration_md)
     every = list(cards) + list(reference)
+    if v2:
+        lines += [""] + outcome_section(every)
+        lines += ["", "## Referee measured rates", "", _referee_rates_paragraph(spec)]
+    else:
+        lines += [""] + _calibration_lines(spec, calibration_md)
     questions = sorted({q for card in every for q in card.per_question})
     if questions:
         lines += ["", "## Per question", "", "Facts right / errors through / minutes; facts and minutes averaged "
@@ -719,9 +848,20 @@ def write_scorecard(out: Path, cards: list[Card], spec: BenchSpec, *, calibratio
     """out (.md) and the same name with .csv: one row per card, reference rows unranked."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    halves = list(dict.fromkeys(name for c in [*cards, *reference] for name in c.halves))
+    fields = CSV_FIELDS
+    if spec.scoring == 2:
+        fields += (*COUNT_KEYS, *(f"facts_right {name}" for name in halves))
+
+    def row(number, card):
+        found = _csv_row(number, card, spec)
+        if spec.scoring == 2:
+            found |= card.counts
+            found |= {f"facts_right {name}": round(value, 4) for name, value in card.halves.items()}
+        return found
+
     out.write_text(scorecard_markdown(cards, spec, calibration_md, reference), encoding="utf-8")
     with out.with_suffix(".csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, lineterminator="\n")
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
-        writer.writerows([_csv_row(n, c, spec) for n, c in zip(_ranks(cards), cards)] +
-                         [_csv_row("", c, spec) for c in reference])
+        writer.writerows([row(n, c) for n, c in zip(_ranks(cards), cards)] + [row("", c) for c in reference])

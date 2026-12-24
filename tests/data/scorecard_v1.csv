@@ -1,0 +1,4 @@
+rank,candidate,mode,candidate_key,eval_id,bench_version,split,gguf_sha256,gguf_file,fit,facts_right,facts_ci_low,facts_ci_high,errors_through,errors_ci_low,errors_ci_high,referee_failed_share,check_error_share,median_minutes,flags,passes,result,referee_supported_recall,referee_not_supported_recall
+1,gemma-e4b,local,key-eval-a,eval-a,1,dev,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,D:\models\gemma-4-e4b-it-qat.gguf,pass,0.9,0.9,0.9,0.01,0.01,0.01,0.0,0.05,10.0,,True,pass,0.929,0.6
+2,qwen-9b,local,key-eval-b,eval-b,1,dev,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,,pass,0.45,0.35,0.5,0.02,0.02,0.02,0.0,,5.0,,False,miss,0.929,0.6
+,gemma-e4b,hybrid,key-eval-a,eval-a,1,dev,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,D:\models\gemma-4-e4b-it-qat.gguf,-,0.7,0.7,0.7,0.02,0.02,0.02,0.0,,10.0,"hybrid reference: another writer, checked by gemma-e4b",False,-,0.929,0.6
