@@ -4,18 +4,30 @@
 # scoring 2 (assistant/scoring.py), the gaps section and the Tavily fallback, and has 50 test questions.
 # The four rules in the header of bench_v1.toml hold here too. v1 and v2 scores are never compared.
 #
-# The freeze needs Van's yes and every check in scripts/bench_v2_checks.py passed. It fills in:
+# The freeze needs Van's yes, every check in scripts/bench_v2_checks.py passed, and Van must have read
+# results/bench_v2_checks/kinds.md and kinds-dev.md. It fills in:
 #   - frozen and frozen_on;
 #   - the three measured_* fields of [referee], from the `pairs` check (results/bench_v2_checks/pairs.md);
-#   - a [pins] table with:
-#       llama_cpp_build and commands: from "server" in the manifest.json of a check 6 dev run. commands has
-#         one line per model (both candidates and the referee), copied from server.commands_resolved.
-#         llama-swap must have been started with scripts/start_llama_swap.ps1, which saves the draft
-#         arguments that the resolved Qwen command needs.
-#       question_files: path = hash for each file under [questions]. The hash comes from
-#         assistant.bench_spec.question_file_hash, not sha256sum: it reads CRLF as LF, so it is the same
-#         on Windows and Linux.
-#       seed = 20261221, detail_check = 5, remark_rule = 2, splitter = 2.
+#   - a [pins] table at the end of the file. Don't copy it by hand: paste what this prints for a check 6 dev run:
+#       .venv\Scripts\python.exe scripts\bench_v2_checks.py pins --eval runs/eval-<id>
+#     llama_cpp_build, seed (20261221) and commands (one line per model: both candidates and the referee) come
+#       from its manifest.json, commands from server.commands_resolved. llama-swap must have been started with
+#       scripts/start_llama_swap.ps1, which saves the draft arguments that the resolved Qwen command needs.
+#     question_files has the hash of each file under [questions] from assistant.bench_spec.question_file_hash,
+#       not sha256sum: it reads CRLF as LF, so it is the same on Windows and Linux.
+#     detail_check, remark_rule and splitter are the code's versions.
+#     A key with a dot in it, such as "qwen3.5-9b", needs its quotes.
+# tests/test_bench_v2.py has two tests that expect an unfrozen file; they change in the same commit.
+#
+# Round 1 needs a second yes from Van. In this order (commands: README, "Bench v2 round 1"):
+#   1. commit the freeze;
+#   2. preflight each candidate after that commit: a new commit changes the candidate key;
+#   3. both candidates on the test split with --record-search <folder>, exactly one of them with --mode hybrid
+#      and GEMINI_API_KEY set, and no commit until both are done;
+#   4. commit the ledger, run the referee on each eval and then the scorecard, and commit;
+#   5. referee audit sample and score with --strata, then the scorecard again, and commit.
+# Don't run verify or repair by hand on a v2 run while gaps_section in assistant.toml is off: they would treat
+# its gap lines as uncited claims.
 #
 # A referee pass means the referee accepted the report, not that every sentence is true.
 

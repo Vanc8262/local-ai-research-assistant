@@ -7,10 +7,13 @@
     distractor               check 4: the 57 bad pairs the referee rejects, each read together with a source of
                              another question. At most 3 may flip to accepted.
     kinds --eval DIR...      check 5: every sentence scoring 2 calls a label or a gap, for Van to read, from the
-                             610 v1 sentences. No model.
+                             610 v1 sentences. No model. With --dev: the same list from the new dev run of
+                             each candidate, without the count, in kinds-dev.md.
     rescore-dev --eval DIR   check 6: Qwen's stored Tavily dev run scored under scoring 2, on a copy.
+    pins --eval DIR          no check: prints the [pins] table for the freeze from a new dev run's manifest.
+                             It only prints; no file changes.
 
-Each prints PASS or FAIL, writes results/bench_v2_checks/<name>.md and exits 0 or 1. A check that couldn't be
+Each check prints PASS or FAIL, writes results/bench_v2_checks/<name>.md and exits 0 or 1. A check that couldn't be
 done in full is a FAIL with the reason, and the old result file is removed before a check starts. pairs,
 distractor and rescore-dev ask the pinned referee through llama-swap; no check takes a test attempt or changes an eval. The files are
 public: they hold report sentences, ids and numbers, never source text, notes, folder names or email addresses.
@@ -42,8 +45,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from assistant import scorecard                                                          # noqa: E402
-from assistant.bench_spec import (REFEREE_CAVEAT, BenchSpec, check_referee_pin, check_served_model,   # noqa: E402
-                                  load_bench)
+from assistant.bench_spec import (REFEREE_CAVEAT, BenchSpec, Pins, check_referee_pin, check_served_model,   # noqa: E402
+                                  load_bench, pin_problems, question_file_hash)
 from assistant.config import load_settings                                               # noqa: E402
 from assistant.detail_check import clean_sentence, missing                               # noqa: E402
 from assistant.evaluate import load_questions, reload_model                              # noqa: E402
@@ -54,12 +57,14 @@ from assistant.referee import (DETAIL_CHECK_V2, PASSAGE_COUNT, REMARK_REASON, SC
                                statements)
 from assistant.remarks import is_source_remark                                           # noqa: E402
 from assistant.runlog import RunLog                                                      # noqa: E402
-from assistant.scoring import is_label, split_gap, strip_attribution                     # noqa: E402
+from assistant.scoring import (REMARK_RULE_V2, SPLITTER_VERSION, is_label, split_gap,     # noqa: E402
+                               strip_attribution)
 
 RESULTS = ROOT / "results"
 OUT = RESULTS / "bench_v2_checks"
 V1, V2 = ROOT / "evals" / "bench_v1.toml", ROOT / "evals" / "bench_v2.toml"
 SEED = 20261221                    # which unrelated source each pair gets
+RUN_SEED = 20261221                # the seed of every v2 run, which [pins] holds
 BENCH_BAD, OLDER_BAD = 24, 33      # labelled bad pairs that the v1 referee rejected
 FALSE_ALARMS, MIN_CLEARED = 16, 3
 MAX_FLIPS = 3
@@ -426,7 +431,21 @@ def check_v1_same(eval_dirs: list[Path], v1: BenchSpec, stored: Path = RESULTS /
     return Result(not wrong and not card, headline, lines)
 
 
-def check_kinds(eval_dirs: list[Path], sentences: int | None = None) -> Result:
+def _bench_block(eval_dir: Path) -> dict:
+    """The manifest's bench block of a v2 dev run; any other eval is an error."""
+    bench = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8")).get("bench") or {}
+    if (bench.get("version"), bench.get("split")) != (2, "dev"):
+        raise ValueError(f"{eval_dir.name} is not a dev run of bench v2")
+    return bench
+
+
+def check_kinds(eval_dirs: list[Path], sentences: int | None = None, dev: bool = False) -> Result:
+    """dev: the evals are the new v2 dev runs, one or more of each candidate, so there is no sentence count
+    to compare."""
+    if dev:
+        absent = set(load_bench(V2).candidates) - {_bench_block(d).get("candidate") for d in eval_dirs}
+        if absent:
+            raise ValueError(f"kinds --dev needs a dev run of each candidate; none given of {', '.join(sorted(absent))}")
     expected = sentences or V1_SENTENCES
     found, v1_sentences, reports = {"label": [], "gap": []}, 0, 0
     for eval_dir in eval_dirs:
@@ -438,12 +457,13 @@ def check_kinds(eval_dirs: list[Path], sentences: int | None = None) -> Result:
                     found[sentence["kind"]].append(f"- {eval_dir.name}, {row['question']} ({row['run_id']}): "
                                                    f"{sentence['text']}")
     count = lambda kind: f"{len(found[kind])} {kind}{'' if len(found[kind]) == 1 else 's'}"
-    complete = v1_sentences == expected
+    complete = dev or v1_sentences == expected
     headline = f"{count('label')} and {count('gap')} listed from {reports} local reports" + (
         "; Van reads them next" if complete else
         f", but they hold {v1_sentences} sentences as v1 counts them, not the {expected} of the three v1 runs")
     return Result(complete, headline, [
-        f"- Evals: {', '.join(d.name for d in eval_dirs)}, with {v1_sentences} sentences as v1 counts them.",
+        f"- Evals: {', '.join(d.name for d in eval_dirs)}"
+        + ("." if dev else f", with {v1_sentences} sentences as v1 counts them."),
         "- PASS here only means the list is complete. Check 5 passes when Van has read it and none is a claim.",
         "- A sentence that holds a gap and a claim is listed with its gap part; the claim is still judged.",
         "", "## Labels", "", *(found["label"] or ["None."]), "", "## Gaps", "", *(found["gap"] or ["None."])])
@@ -499,6 +519,38 @@ def rescore_dev(eval_dir: Path, spec: BenchSpec, settings, gateway, *, candidate
     return Result(not problems, headline, lines)
 
 
+# ---- the [pins] table ----
+
+def pins_table(eval_dir: Path) -> str:
+    """The [pins] table of bench_v2.toml, from a v2 dev run's manifest and the question files as they are now.
+    ValueError when the run doesn't hold all of it."""
+    _bench_block(eval_dir)
+    manifest, spec = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8")), load_bench(V2)
+    server, seed = manifest.get("server") or {}, manifest.get("seed")
+    if seed != RUN_SEED:
+        raise ValueError(f"the run's seed is {seed}, not {RUN_SEED}")
+    if not server.get("llama_cpp_build"):
+        raise ValueError("the manifest has no llama_cpp_build: the server's build could not be read during the run")
+    models = {tier: (table or {}).get("model") for tier, table in (manifest.get("tiers") or {}).items()}
+    wanted = [models.get(tier) for tier in (*(c.tier for c in spec.candidates.values()), spec.referee.tier)]
+    resolved = server.get("commands_resolved") or {}
+    pins = Pins(llama_cpp_build=server["llama_cpp_build"], seed=seed, detail_check=DETAIL_CHECK_V2,
+                remark_rule=REMARK_RULE_V2, splitter=SPLITTER_VERSION,
+                question_files={path: question_file_hash(ROOT / path)
+                                for paths in spec.questions.values() for path in paths},
+                commands={model: resolved[model] for model in wanted if model in resolved})
+    problems = pin_problems(replace(spec, pins=pins), server=server, seed=seed, question_hashes=pins.question_files,
+                            tier_models=models)
+    if problems:
+        raise ValueError("; ".join(problems))
+    quoted = lambda text: json.dumps(text, ensure_ascii=False)   # a JSON string is a TOML one; keys hold dots
+    lines = ["[pins]", *(f"{name} = {quoted(getattr(pins, name))}" for name in
+                         ("llama_cpp_build", "seed", "detail_check", "remark_rule", "splitter"))]
+    for name in ("question_files", "commands"):
+        lines += ["", f"[pins.{name}]", *(f"{quoted(k)} = {quoted(v)}" for k, v in getattr(pins, name).items())]
+    return "\n".join(lines)
+
+
 # ---- the command ----
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -535,8 +587,8 @@ def _load_referee(settings, spec: BenchSpec) -> None:
 def _run(name: str, eval_dirs: list[Path]) -> Result:
     if name == "v1-same":
         return check_v1_same(eval_dirs, load_spec(V1))
-    if name == "kinds":
-        return check_kinds(eval_dirs)
+    if name in ("kinds", "kinds-dev"):
+        return check_kinds(eval_dirs, dev=name == "kinds-dev")
     settings, spec = load_settings(ROOT / "assistant.toml"), load_spec(V2)
     settings.runs_dir = ROOT / settings.runs_dir
     if name == "rescore-dev":
@@ -548,31 +600,52 @@ def _run(name: str, eval_dirs: list[Path]) -> Result:
         return (check_pairs if name == "pairs" else check_distractor)(pairs, gateway, spec)
 
 
+def _commit() -> str:
+    """HEAD, marked when tracked files differ from it (the checks' own result files aside)."""
+    git = lambda *args: _git("-C", str(ROOT), *args)
+    changed = git("status", "--porcelain", "--untracked-files=no", "--", ".",
+                  f":(exclude){OUT.relative_to(ROOT).as_posix()}")
+    return (git("rev-parse", "HEAD") or "unknown") + (" with uncommitted changes" if changed else "")
+
+
 def main(argv: list[str] | None = None, out: Path = OUT) -> int:
     parser = argparse.ArgumentParser(description="The checks bench v2 must pass before its freeze.")
     commands = parser.add_subparsers(dest="check", required=True)
-    for name, evals in (("v1-same", "+"), ("pairs", ""), ("distractor", ""), ("kinds", "+"), ("rescore-dev", 1)):
+    for name, evals in (("v1-same", "+"), ("pairs", ""), ("distractor", ""), ("kinds", "+"), ("rescore-dev", 1),
+                        ("pins", 1)):
         command = commands.add_parser(name)
         if evals:
             command.add_argument("--eval", nargs=evals, type=Path, required=True, metavar="DIR",
                                  help="eval folder under runs/")
+        if name == "kinds":
+            command.add_argument("--dev", action="store_true",
+                                 help="the evals are the new v2 dev runs: no 610 count, written to kinds-dev.md")
     args = parser.parse_args(argv)
-    path = out / f"{args.check}.md"
+    eval_dirs = [d.resolve() for d in getattr(args, "eval", [])]
+    if args.check == "pins":
+        try:
+            print(pins_table(eval_dirs[0]))
+        except (OSError, ValueError) as exc:
+            print(f"No [pins] table: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    name, commit = "kinds-dev" if getattr(args, "dev", False) else args.check, _commit()
+    path = out / f"{name}.md"
     path.unlink(missing_ok=True)   # a crash or Ctrl-C must not leave an earlier PASS behind
     try:
-        result = _run(args.check, [d.resolve() for d in getattr(args, "eval", [])])
+        result = _run(name, eval_dirs)
     except (OSError, KeyError, TypeError, ValueError, TierNotReady, PrivacyError, httpx.HTTPError,
             scorecard.ScorecardRefused) as exc:
         result = Result(False, f"the check could not be done: {type(exc).__name__}: "
                                + public(" ".join(str(exc).split())), [])
     word = "PASS" if result.passed else "FAIL"
-    stamp = (f"Run on {date.today().isoformat()} at commit {_git('-C', str(ROOT), 'rev-parse', 'HEAD') or 'unknown'}, "
+    stamp = (f"Run on {date.today().isoformat()} at commit {commit}, "
              f"scoring 2 referee prompt hash {prompt_hash_for(2)}.")
-    text = _EMAIL.sub(NO_EMAIL, "\n".join([f"# Bench v2 check: {args.check}", "", f"**{word}**: {result.headline}", "",
+    text = _EMAIL.sub(NO_EMAIL, "\n".join([f"# Bench v2 check: {name}", "", f"**{word}**: {result.headline}", "",
                                            stamp, "", *result.lines, "", REFEREE_CAVEAT, ""]))
     out.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
-    print(f"{word} {args.check}: {result.headline}")
+    print(f"{word} {name}: {result.headline}")
     print(f"Saved: {path}")
     return 0 if result.passed else 1
 

@@ -140,7 +140,7 @@ A search is thin when it has fewer than 3 hits from explainer sources (`thin_exp
 
 `assistant eval --bench evals/bench_v1.toml --candidate <key> --split dev --preflight` runs real queries before the questions: "python method resolution order", "semantic versioning major minor patch" and "softmax temperature sampling" must each return at least one Kiwix Wikipedia and one Stack Exchange hit, and "attention is all you need transformer paper" at least one OpenAlex or arXiv hit. The preflight's router has no search cache, so a source that is down cannot hide behind an earlier answer. An empty SearXNG is only a warning. With the fallback on and `TAVILY_API_KEY` unset, every bench run is refused, dev runs included. During an eval, once 10 searches have run, it stops (exit code 3) when more than half of them returned no hits at all, after the fallback if that is on, so a dead search shows up in minutes and not as a run of empty reports.
 
-To compare two candidates on the same search results, record the searches once and replay them for the second one. The replay makes no live call, so the candidates see the same pages, and the scorecard marks the replayed eval "replayed". A replay reproduces the searches, the empty searches and the fallbacks that added hits, but a Tavily attempt that errored or added nothing replays as an ordinary search, so the fallback count can be lower on a replay than on the recording:
+To compare two candidates on the same search results, record the searches once and replay them for the second one. The replay makes no live call, so the candidates see the same pages, and the scorecard marks the replayed eval "replayed". A replay reproduces the searches, the empty searches and the fallbacks that added hits, but a Tavily attempt that errored or added nothing replays as an ordinary search, so the count of failed Tavily calls can be lower on a replay than on the recording:
 
 ```powershell
 python -m assistant eval --bench evals/bench_v1.toml --candidate qwen-9b --split dev --record-search runs/search-dev
@@ -249,7 +249,7 @@ The research bench compares candidate models on one frozen, versioned spec, [`ev
 .\.venv\Scripts\python.exe -m assistant scorecard runs/eval-<A> runs/eval-<B> --bench evals/bench_v1.toml
 ```
 
-**Bench v2 (not frozen yet).** [`evals/bench_v2.toml`](evals/bench_v2.toml) keeps v1's referee and pass line. It judges a sentence against its sources together when none backs it alone, counts labels and "the sources don't say" lines separately, turns on the Tavily fallback and has 50 test questions. v1 and v2 scores are never compared. Design: [docs/superpowers/specs/2026-12-23-bench-v2-design.md](docs/superpowers/specs/2026-12-23-bench-v2-design.md). Before the freeze every check below must pass. First open Docker Desktop (SearXNG and Kiwix run in it). Then set `MINICHECK_GGUF`, `QWEN_GGUF`, `GEMMA_GGUF` and `TAVILY_API_KEY` in two PowerShell windows. In the first, (re)start llama-swap with `powershell -ExecutionPolicy Bypass -File scripts\start_llama_swap.ps1`; in the second, run the checks, in this order:
+**Bench v2 (not frozen yet).** [`evals/bench_v2.toml`](evals/bench_v2.toml) keeps v1's referee and pass line. It judges a sentence against its sources together when none backs it alone, counts labels and "the sources don't say" lines separately, turns on the Tavily fallback and has 50 test questions. v1 and v2 scores are never compared. Design: [docs/superpowers/specs/2026-12-23-bench-v2-design.md](docs/superpowers/specs/2026-12-23-bench-v2-design.md). Before the freeze every check below must pass. First open Docker Desktop (SearXNG and Kiwix run in it). Then use two PowerShell windows. In the first, set `MINICHECK_GGUF` and (re)start llama-swap with `powershell -ExecutionPolicy Bypass -File scripts\start_llama_swap.ps1`; the script sets `GEMMA_GGUF` and `QWEN_GGUF` in that window itself, to the newest matching files under `D:\models`, whatever they were. In the second, set `MINICHECK_GGUF`, `QWEN_GGUF`, `GEMMA_GGUF` (the same files), `TAVILY_API_KEY` and, for round 1's hybrid run, `GEMINI_API_KEY`, and run the checks, in this order:
 
 ```powershell
 # no model: v1 still gives its stored scores; every label and gap in the v1 reports, for Van to read
@@ -262,11 +262,40 @@ The research bench compares candidate models on one frozen, versioned spec, [`ev
 .\.venv\Scripts\python.exe scripts\bench_v2_checks.py rescore-dev --eval runs/eval-20261215-064249-2628e8
 .\.venv\Scripts\python.exe -m assistant eval --bench evals/bench_v2.toml --candidate qwen-9b --split dev
 .\.venv\Scripts\python.exe -m assistant eval --bench evals/bench_v2.toml --candidate gemma-e4b --split dev
+.\.venv\Scripts\python.exe scripts\bench_v2_checks.py kinds --dev --eval runs/eval-<qwen> runs/eval-<gemma>   # their labels and gaps, for Van to read too
 .\.venv\Scripts\python.exe -m assistant referee runs/eval-<id> --bench evals/bench_v2.toml      # each of the two
 .\.venv\Scripts\python.exe -m assistant scorecard runs/eval-<qwen> runs/eval-<gemma> --bench evals/bench_v2.toml
 ```
 
-Each check prints PASS or FAIL and writes `results/bench_v2_checks/<name>.md`; one that couldn't finish is a FAIL with the reason. `kinds` passes when its list is complete (all 610 v1 sentences read), and the check itself passes only when Van finds no claim in it. After the dev runs, compare by hand: every report finished, the RAM limit held, the scorecard's "Topped up by Tavily" count is above 0 for both, and Qwen's facts right is at most 10 points below the re-scored run. None of this takes a test attempt. The freeze and round 1 each wait for Van's yes; the header of `bench_v2.toml` lists what the freeze fills in.
+Each check prints PASS or FAIL and writes `results/bench_v2_checks/<name>.md`; one that couldn't finish is a FAIL with the reason. `kinds` passes when its list is complete (all 610 v1 sentences read), and the check itself passes only when Van finds no claim in it. The v1 reports have no gaps section, so before the freeze Van also reads `kinds-dev.md`, the same list from the two new dev runs. After the dev runs, compare by hand: every report finished, the RAM limit held, the scorecard's "Topped up by Tavily" is above 0 and its "Failed Tavily calls" is 0 for both, and Qwen's facts right is at most 10 points below the re-scored run. None of this takes a test attempt.
+
+Don't run `assistant verify` or `assistant repair` by hand on a v2 run while `gaps_section` in `assistant.toml` is off. They would count the report's gap lines as uncited claims, and repair would rewrite or remove them.
+
+**Bench v2 round 1.** The freeze waits for Van's yes, and round 1 for a second yes. In this order:
+
+1. Freeze. In `evals/bench_v2.toml` fill in the three `measured_*` fields from `results/bench_v2_checks/pairs.md`, paste the `[pins]` table that the first command below prints at the end of the file (names with dots in them, such as `"qwen3.5-9b"`, need their quotes), and set `frozen` and `frozen_on`. Update the two tests in `tests/test_bench_v2.py` that expect an unfrozen file, and commit it all.
+2. Preflight each candidate after that commit. The commit is part of the candidate key, so commit nothing more until both test runs are done. Each preflight and the round's first test run need 600 free Tavily credits.
+3. Run both candidates on the test split, back to back. Exactly one of them gets `--mode hybrid`, which adds the Gemini reference. That run and its preflight are refused without `GEMINI_API_KEY`. If Gemini fails during the run, the local model answers instead, and the scorecard warns how many reference reports it wrote.
+4. Commit `results/bench_ledger.csv` and `results/preflight/`, because the referee and the scorecard read the committed ledger. Then run the referee on each eval, and the scorecard, and commit the ledger and the scorecard.
+5. Draw the audit sheet of each eval. Van fills in its `label` column without opening the key. Score it, run the same scorecard command again so that it shows the corrected number, and commit `results/`.
+
+```powershell
+# 1. after Van's yes to the freeze: prints the [pins] table from one of the two dev runs, changes no file
+.\.venv\Scripts\python.exe scripts\bench_v2_checks.py pins --eval runs/eval-<qwen>
+# 2. after the freeze commit and Van's yes to round 1
+.\.venv\Scripts\python.exe -m assistant eval --bench evals/bench_v2.toml --candidate gemma-e4b --split dev --preflight --mode hybrid
+.\.venv\Scripts\python.exe -m assistant eval --bench evals/bench_v2.toml --candidate qwen-9b --split dev --preflight
+# 3. each takes a test attempt
+.\.venv\Scripts\python.exe -m assistant eval --bench evals/bench_v2.toml --candidate gemma-e4b --split test --mode hybrid --record-search runs/search-v2-gemma
+.\.venv\Scripts\python.exe -m assistant eval --bench evals/bench_v2.toml --candidate qwen-9b --split test --record-search runs/search-v2-qwen
+# 4. after committing the ledger
+.\.venv\Scripts\python.exe -m assistant referee runs/eval-<gemma> --bench evals/bench_v2.toml
+.\.venv\Scripts\python.exe -m assistant referee runs/eval-<qwen> --bench evals/bench_v2.toml
+.\.venv\Scripts\python.exe -m assistant scorecard runs/eval-<gemma> runs/eval-<qwen> --bench evals/bench_v2.toml
+# 5. each of the two evals, then the scorecard command once more
+.\.venv\Scripts\python.exe -m assistant referee audit sample runs/eval-<id> --strata
+.\.venv\Scripts\python.exe -m assistant referee audit score runs/eval-<id>/audit.csv --strata
+```
 
 **Dev-only diagnostic modes.** To split the hybrid-versus-local facts gap into a search share and a writer share, `eval --bench` accepts two more modes on the dev split: `local-tavily` (the candidate writes, with the local writer rules, and Tavily searches) and `hybrid-local` (Gemini writes, with no writer rules, and the local search router searches). Together with `local` and `hybrid` they make a 2x2 of writer by search. Both are public modes, so they run only on questions marked `public = true`; the test split and `--preflight` refuse them. Modes run in the order local, hybrid, local-tavily, hybrid-local, and the scorecard lists the three non-local ones as reference rows. `python -m assistant eval --bench evals/bench_v1.toml --candidate qwen-9b --split dev --mode hybrid --mode local-tavily --mode hybrid-local`
 

@@ -1,10 +1,12 @@
 """The bench v2 spec file and its pre-freeze checks (scripts/bench_v2_checks.py). No model, no network:
 a fake gateway answers with the P(supported) values stored in results/."""
+import argparse
 import csv
 import importlib.util
 import json
 import math
 import re
+import shutil
 import sys
 import tomllib
 from dataclasses import asdict, replace
@@ -14,7 +16,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from assistant.bench_spec import load_bench
+from assistant import __main__ as cli
+from assistant.bench_spec import load_bench, pin_problems, question_file_hash
 from assistant.config import Settings, Tier
 from assistant.detail_check import clean_sentence
 from assistant.evaluate import fact_pattern, load_questions
@@ -53,8 +56,36 @@ def test_the_code_accepts_the_v2_referee_prompt():
 def test_the_v2_file_says_what_the_freeze_fills_in():
     text = V2.read_text(encoding="utf-8")
     assert "pins" not in tomllib.loads(text)
-    for part in ("[pins]", "question_file_hash", "commands_resolved", "start_llama_swap.ps1", "measured_on"):
+    for part in ("[pins]", "question_file_hash", "commands_resolved", "start_llama_swap.ps1", "measured_on",
+                 "GEMINI_API_KEY", "--record-search", "kinds-dev.md"):
         assert part in text
+
+
+def test_every_v2_command_in_the_readme_parses(monkeypatch):
+    """The README's own command lines, through the real argument parsers; nothing runs."""
+    class Parsed(Exception):
+        pass
+    parse = argparse.ArgumentParser.parse_args
+
+    def stop(self, argv=None, namespace=None):
+        raise Parsed(parse(self, argv, namespace))
+    monkeypatch.setattr(argparse.ArgumentParser, "parse_args", stop)
+    text = (ROOT / "README.md").read_text(encoding="utf-8").split("**Bench v2 (")[1]
+    found = []
+    for line in text.split("**Dev-only diagnostic modes.**")[0].splitlines():
+        if line.startswith(".\\.venv"):
+            words = line.split("   #")[0].split()[1:]
+            main, argv = (cli.main, words[2:]) if words[0] == "-m" else (checks.main, words[1:])
+            with pytest.raises(Parsed) as parsed:
+                main(argv)
+            found.append(parsed.value.args[0])
+    assert len(found) == 20
+    tests = [args for args in found if getattr(args, "split", None) == "test"]
+    assert [(args.candidate, args.mode) for args in tests] == [("gemma-e4b", ["hybrid"]), ("qwen-9b", None)]
+    assert len({args.record_search for args in tests} - {None}) == 2
+    # the audit takes no --bench
+    assert all(args.bench == "evals/bench_v2.toml" for args in found
+               if hasattr(args, "bench") and not getattr(args, "strata", False))
 
 
 def test_the_fifty_test_questions_fit_the_bench_rules():
@@ -355,6 +386,102 @@ def test_kinds_fails_unless_the_evals_hold_the_610_v1_sentences(evals, wrong):
 
 
 @pytest.fixture
+def dev_runs(evals):
+    """runs/eval-qwen and runs/eval-gemma: bench v2 dev runs of the two candidates, each with one report."""
+    dirs = []
+    for name, candidate in (("eval-qwen", "qwen-9b"), ("eval-gemma", "gemma-e4b")):
+        folder = evals.runs / name
+        shutil.copytree(evals.eval_dir, folder)
+        edit_bench(folder, version=2, candidate=candidate)
+        dirs.append(folder)
+    return dirs
+
+
+def edit_bench(eval_dir, **change):
+    path = eval_dir / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["bench"] |= change
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def test_kinds_dev_lists_the_two_dev_runs_in_its_own_file(dev_runs, tmp_path, capsys):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "kinds.md").write_text("the v1 list", encoding="utf-8")
+    assert checks.main(["kinds", "--dev", "--eval", *map(str, dev_runs)], out=out) == 0
+    text = (out / "kinds-dev.md").read_text(encoding="utf-8")
+    assert (out / "kinds.md").read_text(encoding="utf-8") == "the v1 list"
+    assert "2 labels and 2 gaps listed from 2 local reports" in text and "Van" in text
+    assert "610" not in text and "v1" not in text.split("prompt hash")[1]
+    for name in ("eval-qwen", "eval-gemma"):
+        assert re.search(rf"{name}, bm25 \(r1\).*Context Recall", text)
+    assert "PASS kinds-dev" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("change, reason", [({"split": "test"}, "dev"), ({"version": 1}, "bench v2"),
+                                            ({"candidate": "qwen-9b"}, "gemma-e4b")])
+def test_kinds_dev_needs_a_v2_dev_run_of_each_candidate(dev_runs, tmp_path, change, reason):
+    edit_bench(dev_runs[1], **change)
+    assert checks.main(["kinds", "--dev", "--eval", *map(str, dev_runs)], out=tmp_path) == 1
+    text = (tmp_path / "kinds-dev.md").read_text(encoding="utf-8")
+    assert "**FAIL**" in text and reason in text
+
+
+# ---- the [pins] table ----
+
+@pytest.fixture
+def pinned_run(dev_runs):
+    """A dev run whose manifest holds what the PC's would: the server, the tiers' models and the seed."""
+    path = dev_runs[0] / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    models = {"local": "gemma-4-e4b-qat", "local-backup": "qwen3.5-9b", "referee-minicheck": "referee-minicheck",
+              "referee": "referee"}
+    manifest |= {"seed": 20261221, "tiers": {tier: {"model": model} for tier, model in models.items()},
+                 "server": {"llama_cpp_build": "b7001-abc", "commands_resolved": {
+                     model: f'"llama-server.exe" -m {model}.gguf --grammar "a\\b" --port ${{PORT}}'
+                     for model in models.values()}}}
+
+    def write(**change):
+        path.write_text(json.dumps(manifest | change), encoding="utf-8")
+        return dev_runs[0]
+    write()
+    return SimpleNamespace(path=dev_runs[0], write=write, manifest=manifest)
+
+
+def test_pins_prints_a_table_that_a_frozen_spec_loads(pinned_run, tmp_path, capsys):
+    before = snapshot(tmp_path)
+    assert checks.main(["pins", "--eval", str(pinned_run.path)], out=tmp_path / "out") == 0
+    printed = capsys.readouterr().out
+    assert snapshot(tmp_path) == before and not (tmp_path / "out").exists()   # to the screen only
+    assert printed.startswith("[pins]\n") and '"qwen3.5-9b" = ' in printed
+    text = V2.read_text(encoding="utf-8").split("\n[pins]")[0].replace("frozen = false", "frozen = true")
+    for name in ("supported", "not_supported"):
+        text = re.sub(rf"^measured_{name}_recall = 0.0", f"measured_{name}_recall = 0.9", text, flags=re.M)
+    frozen = tmp_path / "frozen.toml"
+    frozen.write_text(text.replace('measured_on = ""', 'measured_on = "x"') + "\n" + printed, encoding="utf-8")
+    spec, manifest = load_bench(frozen), pinned_run.manifest
+    files = [name for split in ("dev", "test") for name in spec.questions[split]]
+    assert spec.pins.question_files == {name: question_file_hash(ROOT / name) for name in files}
+    assert set(spec.pins.commands) == {"gemma-4-e4b-qat", "qwen3.5-9b", "referee-minicheck"}   # not the chat referee
+    assert pin_problems(spec, server=manifest["server"], seed=20261221, question_hashes=spec.pins.question_files,
+                        tier_models={tier: table["model"] for tier, table in manifest["tiers"].items()}) == []
+
+
+@pytest.mark.parametrize("change, reason", [
+    ({"seed": 7}, "20261221"), ({"server": {}}, "llama_cpp_build"),
+    ({"server": {"llama_cpp_build": "b1", "commands_resolved": {"qwen3.5-9b": "x"}}}, "gemma-4-e4b-qat"),
+    ({"server": {"llama_cpp_build": "b1", "commands_resolved": {
+        m: "x ${env.QWEN_DRAFT_ARGS}" for m in ("gemma-4-e4b-qat", "qwen3.5-9b", "referee-minicheck")}}},
+     "start_llama_swap.ps1"),
+    ({"bench": {"version": 1}}, "bench v2")])
+def test_pins_prints_no_table_when_the_run_cannot_fill_it(pinned_run, tmp_path, capsys, change, reason):
+    pinned_run.write(**change)
+    assert checks.main(["pins", "--eval", str(pinned_run.path)], out=tmp_path / "out") == 1
+    shown = capsys.readouterr()
+    assert shown.out == "" and reason in shown.err and not (tmp_path / "out").exists()
+
+
+@pytest.fixture
 def rescore(evals):
     gguf = evals.tmp / "mini.gguf"
     gguf.write_bytes(b"gguf")
@@ -436,6 +563,17 @@ def test_every_result_file_names_its_date_commit_and_prompt_hash(evals, tmp_path
     text = (tmp_path / "kinds.md").read_text(encoding="utf-8")
     assert date.today().isoformat() in text and prompt_hash_for(2) in text
     assert re.search(r"commit [0-9a-f]{40}", text)
+
+
+@pytest.mark.parametrize("status, shown", [("", "at commit abc, "),
+                                           (" M assistant/scoring.py", "at commit abc with uncommitted changes, ")])
+def test_a_result_file_marks_uncommitted_changes(evals, tmp_path, monkeypatch, status, shown):
+    asked = []
+    monkeypatch.setattr(checks, "_git", lambda *args: asked.append(args) or (status if "status" in args else "abc"))
+    checks.main(["kinds", "--eval", str(evals.eval_dir)], out=tmp_path)
+    assert shown in (tmp_path / "kinds.md").read_text(encoding="utf-8")
+    # the result files are tracked and rewritten by every check; they aren't what the check ran on
+    assert ":(exclude)results/bench_v2_checks" in next(args for args in asked if "status" in args)
 
 
 def test_an_interrupted_check_leaves_no_old_result(tmp_path, monkeypatch):
