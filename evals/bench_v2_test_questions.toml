@@ -1,7 +1,7 @@
 # Research bench v2 TEST split, part 2: 25 new questions, written 2026-12-24 by a fresh session that
 # did not read the v1 test reports, the per-question scorecards, the referee gold set or the gold-set
 # thread. Inputs were only evals/bench_test_questions.toml (v1's 25, for format and to avoid overlap),
-# the dev files named in evals/bench_v1.toml, and the Task 8 notes. Awaiting Van's approval.
+# the dev files named in evals/bench_v1.toml, and the Task 8 notes. Approved by Van 2026-12-24 (00:10 UTC).
 #
 # Bench v2 uses these 25 together with v1's 25 (evals/bench_test_questions.toml, unchanged).
 # All are public (they may run hybrid). None is marked codex. `expect` follows the v1 file:
