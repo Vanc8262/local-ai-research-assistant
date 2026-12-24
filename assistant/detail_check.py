@@ -22,8 +22,8 @@ is read like the digit glued on, so n^2, n² and n2 match each other. Bump DETAI
 of the referee prompt hash.
 
 Version 5 is opt-in (`missing(..., version=5)`; DETAIL_CHECK_VERSION stays 4, the frozen bench v1 rules).
-It reads $...$ formulas in the sentence without their subscripts and TeX commands, so "$F_m$" is not an
-identifier, and passes an identifier that the passages join to the sentence's next word ("F2 score" /
+It reads $...$ formulas in the sentence without their TeX commands and symbol subscripts, so "$F_m$" is
+not an identifier while a name like "$top_k$" still is, and passes an identifier that the passages join to the sentence's next word ("F2 score" /
 "F2-score" or "F2score").
 """
 from __future__ import annotations
@@ -52,10 +52,12 @@ _WORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five"
           "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12",
           "twenty": "20", "hundred": "100", "thousand": "1000"}
 _WORD_RE = re.compile(r"\b(" + "|".join(_WORDS) + r")\b", re.I)
-# version 5: $...$ or $$...$$; a "$" before a digit does not close a span (the next dollar amount)
-_FORMULA = re.compile(r"\$\$?([^$]+)\$\$?(?!\d)")
+# version 5: $...$ or $$...$$ with no space just inside; a "$" before a digit does not close a span
+_FORMULA = re.compile(r"\$\$?(?!\s)([^$]+)(?<!\s)\$\$?(?!\d)")
 _TEX_COMMAND = re.compile(r"\\[A-Za-z]+")
-_SUBSCRIPT = re.compile(r"_(?:\{(?:[^{}]|\{[^{}]*\})*\}|\\[A-Za-z]+|[A-Za-z0-9]+)")
+# the subscript of a symbol (a lone letter, a TeX command, "}" or ")"), not the "_" inside a name like GPT_4
+_SUBSCRIPT = re.compile(r"((?<![A-Za-z0-9_])[A-Za-z]|\\[A-Za-z]+|[})])"
+                        r"_(?:\{(?:[^{}]|\{[^{}]*\})*\}|\\[A-Za-z]+|\d+(?:\.\d+)+|[A-Za-z0-9]+)")
 
 
 def _normal(text: str) -> str:
@@ -77,18 +79,18 @@ def _clean(sentence: str) -> str:
 
 
 def _plain_formula(match: re.Match) -> str:
-    """A formula without its subscripts and TeX commands; any other $...$ span as it was."""
+    """A formula without its symbol subscripts and TeX commands; any other $...$ span as it was."""
     span = match.group(1)
     if not re.search(r"[A-Za-z=_\\]", span) or re.search(r"[A-Za-z]{4}", _TEX_COMMAND.sub(" ", span)):
         return match.group(0)
-    return _TEX_COMMAND.sub(" ", _SUBSCRIPT.sub("", span))
+    return _TEX_COMMAND.sub(" ", _SUBSCRIPT.sub(r"\1", span))
 
 
 def _joined_to_next_word(item: str, sentence: str, passages: str) -> bool:
     """`item` and the sentence's next word, written together or with a space or hyphen in the passages."""
     start = r"(?<![\w.\-])" + re.escape(item.lower())
     return any(re.search(start + r"[\s\-]?" + word + r"(?![\w]|[.\-]\w)", passages) is not None
-               for word in re.findall(start + r"[\s\-]+([a-z0-9]+)", sentence.lower()))
+               for word in re.findall(start + r"[\s\-]+([a-z][a-z0-9]*)", sentence.lower()))
 
 
 def _squash(text: str) -> str:

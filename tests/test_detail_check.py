@@ -1,5 +1,6 @@
 """The referee's detail check (no model). Sentences are made up in the style of dev reports, not
-taken from the labelled calibration pairs, so no holdout pair shapes the patterns. The version 5 tests are the exception: they read gold bench pairs."""
+taken from the labelled calibration pairs, so no holdout pair shapes the patterns. The version 5 tests are
+the exception: they read gold bench pairs."""
 import re
 from pathlib import Path
 
@@ -174,6 +175,17 @@ def test_version_is_four():
     ("Set $max_depth$ first.", "Set the depth first.", ["max_depth"]),  # a prose word: not a formula
     ("The score $$S_{\\text{F1}}$$ is used.", "A score is used.", []),
     ("It tracks the F2 score.", "We report the F2-scores.", ["F2"]),     # the joined word must end there
+    ("It uses $GPT_4$ for grading.", "A model grades.", ["GPT_4"]),       # names in formulas stay checked
+    ("It supports $top_k$ sampling.", "It samples.", ["top_k"]),
+    ("It uses $bf16_x$ weights.", "It uses bf16.", ["bf16_x"]),
+    ("Uses $Q4_K_M$ quantization.", "We use Q4_K_M.", []),
+    ("Uses $Q4_K_M$ quantization.", "Q4 is used.", ["Q4_K_M"]),
+    ("Set $a and GPT_4 at $b.", "It is 5.", ["GPT_4"]),                   # prose between dollar signs
+    ("It is $5 a GPT_4 run (in US$).", "It is 5.", ["GPT_4"]),
+    ("Set $A to use GPT_4 or $B.", "It is 5.", ["GPT_4"]),
+    ("The $L_2$ norm, $k_{max}$ and $\\eta_t$ are set.", "All are set.", []),
+    ("It ran Qwen3 2 times.", "Qwen3-2 ran", ["Qwen3"]),                  # the joined word starts with a letter
+    ("The $R_0.95$ value is high.", "The value is high.", []),           # a decimal subscript goes whole
 ])
 def test_version_5(sentence, passage, absent):
     assert missing(sentence, passage, version=5) == absent
