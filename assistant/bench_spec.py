@@ -23,6 +23,7 @@ import httpx
 from .config import Tier
 from .manifest import sha256_file
 from .matcher import MATCHER_VERSIONS
+from .scoring import SCORING_VERSIONS
 
 REFEREE_CAVEAT = "A referee pass means the referee accepted the report, not that every sentence is true."
 SPLITS = ("dev", "test")
@@ -85,6 +86,7 @@ class BenchSpec:
     search: str
     tavily_fallback: bool
     matcher_version: int = 1   # assistant/matcher.py; bench v1 stays on 1
+    scoring: int = 1           # assistant/scoring.py, the referee's sentence rules; bench v1 stays on 1
 
 
 def _section(data: Mapping, name: str) -> Mapping:
@@ -152,6 +154,11 @@ def load_bench(path: str | Path) -> BenchSpec:
         if type(version) is not int or version not in MATCHER_VERSIONS:
             raise BenchSpecError(f"bench spec: matcher_version must be one of {MATCHER_VERSIONS}, not {version!r}")
         top["matcher_version"] = version
+    if "scoring" in data:
+        scoring = data["scoring"]
+        if type(scoring) is not int or scoring not in SCORING_VERSIONS:
+            raise BenchSpecError(f"bench spec: scoring must be one of {SCORING_VERSIONS}, not {scoring!r}")
+        top["scoring"] = scoring
     spec = BenchSpec(
         questions={split: list(paths) for split, paths in questions.items()},
         referee=_build(RefereePin, _section(data, "referee"), "[referee]"),
@@ -178,7 +185,7 @@ def load_bench(path: str | Path) -> BenchSpec:
         raise BenchSpecError("bench spec: frozen = true needs the referee's sha256 in [referee]")
     if spec.frozen and not spec.referee.prompt_hash:
         raise BenchSpecError("bench spec: frozen = true needs the referee's prompt_hash in [referee] "
-                             "(assistant.referee.PROMPT_HASH)")
+                             "(assistant.referee.prompt_hash_for(scoring))")
     if spec.frozen and not str(spec.referee.measured_on).strip():
         raise BenchSpecError("bench spec: frozen = true needs the referee's measured error rates in [referee]")
     return spec

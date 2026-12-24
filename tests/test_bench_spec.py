@@ -302,3 +302,15 @@ def test_settings_hash_changes_with_steps():
     base = Tier(name="t", kind="local", base_url="http://localhost/v1", model="m")
     with_steps = replace(base, steps={"check": {"thinking": False}})
     assert tier_settings_hash(base) != tier_settings_hash(with_steps)
+
+
+def test_scoring_defaults_to_1_and_takes_only_known_versions(tmp_path):
+    assert load_bench(SPEC).scoring == 1
+    text = SPEC.read_text(encoding="utf-8")
+    path = tmp_path / "bench.toml"
+    path.write_text("scoring = 2\n" + text, encoding="utf-8")
+    assert load_bench(path).scoring == 2
+    for bad in ("0", "3", '"2"', "true", "2.0"):
+        path.write_text(f"scoring = {bad}\n" + text, encoding="utf-8")
+        with pytest.raises(BenchSpecError, match="scoring"):
+            load_bench(path)

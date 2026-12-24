@@ -46,9 +46,11 @@ def keywords(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9][a-z0-9.+_-]{2,}", text.lower()) if w not in STOPWORDS}
 
 
-def passage_starts(claim: str, source: str, count: int = PASSAGES) -> list[int] | None:
-    """Where best_passages' windows start, best first; None when the source is passed whole."""
-    if len(source) <= 2 * PASSAGE_CHARS:
+def passage_starts(claim: str, source: str, count: int = PASSAGES,
+                   whole: int = 2 * PASSAGE_CHARS) -> list[int] | None:
+    """Where best_passages' windows start, best first; None when the source is passed whole (it has
+    at most `whole` characters)."""
+    if len(source) <= whole:
         return None
     words = keywords(claim)
     starts = list(range(0, len(source) - PASSAGE_CHARS, PASSAGE_STEP)) + [len(source) - PASSAGE_CHARS]

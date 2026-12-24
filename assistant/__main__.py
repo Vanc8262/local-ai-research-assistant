@@ -82,7 +82,8 @@ from .ledger import (DEFAULT_LEDGER, AttemptFinal, RetestLimit, check_attempt, f
 from .manifest import REPO_ROOT, _git, sha256_file
 from .detail_check import DETAIL_CHECK_VERSION
 from .remarks import REMARK_RULE_VERSION
-from .referee import PROMPT_HASH, PROMPT_VERSION, check_prompt, describe, score_eval, setup_hash
+from .referee import (PROMPT_HASH, PROMPT_VERSION, check_prompt, describe, prompt_hash_for, score_eval,
+                      setup_hash)
 from .verify import CAVEAT, failures, verify_run
 from . import vault
 from . import preflight
@@ -533,7 +534,7 @@ def _bench_plan(settings, args) -> dict:
              "candidate_gguf_sha256": gguf_sha, "tree_clean": bool(commit) and not dirty,
              "question_files": {named(f): sha256_file(Path(f)) for f in files},
              "spec": {"path": named(spec_path), "sha256": sha256_file(spec_path)},
-             "referee_prompt_version": PROMPT_VERSION, "referee_prompt_hash": PROMPT_HASH,
+             "referee_prompt_version": PROMPT_VERSION, "referee_prompt_hash": prompt_hash_for(spec.scoring),
              "ledger": ledger_rel if test else None,
              "search": {"tavily_fallback": _bench_fallback(spec, args), "snapshot": snapshot},
              "retest_reason": (getattr(args, "retest_reason", "") or "").strip()}

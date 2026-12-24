@@ -381,7 +381,7 @@ def _referee_problems(eval_dir: Path, spec: BenchSpec, test: bool) -> list[str]:
     pinned_prompt = normal_hash(spec.referee.prompt_hash)
     if pinned_prompt and any(normal_hash(r.get("prompt_hash")) != pinned_prompt for r in referee.values()):
         problems.append(f"{name}: judged with another referee prompt hash than the spec's {pinned_prompt[:12]}")
-    setups = {r.get("setup_hash") or "" for r in referee.values()} - {setup_hash(spec.referee)}
+    setups = {r.get("setup_hash") or "" for r in referee.values()} - {setup_hash(spec.referee, spec.scoring)}
     if setups:
         problems.append(f"{name}: judged with another referee setup (kind, checker format or threshold) than "
                         f"the spec's {describe(spec.referee)}; re-run `assistant referee {name}`")
