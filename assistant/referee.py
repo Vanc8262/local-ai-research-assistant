@@ -27,6 +27,11 @@ Two kinds of referee ([referee] kind in the bench spec):
   Ollama's system prompt, and Granite Guardian (role "context", guardian_config through
   chat_template_kwargs, --jinja) answers after an empty think block.
 
+The spec's `scoring` picks the sentence rules. 1 (bench v1) judges every claim against each cited
+source alone. 2 adds assistant.scoring's rules (labels, gaps, attribution, splitter 2), drops broken
+citations, asks once more with all the cited sources together, and uses detail check 5; every
+statement then gets one outcome (_score_v2).
+
 A chat referee samples at temperature 0.6 with a fixed seed: repeatable only on the same llama.cpp
 build and server settings, and calibration measures one sample per pair.
 """
@@ -52,12 +57,19 @@ from .matcher import group_hit
 from .ledger import committed_eval_ids
 from .manifest import REPO_ROOT, sha256_file
 from .remarks import PATTERNS as REMARK_PATTERNS, REMARK_RULE_VERSION, is_source_remark
+from .scoring import (REMARK_RULE_V2, SCORING_VERSIONS, SPLITTER_VERSION, is_label, split_gap,
+                      rules as scoring_rules, strip_attribution)
 from .text import PASSAGE_CHARS, TABLE_ROWS_VERSION, passage_starts, table_passages, table_rows
-from .verify import quote_in_source, split_claims, squash
+from .verify import CITATION_RE, bare_line, is_heading, quote_in_source, skipped_lines, split_claims, squash
 
 LABELS = ("supported", "not_supported", "unclear")
 PROMPT_VERSION = 3
 PASSAGE_COUNT = 6
+DETAIL_CHECK_V2 = 5            # scoring 2's detail check
+COMBINED_RULE_VERSION = 1      # scoring 2: how sources are read together (combined_passages)
+COMBINED_SOURCES = 6           # at most this many, the first cited
+ACCEPTED = ("supported", "supported_together")
+NOT_CLAIMS = ("label", "gap")
 SEED = 20261115
 MAX_TOKENS = 12000
 TEMPERATURE = 0.6
@@ -134,7 +146,7 @@ def prompt_hash(prompt: str = PROMPT, retry: str = RETRY, passages: int = PASSAG
                 max_tokens: int = MAX_TOKENS, temperature: float = TEMPERATURE, sampling: dict | None = None,
                 checkers: dict | None = None, detail_check: int = DETAIL_CHECK_VERSION,
                 remark_patterns: tuple = REMARK_PATTERNS, remark_version: int = REMARK_RULE_VERSION,
-                table_rows: int = TABLE_ROWS_VERSION) -> str:
+                table_rows: int = TABLE_ROWS_VERSION, extra: dict | None = None) -> str:
     """sha256 of everything in this code that decides what the referee is asked and how a reply is
     read: a change to any of it is a new referee prompt, which the bench spec pins as [referee]
     prompt_hash. The spec's own kind, checker_format, checker_context and threshold are in setup_hash."""
@@ -144,19 +156,32 @@ def prompt_hash(prompt: str = PROMPT, retry: str = RETRY, passages: int = PASSAG
                        "checkers": CHECKER_REQUESTS if checkers is None else checkers,
                        "top_logprobs": CHECKER_TOP_LOGPROBS, "detail_check": detail_check,
                        "remark_patterns": list(remark_patterns), "remark_version": remark_version,
-                       "table_rows": table_rows}, sort_keys=True)
+                       "table_rows": table_rows, **(extra or {})}, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 PROMPT_HASH = prompt_hash()
 
 
-def setup_hash(pin: RefereePin | None) -> str:
-    """sha256 of this code's prompt hash plus the spec's referee kind, checker format, checker context
-    and threshold: what a saved judgement must match to be reused."""
+def prompt_hash_for(scoring: int) -> str:
+    """The prompt hash of a scoring version: 1 is PROMPT_HASH; 2 also covers its rule versions and every
+    constant of assistant.scoring."""
+    if scoring not in SCORING_VERSIONS:
+        raise ValueError(f"unknown scoring version: {scoring!r}")
+    if scoring == 1:
+        return PROMPT_HASH
+    combined = {"version": COMBINED_RULE_VERSION, "max_sources": COMBINED_SOURCES}
+    return prompt_hash(detail_check=DETAIL_CHECK_V2, remark_version=REMARK_RULE_V2,
+                       extra={"scoring": scoring, "splitter": SPLITTER_VERSION, "combined": combined,
+                              "scoring_rules": scoring_rules()})
+
+
+def setup_hash(pin: RefereePin | None, scoring: int = 1) -> str:
+    """sha256 of this code's prompt hash (for the scoring version) plus the spec's referee kind, checker
+    format, checker context and threshold: what a saved judgement must match to be reused."""
     kind, fmt, context, threshold = ((pin.kind, pin.checker_format, pin.checker_context, pin.threshold) if pin
                                      else ("chat", "", "", 0.5))
-    text = json.dumps({"prompt_hash": PROMPT_HASH, "kind": kind, "format": fmt, "context": context,
+    text = json.dumps({"prompt_hash": prompt_hash_for(scoring), "kind": kind, "format": fmt, "context": context,
                        "threshold": float(threshold) if kind == "checker" else None}, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -174,12 +199,12 @@ def check_prompt(spec: BenchSpec) -> None:
     if spec.referee.prompt_version != PROMPT_VERSION:
         raise BenchSpecError(f"referee prompt version: the spec has {spec.referee.prompt_version}, this code has "
                              f"{PROMPT_VERSION}")
-    pinned = normal_hash(spec.referee.prompt_hash)
+    pinned, ours = normal_hash(spec.referee.prompt_hash), prompt_hash_for(spec.scoring)
     if spec.frozen and not pinned:
         raise BenchSpecError("referee prompt: a frozen spec needs [referee] prompt_hash; this code's is "
-                             f"{PROMPT_HASH}")
-    if pinned and pinned != PROMPT_HASH:
-        raise BenchSpecError(f"referee prompt hash: the spec has {pinned}, this code has {PROMPT_HASH}")
+                             f"{ours}")
+    if pinned and pinned != ours:
+        raise BenchSpecError(f"referee prompt hash: the spec has {pinned}, this code has {ours}")
 
 
 @dataclass
@@ -231,9 +256,10 @@ def transient(error: str) -> bool:
 
 
 def statements(report: str) -> list[Statement]:
-    """The report's claims, as written, with exact duplicate texts merged (citations unioned)."""
+    """Scoring 1's claims, as written, with exact duplicate texts merged (citations unioned).
+    Sentences are split as bench v1 split them; scoring 2 uses _sentences."""
     merged: dict[str, Statement] = {}
-    for claim in split_claims(report):
+    for claim in split_claims(report, splitter=1):
         found = merged.get(claim.text)
         if found is None:
             merged[claim.text] = Statement(claim.text, claim.raw, list(claim.citations))
@@ -269,13 +295,25 @@ def last_json_object(reply: str) -> dict:
     return found
 
 
+def _windows(statement: str, text: str, count: int, whole: int) -> list[str]:
+    """The best `count` windows of a source's text, or all of it when it has at most `whole` characters."""
+    formatted, tables = table_rows(text)
+    starts = passage_starts(statement, formatted, count=count, whole=whole)
+    return [formatted] if starts is None else table_passages(formatted, tables, starts, PASSAGE_CHARS)
+
+
+def combined_passages(statement: str, texts: list[str]) -> list[str]:
+    """Scoring 2's passages of several sources read together, in citation order: PASSAGE_COUNT windows
+    shared evenly (at least one each), no snippets, so no more text than one source alone may send."""
+    count = max(1, PASSAGE_COUNT // len(texts))
+    return [p for text in texts for p in _windows(statement, text, count, count * PASSAGE_CHARS)]
+
+
 def referee_passages(statement: str, source: dict, text: str) -> list[str]:
     """The passages every referee kind reads: the best PASSAGE_COUNT windows, plus the search snippet.
     The windows are text.best_passages' windows, taken after markdown tables are put one row per line
     (text.table_rows); a window that starts inside a table gets the table's header row in front."""
-    formatted, tables = table_rows(text)
-    starts = passage_starts(statement, formatted, count=PASSAGE_COUNT)
-    passages = [formatted] if starts is None else table_passages(formatted, tables, starts, PASSAGE_CHARS)
+    passages = _windows(statement, text, PASSAGE_COUNT, 2 * PASSAGE_CHARS)
     snippet = source.get("snippet") or ""
     if snippet and squash(snippet) not in squash(" ".join(passages)):
         passages.append(snippet)
@@ -336,7 +374,7 @@ def _fill(value, slots: dict[str, str]):
 
 
 def judge_checker(statement: str, index: str, passages: list[str], gateway, tier: str, pin: RefereePin,
-                  question: str = "") -> Judgement:
+                  question: str = "", detail_check: int = DETAIL_CHECK_VERSION) -> Judgement:
     request = CHECKER_REQUESTS[pin.checker_format]
     context = pin.checker_context
     if context and not question.strip():
@@ -360,7 +398,7 @@ def judge_checker(statement: str, index: str, passages: list[str], gateway, tier
         shown = " ".join((answer.content or "").split())[:200]
         return Judgement(statement, index, "unclear", reason="no yes/no logprobs in the reply: " + (shown or "empty"),
                          referee_failed=True)
-    absent = missing(statement, passages)
+    absent = missing(statement, passages, detail_check)
     if p < pin.threshold:
         verdict, reason = "not_supported", f"checker P(supported) {p:.3f} below {pin.threshold:g}"
     elif absent:
@@ -371,7 +409,7 @@ def judge_checker(statement: str, index: str, passages: list[str], gateway, tier
 
 
 def judge(statement: str, index: str, source: dict | None, text: str, gateway, tier: str,
-          pin: RefereePin | None = None, *, question: str = "") -> Judgement:
+          pin: RefereePin | None = None, *, question: str = "", scoring: int = 1) -> Judgement:
     """One (sentence, cited source) judgement by the referee kind the pin names (chat when None).
     `question` is the question the report answers: a checker sends it as the pin's checker_context says."""
     if is_source_remark(statement):
@@ -380,11 +418,27 @@ def judge(statement: str, index: str, source: dict | None, text: str, gateway, t
         return Judgement(statement, index, "not_supported", reason="no such source")
     if not text:
         return Judgement(statement, index, "unclear", reason="source has no stored text", referee_failed=True)
-    passages = referee_passages(statement, source, text)
+    return _ask(statement, index, source.get("title", ""), text, referee_passages(statement, source, text),
+                gateway, tier, pin, question, DETAIL_CHECK_V2 if scoring == 2 else DETAIL_CHECK_VERSION)
+
+
+def judge_together(text: str, cited: list[tuple[str, dict, str]], gateway, tier: str, pin: RefereePin | None,
+                   *, question: str) -> Judgement:
+    """Scoring 2: one judgement of a sentence against its cited sources read together. `cited` holds
+    (index, source, stored text) in citation order; the Judgement's index is the ones read, as "1+3"."""
+    cited = cited[:COMBINED_SOURCES]
+    stored = [stored_text for _, _, stored_text in cited]
+    return _ask(text, "+".join(index for index, _, _ in cited), "; ".join(s.get("title") or "" for _, s, _ in cited),
+                "\n\n".join(stored), combined_passages(text, stored), gateway, tier, pin, question, DETAIL_CHECK_V2)
+
+
+def _ask(statement: str, index: str, title: str, text: str, passages: list[str], gateway, tier: str,
+         pin: RefereePin | None, question: str, detail_check: int) -> Judgement:
+    """Put the sentence and its passages to the model; `text` is where a chat referee's quote must be."""
     if pin is not None and pin.kind == "checker":
-        return judge_checker(statement, index, passages, gateway, tier, pin, question)
+        return judge_checker(statement, index, passages, gateway, tier, pin, question, detail_check)
     prompt = PROMPT.format(question=question or "(not given)", statement=statement, index=index,
-                           title=source.get("title", ""), passages="\n---\n".join(passages))
+                           title=title, passages="\n---\n".join(passages))
     passing, failure = "", ""
     for attempt in (prompt, prompt + RETRY):
         answer = gateway.ask(tier, [{"role": "user", "content": attempt}], purpose="referee",
@@ -417,20 +471,207 @@ def statement_verdict(judgements: list[Judgement]) -> str:
     return "supported" if "supported" in verdicts else "not_supported" if "not_supported" in verdicts else "unclear"
 
 
+def _sentences(report: str) -> list[dict]:
+    """Scoring 2's sentences in report order, before merging: each a label, a gap or a claim, with the
+    section (heading to heading) it is in. A sentence holding a gap and a claim gives one of each;
+    the claim keeps the citations. `written` holds the citations in the sentence itself, not inherited ones."""
+    sections = [[]]
+    for line in report.split("\n## Sources", 1)[0].splitlines():
+        if is_heading(bare_line(line)):
+            sections.append([])
+        sections[-1].append(line)
+    found = []
+    for section, lines in enumerate(sections):
+        for claim in split_claims("\n".join(lines), splitter=SPLITTER_VERSION):
+            if is_label(claim.text, claim.citations):
+                parts = [("label", claim.text, claim.raw, claim.citations)]
+            else:
+                gap, rest = split_gap(claim.text)
+                if gap and rest:
+                    parts = [("gap", gap, gap, []), ("claim", rest, rest, claim.citations)]
+                elif gap:
+                    parts = [("gap", gap, claim.raw, claim.citations)]
+                else:
+                    parts = [("claim", rest, claim.raw, claim.citations)]
+            # a citation is inherited only by a sentence that wrote none of its own
+            own = bool(CITATION_RE.search(claim.raw)) and not claim.inherited
+            found += [{"kind": kind, "text": text, "raw": raw, "citations": list(citations), "section": section,
+                       "written": list(citations) if own else []}
+                      for kind, text, raw, citations in parts]
+    return found
+
+
+def _outcome(record: dict, sources: dict, texts: dict, gateway, tier: str, pin: RefereePin | None,
+             question: str) -> tuple[str, list[Judgement]]:
+    """The outcome of one claim, by the spec's steps in order, and the judgements made for it."""
+    statement, cited = record["judged_text"], record["citations"]
+    valid = [i for i in cited if i in sources]
+    if not cited:
+        return "uncited", [Judgement(statement, "", "not_supported", reason="uncited")]
+    if not valid:
+        return "broken_only", [Judgement(statement, i, "not_supported", reason="no such source") for i in cited]
+    mine = [judge(statement, i, sources[i], texts[i], gateway, tier, pin, question=question, scoring=2)
+            for i in valid]
+    if is_source_remark(statement):   # judge() rejected it without a call; it gets no combined one
+        return "not_supported", mine
+    if statement_verdict(mine) == "supported":
+        return "supported", mine
+    readable = [(i, sources[i], texts[i]) for i in valid if texts[i]]
+    if len(readable) >= 2:
+        mine.append(judge_together(statement, readable, gateway, tier, pin, question=question))
+        if mine[-1].verdict == "supported":
+            return "supported_together", mine
+    return ("unclear" if statement_verdict(mine) == "unclear" else "not_supported"), mine
+
+
+def _score_v2(report: str, sources: dict, texts: dict, question: Question, gateway, tier: str,
+              pin: RefereePin | None) -> tuple[list[dict], list[Judgement], list[str]]:
+    """The saved statements (exact duplicates merged, citations unioned), their judgements, and the
+    accepted text the facts are looked up in."""
+    sentences = _sentences(report)
+    merged: dict[tuple, dict] = {}
+    for sentence in sentences:
+        key = (sentence["kind"], sentence["text"])
+        found = merged.get(key)
+        if found is None:
+            merged[key] = {"text": sentence["text"], "raw": sentence["raw"],
+                           "citations": list(sentence["citations"]), "written": list(sentence["written"])}
+        else:
+            for name in ("citations", "written"):
+                found[name] += [c for c in sentence[name] if c not in found[name]]
+    judgements = []
+    for (kind, text), record in merged.items():
+        record["judged_text"] = strip_attribution(text) if kind == "claim" else text
+        record["broken"] = [i for i in record["written"] if i not in sources]   # dead and written there
+        outcome, mine = ((kind, []) if kind in NOT_CLAIMS else
+                         _outcome(record, sources, texts, gateway, tier, pin, question.text))
+        judgements += mine
+        verdict = ("supported" if outcome in ACCEPTED else
+                   "not_supported" if outcome in ("uncited", "broken_only") else outcome)
+        # as in scoring 1: a failed judgement could have been the one "supported"
+        record.update(outcome=outcome, verdict=verdict,
+                      referee_failed=verdict != "supported" and any(j.referee_failed for j in mine))
+    accepted = {key: record["raw"] for key, record in merged.items() if record["outcome"] in ACCEPTED}
+    for n, label in enumerate(sentences):   # a label counts only when the first claim under it is accepted
+        if label["kind"] != "label":
+            continue
+        below = next((s for s in sentences[n + 1:] if s["kind"] == "claim"), None)
+        if below and below["section"] == label["section"] and ("claim", below["text"]) in accepted:
+            accepted["label", label["text"]] = label["raw"]
+    keys = ("text", "raw", "citations", "verdict", "referee_failed", "outcome", "judged_text", "broken")
+    return [{k: r[k] for k in keys} for r in merged.values()], judgements, list(accepted.values())
+
+
+def _v2_summary(report: str, records: list[dict], accepted: list[str], texts: dict, question: Question,
+                matcher_version: int) -> dict:
+    """The counts scoring 2 adds to the summary."""
+    count = lambda outcome: sum(r["outcome"] == outcome for r in records)
+    expect = question.expect or []
+    found = lambda group, where: group_hit(group, where, matcher_version) is not None
+    written = [found(group, accepted) for group in expect]
+    stored = [not hit and found(group, list(texts.values())) for group, hit in zip(expect, written)]
+    return {"scoring": 2, "labels": count("label"), "gaps": count("gap"),
+            "skipped": skipped_lines(report, splitter=SPLITTER_VERSION), "supported": count("supported"),
+            "broken_only": count("broken_only"), "supported_together": count("supported_together"),
+            "broken_citations": sum(len(r["broken"]) for r in records),
+            "broken_statements": sum(bool(r["broken"]) for r in records),
+            "facts_total": len(expect), "facts_accepted": sum(written), "facts_in_sources": sum(stored),
+            "facts_absent": len(expect) - sum(written) - sum(stored)}
+
+
+def _json_state(path: Path) -> tuple[int, bool] | None:
+    """(scoring version, every judgement made) of a saved referee.json; None when it can't be read."""
+    try:
+        summary = json.loads(path.read_text(encoding="utf-8"))["summary"]
+        return summary.get("scoring", 1), summary.get("complete") is True
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def _csv_state(path: Path) -> tuple[int, bool] | None:
+    """The same for an eval folder's referee.csv; a file from before scoring 2 has no scoring column."""
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        if not rows:
+            return None
+        return int(rows[0].get("scoring") or 1), all(r.get("complete") == "True" for r in rows)
+    except (OSError, ValueError, csv.Error):
+        return None
+
+
+def _keep_other_scoring(files: list[Path], scoring: int, state) -> None:
+    """Before a re-score overwrites the files of another scoring version, move them to
+    referee.scoring<N>.<suffix>. state(files[0]) reads their version and completeness. A kept file is
+    replaced only when it is incomplete and the newer one is complete."""
+    old = state(files[0])
+    if old is None or old[0] == scoring:
+        return
+    kept = [path.with_name(f"{path.stem}.scoring{old[0]}{path.suffix}") for path in files]
+    if kept[0].exists() and (not old[1] or (state(kept[0]) or (0, False))[1]):
+        return
+    for path, aside in zip(files, kept):
+        if path.is_file():
+            path.replace(aside)
+
+
 def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: RefereePin | None = None,
-              matcher_version: int = 1) -> dict:
+              matcher_version: int = 1, scoring: int = 1) -> dict:
+    """Judge one run's report by the scoring version and write its referee.json; returns the summary.
+    In the summary, `not_supported` counts every error: under scoring 2 that includes uncited and
+    broken_only, and `statements` leaves out labels and gaps."""
+    current_hash = prompt_hash_for(scoring)
     run_dir = Path(run_dir)
     report = (run_dir / "report.md").read_text(encoding="utf-8")
     sources = {str(s.get("index") or n): s for n, s in
                enumerate(json.loads((run_dir / "sources.json").read_text(encoding="utf-8")), start=1)}
-    found, judgements, verdicts, failed = statements(report), [], [], []
-    uncited = 0
-    for st in found:
+    if scoring == 1:
+        records, judgements, accepted = _score_v1(run_dir, report, sources, question, gateway, tier, pin)
+    else:
+        texts = {index: stored_source_text(run_dir, index, source) for index, source in sources.items()}
+        records, judgements, accepted = _score_v2(report, sources, texts, question, gateway, tier, pin)
+    counted = [r for r in records if r["verdict"] not in NOT_CLAIMS]
+    count = lambda label: sum(r["verdict"] == label for r in counted)
+    uncited = sum(not r["citations"] for r in counted)
+    facts = None
+    if question.expect:
+        hits = sum(group_hit(group, accepted, matcher_version) is not None for group in question.expect)
+        facts = round(hits / len(question.expect), 3)
+    summary = {
+        "statements": len(counted), "cited": len(counted) - uncited, "uncited": uncited,
+        "supported": count("supported"), "not_supported": count("not_supported"),
+        "unclear": count("unclear"),
+        "referee_errors": sum(bool(j.referee_error) for j in judgements),
+        "referee_failed": sum(r["referee_failed"] for r in counted),   # left "unclear" by a failed judgement
+        "quote_unmatched": sum(j.quote_unmatched for j in judgements),   # "supported" with no matching quote
+        "facts_right": facts,
+        "errors_through": round(count("not_supported") / len(counted), 3) if counted else None,
+        "prompt_version": PROMPT_VERSION,
+        "prompt_hash": current_hash,
+        "setup_hash": setup_hash(pin, scoring),
+        "referee_setup": describe(pin),
+        "matcher_version": matcher_version,
+    }
+    summary["complete"] = summary["referee_errors"] == 0   # False: some judgements were not made
+    if scoring != 1:
+        summary.update(_v2_summary(report, records, accepted, texts, question, matcher_version))
+    path = run_dir / "referee.json"
+    _keep_other_scoring([path], scoring, _json_state)
+    path.write_text(json.dumps({
+        "summary": summary, "caveat": REFEREE_CAVEAT, "statements": records,
+        "judgements": [asdict(j) for j in judgements]}, indent=2), encoding="utf-8")
+    return summary
+
+
+def _score_v1(run_dir: Path, report: str, sources: dict, question: Question, gateway, tier: str,
+              pin: RefereePin | None) -> tuple[list[dict], list[Judgement], list[str]]:
+    """Bench v1: each claim against each cited source alone. Returns as _score_v2 does."""
+    records, judgements = [], []
+    for st in statements(report):
         if not st.citations:   # the pipeline promises every claim is cited
-            uncited += 1
             judgements.append(Judgement(st.text, "", "not_supported", reason="uncited"))
-            verdicts.append("not_supported")
-            failed.append(False)
+            records.append({"text": st.text, "raw": st.raw, "citations": st.citations,
+                            "verdict": "not_supported", "referee_failed": False})
             continue
         mine = []
         for index in st.citations:
@@ -438,42 +679,20 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: Refere
             text = stored_source_text(run_dir, index, source) if source is not None else ""
             mine.append(judge(st.text, index, source, text, gateway, tier, pin, question=question.text))
         judgements += mine
-        verdicts.append(statement_verdict(mine))
+        verdict = statement_verdict(mine)
         # a failed judgement could have been the one "supported": it decides unless another supports
-        failed.append(verdicts[-1] != "supported" and any(j.referee_failed for j in mine))
-    count = lambda label: sum(v == label for v in verdicts)
-    supported_raw = [st.raw for st, v in zip(found, verdicts) if v == "supported"]
-    facts = None
-    if question.expect:
-        hits = sum(group_hit(group, supported_raw, matcher_version) is not None for group in question.expect)
-        facts = round(hits / len(question.expect), 3)
-    summary = {
-        "statements": len(found), "cited": len(found) - uncited, "uncited": uncited,
-        "supported": count("supported"), "not_supported": count("not_supported"),
-        "unclear": count("unclear"),
-        "referee_errors": sum(bool(j.referee_error) for j in judgements),
-        "referee_failed": sum(failed),   # statements left "unclear" by a failed judgement
-        "quote_unmatched": sum(j.quote_unmatched for j in judgements),   # "supported" with no matching quote
-        "facts_right": facts,
-        "errors_through": round(count("not_supported") / len(found), 3) if found else None,
-        "prompt_version": PROMPT_VERSION,
-        "prompt_hash": PROMPT_HASH,
-        "setup_hash": setup_hash(pin),
-        "referee_setup": describe(pin),
-        "matcher_version": matcher_version,
-    }
-    summary["complete"] = summary["referee_errors"] == 0   # False: some judgements were not made
-    (run_dir / "referee.json").write_text(json.dumps({
-        "summary": summary, "caveat": REFEREE_CAVEAT,
-        "statements": [{"text": s.text, "raw": s.raw, "citations": s.citations, "verdict": v, "referee_failed": f}
-                       for s, v, f in zip(found, verdicts, failed)],
-        "judgements": [asdict(j) for j in judgements]}, indent=2), encoding="utf-8")
-    return summary
+        records.append({"text": st.text, "raw": st.raw, "citations": st.citations, "verdict": verdict,
+                        "referee_failed": verdict != "supported" and any(j.referee_failed for j in mine)})
+    return records, judgements, [r["raw"] for r in records if r["verdict"] == "supported"]
 
 
 SCORE_KEYS = ("statements", "cited", "uncited", "supported", "not_supported", "unclear",
               "referee_errors", "referee_failed", "quote_unmatched", "facts_right", "errors_through", "prompt_version", "prompt_hash",
-              "referee_sha256", "complete", "setup_hash", "referee_setup", "matcher_version")
+              "referee_sha256", "complete", "setup_hash", "referee_setup",
+              # scoring 2 only, empty under scoring 1
+              "scoring", "labels", "gaps", "skipped", "broken_only", "supported_together", "broken_citations",
+              "broken_statements", "facts_total", "facts_accepted", "facts_in_sources", "facts_absent",
+              "matcher_version")
 
 
 def _bench_questions(spec: BenchSpec) -> dict[str, Question]:
@@ -502,8 +721,8 @@ def _earlier_summary(run_dir: Path, spec: BenchSpec, sha: str) -> dict | None:
     except (ValueError, KeyError):
         return None
     same = (summary.get("complete") is True and summary.get("prompt_version") == spec.referee.prompt_version
-            and summary.get("prompt_hash") == PROMPT_HASH and "referee_failed" in summary
-            and summary.get("setup_hash") == setup_hash(spec.referee)
+            and summary.get("prompt_hash") == prompt_hash_for(spec.scoring) and "referee_failed" in summary
+            and summary.get("setup_hash") == setup_hash(spec.referee, spec.scoring)
             and normal_hash(summary.get("referee_sha256")) == sha
             and summary.get("matcher_version", 1) == spec.matcher_version)
     return summary if same else None
@@ -528,7 +747,8 @@ def score_eval(eval_dir: Path, spec: BenchSpec, settings: Settings, gateway, *, 
     the referee GGUF matches the pin. The candidate model is then unloaded once, so the referee
     loads fresh, and llama-swap must report serving that same file (served(base_url, model) ->
     model_path, default served_model_path; it fails closed). A run folder whose referee.json came
-    from the same prompt and referee file is reused. PrivacyError and TierNotReady propagate."""
+    from the same prompt and referee file is reused; one of another scoring version is judged again
+    and kept as referee.scoring<N>.json, and the eval folder's files as referee.scoring<N>.csv and .md. PrivacyError and TierNotReady propagate."""
     eval_dir = Path(eval_dir)
     check_prompt(spec)
     bench = _manifest_bench(eval_dir)
@@ -559,7 +779,7 @@ def score_eval(eval_dir: Path, spec: BenchSpec, settings: Settings, gateway, *, 
             summary.setdefault("matcher_version", 1)   # an older summary was scored by v1
         else:
             summary = score_run(run_dir, questions[row["question"]], gateway, spec.referee.tier, spec.referee,
-                                 matcher_version=spec.matcher_version)
+                                 matcher_version=spec.matcher_version, scoring=spec.scoring)
             summary["referee_sha256"] = sha
             path = run_dir / "referee.json"
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -568,6 +788,7 @@ def score_eval(eval_dir: Path, spec: BenchSpec, settings: Settings, gateway, *, 
         rows.append({"question": row["question"], "run": row.get("run", ""), "mode": row.get("mode", ""),
                      "run_id": row["run_id"], **{key: summary.get(key) for key in SCORE_KEYS}})
     fields = ("question", "run", "mode", "run_id", *SCORE_KEYS)
+    _keep_other_scoring([eval_dir / "referee.csv", eval_dir / "referee.md"], spec.scoring, _csv_state)
     with (eval_dir / "referee.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()

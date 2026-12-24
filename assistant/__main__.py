@@ -20,11 +20,15 @@
                                                             a research bench run of one candidate; the test
                                                             split is capped and logged in results/bench_ledger.csv
                                                             [--tavily-fallback]   dev only: Tavily tops up thin public searches
+                                                            [--variance-probe N]  dev only: N runs a question, never pass or miss
+                                                            [--tavily-unchecked]  the Tavily credits can't be read; you checked
     python -m assistant rescore runs/eval-<id>               score a finished eval again from its saved reports
     python -m assistant referee runs/eval-<id> --bench evals/bench_v1.toml
                                                             judge an eval's reports with the pinned referee
     python -m assistant referee audit sample runs/eval-<id> | score <labelled csv> runs/eval-<id>
                                                             hand-label a sample of the referee's verdicts; errors through corrected
+    python -m assistant referee audit sample runs/eval-<id> --strata | score <eval dir>/audit.csv --strata [--key FILE]
+                                                            bench v2's audit: 40 sentences, rejected and accepted apart
     python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
            (v2: seal <csv> --round v2 [--reseal])
            (v3: sample <eval dirs> --round v3 [--exclude <csv>...]; excludes the v1 and v2 pairs itself;
@@ -76,13 +80,15 @@ from .runlog import RunLog, new_run_id, read_run
 from .search import SearchError, search
 from .repair import RepairError, repair_run
 from .bench_spec import (REFEREE_CAVEAT, BenchSpecError, candidate_key, check_referee_kind, check_referee_pin,
-                         check_served_model, load_bench, normal_hash, served_model_path)
+                         check_served_model, load_bench, normal_hash, pin_problems, pinned_question_hashes,
+                         served_model_path)
 from .ledger import (DEFAULT_LEDGER, AttemptFinal, RetestLimit, check_attempt, finish_attempt, finish_attempts,
                      read_ledger, record_attempt)
-from .manifest import REPO_ROOT, _git, sha256_file
+from .manifest import REPO_ROOT, _git, server_info, sha256_file
 from .detail_check import DETAIL_CHECK_VERSION
 from .remarks import REMARK_RULE_VERSION
-from .referee import PROMPT_HASH, PROMPT_VERSION, check_prompt, describe, score_eval, setup_hash
+from .referee import (PROMPT_HASH, PROMPT_VERSION, check_prompt, describe, prompt_hash_for, score_eval,
+                      setup_hash)
 from .verify import CAVEAT, failures, verify_run
 from . import vault
 from . import preflight
@@ -339,8 +345,9 @@ def cmd_eval(settings, args) -> int:
             print(f"Eval refused: {exc}")
             return 2
         return _bench_eval(settings, args, plan)
-    if args.candidate or args.split or args.preflight:
-        print("Eval refused: --candidate, --split and --preflight need --bench (e.g. --bench evals/bench_v1.toml)")
+    if args.candidate or args.split or args.preflight or args.tavily_unchecked or args.variance_probe is not None:
+        print("Eval refused: --candidate, --split, --preflight, --tavily-unchecked and --variance-probe need "
+              "--bench (e.g. --bench evals/bench_v1.toml)")
         return 2
     if args.no_tavily:   # the fully local gate: no keyed search service at all
         settings.research.tavily_fallback = False
@@ -423,13 +430,45 @@ def _check_ledger_committed(ledger: Path, ledger_rel: str | None) -> None:
                            f"(git checkout HEAD -- {ledger_rel}) and add new attempts only after them")
 
 
+def _check_tavily_credits(spec, ledger: Path, *, hybrid: bool, unchecked: bool) -> None:
+    """BenchRefused unless the Tavily account has the credits this run needs. A count that can't be
+    read passes only with --tavily-unchecked. No message here holds the key."""
+    key = os.environ.get("TAVILY_API_KEY", "")   # _bench_plan has refused a run without one
+    round_start = not any(r.get("split") == "test" and r.get("bench_version") == str(spec.version)
+                          for r in read_ledger(ledger))
+    need = preflight.credits_needed(round_start, hybrid)
+    left = preflight.tavily_credits_left(key)
+    if left is None:
+        if not unchecked:
+            raise BenchRefused(f"could not read the Tavily credits left ({preflight.TAVILY_USAGE_URL}); this run "
+                               f"needs {need}. Check them at app.tavily.com, then add --tavily-unchecked")
+        print(f"Warning: Tavily credits not checked (--tavily-unchecked); this run needs {need}")
+    elif left < need:
+        raise BenchRefused(f"the Tavily account has {left} credits left; this run needs {need}")
+
+
+def _check_hybrid_writer(settings) -> None:
+    """BenchRefused unless the tier that writes the hybrid reference has its key. Without it the proxy would
+    answer every call on the local tier, and the reference can't be run again."""
+    writer = MODES["hybrid"][0]
+    tier = settings.tiers.get(writer)
+    if tier is None:
+        raise BenchRefused(f"--mode hybrid needs the tier {writer!r}, which the config doesn't have")
+    if not tier.ready:
+        raise BenchRefused(f"--mode hybrid needs {tier.api_key_env}, but {tier.api_key_env} is not set in the "
+                           "environment, so the local model would write the reference")
+
+
 def _bench_plan(settings, args) -> dict:
     """Everything a bench run needs, or BenchRefused. The spec sets the questions, runs and Tavily
     setting, so a frozen bench can't be overridden by a flag. The test split also needs a frozen,
     committed spec whose referee prompt is this code's, the committed ledger, a clean tree at a commit
     (the candidate key names it), the candidate's GGUF, the pinned referee, and room under the retest
-    cap; last, llama-swap must serve the candidate GGUF that was hashed (on dev a mismatch, or no
-    answer, is only a warning). Cheap checks run first."""
+    cap; a run with the Tavily fallback on needs TAVILY_API_KEY; under scoring 2, --mode hybrid on the test split or
+    preflight needs its writer's key; llama-swap must serve the candidate GGUF that was hashed (on dev a mismatch, or no
+    answer, is only a warning); last, the spec's [pins] (a warning too, except for a frozen spec on the
+    test split or preflight); with the Tavily fallback on, the test split and the preflight also need
+    enough Tavily credits. Cheap checks run first."""
     for flag, value in (("--questions", args.questions), ("--runs", args.runs)):
         if value is not None:
             raise BenchRefused(f"{flag} comes from the bench spec; leave it out with --bench")
@@ -461,6 +500,10 @@ def _bench_plan(settings, args) -> dict:
                            "or in a --preflight")
     if pre and args.split != "dev":
         raise BenchRefused("--preflight is a dev run; use --split dev")
+    probe = args.variance_probe
+    if probe is not None and (test or pre or probe < 1):
+        raise BenchRefused("--variance-probe N reruns the dev questions N times (N at least 1): it runs on "
+                           "--split dev, not on the test split or in a --preflight")
     if diagnostic and (test or pre):
         raise BenchRefused(f"{', '.join(diagnostic)} are dev-only diagnostics: they run on --split dev, not on "
                            "the test split or in a --preflight")
@@ -471,6 +514,10 @@ def _bench_plan(settings, args) -> dict:
         if changed:
             raise BenchRefused("the test split and the preflight run the spec as written, with the candidate as "
                                f"checker: leave out {', '.join(changed)}")
+    if _bench_fallback(spec, args) and not os.environ.get("TAVILY_API_KEY"):   # never run silently without Tavily
+        raise BenchRefused("the Tavily fallback is on but TAVILY_API_KEY is not set in the environment")
+    if spec.scoring == 2 and (test or pre) and "hybrid" in (args.mode or []):
+        _check_hybrid_writer(settings)
     if test and not spec.frozen:
         raise BenchRefused(f"the test split needs a frozen bench spec (frozen = true in {args.bench}); "
                            "use --split dev until then")
@@ -529,16 +576,29 @@ def _bench_plan(settings, args) -> dict:
     modes = ["local"] + [m for m in ("hybrid", *BENCH_DIAGNOSTIC_MODES) if m in (args.mode or []) and not pre]
     named = lambda path: _repo_path(Path(path)) or Path(path).as_posix()
     snapshot = "replay" if args.replay_search else "record" if args.record_search else None
-    bench = {"version": spec.version, "split": split, "candidate": args.candidate, "candidate_key": key,
+    bench = {"version": spec.version, "split": split, "run_class": "bench" if probe is None else "variance_probe", "candidate": args.candidate, "candidate_key": key,
              "candidate_gguf_sha256": gguf_sha, "tree_clean": bool(commit) and not dirty,
              "question_files": {named(f): sha256_file(Path(f)) for f in files},
              "spec": {"path": named(spec_path), "sha256": sha256_file(spec_path)},
-             "referee_prompt_version": PROMPT_VERSION, "referee_prompt_hash": PROMPT_HASH,
+             "referee_prompt_version": PROMPT_VERSION, "referee_prompt_hash": prompt_hash_for(spec.scoring),
              "ledger": ledger_rel if test else None,
              "search": {"tavily_fallback": _bench_fallback(spec, args), "snapshot": snapshot},
              "retest_reason": (getattr(args, "retest_reason", "") or "").strip()}
+    server = None
+    if spec.pins:
+        server = server_info(settings, ref.tier)   # run_eval records this same reading
+        problems = pin_problems(spec, server=server, seed=settings.seed,
+                                question_hashes=pinned_question_hashes(spec, Path(REPO_ROOT), bench["question_files"]),
+                                tier_models={name: t.model for name, t in settings.tiers.items()})
+        if problems and spec.frozen and (test or pre):
+            raise BenchRefused("this run doesn't match the spec's [pins]:\n  " + "\n  ".join(problems))
+        for problem in problems:
+            print(f"Warning: {problem}")
+    if (test or pre) and spec.tavily_fallback:   # last: it is the one call that leaves this PC
+        _check_tavily_credits(spec, ledger, hybrid="hybrid" in modes, unchecked=args.tavily_unchecked)
     return {"spec": spec, "tier": ref.tier, "questions": questions, "modes": modes, "test": test,
-            "commit": commit, "bench": bench, "preflight": pre}
+            "commit": commit, "bench": bench, "preflight": pre, "server": server,
+            "runs": spec.runs if probe is None else probe}
 
 
 def _command(args) -> str:
@@ -569,6 +629,7 @@ def _bench_eval(settings, args, plan: dict) -> int:
     run once it is closed; it never hides an exception from the eval itself."""
     spec, bench, ledger = plan["spec"], plan["bench"], Path(args.ledger)
     settings.research.tavily_fallback = _bench_fallback(spec, args)
+    settings.research.gaps_section = spec.gaps_section   # the spec decides, not the user's config
     eval_id = new_run_id()
     attempt = f"eval-{eval_id}"
     if plan["preflight"]:
@@ -591,9 +652,10 @@ def _bench_eval(settings, args, plan: dict) -> int:
     try:
         base_url = settings.tier(plan["tier"]).base_url
         out_dir, rows = run_eval(settings, plan["questions"], plan["modes"], verify_tier=args.verify_tier,
-                                 reload=not args.no_reload, runs=spec.runs, candidate_tier=plan["tier"],
+                                 reload=not args.no_reload, runs=plan["runs"], candidate_tier=plan["tier"],
                                  bench=bench, eval_id=eval_id, matcher_version=spec.matcher_version,
                                  **_snapshot_options(args),
+                                 **({"server": plan["server"]} if plan["server"] else {}),
                                  offload_probe=lambda: parse_offload(fetch_llama_swap_log(base_url)))
     except BaseException as stopped:   # a crash or Ctrl-C still used up the attempt
         if plan["test"]:
@@ -710,6 +772,10 @@ def cmd_audit(args) -> int:
     sample of the referee's verdicts, then show errors through corrected by the labels."""
     action, paths = (args.words[1:2] or [""])[0], args.words[2:]
     try:
+        if args.strata:   # never falls through to the three-weight audit
+            if len(paths) == 1 and action in ("sample", "score"):
+                return _audit_strata(action, Path(paths[0]), args)
+            action = ""
         if action == "sample" and len(paths) == 1:
             eval_dir = Path(paths[0])
             try:
@@ -735,8 +801,47 @@ def cmd_audit(args) -> int:
     except (OSError, KeyError, TypeError, ValueError) as exc:
         print(f"Audit refused: {_one_line(exc)}")
         return 1
-    print("Usage: referee audit sample <eval dir> [--n N --seed S] | referee audit score <labelled csv> <eval dir>")
+    print("Usage: referee audit sample <eval dir> [--n N --seed S] | referee audit score <labelled csv> <eval dir>"
+          " | with --strata: referee audit sample <eval dir> | score <labelled csv>")
     return 2
+
+
+def _audit_strata(action: str, path: Path, args) -> int:
+    """sample: the two-stratum sheet in the eval folder (under runs/, never committed). score: its
+    labels, saved as numbers only under results/ for the scorecard."""
+    if action == "sample":
+        target = path / "audit.csv"
+        for kept in (target, path / "audit_key.json"):   # hand labels, and the key they score against
+            if kept.exists():
+                print(f"Audit refused: {kept} already exists; move it aside to draw a new sample")
+                return 1
+        kwargs = {key: value for key, value in (("n", args.n), ("seed", args.seed)) if value is not None}
+        rows, key = referee_audit.sample_strata(path, **kwargs)
+        if not rows:
+            print("Audit refused: the draw has no statements, so nothing was written")
+            return 1
+        out = referee_audit.write_strata(rows, key, target)
+        unfound = sorted({row["run_id"] for row in rows if not row["_question"]})
+        if unfound:
+            print(f"Warning: no question text for run {', '.join(unfound)}; the passages file leaves it out")
+        print(f"Wrote {len(rows)} statements to {out} (passages and key beside it; don't open the key). Fill "
+              f"`label` with supported, not_supported or unclear, then run: "
+              f"python -m assistant referee audit score {out} --strata")
+        return 0
+    key = Path(args.key) if args.key else path.with_name(f"{path.stem}_key.json")
+    if not key.is_file():
+        print(f"Audit refused: no key file {key}; if the sheet was saved under another name, pass --key FILE "
+              "(the _key.json written with the sample)")
+        return 1
+    result = referee_audit.score_strata(path, key)
+    saved = Path(REPO_ROOT) / scorecard.AUDIT_DIR / f"{result['eval_id']}.json"
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    saved.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(f"Errors through, raw: {result['raw']:.1%}; audit-corrected: {result['corrected']:.1%} "
+          f"(95% interval {result['ci_low']:.1%} to {result['ci_high']:.1%}); {result['n']} labelled, "
+          f"{result['unclear']} of them unclear. {scorecard.RAW_DECIDES}")
+    print(f"Saved: {saved}")
+    return 0
 
 
 def _scored(card) -> str:
@@ -1310,6 +1415,9 @@ def cmd_calibrate(settings, args) -> int:
             print(f"Van disagrees on {compared - agreeing} of {compared}")
             return 1 if compared - agreeing > 3 else 0
         spec = load_bench(args.bench)
+        if spec.scoring != 1:
+            raise ValueError(f"calibration measures scoring 1's checks, and this spec has scoring {spec.scoring}; "
+                             "use the scoring 1 spec")
         if action == "sample" and v3:
             if args.append:
                 raise ValueError("round v3 is drawn once; --append is not allowed")
@@ -1736,6 +1844,12 @@ def main(argv: list[str] | None = None) -> int:
                           help="with --bench: dev (default; free, not logged) or test (frozen spec, capped, logged)")
     evaluate.add_argument("--preflight", action="store_true",
                           help="with --bench --split dev: 3 questions plus log checks; a test attempt needs it to pass")
+    evaluate.add_argument("--tavily-unchecked", action="store_true",
+                          help="with --bench, test split or --preflight: you checked the Tavily credits yourself "
+                          "because the count can't be read")
+    evaluate.add_argument("--variance-probe", type=int, default=None, metavar="N",
+                          help="with --bench --split dev: run each question N times to measure the spread; no "
+                          "attempt, no pass or miss")
     evaluate.add_argument("--retest-reason", default="", metavar="TEXT",
                           help='with --split test, for a GGUF that already has a test run: "interval" (the pass line '
                           'is inside its last 95% interval) or "defect: <what was fixed>"; goes in the ledger note')
@@ -1759,6 +1873,8 @@ def main(argv: list[str] | None = None) -> int:
     ref.add_argument("--technical-retry", metavar="REASON",
                      help="calibrate run --round v3 --look 2: why look 1 failed for a technical reason; "
                      "recorded in holdout_looks.csv")
+    ref.add_argument("--strata", action="store_true", help="audit sample|score: bench v2's two-stratum audit")
+    ref.add_argument("--key", help="audit score --strata: the key file, for a sheet saved under another name")
     ref.add_argument("--look", type=int, help="calibrate run --split holdout, run|render --round v3: the look number "
                      "(1 or 2)")
     ref.add_argument("--kind", choices=("chat", "checker"), help="calibrate run: referee kind (default: the spec's)")

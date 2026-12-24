@@ -20,6 +20,11 @@ is the phrase without the comma) and match with the last word singular or plural
 "semantic gaps"; the -es form only for stems ending in s, x, z, ch or sh). A letter^digit exponent
 is read like the digit glued on, so n^2, n² and n2 match each other. Bump DETAIL_CHECK_VERSION on any change: it is part
 of the referee prompt hash.
+
+Version 5 is opt-in (`missing(..., version=5)`; DETAIL_CHECK_VERSION stays 4, the frozen bench v1 rules).
+It reads $...$ formulas in the sentence without their TeX commands and symbol subscripts, so "$F_m$" is
+not an identifier while a name like "$top_k$" still is, and passes an identifier that the passages join to the sentence's next word ("F2 score" /
+"F2-score" or "F2score").
 """
 from __future__ import annotations
 
@@ -27,6 +32,7 @@ import re
 import unicodedata
 
 DETAIL_CHECK_VERSION = 4
+DETAIL_CHECK_VERSIONS = (4, 5)
 
 # [3], [1, 2], [4-6], and arXiv ids [1509.05393] or [2401.01234v2]
 _CITATIONS = re.compile(r"\[\s*(?:\d+(?:\s*[,–-]\s*\d+)*|\d{4}\.\d{4,5}(?:v\d+)?)\s*\]")
@@ -46,6 +52,12 @@ _WORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five"
           "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12",
           "twenty": "20", "hundred": "100", "thousand": "1000"}
 _WORD_RE = re.compile(r"\b(" + "|".join(_WORDS) + r")\b", re.I)
+# version 5: $...$ or $$...$$ with no space just inside; a "$" before a digit does not close a span
+_FORMULA = re.compile(r"\$\$?(?!\s)([^$]+)(?<!\s)\$\$?(?!\d)")
+_TEX_COMMAND = re.compile(r"\\[A-Za-z]+")
+# the subscript of a symbol (a lone letter, a TeX command, "}" or ")"), not the "_" inside a name like GPT_4
+_SUBSCRIPT = re.compile(r"((?<![A-Za-z0-9_])[A-Za-z]|\\[A-Za-z]+|[})])"
+                        r"_(?:\{(?:[^{}]|\{[^{}]*\})*\}|\\[A-Za-z]+|\d+(?:\.\d+)+|[A-Za-z0-9]+)")
 
 
 def _normal(text: str) -> str:
@@ -64,6 +76,21 @@ def clean_sentence(sentence: str) -> str:
 def _clean(sentence: str) -> str:
     sentence = _CITATIONS.sub(" ", _normal(sentence))
     return _LEFTOVER_COMMAS.sub(" ", sentence)
+
+
+def _plain_formula(match: re.Match) -> str:
+    """A formula without its symbol subscripts and TeX commands; any other $...$ span as it was."""
+    span = match.group(1)
+    if not re.search(r"[A-Za-z=_\\]", span) or re.search(r"[A-Za-z]{4}", _TEX_COMMAND.sub(" ", span)):
+        return match.group(0)
+    return _TEX_COMMAND.sub(" ", _SUBSCRIPT.sub(r"\1", span))
+
+
+def _joined_to_next_word(item: str, sentence: str, passages: str) -> bool:
+    """`item` and the sentence's next word, written together or with a space or hyphen in the passages."""
+    start = r"(?<![\w.\-])" + re.escape(item.lower())
+    return any(re.search(start + r"[\s\-]?" + word + r"(?![\w]|[.\-]\w)", passages) is not None
+               for word in re.findall(start + r"[\s\-]+([a-z][a-z0-9]*)", sentence.lower()))
 
 
 def _squash(text: str) -> str:
@@ -150,10 +177,15 @@ def _plural_variants(phrase: str) -> list[str]:
     return [" " + " ".join(head + [form]) + " " for form in sorted(lasts)]
 
 
-def missing(sentence: str, passages: list[str] | str) -> list[str]:
+def missing(sentence: str, passages: list[str] | str, version: int = DETAIL_CHECK_VERSION) -> list[str]:
     """The details of `sentence` that the passages don't contain. Numbers match as whole numbers
     (also when the passage spells out zero to twelve, twenty, hundred or thousand); identifiers
-    match ignoring case; quoted phrases match ignoring spacing, punctuation and a singular/plural last word."""
+    match ignoring case; quoted phrases match ignoring spacing, punctuation and a singular/plural last word.
+    `version` is one of DETAIL_CHECK_VERSIONS."""
+    if version not in DETAIL_CHECK_VERSIONS:
+        raise ValueError(f"unknown detail check version: {version}")
+    if version >= 5:
+        sentence = _FORMULA.sub(_plain_formula, _clean(sentence))
     text = _normal(passages if isinstance(passages, str) else "\n".join(passages))
     with_digits = _WORD_RE.sub(lambda m: _WORDS[m.group(1).lower()], text)
     lowered, words = text.lower(), _words(text)
@@ -171,6 +203,8 @@ def missing(sentence: str, passages: list[str] | str) -> list[str]:
             if not ok and len(_squash(item)) >= 4:
                 loose = r"[^a-z0-9]?".join(re.escape(c) for c in _squash(item))
                 ok = re.search(r"(?<![a-z0-9.\-])" + loose + end, lowered) is not None
+            if not ok and version >= 5:
+                ok = _joined_to_next_word(item, _clean(sentence), lowered)
         else:
             ok = any(variant in words for variant in _plural_variants(item))
         if not ok:

@@ -83,6 +83,7 @@ def test_eval_runs_each_mode_verifies_locally_and_scores(tmp_path, monkeypatch):
     assert seen.count("cloud") == 1 and set(seen[:cloud]) == set(seen[cloud + 1:]) == {"localhost"} and cloud > 1
     assert rows[0]["local_tokens"] > 0 and rows[0]["cloud_tokens"] == 0
     assert rows[1]["cloud_tokens"] > 0 and rows[1]["local_tokens"] == 0
+    assert [r["writer_tier"] for r in rows] == ["local", "gemini"]   # the check and repair after it are always local
     with (out_dir / "summary.csv").open(encoding="utf-8") as handle:
         assert len(list(csv.DictReader(handle))) == 2
     summary = (out_dir / "summary.md").read_text()
@@ -524,11 +525,56 @@ def test_summary_counts_searches(tmp_path):
     from assistant.evaluate import search_counts
     log = RunLog(tmp_path, task="counts")
     log.step("search", query="a", hits=4, sources=[{"source": "kiwix_wikipedia", "hits": 4}])
-    log.step("search", query="b", hits=5, sources=[{"source": "github", "hits": 1}, {"source": "tavily", "hits": 4}])
+    tavily = lambda outcome, hits: {"source": "tavily", "outcome": outcome, "hits": hits, "reason": "thin"}
+    log.step("search", query="b", hits=5, sources=[{"source": "github", "hits": 1}, tavily("ok", 4)])
     log.step("search", query="c", hits=0, sources=[])
     log.step("search", query="d", hits=2, sources=[])
+    log.step("search", query="e", hits=2, sources=[tavily("error: HTTPStatusError: 429", 0)])
+    log.step("search", query="f", hits=2, sources=[tavily("empty", 0)])
+    log.step("search", query="g", hits=2, sources=[tavily("ok", 0)])   # only pages the router already had
     log.step("model", purpose="proxy")
-    assert search_counts(log) == {"searches": 4, "fallback_searches": 1, "empty_searches": 1}
+    assert search_counts(log) == {"searches": 7, "fallback_searches": 1, "empty_searches": 1, "tavily_failed": 1}
+
+
+def test_the_new_summary_columns_come_last():
+    from assistant.evaluate import FIELDS
+    assert FIELDS[-3:] == ("matcher_version", "tavily_failed", "writer_tier")
+
+
+def test_the_writer_is_the_tier_of_the_last_research_call_that_answered(tmp_path):
+    from assistant.evaluate import _tokens, report_writer
+    log = RunLog(tmp_path, task="writer")
+    assert report_writer(log) == ""
+
+    def call(tier, answer="text", purpose="proxy", outcome="ok"):
+        log.step("model", tier=tier, tier_kind="cloud" if tier == "gemini" else "local", purpose=purpose,
+                 outcome=outcome, answer=answer, prompt_tokens=1, completion_tokens=1)
+    call("gemini", "", outcome="error")
+    call("local", purpose="proxy (fallback from gemini)")   # one search query, not the report
+    call("gemini", "the report")
+    call("local", purpose="verify")
+    call("local", purpose="repair")
+    assert report_writer(log) == "gemini" and _tokens(log)["local_tokens"] == 2
+    call("gemini", "", outcome="error")
+    call("local", "the report", purpose="proxy (fallback from gemini)")
+    call("local", "", purpose="proxy")
+    assert report_writer(log) == "local"
+
+
+def test_a_hybrid_report_the_fallback_wrote_is_recorded_as_local(tmp_path, monkeypatch):
+    monkeypatch.setenv("TEST_GEMINI_KEY", "gemini-test-key")
+    monkeypatch.setenv("TAVILY_API_KEY", "tvly-test-key")
+    script = tmp_path / "fake_ldr.py"
+    script.write_text(FAKE_LDR, encoding="utf-8")
+    usual = transport([])
+
+    def cloud_down(request):
+        return httpx.Response(429, text="quota") if request.url.host == "cloud" else usual.handle_request(request)
+    out_dir, (row,) = run_eval(settings_for(tmp_path), [Question(id="py", text="q", public=True)], ["hybrid"],
+                               runner=[sys.executable, str(script)], transport=httpx.MockTransport(cloud_down), runs=1)
+    assert row["outcome"] == "ok" and row["writer_tier"] == "local" and row["local_tokens"] > 0
+    with (out_dir / "summary.csv").open(encoding="utf-8") as handle:
+        assert next(csv.DictReader(handle))["writer_tier"] == "local"
 
 
 def test_dead_search_abort():
@@ -546,7 +592,9 @@ def test_summary_shows_the_fallback_share_per_mode():
     old = _stub_row(Question(id="q", text="q"), "codex", 10, 0)   # no search counts: no line
     text = summary_markdown([row, old])
     assert "Tavily topped up 3 of 12 searches; 1 of 12 came back empty." in text
-    assert text.count("topped up") == 1
+    assert text.count("topped up") == 1 and "failed" not in text.split("Tavily topped up")[1]
+    text = summary_markdown([{**row, "tavily_failed": 2}])
+    assert "1 of 12 came back empty. 2 Tavily calls failed and added nothing." in text
 
 
 def test_manifest_gets_calls_seed_and_draft_lines_also_when_the_eval_aborts(tmp_path, monkeypatch, stub_manifest):

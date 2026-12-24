@@ -1,6 +1,15 @@
 """The referee's detail check (no model). Sentences are made up in the style of dev reports, not
-taken from the labelled calibration pairs, so no holdout pair shapes the patterns."""
-from assistant.detail_check import DETAIL_CHECK_VERSION, clean_sentence, details, missing
+taken from the labelled calibration pairs, so no holdout pair shapes the patterns. The version 5 tests are
+the exception: they read gold bench pairs."""
+import re
+from pathlib import Path
+
+import pytest
+
+from assistant.detail_check import (DETAIL_CHECK_VERSION, DETAIL_CHECK_VERSIONS, clean_sentence, details,
+                                    missing)
+
+SHEET = Path(__file__).parents[1] / "results" / "gold_bench" / "gold_bench_sheet.md"
 
 PASSAGES = ["Q8_0 6.15 +0.01 (+0.2%) Indistinguishable from FP16. Q4_K_M 6.32 +0.18 (+2.9%) Minimal impact.",
             "Local Deep Research 1.10.7 was released. Training took three weeks on 1,024 GPUs.",
@@ -151,3 +160,58 @@ def test_unbacked_quoted_phrase_still_missing_and_ids_stay_strict():
 
 def test_version_is_four():
     assert DETAIL_CHECK_VERSION == 4
+
+
+@pytest.mark.parametrize("sentence,passage,absent", [
+    ("It tracks the F2 score.", "We report the F2-score.", []),
+    ("MCC is better than the F1 score.", "MCC beats F1score here.", []),
+    ("It uses GPT-4o for grading.", "We used GPT-4o-mini for grading.", ["GPT-4o"]),
+    ("GPT-4o mini is cheap.", "GPT-4o-mini is cheap.", []),
+    ("Qwen3 is used.", "Qwen3.5 is used.", ["Qwen3"]),
+    ("Each function ($F_{m+1}$) corrects its predecessor ($F_m$).", "Each tree corrects the last one.", []),
+    ("The rate is $\\eta = 0.1$.", "The rate is small.", ["0.1"]),
+    ("It costs $5 and then $10 more.", "It is cheap.", ["5", "10"]),   # dollar amounts are not formulas
+    ("It costs $5 per GPT_4 use, $10 at most.", "It is cheap.", ["GPT_4", "5", "10"]),
+    ("Set $max_depth$ first.", "Set the depth first.", ["max_depth"]),  # a prose word: not a formula
+    ("The score $$S_{\\text{F1}}$$ is used.", "A score is used.", []),
+    ("It tracks the F2 score.", "We report the F2-scores.", ["F2"]),     # the joined word must end there
+    ("It uses $GPT_4$ for grading.", "A model grades.", ["GPT_4"]),       # names in formulas stay checked
+    ("It supports $top_k$ sampling.", "It samples.", ["top_k"]),
+    ("It uses $bf16_x$ weights.", "It uses bf16.", ["bf16_x"]),
+    ("Uses $Q4_K_M$ quantization.", "We use Q4_K_M.", []),
+    ("Uses $Q4_K_M$ quantization.", "Q4 is used.", ["Q4_K_M"]),
+    ("Set $a and GPT_4 at $b.", "It is 5.", ["GPT_4"]),                   # prose between dollar signs
+    ("It is $5 a GPT_4 run (in US$).", "It is 5.", ["GPT_4"]),
+    ("Set $A to use GPT_4 or $B.", "It is 5.", ["GPT_4"]),
+    ("The $L_2$ norm, $k_{max}$ and $\\eta_t$ are set.", "All are set.", []),
+    ("It ran Qwen3 2 times.", "Qwen3-2 ran", ["Qwen3"]),                  # the joined word starts with a letter
+    ("The $R_0.95$ value is high.", "The value is high.", []),           # a decimal subscript goes whole
+])
+def test_version_5(sentence, passage, absent):
+    assert missing(sentence, passage, version=5) == absent
+
+
+def test_version_4_unchanged():
+    assert missing("It tracks the F2 score.", "We report the F2-score.") == ["F2"]
+    assert missing("MCC is better than the F1 score.", "MCC beats F1score here.") == ["F1"]
+    assert missing("Each function ($F_m$) is small.", "It is small.") == ["F_m"]
+
+
+def test_unknown_version_is_refused():
+    assert DETAIL_CHECK_VERSIONS == (4, 5)
+    with pytest.raises(ValueError):
+        missing("Qwen3 is used.", "Qwen3 is used.", version=3)
+
+
+def _gold_pair(pair_id):
+    section = re.search(rf"^## {pair_id}\b.*?(?=^## |\Z)", SHEET.read_text(encoding="utf-8"), re.M | re.S).group(0)
+    lines = section.splitlines()
+    sentence = next(line for line in lines if line.startswith("Sentence: "))[len("Sentence: "):]
+    return sentence, "\n".join(line[2:] for line in lines if line.startswith("> "))
+
+
+@pytest.mark.parametrize("pair_id,backed", [("g021", True), ("g080", True), ("g088", True),
+                                            ("g047", False), ("g111", False)])
+def test_gold_false_alarms(pair_id, backed):
+    sentence, passages = _gold_pair(pair_id)
+    assert (missing(sentence, passages, version=5) == []) is backed

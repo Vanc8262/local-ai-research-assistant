@@ -88,7 +88,8 @@ FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repai
           "coverage_before", "accuracy_before", "facts_before", "cited", "rewritten", "removed",
           "removed_share", "changed", "changed_share", "unchecked", "gate_failures", "doubted", "decider_errors", "decider_calls", "check_errors", "min_free_ram_mb", "local_tokens", "cloud_tokens",
           "gate", "run_id", "error", "tavily_sources", "offline_sources", "live_sources", "bonus_sources",
-          "searches", "fallback_searches", "empty_searches", "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed", "matcher_version")
+          "searches", "fallback_searches", "empty_searches", "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed", "matcher_version",
+          "tavily_failed", "writer_tier")
 
 
 class EvalAborted(RuntimeError):
@@ -198,7 +199,7 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
              reloader=reload_model, runs: int = RUNS, ram_interval_s: float = 15.0,
              questions_path: str | Path | None = None, snapshot_dir: str | Path | None = None,
              snapshot_mode: str = "record", candidate_tier: str | None = None, bench: dict | None = None,
-             eval_id: str | None = None, matcher_version: int = 1,
+             eval_id: str | None = None, matcher_version: int = 1, server: dict | None = None,
              offload_probe: Callable[[], tuple[int, int] | None] | None = None) -> tuple[Path, list[dict]]:
     """snapshot_dir: record the page searches of local and offline modes there, one folder per
     question and mode (snapshot_mode "record"), or answer them from an earlier recording
@@ -213,7 +214,8 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
     offload_probe: called once after the first question, while the candidate is still loaded, for
     (layers on the GPU, layers in the model) or None when unknown; saved in manifest.json as
     bench.offload for the fit check (assistant/fit.py). A probe that raises counts as unknown.
-    Only a bench eval (bench given) is probed."""
+    Only a bench eval (bench given) is probed. server: the server block for manifest.json, when the
+    caller already read it (see build_manifest)."""
     if type(matcher_version) is not int or matcher_version not in MATCHER_VERSIONS:
         raise ValueError(f"matcher version must be one of {MATCHER_VERSIONS}, not {matcher_version!r}")
     if candidate_tier is not None and settings.tier(candidate_tier).kind != "local":
@@ -222,7 +224,8 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
     out_dir = Path(settings.runs_dir) / f"eval-{eval_id or new_run_id()}"
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = build_manifest(settings, modes=modes, runs=runs, question_ids=[q.id for q in questions],
-                              questions_path=questions_path, bench=bench, server_tier=candidate_tier)
+                              questions_path=questions_path, bench=bench, server_tier=candidate_tier,
+                              server=server)
     write_manifest(out_dir, manifest)
     rows = []
     try:
@@ -323,7 +326,7 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
         row.update({f"snapshot_{key}": value for key, value in snapshot.counts.items()})
     row["research_s"] = round(time.perf_counter() - started, 1)
     row["sources"], row["tavily_sources"] = len(result.sources), result.tavily_sources
-    row.update(search_counts(log))
+    row.update(search_counts(log), writer_tier=report_writer(log))
     for layer in ("offline", "live", "bonus"):
         row[f"{layer}_sources"] = result.layer_sources.get(layer, 0)
     if search != "codex" and result.summary and not result.sources:   # blocked search, not a bad report
@@ -378,20 +381,34 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
 
 
 def search_counts(log: RunLog) -> dict:
-    """Searches in the run, those that asked Tavily (a tavily row in their sources) and those with no hits."""
+    """Searches in the run, those Tavily added hits to, those with no hits and the Tavily calls that failed.
+    A Tavily call that worked but added nothing is in neither of the two Tavily counts."""
     steps = [s for s in read_run(log.path) if s.get("kind") == "search"]
+    tavily = [r for s in steps for r in s.get("sources") or [] if r.get("source") == "tavily"]   # one a search at most
     return {"searches": len(steps),
-            "fallback_searches": sum(any(r.get("source") == "tavily" for r in s.get("sources") or []) for s in steps),
-            "empty_searches": sum(not s.get("hits") for s in steps)}
+            "fallback_searches": sum(r.get("outcome") == "ok" and (r.get("hits") or 0) > 0 for r in tavily),
+            "empty_searches": sum(not s.get("hits") for s in steps),
+            "tavily_failed": sum(str(r.get("outcome") or "").startswith("error") for r in tavily)}
+
+
+def _research_calls(log: RunLog) -> list[dict]:
+    """The model calls of the research run (LDR's, through the proxy), not those of verify and repair."""
+    return [s for s in read_run(log.path) if s.get("kind") == "model" and s.get("purpose", "").startswith("proxy")]
+
+
+def report_writer(log: RunLog) -> str:
+    """The tier that wrote the report: the last research call that answered, as LDR's quick mode ends with the
+    write-up. "" when none did. _tokens can't tell: the proxy also answers single failed cloud calls locally."""
+    return next((s["tier"] for s in reversed(_research_calls(log))
+                 if s.get("outcome") == "ok" and (s.get("answer") or "").strip()), "")
 
 
 def _tokens(log: RunLog) -> dict:
     """Tokens of the research run (not verification), split by where they were spent."""
     totals = {"local_tokens": 0, "cloud_tokens": 0}
-    for step in read_run(log.path):
-        if step.get("kind") == "model" and step.get("purpose", "").startswith("proxy"):
-            key = "local_tokens" if step.get("tier_kind") == "local" else "cloud_tokens"
-            totals[key] += (step.get("prompt_tokens") or 0) + (step.get("completion_tokens") or 0)
+    for step in _research_calls(log):
+        key = "local_tokens" if step.get("tier_kind") == "local" else "cloud_tokens"
+        totals[key] += (step.get("prompt_tokens") or 0) + (step.get("completion_tokens") or 0)
     return totals
 
 
@@ -446,6 +463,9 @@ def summary_markdown(rows: list[dict], lowest_ram: tuple | None = None) -> str:
         if searches:
             lines.append(f"Tavily topped up {sum(int(r.get('fallback_searches') or 0) for r in done)} of {searches} searches; "
                          f"{sum(int(r.get('empty_searches') or 0) for r in done)} of {searches} came back empty.")
+            failed = sum(int(r.get("tavily_failed") or 0) for r in done)
+            if failed:
+                lines[-1] += f" {failed} Tavily calls failed and added nothing."
         layered = {layer: sum(int(r.get(f"{layer}_sources") or 0) for r in done) for layer in ("offline", "live", "bonus")}
         total = sum(int(r.get("sources") or 0) for r in done)
         if any(layered.values()) and total:

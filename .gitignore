@@ -27,6 +27,9 @@ models/
 *.gguf
 data/raw/
 
+# Written by scripts/start_llama_swap.ps1 (holds a local path)
+services/llama-swap/qwen_draft_args.json
+
 # Editors and OS
 .idea/
 .vscode/

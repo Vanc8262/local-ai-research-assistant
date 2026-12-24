@@ -344,3 +344,34 @@ def test_one_failed_claim_gets_a_repair_call_and_a_recorded_change(tmp_path):
     saved = json.loads((run_dir / "repair.json").read_text(encoding="utf-8"))
     assert [c["action"] for c in saved["changes"]] == ["removed"]
     assert "penguins" not in (run_dir / "report.md").read_text(encoding="utf-8")
+
+
+GAPS_SECTION = """## Not found in the sources
+
+The sources do not say how much memory paging saves.
+The sources do not say who wrote it.
+"""
+GAPS_REPAIR_REPORT = ("# Q\n\nQLoRA stores the base model in 4-bit NF4 [1].\n\n" + GAPS_SECTION.replace(
+    "who wrote it.\n", "who wrote it.\nEveryone will use this technique for every model by next year.\n")
+    + "\n## Sources\n\n[1] QLoRA\n    https://example.test/one\n")
+
+
+@pytest.mark.parametrize("on", [True, False])
+def test_repair_leaves_gap_lines_only_with_the_setting_on(tmp_path, on):
+    run_dir = make_run(tmp_path, GAPS_REPAIR_REPORT)
+    settings = settings_for(tmp_path)
+    settings.research.gaps_section = on
+    log = RunLog(settings.runs_dir)
+    gateway = Gateway(settings, log, transport=transport([]))
+    verify_run(run_dir, gateway, log, transport=transport([]))
+    result = repair_run(run_dir, gateway, log, transport=transport([]))
+    gateway.close()
+    report = (run_dir / "report.md").read_text(encoding="utf-8")
+    assert "Everyone" not in report
+    if on:
+        assert GAPS_SECTION in report
+        assert result.count("removed") == 1 and result.after["gaps"] == 2
+    else:
+        # the long gap line is an uncited claim and goes; the short one was never a claim
+        assert "paging saves" not in report and "who wrote it" in report
+        assert result.count("removed") == 2

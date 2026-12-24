@@ -7,7 +7,7 @@ import pytest
 import httpx
 
 from assistant.bench_spec import (BenchSpecError, REFEREE_CAVEAT, candidate_key, check_referee_pin,
-                                  check_served_model, load_bench, question_file_problems, same_model_file,
+                                  check_served_model, load_bench, pin_problems, question_file_problems, same_model_file,
                                   served_model_path, tier_settings_hash)
 from assistant.config import Tier
 from assistant.manifest import sha256_file
@@ -302,3 +302,154 @@ def test_settings_hash_changes_with_steps():
     base = Tier(name="t", kind="local", base_url="http://localhost/v1", model="m")
     with_steps = replace(base, steps={"check": {"thinking": False}})
     assert tier_settings_hash(base) != tier_settings_hash(with_steps)
+
+
+def test_scoring_defaults_to_1_and_takes_only_known_versions(tmp_path):
+    assert load_bench(SPEC).scoring == 1
+    text = SPEC.read_text(encoding="utf-8")
+    path = tmp_path / "bench.toml"
+    path.write_text("scoring = 2\n" + text, encoding="utf-8")
+    assert load_bench(path).scoring == 2
+    for bad in ("0", "3", '"2"', "true", "2.0"):
+        path.write_text(f"scoring = {bad}\n" + text, encoding="utf-8")
+        with pytest.raises(BenchSpecError, match="scoring"):
+            load_bench(path)
+
+
+def test_gaps_section_defaults_off_and_takes_only_a_boolean(tmp_path):
+    assert load_bench(SPEC).gaps_section is False
+    text = SPEC.read_text(encoding="utf-8")
+    path = tmp_path / "bench.toml"
+    path.write_text("gaps_section = true\n" + text, encoding="utf-8")
+    assert load_bench(path).gaps_section is True
+    for bad in ("0", "1", '"true"'):
+        path.write_text(f"gaps_section = {bad}\n" + text, encoding="utf-8")
+        with pytest.raises(BenchSpecError, match="gaps_section"):
+            load_bench(path)
+
+
+# --- pins ----------------------------------------------------------------------------------
+
+SERVER = {"llama_cpp_build": "b1-abc", "commands_resolved": {"gemma": "srv -lm mmap"}}
+# the models of the shipped spec's candidate and referee tiers
+TIERS = {"local": "gemma", "local-backup": "gemma", "referee-minicheck": "gemma"}
+HASHES = {"evals/q.toml": "a" * 64}
+
+
+def _pinned_text(scoring=2, **changes):
+    from assistant.detail_check import DETAIL_CHECK_VERSION
+    from assistant.referee import DETAIL_CHECK_V2
+    from assistant.remarks import REMARK_RULE_VERSION
+    from assistant.scoring import REMARK_RULE_V2, SPLITTER_VERSION
+    v2 = scoring == 2
+    pins = {"llama_cpp_build": '"b1-abc"', "seed": "20261221",
+            "question_files": '{ "evals/q.toml" = "' + "A" * 64 + '" }',
+            "commands": '{ gemma = "srv  -lm mmap" }',
+            "detail_check": str(DETAIL_CHECK_V2 if v2 else DETAIL_CHECK_VERSION),
+            "remark_rule": str(REMARK_RULE_V2 if v2 else REMARK_RULE_VERSION),
+            "splitter": str(SPLITTER_VERSION if v2 else 1), **changes}
+    text = SPEC.read_text(encoding="utf-8").replace("version = 1", f"version = 2\nscoring = {scoring}", 1)
+    return text + "\n[pins]\n" + "".join(f"{k} = {v}\n" for k, v in pins.items() if v is not None)
+
+
+def _load_text(tmp_path, text):
+    path = tmp_path / "pinned.toml"
+    path.write_text(text, encoding="utf-8")
+    return load_bench(path)
+
+
+def test_a_frozen_v2_spec_needs_pins_and_v1_does_not(tmp_path):
+    assert load_bench(SPEC).pins is None
+    text = SPEC.read_text(encoding="utf-8").replace("version = 1", "version = 2", 1)
+    with pytest.raises(BenchSpecError, match=r"\[pins\]"):
+        _load_text(tmp_path, text)
+    assert _load_text(tmp_path, text.replace("frozen = true", "frozen = false")).pins is None
+    assert _load_text(tmp_path, _pinned_text()).pins.seed == 20261221
+
+
+@pytest.mark.parametrize("key, value", [
+    ("llama_cpp_build", '""'), ("llama_cpp_build", None), ("seed", '"1"'), ("seed", "true"),
+    ("question_files", "{}"), ("commands", '"x"'), ("commands", "{ gemma = 1 }"), ("splitter", None),
+])
+def test_bad_pins_are_refused(tmp_path, key, value):
+    with pytest.raises(BenchSpecError, match=key):
+        _load_text(tmp_path, _pinned_text(**{key: value}))
+
+
+@pytest.mark.parametrize("scoring", [1, 2])
+def test_matching_pins_give_no_problem(tmp_path, scoring):
+    spec = _load_text(tmp_path, _pinned_text(scoring))
+    assert pin_problems(spec, server=SERVER, seed=20261221, question_hashes=HASHES, tier_models=TIERS) == []
+
+
+@pytest.mark.parametrize("change, needles", [
+    ({"server": {**SERVER, "llama_cpp_build": "b2"}}, ("llama.cpp build", "b1-abc", "b2")),
+    ({"server": {**SERVER, "llama_cpp_build": ""}}, ("llama.cpp build", "b1-abc", "could not be read")),
+    ({"server": {**SERVER, "commands_resolved": {"gemma": "srv -lm none"}}}, ("gemma", "-lm mmap", "-lm none")),
+    ({"server": {"llama_cpp_build": "b1-abc"}}, ("gemma", "-lm mmap", "none")),
+    ({"seed": 7}, ("seed", "20261221", "7")),
+    ({"question_hashes": {"evals/q.toml": "b" * 64}}, ("evals/q.toml", "a" * 64, "b" * 64)),
+    ({"question_hashes": {"evals/new.toml": "b" * 64}}, ("evals/new.toml", "not pinned", "b" * 64)),
+    ({"tier_models": {**TIERS, "local-backup": "qwen"}}, ("qwen", "not pinned")),
+    ({"tier_models": {**TIERS, "referee-minicheck": "mini"}}, ("mini", "not pinned")),
+    ({"tier_models": {"local": "gemma", "local-backup": "gemma"}}, ("referee-minicheck", "no model")),
+])
+def test_each_broken_pin_is_one_problem(tmp_path, change, needles):
+    args = {"server": SERVER, "seed": 20261221, "question_hashes": HASHES, "tier_models": TIERS, **change}
+    problems = pin_problems(_load_text(tmp_path, _pinned_text()), **args)
+    assert len(problems) == 1 and all(n in problems[0] for n in needles), problems
+
+
+@pytest.mark.parametrize("key", ["detail_check", "remark_rule", "splitter"])
+def test_another_rule_version_is_a_problem(tmp_path, key):
+    spec = _load_text(tmp_path, _pinned_text(**{key: "99"}))
+    [problem] = pin_problems(spec, server=SERVER, seed=20261221, question_hashes=HASHES)
+    assert key in problem and "99" in problem
+
+
+@pytest.mark.parametrize("macro", ["${nowhere}", "${env.QWEN_DRAFT_ARGS}", "${env.QWEN4_ARGS}"])
+def test_an_unfilled_macro_is_a_problem_even_when_pinned_so(tmp_path, macro):
+    spec = _load_text(tmp_path, _pinned_text(commands="{ gemma = 'srv " + macro + "' }"))
+    server = {**SERVER, "commands_resolved": {"gemma": f"srv {macro}"}}
+    [problem] = pin_problems(spec, server=server, seed=20261221, question_hashes=HASHES)
+    assert macro in problem
+    assert ("start llama-swap with scripts/start_llama_swap.ps1" in problem) == ("env." in macro)
+
+
+def test_pinned_question_hashes_cover_every_pinned_file_the_spec_lists(tmp_path):
+    from assistant.bench_spec import pinned_question_hashes
+    (tmp_path / "evals").mkdir()
+    (tmp_path / "evals" / "dev.toml").write_text("x", encoding="utf-8")
+    spec = _load_text(tmp_path, _pinned_text(question_files='{ "evals/dev.toml" = "a", "evals/gone.toml" = "b", '
+                                                             '"evals/other.toml" = "c" }'))
+    spec.questions = {"dev": ["evals/dev.toml", "evals/unpinned.toml"], "test": [str(tmp_path / "evals/gone.toml")]}
+    assert pinned_question_hashes(spec, tmp_path) == {
+        "evals/dev.toml": sha256_file(tmp_path / "evals" / "dev.toml"), "evals/gone.toml": "missing"}
+
+
+def test_the_pin_hash_of_a_question_file_ignores_crlf(tmp_path):
+    from assistant.bench_spec import pinned_question_hashes, question_file_hash
+    spec = _load_text(tmp_path, _pinned_text(question_files='{ "evals/dev.toml" = "a" }'))
+    path = tmp_path / "evals" / "dev.toml"
+    path.parent.mkdir()
+    spec.questions = {"dev": ["evals/dev.toml"]}
+    path.write_bytes(b'[[question]]\nid = "q1"\n')
+    lf = question_file_hash(path)
+    assert lf == sha256_file(path)
+    recorded = {"evals/dev.toml": sha256_file(path)}
+    path.write_bytes(b'[[question]]\r\nid = "q1"\r\n')
+    assert question_file_hash(path) == lf
+    assert pinned_question_hashes(spec, tmp_path) == {"evals/dev.toml": lf}
+    # the raw hash a run records (v1 included) still tells the two apart
+    assert question_file_problems({"question_files": recorded}, tmp_path) != []
+    assert question_file_problems({"question_files": {"evals/dev.toml": sha256_file(path)}}, tmp_path) == []
+
+
+def test_pinned_question_hashes_take_the_files_a_run_read_the_same_way(tmp_path):
+    from assistant.bench_spec import pinned_question_hashes, question_file_hash
+    spec = _load_text(tmp_path, _pinned_text())
+    extra = tmp_path / "extra.toml"
+    extra.write_bytes(b"a\r\n")
+    hashes = pinned_question_hashes(spec, tmp_path, ["extra.toml", "gone.toml"])
+    assert hashes["extra.toml"] == question_file_hash(extra) != sha256_file(extra)
+    assert hashes["gone.toml"] == "missing"

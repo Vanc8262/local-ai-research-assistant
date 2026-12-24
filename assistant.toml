@@ -26,6 +26,7 @@ embed_model = "text-embedding-nomic-embed-text-v1.5"   # codex index embeddings,
 codex_k = 8                                            # codex chunks returned per search
 tavily_fallback = true                                 # public questions only: top up a thin search with Tavily (needs TAVILY_API_KEY)
 web_pages = 8                                          # searxng results per search, each with page passages; 0 = snippets only
+gaps_section = false                                   # local writers list what the sources don't cover in a last section
 
 # The search router (assistant/sources.py) behind --search searxng and --search offline.
 # Layers: offline Kiwix copies on this PC, free public APIs called directly, SearXNG's general engines.

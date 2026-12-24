@@ -94,6 +94,7 @@ class ResearchSettings:
     tavily_fallback: bool = True         # public searxng research tops up a thin search with Tavily
     web_min_sources: int = 8             # distinct web results the write-up sees at least (ldr_runner.top_up)
     web_pages: int = 6                   # searxng results per search, each with page passages; 0 = snippets only
+    gaps_section: bool = False           # local writers list what the sources don't cover in a last section
 
     def __post_init__(self) -> None:
         if not str(self.ldr_python) or str(self.ldr_python) == ".":

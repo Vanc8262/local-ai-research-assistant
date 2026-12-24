@@ -104,5 +104,6 @@ def test_replay_keeps_counts(tmp_path, monkeypatch):
         counts.append(search_counts(log))
         if mode == "record":
             seen.clear()
-    assert counts[0] == counts[1] == {"searches": 1, "fallback_searches": 1, "empty_searches": 0}
+    assert counts[0] == counts[1] == {"searches": 1, "fallback_searches": 1, "empty_searches": 0,
+                                      "tavily_failed": 0}
     assert "api.tavily.com" not in seen

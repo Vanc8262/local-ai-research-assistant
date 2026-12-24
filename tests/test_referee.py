@@ -1,6 +1,10 @@
 """Referee scoring of a saved run folder, with a scripted fake gateway (no model, no network)."""
 import csv
 import json
+import os
+import re
+import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -939,3 +943,399 @@ def test_facts_right_under_matcher_v2_counts_normalized_matches(tmp_path):
                    "referee", matcher_version=2)
     assert (v1["facts_right"], v1["matcher_version"]) == (0.0, 1)
     assert (v2["facts_right"], v2["matcher_version"]) == (1.0, 2)
+
+
+# ---- scoring 2 ----
+
+from assistant.referee import PASSAGE_COUNT, prompt_hash_for  # noqa: E402
+
+FACT = "BM25 uses term frequency to rank documents"
+
+
+def make_v2_run(tmp_path, report, texts):
+    """A run with one source per entry of `texts` (index 1 on); "" stores no text for it."""
+    run = tmp_path / "run"
+    (run / "pages").mkdir(parents=True)
+    (run / "report.md").write_text(report, encoding="utf-8")
+    sources = [{"index": i, "title": f"S{i}", "url": f"https://a/{i}", "snippet": ""} for i in range(1, len(texts) + 1)]
+    (run / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+    for i, text in enumerate(texts, start=1):
+        (run / "pages" / f"{i}.txt").write_text(text, encoding="utf-8")
+    return run
+
+
+def v2(run, gateway, expect=None):
+    return score_run(run, q(expect), gateway, "referee", pin(), scoring=2)
+
+
+def saved(run):
+    return json.loads((run / "referee.json").read_text(encoding="utf-8"))
+
+
+def replies(*values):
+    return FakeGateway([checker_reply(p) if isinstance(p, float) else p for p in values])
+
+
+def test_v1_hash_is_unchanged():
+    assert prompt_hash_for(1) == PROMPT_HASH == load_bench(BENCH).referee.prompt_hash
+    assert prompt_hash_for(2) != PROMPT_HASH and len(prompt_hash_for(2)) == 64
+    assert setup_hash(pin(), 1) == setup_hash(pin()) != setup_hash(pin(), 2)
+    with pytest.raises(ValueError, match="scoring"):
+        prompt_hash_for(3)
+
+
+def test_scoring_1_keeps_its_keys_and_splitter(tmp_path):
+    run = make_run(tmp_path, "# Q\n\nThe ranking paper by A. Wiggins uses term frequency [1].\n")
+    summary = score_run(run, q(), replies(0.9), "referee", pin())
+    assert saved(run)["statements"][0]["text"].startswith("Wiggins")   # v1's splitter cut at the initial
+    assert "scoring" not in summary and "labels" not in summary
+    assert set(saved(run)["statements"][0]) == {"text", "raw", "citations", "verdict", "referee_failed"}
+    other = tmp_path / "two"
+    other.mkdir()
+    run = make_run(other, "# Q\n\nThe ranking paper by A. Wiggins uses term frequency [1].\n")
+    v2(run, replies(0.9))
+    assert [s["text"] for s in saved(run)["statements"]] == ["The ranking paper by A. Wiggins uses term frequency ."]
+
+
+def test_scoring_1_referee_json_is_pinned(tmp_path):
+    report = f"# Q\n\n{FACT} [1].\n\nThis sentence has no citation at all but is long enough to count.\n"
+    run = make_run(tmp_path, report)
+    summary = score_run(run, q([["term frequency"]]), replies(0.9), "referee", pin())
+    data = saved(run)
+    assert data["summary"] == summary == {
+        "statements": 2, "cited": 1, "uncited": 1, "supported": 1, "not_supported": 1, "unclear": 0,
+        "referee_errors": 0, "referee_failed": 0, "quote_unmatched": 0, "facts_right": 1.0,
+        "errors_through": 0.5, "prompt_version": 3,
+        "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+        "setup_hash": "9a3ce0553a024564c152685f1f5d89df875c9c987edf504a24311ba2b50e3328",
+        "referee_setup": "checker minicheck at 0.5", "matcher_version": 1, "complete": True}
+    assert data["statements"] == [
+        {"text": f"{FACT} .", "raw": f"{FACT} [1].", "citations": ["1"], "verdict": "supported",
+         "referee_failed": False},
+        {"text": "This sentence has no citation at all but is long enough to count.",
+         "raw": "This sentence has no citation at all but is long enough to count.", "citations": [],
+         "verdict": "not_supported", "referee_failed": False}]
+    assert set(data) == {"summary", "caveat", "statements", "judgements"}
+
+
+def test_outcome_of_each_kind(tmp_path):
+    report = "\n\n".join([
+        "# Q",
+        "Context Recall [1]",
+        "The provided sources do not specify the release year of BM25.",
+        "This sentence has no citation at all but is long enough to count.",
+        "BM25 is a ranking function used by many engines [9].",
+        "BM25 uses term frequency to rank documents [1].",
+        "Saturation and ranking come from the two sources together [1][2].",
+        "The cited page of this claim was never stored by the run [3].",
+        "BM25 was invented on the moon by a team of astronauts [1].",
+    ]) + "\n"
+    run = make_v2_run(tmp_path, report, [PAGE, "Ranking also needs saturation.", ""])
+    summary = v2(run, replies(0.9, 0.1, 0.1, 0.9, 0.1))
+    assert [s["outcome"] for s in saved(run)["statements"]] == [
+        "label", "gap", "uncited", "broken_only", "supported", "supported_together", "unclear", "not_supported"]
+    assert [s["verdict"] for s in saved(run)["statements"]] == [
+        "label", "gap", "not_supported", "not_supported", "supported", "supported", "unclear", "not_supported"]
+    assert summary["statements"] == 6 and summary["errors_through"] == round(3 / 6, 3)
+    assert (summary["scoring"], summary["labels"], summary["gaps"], summary["skipped"]) == (2, 1, 1, 1)
+    assert (summary["uncited"], summary["broken_only"], summary["not_supported"]) == (1, 1, 3)
+    assert (summary["supported"], summary["supported_together"], summary["unclear"]) == (1, 1, 1)
+    assert (summary["cited"], summary["broken_citations"], summary["broken_statements"]) == (5, 1, 1)
+    assert summary["referee_failed"] == 1 and summary["complete"] is True
+    assert summary["prompt_hash"] == prompt_hash_for(2) and summary["setup_hash"] == setup_hash(pin(), 2)
+    assert set(SCORE_KEYS) - {"referee_sha256"} <= set(summary)
+
+
+def test_broken_citation_is_dropped_and_the_rest_judged(tmp_path):
+    run = make_v2_run(tmp_path, f"{FACT} [1][7][8].\n", [PAGE])
+    gw = replies(0.1)
+    summary = v2(run, gw)
+    assert gw.calls == 1 and saved(run)["statements"][0]["outcome"] == "not_supported"
+    assert saved(run)["statements"][0]["broken"] == ["7", "8"]
+    assert (summary["broken_citations"], summary["broken_statements"], summary["broken_only"]) == (2, 1, 0)
+
+
+def test_attribution_is_removed_before_judging(tmp_path):
+    run = make_v2_run(tmp_path, f"Some sources state that {FACT} [1].\n", [PAGE])
+    gw = replies(0.9)
+    v2(run, gw)
+    st = saved(run)["statements"][0]
+    assert st["outcome"] == "supported" and st["judged_text"].startswith("BM25 uses")
+    assert "Some sources" not in gw.messages[0][1]["content"]
+
+
+def test_a_remark_is_rejected_without_a_call(tmp_path):
+    run = make_v2_run(tmp_path, "One source states A, but the consensus of other sources is B [1][2].\n",
+                      [PAGE, PAGE])
+    gw = replies()
+    v2(run, gw)
+    assert gw.calls == 0 and saved(run)["statements"][0]["outcome"] == "not_supported"
+
+
+@pytest.mark.parametrize("cites,ps,outcome", [
+    ("[1][2]", (0.9, 0.1), "supported"),
+    ("[1][2]", (0.1, 0.1, 0.9), "supported_together"),
+    ("[1][2]", (0.1, 0.1, 0.1), "not_supported"),
+    ("[1]", (0.1,), "not_supported"),
+    ("[1][7]", (0.1,), "not_supported"),
+    ("[1][3]", (0.1,), "not_supported"),   # source 3 has no stored text
+])
+def test_together_is_asked_only_when_needed(tmp_path, cites, ps, outcome):
+    run = make_v2_run(tmp_path, f"{FACT} {cites}.\n", [PAGE, PAGE + " More.", ""])
+    gw = replies(*ps)
+    v2(run, gw)
+    assert gw.calls == len(ps)
+    assert saved(run)["statements"][0]["outcome"] == outcome
+
+
+def test_together_uses_the_detail_check(tmp_path):
+    run = make_v2_run(tmp_path, "BM25 was released in 1994 with saturation [1][2].\n", [PAGE, PAGE + " More."])
+    v2(run, replies(0.1, 0.1, 0.9))
+    assert saved(run)["statements"][0]["outcome"] == "not_supported"
+    together = saved(run)["judgements"][-1]
+    assert together["index"] == "1+2" and together["missing"] == ["1994"]
+
+
+def _source_text(tag, length):
+    return (f"BM25 ranking src{tag}x " * 400)[:length]
+
+
+@pytest.mark.parametrize("n,length", [(2, 5000), (4, 5000), (6, 1400), (8, 5000)])
+def test_together_fits_the_context(tmp_path, monkeypatch, n, length):
+    from assistant import referee
+    sent_passages = []
+    real = referee.judge_checker
+
+    def spy(statement, index, passages, *args, **kwargs):
+        sent_passages.append((index, passages))
+        return real(statement, index, passages, *args, **kwargs)
+
+    monkeypatch.setattr(referee, "judge_checker", spy)
+    cites = "".join(f"[{i}]" for i in range(1, n + 1))
+    run = make_v2_run(tmp_path, f"{FACT} {cites}.\n", [_source_text(i, length) for i in range(1, n + 1)])
+    v2(run, replies(*[0.1] * (n + 1)))
+    index, passages = sent_passages[-1]
+    used = min(n, 6)
+    assert index == "+".join(str(i) for i in range(1, used + 1))
+    assert used <= len(passages) <= PASSAGE_COUNT
+    assert sum(map(len, passages)) <= PASSAGE_COUNT * 700   # what one source's windows may hold
+    order = [int(re.search(r"src(\d+)x", p).group(1)) for p in passages]
+    assert order == sorted(order) and set(order) == set(range(1, used + 1))   # each source, in citation order
+
+
+def test_transient_error_in_the_combined_call(tmp_path):
+    run = make_v2_run(tmp_path, f"{FACT} [1][2].\n", [PAGE, PAGE + " More."])
+    down = SimpleNamespace(content="", error="ReadTimeout: timed out")
+    summary = v2(run, replies(0.1, 0.1, down))
+    assert summary["complete"] is False and summary["referee_errors"] == 1
+
+
+def test_one_rejection_and_one_failure(tmp_path):
+    run = make_v2_run(tmp_path, f"{FACT} [1][2].\n", [PAGE, ""])
+    summary = v2(run, replies(0.1))
+    st = saved(run)["statements"][0]
+    assert st["outcome"] == "not_supported" and st["referee_failed"] is True and summary["referee_failed"] == 1
+
+
+def test_mixed_gap_becomes_two_statements(tmp_path):
+    report = "The sources do not cover the history of saturation, but BM25 uses term frequency to rank [1][9].\n"
+    run = make_v2_run(tmp_path, report, [PAGE])
+    summary = v2(run, replies(0.9), expect=[["history of saturation"], ["term frequency"]])
+    gap, claim = saved(run)["statements"]
+    assert (gap["outcome"], claim["outcome"]) == ("gap", "supported")
+    assert claim["judged_text"].startswith("BM25 uses") and claim["citations"] == ["1", "9"]
+    assert (summary["statements"], summary["gaps"], summary["broken_citations"]) == (1, 1, 1)
+    assert summary["facts_right"] == 0.5 and summary["facts_accepted"] == 1   # nothing from the gap part
+
+
+def test_claim_in_the_gaps_section_is_not_a_gap(tmp_path):
+    report = "## Not found in the sources\n\nRedis 8 was released to the public in May 2025.\n"
+    run = make_v2_run(tmp_path, report, [PAGE])
+    summary = v2(run, replies())
+    assert saved(run)["statements"][0]["outcome"] == "uncited" and summary["gaps"] == 0
+
+
+@pytest.mark.parametrize("below,p,facts", [
+    ("BM25 uses term frequency to rank documents [1].", 0.9, 1.0),
+    ("BM25 uses term frequency to rank documents [1].", 0.1, 0.0),
+    ("Answer Relevancy [1]\n\nBM25 uses term frequency to rank documents [1].", 0.9, 1.0),
+    ("", None, 0.0),
+    ("## Other\n\nBM25 uses term frequency to rank documents [1].", 0.9, 0.0),
+    ("- **Other**\n\nBM25 uses term frequency to rank documents [1].", 0.9, 0.0),
+    ("1. **Other**\n\nBM25 uses term frequency to rank documents [1].", 0.9, 0.0),
+    ("- ## Other\n\nBM25 uses term frequency to rank documents [1].", 0.9, 0.0),
+])
+def test_label_facts_need_an_accepted_claim_below(tmp_path, below, p, facts):
+    run = make_v2_run(tmp_path, f"Context Recall [1]\n\n{below}\n", [PAGE])
+    summary = v2(run, replies(*([p] if p else [])), expect=[["context recall"]])
+    assert saved(run)["statements"][0]["outcome"] == "label" and summary["facts_right"] == facts
+
+
+def test_fact_split(tmp_path):
+    run = make_v2_run(tmp_path, f"{FACT} [1].\n", [PAGE])
+    summary = v2(run, replies(0.9), expect=[["term frequency"], ["saturation"], ["quantum"]])
+    assert (summary["facts_total"], summary["facts_accepted"], summary["facts_in_sources"],
+            summary["facts_absent"]) == (3, 1, 1, 1)
+    assert summary["facts_right"] == 0.333
+
+
+def test_other_scoring_is_not_reused(tmp_path):
+    eval_dir, spec, settings, env = eval_folder(tmp_path)
+    reply = verdict("supported", FACT)
+    run = lambda gw: score_eval(eval_dir, spec, settings, gw, env=env, served=served(env), reloader=lambda *a: None)
+    run(FakeGateway([reply]))
+    path = settings.runs_dir / "r1" / "referee.json"
+    first = path.read_text(encoding="utf-8")
+    with (eval_dir / "referee.csv").open(encoding="utf-8") as handle:
+        row = next(csv.DictReader(handle))
+    assert row["scoring"] == row["labels"] == row["facts_total"] == ""
+    spec.scoring = 2
+    again = FakeGateway([reply])
+    rows = run(again)
+    assert again.calls == 1 and rows[0]["scoring"] == 2
+    assert (path.parent / "referee.scoring1.json").read_text(encoding="utf-8") == first
+    assert json.loads(path.read_text(encoding="utf-8"))["summary"]["scoring"] == 2
+    reused = FakeGateway([])
+    assert run(reused)[0]["scoring"] == 2 and reused.calls == 0
+    from assistant.scorecard import _referee_problems
+    assert _referee_problems(eval_dir, spec, True) == []
+    spec.scoring = 1
+    assert any("setup" in p and "scoring 1" in p for p in _referee_problems(eval_dir, spec, True))
+
+
+def test_check_prompt_uses_the_spec_scoring():
+    spec = load_bench(BENCH)
+    spec.scoring = 2
+    with pytest.raises(BenchSpecError, match=prompt_hash_for(2)):
+        check_prompt(spec)
+    spec.referee.prompt_hash = prompt_hash_for(2)
+    check_prompt(spec)
+
+
+def test_inherited_dead_citations_are_not_counted_as_broken(tmp_path):
+    report = ("- This first sentence of the bullet carries no citation of its own. "
+              f"{FACT} [1][9].\n- Another sentence with no citation, long enough to count. It is cited [8].\n")
+    run = make_v2_run(tmp_path, report, [PAGE])
+    summary = v2(run, replies(0.9, 0.9))
+    first, second, third, fourth = saved(run)["statements"]
+    assert first["citations"] == ["1", "9"] and first["broken"] == []
+    assert second["broken"] == ["9"]
+    assert third["outcome"] == "broken_only" and third["broken"] == []   # inherited [8] still decides it
+    assert fourth["outcome"] == "broken_only" and fourth["broken"] == ["8"]
+    assert (summary["broken_citations"], summary["broken_statements"], summary["broken_only"]) == (2, 2, 2)
+
+
+def test_a_citation_written_in_one_duplicate_counts(tmp_path):
+    report = f"- {FACT} . It is cited here as well [9].\n\n{FACT} [9].\n"
+    run = make_v2_run(tmp_path, report, [PAGE])
+    summary = v2(run, replies())
+    assert saved(run)["statements"][0]["broken"] == ["9"] and summary["broken_citations"] == 2
+
+
+def test_a_source_with_a_null_title_is_read_together(tmp_path):
+    run = make_v2_run(tmp_path, f"{FACT} [1][2].\n", [PAGE, PAGE + " More."])
+    sources = json.loads((run / "sources.json").read_text(encoding="utf-8"))
+    for source in sources:
+        source["title"] = None
+    (run / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+    v2(run, replies(0.1, 0.1, 0.9))
+    assert saved(run)["statements"][0]["outcome"] == "supported_together"
+
+
+def _referee_file(path, scoring, complete, tag):
+    summary = {"complete": complete, "tag": tag, **({"scoring": scoring} if scoring != 1 else {})}
+    path.write_text(json.dumps({"summary": summary}), encoding="utf-8")
+
+
+@pytest.mark.parametrize("kept,current,expected", [
+    (None, False, "current"),
+    (False, True, "current"),
+    (False, False, "kept"),
+    (True, True, "kept"),
+    (True, False, "kept"),
+])
+def test_an_incomplete_kept_referee_json_is_replaced_by_a_complete_one(tmp_path, kept, current, expected):
+    run = make_v2_run(tmp_path, f"{FACT} [1].\n", [PAGE])
+    path, aside = run / "referee.json", run / "referee.scoring1.json"
+    if kept is not None:
+        _referee_file(aside, 1, kept, "kept")
+    _referee_file(path, 1, current, "current")
+    v2(run, replies(0.9))
+    assert json.loads(aside.read_text(encoding="utf-8"))["summary"]["tag"] == expected
+
+
+def test_rescoring_keeps_the_eval_folder_files(tmp_path):
+    eval_dir, spec, settings, env = eval_folder(tmp_path)
+    reply = verdict("supported", FACT)
+    run = lambda gw: score_eval(eval_dir, spec, settings, gw, env=env, served=served(env), reloader=lambda *a: None)
+    read = lambda name: (eval_dir / name).read_bytes()
+    run(FakeGateway([reply]))
+    first = read("referee.csv"), read("referee.md")
+    run(FakeGateway([]))                       # same scoring: nothing is set aside
+    assert not (eval_dir / "referee.scoring1.csv").exists()
+    spec.scoring = 2
+    run(FakeGateway([reply]))
+    assert (read("referee.scoring1.csv"), read("referee.scoring1.md")) == first
+    second = read("referee.csv"), read("referee.md")
+    spec.scoring = 1
+    run(FakeGateway([reply]))
+    assert (read("referee.scoring2.csv"), read("referee.scoring2.md")) == second
+    assert (read("referee.scoring1.csv"), read("referee.scoring1.md")) == first   # complete: never overwritten
+
+
+def test_an_incomplete_kept_eval_csv_is_replaced_by_a_complete_one(tmp_path):
+    eval_dir, spec, settings, env = eval_folder(tmp_path)
+    reply = verdict("supported", FACT)
+    run = lambda gw: score_eval(eval_dir, spec, settings, gw, env=env, served=served(env), reloader=lambda *a: None)
+    run(FakeGateway([reply]))
+    complete = (eval_dir / "referee.csv").read_bytes()
+    (eval_dir / "referee.scoring1.csv").write_text("complete\nFalse\n", encoding="utf-8")
+    spec.scoring = 2
+    run(FakeGateway([reply]))
+    assert (eval_dir / "referee.scoring1.csv").read_bytes() == complete
+
+
+# ---- the scoring 2 prompt hash covers assistant/scoring.py ----
+
+from assistant import scoring  # noqa: E402
+
+RULE_NAMES = sorted(scoring.rules())
+
+
+def _changed(value):
+    if isinstance(value, re.Pattern):
+        return re.compile(value.pattern + "x", value.flags)
+    if isinstance(value, str):
+        return value + "x"
+    if isinstance(value, int):
+        return value + 1
+    if isinstance(value, frozenset):
+        return value | {"zzz"}
+    return (*value, "zzz")
+
+
+def test_rules_name_every_constant_of_scoring():
+    constants = {name for name in vars(scoring) if re.fullmatch(r"_?[A-Z][A-Z0-9_]*", name)}
+    assert set(RULE_NAMES) == constants - {"SCORING_VERSIONS", "_NOT_RULES"}
+    assert {"_GAP_RE", "_VERBS", "MAX_LABEL_WORDS", "MIN_CLAIM_PART", "_SECOND_CLAIM_RES"} <= set(RULE_NAMES)
+
+
+@pytest.mark.parametrize("name", RULE_NAMES)
+def test_a_changed_scoring_rule_changes_only_the_v2_hash(monkeypatch, name):
+    before = prompt_hash_for(2)
+    monkeypatch.setattr(scoring, name, _changed(getattr(scoring, name)))
+    assert prompt_hash_for(2) != before and prompt_hash_for(1) == PROMPT_HASH
+
+
+def test_pattern_flags_are_part_of_the_v2_hash(monkeypatch):
+    before = prompt_hash_for(2)
+    monkeypatch.setattr(scoring, "_GAP_RE", re.compile(scoring._GAP_RE.pattern))
+    assert prompt_hash_for(2) != before
+
+
+def test_the_v2_hash_is_the_same_in_every_process():
+    code = "from assistant.referee import prompt_hash_for; print(prompt_hash_for(2))"
+    for seed in ("1", "2"):
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                             cwd=BENCH.parent.parent, env={**os.environ, "PYTHONHASHSEED": seed})
+        assert out.stdout.strip() == prompt_hash_for(2)

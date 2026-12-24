@@ -33,10 +33,17 @@ from .web_pages import TAVILY_FALLBACK_K
 
 # For local writers: most claims the repair step removed were uncited or inferred
 # (results/stage2_eval_2026-11-12.md). LDR puts this at the top of its answer prompts.
-WRITER_RULES = ("End every sentence with the number of the source that states it, like [1]. "
-                "Write only what a source states in its own words; do not add background knowledge, "
-                "comparisons or conclusions that no source states. Do not comment on the sources or on "
+_CITE_RULES = ("End every sentence with the number of the source that states it, like [1]. "
+               "Write only what a source states in its own words; do not add background knowledge, "
+               "comparisons or conclusions that no source states. ")
+WRITER_RULES = (_CITE_RULES + "Do not comment on the sources or on "
                 "what they leave out. If the sources do not cover part of the question, leave that part out.")
+# With [research] gaps_section: what is missing goes in a last section, which verify counts apart.
+WRITER_RULES_GAPS = (_CITE_RULES + "Do not comment on the sources in the body of the report. If the sources "
+                     "do not cover part of the question, leave that part out of the body and list it at the very "
+                     "end under the heading \"## Not found in the sources\", one full sentence per line, each "
+                     "starting with \"The sources do not say\" and with no source number. Put nothing else in "
+                     "that section, and leave it out when nothing is missing.")
 RUNNER = Path(__file__).with_name("ldr_runner.py")
 SEARCH_TOOLS = ("searxng", "offline", "tavily", "codex")   # offline: Kiwix copies only, nothing leaves the PC
 CLOUD_SEARCH = {"tavily": "TAVILY_API_KEY"}
@@ -93,7 +100,7 @@ def build_overrides(settings: Settings, *, tier: str, search: str, proxy_url: st
         "web.host": "127.0.0.1",   # LDR's default, 0.0.0.0, would expose its UI to the LAN
     }
     if settings.tier(tier).kind == "local":
-        overrides["general.output_instructions"] = WRITER_RULES
+        overrides["general.output_instructions"] = WRITER_RULES_GAPS if research.gaps_section else WRITER_RULES
     if search == "tavily":
         overrides["search.engine.web.tavily.api_key"] = tavily_key
     return overrides

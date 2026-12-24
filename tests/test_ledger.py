@@ -8,6 +8,7 @@ import pytest
 
 from assistant import __main__ as cli
 from assistant import ledger as ledger_module
+from assistant.bench_spec import question_file_hash
 from assistant.ledger import (FINAL_STATUSES, LEDGER_FIELDS, MAX_TEST_ATTEMPTS, AttemptFinal, RetestLimit,
                               check_attempt, finish_attempt, finish_attempts, read_ledger, record_attempt)
 from assistant.manifest import sha256_file
@@ -328,7 +329,11 @@ def test_test_split_refuses_flags_that_change_the_run(bench, capsys, flag):
     assert flag[0] in capsys.readouterr().out and not bench.calls
 
 
-def test_tavily_fallback_flag_dev_only(bench, capsys):
+def test_tavily_fallback_flag_dev_only(bench, monkeypatch, capsys):
+    monkeypatch.delenv("TAVILY_API_KEY", raising=False)
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--tavily-fallback") == 2
+    assert "TAVILY_API_KEY" in capsys.readouterr().out and not bench.calls
+    monkeypatch.setenv("TAVILY_API_KEY", "tvly-test-key")
     assert bench("--candidate", "gemma-e4b", "--split", "dev", "--tavily-fallback") == 0
     (call,) = bench.calls
     assert call["settings"].research.tavily_fallback is True
@@ -687,3 +692,99 @@ def test_retest_defect_reason_recorded_in_note(tmp_path):
     record_attempt(led, {**_row("k2", eval_id="eval-2"), "note": reason, "preflight": "results/preflight/k2.json"})
     row = read_ledger(led)[0]
     assert row["note"] == reason and row["preflight"] == "results/preflight/k2.json"
+
+
+def test_bench_takes_gaps_section_from_the_spec_not_the_config(bench):
+    config = bench.repo.parent / "assistant.toml"
+    config.write_text(config.read_text(encoding="utf-8") + "\n[research]\ngaps_section = true\n", encoding="utf-8")
+    assert bench("--candidate", "gemma-e4b", "--split", "dev") == 0
+    assert bench.calls[-1]["settings"].research.gaps_section is False
+
+
+# --- pins ----------------------------------------------------------------------------------
+
+def _pinned_bench(bench, monkeypatch, *argv, frozen=True, build="b1", pinned=("gemma", "qwen", "mini")):
+    """A version 2 spec with [pins] for the fake server; `build` is what the server reports."""
+    from assistant import referee
+    from assistant.remarks import REMARK_RULE_VERSION
+    reads = []
+
+    def server(settings, tier, **kw):   # a second reading fails, as a stopped server would
+        reads.append(tier)
+        return {"llama_cpp_build": build if len(reads) == 1 else "",
+                "commands_resolved": {m: "srv -lm mmap" for m in ("gemma", "qwen", "mini")}}
+    monkeypatch.setattr(cli, "server_info", server)
+    hashes = ", ".join(f'"evals/{n}.toml" = "'
+                       f'{question_file_hash(bench.repo / "evals" / (n + ".toml"))}"' for n in ("dev_a", "dev_b", "test"))
+    path = bench.repo / "evals" / "bench.toml"
+    config = bench.tmp / "assistant.toml"
+    tiers = "".join(f'\n[tiers.{name}]\nkind = "local"\nbase_url = "http://127.0.0.1:1234/v1"\nmodel = "{model}"\n'
+                    for name, model in (("local", "gemma"), ("local-backup", "qwen"), ("referee-minicheck", "mini")))
+    config.write_text(re.sub(r"(?ms)^\[tiers\..*?(?=^\[(?!tiers)|\Z)", "", config.read_text(encoding="utf-8"))
+                      + tiers + "\n[run]\nseed = 5\n", encoding="utf-8")
+    commands = ", ".join(f'{m} = "srv -lm mmap"' for m in pinned)
+    pins = (f'\n[pins]\nllama_cpp_build = "b1"\nseed = 5\n'
+            f'question_files = {{ {hashes} }}\ncommands = {{ {commands} }}\n'
+            f"detail_check = {referee.DETAIL_CHECK_VERSION}\nremark_rule = {REMARK_RULE_VERSION}\nsplitter = 1\n")
+    real = cli.load_bench
+
+    def load(spec_path):   # the fixture writes the spec, then main loads it
+        text = path.read_text(encoding="utf-8")
+        if "[pins]" not in text:
+            path.write_text(text.replace("version = 1", "version = 2", 1) + pins, encoding="utf-8")
+        return real(spec_path)
+    monkeypatch.setattr(cli, "load_bench", load)
+    return bench(*argv, frozen=frozen)
+
+
+def test_matching_pins_let_the_test_split_run(bench, monkeypatch, capsys):
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "test") == 0
+    assert len(bench.calls) == 1 and "Warning" not in capsys.readouterr().out
+    # the reading that was checked is the one the manifest gets
+    assert bench.calls[0]["server"]["llama_cpp_build"] == "b1"
+
+
+def test_pins_must_cover_the_referees_model(bench, monkeypatch, capsys):
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "test",
+                         pinned=("gemma", "qwen")) == 2
+    assert "mini is not pinned" in capsys.readouterr().out and bench.calls == []
+
+
+def test_a_pinned_dev_file_that_changed_refuses_the_test_split(bench, monkeypatch, capsys):
+    from assistant import bench_spec
+    real = bench_spec.question_file_hash
+    monkeypatch.setattr(bench_spec, "question_file_hash",
+                        lambda path: "0" * 64 if str(path).endswith("dev_b.toml") else real(path))
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "test") == 2
+    assert "dev_b.toml: pinned sha256" in capsys.readouterr().out and bench.calls == []
+
+
+@pytest.mark.parametrize("split", [["--split", "test"], ["--split", "dev", "--preflight"]])
+def test_a_broken_pin_refuses_before_the_ledger_and_the_eval(bench, monkeypatch, capsys, split):
+    from assistant import preflight
+    monkeypatch.setattr(preflight, "search_problems", lambda settings: pytest.fail("searched"))
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", *split, build="b2") == 2
+    out = capsys.readouterr().out
+    assert "Eval refused" in out and "b1" in out and "b2" in out
+    assert bench.calls == [] and bench.ledger.read_text(encoding="utf-8") == bench.header
+
+
+@pytest.mark.parametrize("frozen", [True, False])
+def test_dev_split_only_warns_about_a_broken_pin(bench, monkeypatch, capsys, frozen):
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "dev", frozen=frozen,
+                         build="b2") == 0
+    assert "Warning: llama.cpp build" in capsys.readouterr().out and len(bench.calls) == 1
+
+
+def test_crlf_question_files_still_match_their_pins(bench, monkeypatch, capsys):
+    load = cli.load_bench   # the pins hold the LF hashes; the files turn CRLF before the run
+
+    def crlf(spec_path):
+        spec = load(spec_path)
+        for path in (bench.repo / "evals").glob("*.toml"):
+            if path.name != "bench.toml":
+                path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        return spec
+    monkeypatch.setattr(cli, "load_bench", crlf)
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "dev") == 0
+    assert "question file" not in capsys.readouterr().out

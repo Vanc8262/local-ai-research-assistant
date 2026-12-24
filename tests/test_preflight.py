@@ -1,5 +1,6 @@
 """Preflight: the dev run that must pass before a test attempt counts."""
 import json
+import sys
 from types import SimpleNamespace
 
 import httpx
@@ -9,8 +10,16 @@ from assistant import __main__ as cli
 from assistant import preflight
 from assistant.bench_spec import FitLimits
 from assistant.config import SearchSettings, Settings, Tier
-from assistant.preflight import BenchRefused, log_problems, require_passed, run_problems, search_problems, write_record
+from assistant.preflight import (CANDIDATE_CREDITS, HYBRID_CREDITS, ROUND_CREDITS, BenchRefused, credits_needed,
+                                 log_problems, require_passed, run_problems, search_problems, tavily_credits_left,
+                                 write_record)
+from assistant.ledger import read_ledger, record_attempt
+from assistant.referee import PROMPT_HASH, prompt_hash_for
+from assistant.research import run_research
+from assistant.runlog import RunLog
+import test_ledger
 from test_ledger import bench  # noqa: F401  (the fixture: a fake repo, git, GGUFs and run_eval)
+from test_research import SEARCHING_LDR, search_upstream, settings_for
 
 REAL_REQUIRE = preflight.require_passed
 FIT = FitLimits(min_free_ram_mb=2048, max_report_minutes=60, max_error_share=0.1, context=8192)
@@ -246,3 +255,232 @@ def test_default_preflight_router_has_no_cache(monkeypatch):
         {"source": s} for s in ("kiwix_wikipedia", "stackexchange", "searxng", "openalex")], [])))
     assert search_problems(_settings(), None, {}, _ok) == ([], [])
     assert seen and all(router.cache_dir is None for router in seen)
+
+
+# --- Tavily credits -------------------------------------------------------------------------------
+
+KEY = "tvly-secret-key"
+NORMAL = {"key": {"usage": 10, "limit": None}, "account": {"plan_usage": 100, "plan_limit": 1000}}
+
+
+def _usage(status=200, body=NORMAL, **reply):
+    def get(url, **kwargs):
+        assert url == "https://api.tavily.com/usage" and kwargs["headers"] == {"Authorization": f"Bearer {KEY}"}
+        assert kwargs["follow_redirects"] is False   # the key never follows a redirect
+        return httpx.Response(status, **(reply or {"json": body}))
+    return get
+
+
+def test_tavily_credits_left_reads_the_lower_of_account_and_key():
+    assert tavily_credits_left(KEY, _usage()) == 900   # a null key limit: the account decides
+    assert tavily_credits_left(KEY, _usage(body={**NORMAL, "key": {"usage": 10, "limit": 210}})) == 200
+    assert tavily_credits_left(KEY, _usage(body={**NORMAL, "key": {"usage": 10, "limit": 5000}})) == 900
+
+
+def _timeout(url, **kwargs):
+    raise httpx.ConnectTimeout(f"timed out sending {kwargs['headers']}")
+
+
+def _bad_header(url, **kwargs):
+    raise httpx.LocalProtocolError(f"Illegal header value {kwargs['headers']}")
+
+
+@pytest.mark.parametrize("get", [
+    _usage(401), _usage(429), _usage(302, headers={"location": "https://elsewhere.example/"}), _timeout,
+    _bad_header, _usage(text="<html>down for maintenance</html>"), _usage(body=[]), _usage(body={}),
+    _usage(body={"account": NORMAL["account"]}), _usage(body={**NORMAL, "account": {"plan_usage": 1}}),
+    _usage(body={**NORMAL, "account": {"plan_usage": 1, "plan_limit": None}}),
+    _usage(body={**NORMAL, "key": {"limit": 100}}),
+    *(_usage(body={**NORMAL, "account": {**NORMAL["account"], field: value}})
+      for field in ("plan_usage", "plan_limit") for value in (-1, 1.5, 100.0, "100", True)),
+    *(_usage(body={**NORMAL, "key": {"usage": 10, "limit": 210, field: value}})
+      for field in ("usage", "limit") for value in (-1, 1.5, "100", True))])
+def test_tavily_credits_left_is_none_when_it_cannot_be_read(get, capsys, caplog):
+    assert tavily_credits_left(KEY, get) is None
+    captured = capsys.readouterr()
+    assert KEY not in captured.out + captured.err + caplog.text
+
+
+def test_credits_needed():
+    assert (ROUND_CREDITS, CANDIDATE_CREDITS, HYBRID_CREDITS) == (600, 150, 300)
+    assert credits_needed(True, False) == credits_needed(True, True) == 600
+    assert credits_needed(False, False) == 150 and credits_needed(False, True) == 450
+
+
+@pytest.fixture
+def tavily(bench, monkeypatch):
+    """The bench with a spec whose Tavily fallback is on, a key, and a fake usage endpoint.
+    state["left"] is the credits it reports (None: unreadable); state["asked"] lists the keys."""
+    text = test_ledger.SPEC.read_text(encoding="utf-8").replace("tavily_fallback = false", "tavily_fallback = true")
+    spec = bench.tmp / "fallback.toml"
+    spec.write_text(text, encoding="utf-8")
+    monkeypatch.setattr(test_ledger, "SPEC", spec)
+    monkeypatch.setenv("TAVILY_API_KEY", KEY)
+    state = {"left": 1000, "asked": []}
+    monkeypatch.setattr(cli.preflight, "tavily_credits_left",
+                        lambda key: state["asked"].append(key) or state["left"])
+    return state
+
+
+TEST_RUN = ("--candidate", "gemma-e4b", "--split", "test")
+
+
+@pytest.mark.parametrize("left, needle", [(599, "599"), (None, "--tavily-unchecked")])
+def test_test_split_refused_without_enough_credits(bench, tavily, capsys, left, needle):
+    tavily["left"] = left
+    assert bench(*TEST_RUN) == 2
+    out = capsys.readouterr().out
+    assert needle in out and "600" in out and KEY not in out
+    assert not bench.calls and read_ledger(bench.ledger) == [] and tavily["asked"] == [KEY]
+
+
+def test_tavily_unchecked_confirms_only_an_unreadable_count(bench, tavily, capsys):
+    tavily["left"] = 10
+    assert bench(*TEST_RUN, "--tavily-unchecked") == 2 and not bench.calls
+    tavily["left"] = None
+    assert bench(*TEST_RUN, "--tavily-unchecked") == 0
+    assert "not checked" in capsys.readouterr().out and len(bench.calls) == 1
+
+
+def test_test_split_refused_without_a_key(bench, tavily, monkeypatch, capsys):
+    monkeypatch.delenv("TAVILY_API_KEY")
+    assert bench(*TEST_RUN, "--tavily-unchecked") == 2
+    assert "TAVILY_API_KEY" in capsys.readouterr().out and not bench.calls and tavily["asked"] == []
+
+
+@pytest.mark.parametrize("version, extra, left, code", [
+    (1, [], 599, 2), (1, [], 600, 0),                        # a row of this version: the round has begun
+    (2, [], 149, 2), (2, [], 150, 0)])
+def test_credits_needed_after_the_first_attempt_of_the_round(bench, tavily, version, extra, left, code):
+    record_attempt(bench.ledger, {"bench_version": 2 if version == 1 else 1, "candidate": "qwen-9b",
+                                  "candidate_key": "k-other", "gguf_sha256": "f" * 64, "split": "test",
+                                  "eval_id": "eval-old"})
+    bench.state["head"]["results/bench_ledger.csv"] = bench.ledger.read_text(encoding="utf-8")
+    tavily["left"] = left
+    assert bench(*TEST_RUN, *extra) == code
+
+
+@pytest.mark.parametrize("left, code", [(449, 2), (450, 0)])
+def test_hybrid_needs_more_credits_mid_round(bench, tavily, left, code):
+    record_attempt(bench.ledger, {"bench_version": 1, "candidate": "qwen-9b", "candidate_key": "k-other",
+                                  "gguf_sha256": "f" * 64, "split": "test", "eval_id": "eval-old"})
+    bench.state["head"]["results/bench_ledger.csv"] = bench.ledger.read_text(encoding="utf-8")
+    tavily["left"] = left
+    assert bench(*TEST_RUN, "--mode", "hybrid") == code
+
+
+def test_preflight_needs_the_credits_too(bench, tavily, monkeypatch, capsys):
+    _real_rule(monkeypatch)
+    tavily["left"] = 100
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 2
+    assert "600" in capsys.readouterr().out and not bench.calls
+
+
+@pytest.mark.parametrize("extra", [[], ["--preflight"], ["--mode", "hybrid"]])
+def test_every_run_with_the_fallback_on_is_refused_without_a_key(bench, tavily, monkeypatch, capsys, extra):
+    monkeypatch.delenv("TAVILY_API_KEY")
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", *extra) == 2
+    assert "TAVILY_API_KEY" in capsys.readouterr().out and not bench.calls and tavily["asked"] == []
+
+
+def test_a_run_with_the_fallback_off_needs_no_key(bench, tavily, monkeypatch):
+    monkeypatch.delenv("TAVILY_API_KEY")
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--no-tavily") == 0
+
+
+def test_dev_runs_never_ask_for_credits(bench, tavily):
+    assert bench("--candidate", "gemma-e4b", "--split", "dev") == 0 and tavily["asked"] == []
+
+
+def test_bench_v1_never_asks_tavily(bench, monkeypatch):
+    monkeypatch.setenv("TAVILY_API_KEY", KEY)
+    monkeypatch.setattr(cli.preflight, "tavily_credits_left", lambda key: pytest.fail("asked Tavily"))
+    assert bench(*TEST_RUN) == 0
+
+
+def test_private_question_never_reaches_tavily(tmp_path, monkeypatch):
+    import assistant.web_pages
+    monkeypatch.setattr(assistant.web_pages, "MIN_GAP_S", 0)
+    monkeypatch.setenv("TAVILY_API_KEY", KEY)
+    script = tmp_path / "searching_ldr.py"
+    script.write_text(SEARCHING_LDR, encoding="utf-8")
+    settings, seen = settings_for(tmp_path), []
+    settings.research.tavily_fallback = True
+    run_research(settings, "q", RunLog(settings.runs_dir), runner=[sys.executable, str(script)],
+                 transport=search_upstream(seen))
+    assert seen and all(host != "api.tavily.com" for host, _ in seen)
+
+
+# --- the variance probe ----------------------------------------------------------------------------
+
+def test_variance_probe_reruns_the_dev_split_and_writes_no_ledger_row(bench):
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--variance-probe", "3") == 0
+    (call,) = bench.calls
+    assert call["runs"] == 3 and call["questions"] == ["dev_a", "dev_b"]
+    assert call["bench"]["run_class"] == "variance_probe"
+    assert bench.ledger.read_text(encoding="utf-8") == bench.header
+    assert bench("--candidate", "gemma-e4b", "--split", "dev") == 0
+    assert bench.calls[1]["bench"]["run_class"] == "bench" and bench.calls[1]["runs"] == 1
+
+
+@pytest.mark.parametrize("extra", [["--split", "test", "--variance-probe", "3"],
+                                   ["--split", "dev", "--preflight", "--variance-probe", "3"],
+                                   ["--split", "dev", "--variance-probe", "0"]])
+def test_variance_probe_refusals(bench, capsys, extra):
+    assert bench("--candidate", "gemma-e4b", *extra) == 2
+    assert "--variance-probe" in capsys.readouterr().out
+    assert not bench.calls and read_ledger(bench.ledger) == []
+
+
+# --- the hybrid reference's key ----------------------------------------------------------------------
+
+@pytest.fixture
+def hybrid(bench, monkeypatch):
+    """The bench with a scoring 2 spec and a config that has Gemini's tier; run(*argv) starts a hybrid run."""
+    _real_rule(monkeypatch)
+    monkeypatch.setattr(cli.preflight, "require_passed", lambda key, root: None)
+    monkeypatch.delenv("TEST_GEMINI_KEY", raising=False)
+    text = test_ledger.SPEC.read_text(encoding="utf-8").replace(PROMPT_HASH, prompt_hash_for(2))
+    spec = bench.tmp / "scoring2.toml"
+    spec.write_text(text.replace("runs = 1\n", "runs = 1\nscoring = 2\n", 1), encoding="utf-8")
+    monkeypatch.setattr(test_ledger, "SPEC", spec)
+    config = bench.tmp / "assistant.toml"
+    config.write_text(config.read_text(encoding="utf-8") + '\n[tiers.gemini]\nkind = "cloud"\nmodel = "gemini"\n'
+                      'base_url = "http://cloud/v1"\napi_key_env = "TEST_GEMINI_KEY"\n', encoding="utf-8")
+    _good_run(bench)
+    return lambda *argv: bench("--candidate", "gemma-e4b", *argv)
+
+
+HYBRID_RUNS = [["--split", "test", "--mode", "hybrid"], ["--split", "dev", "--preflight", "--mode", "hybrid"]]
+
+
+@pytest.mark.parametrize("argv", HYBRID_RUNS)
+def test_a_v2_hybrid_test_run_and_its_preflight_need_the_writers_key(bench, hybrid, monkeypatch, capsys, argv):
+    assert hybrid(*argv) == 2
+    assert "TEST_GEMINI_KEY is not set" in capsys.readouterr().out
+    assert not bench.calls and read_ledger(bench.ledger) == []
+    monkeypatch.setenv("TEST_GEMINI_KEY", "AIza-secret")
+    assert hybrid(*argv) == 0
+    assert len(bench.calls) == 1 and "AIza-secret" not in capsys.readouterr().out
+
+
+def test_a_v2_hybrid_test_run_needs_the_writers_tier(bench, hybrid, capsys):
+    config = bench.tmp / "assistant.toml"
+    config.write_text(config.read_text(encoding="utf-8").split("\n[tiers.gemini]")[0], encoding="utf-8")
+    assert hybrid("--split", "test", "--mode", "hybrid") == 2
+    assert "'gemini'" in capsys.readouterr().out and not bench.calls
+
+
+@pytest.mark.parametrize("argv", [["--split", "test"], ["--split", "dev", "--preflight"],
+                                  ["--split", "dev", "--mode", "hybrid"]])
+def test_other_v2_runs_need_no_gemini_key(hybrid, argv):
+    assert hybrid(*argv) == 0
+
+
+@pytest.mark.parametrize("argv", HYBRID_RUNS)
+def test_v1_hybrid_runs_start_without_the_key_as_before(bench, monkeypatch, argv):
+    _real_rule(monkeypatch)
+    monkeypatch.setattr(cli.preflight, "require_passed", lambda key, root: None)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    _good_run(bench)
+    assert bench("--candidate", "gemma-e4b", *argv) == 0
