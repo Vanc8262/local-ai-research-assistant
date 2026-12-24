@@ -312,3 +312,139 @@ def test_cli_strata_sample_and_score(tmp_path, monkeypatch, capsys):
     assert saved["corrected"] == pytest.approx(0.09)
     out = capsys.readouterr().out
     assert "9.0%" in out and "The raw number decides the pass." in out
+
+
+# --- fix round 1 -------------------------------------------------------------------------------
+
+def v2_sheet(tmp_path, outcomes, **kwargs):
+    """A sampled and written strata sheet: (eval dir, outcome by text, sheet, key)."""
+    eval_dir, outcome_of = make_v2_eval(tmp_path, outcomes)
+    rows, key = sample_strata(eval_dir, **kwargs)
+    return eval_dir, outcome_of, write_strata(rows, key, eval_dir / "audit.csv"), eval_dir / "audit_key.json"
+
+
+def test_interval_is_not_zero_width_when_no_label_is_bad(tmp_path):
+    _, outcome_of, sheet, key = v2_sheet(tmp_path, {"supported": 80}, n=39)
+    fill(sheet, outcome_of, {})
+    r = score_strata(sheet, key)
+    assert r["corrected"] == 0 and r["ci_low"] == 0 and r["ci_high"] > 0.01
+    assert r == score_strata(sheet, key)   # fixed seed
+
+
+def test_interval_contains_an_estimate_at_the_edge(tmp_path):
+    _, outcome_of, sheet, key = v2_sheet(tmp_path, {"not_supported": 80}, max_rejected=40)
+    fill(sheet, outcome_of, {"rejected": 40})
+    r = score_strata(sheet, key)
+    assert r["corrected"] == 1 and r["ci_high"] == 1 and 0.9 < r["ci_low"] < 1
+
+
+def test_a_fully_labelled_stratum_is_fixed(tmp_path):
+    _, outcome_of, sheet, key = v2_sheet(tmp_path, {"not_supported": 4, "supported": 6})
+    fill(sheet, outcome_of, {"rejected": 3, "accepted": 2})
+    r = score_strata(sheet, key)
+    assert r["ci_low"] == r["corrected"] == r["ci_high"] == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize("kwargs", [{"n": 20}, {"n": 0}, {"n": -1}, {"max_rejected": 0}])
+def test_strata_refuses_an_n_that_empties_a_stratum(tmp_path, kwargs):
+    eval_dir, _ = make_v2_eval(tmp_path, {"not_supported": 30, "supported": 30})
+    with pytest.raises(ValueError, match="stratum|sentences"):
+        sample_strata(eval_dir, **kwargs)
+
+
+def test_score_strata_refuses_an_edited_statement(tmp_path):
+    _, outcome_of, sheet, key = v2_sheet(tmp_path, {"supported": 6})
+    filled = fill(sheet, outcome_of, {})
+    rewrite(sheet, filled[:2] + [{**filled[2], "statement": "Something else"}] + filled[3:])
+    with pytest.raises(ValueError, match="a003.*statement"):
+        score_strata(sheet, key)
+
+
+def test_statement_hash_ignores_the_guard_line_endings_and_outer_spaces(tmp_path):
+    eval_dir, _ = make_v2_eval(tmp_path, {"supported": 1})
+    path = tmp_path / "r1" / "referee.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    saved["statements"][0]["text"] = "=Total\nis 5"
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    rows, key = sample_strata(eval_dir)
+    sheet = write_strata(rows, key, eval_dir / "audit.csv")
+    row = {k: rows[0][k] for k in referee_audit.STRATA_FIELDS} | {"label": "supported"}
+    for text in ("'=Total\nis 5", "  =Total\r\nis 5 "):
+        rewrite(sheet, [{**row, "statement": text}])
+        assert score_strata(sheet, eval_dir / "audit_key.json")["n"] == 1
+
+
+@pytest.mark.parametrize("delimiter", [";", "\t"])
+def test_score_strata_reads_other_delimiters(tmp_path, delimiter):
+    _, outcome_of, sheet, key = v2_sheet(tmp_path, {"not_supported": 4, "supported": 6})
+    filled = fill(sheet, outcome_of, {"rejected": 3})
+    with sheet.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=referee_audit.STRATA_FIELDS, delimiter=delimiter)
+        writer.writeheader()
+        writer.writerows(filled)
+    assert score_strata(sheet, key)["corrected"] == pytest.approx(0.3)
+
+
+def test_score_strata_names_a_cp1252_save_and_a_missing_header(tmp_path):
+    _, outcome_of, sheet, key = v2_sheet(tmp_path, {"supported": 3})
+    filled = fill(sheet, outcome_of, {})
+    text = sheet.read_text(encoding="utf-8-sig")
+    sheet.write_bytes(text.replace("First", "Caf\u00e9").encode("cp1252"))
+    with pytest.raises(ValueError, match="UTF-8"):
+        score_strata(sheet, key)
+    sheet.write_text(text.split("\n", 1)[1], encoding="utf-8")
+    with pytest.raises(ValueError, match="header"):
+        score_strata(sheet, key)
+    assert filled
+
+
+def test_passages_give_each_sources_url_and_stored_text(tmp_path):
+    eval_dir, _ = make_v2_eval(tmp_path, {"not_supported": 2, "supported": 2})
+    (tmp_path / "r1" / "pages").mkdir()
+    (tmp_path / "r1" / "pages" / "1.txt").write_text("alpha page", encoding="utf-8")
+    write_strata(*sample_strata(eval_dir), eval_dir / "audit.csv")
+    entries = ("\n" + (eval_dir / "audit_passages.md").read_text(encoding="utf-8")).split("\n## ")[1:]
+    stored = f"Stored text: {tmp_path.name}/r1/pages/1.txt"
+    assert len(entries) == 4
+    assert all("URL: https://a/1\n" + stored in e and "URL: https://a/2\nStored text: none" in e for e in entries)
+
+
+def strata_cli(tmp_path, monkeypatch):
+    from assistant import __main__ as cli
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
+    base = ["--config", str(Path(__file__).parent.parent / "assistant.toml"), "referee", "audit"]
+    return lambda *args: cli.main([*base, *map(str, args), "--strata"])
+
+
+def test_cli_strata_key_option_and_no_overwrite_of_a_key(tmp_path, monkeypatch, capsys):
+    eval_dir, outcome_of = make_v2_eval(tmp_path, {"supported": 6})
+    run = strata_cli(tmp_path, monkeypatch)
+    assert run("sample", eval_dir) == 0
+    sheet = eval_dir / "audit.csv"
+    fill(sheet, outcome_of, {})
+    renamed = sheet.rename(eval_dir / "mine.csv")
+    capsys.readouterr()
+    assert run("score", renamed) == 1
+    out = capsys.readouterr().out
+    assert "mine_key.json" in out and "--key" in out
+    assert run("score", renamed, "--key", eval_dir / "audit_key.json") == 0
+    capsys.readouterr()
+    assert run("sample", eval_dir) == 1   # the csv is gone, the key is not
+    assert "audit_key.json already exists" in capsys.readouterr().out and not sheet.exists()
+
+
+def test_cli_strata_warns_when_the_question_is_not_found(tmp_path, monkeypatch, capsys):
+    eval_dir, _ = make_v2_eval(tmp_path, {"supported": 3})
+    assert strata_cli(tmp_path, monkeypatch)("sample", eval_dir) == 0
+    assert "Warning: no question text for run r1" in capsys.readouterr().out
+
+
+def test_cli_strata_passages_carry_the_question_when_found(tmp_path, monkeypatch, capsys):
+    eval_dir, _ = make_v2_eval(tmp_path, {"supported": 3})
+    questions = tmp_path / "questions.toml"
+    questions.write_text('[[question]]\nid = "q"\ntext = "What holds?"\n', encoding="utf-8")
+    (eval_dir / "manifest.json").write_text(json.dumps({"bench": {"question_files": [str(questions)]}}),
+                                            encoding="utf-8")
+    assert strata_cli(tmp_path, monkeypatch)("sample", eval_dir) == 0
+    assert "Warning" not in capsys.readouterr().out
+    assert (eval_dir / "audit_passages.md").read_text(encoding="utf-8").count("Question: What holds?") == 3

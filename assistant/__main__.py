@@ -27,7 +27,7 @@
                                                             judge an eval's reports with the pinned referee
     python -m assistant referee audit sample runs/eval-<id> | score <labelled csv> runs/eval-<id>
                                                             hand-label a sample of the referee's verdicts; errors through corrected
-    python -m assistant referee audit sample runs/eval-<id> --strata | score <eval dir>/audit.csv --strata
+    python -m assistant referee audit sample runs/eval-<id> --strata | score <eval dir>/audit.csv --strata [--key FILE]
                                                             bench v2's audit: 40 sentences, rejected and accepted apart
     python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
            (v2: seal <csv> --round v2 [--reseal])
@@ -796,20 +796,29 @@ def _audit_strata(action: str, path: Path, args) -> int:
     labels, saved as numbers only under results/ for the scorecard."""
     if action == "sample":
         target = path / "audit.csv"
-        if target.exists():   # a second draw would blank Van's hand labels
-            print(f"Audit refused: {target} already exists; move it aside to draw a new sample")
-            return 1
+        for kept in (target, path / "audit_key.json"):   # hand labels, and the key they score against
+            if kept.exists():
+                print(f"Audit refused: {kept} already exists; move it aside to draw a new sample")
+                return 1
         kwargs = {key: value for key, value in (("n", args.n), ("seed", args.seed)) if value is not None}
         rows, key = referee_audit.sample_strata(path, **kwargs)
         if not rows:
             print("Audit refused: the draw has no statements, so nothing was written")
             return 1
         out = referee_audit.write_strata(rows, key, target)
+        unfound = sorted({row["run_id"] for row in rows if not row["_question"]})
+        if unfound:
+            print(f"Warning: no question text for run {', '.join(unfound)}; the passages file leaves it out")
         print(f"Wrote {len(rows)} statements to {out} (passages and key beside it; don't open the key). Fill "
               f"`label` with supported, not_supported or unclear, then run: "
               f"python -m assistant referee audit score {out} --strata")
         return 0
-    result = referee_audit.score_strata(path, path.with_name(f"{path.stem}_key.json"))
+    key = Path(args.key) if args.key else path.with_name(f"{path.stem}_key.json")
+    if not key.is_file():
+        print(f"Audit refused: no key file {key}; if the sheet was saved under another name, pass --key FILE "
+              "(the _key.json written with the sample)")
+        return 1
+    result = referee_audit.score_strata(path, key)
     saved = Path(REPO_ROOT) / scorecard.AUDIT_DIR / f"{result['eval_id']}.json"
     saved.parent.mkdir(parents=True, exist_ok=True)
     saved.write_text(json.dumps(result, indent=2), encoding="utf-8")
@@ -1850,6 +1859,7 @@ def main(argv: list[str] | None = None) -> int:
                      help="calibrate run --round v3 --look 2: why look 1 failed for a technical reason; "
                      "recorded in holdout_looks.csv")
     ref.add_argument("--strata", action="store_true", help="audit sample|score: bench v2's two-stratum audit")
+    ref.add_argument("--key", help="audit score --strata: the key file, for a sheet saved under another name")
     ref.add_argument("--look", type=int, help="calibrate run --split holdout, run|render --round v3: the look number "
                      "(1 or 2)")
     ref.add_argument("--kind", choices=("chat", "checker"), help="calibrate run: referee kind (default: the spec's)")

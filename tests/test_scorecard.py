@@ -1108,3 +1108,15 @@ def test_v2_refuses_an_audit_of_other_referee_scores(tmp_path):
     audit_file(tmp_path, "eval-a", raw=0.3)
     with pytest.raises(ScorecardRefused, match="audit"):
         build_cards([eval_dir], SPEC2, env={}, repo_root=tmp_path)
+
+
+@pytest.mark.parametrize("damage", [lambda d: json.dumps({k: v for k, v in d.items() if k != "ci_low"}),
+                                    lambda d: json.dumps({**d, "corrected": "x"}), lambda d: "[1]",
+                                    lambda d: "{not json"])
+def test_v2_refuses_a_damaged_audit_file(tmp_path, damage):
+    eval_dir = v2_eval(tmp_path)
+    audit_file(tmp_path, "eval-a")
+    path = tmp_path / "results" / "bench_v2_audit" / "eval-a.json"
+    path.write_text(damage(json.loads(path.read_text(encoding="utf-8"))), encoding="utf-8")
+    with pytest.raises(ScorecardRefused, match="eval-a.json"):
+        build_cards([eval_dir], SPEC2, env={}, repo_root=tmp_path)

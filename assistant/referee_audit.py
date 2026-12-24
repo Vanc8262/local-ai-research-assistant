@@ -13,6 +13,8 @@ stay in the eval folder under runs/; the key holds each row's stratum, so it is 
 from __future__ import annotations
 
 import csv
+import hashlib
+import io
 import json
 import random
 import re
@@ -21,13 +23,14 @@ from pathlib import Path
 from .evaluate import load_questions
 from .manifest import REPO_ROOT
 from .referee import ACCEPTED, NOT_CLAIMS, referee_passages, stored_source_text
-from .scorecard import BOOTSTRAP_N, SEED as BOOTSTRAP_SEED, _quantile
+from .scorecard import BOOTSTRAP_N as DRAWS, SEED as DRAW_SEED, _quantile
 
 FIELDS = ("audit_id", "run_id", "statement", "source", "weight", "label")
 LABELS = ("supported", "not_supported")
 STRATA_FIELDS = ("audit_id", "run_id", "statement", "source", "label")
 STRATA_LABELS = (*LABELS, "unclear")
 STRATA_SEED = 20261221
+DELIMITERS = (",", ";", "\t")   # Excel writes ";" or tabs in some locales
 NUMERIC_WEIGHT = 3
 _NUMERIC = re.compile(r'\d|"[^"]+"|\u201c[^\u201d]+\u201d|\b(?:January|February|March|April|May|June|July|'
                       r'August|September|October|November|December)\b')
@@ -173,7 +176,8 @@ def sample_strata(eval_dir: Path, n: int = 40, max_rejected: int = 20,
                   seed: int = STRATA_SEED) -> tuple[list[dict], dict]:
     """(shuffled rows without verdicts, key). Rejected sentences (outcome not_supported) up to
     max_rejected, the rest of n from the accepted ones. Labels and gaps are not claims; uncited and
-    broken_only are errors without a label; unclear ones are neither rejected nor accepted."""
+    broken_only are errors without a label; unclear ones are neither rejected nor accepted.
+    An n that would leave a non-empty stratum without a row is refused."""
     eval_dir = Path(eval_dir)
     judged = []
     for run_id, saved in _saved(eval_dir):
@@ -185,9 +189,12 @@ def sample_strata(eval_dir: Path, n: int = 40, max_rejected: int = 20,
     rejected = [j for j in judged if j[1]["outcome"] == "not_supported"]
     accepted = [j for j in judged if j[1]["outcome"] in ACCEPTED]
     rng = random.Random(seed)
-    taken = min(len(rejected), max_rejected, n)
+    taken = max(0, min(len(rejected), max_rejected, n))
+    others = max(0, min(len(accepted), n - taken))
+    if (rejected and not taken) or (accepted and not others):
+        raise ValueError(f"n={n} would leave a stratum with no sentences to label; use a larger n")
     drawn = [("rejected", *j) for j in rng.sample(rejected, taken)]
-    drawn += [("accepted", *j) for j in rng.sample(accepted, min(len(accepted), n - taken))]
+    drawn += [("accepted", *j) for j in rng.sample(accepted, others)]
     rng.shuffle(drawn)   # the order must not tell the strata apart
     rows, sources, strata = [], {}, {}
     for number, (stratum, run_id, st) in enumerate(drawn, start=1):
@@ -199,7 +206,7 @@ def sample_strata(eval_dir: Path, n: int = 40, max_rejected: int = 20,
         rows.append({"audit_id": audit_id, "run_id": run_id, "statement": st["text"], "source": "; ".join(cited),
                      "label": "", "_citations": st["citations"], "_query": st.get("judged_text") or st["text"],
                      "_run_dir": str(run_dir), "_question": _question(eval_dir, run_id)})
-        strata[audit_id] = {"run_id": run_id, "stratum": stratum}
+        strata[audit_id] = {"run_id": run_id, "stratum": stratum, "statement_sha256": _statement_hash(st["text"])}
     count = lambda outcome: sum(st["outcome"] == outcome for _, st in judged)
     key = {"eval_id": eval_dir.name, "seed": seed, "statements": len(judged), "uncited": count("uncited"),
            "broken_only": count("broken_only"), "rejected": len(rejected), "accepted": len(accepted),
@@ -223,9 +230,24 @@ def _question(eval_dir: Path, run_id: str) -> str:
     return ""
 
 
+def _stored_page(run_dir: Path, index: str) -> str:
+    """runs/<run_id>/pages/<index>.txt, or "none" when the run kept no page for the source."""
+    if not (run_dir / "pages" / f"{index}.txt").is_file():
+        return "none"
+    return f"{run_dir.resolve().parent.name}/{run_dir.name}/pages/{index}.txt"
+
+
 def _cell(text: str) -> str:
     """Excel would read a cell that starts like this as a formula."""
     return "'" + text if text.startswith(("=", "+", "-", "@")) else text
+
+
+def _statement_hash(text: str) -> str:
+    """The same for a statement and its sheet cell: line endings, outer spaces and the formula guard aside."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+    if text.startswith(("'=", "'+", "'-", "'@")):
+        text = text[1:]
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def write_strata(rows: list[dict], key: dict, out_csv: Path) -> Path:
@@ -246,7 +268,9 @@ def write_strata(rows: list[dict], key: dict, out_csv: Path) -> Path:
                 lines += [f"### [{index}] no such source", ""]
                 continue
             text = stored_source_text(run_dir, index, sources[index])
-            lines += [f"### [{index}] {sources[index].get('title', '')}", ""]
+            lines += [f"### [{index}] {sources[index].get('title', '')}", "",
+                      f"URL: {sources[index].get('url') or sources[index].get('link') or 'none'}",
+                      f"Stored text: {_stored_page(run_dir, index)}", ""]
             passages = referee_passages(row["_query"], sources[index], text) if text else ["(no stored source text)"]
             lines += [f"> {p.strip()}".replace("\n", "\n> ") + "\n" for p in passages]
     (out_csv.parent / f"{out_csv.stem}_passages.md").write_text("\n".join(lines), encoding="utf-8")
@@ -258,27 +282,47 @@ def write_strata(rows: list[dict], key: dict, out_csv: Path) -> Path:
     return out_csv
 
 
+def _labelled_rows(path: Path) -> list[dict]:
+    """The labelled sheet's rows, whichever delimiter Excel saved it with."""
+    try:
+        text = Path(path).read_bytes().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError(f"{Path(path).name} is not UTF-8 (Excel's plain CSV save writes cp1252); "
+                         "save it as 'CSV UTF-8' and score again") from None
+    needed = [name for name in STRATA_FIELDS if name != "source"]
+    for delimiter in DELIMITERS:
+        reader = csv.DictReader(io.StringIO(text, newline=""), delimiter=delimiter)
+        if set(needed) <= set(reader.fieldnames or ()):
+            return list(reader)
+    raise ValueError(f"{Path(path).name} has no header row naming {', '.join(needed)}; "
+                     "keep the first line as it was written")
+
+
 def score_strata(labelled_csv: Path, key_json: Path) -> dict:
-    """Raw and audit-corrected errors through, with a 95% interval from resampling the labelled rows
-    within each stratum. Every row of the key must be labelled; unclear labels are left out of the rates."""
+    """Raw and audit-corrected errors through, with a 95% interval. A partly labelled stratum's bad share
+    is drawn from Beta(bad + 0.5, good + 0.5), so it isn't zero wide when all its labels agree; a stratum
+    with every sentence labelled is fixed. The interval is stretched to contain the estimate if needed.
+    Every row of the key must be labelled; unclear labels are left out of the rates."""
     key = json.loads(Path(key_json).read_text(encoding="utf-8"))
     bad = {"rejected": [], "accepted": []}   # per stratum, whether each labelled row is in truth an error
     seen, unclear = set(), 0
-    with Path(labelled_csv).open(newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
-            audit_id = (row.get("audit_id") or "").strip()
-            drawn = key["rows"].get(audit_id)
-            if drawn is None or audit_id in seen or row.get("run_id") != drawn["run_id"]:
-                raise ValueError(f"{audit_id or '(no audit_id)'}: not a row of this sample, or there twice; "
-                                 "do not edit the audit_id and run_id columns")
-            seen.add(audit_id)
-            label = (row.get("label") or "").strip().lower()
-            if label not in STRATA_LABELS:
-                raise ValueError(f"{audit_id}: label must be supported, not_supported or unclear, not {label!r}")
-            if label == "unclear":
-                unclear += 1
-            else:
-                bad[drawn["stratum"]].append(label == "not_supported")
+    for row in _labelled_rows(labelled_csv):
+        audit_id = (row.get("audit_id") or "").strip()
+        drawn = key["rows"].get(audit_id)
+        if drawn is None or audit_id in seen or row.get("run_id") != drawn["run_id"]:
+            raise ValueError(f"{audit_id or '(no audit_id)'}: not a row of this sample, or there twice; "
+                             "do not edit the audit_id and run_id columns")
+        seen.add(audit_id)
+        if _statement_hash(row.get("statement") or "") != drawn["statement_sha256"]:
+            raise ValueError(f"{audit_id}: the statement is not the one sampled; do not edit that column "
+                             "(save as 'CSV UTF-8' to keep its characters)")
+        label = (row.get("label") or "").strip().lower()
+        if label not in STRATA_LABELS:
+            raise ValueError(f"{audit_id}: label must be supported, not_supported or unclear, not {label!r}")
+        if label == "unclear":
+            unclear += 1
+        else:
+            bad[drawn["stratum"]].append(label == "not_supported")
     missing = sorted(set(key["rows"]) - seen)
     if missing:
         raise ValueError(f"rows missing from the sheet, so unlabelled: {', '.join(missing)}")
@@ -287,14 +331,22 @@ def score_strata(labelled_csv: Path, key_json: Path) -> dict:
         raise ValueError(f"no supported or not_supported label among the {' or '.join(empty) or 'drawn'} "
                          "sentences, so there is no rate to correct with")
 
-    def corrected(draw) -> float:
-        errors = key["uncited"] + key["broken_only"]
-        errors += sum(key[name] * sum(draw(found)) / len(found) for name, found in bad.items() if found)
+    def corrected(shares: dict) -> float:
+        errors = key["uncited"] + key["broken_only"] + sum(key[name] * share for name, share in shares.items())
         return errors / key["statements"]
 
-    rng = random.Random(BOOTSTRAP_SEED)
-    means = sorted(corrected(lambda found: rng.choices(found, k=len(found))) for _ in range(BOOTSTRAP_N))
+    shares = {name: sum(found) / len(found) for name, found in bad.items() if found}
+    estimate = corrected(shares)
+    rng = random.Random(DRAW_SEED)
+
+    def drawn_share(name: str) -> float:
+        found = bad[name]
+        if len(found) == key[name]:   # every sentence of the stratum was labelled
+            return shares[name]
+        return rng.betavariate(sum(found) + 0.5, len(found) - sum(found) + 0.5)
+
+    draws = sorted(corrected({name: drawn_share(name) for name in shares}) for _ in range(DRAWS))
     return {"eval_id": key["eval_id"],
             "raw": (key["uncited"] + key["broken_only"] + key["rejected"]) / key["statements"],
-            "corrected": corrected(lambda found: found),
-            "ci_low": _quantile(means, 0.025), "ci_high": _quantile(means, 0.975), "n": len(seen), "unclear": unclear}
+            "corrected": estimate, "ci_low": min(estimate, _quantile(draws, 0.025)),
+            "ci_high": max(estimate, _quantile(draws, 0.975)), "n": len(seen), "unclear": unclear}

@@ -70,6 +70,7 @@ V2_COLUMNS = ("supported", "supported_together", "not_supported", "uncited", "br
 SEARCH_COLUMNS = ("searches", "fallback_searches")
 COUNT_KEYS = (*V2_COLUMNS, *SEARCH_COLUMNS, "no_report")
 AUDIT_DIR = "results/bench_v2_audit"   # <eval_id>.json: `referee audit score --strata`
+AUDIT_NUMBERS = ("raw", "corrected", "ci_low", "ci_high", "n", "unclear")
 RAW_DECIDES = "The raw number decides the pass."
 
 
@@ -468,7 +469,13 @@ def _audit(eval_dir: Path, errors_through: float | None, root: Path) -> dict | N
     path = Path(root) / AUDIT_DIR / f"{Path(eval_dir).name}.json"
     if not path.is_file():
         return None
-    audit = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        audit = json.loads(path.read_text(encoding="utf-8"))
+        if not all(isinstance(audit[key], (int, float)) for key in AUDIT_NUMBERS):
+            raise TypeError
+    except (ValueError, KeyError, TypeError):
+        raise ScorecardRefused(f"{path.name} in {AUDIT_DIR} is damaged; run `referee audit score --strata` "
+                               "again") from None
     if errors_through is None or abs(audit["raw"] - errors_through) > 1e-9:
         raise ScorecardRefused(f"{Path(eval_dir).name}: the audit in {AUDIT_DIR} was made from other referee "
                                "scores (its raw errors through differs); draw and label a new sample")
