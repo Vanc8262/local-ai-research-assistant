@@ -1,0 +1,71 @@
+# Research bench v2: not frozen yet. Design: docs/superpowers/specs/2026-12-23-bench-v2-design.md.
+#
+# v2 keeps v1's referee, threshold, pass line, fit limits and candidates. It turns on the sentence rules of
+# scoring 2 (assistant/scoring.py), the gaps section and the Tavily fallback, and has 50 test questions.
+# The four rules in the header of bench_v1.toml hold here too. v1 and v2 scores are never compared.
+#
+# The freeze needs Van's yes and every check in scripts/bench_v2_checks.py passed. It fills in:
+#   - frozen and frozen_on;
+#   - the three measured_* fields of [referee], from the `pairs` check (results/bench_v2_checks/pairs.md);
+#   - a [pins] table with:
+#       llama_cpp_build and commands: from "server" in the manifest.json of a check 6 dev run. commands has
+#         one line per model (both candidates and the referee), copied from server.commands_resolved.
+#         llama-swap must have been started with scripts/start_llama_swap.ps1, which saves the draft
+#         arguments that the resolved Qwen command needs.
+#       question_files: path = hash for each file under [questions]. The hash comes from
+#         assistant.bench_spec.question_file_hash, not sha256sum: it reads CRLF as LF, so it is the same
+#         on Windows and Linux.
+#       seed = 20261221, detail_check = 5, remark_rule = 2, splitter = 2.
+#
+# A referee pass means the referee accepted the report, not that every sentence is true.
+
+version = 2
+frozen = false
+frozen_on = ""
+runs = 1
+search = "searxng"
+tavily_fallback = true    # Tavily tops up a public search that comes back thin; a private one never leaves the PC
+gaps_section = true       # local writers list what the sources lack under "## Not found in the sources"
+scoring = 2               # assistant/scoring.py
+matcher_version = 1       # as v1: version 2 changed 2 of 588 facts, and one of those looks wrong
+
+[questions]
+dev = ["evals/research_questions.toml", "evals/heldout_questions.toml"]
+test = ["evals/bench_test_questions.toml", "evals/bench_v2_test_questions.toml"]
+
+# The same referee as v1: its file, threshold and context don't change, and neither do the calibration
+# minimums, which the calibration code still reads. Only the prompt hash differs, because it covers scoring 2's rules.
+[referee]
+tier = "referee-minicheck"
+gguf_env = "MINICHECK_GGUF"
+sha256 = "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+prompt_version = 3
+prompt_hash = "142ab284a177fd5497495fe2324750189f5a39a155696490d7873aefdd581c6b"  # assistant.referee.prompt_hash_for(2)
+kind = "checker"
+checker_format = "minicheck"
+checker_context = "doc_prefix"
+threshold = 0.219902
+max_referee_failed = 0.02
+min_supported_recall = 0.90
+min_not_supported_recall = 0.85
+measured_supported_recall = 0.0       # not measured yet under scoring 2
+measured_not_supported_recall = 0.0
+measured_on = ""
+
+[candidates.gemma-e4b]
+tier = "local"
+gguf_env = "GEMMA_GGUF"
+
+[candidates.qwen-9b]
+tier = "local-backup"
+gguf_env = "QWEN_GGUF"
+
+[fit]
+min_free_ram_mb = 2048
+max_report_minutes = 60
+max_error_share = 0.10
+context = 32768
+
+[pass_line]
+min_facts_right = 0.75
+max_errors_through = 0.10

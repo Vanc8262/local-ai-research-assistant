@@ -234,7 +234,7 @@ def test_commands_resolved_of_the_shipped_config(tmp_path):
     text = (REPO_ROOT / "services" / "llama-swap" / "config.yaml").read_text(encoding="utf-8")
     command = _resolved(tmp_path, text, {"QWEN_DRAFT_ARGS": "-np 1"})
     assert command == ('"${env.LLAMA_SERVER}" --host 127.0.0.1 --port ${PORT} -m "${env.QWEN_GGUF}" -c 32768 '
-                       '-ngl 99 -lm mmap -cram 0 -np 1 -kvu -fa auto -t 4 --no-mmproj -np 1')
+                       '-ngl 99 -lm none -cram 0 -np 1 -kvu -fa auto -t 4 --no-mmproj -np 1')
 
 
 def test_a_failed_draft_args_write_does_not_stop_the_start_script():
