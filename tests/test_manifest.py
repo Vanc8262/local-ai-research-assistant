@@ -1,3 +1,5 @@
+import pytest
+
 from assistant.config import Settings, Tier
 import json
 
@@ -118,3 +120,65 @@ def test_server_info_fetches_logs_after_props(tmp_path):
         return "draft acceptance 0.7"
     info = server_info(settings, fetch_props=props, config_path=tmp_path / "none.yaml", fetch_logs=logs)
     assert order == ["props", "logs"] and info["llama_cpp_build"] == "b1" and info["draft_lines"]
+
+
+MACRO_YAML = '''macros:
+  server: '"${env.LLAMA_SERVER}" --host 127.0.0.1 --port ${PORT}'
+  lean: "-ngl 99 -lm mmap ${slots}"   # nested
+  slots: -np 1   # unquoted
+
+models:
+  "qwen3.5-9b":
+    cmd: |
+      ${server}   -m "${env.QWEN_GGUF}"
+      ${lean} ${env.QWEN_DRAFT_ARGS} ${nowhere}
+'''
+
+
+def _resolved(tmp_path, yaml=MACRO_YAML, env=None):
+    from assistant.manifest import server_info
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml, encoding="utf-8")
+    info = server_info(_settings(tmp_path), fetch_props=lambda url: {}, config_path=config,
+                       fetch_logs=lambda url: "", env=env or {})
+    return info["commands_resolved"]["qwen3.5-9b"]
+
+
+def test_commands_resolved_fills_macros_and_the_draft_args(tmp_path):
+    env = {"QWEN_DRAFT_ARGS": "--model-draft D:\\models\\mtp\\d.gguf --spec-type draft-mtp",
+           "QWEN_GGUF": "D:\\models\\q.gguf"}
+    command = _resolved(tmp_path, env=env)
+    assert command == ('"${env.LLAMA_SERVER}" --host 127.0.0.1 --port ${PORT} -m "${env.QWEN_GGUF}" -ngl 99 '
+                       '-lm mmap -np 1 --model-draft d.gguf --spec-type draft-mtp ${nowhere}')
+    assert "${env.QWEN_DRAFT_ARGS}" in _resolved(tmp_path)   # not set: stays as written
+    changed = _resolved(tmp_path, MACRO_YAML.replace("-lm mmap", "-lm none"), env)
+    assert changed != command and "-lm none" in changed
+
+
+@pytest.mark.parametrize("args, expected", [
+    ("-m C:\\Users\\Jane Doe\\my models\\a.gguf -np 1", "-m a.gguf -np 1"),
+    ('-m "C:\\Users\\Jane Doe\\a b.gguf" -np 1', '-m "a b.gguf" -np 1'),
+    ("-m 'C:\\Users\\Jane Doe\\a.gguf' -np 1", "-m 'a.gguf' -np 1"),
+    ("--model-draft=C:\\Users\\O'Brien\\a.gguf", "--model-draft=a.gguf"),
+    ("-m /home/janedoe/models/a.gguf --jinja", "-m a.gguf --jinja"),
+    ("-m \\\\nas\\janedoe\\a.gguf", "-m a.gguf"),
+    ("--slot-save-path D:/janedoe/slots/", "--slot-save-path slots"),
+    ("--api-key abc/def+janedoe -np 1", "--api-key *** -np 1"),
+    ('--hf-token="janedoe secret"', "--hf-token=***"),
+    ("--x hf_janedoe1234567890", "--x ***"),
+    ("--x 0123456789abcdef0123456789abcdefjanedoe", "--x ***"),
+    ("-ot per_layer_token_embd=CPU --reasoning-tokens 512", "-ot per_layer_token_embd=CPU --reasoning-tokens 512"),
+])
+def test_commands_resolved_holds_no_folder_name_or_key(tmp_path, args, expected):
+    yaml = 'models:\n  "qwen3.5-9b":\n    cmd: |\n      ${env.QWEN_DRAFT_ARGS}\n'
+    command = _resolved(tmp_path, yaml, {"QWEN_DRAFT_ARGS": args})
+    assert command == expected
+    assert "jane" not in command.lower() and "O'Brien" not in command
+
+
+def test_commands_resolved_of_the_shipped_config(tmp_path):
+    from assistant.manifest import REPO_ROOT
+    text = (REPO_ROOT / "services" / "llama-swap" / "config.yaml").read_text(encoding="utf-8")
+    command = _resolved(tmp_path, text, {"QWEN_DRAFT_ARGS": "-np 1"})
+    assert command == ('"${env.LLAMA_SERVER}" --host 127.0.0.1 --port ${PORT} -m "${env.QWEN_GGUF}" -c 32768 '
+                       '-ngl 99 -lm mmap -cram 0 -np 1 -kvu -fa auto -t 4 --no-mmproj -np 1')

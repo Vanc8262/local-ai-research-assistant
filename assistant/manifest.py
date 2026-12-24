@@ -121,8 +121,63 @@ def refresh_run_facts(settings: Settings, manifest: dict, run_ids: list[str], ti
         manifest.setdefault("server", {})["draft_lines"] = server_draft_lines(used.base_url)
 
 
+DRAFT_ARGS = "${env.QWEN_DRAFT_ARGS}"
+MACRO = re.compile(r"\$\{([\w.-]+)\}")
+# A flag whose value is a secret; the name has to end so, or --reasoning-tokens would count.
+SECRET_FLAG = re.compile(r"""(?i)(?<!\S)(--?[\w-]*(?:api-?key|token|secret|password)|-hft)([ =]+)("[^"]*"|'[^']*'|\S+)""")
+# Something shaped like a key: a known prefix, or a long run of letters and digits with no dot or slash.
+SECRET_WORD = re.compile(r"""(?<![^\s="'])(?:(?:sk-|hf_|ghp_|github_pat_|gsk_|xai-|tvly-|AIza)[\w+-]{8,}"""
+                         r"""|(?=[\w+-]*\d)(?=[\w+-]*[A-Za-z])[A-Za-z0-9_+]{32,})(?![^\s"'])""")
+QUOTED = re.compile(r""""[^"]*"|(?<![^\s=])'[^']*'(?!\S)""")
+# An unquoted path may hold spaces, so it runs up to the next flag or quote: too much is cut rather
+# than a folder name left behind.
+BARE_PATH = re.compile(r"""(?<![^\s"])((?:--?[\w-]+=)?)([^\s"]*[\\/](?:(?!\s--?[A-Za-z])[^"])*)""")
+
+
+def _file_name(path: str) -> str:
+    return re.split(r"[\\/]", path.rstrip().rstrip("\\/"))[-1]
+
+
+def _public_command(command: str) -> str:
+    """The command with secrets masked and every file path cut to its file name: the repo is public."""
+    command = SECRET_WORD.sub("***", SECRET_FLAG.sub(r"\1\2***", command))
+    command = QUOTED.sub(lambda m: m[0][0] + _file_name(m[0][1:-1]) + m[0][0]
+                         if re.search(r"[\\/]", m[0]) else m[0], command)
+    return BARE_PATH.sub(lambda m: m[1] + _file_name(m[2]), command)
+
+
+def _macros(text: str) -> dict[str, str]:
+    """llama-swap's `macros:` block: one `  name: value` per line, the value quoted or not."""
+    block = re.search(r"^macros:[ \t]*\n((?:(?:[ \t#].*)?\n)+)", text, re.MULTILINE)
+    found = {}
+    for name, value in re.findall(r"^  ([\w.-]+):[ \t]*(.*)$", block[1] if block else "", re.MULTILINE):
+        quoted = re.match(r"""'((?:[^']|'')*)'|"([^"]*)\"""", value)
+        if quoted:
+            found[name] = quoted[1].replace("''", "'") if quoted[1] is not None else quoted[2]
+        else:
+            found[name] = re.split(r"\s#", value)[0].strip()
+    return found
+
+
+def resolve_command(command: str, macros: dict[str, str], env) -> str:
+    """The command as llama-swap would run it, fit to publish: macros filled in (nested ones too),
+    QWEN_DRAFT_ARGS from the environment, spaces collapsed. What can't be filled stays as written."""
+    for _ in range(len(macros) + 1):   # enough for any nesting; a macro naming itself stops here
+        command = MACRO.sub(lambda m: macros.get(m[1], m[0]), command)
+    if env.get("QWEN_DRAFT_ARGS"):
+        command = command.replace(DRAFT_ARGS, env["QWEN_DRAFT_ARGS"])
+    return _public_command(" ".join(command.split()))
+
+
+def unfilled_macros(command: str) -> list[str]:
+    """The macros a resolved command still holds that change what runs. ${PORT} and the other
+    ${env.X} paths are llama-swap's to fill."""
+    return [m[0] for m in MACRO.finditer(command)
+            if m[0] == DRAFT_ARGS or not (m[1] == "PORT" or m[1].startswith("env."))]
+
+
 def server_info(settings: Settings, tier_name: str | None = None, fetch_props=None,
-                config_path: Path | None = None, fetch_logs=None) -> dict:
+                config_path: Path | None = None, fetch_logs=None, env=os.environ) -> dict:
     """The llama.cpp build that serves the tier the run uses (llama-server's /props via llama-swap,
     as in bench_spec.served_model_path) and the llama-swap launch command of each local model.
     Only that one tier is probed: the request loads its model, and probing more would swap models
@@ -151,7 +206,10 @@ def server_info(settings: Settings, tier_name: str | None = None, fetch_props=No
     for name, cmd in re.findall(r'^  "?([^"\n:]+)"?:\n    cmd: \|\n((?:      .*\n?)+)', text, re.MULTILINE):
         if any(t.model == name for t in local):
             commands[name] = cmd.strip()
-    return {"llama_cpp_build": build, "commands": commands, "draft_lines": draft_lines}
+    macros = _macros(text)
+    resolved = {name: resolve_command(cmd, macros, env) for name, cmd in commands.items()}
+    return {"llama_cpp_build": build, "commands": commands, "draft_lines": draft_lines,
+            **({"commands_resolved": resolved} if resolved else {})}
 
 
 def build_manifest(settings: Settings, *, modes: list[str], runs: int, question_ids: list[str],
@@ -181,7 +239,7 @@ def build_manifest(settings: Settings, *, modes: list[str], runs: int, question_
         "runs": runs,
         "questions": question_ids,
         "gguf": gguf_files(env, hash_files),
-        "server": server_info(settings, server_tier, fetch_props, llama_swap_config, fetch_logs),
+        "server": server_info(settings, server_tier, fetch_props, llama_swap_config, fetch_logs, env),
         "seed": settings.seed,
     }
     if questions_path and Path(questions_path).is_file():

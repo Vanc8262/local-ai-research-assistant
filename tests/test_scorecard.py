@@ -832,3 +832,23 @@ def test_check_error_share_is_unknown_without_the_column(tmp_path):
     (out / "summary.csv").write_text("\n".join(kept) + "\n", encoding="utf-8")
     (old,), _ = build_cards([out], SPEC, env={})
     assert old.check_error_share is None
+
+
+def test_scorecard_refuses_a_test_eval_that_breaks_a_pin(tmp_path):
+    from assistant.bench_spec import Pins
+    from assistant.detail_check import DETAIL_CHECK_VERSION
+    from assistant.remarks import REMARK_RULE_VERSION
+    fine = make_eval(tmp_path, "eval-a", questions(2), split="test")
+    path = fine / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest.update(seed=1, tiers={"local": {"model": "gemma"}},
+                    server={"llama_cpp_build": "b1", "commands_resolved": {"gemma": "srv"}})
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    pins = Pins("b1", 1, dict(manifest["bench"]["question_files"]), {"gemma": "srv"}, DETAIL_CHECK_VERSION,
+                REMARK_RULE_VERSION, 1)
+    args = dict(env={}, committed_ledger=committed("eval-a"))
+    assert build_cards([fine], replace(SPEC, pins=pins), **args)[0]
+    with pytest.raises(ScorecardRefused, match="eval-a: llama.cpp build: pinned b2, found b1"):
+        build_cards([fine], replace(SPEC, pins=replace(pins, llama_cpp_build="b2")), **args)
+    with pytest.raises(ScorecardRefused, match="not pinned"):
+        build_cards([fine], replace(SPEC, pins=replace(pins, commands={"other": "srv"})), **args)

@@ -27,8 +27,8 @@ shown as a reference, not ranked.
 
 The scorecard refuses to mix bench versions or splits, refuses a run the referee hasn't fully
 judged or judged with another prompt or referee file, and an eval whose question files changed
-after it ran. On the test split it also refuses an eval whose tree wasn't clean, that has no
-referee.csv, or whose attempt isn't in the committed ledger at HEAD; the caller then marks each
+after it ran. On the test split it also refuses an eval whose tree wasn't clean, that breaks one of
+the spec's [pins], that has no referee.csv, or whose attempt isn't in the committed ledger at HEAD; the caller then marks each
 attempt passed or missed, so the result is written only for an attempt that can no longer be quietly
 undone. An attempt the ledger already holds as "error" stays "error", and its card shows
 "error (scored passed|missed)".
@@ -44,7 +44,8 @@ import statistics
 from dataclasses import dataclass
 from pathlib import Path
 
-from .bench_spec import REFEREE_CAVEAT, BenchSpec, PassLine, normal_hash, question_file_problems
+from .bench_spec import (REFEREE_CAVEAT, BenchSpec, PassLine, normal_hash, pin_problems,
+                         question_file_problems)
 from .referee import PROMPT_HASH, describe, setup_hash
 from .fit import _number, fit_failures, report_seconds
 from .ledger import committed_eval_ids
@@ -474,6 +475,12 @@ def build_cards(eval_dirs: list[Path], spec: BenchSpec, *, env=os.environ, commi
                                 "results/bench_ledger.csv first")
         problems += [f"{name}: {p}" for p in question_file_problems(bench, Path(repo_root or REPO_ROOT))]
         problems += _referee_problems(eval_dir, spec, test)
+        if test and spec.pins:
+            ref = spec.candidates.get(bench.get("candidate", ""))
+            model = ((manifest.get("tiers") or {}).get(ref.tier) or {}).get("model") if ref else None
+            problems += [f"{name}: {p}" for p in pin_problems(
+                spec, server=manifest.get("server") or {}, seed=manifest.get("seed"),
+                question_hashes=bench.get("question_files") or {}, models=[model] if model else [])]
     if problems:
         raise ScorecardRefused("\n".join(problems))
     cards, reference = [], []

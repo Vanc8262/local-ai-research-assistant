@@ -21,9 +21,11 @@ from pathlib import Path, PureWindowsPath
 import httpx
 
 from .config import Tier
-from .manifest import sha256_file
+from .detail_check import DETAIL_CHECK_VERSION
+from .manifest import sha256_file, unfilled_macros
 from .matcher import MATCHER_VERSIONS
-from .scoring import SCORING_VERSIONS
+from .remarks import REMARK_RULE_VERSION
+from .scoring import REMARK_RULE_V2, SCORING_VERSIONS, SPLITTER_VERSION
 
 REFEREE_CAVEAT = "A referee pass means the referee accepted the report, not that every sentence is true."
 SPLITS = ("dev", "test")
@@ -73,6 +75,18 @@ class PassLine:
 
 
 @dataclass
+class Pins:
+    """[pins]: what a run must match, on top of the referee pin. A frozen spec from version 2 needs it."""
+    llama_cpp_build: str
+    seed: int
+    question_files: dict[str, str]   # path (from the repo root) -> sha256
+    commands: dict[str, str]         # model -> llama-swap command, as the manifest's commands_resolved
+    detail_check: int
+    remark_rule: int
+    splitter: int
+
+
+@dataclass
 class BenchSpec:
     version: int
     frozen: bool
@@ -88,6 +102,7 @@ class BenchSpec:
     matcher_version: int = 1   # assistant/matcher.py; bench v1 stays on 1
     scoring: int = 1           # assistant/scoring.py, the referee's sentence rules; bench v1 stays on 1
     gaps_section: bool = False   # [research] gaps_section for the run; bench v1 stays off
+    pins: Pins | None = None
 
 
 def _section(data: Mapping, name: str) -> Mapping:
@@ -137,6 +152,69 @@ def normal_hash(value) -> str:
     return str(value or "").strip().lower()
 
 
+def _load_pins(table: Mapping) -> Pins:
+    pins = _build(Pins, table, "[pins]")
+    for field in fields(Pins):
+        value = getattr(pins, field.name)
+        if field.name in ("question_files", "commands"):
+            good = (isinstance(value, Mapping) and bool(value)
+                    and all(isinstance(v, str) and v.strip() for v in value.values()))
+            what = "a table of strings, not empty"
+        elif field.name == "llama_cpp_build":
+            good, what = isinstance(value, str) and bool(value.strip()), "a string, not empty"
+        else:
+            good, what = type(value) is int, "a whole number"
+        if not good:
+            raise BenchSpecError(f"bench spec: [pins] {field.name} must be {what}, not {value!r}")
+    return pins
+
+
+def pin_problems(spec: BenchSpec, *, server: Mapping, seed: int, question_hashes: Mapping,
+                 models: tuple | list = ()) -> list[str]:
+    """One sentence for each thing a run differs in from spec.pins (none without [pins]). server: the
+    manifest's "server" block; question_hashes: path -> sha256 of the question files the run read;
+    models: the models that must have a pinned command (the candidate's)."""
+    pins = spec.pins
+    if pins is None:
+        return []
+    problems = []
+    build = server.get("llama_cpp_build") or ""
+    if not build:
+        problems.append(f"llama.cpp build: pinned {pins.llama_cpp_build}, but the server's build could not be read")
+    elif build != pins.llama_cpp_build:
+        problems.append(f"llama.cpp build: pinned {pins.llama_cpp_build}, found {build}")
+    if seed != pins.seed:
+        problems.append(f"seed: pinned {pins.seed}, found {'no seed set' if seed is None else seed}")
+    pinned_files = {name.replace("\\", "/"): sha for name, sha in pins.question_files.items()}
+    for name, sha in question_hashes.items():
+        pinned = pinned_files.get(name.replace("\\", "/"))
+        if pinned is None:
+            problems.append(f"question file {name} is not pinned (found sha256 {sha})")
+        elif normal_hash(pinned) != normal_hash(sha):
+            problems.append(f"question file {name}: pinned sha256 {normal_hash(pinned)}, found {normal_hash(sha)}")
+    commands = server.get("commands_resolved") or {}
+    for model, command in pins.commands.items():
+        pinned, found = " ".join(command.split()), commands.get(model)
+        unfilled = unfilled_macros(found or "")
+        if found is None:
+            problems.append(f"llama-swap command of {model}: pinned '{pinned}', found none")
+        elif unfilled:
+            problems.append(f"llama-swap command of {model} still holds {', '.join(unfilled)}, so what runs is "
+                            f"unknown: pinned '{pinned}', found '{found}'")
+        elif found != pinned:
+            problems.append(f"llama-swap command of {model}: pinned '{pinned}', found '{found}'")
+    problems += [f"llama-swap command of {model} is not pinned (found '{commands.get(model, 'none')}')"
+                 for model in models if model not in pins.commands]
+    v2 = spec.scoring == 2
+    from .referee import DETAIL_CHECK_V2   # referee imports this module
+    for name, found in (("detail_check", DETAIL_CHECK_V2 if v2 else DETAIL_CHECK_VERSION),
+                        ("remark_rule", REMARK_RULE_V2 if v2 else REMARK_RULE_VERSION),
+                        ("splitter", SPLITTER_VERSION if v2 else 1)):
+        if found != getattr(pins, name):
+            problems.append(f"{name} version: pinned {getattr(pins, name)}, found {found}")
+    return problems
+
+
 def load_bench(path: str | Path) -> BenchSpec:
     with Path(path).open("rb") as handle:
         data = tomllib.load(handle)
@@ -164,6 +242,8 @@ def load_bench(path: str | Path) -> BenchSpec:
         if type(data["gaps_section"]) is not bool:
             raise BenchSpecError(f"bench spec: gaps_section must be true or false, not {data['gaps_section']!r}")
         top["gaps_section"] = data["gaps_section"]
+    if "pins" in data:
+        top["pins"] = _load_pins(_section(data, "pins"))
     spec = BenchSpec(
         questions={split: list(paths) for split, paths in questions.items()},
         referee=_build(RefereePin, _section(data, "referee"), "[referee]"),
@@ -193,6 +273,8 @@ def load_bench(path: str | Path) -> BenchSpec:
                              "(assistant.referee.prompt_hash_for(scoring))")
     if spec.frozen and not str(spec.referee.measured_on).strip():
         raise BenchSpecError("bench spec: frozen = true needs the referee's measured error rates in [referee]")
+    if spec.frozen and spec.version >= 2 and spec.pins is None:
+        raise BenchSpecError("bench spec: frozen = true needs a [pins] section from version 2 on")
     return spec
 
 

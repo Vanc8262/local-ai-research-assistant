@@ -76,10 +76,10 @@ from .runlog import RunLog, new_run_id, read_run
 from .search import SearchError, search
 from .repair import RepairError, repair_run
 from .bench_spec import (REFEREE_CAVEAT, BenchSpecError, candidate_key, check_referee_kind, check_referee_pin,
-                         check_served_model, load_bench, normal_hash, served_model_path)
+                         check_served_model, load_bench, normal_hash, pin_problems, served_model_path)
 from .ledger import (DEFAULT_LEDGER, AttemptFinal, RetestLimit, check_attempt, finish_attempt, finish_attempts,
                      read_ledger, record_attempt)
-from .manifest import REPO_ROOT, _git, sha256_file
+from .manifest import REPO_ROOT, _git, server_info, sha256_file
 from .detail_check import DETAIL_CHECK_VERSION
 from .remarks import REMARK_RULE_VERSION
 from .referee import (PROMPT_HASH, PROMPT_VERSION, check_prompt, describe, prompt_hash_for, score_eval,
@@ -429,8 +429,9 @@ def _bench_plan(settings, args) -> dict:
     setting, so a frozen bench can't be overridden by a flag. The test split also needs a frozen,
     committed spec whose referee prompt is this code's, the committed ledger, a clean tree at a commit
     (the candidate key names it), the candidate's GGUF, the pinned referee, and room under the retest
-    cap; last, llama-swap must serve the candidate GGUF that was hashed (on dev a mismatch, or no
-    answer, is only a warning). Cheap checks run first."""
+    cap; llama-swap must serve the candidate GGUF that was hashed (on dev a mismatch, or no
+    answer, is only a warning); last, the spec's [pins] (a warning too, except for a frozen spec on the
+    test split or preflight). Cheap checks run first."""
     for flag, value in (("--questions", args.questions), ("--runs", args.runs)):
         if value is not None:
             raise BenchRefused(f"{flag} comes from the bench spec; leave it out with --bench")
@@ -538,6 +539,13 @@ def _bench_plan(settings, args) -> dict:
              "ledger": ledger_rel if test else None,
              "search": {"tavily_fallback": _bench_fallback(spec, args), "snapshot": snapshot},
              "retest_reason": (getattr(args, "retest_reason", "") or "").strip()}
+    if spec.pins:
+        problems = pin_problems(spec, server=server_info(settings, ref.tier), seed=settings.seed,
+                                question_hashes=bench["question_files"], models=[tier.model])
+        if problems and spec.frozen and (test or pre):
+            raise BenchRefused("this run doesn't match the spec's [pins]:\n  " + "\n  ".join(problems))
+        for problem in problems:
+            print(f"Warning: {problem}")
     return {"spec": spec, "tier": ref.tier, "questions": questions, "modes": modes, "test": test,
             "commit": commit, "bench": bench, "preflight": pre}
 

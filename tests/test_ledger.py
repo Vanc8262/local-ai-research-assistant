@@ -694,3 +694,52 @@ def test_bench_takes_gaps_section_from_the_spec_not_the_config(bench):
     config.write_text(config.read_text(encoding="utf-8") + "\n[research]\ngaps_section = true\n", encoding="utf-8")
     assert bench("--candidate", "gemma-e4b", "--split", "dev") == 0
     assert bench.calls[-1]["settings"].research.gaps_section is False
+
+
+# --- pins ----------------------------------------------------------------------------------
+
+def _pinned_bench(bench, monkeypatch, *argv, frozen=True, build="b1"):
+    """A version 2 spec with [pins] for the fake server; `build` is what the server reports."""
+    from assistant import referee
+    from assistant.remarks import REMARK_RULE_VERSION
+    monkeypatch.setattr(cli, "server_info", lambda settings, tier, **kw: {
+        "llama_cpp_build": build, "commands_resolved": {"gemma": "srv -lm mmap"}})
+    hashes = ", ".join(f'"evals/{n}.toml" = "'
+                       f'{sha256_file(bench.repo / "evals" / (n + ".toml"))}"' for n in ("dev_a", "dev_b", "test"))
+    path = bench.repo / "evals" / "bench.toml"
+    config = bench.tmp / "assistant.toml"
+    config.write_text(config.read_text(encoding="utf-8") + "\n[run]\nseed = 5\n", encoding="utf-8")
+    pins = (f'\n[pins]\nllama_cpp_build = "b1"\nseed = 5\n'
+            f'question_files = {{ {hashes} }}\ncommands = {{ gemma = "srv -lm mmap" }}\n'
+            f"detail_check = {referee.DETAIL_CHECK_VERSION}\nremark_rule = {REMARK_RULE_VERSION}\nsplitter = 1\n")
+    real = cli.load_bench
+
+    def load(spec_path):   # the fixture writes the spec, then main loads it
+        text = path.read_text(encoding="utf-8")
+        if "[pins]" not in text:
+            path.write_text(text.replace("version = 1", "version = 2", 1) + pins, encoding="utf-8")
+        return real(spec_path)
+    monkeypatch.setattr(cli, "load_bench", load)
+    return bench(*argv, frozen=frozen)
+
+
+def test_matching_pins_let_the_test_split_run(bench, monkeypatch, capsys):
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "test") == 0
+    assert len(bench.calls) == 1 and "Warning" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("split", [["--split", "test"], ["--split", "dev", "--preflight"]])
+def test_a_broken_pin_refuses_before_the_ledger_and_the_eval(bench, monkeypatch, capsys, split):
+    from assistant import preflight
+    monkeypatch.setattr(preflight, "search_problems", lambda settings: pytest.fail("searched"))
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", *split, build="b2") == 2
+    out = capsys.readouterr().out
+    assert "Eval refused" in out and "b1" in out and "b2" in out
+    assert bench.calls == [] and bench.ledger.read_text(encoding="utf-8") == bench.header
+
+
+@pytest.mark.parametrize("frozen", [True, False])
+def test_dev_split_only_warns_about_a_broken_pin(bench, monkeypatch, capsys, frozen):
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "dev", frozen=frozen,
+                         build="b2") == 0
+    assert "Warning: llama.cpp build" in capsys.readouterr().out and len(bench.calls) == 1

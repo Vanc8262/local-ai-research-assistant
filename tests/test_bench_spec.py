@@ -7,7 +7,7 @@ import pytest
 import httpx
 
 from assistant.bench_spec import (BenchSpecError, REFEREE_CAVEAT, candidate_key, check_referee_pin,
-                                  check_served_model, load_bench, question_file_problems, same_model_file,
+                                  check_served_model, load_bench, pin_problems, question_file_problems, same_model_file,
                                   served_model_path, tier_settings_hash)
 from assistant.config import Tier
 from assistant.manifest import sha256_file
@@ -326,3 +326,86 @@ def test_gaps_section_defaults_off_and_takes_only_a_boolean(tmp_path):
         path.write_text(f"gaps_section = {bad}\n" + text, encoding="utf-8")
         with pytest.raises(BenchSpecError, match="gaps_section"):
             load_bench(path)
+
+
+# --- pins ----------------------------------------------------------------------------------
+
+SERVER = {"llama_cpp_build": "b1-abc", "commands_resolved": {"gemma": "srv -lm mmap"}}
+HASHES = {"evals/q.toml": "a" * 64}
+
+
+def _pinned_text(scoring=2, **changes):
+    from assistant.detail_check import DETAIL_CHECK_VERSION
+    from assistant.referee import DETAIL_CHECK_V2
+    from assistant.remarks import REMARK_RULE_VERSION
+    from assistant.scoring import REMARK_RULE_V2, SPLITTER_VERSION
+    v2 = scoring == 2
+    pins = {"llama_cpp_build": '"b1-abc"', "seed": "20261221",
+            "question_files": '{ "evals/q.toml" = "' + "A" * 64 + '" }',
+            "commands": '{ gemma = "srv  -lm mmap" }',
+            "detail_check": str(DETAIL_CHECK_V2 if v2 else DETAIL_CHECK_VERSION),
+            "remark_rule": str(REMARK_RULE_V2 if v2 else REMARK_RULE_VERSION),
+            "splitter": str(SPLITTER_VERSION if v2 else 1), **changes}
+    text = SPEC.read_text(encoding="utf-8").replace("version = 1", f"version = 2\nscoring = {scoring}", 1)
+    return text + "\n[pins]\n" + "".join(f"{k} = {v}\n" for k, v in pins.items() if v is not None)
+
+
+def _load_text(tmp_path, text):
+    path = tmp_path / "pinned.toml"
+    path.write_text(text, encoding="utf-8")
+    return load_bench(path)
+
+
+def test_a_frozen_v2_spec_needs_pins_and_v1_does_not(tmp_path):
+    assert load_bench(SPEC).pins is None
+    text = SPEC.read_text(encoding="utf-8").replace("version = 1", "version = 2", 1)
+    with pytest.raises(BenchSpecError, match=r"\[pins\]"):
+        _load_text(tmp_path, text)
+    assert _load_text(tmp_path, text.replace("frozen = true", "frozen = false")).pins is None
+    assert _load_text(tmp_path, _pinned_text()).pins.seed == 20261221
+
+
+@pytest.mark.parametrize("key, value", [
+    ("llama_cpp_build", '""'), ("llama_cpp_build", None), ("seed", '"1"'), ("seed", "true"),
+    ("question_files", "{}"), ("commands", '"x"'), ("commands", "{ gemma = 1 }"), ("splitter", None),
+])
+def test_bad_pins_are_refused(tmp_path, key, value):
+    with pytest.raises(BenchSpecError, match=key):
+        _load_text(tmp_path, _pinned_text(**{key: value}))
+
+
+@pytest.mark.parametrize("scoring", [1, 2])
+def test_matching_pins_give_no_problem(tmp_path, scoring):
+    spec = _load_text(tmp_path, _pinned_text(scoring))
+    assert pin_problems(spec, server=SERVER, seed=20261221, question_hashes=HASHES, models=["gemma"]) == []
+
+
+@pytest.mark.parametrize("change, needles", [
+    ({"server": {**SERVER, "llama_cpp_build": "b2"}}, ("llama.cpp build", "b1-abc", "b2")),
+    ({"server": {**SERVER, "llama_cpp_build": ""}}, ("llama.cpp build", "b1-abc", "could not be read")),
+    ({"server": {**SERVER, "commands_resolved": {"gemma": "srv -lm none"}}}, ("gemma", "-lm mmap", "-lm none")),
+    ({"server": {"llama_cpp_build": "b1-abc"}}, ("gemma", "-lm mmap", "none")),
+    ({"seed": 7}, ("seed", "20261221", "7")),
+    ({"question_hashes": {"evals/q.toml": "b" * 64}}, ("evals/q.toml", "a" * 64, "b" * 64)),
+    ({"question_hashes": {"evals/new.toml": "b" * 64}}, ("evals/new.toml", "not pinned", "b" * 64)),
+    ({"models": ["qwen"]}, ("qwen", "not pinned")),
+])
+def test_each_broken_pin_is_one_problem(tmp_path, change, needles):
+    args = {"server": SERVER, "seed": 20261221, "question_hashes": HASHES, "models": ["gemma"], **change}
+    problems = pin_problems(_load_text(tmp_path, _pinned_text()), **args)
+    assert len(problems) == 1 and all(n in problems[0] for n in needles), problems
+
+
+@pytest.mark.parametrize("key", ["detail_check", "remark_rule", "splitter"])
+def test_another_rule_version_is_a_problem(tmp_path, key):
+    spec = _load_text(tmp_path, _pinned_text(**{key: "99"}))
+    [problem] = pin_problems(spec, server=SERVER, seed=20261221, question_hashes=HASHES)
+    assert key in problem and "99" in problem
+
+
+@pytest.mark.parametrize("macro", ["${nowhere}", "${env.QWEN_DRAFT_ARGS}"])
+def test_an_unfilled_macro_is_a_problem_even_when_pinned_so(tmp_path, macro):
+    spec = _load_text(tmp_path, _pinned_text(commands="{ gemma = 'srv " + macro + "' }"))
+    server = {**SERVER, "commands_resolved": {"gemma": f"srv {macro}"}}
+    [problem] = pin_problems(spec, server=server, seed=20261221, question_hashes=HASHES)
+    assert macro in problem
