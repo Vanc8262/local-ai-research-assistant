@@ -852,3 +852,18 @@ def test_scorecard_refuses_a_test_eval_that_breaks_a_pin(tmp_path):
         build_cards([fine], replace(SPEC, pins=replace(pins, llama_cpp_build="b2")), **args)
     with pytest.raises(ScorecardRefused, match="not pinned"):
         build_cards([fine], replace(SPEC, pins=replace(pins, commands={"other": "srv"})), **args)
+
+
+def test_a_variance_probe_is_never_shown_as_pass_or_miss(repo, tmp_path):
+    good = make_eval(tmp_path / "runs", "eval-probe", questions(10, facts=0.9, errors=0.01))
+    manifest = json.loads((good / "manifest.json").read_text(encoding="utf-8"))
+    manifest["bench"]["run_class"] = "variance_probe"
+    (good / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    out = tmp_path / "card.md"
+    assert repo(str(good), "--out", str(out)) == 0
+    text = out.read_text(encoding="utf-8")
+    (row,) = [line for line in text.splitlines() if line.startswith("| 1 |")]
+    assert row.endswith("| - |") and "variance probe" in row
+    with out.with_suffix(".csv").open(encoding="utf-8") as handle:
+        first = next(csv.DictReader(handle))
+    assert first["result"] == "-" and first["passes"] == ""

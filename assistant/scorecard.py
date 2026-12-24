@@ -54,6 +54,7 @@ from .manifest import REPO_ROOT
 BOOTSTRAP_N = 10000
 SEED = 20261115
 LOCAL = "local"
+VARIANCE_PROBE = "variance_probe"   # manifest bench.run_class of a dev rerun that never passes or misses
 MIN_SHARED = 10   # paired questions a measure needs before it can separate two candidates
 
 
@@ -83,6 +84,7 @@ class Card:
     ledger_status: str = ""   # the test attempt's status before the scorecard; "error" stays error
     referee_failed_share: float | None = None   # statements the referee could not judge, of all statements
     check_error_share: float | None = None   # claims the checker gave no verdict on, of all claims checked
+    run_class: str = "bench"   # "bench" or VARIANCE_PROBE
 
 
 @dataclass
@@ -235,7 +237,7 @@ def _pooled_ci(per_q: dict[str, dict]) -> tuple[float, float] | None:
 # --- ranking -----------------------------------------------------------------------------------
 
 def _passes(card: Card, line: PassLine) -> bool:
-    return (not card.fit and card.facts_right is not None and card.errors_through is not None
+    return (card.run_class != VARIANCE_PROBE and not card.fit and card.facts_right is not None and card.errors_through is not None
             and card.facts_right >= line.min_facts_right and card.errors_through <= line.max_errors_through)
 
 
@@ -417,6 +419,9 @@ def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env) -> Ca
         flags.append("fallback on")
     if search.get("snapshot") == "replay":
         flags.append("replayed")
+    run_class = bench.get("run_class", "bench")   # absent in manifests from before the variance probe
+    if run_class == VARIANCE_PROBE:
+        flags.append("variance probe")
     minutes = [v["minutes"] for v in per_q.values() if v["minutes"] is not None]
     rows = eval_rows(eval_dir, mode)
     claims = sum(_count(r.get("claims_before")) for r in rows)
@@ -425,7 +430,7 @@ def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env) -> Ca
                 facts_right=_mean(v["facts_right"] for v in per_q.values()), facts_ci=_ci(per_q, "facts_right"),
                 errors_through=pooled(per_q), errors_ci=_pooled_ci(per_q),
                 median_minutes=statistics.median(minutes) if minutes else None, per_question=per_q, flags=flags,
-                passes=False, split=bench.get("split", ""), mode=mode,
+                passes=False, split=bench.get("split", ""), mode=mode, run_class=run_class,
                 gguf_sha256=bench.get("candidate_gguf_sha256", ""), gguf_file=gguf,
                 referee_failed_share=pooled(per_q, "referee_failed"),
                 check_error_share=(sum(_count(r.get("check_errors")) for r in rows) / claims
@@ -521,7 +526,7 @@ def _minutes(value) -> str:
 
 def result(card: Card) -> str:
     """pass / miss against the pass line; an attempt the ledger already holds as "error" keeps it."""
-    if card.mode != LOCAL:
+    if card.mode != LOCAL or card.run_class == VARIANCE_PROBE:
         return "-"
     if card.ledger_status == "error":
         return f"error (scored {'passed' if card.passes else 'missed'})"
@@ -704,7 +709,7 @@ def _csv_row(number: str, card: Card, spec: BenchSpec) -> dict:
             "facts_ci_high": ci(card.facts_ci, 1), "errors_through": num(card.errors_through),
             "errors_ci_low": ci(card.errors_ci, 0), "errors_ci_high": ci(card.errors_ci, 1),
             "referee_failed_share": num(card.referee_failed_share),
-            "check_error_share": num(card.check_error_share), "median_minutes": num(card.median_minutes), "flags": " | ".join(card.flags), "passes": card.passes, "result": result(card),
+            "check_error_share": num(card.check_error_share), "median_minutes": num(card.median_minutes), "flags": " | ".join(card.flags), "passes": "" if card.run_class == VARIANCE_PROBE else card.passes, "result": result(card),
             "referee_supported_recall": rates[0], "referee_not_supported_recall": rates[1]}
 
 

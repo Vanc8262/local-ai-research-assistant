@@ -16,6 +16,10 @@ PREFLIGHT_QUESTIONS = 3
 MAX_CAP_SHARE = 0.8        # p90 of a step's reply length above this share of its cap is a finding
 MIN_CALLS_FOR_P90 = 5      # fewer calls are too few to estimate a 90th percentile
 PREFLIGHT_DIR = "results/preflight"
+TAVILY_USAGE_URL = "https://api.tavily.com/usage"
+ROUND_CREDITS = 600        # free Tavily credits needed at the start of a round (no test row yet)
+CANDIDATE_CREDITS = 150    # after that, before each local candidate
+HYBRID_CREDITS = 300       # and on top of that when the hybrid reference runs too
 STEP_OF_PURPOSE = {"proxy": "research", "verify": "check", "repair": "repair"}
 START_SEARCH = "start Docker Desktop, then docker compose up -d"
 
@@ -72,6 +76,29 @@ def search_problems(settings, router=None, environ=os.environ, get=httpx.get) ->
         warnings.append("SearXNG returned no hits for any of the preflight queries; its upstream engines may "
                         f"be blocked ({START_SEARCH} will not fix that)")
     return problems, warnings
+
+
+def tavily_credits_left(key: str, get=httpx.get) -> int | None:
+    """Credits left on the Tavily account, or on the key when its own limit leaves fewer; None when
+    that can't be read. Errors are dropped, not reported: their text can hold the key."""
+    try:
+        reply = get(TAVILY_USAGE_URL, headers={"Authorization": f"Bearer {key}"}, timeout=10,
+                    follow_redirects=False)
+        if reply.status_code != 200:
+            return None
+        body = reply.json()
+        left = body["account"]["plan_limit"] - body["account"]["plan_usage"]
+        if body["key"]["limit"] is not None:
+            left = min(left, body["key"]["limit"] - body["key"]["usage"])
+        return int(left)
+    except Exception:   # noqa: BLE001
+        return None
+
+
+def credits_needed(round_start: bool, hybrid: bool) -> int:
+    if round_start:
+        return ROUND_CREDITS
+    return CANDIDATE_CREDITS + (HYBRID_CREDITS if hybrid else 0)
 
 
 def _p90(values: list[int]) -> int:

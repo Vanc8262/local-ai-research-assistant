@@ -20,6 +20,8 @@
                                                             a research bench run of one candidate; the test
                                                             split is capped and logged in results/bench_ledger.csv
                                                             [--tavily-fallback]   dev only: Tavily tops up thin public searches
+                                                            [--variance-probe N]  dev only: N runs a question, never pass or miss
+                                                            [--tavily-unchecked]  the Tavily credits can't be read; you checked
     python -m assistant rescore runs/eval-<id>               score a finished eval again from its saved reports
     python -m assistant referee runs/eval-<id> --bench evals/bench_v1.toml
                                                             judge an eval's reports with the pinned referee
@@ -340,8 +342,9 @@ def cmd_eval(settings, args) -> int:
             print(f"Eval refused: {exc}")
             return 2
         return _bench_eval(settings, args, plan)
-    if args.candidate or args.split or args.preflight:
-        print("Eval refused: --candidate, --split and --preflight need --bench (e.g. --bench evals/bench_v1.toml)")
+    if args.candidate or args.split or args.preflight or args.tavily_unchecked or args.variance_probe is not None:
+        print("Eval refused: --candidate, --split, --preflight, --tavily-unchecked and --variance-probe need "
+              "--bench (e.g. --bench evals/bench_v1.toml)")
         return 2
     if args.no_tavily:   # the fully local gate: no keyed search service at all
         settings.research.tavily_fallback = False
@@ -424,6 +427,25 @@ def _check_ledger_committed(ledger: Path, ledger_rel: str | None) -> None:
                            f"(git checkout HEAD -- {ledger_rel}) and add new attempts only after them")
 
 
+def _check_tavily_credits(spec, ledger: Path, *, hybrid: bool, unchecked: bool) -> None:
+    """BenchRefused unless the Tavily account has the credits this run needs. A count that can't be
+    read passes only with --tavily-unchecked. No message here holds the key."""
+    key = os.environ.get("TAVILY_API_KEY", "")
+    if not key:
+        raise BenchRefused("the Tavily fallback is on but TAVILY_API_KEY is not set in the environment")
+    round_start = not any(r.get("split") == "test" and r.get("bench_version") == str(spec.version)
+                          for r in read_ledger(ledger))
+    need = preflight.credits_needed(round_start, hybrid)
+    left = preflight.tavily_credits_left(key)
+    if left is None:
+        if not unchecked:
+            raise BenchRefused(f"could not read the Tavily credits left ({preflight.TAVILY_USAGE_URL}); this run "
+                               f"needs {need}. Check them at app.tavily.com, then add --tavily-unchecked")
+        print(f"Warning: Tavily credits not checked (--tavily-unchecked); this run needs {need}")
+    elif left < need:
+        raise BenchRefused(f"the Tavily account has {left} credits left; this run needs {need}")
+
+
 def _bench_plan(settings, args) -> dict:
     """Everything a bench run needs, or BenchRefused. The spec sets the questions, runs and Tavily
     setting, so a frozen bench can't be overridden by a flag. The test split also needs a frozen,
@@ -431,7 +453,8 @@ def _bench_plan(settings, args) -> dict:
     (the candidate key names it), the candidate's GGUF, the pinned referee, and room under the retest
     cap; llama-swap must serve the candidate GGUF that was hashed (on dev a mismatch, or no
     answer, is only a warning); last, the spec's [pins] (a warning too, except for a frozen spec on the
-    test split or preflight). Cheap checks run first."""
+    test split or preflight); with the Tavily fallback on, the test split and the preflight also need
+    enough Tavily credits. Cheap checks run first."""
     for flag, value in (("--questions", args.questions), ("--runs", args.runs)):
         if value is not None:
             raise BenchRefused(f"{flag} comes from the bench spec; leave it out with --bench")
@@ -463,6 +486,10 @@ def _bench_plan(settings, args) -> dict:
                            "or in a --preflight")
     if pre and args.split != "dev":
         raise BenchRefused("--preflight is a dev run; use --split dev")
+    probe = args.variance_probe
+    if probe is not None and (test or pre or probe < 1):
+        raise BenchRefused("--variance-probe N reruns the dev questions N times (N at least 1): it runs on "
+                           "--split dev, not on the test split or in a --preflight")
     if diagnostic and (test or pre):
         raise BenchRefused(f"{', '.join(diagnostic)} are dev-only diagnostics: they run on --split dev, not on "
                            "the test split or in a --preflight")
@@ -531,7 +558,7 @@ def _bench_plan(settings, args) -> dict:
     modes = ["local"] + [m for m in ("hybrid", *BENCH_DIAGNOSTIC_MODES) if m in (args.mode or []) and not pre]
     named = lambda path: _repo_path(Path(path)) or Path(path).as_posix()
     snapshot = "replay" if args.replay_search else "record" if args.record_search else None
-    bench = {"version": spec.version, "split": split, "candidate": args.candidate, "candidate_key": key,
+    bench = {"version": spec.version, "split": split, "run_class": "bench" if probe is None else "variance_probe", "candidate": args.candidate, "candidate_key": key,
              "candidate_gguf_sha256": gguf_sha, "tree_clean": bool(commit) and not dirty,
              "question_files": {named(f): sha256_file(Path(f)) for f in files},
              "spec": {"path": named(spec_path), "sha256": sha256_file(spec_path)},
@@ -546,8 +573,11 @@ def _bench_plan(settings, args) -> dict:
             raise BenchRefused("this run doesn't match the spec's [pins]:\n  " + "\n  ".join(problems))
         for problem in problems:
             print(f"Warning: {problem}")
+    if (test or pre) and spec.tavily_fallback:   # last: it is the one call that leaves this PC
+        _check_tavily_credits(spec, ledger, hybrid="hybrid" in modes, unchecked=args.tavily_unchecked)
     return {"spec": spec, "tier": ref.tier, "questions": questions, "modes": modes, "test": test,
-            "commit": commit, "bench": bench, "preflight": pre}
+            "commit": commit, "bench": bench, "preflight": pre,
+            "runs": spec.runs if probe is None else probe}
 
 
 def _command(args) -> str:
@@ -601,7 +631,7 @@ def _bench_eval(settings, args, plan: dict) -> int:
     try:
         base_url = settings.tier(plan["tier"]).base_url
         out_dir, rows = run_eval(settings, plan["questions"], plan["modes"], verify_tier=args.verify_tier,
-                                 reload=not args.no_reload, runs=spec.runs, candidate_tier=plan["tier"],
+                                 reload=not args.no_reload, runs=plan["runs"], candidate_tier=plan["tier"],
                                  bench=bench, eval_id=eval_id, matcher_version=spec.matcher_version,
                                  **_snapshot_options(args),
                                  offload_probe=lambda: parse_offload(fetch_llama_swap_log(base_url)))
@@ -1749,6 +1779,12 @@ def main(argv: list[str] | None = None) -> int:
                           help="with --bench: dev (default; free, not logged) or test (frozen spec, capped, logged)")
     evaluate.add_argument("--preflight", action="store_true",
                           help="with --bench --split dev: 3 questions plus log checks; a test attempt needs it to pass")
+    evaluate.add_argument("--tavily-unchecked", action="store_true",
+                          help="with --bench, test split or --preflight: you checked the Tavily credits yourself "
+                          "because the count can't be read")
+    evaluate.add_argument("--variance-probe", type=int, default=None, metavar="N",
+                          help="with --bench --split dev: run each question N times to measure the spread; no "
+                          "attempt, no pass or miss")
     evaluate.add_argument("--retest-reason", default="", metavar="TEXT",
                           help='with --split test, for a GGUF that already has a test run: "interval" (the pass line '
                           'is inside its last 95% interval) or "defect: <what was fixed>"; goes in the ledger note')
