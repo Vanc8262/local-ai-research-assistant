@@ -687,3 +687,10 @@ def test_retest_defect_reason_recorded_in_note(tmp_path):
     record_attempt(led, {**_row("k2", eval_id="eval-2"), "note": reason, "preflight": "results/preflight/k2.json"})
     row = read_ledger(led)[0]
     assert row["note"] == reason and row["preflight"] == "results/preflight/k2.json"
+
+
+def test_bench_takes_gaps_section_from_the_spec_not_the_config(bench):
+    config = bench.repo.parent / "assistant.toml"
+    config.write_text(config.read_text(encoding="utf-8") + "\n[research]\ngaps_section = true\n", encoding="utf-8")
+    assert bench("--candidate", "gemma-e4b", "--split", "dev") == 0
+    assert bench.calls[-1]["settings"].research.gaps_section is False

@@ -7,7 +7,7 @@ import pytest
 import fake_model
 from assistant.config import Settings, Tier
 from assistant.gateway import PrivacyError, TierNotReady
-from assistant.research import build_overrides, run_research
+from assistant.research import WRITER_RULES, WRITER_RULES_GAPS, build_overrides, run_research
 from assistant.runlog import RunLog, read_run
 
 # Stands in for LDR: makes one model call through the proxy it was given, like LDR's
@@ -261,3 +261,26 @@ def test_replayed_tavily_row_counts_only_tavily_hits(tmp_path):
                  snapshot=SearchSnapshot(folder, "replay"))
     rows = [r for s in read_run(log.path) if s.get("kind") == "search" for r in s["sources"] if r["source"] == "tavily"]
     assert rows and all(r["hits"] == 1 for r in rows)
+
+
+def test_gaps_section_picks_the_writer_rules_for_local_tiers_only(tmp_path):
+    settings = settings_for(tmp_path)
+    settings.tiers["cloud"] = Tier(name="cloud", kind="cloud", base_url="http://cloud/v1", model="m")
+    build = lambda tier: build_overrides(settings, tier=tier, search="searxng",
+                                         proxy_url="http://127.0.0.1:5555/v1", private=False)
+    assert settings.research.gaps_section is False
+    off_local, off_cloud = build("local"), build("cloud")
+    assert off_local["general.output_instructions"] == WRITER_RULES
+    settings.research.gaps_section = True
+    assert build("local") == {**off_local, "general.output_instructions": WRITER_RULES_GAPS}
+    assert build("cloud") == off_cloud and "general.output_instructions" not in off_cloud
+
+
+def test_the_gaps_rules_keep_the_first_two_sentences():
+    start = WRITER_RULES[:WRITER_RULES.index("Do not comment")]
+    assert WRITER_RULES_GAPS == start + (
+        "Do not comment on the sources in the body of the report. If the sources do not cover part of the "
+        "question, leave that part out of the body and list it at the very end under the heading "
+        "\"## Not found in the sources\", one full sentence per line, each starting with \"The sources do not "
+        "say\" and with no source number. Put nothing else in that section, and leave it out when nothing is "
+        "missing.")

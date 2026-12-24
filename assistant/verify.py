@@ -26,7 +26,7 @@ import httpx
 
 from .gateway import Gateway, PrivacyError, TierNotReady
 from .runlog import RunLog
-from .scoring import SPLITTER_VERSION
+from .scoring import SPLITTER_VERSION, is_gap
 from .text import best_passages, html_to_text
 
 CITATION_RE = re.compile(r"\[(\d+(?:\s*[,–-]\s*\d+)*)\]")
@@ -105,6 +105,7 @@ class Claim:
     checks: list[Check] = field(default_factory=list)
     inherited: bool = False   # citations borrowed from the next cited sentence of the same bullet
     raw: str = ""             # the sentence exactly as the report has it, for the repair step
+    gap: bool = False         # an uncited statement of what the sources lack, not a claim to check
 
     @property
     def support(self) -> str:
@@ -128,6 +129,7 @@ class Claim:
 @dataclass
 class Verification:
     claims: list[Claim]
+    gaps: int = 0   # uncited gap sentences, left out of claims
 
     def counts(self) -> dict[str, int]:
         counts = {name: 0 for name in ("uncited", *VERDICTS)}
@@ -140,7 +142,7 @@ class Verification:
         cited = total - counts["uncited"]
         checked = cited - counts["unchecked"]
         return {
-            "claims": total, **counts,
+            "claims": total, **counts, "gaps": self.gaps,
             "citation_coverage": round(cited / total, 3) if total else None,
             "citation_accuracy": round(counts["supported"] / checked, 3) if checked else None,
             "dangling_citations": sum(check.reason == NO_SOURCE for claim in self.claims
@@ -171,9 +173,10 @@ def failures(summary: dict) -> list[str]:
     return [f"{summary[key]} {key.replace('_', ' ')}" for key in FAILING if summary[key]]
 
 
-def split_claims(report: str, splitter: int = SPLITTER_VERSION) -> list[Claim]:
-    """Sentences and bullets of the report body, each with the source numbers it cites."""
-    return [claim for line_claims in _walk(report, splitter) for claim in line_claims]
+def split_claims(report: str, splitter: int = SPLITTER_VERSION, gaps: bool = False) -> list[Claim]:
+    """Sentences and bullets of the report body, each with the source numbers it cites. With gaps,
+    an uncited gap sentence (scoring.is_gap) is returned marked as one, whatever its length."""
+    return [claim for line_claims in _walk(report, splitter, gaps) for claim in line_claims]
 
 
 def skipped_lines(report: str, splitter: int = SPLITTER_VERSION) -> int:
@@ -182,7 +185,7 @@ def skipped_lines(report: str, splitter: int = SPLITTER_VERSION) -> int:
     return sum(not line_claims for line_claims in _walk(report, splitter))
 
 
-def _walk(report: str, splitter: int):
+def _walk(report: str, splitter: int, gaps: bool = False):
     """The claims of each counted line of the report body; an empty list for a line skipped."""
     sentence_re = SENTENCE_RE if splitter == 1 else SENTENCE_RE_V2
     body = report.split("\n## Sources", 1)[0]
@@ -199,6 +202,9 @@ def _walk(report: str, splitter: int):
             for group in CITATION_RE.findall(sentence):
                 citations += _expand(group)
             text = " ".join(CITATION_RE.sub("", sentence).replace("**", "").split())
+            if gaps and not citations and is_gap(text):
+                line_claims.append(Claim(text=text, citations=[], raw=sentence, gap=True))
+                continue
             if not citations and (is_lead_in(text) or _is_label(text)):
                 continue   # "The main new features include:" introduces a list; it claims nothing
             if citations or len(text) >= MIN_CLAIM_CHARS:
@@ -206,6 +212,8 @@ def _walk(report: str, splitter: int):
         # A citation at the end of a bullet or paragraph usually covers the sentences before it.
         following: list[str] = []
         for claim in reversed(line_claims):
+            if claim.gap:
+                continue
             if claim.citations:
                 following = claim.citations
             elif following:
@@ -364,7 +372,10 @@ def verify_run(run_dir: Path, gateway: Gateway, log: RunLog, *, tier: str | None
                enumerate(json.loads((run_dir / "sources.json").read_text(encoding="utf-8")), start=1)}
     tier = tier or gateway.settings.default_tier
     gateway = ReloadingGateway(gateway, reload_every, reloader)
-    claims = split_claims(report)
+    # gateway.settings may have no research section (a stand-in gateway); then gap sentences are claims
+    gaps_section = getattr(getattr(gateway.settings, "research", None), "gaps_section", False)
+    found = split_claims(report, gaps=gaps_section)
+    claims = [claim for claim in found if not claim.gap]
     client = citation_client(transport)
     try:
         for claim in claims:
@@ -380,7 +391,7 @@ def verify_run(run_dir: Path, gateway: Gateway, log: RunLog, *, tier: str | None
     finally:
         client.close()
 
-    result = Verification(claims)
+    result = Verification(claims, gaps=len(found) - len(claims))
     (run_dir / "verification.json").write_text(json.dumps(
         {"summary": result.summary(), "claims": [{**asdict(c), "verdict": c.verdict, "support": c.support}
                                                 for c in claims]},
@@ -559,6 +570,7 @@ def verification_markdown(result: Verification) -> str:
     pct = lambda v: "-" if v is None else f"{v:.0%}"
     lines = ["# Citation check", "",
              f"- Claims: {s['claims']}",
+             *([f"- Gaps (what the sources are said to lack; not checked): {s['gaps']}"] if s["gaps"] else []),
              f"- Citation coverage: {pct(s['citation_coverage'])} ({s['uncited']} uncited)",
              f"- Citation accuracy: {pct(s['citation_accuracy'])} "
              f"({s['supported']} supported, {s['partial']} partial, {s['unsupported']} unsupported, "

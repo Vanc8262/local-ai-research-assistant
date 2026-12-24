@@ -87,6 +87,7 @@ class BenchSpec:
     tavily_fallback: bool
     matcher_version: int = 1   # assistant/matcher.py; bench v1 stays on 1
     scoring: int = 1           # assistant/scoring.py, the referee's sentence rules; bench v1 stays on 1
+    gaps_section: bool = False   # [research] gaps_section for the run; bench v1 stays off
 
 
 def _section(data: Mapping, name: str) -> Mapping:
@@ -159,6 +160,10 @@ def load_bench(path: str | Path) -> BenchSpec:
         if type(scoring) is not int or scoring not in SCORING_VERSIONS:
             raise BenchSpecError(f"bench spec: scoring must be one of {SCORING_VERSIONS}, not {scoring!r}")
         top["scoring"] = scoring
+    if "gaps_section" in data:
+        if type(data["gaps_section"]) is not bool:
+            raise BenchSpecError(f"bench spec: gaps_section must be true or false, not {data['gaps_section']!r}")
+        top["gaps_section"] = data["gaps_section"]
     spec = BenchSpec(
         questions={split: list(paths) for split, paths in questions.items()},
         referee=_build(RefereePin, _section(data, "referee"), "[referee]"),

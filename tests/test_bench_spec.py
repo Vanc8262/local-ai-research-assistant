@@ -314,3 +314,15 @@ def test_scoring_defaults_to_1_and_takes_only_known_versions(tmp_path):
         path.write_text(f"scoring = {bad}\n" + text, encoding="utf-8")
         with pytest.raises(BenchSpecError, match="scoring"):
             load_bench(path)
+
+
+def test_gaps_section_defaults_off_and_takes_only_a_boolean(tmp_path):
+    assert load_bench(SPEC).gaps_section is False
+    text = SPEC.read_text(encoding="utf-8")
+    path = tmp_path / "bench.toml"
+    path.write_text("gaps_section = true\n" + text, encoding="utf-8")
+    assert load_bench(path).gaps_section is True
+    for bad in ("0", "1", '"true"'):
+        path.write_text(f"gaps_section = {bad}\n" + text, encoding="utf-8")
+        with pytest.raises(BenchSpecError, match="gaps_section"):
+            load_bench(path)

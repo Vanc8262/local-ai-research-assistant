@@ -8,7 +8,7 @@ from assistant.gateway import Gateway
 from assistant.runlog import RunLog, read_run
 from assistant.text import best_passages, html_to_text
 from assistant.verify import (fetch_source, missing_facts, parse_verdict, split_claims,
-                              verify_run, quote_in_source, PROMPT, COMBINED_PROMPT)
+                              verify_run, quote_in_source, failures, PROMPT, COMBINED_PROMPT)
 
 REPORT = """# What is new in Python 3.15?
 
@@ -453,3 +453,53 @@ def test_reply_error_names_a_gateway_error_transport():
     assert reply_error(SimpleNamespace(finish_reason=None, error="HTTP 500", content="")) == "transport"
     assert reply_error(SimpleNamespace(finish_reason="length", error=None, content="")) == "truncated"
     assert reply_error(SimpleNamespace(finish_reason="stop", error=None, content="")) == "empty"
+
+
+GAPS_REPORT = """# What is new in Python 3.15?
+
+The sources do not say when Python 3.15 will be released. Python 3.15 adds lazy imports through the new lazy keyword [1].
+
+## Not found in the sources
+
+The sources do not say how much faster startup is.
+The free-threaded build no longer needs a separate installer on Windows.
+The sources do not say who wrote it.
+"""
+
+
+def verify_gaps(tmp_path, on: bool):
+    run_dir = make_run(tmp_path)
+    (run_dir / "report.md").write_text(GAPS_REPORT, encoding="utf-8")
+    settings = settings_for(tmp_path)
+    settings.research.gaps_section = on
+    log = RunLog(settings.runs_dir)
+    gateway = Gateway(settings, log, transport=transport([]))
+    result = verify_run(run_dir, gateway, log, transport=transport([]))
+    gateway.close()
+    return run_dir, result
+
+
+def test_uncited_gap_sentences_are_counted_apart_from_claims(tmp_path):
+    run_dir, result = verify_gaps(tmp_path, on=True)
+    summary = result.summary()
+    assert (summary["claims"], summary["uncited"], summary["gaps"]) == (2, 1, 3)
+    # the gap before the cited sentence does not borrow its citation; the claim under the heading still fails
+    assert [(c.citations, c.verdict) for c in result.claims] == [(["1"], "supported"), ([], "uncited")]
+    assert failures(summary) == ["1 uncited"]
+    saved = json.loads((run_dir / "verification.json").read_text(encoding="utf-8"))
+    assert saved["summary"]["gaps"] == 3 and len(saved["claims"]) == 2
+    assert "not checked): 3" in (run_dir / "verification.md").read_text(encoding="utf-8")
+
+
+def test_without_the_gaps_setting_gap_sentences_are_claims(tmp_path):
+    run_dir, result = verify_gaps(tmp_path, on=False)
+    summary = result.summary()
+    assert summary["gaps"] == 0 and summary["claims"] == len(split_claims(GAPS_REPORT)) == 4
+    assert result.claims[0].inherited and result.claims[0].citations == ["1"]
+    assert "Gaps" not in (run_dir / "verification.md").read_text(encoding="utf-8")
+
+
+def test_a_gap_sentence_holding_a_claim_stays_a_claim():
+    text = "The sources do not say when it ships, but Python 3.15 adds lazy imports to the language."
+    (claim,) = split_claims(text, gaps=True)
+    assert not claim.gap

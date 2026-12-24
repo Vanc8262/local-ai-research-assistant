@@ -570,6 +570,7 @@ def _bench_eval(settings, args, plan: dict) -> int:
     run once it is closed; it never hides an exception from the eval itself."""
     spec, bench, ledger = plan["spec"], plan["bench"], Path(args.ledger)
     settings.research.tavily_fallback = _bench_fallback(spec, args)
+    settings.research.gaps_section = spec.gaps_section   # the spec decides, not the user's config
     eval_id = new_run_id()
     attempt = f"eval-{eval_id}"
     if plan["preflight"]:
