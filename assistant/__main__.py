@@ -1312,6 +1312,9 @@ def cmd_calibrate(settings, args) -> int:
             print(f"Van disagrees on {compared - agreeing} of {compared}")
             return 1 if compared - agreeing > 3 else 0
         spec = load_bench(args.bench)
+        if spec.scoring != 1:
+            raise ValueError(f"calibration measures scoring 1's checks, and this spec has scoring {spec.scoring}; "
+                             "use the scoring 1 spec")
         if action == "sample" and v3:
             if args.append:
                 raise ValueError("round v3 is drawn once; --append is not allowed")

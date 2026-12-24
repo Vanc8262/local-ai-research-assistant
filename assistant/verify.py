@@ -190,10 +190,10 @@ def _walk(report: str, splitter: int, gaps: bool = False):
     sentence_re = SENTENCE_RE if splitter == 1 else SENTENCE_RE_V2
     body = report.split("\n## Sources", 1)[0]
     for line in body.splitlines():
-        line = NUMBERED_RE.sub("", line.strip().lstrip("-•").strip())
+        line = bare_line(line)
         if not line or line.startswith("```") or re.match(r"^\[\d+\].*https?://", line):
             continue   # blank lines, code fences, and source-list lines such as "[1] Title https://..."
-        if line.startswith(("#", "|")) or BOLD_HEADING_RE.match(line):
+        if line.startswith("|") or is_heading(line):
             yield []   # headings and tables
             continue
         line_claims = []
@@ -220,6 +220,16 @@ def _walk(report: str, splitter: int, gaps: bool = False):
                 claim.citations, claim.inherited = list(following), True
         if line_claims or any(c.isalnum() for c in line):   # a rule such as *** is no line of text
             yield line_claims
+
+
+def bare_line(line: str) -> str:
+    """A report line without its bullet or list number."""
+    return NUMBERED_RE.sub("", line.strip().lstrip("-•").strip())
+
+
+def is_heading(bare: str) -> bool:
+    """A markdown or bold heading; `bare` is a bare_line."""
+    return bare.startswith("#") or bool(BOLD_HEADING_RE.match(bare))
 
 
 def is_lead_in(text: str) -> bool:

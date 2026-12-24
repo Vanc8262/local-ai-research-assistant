@@ -21,6 +21,12 @@ _ANSWERS = frozenset("no not only yes none".split())
 _PREPOSITIONS = frozenset("in on by to with than from".split())
 _CLAIM_WORDS = _VERBS | _PRONOUNS | _ANSWERS | _PREPOSITIONS
 _CLAIM_MARKS_RE = re.compile(r"[<>=:]")
+_DIGIT_RE = re.compile(r"\d")
+_SENTENCE_ENDS = (".", "!", "?")
+_WORD_EDGES = "\"'`()[]*,;"
+_CLAIM_SUFFIXES = ("n't", "n’t", "ly")
+_VERB_ENDINGS = ("s", "ed")
+_NOT_VERB_ENDINGS = ("ss", "us", "is")
 
 _DETERMINERS = r"(?:(?:the|these|provided|available|cited|given|retrieved)\s+)"
 _REPORTING = (r"(?:say|state|specify|provide|mention|contain|cover|describe|explain|give|include|define|name|"
@@ -54,17 +60,17 @@ _ATTRIBUTION_RE = re.compile(rf"^(?:some|one|several|many|other|multiple|the|ano
 def is_label(text: str, citations: list[str]) -> bool:
     """A cited line that names something and asserts nothing, such as "Context Recall"."""
     text = text.rstrip(", ")
-    if not citations or text.endswith((".", "!", "?")) or re.search(r"\d", text) or _CLAIM_MARKS_RE.search(text):
+    if not citations or text.endswith(_SENTENCE_ENDS) or _DIGIT_RE.search(text) or _CLAIM_MARKS_RE.search(text):
         return False
-    words = [w for w in (t.strip("\"'`()[]*,;") for t in text.split()) if any(c.isalpha() for c in w)]
+    words = [w for w in (t.strip(_WORD_EDGES) for t in text.split()) if any(c.isalpha() for c in w)]
     if not words or len(words) > MAX_LABEL_WORDS:
         return False
-    if any(w.lower() in _CLAIM_WORDS or w.lower().endswith(("n't", "n’t", "ly")) for w in words):
+    if any(w.lower() in _CLAIM_WORDS or w.lower().endswith(_CLAIM_SUFFIXES) for w in words):
         return False
     if all(w[0].isupper() for w in words if w.lower() not in _JOINERS):
         return True
     # A mixed-case line: an ending like a verb's on the first word or a lower-case one leaves it a claim.
-    return not any(w.endswith(("s", "ed")) and not w.endswith(("ss", "us", "is"))
+    return not any(w.endswith(_VERB_ENDINGS) and not w.endswith(_NOT_VERB_ENDINGS)
                    for n, w in enumerate(words) if n == 0 or w[0].islower())
 
 
@@ -90,3 +96,27 @@ def strip_attribution(text: str) -> str:
     lead = _ATTRIBUTION_RE.match(text)
     rest = text[lead.end():] if lead else ""
     return rest if rest and not is_source_remark(rest) else text
+
+
+_NOT_RULES = ("SCORING_VERSIONS", "_NOT_RULES")   # constants that decide nothing about a sentence
+_CONSTANT_NAME_RE = re.compile(r"_?[A-Z][A-Z0-9_]*")
+
+
+def rules() -> dict:
+    """Every constant of this module as JSON-ready data, for the referee's scoring 2 prompt hash. They are
+    found by their upper-case names, so give a new pattern or word set one and it is covered."""
+    return {name: _plain(value) for name, value in globals().items()
+            if _CONSTANT_NAME_RE.fullmatch(name) and name not in _NOT_RULES}
+
+
+def _plain(value):
+    """A pattern as its source and flags, a word set sorted; an unknown type is an error."""
+    if isinstance(value, re.Pattern):
+        return [value.pattern, value.flags]
+    if isinstance(value, frozenset):
+        return sorted(value)
+    if isinstance(value, tuple):
+        return [_plain(item) for item in value]
+    if isinstance(value, (str, int)):
+        return value
+    raise TypeError(f"scoring.rules: cannot hash a {type(value).__name__}")

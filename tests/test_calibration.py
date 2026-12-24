@@ -303,6 +303,16 @@ def test_calibrate_sample_and_spot_default_to_the_repo_results(calibrate, monkey
                     calibrate.repo / "results" / "calibration_v1_spot.csv"]
 
 
+@pytest.mark.parametrize("action", ["run", "spot", "sample"])
+def test_calibrate_refuses_a_scoring_2_spec(calibrate, capsys, action):
+    spec = calibrate.tmp / "bench.toml"
+    spec.write_text("scoring = 2\n" + chat_referee_bench(calibrate.tmp).read_text(encoding="utf-8"), encoding="utf-8")
+    assert calibrate(action, str(calibrate.labelled), bench=spec) == 1
+    out = capsys.readouterr().out
+    assert "scoring 1's checks" in out and "scoring 1 spec" in out and len(out.strip().splitlines()) == 1
+    assert calibrate.state["judged"] == 0
+
+
 def test_calibrate_run_refuses_another_prompt(calibrate, capsys):
     spec = calibrate.tmp / "bench.toml"
     spec.write_text(BENCH.read_text(encoding="utf-8").replace("prompt_version = 3", "prompt_version = 4"),

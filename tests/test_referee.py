@@ -1,6 +1,10 @@
 """Referee scoring of a saved run folder, with a scripted fake gateway (no model, no network)."""
 import csv
 import json
+import os
+import re
+import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -634,7 +638,6 @@ def test_cli_referee_passes_the_committed_ledger(tmp_path, monkeypatch, capsys):
 # ---- the grounding-checker referee ----
 
 import math  # noqa: E402
-import re  # noqa: E402
 
 from assistant.bench_spec import RefereePin  # noqa: E402
 from assistant.referee import CHECKER_REQUESTS, setup_hash, support_probability  # noqa: E402
@@ -987,7 +990,32 @@ def test_scoring_1_keeps_its_keys_and_splitter(tmp_path):
     assert saved(run)["statements"][0]["text"].startswith("Wiggins")   # v1's splitter cut at the initial
     assert "scoring" not in summary and "labels" not in summary
     assert set(saved(run)["statements"][0]) == {"text", "raw", "citations", "verdict", "referee_failed"}
-    assert len(statements("The paper by A. Wiggins uses term frequency [1].", 2)) == 1
+    other = tmp_path / "two"
+    other.mkdir()
+    run = make_run(other, "# Q\n\nThe ranking paper by A. Wiggins uses term frequency [1].\n")
+    v2(run, replies(0.9))
+    assert [s["text"] for s in saved(run)["statements"]] == ["The ranking paper by A. Wiggins uses term frequency ."]
+
+
+def test_scoring_1_referee_json_is_pinned(tmp_path):
+    report = f"# Q\n\n{FACT} [1].\n\nThis sentence has no citation at all but is long enough to count.\n"
+    run = make_run(tmp_path, report)
+    summary = score_run(run, q([["term frequency"]]), replies(0.9), "referee", pin())
+    data = saved(run)
+    assert data["summary"] == summary == {
+        "statements": 2, "cited": 1, "uncited": 1, "supported": 1, "not_supported": 1, "unclear": 0,
+        "referee_errors": 0, "referee_failed": 0, "quote_unmatched": 0, "facts_right": 1.0,
+        "errors_through": 0.5, "prompt_version": 3,
+        "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+        "setup_hash": "9a3ce0553a024564c152685f1f5d89df875c9c987edf504a24311ba2b50e3328",
+        "referee_setup": "checker minicheck at 0.5", "matcher_version": 1, "complete": True}
+    assert data["statements"] == [
+        {"text": f"{FACT} .", "raw": f"{FACT} [1].", "citations": ["1"], "verdict": "supported",
+         "referee_failed": False},
+        {"text": "This sentence has no citation at all but is long enough to count.",
+         "raw": "This sentence has no citation at all but is long enough to count.", "citations": [],
+         "verdict": "not_supported", "referee_failed": False}]
+    assert set(data) == {"summary", "caveat", "statements", "judgements"}
 
 
 def test_outcome_of_each_kind(tmp_path):
@@ -1133,6 +1161,9 @@ def test_claim_in_the_gaps_section_is_not_a_gap(tmp_path):
     ("Answer Relevancy [1]\n\nBM25 uses term frequency to rank documents [1].", 0.9, 1.0),
     ("", None, 0.0),
     ("## Other\n\nBM25 uses term frequency to rank documents [1].", 0.9, 0.0),
+    ("- **Other**\n\nBM25 uses term frequency to rank documents [1].", 0.9, 0.0),
+    ("1. **Other**\n\nBM25 uses term frequency to rank documents [1].", 0.9, 0.0),
+    ("- ## Other\n\nBM25 uses term frequency to rank documents [1].", 0.9, 0.0),
 ])
 def test_label_facts_need_an_accepted_claim_below(tmp_path, below, p, facts):
     run = make_v2_run(tmp_path, f"Context Recall [1]\n\n{below}\n", [PAGE])
@@ -1169,7 +1200,7 @@ def test_other_scoring_is_not_reused(tmp_path):
     from assistant.scorecard import _referee_problems
     assert _referee_problems(eval_dir, spec, True) == []
     spec.scoring = 1
-    assert any("setup" in p for p in _referee_problems(eval_dir, spec, True))
+    assert any("setup" in p and "scoring 1" in p for p in _referee_problems(eval_dir, spec, True))
 
 
 def test_check_prompt_uses_the_spec_scoring():
@@ -1179,3 +1210,132 @@ def test_check_prompt_uses_the_spec_scoring():
         check_prompt(spec)
     spec.referee.prompt_hash = prompt_hash_for(2)
     check_prompt(spec)
+
+
+def test_inherited_dead_citations_are_not_counted_as_broken(tmp_path):
+    report = ("- This first sentence of the bullet carries no citation of its own. "
+              f"{FACT} [1][9].\n- Another sentence with no citation, long enough to count. It is cited [8].\n")
+    run = make_v2_run(tmp_path, report, [PAGE])
+    summary = v2(run, replies(0.9, 0.9))
+    first, second, third, fourth = saved(run)["statements"]
+    assert first["citations"] == ["1", "9"] and first["broken"] == []
+    assert second["broken"] == ["9"]
+    assert third["outcome"] == "broken_only" and third["broken"] == []   # inherited [8] still decides it
+    assert fourth["outcome"] == "broken_only" and fourth["broken"] == ["8"]
+    assert (summary["broken_citations"], summary["broken_statements"], summary["broken_only"]) == (2, 2, 2)
+
+
+def test_a_citation_written_in_one_duplicate_counts(tmp_path):
+    report = f"- {FACT} . It is cited here as well [9].\n\n{FACT} [9].\n"
+    run = make_v2_run(tmp_path, report, [PAGE])
+    summary = v2(run, replies())
+    assert saved(run)["statements"][0]["broken"] == ["9"] and summary["broken_citations"] == 2
+
+
+def test_a_source_with_a_null_title_is_read_together(tmp_path):
+    run = make_v2_run(tmp_path, f"{FACT} [1][2].\n", [PAGE, PAGE + " More."])
+    sources = json.loads((run / "sources.json").read_text(encoding="utf-8"))
+    for source in sources:
+        source["title"] = None
+    (run / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+    v2(run, replies(0.1, 0.1, 0.9))
+    assert saved(run)["statements"][0]["outcome"] == "supported_together"
+
+
+def _referee_file(path, scoring, complete, tag):
+    summary = {"complete": complete, "tag": tag, **({"scoring": scoring} if scoring != 1 else {})}
+    path.write_text(json.dumps({"summary": summary}), encoding="utf-8")
+
+
+@pytest.mark.parametrize("kept,current,expected", [
+    (None, False, "current"),
+    (False, True, "current"),
+    (False, False, "kept"),
+    (True, True, "kept"),
+    (True, False, "kept"),
+])
+def test_an_incomplete_kept_referee_json_is_replaced_by_a_complete_one(tmp_path, kept, current, expected):
+    run = make_v2_run(tmp_path, f"{FACT} [1].\n", [PAGE])
+    path, aside = run / "referee.json", run / "referee.scoring1.json"
+    if kept is not None:
+        _referee_file(aside, 1, kept, "kept")
+    _referee_file(path, 1, current, "current")
+    v2(run, replies(0.9))
+    assert json.loads(aside.read_text(encoding="utf-8"))["summary"]["tag"] == expected
+
+
+def test_rescoring_keeps_the_eval_folder_files(tmp_path):
+    eval_dir, spec, settings, env = eval_folder(tmp_path)
+    reply = verdict("supported", FACT)
+    run = lambda gw: score_eval(eval_dir, spec, settings, gw, env=env, served=served(env), reloader=lambda *a: None)
+    read = lambda name: (eval_dir / name).read_bytes()
+    run(FakeGateway([reply]))
+    first = read("referee.csv"), read("referee.md")
+    run(FakeGateway([]))                       # same scoring: nothing is set aside
+    assert not (eval_dir / "referee.scoring1.csv").exists()
+    spec.scoring = 2
+    run(FakeGateway([reply]))
+    assert (read("referee.scoring1.csv"), read("referee.scoring1.md")) == first
+    second = read("referee.csv"), read("referee.md")
+    spec.scoring = 1
+    run(FakeGateway([reply]))
+    assert (read("referee.scoring2.csv"), read("referee.scoring2.md")) == second
+    assert (read("referee.scoring1.csv"), read("referee.scoring1.md")) == first   # complete: never overwritten
+
+
+def test_an_incomplete_kept_eval_csv_is_replaced_by_a_complete_one(tmp_path):
+    eval_dir, spec, settings, env = eval_folder(tmp_path)
+    reply = verdict("supported", FACT)
+    run = lambda gw: score_eval(eval_dir, spec, settings, gw, env=env, served=served(env), reloader=lambda *a: None)
+    run(FakeGateway([reply]))
+    complete = (eval_dir / "referee.csv").read_bytes()
+    (eval_dir / "referee.scoring1.csv").write_text("complete\nFalse\n", encoding="utf-8")
+    spec.scoring = 2
+    run(FakeGateway([reply]))
+    assert (eval_dir / "referee.scoring1.csv").read_bytes() == complete
+
+
+# ---- the scoring 2 prompt hash covers assistant/scoring.py ----
+
+from assistant import scoring  # noqa: E402
+
+RULE_NAMES = sorted(scoring.rules())
+
+
+def _changed(value):
+    if isinstance(value, re.Pattern):
+        return re.compile(value.pattern + "x", value.flags)
+    if isinstance(value, str):
+        return value + "x"
+    if isinstance(value, int):
+        return value + 1
+    if isinstance(value, frozenset):
+        return value | {"zzz"}
+    return (*value, "zzz")
+
+
+def test_rules_name_every_constant_of_scoring():
+    constants = {name for name in vars(scoring) if re.fullmatch(r"_?[A-Z][A-Z0-9_]*", name)}
+    assert set(RULE_NAMES) == constants - {"SCORING_VERSIONS", "_NOT_RULES"}
+    assert {"_GAP_RE", "_VERBS", "MAX_LABEL_WORDS", "MIN_CLAIM_PART", "_SECOND_CLAIM_RES"} <= set(RULE_NAMES)
+
+
+@pytest.mark.parametrize("name", RULE_NAMES)
+def test_a_changed_scoring_rule_changes_only_the_v2_hash(monkeypatch, name):
+    before = prompt_hash_for(2)
+    monkeypatch.setattr(scoring, name, _changed(getattr(scoring, name)))
+    assert prompt_hash_for(2) != before and prompt_hash_for(1) == PROMPT_HASH
+
+
+def test_pattern_flags_are_part_of_the_v2_hash(monkeypatch):
+    before = prompt_hash_for(2)
+    monkeypatch.setattr(scoring, "_GAP_RE", re.compile(scoring._GAP_RE.pattern))
+    assert prompt_hash_for(2) != before
+
+
+def test_the_v2_hash_is_the_same_in_every_process():
+    code = "from assistant.referee import prompt_hash_for; print(prompt_hash_for(2))"
+    for seed in ("1", "2"):
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                             cwd=BENCH.parent.parent, env={**os.environ, "PYTHONHASHSEED": seed})
+        assert out.stdout.strip() == prompt_hash_for(2)

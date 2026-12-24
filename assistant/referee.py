@@ -58,9 +58,9 @@ from .ledger import committed_eval_ids
 from .manifest import REPO_ROOT, sha256_file
 from .remarks import PATTERNS as REMARK_PATTERNS, REMARK_RULE_VERSION, is_source_remark
 from .scoring import (REMARK_RULE_V2, SCORING_VERSIONS, SPLITTER_VERSION, is_label, split_gap,
-                      strip_attribution)
+                      rules as scoring_rules, strip_attribution)
 from .text import PASSAGE_CHARS, TABLE_ROWS_VERSION, passage_starts, table_passages, table_rows
-from .verify import BOLD_HEADING_RE, quote_in_source, skipped_lines, split_claims, squash
+from .verify import CITATION_RE, bare_line, is_heading, quote_in_source, skipped_lines, split_claims, squash
 
 LABELS = ("supported", "not_supported", "unclear")
 PROMPT_VERSION = 3
@@ -164,14 +164,16 @@ PROMPT_HASH = prompt_hash()
 
 
 def prompt_hash_for(scoring: int) -> str:
-    """The prompt hash of a scoring version: 1 is PROMPT_HASH; 2 also covers its rule versions."""
+    """The prompt hash of a scoring version: 1 is PROMPT_HASH; 2 also covers its rule versions and every
+    constant of assistant.scoring."""
     if scoring not in SCORING_VERSIONS:
         raise ValueError(f"unknown scoring version: {scoring!r}")
     if scoring == 1:
         return PROMPT_HASH
     combined = {"version": COMBINED_RULE_VERSION, "max_sources": COMBINED_SOURCES}
     return prompt_hash(detail_check=DETAIL_CHECK_V2, remark_version=REMARK_RULE_V2,
-                       extra={"scoring": scoring, "splitter": SPLITTER_VERSION, "combined": combined})
+                       extra={"scoring": scoring, "splitter": SPLITTER_VERSION, "combined": combined,
+                              "scoring_rules": scoring_rules()})
 
 
 def setup_hash(pin: RefereePin | None, scoring: int = 1) -> str:
@@ -253,11 +255,11 @@ def transient(error: str) -> bool:
     return False
 
 
-def statements(report: str, scoring: int = 1) -> list[Statement]:
-    """The report's claims, as written, with exact duplicate texts merged (citations unioned).
-    Scoring 1 splits sentences as bench v1 did."""
+def statements(report: str) -> list[Statement]:
+    """Scoring 1's claims, as written, with exact duplicate texts merged (citations unioned).
+    Sentences are split as bench v1 split them; scoring 2 uses _sentences."""
     merged: dict[str, Statement] = {}
-    for claim in split_claims(report, splitter=1 if scoring == 1 else SPLITTER_VERSION):
+    for claim in split_claims(report, splitter=1):
         found = merged.get(claim.text)
         if found is None:
             merged[claim.text] = Statement(claim.text, claim.raw, list(claim.citations))
@@ -426,7 +428,7 @@ def judge_together(text: str, cited: list[tuple[str, dict, str]], gateway, tier:
     (index, source, stored text) in citation order; the Judgement's index is the ones read, as "1+3"."""
     cited = cited[:COMBINED_SOURCES]
     stored = [stored_text for _, _, stored_text in cited]
-    return _ask(text, "+".join(index for index, _, _ in cited), "; ".join(s.get("title", "") for _, s, _ in cited),
+    return _ask(text, "+".join(index for index, _, _ in cited), "; ".join(s.get("title") or "" for _, s, _ in cited),
                 "\n\n".join(stored), combined_passages(text, stored), gateway, tier, pin, question, DETAIL_CHECK_V2)
 
 
@@ -472,10 +474,10 @@ def statement_verdict(judgements: list[Judgement]) -> str:
 def _sentences(report: str) -> list[dict]:
     """Scoring 2's sentences in report order, before merging: each a label, a gap or a claim, with the
     section (heading to heading) it is in. A sentence holding a gap and a claim gives one of each;
-    the claim keeps the citations."""
+    the claim keeps the citations. `written` holds the citations in the sentence itself, not inherited ones."""
     sections = [[]]
     for line in report.split("\n## Sources", 1)[0].splitlines():
-        if line.strip().startswith("#") or BOLD_HEADING_RE.match(line.strip()):
+        if is_heading(bare_line(line)):
             sections.append([])
         sections[-1].append(line)
     found = []
@@ -491,7 +493,10 @@ def _sentences(report: str) -> list[dict]:
                     parts = [("gap", gap, claim.raw, claim.citations)]
                 else:
                     parts = [("claim", rest, claim.raw, claim.citations)]
-            found += [{"kind": kind, "text": text, "raw": raw, "citations": list(citations), "section": section}
+            # a citation is inherited only by a sentence that wrote none of its own
+            own = bool(CITATION_RE.search(claim.raw)) and not claim.inherited
+            found += [{"kind": kind, "text": text, "raw": raw, "citations": list(citations), "section": section,
+                       "written": list(citations) if own else []}
                       for kind, text, raw, citations in parts]
     return found
 
@@ -530,13 +535,14 @@ def _score_v2(report: str, sources: dict, texts: dict, question: Question, gatew
         found = merged.get(key)
         if found is None:
             merged[key] = {"text": sentence["text"], "raw": sentence["raw"],
-                           "citations": list(sentence["citations"])}
+                           "citations": list(sentence["citations"]), "written": list(sentence["written"])}
         else:
-            found["citations"] += [c for c in sentence["citations"] if c not in found["citations"]]
+            for name in ("citations", "written"):
+                found[name] += [c for c in sentence[name] if c not in found[name]]
     judgements = []
     for (kind, text), record in merged.items():
         record["judged_text"] = strip_attribution(text) if kind == "claim" else text
-        record["broken"] = [i for i in record["citations"] if i not in sources]
+        record["broken"] = [i for i in record["written"] if i not in sources]   # dead and written there
         outcome, mine = ((kind, []) if kind in NOT_CLAIMS else
                          _outcome(record, sources, texts, gateway, tier, pin, question.text))
         judgements += mine
@@ -573,15 +579,40 @@ def _v2_summary(report: str, records: list[dict], accepted: list[str], texts: di
             "facts_absent": len(expect) - sum(written) - sum(stored)}
 
 
-def _keep_other_scoring(path: Path, scoring: int) -> None:
-    """Move a referee.json of another scoring version to referee.scoring<N>.json (the first one stays)."""
+def _json_state(path: Path) -> tuple[int, bool] | None:
+    """(scoring version, every judgement made) of a saved referee.json; None when it can't be read."""
     try:
-        old = json.loads(path.read_text(encoding="utf-8"))["summary"].get("scoring", 1)
+        summary = json.loads(path.read_text(encoding="utf-8"))["summary"]
+        return summary.get("scoring", 1), summary.get("complete") is True
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def _csv_state(path: Path) -> tuple[int, bool] | None:
+    """The same for an eval folder's referee.csv; a file from before scoring 2 has no scoring column."""
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        if not rows:
+            return None
+        return int(rows[0].get("scoring") or 1), all(r.get("complete") == "True" for r in rows)
+    except (OSError, ValueError, csv.Error):
+        return None
+
+
+def _keep_other_scoring(files: list[Path], scoring: int, state) -> None:
+    """Before a re-score overwrites the files of another scoring version, move them to
+    referee.scoring<N>.<suffix>. state(files[0]) reads their version and completeness. A kept file is
+    replaced only when it is incomplete and the newer one is complete."""
+    old = state(files[0])
+    if old is None or old[0] == scoring:
         return
-    kept = path.with_name(f"referee.scoring{old}.json")
-    if old != scoring and not kept.exists():
-        path.replace(kept)
+    kept = [path.with_name(f"{path.stem}.scoring{old[0]}{path.suffix}") for path in files]
+    if kept[0].exists() and (not old[1] or (state(kept[0]) or (0, False))[1]):
+        return
+    for path, aside in zip(files, kept):
+        if path.is_file():
+            path.replace(aside)
 
 
 def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: RefereePin | None = None,
@@ -625,8 +656,7 @@ def score_run(run_dir: Path, question: Question, gateway, tier: str, pin: Refere
     if scoring != 1:
         summary.update(_v2_summary(report, records, accepted, texts, question, matcher_version))
     path = run_dir / "referee.json"
-    if path.is_file():
-        _keep_other_scoring(path, scoring)
+    _keep_other_scoring([path], scoring, _json_state)
     path.write_text(json.dumps({
         "summary": summary, "caveat": REFEREE_CAVEAT, "statements": records,
         "judgements": [asdict(j) for j in judgements]}, indent=2), encoding="utf-8")
@@ -718,7 +748,7 @@ def score_eval(eval_dir: Path, spec: BenchSpec, settings: Settings, gateway, *, 
     loads fresh, and llama-swap must report serving that same file (served(base_url, model) ->
     model_path, default served_model_path; it fails closed). A run folder whose referee.json came
     from the same prompt and referee file is reused; one of another scoring version is judged again
-    and kept as referee.scoring<N>.json. PrivacyError and TierNotReady propagate."""
+    and kept as referee.scoring<N>.json, and the eval folder's files as referee.scoring<N>.csv and .md. PrivacyError and TierNotReady propagate."""
     eval_dir = Path(eval_dir)
     check_prompt(spec)
     bench = _manifest_bench(eval_dir)
@@ -758,6 +788,7 @@ def score_eval(eval_dir: Path, spec: BenchSpec, settings: Settings, gateway, *, 
         rows.append({"question": row["question"], "run": row.get("run", ""), "mode": row.get("mode", ""),
                      "run_id": row["run_id"], **{key: summary.get(key) for key in SCORE_KEYS}})
     fields = ("question", "run", "mode", "run_id", *SCORE_KEYS)
+    _keep_other_scoring([eval_dir / "referee.csv", eval_dir / "referee.md"], spec.scoring, _csv_state)
     with (eval_dir / "referee.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
