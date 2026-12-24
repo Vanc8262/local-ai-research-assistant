@@ -23,6 +23,7 @@ _CLAIM_WORDS = _VERBS | _PRONOUNS | _ANSWERS | _PREPOSITIONS
 _CLAIM_MARKS_RE = re.compile(r"[<>=:]")
 _DIGIT_RE = re.compile(r"\d")
 _SENTENCE_ENDS = (".", "!", "?")
+_LINE_EDGE = ", "              # what a cited line may end in once its citation is cut off
 _WORD_EDGES = "\"'`()[]*,;"
 _CLAIM_SUFFIXES = ("n't", "n’t", "ly")
 _VERB_ENDINGS = ("s", "ed")
@@ -59,7 +60,7 @@ _ATTRIBUTION_RE = re.compile(rf"^(?:some|one|several|many|other|multiple|the|ano
 
 def is_label(text: str, citations: list[str]) -> bool:
     """A cited line that names something and asserts nothing, such as "Context Recall"."""
-    text = text.rstrip(", ")
+    text = text.rstrip(_LINE_EDGE)
     if not citations or text.endswith(_SENTENCE_ENDS) or _DIGIT_RE.search(text) or _CLAIM_MARKS_RE.search(text):
         return False
     words = [w for w in (t.strip(_WORD_EDGES) for t in text.split()) if any(c.isalpha() for c in w)]

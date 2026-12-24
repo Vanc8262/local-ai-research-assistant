@@ -345,6 +345,15 @@ def test_a_fully_labelled_stratum_is_fixed(tmp_path):
     assert r["ci_low"] == r["corrected"] == r["ci_high"] == pytest.approx(0.5)
 
 
+def test_an_unclear_label_leaves_a_fully_sampled_stratum_drawn(tmp_path):
+    _, outcome_of, sheet, key = v2_sheet(tmp_path, {"not_supported": 4, "supported": 6})
+    rows = fill(sheet, outcome_of, {"rejected": 4})
+    next(r for r in rows if r["label"] == "not_supported")["label"] = "unclear"
+    rewrite(sheet, rows)
+    r = score_strata(sheet, key)
+    assert r["unclear"] == 1 and r["ci_low"] < r["corrected"] == r["ci_high"] == pytest.approx(0.4)
+
+
 @pytest.mark.parametrize("kwargs", [{"n": 20}, {"n": 0}, {"n": -1}, {"max_rejected": 0}])
 def test_strata_refuses_an_n_that_empties_a_stratum(tmp_path, kwargs):
     eval_dir, _ = make_v2_eval(tmp_path, {"not_supported": 30, "supported": 30})

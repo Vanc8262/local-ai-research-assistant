@@ -301,7 +301,8 @@ def _labelled_rows(path: Path) -> list[dict]:
 def score_strata(labelled_csv: Path, key_json: Path) -> dict:
     """Raw and audit-corrected errors through, with a 95% interval. A partly labelled stratum's bad share
     is drawn from Beta(bad + 0.5, good + 0.5), so it isn't zero wide when all its labels agree; a stratum
-    with every sentence labelled is fixed. The interval is stretched to contain the estimate if needed.
+    whose every sentence is labelled supported or not_supported is fixed (one unclear label and it is drawn
+    too). The interval is stretched to contain the estimate if needed.
     Every row of the key must be labelled; unclear labels are left out of the rates."""
     key = json.loads(Path(key_json).read_text(encoding="utf-8"))
     bad = {"rejected": [], "accepted": []}   # per stratum, whether each labelled row is in truth an error
@@ -341,7 +342,7 @@ def score_strata(labelled_csv: Path, key_json: Path) -> dict:
 
     def drawn_share(name: str) -> float:
         found = bad[name]
-        if len(found) == key[name]:   # every sentence of the stratum was labelled
+        if len(found) == key[name]:   # every sentence is labelled, none of them unclear
             return shares[name]
         return rng.betavariate(sum(found) + 0.5, len(found) - sum(found) + 0.5)
 
