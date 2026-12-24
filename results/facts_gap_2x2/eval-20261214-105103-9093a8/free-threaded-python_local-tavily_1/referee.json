@@ -1,0 +1,239 @@
+{
+  "summary": {
+    "statements": 10,
+    "cited": 10,
+    "uncited": 0,
+    "supported": 8,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.2,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Free-threaded Python is a specific build of CPython where the Global Interpreter Lock (GIL) is removed, allowing multiple OS threads to execute Python bytecode truly in parallel on multi-core CPUs .",
+      "raw": "Free-threaded Python is a specific build of CPython where the Global Interpreter Lock (GIL) is removed, allowing multiple OS threads to execute Python bytecode truly in parallel on multi-core CPUs [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This build replaces the coarse-grained global locking mechanism with finer-grained per-object synchronization, including biased reference counting and atomic operations .",
+      "raw": "This build replaces the coarse-grained global locking mechanism with finer-grained per-object synchronization, including biased reference counting and atomic operations [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because removing the GIL alters the Python object header to support biased reference counting, the free-threaded build is not ABI-compatible with the standard build, requiring C extensions to be rebuilt and published under a separate ABI tag carrying a 't' suffix .",
+      "raw": "Because removing the GIL alters the Python object header to support biased reference counting, the free-threaded build is not ABI-compatible with the standard build, requiring C extensions to be rebuilt and published under a separate ABI tag carrying a 't' suffix [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The primary goal of these changes is to enable real multi-core speedups for CPU-bound Python code, which was previously impossible to achieve efficiently with threading due to the GIL restricting execution to a single thread at a time .",
+      "raw": "The primary goal of these changes is to enable real multi-core speedups for CPU-bound Python code, which was previously impossible to achieve efficiently with threading due to the GIL restricting execution to a single thread at a time [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The implementation involves significant architectural shifts, including the adoption of biased reference counting where the owning thread updates its local count without atomics while non-owning threads use atomic compare-and-swap instructions on a separate shared counter .",
+      "raw": "The implementation involves significant architectural shifts, including the adoption of biased reference counting where the owning thread updates its local count without atomics while non-owning threads use atomic compare-and-swap instructions on a separate shared counter [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To further improve performance, the free-threaded build integrates mimalloc, a high-performance allocator designed for parallel workloads, replacing the traditional pymalloc which relied on the GIL .",
+      "raw": "To further improve performance, the free-threaded build integrates mimalloc, a high-performance allocator designed for parallel workloads, replacing the traditional pymalloc which relied on the GIL [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, the garbage collector switches from a three-generation system to a single non-generational generation to reduce the impact of stop-the-world pauses in multithreaded applications .",
+      "raw": "Additionally, the garbage collector switches from a three-generation system to a single non-generational generation to reduce the impact of stop-the-world pauses in multithreaded applications [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As of Python 3.14, PEP 779 has moved the free-threaded build from an experimental status to officially supported, though it remains an opt-in variant alongside the default GIL-enabled build .",
+      "raw": "As of Python 3.14, PEP 779 has moved the free-threaded build from an experimental status to officially supported, though it remains an opt-in variant alongside the default GIL-enabled build [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While the initial experimental phase in Python 3.13 carried a higher single-threaded performance cost, optimizations in Python 3.14 reduced the penalty on single-threaded workloads to roughly 5\u201310% through the re-enabling of the specializing adaptive interpreter .",
+      "raw": "While the initial experimental phase in Python 3.13 carried a higher single-threaded performance cost, optimizations in Python 3.14 reduced the penalty on single-threaded workloads to roughly 5\u201310% through the re-enabling of the specializing adaptive interpreter [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, while multi-threaded CPU-bound workloads can see significant speedups like ~4x or even ~6\u20138\u00d7 depending on the core count and workload, single-threaded code runs slightly slower due to the overhead of per-object locks and thread-safe variants of reference counting .",
+      "raw": "Consequently, while multi-threaded CPU-bound workloads can see significant speedups like ~4x or even ~6\u20138\u00d7 depending on the core count and workload, single-threaded code runs slightly slower due to the overhead of per-object locks and thread-safe variants of reference counting [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Free-threaded Python is a specific build of CPython where the Global Interpreter Lock (GIL) is removed, allowing multiple OS threads to execute Python bytecode truly in parallel on multi-core CPUs .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.826; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.826155,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This build replaces the coarse-grained global locking mechanism with finer-grained per-object synchronization, including biased reference counting and atomic operations .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.913778,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because removing the GIL alters the Python object header to support biased reference counting, the free-threaded build is not ABI-compatible with the standard build, requiring C extensions to be rebuilt and published under a separate ABI tag carrying a 't' suffix .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The primary goal of these changes is to enable real multi-core speedups for CPU-bound Python code, which was previously impossible to achieve efficiently with threading due to the GIL restricting execution to a single thread at a time .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923612,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The implementation involves significant architectural shifts, including the adoption of biased reference counting where the owning thread updates its local count without atomics while non-owning threads use atomic compare-and-swap instructions on a separate shared counter .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966491,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To further improve performance, the free-threaded build integrates mimalloc, a high-performance allocator designed for parallel workloads, replacing the traditional pymalloc which relied on the GIL .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954417,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, the garbage collector switches from a three-generation system to a single non-generational generation to reduce the impact of stop-the-world pauses in multithreaded applications .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940726,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As of Python 3.14, PEP 779 has moved the free-threaded build from an experimental status to officially supported, though it remains an opt-in variant alongside the default GIL-enabled build .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.876; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.876049,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While the initial experimental phase in Python 3.13 carried a higher single-threaded performance cost, optimizations in Python 3.14 reduced the penalty on single-threaded workloads to roughly 5\u201310% through the re-enabling of the specializing adaptive interpreter .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.016 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.016351,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, while multi-threaded CPU-bound workloads can see significant speedups like ~4x or even ~6\u20138\u00d7 depending on the core count and workload, single-threaded code runs slightly slower due to the overhead of per-object locks and thread-safe variants of reference counting .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.146 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.145998,
+      "missing": [
+        "6",
+        "8"
+      ],
+      "quote_unmatched": false
+    }
+  ]
+}

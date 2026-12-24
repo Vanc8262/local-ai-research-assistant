@@ -1,0 +1,616 @@
+{
+  "summary": {
+    "statements": 28,
+    "cited": 28,
+    "uncited": 0,
+    "supported": 27,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.667,
+    "errors_through": 0.036,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Pandas 2.0 introduces PyArrow-backed DataFrames that utilize extension arrays to provide significant improvements over the previous NumPy object representation, particularly for string columns .",
+      "raw": "Pandas 2.0 introduces PyArrow-backed DataFrames that utilize extension arrays to provide significant improvements over the previous NumPy object representation, particularly for string columns [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Users can now create columns with any PyArrow dtype and/or use PyArrow nullable semantics, which come out of the box when using PyArrow dtypes .",
+      "raw": "Users can now create columns with any PyArrow dtype and/or use PyArrow nullable semantics, which come out of the box when using PyArrow dtypes [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A PyArrow-backed column can be requested specifically by casting to or specifying a column's dtype as `f\"{dtype}[pyarrow]\"`, such as `\"int64[pyarrow]\"` for an integer column .",
+      "raw": "A PyArrow-backed column can be requested specifically by casting to or specifying a column's dtype as `f\"{dtype}[pyarrow]\"`, such as `\"int64[pyarrow]\"` for an integer column [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Alternatively, a PyArrow dtype can be created through the `pd.ArrowDtype(pa.int64)` method .",
+      "raw": "Alternatively, a PyArrow dtype can be created through the `pd.ArrowDtype(pa.int64)` method [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "With pandas 2.0 and an increased minimum version of PyArrow (7.0), the library can now utilize corresponding PyArrow compute functions in many more methods, which improves performance significantly and gets rid of many `PerformanceWarnings` that were raised before when falling back to NumPy .",
+      "raw": "With pandas 2.0 and an increased minimum version of PyArrow (7.0), the library can now utilize corresponding PyArrow compute functions in many more methods, which improves performance significantly and gets rid of many `PerformanceWarnings` that were raised before when falling back to NumPy [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Similarly to the nullable dtypes, most I/O methods can return PyArrow-backed DataFrames through the keyword `dtype_backend=\"pyarrow\"` .",
+      "raw": "Similarly to the nullable dtypes, most I/O methods can return PyArrow-backed DataFrames through the keyword `dtype_backend=\"pyarrow\"` [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Pandas 2.0 restructured the library's memory model after nearly a decade of NumPy-only internals, replacing NumPy arrays for string and nullable numeric storage with a PyArrow backend .",
+      "raw": "Pandas 2.0 restructured the library's memory model after nearly a decade of NumPy-only internals, replacing NumPy arrays for string and nullable numeric storage with a PyArrow backend [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Strings store as dictionary-encoded Arrow arrays, which results in 3\u20138\u00d7 less memory than Python object arrays .",
+      "raw": "Strings store as dictionary-encoded Arrow arrays, which results in 3\u20138\u00d7 less memory than Python object arrays [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The PyArrow backend provides native null support without sentinel NaN values .",
+      "raw": "The PyArrow backend provides native null support without sentinel NaN values [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Columns backed by PyArrow arrays instead of NumPy allow for storing strings as dictionary-encoded or contiguous byte arrays with 4\u20138 bytes of overhead per entry .",
+      "raw": "Columns backed by PyArrow arrays instead of NumPy allow for storing strings as dictionary-encoded or contiguous byte arrays with 4\u20138 bytes of overhead per entry [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Apache Arrow offers broader and better support for data types compared to NumPy, including improved support for dates and times with different precision and sizes .",
+      "raw": "Apache Arrow offers broader and better support for data types compared to NumPy, including improved support for dates and times with different precision and sizes [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The boolean type in Arrow uses a single bit per value, consuming one eighth of the memory required by the 8-bit boolean type in NumPy .",
+      "raw": "The boolean type in Arrow uses a single bit per value, consuming one eighth of the memory required by the 8-bit boolean type in NumPy [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It also supports other types like decimals, binary data, and complex types such as lists .",
+      "raw": "It also supports other types like decimals, binary data, and complex types such as lists [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As of pandas 2.0, all I/O readers have the option to return PyArrow-backed data types, and many methods now utilize PyArrow compute functions to accelerate PyArrow-backed data, notably string and datetime types .",
+      "raw": "As of pandas 2.0, all I/O readers have the option to return PyArrow-backed data types, and many methods now utilize PyArrow compute functions to accelerate PyArrow-backed data, notably string and datetime types [25].",
+      "citations": [
+        "25"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Advantages include consistent `NA` support for all data types and broader support for data types such as decimal, date, and nested types .",
+      "raw": "Advantages include consistent `NA` support for all data types and broader support for data types such as decimal, date, and nested types [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To use PyArrow-backed data, users can set the `dtype_backend` parameter to \"pyarrow\" in I/O operators that support creating Arrow-backed data .",
+      "raw": "To use PyArrow-backed data, users can set the `dtype_backend` parameter to \"pyarrow\" in I/O operators that support creating Arrow-backed data [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When this option is set to \"pyarrow\", these functions will return pyarrow-backed nullable `ArrowDtype` DataFrames .",
+      "raw": "When this option is set to \"pyarrow\", these functions will return pyarrow-backed nullable `ArrowDtype` DataFrames [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The change of the Arrow type results in an extension of the type pyarrow, chosen to avoid breaking changes to existing code .",
+      "raw": "The change of the Arrow type results in an extension of the type pyarrow, chosen to avoid breaking changes to existing code [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Using the new backend makes reading data nearly 35x faster in some cases .",
+      "raw": "Using the new backend makes reading data nearly 35x faster in some cases [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Without the `pyarrow` backend, each column/feature is stored as its own unique data type, whereas with `pyarrow`, all features use the Arrow dtypes .",
+      "raw": "Without the `pyarrow` backend, each column/feature is stored as its own unique data type, whereas with `pyarrow`, all features use the Arrow dtypes [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Arrow has more and better support for data types needed outside of a numerical scope, such as dates, times, duration, binary, decimals, lists, and maps .",
+      "raw": "Arrow has more and better support for data types needed outside of a numerical scope, such as dates, times, duration, binary, decimals, lists, and maps [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By using Arrow, pandas can rely on a standard method for handling missing values that is consistent across all data types, without having to create separate solutions for each type .",
+      "raw": "By using Arrow, pandas can rely on a standard method for handling missing values that is consistent across all data types, without having to create separate solutions for each type [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Since pandas 2.0.0, many methods now utilize PyArrow compute functions to accelerate PyArrow-backed data in pandas, notably string and datetime types .",
+      "raw": "Since pandas 2.0.0, many methods now utilize PyArrow compute functions to accelerate PyArrow-backed data in pandas, notably string and datetime types [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The integration with Apache Arrow brings enhanced support for string, date, and categorical data types, along with improved internal memory management .",
+      "raw": "The integration with Apache Arrow brings enhanced support for string, date, and categorical data types, along with improved internal memory management [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These updates boost performance and reduce memory overhead, making it easier to work with large-scale datasets .",
+      "raw": "These updates boost performance and reduce memory overhead, making it easier to work with large-scale datasets [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When creating the DataFrame, setting the `dtype_backend` parameter to \"pyarrow\" requests a PyArrow-backed DataFrame, which is especially beneficial for string columns .",
+      "raw": "When creating the DataFrame, setting the `dtype_backend` parameter to \"pyarrow\" requests a PyArrow-backed DataFrame, which is especially beneficial for string columns [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PyArrow arrays have a `string` datatype that is far faster and more memory efficient than storing strings in `object` dtypes .",
+      "raw": "PyArrow arrays have a `string` datatype that is far faster and more memory efficient than storing strings in `object` dtypes [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Historically, list and structs were represented as NumPy object dtype, but the Arrow dtype backend now enables tailored accessors for lists and structs, making working with these objects a lot easier .",
+      "raw": "Historically, list and structs were represented as NumPy object dtype, but the Arrow dtype backend now enables tailored accessors for lists and structs, making working with these objects a lot easier [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Pandas 2.0 introduces PyArrow-backed DataFrames that utilize extension arrays to provide significant improvements over the previous NumPy object representation, particularly for string columns .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973876,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Users can now create columns with any PyArrow dtype and/or use PyArrow nullable semantics, which come out of the box when using PyArrow dtypes .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952809,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A PyArrow-backed column can be requested specifically by casting to or specifying a column's dtype as `f\"{dtype}[pyarrow]\"`, such as `\"int64[pyarrow]\"` for an integer column .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971335,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Alternatively, a PyArrow dtype can be created through the `pd.ArrowDtype(pa.int64)` method .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971201,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "With pandas 2.0 and an increased minimum version of PyArrow (7.0), the library can now utilize corresponding PyArrow compute functions in many more methods, which improves performance significantly and gets rid of many `PerformanceWarnings` that were raised before when falling back to NumPy .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973528,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Similarly to the nullable dtypes, most I/O methods can return PyArrow-backed DataFrames through the keyword `dtype_backend=\"pyarrow\"` .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953874,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Pandas 2.0 restructured the library's memory model after nearly a decade of NumPy-only internals, replacing NumPy arrays for string and nullable numeric storage with a PyArrow backend .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972975,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Strings store as dictionary-encoded Arrow arrays, which results in 3\u20138\u00d7 less memory than Python object arrays .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975468,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The PyArrow backend provides native null support without sentinel NaN values .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96212,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Columns backed by PyArrow arrays instead of NumPy allow for storing strings as dictionary-encoded or contiguous byte arrays with 4\u20138 bytes of overhead per entry .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940614,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Apache Arrow offers broader and better support for data types compared to NumPy, including improved support for dates and times with different precision and sizes .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978692,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The boolean type in Arrow uses a single bit per value, consuming one eighth of the memory required by the 8-bit boolean type in NumPy .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 8-bit",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908612,
+      "missing": [
+        "8-bit"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It also supports other types like decimals, binary data, and complex types such as lists .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977771,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As of pandas 2.0, all I/O readers have the option to return PyArrow-backed data types, and many methods now utilize PyArrow compute functions to accelerate PyArrow-backed data, notably string and datetime types .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949248,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advantages include consistent `NA` support for all data types and broader support for data types such as decimal, date, and nested types .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96502,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To use PyArrow-backed data, users can set the `dtype_backend` parameter to \"pyarrow\" in I/O operators that support creating Arrow-backed data .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953433,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When this option is set to \"pyarrow\", these functions will return pyarrow-backed nullable `ArrowDtype` DataFrames .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942138,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The change of the Arrow type results in an extension of the type pyarrow, chosen to avoid breaking changes to existing code .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973585,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Using the new backend makes reading data nearly 35x faster in some cases .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.619; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.6191,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Without the `pyarrow` backend, each column/feature is stored as its own unique data type, whereas with `pyarrow`, all features use the Arrow dtypes .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97345,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Arrow has more and better support for data types needed outside of a numerical scope, such as dates, times, duration, binary, decimals, lists, and maps .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974016,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By using Arrow, pandas can rely on a standard method for handling missing values that is consistent across all data types, without having to create separate solutions for each type .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971036,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Since pandas 2.0.0, many methods now utilize PyArrow compute functions to accelerate PyArrow-backed data in pandas, notably string and datetime types .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978003,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The integration with Apache Arrow brings enhanced support for string, date, and categorical data types, along with improved internal memory management .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958669,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These updates boost performance and reduce memory overhead, making it easier to work with large-scale datasets .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963754,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When creating the DataFrame, setting the `dtype_backend` parameter to \"pyarrow\" requests a PyArrow-backed DataFrame, which is especially beneficial for string columns .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.978; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977642,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PyArrow arrays have a `string` datatype that is far faster and more memory efficient than storing strings in `object` dtypes .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963192,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Historically, list and structs were represented as NumPy object dtype, but the Arrow dtype backend now enables tailored accessors for lists and structs, making working with these objects a lot easier .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968825,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "summary": {
+    "statements": 12,
+    "cited": 12,
+    "uncited": 0,
+    "supported": 11,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.083,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "BM25 is a bag-of-words retrieval function that ranks documents based on query terms appearing in each document regardless of their proximity .",
+      "raw": "BM25 is a bag-of-words retrieval function that ranks documents based on query terms appearing in each document regardless of their proximity [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It functions as a probabilistic ranking function widely used in information retrieval that assigns scores to documents based on their relevance to a query .",
+      "raw": "It functions as a probabilistic ranking function widely used in information retrieval that assigns scores to documents based on their relevance to a query [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It is a family of scoring functions with slightly different components and parameters .",
+      "raw": "It is a family of scoring functions with slightly different components and parameters [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "BM25 breaks the search query into individual terms and scores how well every document matches based on three main signals: term frequency, inverse document frequency, and document length normalization .",
+      "raw": "BM25 breaks the search query into individual terms and scores how well every document matches based on three main signals: term frequency, inverse document frequency, and document length normalization [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In simplified form, BM25 can be thought of as a sum of IDF multiplied by adjusted term frequency for each term .",
+      "raw": "In simplified form, BM25 can be thought of as a sum of IDF multiplied by adjusted term frequency for each term [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The full BM25 formula includes tunable parameters k1 and b which make the model adaptable across different datasets and document types .",
+      "raw": "The full BM25 formula includes tunable parameters k1 and b which make the model adaptable across different datasets and document types [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The parameter k1 controls how quickly term frequency saturates in the scoring calculation .",
+      "raw": "The parameter k1 controls how quickly term frequency saturates in the scoring calculation [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, k1 is the coefficient that determines the scale and shape of the sub linear term frequency normalization formula .",
+      "raw": "Specifically, k1 is the coefficient that determines the scale and shape of the sub linear term frequency normalization formula [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These tunable parameters allow the function to reduce the impact of very frequent terms and normalize for document length effectively .",
+      "raw": "These tunable parameters allow the function to reduce the impact of very frequent terms and normalize for document length effectively [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Empirical studies suggest that while k1 is generally set to a term-independent constant, optimizing retrieval performance may require setting it in a term-specific way .",
+      "raw": "Empirical studies suggest that while k1 is generally set to a term-independent constant, optimizing retrieval performance may require setting it in a term-specific way [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Default values such as k1=1.2 and b=0.75 are often inherited from Lucene but may be miscalibrated for short-text corpora like e-commerce catalogs .",
+      "raw": "Default values such as k1=1.2 and b=0.75 are often inherited from Lucene but may be miscalibrated for short-text corpora like e-commerce catalogs [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Modifications like BM25F extend the original model to handle structured documents with multiple weighted fields .",
+      "raw": "Modifications like BM25F extend the original model to handle structured documents with multiple weighted fields [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "BM25 is a bag-of-words retrieval function that ranks documents based on query terms appearing in each document regardless of their proximity .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933872,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It functions as a probabilistic ranking function widely used in information retrieval that assigns scores to documents based on their relevance to a query .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949744,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It is a family of scoring functions with slightly different components and parameters .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943868,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BM25 breaks the search query into individual terms and scores how well every document matches based on three main signals: term frequency, inverse document frequency, and document length normalization .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957968,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In simplified form, BM25 can be thought of as a sum of IDF multiplied by adjusted term frequency for each term .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929494,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The full BM25 formula includes tunable parameters k1 and b which make the model adaptable across different datasets and document types .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963599,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The parameter k1 controls how quickly term frequency saturates in the scoring calculation .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.870066,
+      "missing": [
+        "k1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, k1 is the coefficient that determines the scale and shape of the sub linear term frequency normalization formula .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942753,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These tunable parameters allow the function to reduce the impact of very frequent terms and normalize for document length effectively .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.744; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.744089,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Empirical studies suggest that while k1 is generally set to a term-independent constant, optimizing retrieval performance may require setting it in a term-specific way .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975637,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Default values such as k1=1.2 and b=0.75 are often inherited from Lucene but may be miscalibrated for short-text corpora like e-commerce catalogs .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929722,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Modifications like BM25F extend the original model to handle structured documents with multiple weighted fields .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932876,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

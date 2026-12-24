@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.952,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "The name ReAct stands for Reasoning and Acting, referring to the interleaving of reasoning traces with action execution .",
+      "after": "",
+      "reason": "The passage confirms the definition but states that performance is minimally influenced by this interleaving, contrary to the implied effectiveness in the claim."
+    }
+  ]
+}

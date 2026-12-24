@@ -410,6 +410,11 @@ def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env) -> Ca
             flags.append("referee family")
     else:
         flags.append(f"{mode} reference: another writer, checked by {candidate}")
+    search = bench.get("search") or {}   # absent in manifests from before the fallback flag
+    if search.get("tavily_fallback"):
+        flags.append("fallback on")
+    if search.get("snapshot") == "replay":
+        flags.append("replayed")
     minutes = [v["minutes"] for v in per_q.values() if v["minutes"] is not None]
     rows = eval_rows(eval_dir, mode)
     claims = sum(_count(r.get("claims_before")) for r in rows)

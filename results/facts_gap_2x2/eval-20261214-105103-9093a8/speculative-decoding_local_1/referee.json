@@ -1,0 +1,257 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.091,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Speculative decoding speeds up Large Language Model (LLM) text generation by using a smaller draft model to generate a sequence of candidate tokens, which are then verified by a larger target model in a single forward pass .",
+      "raw": "Speculative decoding speeds up Large Language Model (LLM) text generation by using a smaller draft model to generate a sequence of candidate tokens, which are then verified by a larger target model in a single forward pass [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This approach allows multiple tokens to be generated per decoding step instead of just one, effectively cutting latency by roughly two to three times compared to standard autoregressive decoding .",
+      "raw": "This approach allows multiple tokens to be generated per decoding step instead of just one, effectively cutting latency by roughly two to three times compared to standard autoregressive decoding [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The speedup relies upon the draft model predicting outputs for the target model, after which the target model verifies these proposals using a modified rejection sampling scheme that preserves the original output distribution .",
+      "raw": "The speedup relies upon the draft model predicting outputs for the target model, after which the target model verifies these proposals using a modified rejection sampling scheme that preserves the original output distribution [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, the technique produces identical results to standard decoding while significantly reducing the number of sequential calls required for generation .",
+      "raw": "Consequently, the technique produces identical results to standard decoding while significantly reducing the number of sequential calls required for generation [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The performance gain depends heavily on the choice of the draft model, particularly its latency, rather than its capability in language modeling .",
+      "raw": "The performance gain depends heavily on the choice of the draft model, particularly its latency, rather than its capability in language modeling [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Existing methods often face a trade-off between acceptance rate and decoding speed due to the limited capacity of the draft model, which makes it difficult to ensure efficiency across diverse tasks .",
+      "raw": "Existing methods often face a trade-off between acceptance rate and decoding speed due to the limited capacity of the draft model, which makes it difficult to ensure efficiency across diverse tasks [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To address the bottleneck where the output embedding matrix dominates drafting time, some approaches select a vocabulary subset per decoding step to achieve higher acceptance lengths and increased average throughput .",
+      "raw": "To address the bottleneck where the output embedding matrix dominates drafting time, some approaches select a vocabulary subset per decoding step to achieve higher acceptance lengths and increased average throughput [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Other strategies reduce unnecessary calls to the larger target LLM by using a low-complexity verifier trained to predict if draft tokens would be accepted, invoking the target LLM only when a token is deemed unacceptable .",
+      "raw": "Other strategies reduce unnecessary calls to the larger target LLM by using a low-complexity verifier trained to predict if draft tokens would be accepted, invoking the target LLM only when a token is deemed unacceptable [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, dynamic programming algorithms can find optimal tree structures for speculated tokens to improve scalability and robustness across different hardware platforms .",
+      "raw": "Furthermore, dynamic programming algorithms can find optimal tree structures for speculated tokens to improve scalability and robustness across different hardware platforms [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Restructuring the speculative batch as a tree reduces generation costs and increases the expected tokens per batch .",
+      "raw": "Restructuring the speculative batch as a tree reduces generation costs and increases the expected tokens per batch [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Finally, adapting the edge draft LLM configuration and tuning the speculative decoding length at runtime can optimize end-to-end throughput in collaborative edge-cloud environments .",
+      "raw": "Finally, adapting the edge draft LLM configuration and tuning the speculative decoding length at runtime can optimize end-to-end throughput in collaborative edge-cloud environments [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Speculative decoding speeds up Large Language Model (LLM) text generation by using a smaller draft model to generate a sequence of candidate tokens, which are then verified by a larger target model in a single forward pass .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92018,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This approach allows multiple tokens to be generated per decoding step instead of just one, effectively cutting latency by roughly two to three times compared to standard autoregressive decoding .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964863,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The speedup relies upon the draft model predicting outputs for the target model, after which the target model verifies these proposals using a modified rejection sampling scheme that preserves the original output distribution .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946576,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, the technique produces identical results to standard decoding while significantly reducing the number of sequential calls required for generation .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.148 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.148296,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The performance gain depends heavily on the choice of the draft model, particularly its latency, rather than its capability in language modeling .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968547,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Existing methods often face a trade-off between acceptance rate and decoding speed due to the limited capacity of the draft model, which makes it difficult to ensure efficiency across diverse tasks .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970412,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To address the bottleneck where the output embedding matrix dominates drafting time, some approaches select a vocabulary subset per decoding step to achieve higher acceptance lengths and increased average throughput .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923228,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Other strategies reduce unnecessary calls to the larger target LLM by using a low-complexity verifier trained to predict if draft tokens would be accepted, invoking the target LLM only when a token is deemed unacceptable .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.637; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.637398,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, dynamic programming algorithms can find optimal tree structures for speculated tokens to improve scalability and robustness across different hardware platforms .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.919707,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Restructuring the speculative batch as a tree reduces generation costs and increases the expected tokens per batch .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970839,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Finally, adapting the edge draft LLM configuration and tuning the speculative decoding length at runtime can optimize end-to-end throughput in collaborative edge-cloud environments .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935968,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

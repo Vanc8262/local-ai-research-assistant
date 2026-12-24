@@ -35,7 +35,7 @@ CALIBRATION = """# Referee calibration: referee
 
 def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev", candidate="gemma-e4b",
               tree_clean=True, offload=(49, 49), referee=True, gguf=None, questions=None, runs_per_q=1,
-              spec_sha=None):
+              spec_sha=None, search=None):
     """An eval folder: manifest.json with a bench block, summary.csv, and referee.csv for the ok runs.
     Each run dict: question, outcome (default ok), minutes, facts, errors (the share of `statements`,
     default 100, that are not_supported), referee_failed (statements), complete, mode, run."""
@@ -77,6 +77,8 @@ def make_eval(root: Path, name: str, runs: list[dict], *, version=1, split="dev"
              "ledger": "results/bench_ledger.csv" if split == "test" else None,
              "question_files": {str(qfile): sha256_file(qfile)},
              "offload": list(offload) if offload else None}
+    if search is not None:
+        bench["search"] = search   # runs from before the fallback flag have no such key
     ids = questions or list(dict.fromkeys(r["question"] for r in runs if r.get("mode", "local") == "local"))
     manifest = {"git_dirty": True, "runs": runs_per_q, "questions": ids, "bench": bench,
                 "gguf": gguf or {"GEMMA_GGUF": {"path": "D:\\models\\gemma-4-e4b-it-qat.gguf"},
@@ -260,6 +262,15 @@ def test_referee_family_flag(tmp_path):
     assert "referee family" in a.flags and "referee family" not in b.flags
 
 
+def test_scorecard_flags_fallback_and_replay(tmp_path):
+    marked = make_eval(tmp_path, "eval-a", questions(3), search={"tavily_fallback": True, "snapshot": "replay"})
+    plain = make_eval(tmp_path, "eval-b", questions(3), search={"tavily_fallback": False, "snapshot": "record"})
+    old = make_eval(tmp_path, "eval-c", questions(3))   # an old manifest: no search key
+    (a, b, c), _ = build_cards([marked, plain, old], SPEC, env={})
+    assert "fallback on" in a.flags and "replayed" in a.flags
+    assert not {"fallback on", "replayed"} & set(b.flags) and not {"fallback on", "replayed"} & set(c.flags)
+
+
 def test_card_numbers_fit_and_unknown_gpu(tmp_path):
     out = make_eval(tmp_path, "eval-a", questions(4, facts=0.8, errors=0.02, minutes=10) +
                     [{"question": "q04", "outcome": "no_report"}], offload=None)
@@ -277,6 +288,15 @@ def test_missing_local_runs_count_as_failed_runs(tmp_path):
     out = make_eval(tmp_path, "eval-a", questions(2, facts=1.0), questions=["q00", "q01", "q02"])
     (c,), _ = build_cards([out], SPEC, env={})
     assert c.per_question["q02"]["facts_right"] == 0.0 and "errors" in c.fit
+
+
+def test_every_non_local_mode_is_a_reference_row(tmp_path):
+    out = make_eval(tmp_path, "eval-a", questions(3, facts=0.6) + questions(3, mode="hybrid", facts=0.9)
+                    + questions(3, mode="local-tavily", facts=0.7) + questions(3, mode="hybrid-local", facts=0.8))
+    cards, reference = build_cards([out], SPEC, env={})
+    assert len(cards) == 1 and cards[0].facts_right == pytest.approx(0.6)
+    assert sorted((r.mode, round(r.facts_right, 2)) for r in reference) == [
+        ("hybrid", 0.9), ("hybrid-local", 0.8), ("local-tavily", 0.7)]
 
 
 def test_hybrid_rows_are_reference_not_ranked(tmp_path):

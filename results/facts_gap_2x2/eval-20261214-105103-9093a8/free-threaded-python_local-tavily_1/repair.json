@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 4,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.583,
+    "dangling_citations": 0,
+    "doubted": 3,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "This build replaces the coarse-grained global locking mechanism with finer-grained per-object synchronization, including biased reference counting and atomic operations .",
+      "after": "This build replaces the coarse-grained global locking mechanism with finer-grained per-object synchronization, including biased reference counting and atomic operations [13].",
+      "reason": "The source explicitly states that removing the global lock required replacing it with finer-grained mechanisms including atomic operations and specialized reference counting."
+    },
+    {
+      "action": "removed",
+      "before": "The proposal to make this GIL removal optional was introduced in PEP 703 .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.35, confidence 0.07); The passage confirms that the removal of the GIL is optional via an opt-in variant while the default build retains it."
+    },
+    {
+      "action": "removed",
+      "before": "PEP 703 changes Python by introducing an experimental build configuration starting in Python 3.13 that compiles the interpreter without the GIL using the `--disable-gil` flag or by installing a binary with a 't' suffix, such as `python3.13t` .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.75, confidence 0.18); The passage explicitly states that PEP 703 introduced a build configuration using the --disable-gil flag to compile an interpreter without the GIL."
+    },
+    {
+      "action": "rewritten",
+      "before": "To further improve performance, the free-threaded build utilizes immortal objects to eliminate cache-line bouncing for frequently read constants and integrates mimalloc, a high-performance allocator designed for parallel workloads, replacing the traditional pymalloc which relied on the GIL .",
+      "after": "To further improve performance, the free-threaded build integrates mimalloc, a high-performance allocator designed for parallel workloads, replacing the traditional pymalloc which relied on the GIL [22].",
+      "reason": "The source confirms the replacement of pymalloc with mimalloc but does not contain information about immortal objects eliminating cache-line bouncing."
+    },
+    {
+      "action": "cited",
+      "before": "While the initial experimental phase in Python 3.13 carried a higher single-threaded performance cost, optimizations in Python 3.14 reduced the penalty on single-threaded workloads to roughly 5–10% through the re-enabling of the specializing adaptive interpreter .",
+      "after": "While the initial experimental phase in Python 3.13 carried a higher single-threaded performance cost, optimizations in Python 3.14 reduced the penalty on single-threaded workloads to roughly 5–10% through the re-enabling of the specializing adaptive interpreter [8].",
+      "reason": "The source explicitly confirms the 5–10% reduction in single-threaded penalties associated with the optimizations in Python 3.14."
+    }
+  ]
+}

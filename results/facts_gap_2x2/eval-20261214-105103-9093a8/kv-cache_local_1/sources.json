@@ -1,0 +1,182 @@
+[
+ {
+  "title": "What is the complete formula to get LLM VRAM usage?",
+  "url": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/48472/what-is-the-complete-formula-to-get-llm-vram-usage",
+  "snippet": "...\n...\nr \"batch-size\" limit) ATT: Type of attention used (Full attention, Flash attention...) Other I understand how the usual formula I can find around Space = ((P × 4Bytes) / (32 / Q)) × overhead does describe some part of the picture, but does not give the full idea down to the details. large-language-models attention gpu memory edited Jan 27 '26 at 07:15 Mr. AI Cool 1,973 5 23 asked Apr 30 '25 at 15:32 rikyeah 141 2 4Bytes = 32 bit , you can just do P x Q , then you can use another quantiza",
+  "full_content": "...\n...\nr \"batch-size\" limit) ATT: Type of attention used (Full attention, Flash attention...) Other I understand how the usual formula I can find around Space = ((P × 4Bytes) / (32 / Q)) × overhead does describe some part of the picture, but does not give the full idea down to the details. large-language-models attention gpu memory edited Jan 27 '26 at 07:15 Mr. AI Cool 1,973 5 23 asked Apr 30 '25 at 15:32 rikyeah 141 2 4Bytes = 32 bit , you can just do P x Q , then you can use another quantization for the tokens, and if you preload the KV Cache, you will have to account for the number of KV tensors your model requires (number of multi attention layers). That's why it's tough to come up with a spec\n...\nWhat is the complete formula to get LLM VRAM usage? - Artificial Intelligence Stack Exchange What is the complete formula to get LLM VRAM usage? Asked Apr 30 '25 at 15:32 Active Jun 26 '26 at 10:02 Viewed 371 times 4 I would like to find the GPU size required to run an hypothetical LLM, considering all possible factors, like: P: Model parameters (total or MoE active parameters) Q: Quantization bits C: Context length cap (from what I understand, the context can be capped to allow a sort of smaller \"batch-size\" limit) ATT: Type of attention used (Full attention, Flash attention...) Other I understand how the usual formula I can find around Space = ((P × 4Bytes) / (32 / Q)) × overhead does desc\n...\n the tokens, and if you preload the KV Cache, you will have to account for the number of KV tensors your model requires (number of multi attention layers). That's why it's tough to come up with a specific formula. – Alberto Apr 30 '25 at 20:12 1 Answers 1 0 (V)RAM requirement for inference: Model size < RAM requirements < Model size * 1.2 . https://huggingface.co/spaces/hf-accelerate/model-memory-usage is helpful, e.g.: answered May 02 '25 at 01:35 Franck Dernoncourt 4,266 2 23 43 1 If the questions are similar enough where you can post the exact same answer as to a different question , please vote to close as a duplicate instead of copy-pasting your answer over. – Mithical May 02 '25 at 08:",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What is the complete formula to get LLM VRAM usage?",
+   "source": "http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/48472/what-is-the-complete-formula-to-get-llm-vram-usage",
+   "engine": "kiwix:ai.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "PolyKV: A Shared Asymmetrically-Compressed KV Cache Pool for Multi-Agent LLM Inference",
+  "url": "http://arxiv.org/abs/2604.24971v1",
+  "snippet": "We present PolyKV, a system in which multiple concurrent inference agents share a single, asymmetrically compressed KV cache pool. Rather than allocating a separate KV cache per agent -- the standard paradigm -- PolyKV writes a compressed cache once and injects it into N independent agent contexts via HuggingFace DynamicCache objects. Compression is asymmetric: Keys are quantized at int8 (q8_0) to preserve softmax stability, while Values are compressed using TurboQuant MSE -- a Fast Walsh-Hadama",
+  "full_content": "We present PolyKV, a system in which multiple concurrent inference agents share a single, asymmetrically compressed KV cache pool. Rather than allocating a separate KV cache per agent -- the standard paradigm -- PolyKV writes a compressed cache once and injects it into N independent agent contexts via HuggingFace DynamicCache objects. Compression is asymmetric: Keys are quantized at int8 (q8_0) to preserve softmax stability, while Values are compressed using TurboQuant MSE -- a Fast Walsh-Hadamard Transform (FWHT) rotation followed by 3-bit Lloyd-Max quantization with centroids tuned to N(0,1). We evaluate across two model scales (SmolLM2-1.7B-Instruct and Llama-3-8B-Instruct), three context lengths (600-7,194 tokens), and up to 15 concurrent agents. PolyKV achieves a stable 2.91x compression ratio across all configurations. On Llama-3-8B with 15 agents sharing a 4K-token context, PolyKV reduces KV cache memory from 19.8 GB to 0.45 GB -- a 97.7% reduction -- while maintaining only +0.57% perplexity degradation and a mean BERTScore F1 of 0.928. PPL delta does not grow with agent count and improves as context length increases, inverting to -0.26% at 1,851 coherent tokens. To our knowledge, no prior work combines a single shared, lossy-compressed KV pool with multi-reader concurrent agent access.\n...\nhe memory from 19.8 GB to 0.45 GB -- a 97.7% reduction -- while maintaining only +0.57% perplexity degradation and a mean BERTScore F1 of 0.928. PPL delta does not grow with agent count and improves as context length increases, inverting to -0.26% at 1,851 coherent tokens. To our knowledge, no prior work combines a single shared, lossy-compressed KV pool with multi-reader concurrent agent access. Comments: 10 pages, 6 tables. Code: this https URL Keywords: KV cache compression, multi-agent LLM inference, asymmetric quantization, FWHT, TurboQuant, shared memory Subjects: Machine Learning (cs.LG) ; Computation and Language (cs.CL); Distributed, Parallel, and Cluster Computing (cs.DC) Cite as: \n...\nax stability, while Values are compressed using TurboQuant MSE -- a Fast Walsh-Hadamard Transform (FWHT) rotation followed by 3-bit Lloyd-Max quantization with centroids tuned to N(0,1). We evaluate across two model scales (SmolLM2-1.7B-Instruct and Llama-3-8B-Instruct), three context lengths (600-7,194 tokens), and up to 15 concurrent agents. PolyKV achieves a stable 2.91x compression ratio across all configurations. On Llama-3-8B with 15 agents sharing a 4K-token context, PolyKV reduces KV cache memory from 19.8 GB to 0.45 GB -- a 97.7% reduction -- while maintaining only +0.57% perplexity degradation and a mean BERTScore F1 of 0.928. PPL delta does not grow with agent count and improves a\n...\n[2604.24971v1] PolyKV: A Shared Asymmetrically-Compressed KV Cache Pool for Multi-Agent LLM Inference Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2604.24971v1 (cs) [Submitted on 27 Apr 2026] Title: PolyKV: A Shared Asymmetrically-Compressed KV Cache Pool for Multi-Agent LLM Inference Authors: Ishan Patel , Ishan Joshi View a PDF of the paper titled PolyKV: A Shared Asymmetrically-Compressed KV Cache Pool for Multi-Agent LLM Inference, by Ishan Patel and 1 other authors View PDF HTML (experimental) Abstract: We present PolyKV, a system in which multiple concurrent inference agents share a single, asymmetrically compressed",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PolyKV: A Shared Asymmetrically-Compressed KV Cache Pool for Multi-Agent LLM Inference",
+   "source": "http://arxiv.org/abs/2604.24971v1",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Efficient KV Cache Spillover Management on Memory-Constrained GPU for LLM Inference",
+  "url": "https://doi.org/10.1109/tpds.2025.3626974",
+  "snippet": "The rapid growth of model parameters presents a significant challenge when deploying large generative models on GPU. Existing LLM runtime memory management solutions tend to maximize batch size to saturate GPU device utilization. Nevertheless, this practice leads to situations where the KV Cache of certain sequences cannot be accommodated on GPUs with limited memory capacity during the model inference, requiring temporary eviction from GPU memory (referred to as KV Cache spillover). However, wit",
+  "full_content": "The rapid growth of model parameters presents a significant challenge when deploying large generative models on GPU. Existing LLM runtime memory management solutions tend to maximize batch size to saturate GPU device utilization. Nevertheless, this practice leads to situations where the KV Cache of certain sequences cannot be accommodated on GPUs with limited memory capacity during the model inference, requiring temporary eviction from GPU memory (referred to as KV Cache spillover). However, without careful consideration of the LLM inference's runtime pattern, current LLM inference memory management solutions face issues like one-size-fits-all spillover handling approach for different platforms, under-utilization of GPU in prefill stage, and suboptimal sequence selection due to direct employment of swap or recomputation. In this paper, we introduce FuseSpill, a holistic KV Cache management solution designed to boost LLM inference on memory-constrained GPU by efficiently handling KV Cache spillover. Specifically, FuseSpill consists of a spillover cost model that analyzes the system cost of spillover handling techniques quantitatively, a KV cache swap orchestrator to further refine the basic swap technique to sophisticated disaggregate KV Cache across heterogeneous devices for decoding iterations, a multi-executor scheduler to effectively coordinate task executors across devices, and a response length predictor to exploit the length-aware sequence selection strategy when KV Cache spillover occurs. The experimental results demonstrate that our implementation outperforms existing solutions, delivering a 20% to 40% increase in throughput while simultaneously reducing the inference latency of the spillover sequences.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Efficient KV Cache Spillover Management on Memory-Constrained GPU for LLM Inference",
+   "source": "https://doi.org/10.1109/tpds.2025.3626974",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "ClusterKV: Manipulating LLM KV Cache in Semantic Space for Recallable Compression",
+  "url": "https://huggingface.co/papers/2412.03213",
+  "snippet": "Large Language Models (LLMs) have been widely deployed in a variety of applications, and the context length is rapidly increasing to handle tasks such as long-document QA and complex logical reasoning. However, long context poses significant challenges for inference efficiency, including high memory costs of key-value (KV) cache and increased latency due to extensive memory accesses. Recent works have proposed compressing KV cache to approximate computation, but these methods either evict tokens",
+  "full_content": "Large Language Models (LLMs) have been widely deployed in a variety of applications, and the context length is rapidly increasing to handle tasks such as long-document QA and complex logical reasoning. However, long context poses significant challenges for inference efficiency, including high memory costs of key-value (KV) cache and increased latency due to extensive memory accesses. Recent works have proposed compressing KV cache to approximate computation, but these methods either evict tokens permanently, never recalling them for later inference, or recall previous tokens at the granularity of pages divided by textual positions. Both approaches degrade the model accuracy and output quality. To achieve efficient and accurate recallable KV cache compression, we introduce ClusterKV, which recalls tokens at the granularity of semantic clusters. We design and implement efficient algorithms and systems for clustering, selection, indexing and caching. Experiment results show that ClusterKV attains negligible accuracy loss across various tasks with 32k context lengths, using only a 1k to 2k KV cache budget, and achieves up to a 2times speedup in latency and a 2.5times improvement in decoding throughput. Compared to SoTA recallable KV compression methods, ClusterKV demonstrates higher model accuracy and output quality, while maintaining or exceeding inference efficiency.\n...\n Generated by Qwen/Qwen2.5-Coder-32B-Instruct Large Language Models ( LLMs ) have been widely deployed in a variety of applications, and the context length is rapidly increasing to handle tasks such as long-document QA and complex logical reasoning. However, long context poses significant challenges for inference efficiency , including high memory costs of key-value (KV) cache and increased latency due to extensive memory accesses. Recent works have proposed compressing KV cache to approximate computation, but these methods either evict tokens permanently, never recalling them for later inference, or recall previous tokens at the granularity of pages divided by textual positions . Both appro\n...\n and caching . Experiment results show that ClusterKV attains negligible accuracy loss across various tasks with 32k context length s, using only a 1k to 2k KV cache budget, and achieves up to a 2times speedup in latency and a 2.5times improvement in decoding throughput. Compared to SoTA recallable KV compression methods, ClusterKV demonstrates higher model accuracy and output quality, while maintaining or exceeding inference efficiency . View arXiv page View PDF GitHub 35 auto Add to collection Community Edit Preview Upload images, audio, and videos by dragging in the text input, pasting, or clicking here . Tap or paste here to upload images Comment · Sign up or log in to comment Upvote - G\n...\nPaper page - ClusterKV: Manipulating LLM KV Cache in Semantic Space for Recallable Compression Papers arxiv:2412.03213 Copy markdown ClusterKV: Manipulating LLM KV Cache in Semantic Space for Recallable Compression Published on Dec 4, 2024 Upvote - Authors: Guangda Liu , Chengwei Li , Jieru Zhao , Chenqi Zhang , Minyi Guo Abstract ClusterKV improves recallable KV cache compression for large language models, achieving efficient inference and high accuracy with semantic cluster-based token recall. Generated by Qwen/Qwen2.5-Coder-32B-Instruct Large Language Models ( LLMs ) have been widely deployed in a variety of applications, and the context length is rapidly increasing to handle tasks such a",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ClusterKV: Manipulating LLM KV Cache in Semantic Space for Recallable Compression",
+   "source": "https://huggingface.co/papers/2412.03213",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "@adlrocha Beyond The Code | Substack",
+  "url": "https://adlrocha.substack.com/",
+  "snippet": "How TurboQuant compresses the KV cache without losing accuracy, and what that could mean for memory stocks Last week I was writing about the hardware sid…\n...\n@adlrocha Beyond The Code | Substack @adlrocha Beyond The Code My personal public journal. Reflections on cutting-edge systems, career pivots, and the mindset of an engineer in the age of AI. By adlrocha · Over 1,000 subscribers Subscribe By subscribing, you agree to Substack's Terms of Use , and acknowledge its Information Collection Noti",
+  "full_content": "How TurboQuant compresses the KV cache without losing accuracy, and what that could mean for memory stocks Last week I was writing about the hardware sid…\n...\n@adlrocha Beyond The Code | Substack @adlrocha Beyond The Code My personal public journal. Reflections on cutting-edge systems, career pivots, and the mindset of an engineer in the age of AI. By adlrocha · Over 1,000 subscribers Subscribe By subscribing, you agree to Substack's Terms of Use , and acknowledge its Information Collection Notice and Privacy Policy . No thanks",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "@adlrocha Beyond The Code | Substack",
+   "source": "https://adlrocha.substack.com/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Improving GPU Utilization in LLM Inference System",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/129075/improving-gpu-utilization-in-llm-inference-system",
+  "snippet": "...in\n...\n (at least not without exerting control at the SM layer and lets not get into that). Your requests are stuck in a queue waiting for their turn on the single GPU. If you want parallel processing, you need to batch requests before passing them to the model. Doing this effectively gets quite complicated. At a minimum, you need a process that grabs multiple queued requests, batches the inputs, and sends the batch to the GPU as a single call. For performance, you also need KV cache, continu",
+  "full_content": "...in\n...\n (at least not without exerting control at the SM layer and lets not get into that). Your requests are stuck in a queue waiting for their turn on the single GPU. If you want parallel processing, you need to batch requests before passing them to the model. Doing this effectively gets quite complicated. At a minimum, you need a process that grabs multiple queued requests, batches the inputs, and sends the batch to the GPU as a single call. For performance, you also need KV cache, continuous batching and paged attention. Your best bet is to use a proper LLM inference server like vLLM which has already implemented best practices for parallel inference. answered May 14 '24 at 20:25 Karl 1,436 7 7\n...\nImproving GPU Utilization in LLM Inference System - Data Science Stack Exchange Improving GPU Utilization in LLM Inference System Asked May 14 '24 at 16:17 Active May 14 '24 at 20:25 Viewed 581 times 1 I´m trying to build a distributed LLM inference platform with Huggingface support. The implementation involves utilizing Python for model processing and Java for interfacing with external systems. Below is the Python code responsible for receiving input text from a Java program, processing it through a pre-trained LLM, and returning the processed text: import socket, sys import threading from transformers import pipeline generator = pipeline('text-generation', model='gpt2-large', device=\"cuda\"\n...\nh socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s: s.bind(('localhost', PORT)) s.listen() while True: conn, addr = s.accept() thread = threading.Thread(target=handle_connection, args=(conn,)) thread.start() As you can see, it accepts socket connections from the Java process, receives the text, returns the request result, and closes the connection, all inside the execution of a thread. There is a shared pipeline among all threads, since it takes too much space in memory, it's only created 1 time. On the Java side, I have a class LLMProcess that handles the creation and communication with the Python process, using threads for each request lifetime. LLMProcess process = new LLMProcess();",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Improving GPU Utilization in LLM Inference System",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/129075/improving-gpu-utilization-in-llm-inference-system",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Dependable Operation of Large Language Models against Soft Memory Errors: The Quantized Key-Value (KV) Cache Scenario",
+  "url": "https://doi.org/10.36227/techrxiv.177219978.81733697/v1",
+  "snippet": "The Transformer architecture has caused the widespread development of large language models (LLMs) for improving performance in a wide range of natural language processing tasks. One of the fundamental innovations of Transformers is the new mechanism referred to as Attention. Attention can capture complex relations among words in a text, but it requires significant computation; to address this issue, most LLMs implement a cache that stores the Keys and Values (known as KV cache) to avoid re-comp",
+  "full_content": "The Transformer architecture has caused the widespread development of large language models (LLMs) for improving performance in a wide range of natural language processing tasks. One of the fundamental innovations of Transformers is the new mechanism referred to as Attention. Attention can capture complex relations among words in a text, but it requires significant computation; to address this issue, most LLMs implement a cache that stores the Keys and Values (known as KV cache) to avoid re-computation. This cache can be of significant size, sometimes even larger than for the LLM parameters and thus, it is critical for dependable operation, such as for example in the presence of soft memory errors. The impact of soft errors on the memory for KV cache has not been studied, so this paper considers errors on 8-bit and 4-bit quantized KV caches of a widely used LLM, LLaMA3 3B; an evaluation is pursued by fault injection, and the following valuable conclusions are drawn: 1) the Key cache is more robust to errors than the Value cache; 2) the two most significant bits (MSBs) are critical for the dependable operation of the KV cache; 3) errors increasing the amplitude of the values cause a larger performance loss. Based on these findings, we propose a selective protection scheme for the two MSBs; the proposed protection scheme for the KV cache is then integrated with those for embeddings and weights, to show that all the three memory components can be simultaneously protected.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Dependable Operation of Large Language Models against Soft Memory Errors: The Quantized Key-Value (KV) Cache Scenario",
+   "source": "https://doi.org/10.36227/techrxiv.177219978.81733697/v1",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Hambuger516/shared-kv-completion-control",
+  "url": "https://github.com/Hambuger516/shared-kv-completion-control",
+  "snippet": "Ownership-aware admission control for large language model serving with shared key-value caches\n...\nGitHub - Hambuger516/shared-kv-completion-control: Ownership-aware admission control for large language model serving with shared key-value caches · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. D",
+  "full_content": "Ownership-aware admission control for large language model serving with shared key-value caches\n...\nGitHub - Hambuger516/shared-kv-completion-control: Ownership-aware admission control for large language model serving with shared key-value caches · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date analysis analysis benchmark benchmark figs figs figure_scripts figure_scripts figure_source figure_source pa\n...\nistory 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date analysis analysis benchmark benchmark figs figs figure_scripts figure_scripts figure_source figure_source package package scripts scripts source_data source_data theory_verification theory_verification .gitignore .gitignore CITATION.cff CITATION.cff LICENSE LICENSE README.md README.md REPRODUCE.md REPRODUCE.md SOURCE_MAP.md SOURCE_MAP.md THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.md manifest.json manifest.json requirements-figures.txt requirements-figures.txt View all files Repository files navigation Ownership-aware admission control for large language model serving with shared key-value caches Resea\n...\n.json requirements-figures.txt requirements-figures.txt View all files Repository files navigation Ownership-aware admission control for large language model serving with shared key-value caches Research artifact for the Science China Information Sciences manuscript by Hanbo Ma, Zhongguo Li, Junan Wang, Zezhi Tang and Zhengtao Ding. The Python implementation in package/shared_kv_control/ includes the last-owner closure, incremental witness margins, admission predicates, a versioned certificate controller and a grant/allocation/acknowledgment ledger. The public CPU tests exercise these components on constructed states. Independent finite-model checks in theory_verification/ enumerate scalar a",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Hambuger516/shared-kv-completion-control",
+   "source": "https://github.com/Hambuger516/shared-kv-completion-control",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "Breaking the Memory Wall: A Survey of Key-Value (KV) Cache Compression for Efficient Large Language Model (LLM) Inference",
+  "url": "https://doi.org/10.2139/ssrn.7273098",
+  "snippet": "",
+  "full_content": "",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Breaking the Memory Wall: A Survey of Key-Value (KV) Cache Compression for Efficient Large Language Model (LLM) Inference",
+   "source": "https://doi.org/10.2139/ssrn.7273098",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "Iamyulx/kv-cache-transformer",
+  "url": "https://github.com/Iamyulx/kv-cache-transformer",
+  "snippet": "This project implements a Transformer with Key-Value (KV) Cache in PyTorch to demonstrate how modern large language models accelerate autoregressive text generation.\n...\nags Go to file Code Open more actions menu Latest commit History 7 Commits 7 Commits Folders and files Name Name Last commit message Last commit date README.md README.md benchmark.py benchmark.py generate.py generate.py model.py model.py requirements.txt requirements.txt tokenizer.py tokenizer.py View all files Repository files ",
+  "full_content": "This project implements a Transformer with Key-Value (KV) Cache in PyTorch to demonstrate how modern large language models accelerate autoregressive text generation.\n...\nags Go to file Code Open more actions menu Latest commit History 7 Commits 7 Commits Folders and files Name Name Last commit message Last commit date README.md README.md benchmark.py benchmark.py generate.py generate.py model.py model.py requirements.txt requirements.txt tokenizer.py tokenizer.py View all files Repository files navigation KV Cache Transformer – Fast Autoregressive Inference This project implements a Transformer with Key-Value (KV) Cache in PyTorch to demonstrate how modern large language models accelerate autoregressive text generation. The KV cache avoids recomputing attention for the entire sequence at every step, significantly improving inference efficiency. This techniqu\n...\nl -r requirements.txt Requirements torch Learning Objectives This project demonstrates: Transformer architecture Autoregressive generation Attention caching Efficient inference in LLMs PyTorch model design Future Improvements Possible extensions: Multi-Head Attention Flash Attention Beam Search Transformer scaling experiments HuggingFace integration About This project implements a Transformer with Key-Value (KV) Cache in PyTorch to demonstrate how modern large language models accelerate autoregressive text generation. Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - Iamyulx/kv-cache-transformer: This project implements a Transformer with Key-Value (KV) Cache in PyTorch to demonstrate how modern large language models accelerate autoregressive text generation. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 7 Commits 7 Commits Folders and files Name Name Last commit message Last commit date README.md README.md benchmark.py benchmark.py gene",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Iamyulx/kv-cache-transformer",
+   "source": "https://github.com/Iamyulx/kv-cache-transformer",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ }
+]

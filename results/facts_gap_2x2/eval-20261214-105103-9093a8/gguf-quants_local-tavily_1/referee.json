@@ -1,0 +1,319 @@
+{
+  "summary": {
+    "statements": 13,
+    "cited": 13,
+    "uncited": 0,
+    "supported": 11,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.154,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "In `llama.cpp`, the number following \"Q\" in names like `Q4_K_M`, `Q5_K_M`, and `Q8_0` indicates the base bit width used for storing most weights, where `Q4` represents about 4 bits per weight, `Q5` about 5 bits, and `Q8` about 8 bits .",
+      "raw": "In `llama.cpp`, the number following \"Q\" in names like `Q4_K_M`, `Q5_K_M`, and `Q8_0` indicates the base bit width used for storing most weights, where `Q4` represents about 4 bits per weight, `Q5` about 5 bits, and `Q8` about 8 bits [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The \"K\" suffix marks these types as belonging to the K-quant family, which utilizes a super-block scheme introduced in pull request #1684 that groups weights into blocks of 256 with their own scales to achieve better quality per bit .",
+      "raw": "The \"K\" suffix marks these types as belonging to the K-quant family, which utilizes a super-block scheme introduced in pull request #1684 that groups weights into blocks of 256 with their own scales to achieve better quality per bit [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The letter following the underscore, such as \"_M\", denotes a specific mix of tensor precisions, indicating how many sensitive tensors are bumped to a higher precision type; for example, `_M` applies a medium mix that keeps some sensitive tensors at higher precision while others remain at the base width .",
+      "raw": "The letter following the underscore, such as \"_M\", denotes a specific mix of tensor precisions, indicating how many sensitive tensors are bumped to a higher precision type; for example, `_M` applies a medium mix that keeps some sensitive tensors at higher precision while others remain at the base width [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The \"M\" specifically upgrades more tensors compared to an \"_S\" mix, resulting in noticeably better quality at the cost of a little more size .",
+      "raw": "The \"M\" specifically upgrades more tensors compared to an \"_S\" mix, resulting in noticeably better quality at the cost of a little more size [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Regarding the trade-off between file size and quality, `Q4_K_M` is considered the default download for most people because it offers the best balance between the two .",
+      "raw": "Regarding the trade-off between file size and quality, `Q4_K_M` is considered the default download for most people because it offers the best balance between the two [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On a Llama 3 8B model, `Q4_K_M` results in a file size of approximately 4.58 GB, but it incurs a perplexity increase of +0.1754 compared to the reference .",
+      "raw": "On a Llama 3 8B model, `Q4_K_M` results in a file size of approximately 4.58 GB, but it incurs a perplexity increase of +0.1754 compared to the reference [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, `Q5_K_M` stores weights at about 5.70 bits per weight, creating a larger file of roughly 5.33 GB on the same model .",
+      "raw": "In contrast, `Q5_K_M` stores weights at about 5.70 bits per weight, creating a larger file of roughly 5.33 GB on the same model [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Moving from `Q4_K_M` to `Q5_K_M` costs about 16% more memory but cuts the listed perplexity increase by about two thirds, reducing the delta from +0.1754 to +0.0569 . `Q8_0` uses a simpler uniform quantization method without the K-super-block scheme, storing weights at roughly 8.5 bits per weight and resulting in a file size near 7.95 GB .",
+      "raw": "Moving from `Q4_K_M` to `Q5_K_M` costs about 16% more memory but cuts the listed perplexity increase by about two thirds, reducing the delta from +0.1754 to +0.0569 [5]. `Q8_0` uses a simpler uniform quantization method without the K-super-block scheme, storing weights at roughly 8.5 bits per weight and resulting in a file size near 7.95 GB [3].",
+      "citations": [
+        "5",
+        "3"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This format provides nearly lossless quality with a perplexity increase of only +0.0026, making it suitable when memory is plentiful and fidelity matters most .",
+      "raw": "This format provides nearly lossless quality with a perplexity increase of only +0.0026, making it suitable when memory is plentiful and fidelity matters most [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The relationship between these formats shows diminishing returns on quality as file size increases beyond `Q4_K_M` .",
+      "raw": "The relationship between these formats shows diminishing returns on quality as file size increases beyond `Q4_K_M` [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, going below `Q4_K_M` causes losses to grow faster; for instance, `Q3_K_M` saves under 0.9 bits per weight relative to `Q4_K_M` but almost quadruples the quality loss .",
+      "raw": "Conversely, going below `Q4_K_M` causes losses to grow faster; for instance, `Q3_K_M` saves under 0.9 bits per weight relative to `Q4_K_M` but almost quadruples the quality loss [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While `Q8_0` is twice the size of `Q4_K_M` for a minimal perplexity gain of 0.02%, the underlying reason is that perplexity is a mean metric and the quality gap appears primarily in the tail distribution of token probabilities .",
+      "raw": "While `Q8_0` is twice the size of `Q4_K_M` for a minimal perplexity gain of 0.02%, the underlying reason is that perplexity is a mean metric and the quality gap appears primarily in the tail distribution of token probabilities [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Therefore, `Q4_K_M` remains the recommended all-around default for most laptops and single GPUs, while `Q5_K_M` or `Q6_K` are preferred if there is spare memory available for tasks requiring higher precision like coding .",
+      "raw": "Therefore, `Q4_K_M` remains the recommended all-around default for most laptops and single GPUs, while `Q5_K_M` or `Q6_K` are preferred if there is spare memory available for tasks requiring higher precision like coding [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "In `llama.cpp`, the number following \"Q\" in names like `Q4_K_M`, `Q5_K_M`, and `Q8_0` indicates the base bit width used for storing most weights, where `Q4` represents about 4 bits per weight, `Q5` about 5 bits, and `Q8` about 8 bits .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.883; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.882823,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The \"K\" suffix marks these types as belonging to the K-quant family, which utilizes a super-block scheme introduced in pull request #1684 that groups weights into blocks of 256 with their own scales to achieve better quality per bit .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.903; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.903116,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The letter following the underscore, such as \"_M\", denotes a specific mix of tensor precisions, indicating how many sensitive tensors are bumped to a higher precision type; for example, `_M` applies a medium mix that keeps some sensitive tensors at higher precision while others remain at the base width .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.747; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.746765,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The \"M\" specifically upgrades more tensors compared to an \"_S\" mix, resulting in noticeably better quality at the cost of a little more size .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack specifically upgrades more tensors compared to an",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970517,
+      "missing": [
+        "specifically upgrades more tensors compared to an"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Regarding the trade-off between file size and quality, `Q4_K_M` is considered the default download for most people because it offers the best balance between the two .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964085,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On a Llama 3 8B model, `Q4_K_M` results in a file size of approximately 4.58 GB, but it incurs a perplexity increase of +0.1754 compared to the reference .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.770; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.770085,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, `Q5_K_M` stores weights at about 5.70 bits per weight, creating a larger file of roughly 5.33 GB on the same model .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.807; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.807181,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Moving from `Q4_K_M` to `Q5_K_M` costs about 16% more memory but cuts the listed perplexity increase by about two thirds, reducing the delta from +0.1754 to +0.0569 . `Q8_0` uses a simpler uniform quantization method without the K-super-block scheme, storing weights at roughly 8.5 bits per weight and resulting in a file size near 7.95 GB .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 8.5",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.806564,
+      "missing": [
+        "8.5"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Moving from `Q4_K_M` to `Q5_K_M` costs about 16% more memory but cuts the listed perplexity increase by about two thirds, reducing the delta from +0.1754 to +0.0569 . `Q8_0` uses a simpler uniform quantization method without the K-super-block scheme, storing weights at roughly 8.5 bits per weight and resulting in a file size near 7.95 GB .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.014 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.01407,
+      "missing": [
+        "0.1754",
+        "0.0569"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This format provides nearly lossless quality with a perplexity increase of only +0.0026, making it suitable when memory is plentiful and fidelity matters most .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.668; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.667993,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The relationship between these formats shows diminishing returns on quality as file size increases beyond `Q4_K_M` .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.802; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.801829,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, going below `Q4_K_M` causes losses to grow faster; for instance, `Q3_K_M` saves under 0.9 bits per weight relative to `Q4_K_M` but almost quadruples the quality loss .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.793; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.793134,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While `Q8_0` is twice the size of `Q4_K_M` for a minimal perplexity gain of 0.02%, the underlying reason is that perplexity is a mean metric and the quality gap appears primarily in the tail distribution of token probabilities .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.93889,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Therefore, `Q4_K_M` remains the recommended all-around default for most laptops and single GPUs, while `Q5_K_M` or `Q6_K` are preferred if there is spare memory available for tasks requiring higher precision like coding .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.573; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.573318,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "summary": {
+    "statements": 8,
+    "cited": 8,
+    "uncited": 0,
+    "supported": 7,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.125,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Terraform state is a file (typically named `terraform.tfstate`) that Terraform uses to store data and metadata about your managed infrastructure and configurations , .",
+      "raw": "Terraform state is a file (typically named `terraform.tfstate`) that Terraform uses to store data and metadata about your managed infrastructure and configurations [1], [7].",
+      "citations": [
+        "1",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State can be stored locally on disk using the default local backend, or remotely using various storage options (such as Amazon S3, Consul, Google Cloud Storage, or Azure Storage) to allow for collaborative and secure infrastructure management , .",
+      "raw": "State can be stored locally on disk using the default local backend, or remotely using various storage options (such as Amazon S3, Consul, Google Cloud Storage, or Azure Storage) to allow for collaborative and secure infrastructure management [2], [7].",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "State locking is a mechanism used to prevent simultaneous, concurrent Terraform operations (such as `terraform apply` or `terraform plan`) from being executed against the exact same state file , , .",
+      "raw": "State locking is a mechanism used to prevent simultaneous, concurrent Terraform operations (such as `terraform apply` or `terraform plan`) from being executed against the exact same state file [1], [2], [7].",
+      "citations": [
+        "1",
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Prevents Concurrent Modifications and State Corruption: If multiple team members or automated pipelines attempt to modify or write to the state file at the same time, it can result in race conditions, unpredictable outcomes, conflicting writes, and severe state corruption , , .",
+      "raw": "**Prevents Concurrent Modifications and State Corruption:** If multiple team members or automated pipelines attempt to modify or write to the state file at the same time, it can result in race conditions, unpredictable outcomes, conflicting writes, and severe state corruption [1], [6], [7].",
+      "citations": [
+        "1",
+        "6",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Local and Consul Backends: The local backend uses system APIs for locking, while the Consul backend uses built-in locking APIs .",
+      "raw": "**Local and Consul Backends:** The local backend uses system APIs for locking, while the Consul backend uses built-in locking APIs [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Remote Backends (e.g., AWS S3): Traditionally, remote backends like Amazon S3 required an external mechanism\u2014such as a DynamoDB table\u2014to manage locks and perform consistency checks , .",
+      "raw": "**Remote Backends (e.g., AWS S3):** Traditionally, remote backends like Amazon S3 required an external mechanism\u2014such as a DynamoDB table\u2014to manage locks and perform consistency checks [1], [7].",
+      "citations": [
+        "1",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, newer versions of Terraform (v1.10 and later) introduced native S3 backend locking via the `use_lockfile = true` option, which allows Terraform to directly manage `.tflock` files within the S3 bucket itself, eliminating the requirement for a separate DynamoDB table .",
+      "raw": "However, newer versions of Terraform (v1.10 and later) introduced native S3 backend locking via the `use_lockfile = true` option, which allows Terraform to directly manage `.tflock` files within the S3 bucket itself, eliminating the requirement for a separate DynamoDB table [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HCP Terraform and Terraform Enterprise: These platforms handle state locking automatically by default without requiring manual infrastructure setup .",
+      "raw": "**HCP Terraform and Terraform Enterprise:** These platforms handle state locking automatically by default without requiring manual infrastructure setup [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Terraform state is a file (typically named `terraform.tfstate`) that Terraform uses to store data and metadata about your managed infrastructure and configurations , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.390; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.390104,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Terraform state is a file (typically named `terraform.tfstate`) that Terraform uses to store data and metadata about your managed infrastructure and configurations , .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.032 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.032397,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State can be stored locally on disk using the default local backend, or remotely using various storage options (such as Amazon S3, Consul, Google Cloud Storage, or Azure Storage) to allow for collaborative and secure infrastructure management , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.013 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.01347,
+      "missing": [
+        "S3"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State can be stored locally on disk using the default local backend, or remotely using various storage options (such as Amazon S3, Consul, Google Cloud Storage, or Azure Storage) to allow for collaborative and secure infrastructure management , .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.137 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.136529,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking is a mechanism used to prevent simultaneous, concurrent Terraform operations (such as `terraform apply` or `terraform plan`) from being executed against the exact same state file , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.882; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.881518,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking is a mechanism used to prevent simultaneous, concurrent Terraform operations (such as `terraform apply` or `terraform plan`) from being executed against the exact same state file , , .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.158 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.15844,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "State locking is a mechanism used to prevent simultaneous, concurrent Terraform operations (such as `terraform apply` or `terraform plan`) from being executed against the exact same state file , , .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922095,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Prevents Concurrent Modifications and State Corruption: If multiple team members or automated pipelines attempt to modify or write to the state file at the same time, it can result in race conditions, unpredictable outcomes, conflicting writes, and severe state corruption , , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.688; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.687833,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Prevents Concurrent Modifications and State Corruption: If multiple team members or automated pipelines attempt to modify or write to the state file at the same time, it can result in race conditions, unpredictable outcomes, conflicting writes, and severe state corruption , , .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.397; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.397117,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Prevents Concurrent Modifications and State Corruption: If multiple team members or automated pipelines attempt to modify or write to the state file at the same time, it can result in race conditions, unpredictable outcomes, conflicting writes, and severe state corruption , , .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.789; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.789002,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Local and Consul Backends: The local backend uses system APIs for locking, while the Consul backend uses built-in locking APIs .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.9058,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Remote Backends (e.g., AWS S3): Traditionally, remote backends like Amazon S3 required an external mechanism\u2014such as a DynamoDB table\u2014to manage locks and perform consistency checks , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.613; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.612821,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Remote Backends (e.g., AWS S3): Traditionally, remote backends like Amazon S3 required an external mechanism\u2014such as a DynamoDB table\u2014to manage locks and perform consistency checks , .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.446; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.446238,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, newer versions of Terraform (v1.10 and later) introduced native S3 backend locking via the `use_lockfile = true` option, which allows Terraform to directly manage `.tflock` files within the S3 bucket itself, eliminating the requirement for a separate DynamoDB table .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.941; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.940921,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HCP Terraform and Terraform Enterprise: These platforms handle state locking automatically by default without requiring manual infrastructure setup .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.775; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.775003,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

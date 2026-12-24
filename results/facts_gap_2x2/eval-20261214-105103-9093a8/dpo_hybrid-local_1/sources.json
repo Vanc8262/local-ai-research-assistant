@@ -1,0 +1,182 @@
+[
+ {
+  "title": "tsushanth/rlhf-lab",
+  "url": "https://github.com/tsushanth/rlhf-lab",
+  "snippet": "PPO vs DPO on HH-RLHF: comparing classic RLHF against direct preference optimization on Qwen2.5-1.5B\n...\nde project) comparing: SFT-only baseline SFT → PPO (reward-model-guided) SFT → DPO (direct) Plus a short writeup of training stability differences (PPO is famously touchier — reward hacking, KL blowups — which is half the point of building both). Cost estimate ~$15-25 total in GPU rental for the full pipeline on Qwen2.5-1.5B. Scaling to 7B is possible but roughly 5-8x the compute; not necessa",
+  "full_content": "PPO vs DPO on HH-RLHF: comparing classic RLHF against direct preference optimization on Qwen2.5-1.5B\n...\nde project) comparing: SFT-only baseline SFT → PPO (reward-model-guided) SFT → DPO (direct) Plus a short writeup of training stability differences (PPO is famously touchier — reward hacking, KL blowups — which is half the point of building both). Cost estimate ~$15-25 total in GPU rental for the full pipeline on Qwen2.5-1.5B. Scaling to 7B is possible but roughly 5-8x the compute; not necessary to make the point. About PPO vs DPO on HH-RLHF: comparing classic RLHF against direct preference optimization on Qwen2.5-1.5B Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nGitHub - tsushanth/rlhf-lab: PPO vs DPO on HH-RLHF: comparing classic RLHF against direct preference optimization on Qwen2.5-1.5B · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 18 Commits 18 Commits Folders and files Name Name Last commit message Last commit date logs logs results results scripts scripts .gitignore .gitignore FINDINGS.md FINDINGS.md PROGRESS.md PROGRESS.md README.md R\n...\n 18 Commits Folders and files Name Name Last commit message Last commit date logs logs results results scripts scripts .gitignore .gitignore FINDINGS.md FINDINGS.md PROGRESS.md PROGRESS.md README.md README.md requirements.txt requirements.txt run_all.sh run_all.sh View all files Repository files navigation RLHF Lab: PPO vs DPO on HH-RLHF A from-scratch comparison of the two dominant preference-tuning methods — classic RLHF (reward model + PPO) and DPO (direct preference optimization) — fine-tuning a small open model on Anthropic's HH-RLHF human preference dataset. Why this project Most \"RLHF\" job screens want to see that you understand the full pipeline: preference data → reward model → poli",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "tsushanth/rlhf-lab",
+   "source": "https://github.com/tsushanth/rlhf-lab",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "xiuqi-zhu/dpo-ppo-rlhf-reward-modeling",
+  "url": "https://github.com/xiuqi-zhu/dpo-ppo-rlhf-reward-modeling",
+  "snippet": "train a preference reward model, run DPO fine-tuning, and compare direct optimization with classical PPO-style RLHF pipelines.\n...\nGitHub - xiuqi-zhu/dpo-ppo-rlhf-reward-modeling: train a preference reward model, run DPO fine-tuning, and compare direct optimization with classical PPO-style RLHF pipelines. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts",
+  "full_content": "train a preference reward model, run DPO fine-tuning, and compare direct optimization with classical PPO-style RLHF pipelines.\n...\nGitHub - xiuqi-zhu/dpo-ppo-rlhf-reward-modeling: train a preference reward model, run DPO fine-tuning, and compare direct optimization with classical PPO-style RLHF pipelines. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date reward_modeling reward_modeling scripts scripts .gitignore .gitignore README.md R\n...\n to score on-policy rollouts and updates the policy with PPO; it is more flexible but heavier to tune. The reward model you train here is the same kind of scorer that would supply non-stationary rewards during PPO RLHF (with KL penalties and reward normalization as in standard pipelines). License Educational / research use. Third-party models and datasets follow their respective licenses. About train a preference reward model, run DPO fine-tuning, and compare direct optimization with classical PPO-style RLHF pipelines. Resources Readme Activity Stars 1 star Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nd_model Use python scripts/<script>.py --help for options (sample counts, skipping baseline, etc.). PPO vs DPO (short) DPO optimizes preferences directly against a reference policy without an explicit RL loop; it is simpler and stable for modest budgets. PPO-based RLHF typically uses a learned reward model to score on-policy rollouts and updates the policy with PPO; it is more flexible but heavier to tune. The reward model you train here is the same kind of scorer that would supply non-stationary rewards during PPO RLHF (with KL penalties and reward normalization as in standard pipelines). License Educational / research use. Third-party models and datasets follow their respective licenses. A",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "xiuqi-zhu/dpo-ppo-rlhf-reward-modeling",
+   "source": "https://github.com/xiuqi-zhu/dpo-ppo-rlhf-reward-modeling",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "DPO Meets PPO: Reinforced Token Optimization for RLHF",
+  "url": "http://arxiv.org/abs/2404.18922v4",
+  "snippet": "In the classical Reinforcement Learning from Human Feedback (RLHF) framework, Proximal Policy Optimization (PPO) is employed to learn from sparse, sentence-level rewards -- a challenging scenario in traditional deep reinforcement learning. Despite the great successes of PPO in the alignment of large language models, its open-source implementation is still largely sub-optimal. To address these issues, we introduce a framework that models RLHF problems as a Markov decision process (MDP), enabling ",
+  "full_content": "In the classical Reinforcement Learning from Human Feedback (RLHF) framework, Proximal Policy Optimization (PPO) is employed to learn from sparse, sentence-level rewards -- a challenging scenario in traditional deep reinforcement learning. Despite the great successes of PPO in the alignment of large language models, its open-source implementation is still largely sub-optimal. To address these issues, we introduce a framework that models RLHF problems as a Markov decision process (MDP), enabling the capture of fine-grained token-wise information. Under this framework, we introduce an algorithm Reinforced Token Optimization (\\texttt{RTO}), which learns the token-wise reward function from preference data and performs policy optimization based on this learned token-wise reward signal. Theoretically, \\texttt{RTO} is proven to have the capability of finding the near-optimal policy sample-efficiently. For its practical implementation, \\texttt{RTO} innovatively integrates Direct Preference Optimization (DPO) and PPO. DPO, originally derived from sparse sentence rewards, surprisingly provides us with a token-wise characterization of response quality, which is seamlessly incorporated into our subsequent PPO training stage. Extensive experiments demonstrate that \\texttt{RTO} performs better than PPO and other direct preference learning algorithms. In particular, RTO outperforms PPO by 7.5 points on the AlpacaEval 2 benchmark and by 4.1 points on Arena-Hard. Our code and models are available at \\href{https://github.com/zkshan2002/RTO}{https://github.com/zkshan2002/RTO}.\n...\nlicy sample-efficiently. For its practical implementation, \\texttt{RTO} innovatively integrates Direct Preference Optimization (DPO) and PPO. DPO, originally derived from sparse sentence rewards, surprisingly provides us with a token-wise characterization of response quality, which is seamlessly incorporated into our subsequent PPO training stage. Extensive experiments demonstrate that \\texttt{RTO} performs better than PPO and other direct preference learning algorithms. In particular, RTO outperforms PPO by 7.5 points on the AlpacaEval 2 benchmark and by 4.1 points on Arena-Hard. Our code and models are available at \\href{ this https URL }{ this https URL }. Comments: ICML 2025 Subjects: Ma\n...\nddress these issues, we introduce a framework that models RLHF problems as a Markov decision process (MDP), enabling the capture of fine-grained token-wise information. Under this framework, we introduce an algorithm Reinforced Token Optimization (\\texttt{RTO}), which learns the token-wise reward function from preference data and performs policy optimization based on this learned token-wise reward signal. Theoretically, \\texttt{RTO} is proven to have the capability of finding the near-optimal policy sample-efficiently. For its practical implementation, \\texttt{RTO} innovatively integrates Direct Preference Optimization (DPO) and PPO. DPO, originally derived from sparse sentence rewards, surp\n...\nPPO: Reinforced Token Optimization for RLHF, by Han Zhong and 8 other authors View PDF HTML (experimental) Abstract: In the classical Reinforcement Learning from Human Feedback (RLHF) framework, Proximal Policy Optimization (PPO) is employed to learn from sparse, sentence-level rewards -- a challenging scenario in traditional deep reinforcement learning. Despite the great successes of PPO in the alignment of large language models, its open-source implementation is still largely sub-optimal. To address these issues, we introduce a framework that models RLHF problems as a Markov decision process (MDP), enabling the capture of fine-grained token-wise information. Under this framework, we introd",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "DPO Meets PPO: Reinforced Token Optimization for RLHF",
+   "source": "http://arxiv.org/abs/2404.18922v4",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study",
+  "url": "https://huggingface.co/papers/2404.10719",
+  "snippet": "Reinforcement Learning from Human Feedback (RLHF) is currently the most widely used method to align large language models (LLMs) with human preferences. Existing RLHF methods can be roughly categorized as either reward-based or reward-free. Novel applications such as ChatGPT and Claude leverage reward-based methods that first learn a reward model and apply actor-critic algorithms, such as Proximal Policy Optimization (PPO). However, in academic benchmarks, state-of-the-art results are often achi",
+  "full_content": "Reinforcement Learning from Human Feedback (RLHF) is currently the most widely used method to align large language models (LLMs) with human preferences. Existing RLHF methods can be roughly categorized as either reward-based or reward-free. Novel applications such as ChatGPT and Claude leverage reward-based methods that first learn a reward model and apply actor-critic algorithms, such as Proximal Policy Optimization (PPO). However, in academic benchmarks, state-of-the-art results are often achieved via reward-free methods, such as Direct Preference Optimization (DPO). Is DPO truly superior to PPO? Why does PPO perform poorly on these benchmarks? In this paper, we first conduct both theoretical and empirical studies on the algorithmic properties of DPO and show that DPO may have fundamental limitations. Moreover, we also comprehensively examine PPO and reveal the key factors for the best performances of PPO in fine-tuning LLMs. Finally, we benchmark DPO and PPO across various a collection of RLHF testbeds, ranging from dialogue to code generation. Experiment results demonstrate that PPO is able to surpass other alignment methods in all cases and achieve state-of-the-art results in challenging code competitions.\n...\nrated by Qwen/Qwen2.5-Coder-32B-Instruct Reinforcement Learning from Human Feedback (RLHF) is currently the most widely used method to align large language models (LLMs) with human preferences. Existing RLHF methods can be roughly categorized as either reward-based or reward-free. Novel applications such as ChatGPT and Claude leverage reward-based methods that first learn a reward model and apply actor-critic algorithms, such as Proximal Policy Optimization (PPO) . However, in academic benchmarks, state-of-the-art results are often achieved via reward-free methods , such as Direct Preference Optimization (DPO) . Is DPO truly superior to PPO? Why does PPO perform poorly on these benchmarks? I\n...\nPaper page - Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study Papers arxiv:2404.10719 Copy markdown Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study Published on Apr 16, 2024 Upvote 6 Authors: Shusheng Xu , Wei Fu , Jiaxuan Gao , Wenjie Ye , Weilin Liu , Zhiyu Mei , Guangju Wang , Chao Yu , Yi Wu Abstract PPO outperforms DPO across various RLHF testbeds, including dialogue and code generation, achieving state-of-the-art results in challenging code competitions. Generated by Qwen/Qwen2.5-Coder-32B-Instruct Reinforcement Learning from Human Feedback (RLHF) is currently the most widely used method to align large language models (LLMs) with human preferences. Existi\n...\ns, state-of-the-art results are often achieved via reward-free methods , such as Direct Preference Optimization (DPO) . Is DPO truly superior to PPO? Why does PPO perform poorly on these benchmarks? In this paper, we first conduct both theoretical and empirical studies on the algorithmic properties of DPO and show that DPO may have fundamental limitations. Moreover, we also comprehensively examine PPO and reveal the key factors for the best performances of PPO in fine-tuning LLMs. Finally, we benchmark DPO and PPO across various a collection of RLHF testbeds , ranging from dialogue to code generation . Experiment results demonstrate that PPO is able to surpass other alignment methods in all ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study",
+   "source": "https://huggingface.co/papers/2404.10719",
+   "engine": "hf_papers",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study",
+  "url": "http://arxiv.org/abs/2404.10719v3",
+  "snippet": "Reinforcement Learning from Human Feedback (RLHF) is currently the most widely used method to align large language models (LLMs) with human preferences. Existing RLHF methods can be roughly categorized as either reward-based or reward-free. Novel applications such as ChatGPT and Claude leverage reward-based methods that first learn a reward model and apply actor-critic algorithms, such as Proximal Policy Optimization (PPO). However, in academic benchmarks, state-of-the-art results are often achi",
+  "full_content": "Reinforcement Learning from Human Feedback (RLHF) is currently the most widely used method to align large language models (LLMs) with human preferences. Existing RLHF methods can be roughly categorized as either reward-based or reward-free. Novel applications such as ChatGPT and Claude leverage reward-based methods that first learn a reward model and apply actor-critic algorithms, such as Proximal Policy Optimization (PPO). However, in academic benchmarks, state-of-the-art results are often achieved via reward-free methods, such as Direct Preference Optimization (DPO). Is DPO truly superior to PPO? Why does PPO perform poorly on these benchmarks? In this paper, we first conduct both theoretical and empirical studies on the algorithmic properties of DPO and show that DPO may have fundamental limitations. Moreover, we also comprehensively examine PPO and reveal the key factors for the best performances of PPO in fine-tuning LLMs. Finally, we benchmark DPO and PPO across a collection of RLHF testbeds, ranging from dialogue to code generation. Experiment results demonstrate that PPO is able to surpass other alignment methods in all cases and achieve state-of-the-art results in challenging code competitions. Our code is publicly available at https://github.com/openpsi-project/ReaLHF.\n...\nhe paper titled Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study, by Shusheng Xu and 8 other authors View PDF HTML (experimental) Abstract: Reinforcement Learning from Human Feedback (RLHF) is currently the most widely used method to align large language models (LLMs) with human preferences. Existing RLHF methods can be roughly categorized as either reward-based or reward-free. Novel applications such as ChatGPT and Claude leverage reward-based methods that first learn a reward model and apply actor-critic algorithms, such as Proximal Policy Optimization (PPO). However, in academic benchmarks, state-of-the-art results are often achieved via reward-free methods, such as Direct \n...\ndel and apply actor-critic algorithms, such as Proximal Policy Optimization (PPO). However, in academic benchmarks, state-of-the-art results are often achieved via reward-free methods, such as Direct Preference Optimization (DPO). Is DPO truly superior to PPO? Why does PPO perform poorly on these benchmarks? In this paper, we first conduct both theoretical and empirical studies on the algorithmic properties of DPO and show that DPO may have fundamental limitations. Moreover, we also comprehensively examine PPO and reveal the key factors for the best performances of PPO in fine-tuning LLMs. Finally, we benchmark DPO and PPO across a collection of RLHF testbeds, ranging from dialogue to code g\n...\necommender toggle CORE Recommender ( What is CORE? ) Author Venue Institution Topic About arXivLabs arXivLabs: experimental projects with community collaborators arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website. Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them. Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs . Which authors of this paper are endorsers? | Disable MathJax ( What is MathJax? )",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study",
+   "source": "http://arxiv.org/abs/2404.10719v3",
+   "engine": "arxiv",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Subhans1501/neural-alignment-rlhf",
+  "url": "https://github.com/Subhans1501/neural-alignment-rlhf",
+  "snippet": "Aligning causal language models with human preferences via SFT, Reward Modeling, Proximal Policy Optimization (PPO), and Direct Preference Optimization (DPO).\n...\nGitHub - Subhans1501/neural-alignment-rlhf: Aligning causal language models with human preferences via SFT, Reward Modeling, Proximal Policy Optimization (PPO), and Direct Preference Optimization (DPO). · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or wi",
+  "full_content": "Aligning causal language models with human preferences via SFT, Reward Modeling, Proximal Policy Optimization (PPO), and Direct Preference Optimization (DPO).\n...\nGitHub - Subhans1501/neural-alignment-rlhf: Aligning causal language models with human preferences via SFT, Reward Modeling, Proximal Policy Optimization (PPO), and Direct Preference Optimization (DPO). · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 32 Commits 32 Commits Folders and files Name Name Last commit message Last commit date app app results results starter starter .gitattrib\n...\nm Human Feedback (SFT, Reward Model, PPO & DPO) From-scratch PyTorch implementation of Learning to Summarize from Human Feedback (Stiennon et al., 2020) using HuggingFaceTB/SmolLM2-135M , without any RLHF libraries ( trl , peft , Trainer , etc.). Repository Structure starter/ Given data loading, cleaning, tokenisation, batching, and model loading common.py token_logprobs, summary_mask, and generation helper train_sft.py Stage 1: Supervised Fine-Tuning (SFT) train_reward.py Stage 2: Bradley-Terry Reward Model (r_phi) train_ppo.py Stage 3: Proximal Policy Optimization (PPO) train_dpo.py Stage 4: Direct Preference Optimization (DPO) evaluate.py Evaluation across SFT, PPO, and DPO on 300 test po\n...\n Reward Model (r_phi) train_ppo.py Stage 3: Proximal Policy Optimization (PPO) train_dpo.py Stage 4: Direct Preference Optimization (DPO) evaluate.py Evaluation across SFT, PPO, and DPO on 300 test posts results/ Training curves, logs, tables, eval_summaries.jsonl app/app.py Streamlit web interface comparing SFT, PPO, and DPO side by side How to Run # 1. Install dependencies pip install torch transformers datasets rouge-score matplotlib streamlit # 2. Verify starter pipeline and common helpers python starter/check_starter.py python common.py # 3. Train all 4 stages sequentially python train_sft.py python train_reward.py python train_ppo.py python train_dpo.py # 4. Evaluate SFT, PPO, and DPO ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Subhans1501/neural-alignment-rlhf",
+   "source": "https://github.com/Subhans1501/neural-alignment-rlhf",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Joyce94/LLM-RLHF-Tuning",
+  "url": "https://github.com/Joyce94/LLM-RLHF-Tuning",
+  "snippet": "LLM Tuning with PEFT (SFT+RM+PPO+DPO with LoRA)\n...\n single model size（not use ref model）～ 7B MOSS-RLHF actor model、critic model sft model、rm model sft+rm+actor+critic ～ 28B 使用指引 环境搭建 accelerate==0.21.0 datasets==2.13.1 scikit-learn==1.3.0 sentencepiece==0.1.99 tqdm==4.65.0 transformers==4.31.0 wandb==0.15.8 peft==0.4.0 torch==2.0.1 trl==0.5.0 deepspeed==0.10.0 支持模型 LLaMA LLaMA2 支持训练方式 LoRA 训练细节 指令微调模型 训练指南 训练奖励模型 训练指南 PPO训练 训练指南 基于两个基模型 PPO算法实现细节 基于一个基模型 DPO训练 训练指南 TODO 支持LLaMA2模型 支持deepspeed训练",
+  "full_content": "LLM Tuning with PEFT (SFT+RM+PPO+DPO with LoRA)\n...\n single model size（not use ref model）～ 7B MOSS-RLHF actor model、critic model sft model、rm model sft+rm+actor+critic ～ 28B 使用指引 环境搭建 accelerate==0.21.0 datasets==2.13.1 scikit-learn==1.3.0 sentencepiece==0.1.99 tqdm==4.65.0 transformers==4.31.0 wandb==0.15.8 peft==0.4.0 torch==2.0.1 trl==0.5.0 deepspeed==0.10.0 支持模型 LLaMA LLaMA2 支持训练方式 LoRA 训练细节 指令微调模型 训练指南 训练奖励模型 训练指南 PPO训练 训练指南 基于两个基模型 PPO算法实现细节 基于一个基模型 DPO训练 训练指南 TODO 支持LLaMA2模型 支持deepspeed训练 支持DPO训练 PPO提升训练稳定性，实现ppo-max 支持DDPO训练 支持 RRHF 支持 RAFT 支持拒绝采样 RFT 支持BLOOM模型 支持Baichuan模型 支持QLoRA训练 欢迎加群讨论 WeChat About LLM Tuning with PEFT (SFT+RM+PPO+DPO with LoRA) Topics fine-tuning language-model llama llm lora peft ppo reinforcement-learning rlhf\n...\n==1.3.0 sentencepiece==0.1.99 tqdm==4.65.0 transformers==4.31.0 wandb==0.15.8 peft==0.4.0 torch==2.0.1 trl==0.5.0 deepspeed==0.10.0 支持模型 LLaMA LLaMA2 支持训练方式 LoRA 训练细节 指令微调模型 训练指南 训练奖励模型 训练指南 PPO训练 训练指南 基于两个基模型 PPO算法实现细节 基于一个基模型 DPO训练 训练指南 TODO 支持LLaMA2模型 支持deepspeed训练 支持DPO训练 PPO提升训练稳定性，实现ppo-max 支持DDPO训练 支持 RRHF 支持 RAFT 支持拒绝采样 RFT 支持BLOOM模型 支持Baichuan模型 支持QLoRA训练 欢迎加群讨论 WeChat About LLM Tuning with PEFT (SFT+RM+PPO+DPO with LoRA) Topics fine-tuning language-model llama llm lora peft ppo reinforcement-learning rlhf Resources Readme Activity Stars 457 stars Watchers 2 watching Forks 24 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.\n...\nmit message Last commit date assets assets pt_data pt_data rm_data rm_data script script sft_data sft_data README.md README.md requirements.txt requirements.txt View all files Repository files navigation LLM-RLHF-Tuning 本项目从零实现了RLHF三阶段训练，并在文档中详细写了实现细节，欢迎大家交流讨论 WeChat 主要内容： 支持指令微调Alpaca模型 支持训练Reward模型 支持PPO算法训练RL模型 支持基于两个基模型，两个lora的适配器，同时加载RM、SFT、Actor、Critic四个模型，支持accelerate分布式训练 （ PPO算法实现细节 ） 支持基于一个基模型，两个lora适配器，同时加载RM、SFT、Actor、Critic四个模型，支持accelerate、deepspeed训练 支持基于一个基模型，一个lora适配器，Actor、Critic共享base model，同时实现RM、SFT、Actor、Critic四个模型功能，支持accelerate、deepspeed训练 支持DPO算法训练模型 更新 [23/8/23] 支持LLaMA2模型训练；支持DPO训练；支持基于一个基模型、选择一个或两个lora适配器训练PPO、支持accelerate、deepspeed训练 [23/8/13] 支持LLaMA模型训练；支持基于两个基",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Joyce94/LLM-RLHF-Tuning",
+   "source": "https://github.com/Joyce94/LLM-RLHF-Tuning",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "raghavc/LLM-RLHF-Tuning-with-PPO-and-DPO",
+  "url": "https://github.com/raghavc/LLM-RLHF-Tuning-with-PPO-and-DPO",
+  "snippet": "Comprehensive toolkit for Reinforcement Learning from Human Feedback (RLHF) training, featuring instruction fine-tuning, reward model training, and support for PPO and DPO algorithms with various configurations for the Transformer 5 models including Qwen 3.0\n...\n README.md pyproject.toml pyproject.toml requirements-dev.txt requirements-dev.txt requirements.txt requirements.txt View all files Repository files navigation LLM-RLHF-Tuning This project implements the major stages of language-model po",
+  "full_content": "Comprehensive toolkit for Reinforcement Learning from Human Feedback (RLHF) training, featuring instruction fine-tuning, reward model training, and support for PPO and DPO algorithms with various configurations for the Transformer 5 models including Qwen 3.0\n...\n README.md pyproject.toml pyproject.toml requirements-dev.txt requirements-dev.txt requirements.txt requirements.txt View all files Repository files navigation LLM-RLHF-Tuning This project implements the major stages of language-model post-training with clear configurations, small reference objectives, and current Hugging Face Transformers and TRL APIs. It includes supervised fine-tuning, reward modeling, PPO, direct preference optimization, binary-feedback alignment, and online reinforcement learning for verifiable tasks. Version 2.0 Version 2.0 replaces the 2023-era training stack with Transformers 5, TRL 1, PEFT, Accelerate, and Qwen3 examples. I The release adds: Supervised Fine-Tuning :\n...\nTRL experimental PPO trainer. Direct Preference Optimization : DPO plus the loss families exposed by TRL, including IPO, robust DPO, EXO, NCA, AOT, APO, and DiscoPOP. KTO Training : Alignment from unpaired desirable and undesirable completions. GRPO-Family Training : GRPO, DAPO, Dr. GRPO, CISPO, SAPO, LUSPO, and VESPO objectives through one configurable online trainer. RLOO Training : A simpler REINFORCE leave-one-out alternative to PPO for online RLHF. Verifiable Rewards : Exact-answer, structured-format, and bounded length reward functions for reasoning experiments. Reproducible Tooling : Versioned YAML recipes, schema checks, unit tests, linting, and continuous integration. Installation P\n...\n\\pi_{\\theta_{\\text{old}}}(a_t\\mid s_t)$ and $\\hat{A}_t$ is an advantage estimate. The complete trainer is in llm_rlhf.ppo ; the small, inspectable loss is in llm_rlhf.objectives . Direct Preference Optimization DPO optimizes a policy from preferred and rejected completions without fitting a separate reward model: $$ L_{\\text{DPO}}(\\theta) = -\\mathbb{E}_{(x,y_w,y_l)}\\log\\sigma\\left(\\beta\\left[\\log\\frac{\\pi_\\theta(y_w\\mid x)}{\\pi_{\\text{ref}}(y_w\\mid x)}-\\log\\frac{\\pi_\\theta(y_l\\mid x)}{\\pi_{\\text{ref}}(y_l\\mid x)}\\right]\\right) $$ The reference policy regularizes the update, while $\\beta$ controls the strength of that regularization. Group Relative Policy Optimization GRPO samples a group of ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "raghavc/LLM-RLHF-Tuning-with-PPO-and-DPO",
+   "source": "https://github.com/raghavc/LLM-RLHF-Tuning-with-PPO-and-DPO",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ },
+ {
+  "title": "[2406.01660v2] Self-Improving Robust Preference Optimization",
+  "url": "https://arxiv.org/abs/2406.01660v2",
+  "snippet": "Abstract:Both online and offline RLHF methods such as PPO and DPO have been extremely successful in aligning AI with human preferences. Despite their suc…\n...\n[2406.01660v2] Self-Improving Robust Preference Optimization Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2406.01660v2 (cs) [Submitted on 3 Jun 2024 ( v1 ), revised 5 Jun 2024 (this version, v2), latest version 11 Apr 2025 ( v4 )] Title: Self-Improving Robust Preference",
+  "full_content": "Abstract:Both online and offline RLHF methods such as PPO and DPO have been extremely successful in aligning AI with human preferences. Despite their suc…\n...\n[2406.01660v2] Self-Improving Robust Preference Optimization Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2406.01660v2 (cs) [Submitted on 3 Jun 2024 ( v1 ), revised 5 Jun 2024 (this version, v2), latest version 11 Apr 2025 ( v4 )] Title: Self-Improving Robust Preference Optimization Authors: Eugene Choi , Arash Ahmadian , Matthieu Geist , Oilvier Pietquin , Mohammad Gheshlaghi Azar View a PDF of the paper titled Self-Improving Robust Preference Optimization, by Eugene Choi and 4 other authors View PDF HTML (experimental) Abstract: Both online and offline RLHF methods such as PPO and DPO have been extremely successful in a\n...\ng Robust Preference Optimization, by Eugene Choi and 4 other authors View PDF HTML (experimental) Abstract: Both online and offline RLHF methods such as PPO and DPO have been extremely successful in aligning AI with human preferences. Despite their success, the existing methods suffer from a fundamental problem that their optimal solution is highly task-dependent (i.e., not robust to out-of-distribution (OOD) tasks). Here we address this challenge by proposing Self-Improving Robust Preference Optimization SRPO, a practical and mathematically principled offline RLHF framework that is completely robust to the changes in the task. The key idea of SRPO is to cast the problem of learning from hum\n...\ntimization SRPO, a practical and mathematically principled offline RLHF framework that is completely robust to the changes in the task. The key idea of SRPO is to cast the problem of learning from human preferences as a self-improvement process, which can be mathematically expressed in terms of a min-max objective that aims at joint optimization of self-improvement policy and the generative policy in an adversarial fashion. The solution for this optimization problem is independent of the training task and thus it is robust to its changes. We then show that this objective can be re-expressed in the form of a non-adversarial offline loss which can be optimized using standard supervised optimiz",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2406.01660v2] Self-Improving Robust Preference Optimization",
+   "source": "https://arxiv.org/abs/2406.01660v2",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "9"
+ },
+ {
+  "title": "[2406.01660] Self-Improving Robust Preference Optimization",
+  "url": "https://arxiv.org/abs/2406.01660",
+  "snippet": "Abstract:Online and offline RLHF methods, such as PPO and DPO, have been highly successful in aligning AI with human preferences. Despite their success, …\n...\n[2406.01660] Self-Improving Robust Preference Optimization Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2406.01660 (cs) [Submitted on 3 Jun 2024 ( v1 ), last revised 11 Apr 2025 (this version, v4)] Title: Self-Improving Robust Preference Optimization Authors: Eugene Cho",
+  "full_content": "Abstract:Online and offline RLHF methods, such as PPO and DPO, have been highly successful in aligning AI with human preferences. Despite their success, …\n...\n[2406.01660] Self-Improving Robust Preference Optimization Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2406.01660 (cs) [Submitted on 3 Jun 2024 ( v1 ), last revised 11 Apr 2025 (this version, v4)] Title: Self-Improving Robust Preference Optimization Authors: Eugene Choi , Arash Ahmadian , Matthieu Geist , Oilvier Pietquin , Mohammad Gheshlaghi Azar View a PDF of the paper titled Self-Improving Robust Preference Optimization, by Eugene Choi and 4 other authors View PDF HTML (experimental) Abstract: Online and offline RLHF methods, such as PPO and DPO, have been highly successful in aligning AI with human preferences. Desp\n...\n by Eugene Choi and 4 other authors View PDF HTML (experimental) Abstract: Online and offline RLHF methods, such as PPO and DPO, have been highly successful in aligning AI with human preferences. Despite their success, however, these methods suffer from fundamental limitations: (a) Models trained with RLHF can learn from mistakes or negative examples through RL mechanism or contrastive loss during training. However, at inference time, they lack an innate self-improvement mechanism for error corrections. (b) The optimal solution of existing methods is highly task-dependent, making it difficult for them to generalize to new tasks. To address these challenges, we propose Self-Improving Robust P\n...\nections. (b) The optimal solution of existing methods is highly task-dependent, making it difficult for them to generalize to new tasks. To address these challenges, we propose Self-Improving Robust Preference Optimization (SRPO), a practical and mathematically principled offline RLHF framework. The key idea behind SRPO is to cast the problem of learning from human preferences as a self-improvement process, mathematically formulated as a min-max objective that jointly optimizes a self-improvement policy and a generative policy in an adversarial fashion. Crucially, the solution for this optimization problem is independent of the training task, which makes it robust to its changes. We then sho",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "[2406.01660] Self-Improving Robust Preference Optimization",
+   "source": "https://arxiv.org/abs/2406.01660",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "10"
+ }
+]

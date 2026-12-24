@@ -1,0 +1,278 @@
+{
+  "summary": {
+    "statements": 12,
+    "cited": 12,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.167,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Unlike standard RAG, which retrieves a fixed number of documents for every query regardless of relevance or necessity, Self-RAG adapts by retrieving passages only on demand .",
+      "raw": "Unlike standard RAG, which retrieves a fixed number of documents for every query regardless of relevance or necessity, Self-RAG adapts by retrieving passages only on demand [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard RAG always retrieves external knowledge even for questions the model can answer from parametric memory, whereas Self-RAG can completely skip retrieval if it determines it is not required .",
+      "raw": "Standard RAG always retrieves external knowledge even for questions the model can answer from parametric memory, whereas Self-RAG can completely skip retrieval if it determines it is not required [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While standard RAG follows a one-shot pipeline that performs a single retrieval step and generates an answer immediately, Self-RAG evaluates its own generations to check if retrieved documents are sufficient and decides when to retrieve again iteratively .",
+      "raw": "While standard RAG follows a one-shot pipeline that performs a single retrieval step and generates an answer immediately, Self-RAG evaluates its own generations to check if retrieved documents are sufficient and decides when to retrieve again iteratively [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard RAG retrieves indiscriminately without ensuring complete support from cited sources, while Self-RAG uses special reflection tokens to signal the need for retrieval or to confirm an output's relevance, support, or completeness .",
+      "raw": "Standard RAG retrieves indiscriminately without ensuring complete support from cited sources, while Self-RAG uses special reflection tokens to signal the need for retrieval or to confirm an output's relevance, support, or completeness [28].",
+      "citations": [
+        "28"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike standard RAG pipelines where retrieval, generation, and optional reranking are separate components with no feedback, Self-RAG collapses these functions into a single model trained to adaptively retrieve, critique, and generate .",
+      "raw": "Unlike standard RAG pipelines where retrieval, generation, and optional reranking are separate components with no feedback, Self-RAG collapses these functions into a single model trained to adaptively retrieve, critique, and generate [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard RAG lacks mechanisms to assess whether retrieved passages are relevant or if the generated answer is supported by the evidence, a capability Self-RAG addresses by training the model to use reflection tokens like `Retrieve`, `IsRel`, `IsSup`, and `IsUse` .",
+      "raw": "Standard RAG lacks mechanisms to assess whether retrieved passages are relevant or if the generated answer is supported by the evidence, a capability Self-RAG addresses by training the model to use reflection tokens like `Retrieve`, `IsRel`, `IsSup`, and `IsUse` [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While standard RAG relies on a fixed architecture where the retriever pulls top documents and the generator answers, Self-RAG shifts retrieval-time decisions into the generator itself .",
+      "raw": "While standard RAG relies on a fixed architecture where the retriever pulls top documents and the generator answers, Self-RAG shifts retrieval-time decisions into the generator itself [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard RAG adds latency and may introduce noise by fetching irrelevant information for every query, whereas Self-RAG reduces unnecessary retrieval and improves factuality through self-reflection .",
+      "raw": "Standard RAG adds latency and may introduce noise by fetching irrelevant information for every query, whereas Self-RAG reduces unnecessary retrieval and improves factuality through self-reflection [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard RAG incorporates all documents into the prompt increasing input length, while Self-RAG intelligently assesses when retrieval is necessary to bring in external data only when it adds value .",
+      "raw": "Standard RAG incorporates all documents into the prompt increasing input length, while Self-RAG intelligently assesses when retrieval is necessary to bring in external data only when it adds value [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Self-RAG trains a single arbitrary language model to learn adaptive retrieval, whereas standard RAG typically involves a separate retriever component and a generator .",
+      "raw": "Self-RAG trains a single arbitrary language model to learn adaptive retrieval, whereas standard RAG typically involves a separate retriever component and a generator [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard RAG does not evaluate whether retrieved evidence is entailed by the final generation, while Self-RAG critiques its own responses to ensure they are well-supported by evidence .",
+      "raw": "Standard RAG does not evaluate whether retrieved evidence is entailed by the final generation, while Self-RAG critiques its own responses to ensure they are well-supported by evidence [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Finally, while standard RAG is basically an end-to-end one-pass pipeline, Self-RAG is the opposite as it evaluates generations and checks sufficiency before proceeding .",
+      "raw": "Finally, while standard RAG is basically an end-to-end one-pass pipeline, Self-RAG is the opposite as it evaluates generations and checks sufficiency before proceeding [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Unlike standard RAG, which retrieves a fixed number of documents for every query regardless of relevance or necessity, Self-RAG adapts by retrieving passages only on demand .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952678,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard RAG always retrieves external knowledge even for questions the model can answer from parametric memory, whereas Self-RAG can completely skip retrieval if it determines it is not required .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958292,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While standard RAG follows a one-shot pipeline that performs a single retrieval step and generates an answer immediately, Self-RAG evaluates its own generations to check if retrieved documents are sufficient and decides when to retrieve again iteratively .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941717,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard RAG retrieves indiscriminately without ensuring complete support from cited sources, while Self-RAG uses special reflection tokens to signal the need for retrieval or to confirm an output's relevance, support, or completeness .",
+      "index": "28",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942148,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike standard RAG pipelines where retrieval, generation, and optional reranking are separate components with no feedback, Self-RAG collapses these functions into a single model trained to adaptively retrieve, critique, and generate .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930196,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard RAG lacks mechanisms to assess whether retrieved passages are relevant or if the generated answer is supported by the evidence, a capability Self-RAG addresses by training the model to use reflection tokens like `Retrieve`, `IsRel`, `IsSup`, and `IsUse` .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.820; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.819668,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While standard RAG relies on a fixed architecture where the retriever pulls top documents and the generator answers, Self-RAG shifts retrieval-time decisions into the generator itself .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.777; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.776893,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard RAG adds latency and may introduce noise by fetching irrelevant information for every query, whereas Self-RAG reduces unnecessary retrieval and improves factuality through self-reflection .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.588; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.588079,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard RAG incorporates all documents into the prompt increasing input length, while Self-RAG intelligently assesses when retrieval is necessary to bring in external data only when it adds value .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.725; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.724743,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Self-RAG trains a single arbitrary language model to learn adaptive retrieval, whereas standard RAG typically involves a separate retriever component and a generator .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.117 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.116818,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard RAG does not evaluate whether retrieved evidence is entailed by the final generation, while Self-RAG critiques its own responses to ensure they are well-supported by evidence .",
+      "index": "18",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.049 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.048789,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Finally, while standard RAG is basically an end-to-end one-pass pipeline, Self-RAG is the opposite as it evaluates generations and checks sufficiency before proceeding .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94767,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

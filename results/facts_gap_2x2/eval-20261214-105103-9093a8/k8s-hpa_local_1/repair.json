@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 1,
+    "uncited": 0,
+    "supported": 0,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 0,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "The Horizontal Pod Autoscaler decides how many replicas to run by calculating the desired replica count based on metrics that must decrease as the pod count increases. The autoscaler uses the maximum replica count across all defined metrics to determine the final number of pods. It calculates this by multiplying the ratio between the target value and the current value by the current number of pods. The spec defines an upper limit called maxReplicas which cannot be less than minReplicas. The autoscaler periodically queries the Resource Metrics API for core metrics like CPU and memory usage. It can also query the Custom Metrics API for application-specific metrics if available. The controller contacts the metrics server to fetch usage data such as CPU and memory targets. Scaling up and down happens based on whether the observed metrics are above or below their respective targets. The default behavior involves metrics syncing once every 30 seconds. If no behavior configuration is set, default HPAScalingRules are used for scaling up and down. The autoscaler monitors pods managed by a controller such as a deployment, replica set, or stateful set. It automatically adjusts the number of pod replicas based on observed CPU utilization or other select metrics. The process continues until the demand matches the defined metric thresholds. The HPA does not react immediately to usage spikes because of the periodic nature of the metrics sync. After load tests finish, the autoscaler scales down the deployment to its initial replicas when metrics fall below target.",
+      "after": "The Horizontal Pod Autoscaler decides how many replicas to run by calculating the desired replica count based on metrics that must decrease as the pod count increases. The autoscaler uses the maximum replica count across all defined metrics to determine the final number of pods. It calculates this by multiplying the ratio between the target value and the current value by the current number of pods. The spec defines an upper limit called maxReplicas which cannot be less than minReplicas. The autoscaler periodically queries the Resource Metrics API for core metrics like CPU and memory usage. It can also query the Custom Metrics API for application-specific metrics if available. Scaling up and down happens based on whether the observed metrics are above or below their respective targets [1][2][3].",
+      "reason": "The passage confirms the calculation method and the requirement for metrics to decrease as pod count increases, but does not mention the specific 30-second sync interval or the monitoring of custom metrics.; The passage confirms the APIs queried but omits details about the specific calculation formula, maxReplicas constraints, and default scaling rules mentioned in the claim.; The passage confirms the HPA adjusts replicas based on metrics but does not mention the specific calculation formula, maxReplicas limits, or the maximum-across-metrics logic found in the claim.; The sources cover the calculation logic, limits, metrics APIs, and timing but lack specific confirmation that scaling down occurs strictly when metrics fall below targets after load tests, as implied by the claim's flow."
+    }
+  ]
+}

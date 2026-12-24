@@ -1,0 +1,146 @@
+[
+ {
+  "title": "What's new in Python 3.15 — Python 3.15.3 documentation",
+  "url": "https://docs.python.org/3/whatsnew/3.15.html",
+  "snippet": "What's new in Python 3.15 ¶ Editor: Hugo van Kemenade This article explains the new features in Python 3.15, compared to 3.14. Python 3.15 was released on 9 October 2026. For full details, see the changelog.\n...\nWhat’s new in Python 3.15 — Python 3.15.3 documentation Navigation index modules | next | previous | Python » 3.15.3 documentation » What’s New in Python » What’s new in Python 3.15 | Theme Auto Light Dark | What’s new in Python 3.15 ¶ Editor : Hugo van Kemenade This article explains the",
+  "full_content": "What's new in Python 3.15 ¶ Editor: Hugo van Kemenade This article explains the new features in Python 3.15, compared to 3.14. Python 3.15 was released on 9 October 2026. For full details, see the changelog.\n...\nWhat’s new in Python 3.15 — Python 3.15.3 documentation Navigation index modules | next | previous | Python » 3.15.3 documentation » What’s New in Python » What’s new in Python 3.15 | Theme Auto Light Dark | What’s new in Python 3.15 ¶ Editor : Hugo van Kemenade This article explains the new features in Python 3.15, compared to 3.14. Python 3.15 was released on 9 October 2026. For full details, see the changelog . See also PEP 790 – Python 3.15 release schedule Summary – Release highlights ¶ Python 3.15 is the latest stable release of the Python programming language, with a mix of changes to the language, the implementation, and the standard library. The biggest changes include lazy imports \n...\nas the usual deprecations and removals, and improvements in user-friendliness and correctness. This article doesn’t attempt to provide a complete specification of all new features, but instead gives a convenient overview. For full details refer to the documentation, such as the Library Reference and Language Reference . To understand the complete implementation and design rationale for a change, refer to the PEP for a particular new feature; but note that PEPs usually are not kept up-to-date once a feature has been fully implemented. See Porting to Python 3.15 for guidance on upgrading from earlier versions of Python. Interpreter improvements: PEP 661 : Add sentinel built-in type PEP 686 : P\n...\nty to audit pre-start executable code, Python 3.15 introduces .start files which contain entry point specifications of the form pkg.mod:callable where pkg.mod is the import path to the given callable. When Python starts up, the callable is located and called with no arguments. import lines in .pth files are silently deprecated. When a matching .start file is found, import lines in .pth files are ignored. There is no change to sys.path extension lines in .pth files. The site module also provides site.StartupState to batch startup processing for multiple site directories, ensuring all static path extensions are applied before any startup code is executed. site.main() uses an instance of this c",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What's new in Python 3.15 — Python 3.15.3 documentation",
+   "source": "https://docs.python.org/3/whatsnew/3.15.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "What's new in Python 3.15 — Python 3.15.3 documentation",
+  "url": "https://docs.python.org/3/whatsnew/3.15.html",
+  "snippet": "The biggest changes include lazy imports, frozendict and sentinel builtins, UTF-8 as the default encoding, unpacking in comprehensions, and a stable ABI for ...\n...\nWhat’s new in Python 3.15 — Python 3.15.3 documentation Navigation index modules | next | previous | Python » 3.15.3 documentation » What’s New in Python » What’s new in Python 3.15 | Theme Auto Light Dark | What’s new in Python 3.15 ¶ Editor : Hugo van Kemenade This article explains the new features in Python 3.15, compared to 3.14.",
+  "full_content": "The biggest changes include lazy imports, frozendict and sentinel builtins, UTF-8 as the default encoding, unpacking in comprehensions, and a stable ABI for ...\n...\nWhat’s new in Python 3.15 — Python 3.15.3 documentation Navigation index modules | next | previous | Python » 3.15.3 documentation » What’s New in Python » What’s new in Python 3.15 | Theme Auto Light Dark | What’s new in Python 3.15 ¶ Editor : Hugo van Kemenade This article explains the new features in Python 3.15, compared to 3.14. Python 3.15 was released on 9 October 2026. For full details, see the changelog . See also PEP 790 – Python 3.15 release schedule Summary – Release highlights ¶ Python 3.15 is the latest stable release of the Python programming language, with a mix of changes to the language, the implementation, and the standard library. The biggest changes include lazy imports \n...\nECREF() are now implemented as function calls on all limited C API versions. Previously, they were only implemented as function calls on the limited C API version 3.12 or newer. Patch by Victor Stinner: (Contributed by Victor Stinner in gh-158401 .) Notable changes in 3.15.4 ¶ Build changes ¶ Add a --with-build-details-suffix configure flag to allow Linux distributions that co-install multiple versions of Python in the same tree to avoid build-details.json clashes. (Contributed by Stefano Rivera in gh-131372 .) Table of Contents What’s new in Python 3.15 Summary – Release highlights New features PEP 810 : Explicit lazy imports PEP 814 : Add frozendict built-in type PEP 661 : Add sentinel bui\n...\n 3.17 Pending removal in Python 3.18 Pending removal in Python 3.19 Pending removal in Python 3.20 Pending removal in future versions Soft deprecations C API changes New features Changed C APIs Removed C APIs Deprecated C APIs Build changes Porting to Python 3.15 Notable changes in 3.15.2 importlib ssl Notable changes in 3.15.3 C API changes Notable changes in 3.15.4 Build changes Previous topic What’s New in Python Next topic What’s new in Python 3.14 This page Report a bug Improve this page Show source « Navigation index modules | next | previous | Python » 3.15.3 documentation » What’s New in Python » What’s new in Python 3.15 | Theme Auto Light Dark | © Copyright 2001 Python Software Fou",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What's new in Python 3.15 — Python 3.15.3 documentation",
+   "source": "https://docs.python.org/3/whatsnew/3.15.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "kkm-horikawa-blog-content/python-3.15-changes",
+  "url": "https://github.com/kkm-horikawa-blog-content/python-3.15-changes",
+  "snippet": "Reproducible, hands-on verification of Python 3.15's major changes (lazy imports, UTF-8 default, new profiler, removed APIs)\n...\nGitHub - kkm-horikawa-blog-content/python-3.15-changes: Reproducible, hands-on verification of Python 3.15's major changes (lazy imports, UTF-8 default, new profiler, removed APIs) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accou",
+  "full_content": "Reproducible, hands-on verification of Python 3.15's major changes (lazy imports, UTF-8 default, new profiler, removed APIs)\n...\nGitHub - kkm-horikawa-blog-content/python-3.15-changes: Reproducible, hands-on verification of Python 3.15's major changes (lazy imports, UTF-8 default, new profiler, removed APIs) · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date benchmarks benchmarks examples examples profiling_demo profiling_demo resu\n...\nen more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date benchmarks benchmarks examples examples profiling_demo profiling_demo results results .gitignore .gitignore LICENSE LICENSE README.md README.md pyproject.toml pyproject.toml run_all.sh run_all.sh View all files Repository files navigation python-3.15-changes Reproducible, hands-on verification of the major changes in Python 3.15 , measured on a real beta build. This repository is the companion code for the blog article \"【実測】Python 3.15の新機能と変更点まとめ｜遅延importで起動が速くなる\" on kkm-mako.com . Every number quoted in the article is produced by the scripts here, so you can re-run t\n...\nrtup : a script importing 5 heavy stdlib modules eagerly loaded 122 modules and took a 21.5 ms median; with lazy import it loaded 26 modules and took 5.3 ms (about 4x faster on this workload). Removed in 3.15 : sre_compile , sre_parse , sre_constants , pathlib.PurePath.is_reserved() , http.server.CGIHTTPRequestHandler , types.CodeType.co_lnotab — all still present in 3.12, all gone in 3.15. Still here (despite the docs) : locale.getdefaultlocale() was \"slated for removal in 3.15\", but it is still present in 3.15.0b2 . Treat it as deprecated, not gone. See results/ for captured output. License MIT — see LICENSE . About Reproducible, hands-on verification of Python 3.15's major changes (lazy i",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "kkm-horikawa-blog-content/python-3.15-changes",
+   "source": "https://github.com/kkm-horikawa-blog-content/python-3.15-changes",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Dynamic equivalent to the import statement in Python 3.15+",
+  "url": "https://stackoverflow.com/questions/80017098/dynamic-equivalent-to-the-import-statement-in-python-3-15",
+  "snippet": "importlib.import_module() was a dynamic equivalent* to the import statement. Starting from Python 3.15+, the bare import statement (i.e. without the lazy keyword) can perform lazy imports . Given: import sys sys.set_lazy_imports('all') # both `import` and `lazy import` become potentially lazy Then: import json print(globals()['json']) # <lazy_import 'json'> Thus, the import stmt binds a ModuleType (eager module) or a LazyImportType (lazy module) depending on lazy settings. However, the import_mo",
+  "full_content": "importlib.import_module() was a dynamic equivalent* to the import statement. Starting from Python 3.15+, the bare import statement (i.e. without the lazy keyword) can perform lazy imports . Given: import sys sys.set_lazy_imports('all') # both `import` and `lazy import` become potentially lazy Then: import json print(globals()['json']) # <lazy_import 'json'> Thus, the import stmt binds a ModuleType (eager module) or a LazyImportType (lazy module) depending on lazy settings. However, the import_module() func returns only a ModuleType (eager module) regardless of lazy settings. Given the previous sys.set_lazy_imports setup: json = importlib.import_module('json') print(globals()['json']) # <module 'json' from 'C:\\\\Program Files\\\\Python315\\\\Lib\\\\json\\\\__init__.py'> Same for the now-discouraged __import__() and importlib.__import__() . Is there a func that returns a ModuleType or a LazyImportType depending on lazy settings? Such a func would be a dynamic equivalent to the import statement in Python 3.15+. Note: there is already a dynamic equivalent to the lazy import statement in Python 3.15+ - __lazy_import__ . ( source ) The lazy import stmt binds a LazyImportType or a ModuleType depending on lazy settings. Accordingly, the __lazy_import__() func returns a LazyImportType or a ModuleType depending on lazy settings. I'm looking for the equivalent of that but for the import statement. Thus, my question can approximately be condensed as: In Python 3.15+, lazy import ... is to ... = _",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Dynamic equivalent to the import statement in Python 3.15+",
+   "source": "https://stackoverflow.com/questions/80017098/dynamic-equivalent-to-the-import-statement-in-python-3-15",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Pending removal in Python 3.15",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/deprecations/pending-removal-in-3.15",
+  "snippet": "...removal in\n...\nPending removal in Python 3.15 Pending removal in Python 3.15 The import system: Setting __cached__ on a module while failing to set __spec__.cached is deprecated. In Python 3.15, __cached__ will cease to be set or take into consideration by the import system or standard library. ( gh-97879 ) Setting __package__ on a module while failing to set __spec__.parent is deprecated. In Python 3.15, __package__ will cease to be set or take into consideration by the import system or stan",
+  "full_content": "...removal in\n...\nPending removal in Python 3.15 Pending removal in Python 3.15 The import system: Setting __cached__ on a module while failing to set __spec__.cached is deprecated. In Python 3.15, __cached__ will cease to be set or take into consideration by the import system or standard library. ( gh-97879 ) Setting __package__ on a module while failing to set __spec__.parent is deprecated. In Python 3.15, __package__ will cease to be set or take into consideration by the import system or standard library. ( gh-97879 ) ctypes : The undocumented ctypes.SetPointerType() function has been deprecated since Python 3.13. http.server : The obsolete and rarely used CGIHTTPRequestHandler has been deprecated since Py\n...\nypedDict(\"TD\", {}) to create a TypedDict with zero field. The @typing.no_type_check_decorator decorator function has been deprecated since Python 3.13. After eight years in the typing module, it has yet to be supported by any major type checker. sre_compile , sre_constants and sre_parse modules. wave : The getmark() , setmark() and getmarkers() methods of the Wave_read and Wave_write classes have been deprecated since Python 3.13. zipimport : zipimport.zipimporter.load_module() has been deprecated since Python 3.10. Use exec_module() instead. ( gh-125746 .) © 2001 Python Software Foundation Licensed under the PSF License. https://docs.python.org/3.15/deprecations/pending-removal-in-3.15.html\n...\n-97879 ) ctypes : The undocumented ctypes.SetPointerType() function has been deprecated since Python 3.13. http.server : The obsolete and rarely used CGIHTTPRequestHandler has been deprecated since Python 3.13. No direct replacement exists. Anything is better than CGI to interface a web server with a request handler. The --cgi flag to the python -m http.server command-line interface has been deprecated since Python 3.13. importlib : load_module() method: use exec_module() instead. pathlib : .PurePath.is_reserved() has been deprecated since Python 3.13. Use os.path.isreserved() to detect reserved paths on Windows. platform : platform.java_ver() has been deprecated since Python 3.13. This func",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Pending removal in Python 3.15",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/deprecations/pending-removal-in-3.15",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Pending removal in Python 3.15",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/deprecations/c-api-pending-removal-in-3.15",
+  "snippet": "Pending removal in\n...\nr PyConfig_Get(\"legacy_windows_stdio\") instead. Py_FileSystemDefaultEncoding , Py_HasFileSystemDefaultEncoding : Use PyConfig.filesystem_encoding or PyConfig_Get(\"filesystem_encoding\") instead. Py_FileSystemDefaultEncodeErrors : Use PyConfig.filesystem_errors or PyConfig_Get(\"filesystem_errors\") instead. Py_UTF8Mode : Use PyPreConfig.utf8_mode or PyConfig_Get(\"utf8_mode\") instead. (see Py_PreInitialize() ) The Py_InitializeFromConfig() API should be used with PyConfig to s",
+  "full_content": "Pending removal in\n...\nr PyConfig_Get(\"legacy_windows_stdio\") instead. Py_FileSystemDefaultEncoding , Py_HasFileSystemDefaultEncoding : Use PyConfig.filesystem_encoding or PyConfig_Get(\"filesystem_encoding\") instead. Py_FileSystemDefaultEncodeErrors : Use PyConfig.filesystem_errors or PyConfig_Get(\"filesystem_errors\") instead. Py_UTF8Mode : Use PyPreConfig.utf8_mode or PyConfig_Get(\"utf8_mode\") instead. (see Py_PreInitialize() ) The Py_InitializeFromConfig() API should be used with PyConfig to set these options. Or PyConfig_Get() can be used to get these options at runtime. © 2001 Python Software Foundation Licensed under the PSF License. https://docs.python.org/3.15/deprecations/c-api-pending-removal-in-3.15.html\n...\nPending removal in Python 3.15 Pending removal in Python 3.15 The PyImport_ImportModuleNoBlock() : Use PyImport_ImportModule() instead. PyWeakref_GetObject() and PyWeakref_GET_OBJECT() : Use PyWeakref_GetRef() instead. The pythoncapi-compat project can be used to get PyWeakref_GetRef() on Python 3.12 and older. PyUnicode_AsDecodedObject() : Use PyCodec_Decode() instead. PyUnicode_AsDecodedUnicode() : Use PyCodec_Decode() instead; Note that some codecs (for example, “base64”) may return a type other than str , such as bytes . PyUnicode_AsEncodedObject() : Use PyCodec_Encode() instead. PyUnicode_AsEncodedUnicode() : Use PyCodec_Encode() instead; Note that some codecs (for example, “base64”) ma\n...\nding\") instead. Py_LegacyWindowsStdioFlag : Use PyConfig.legacy_windows_stdio or PyConfig_Get(\"legacy_windows_stdio\") instead. Py_FileSystemDefaultEncoding , Py_HasFileSystemDefaultEncoding : Use PyConfig.filesystem_encoding or PyConfig_Get(\"filesystem_encoding\") instead. Py_FileSystemDefaultEncodeErrors : Use PyConfig.filesystem_errors or PyConfig_Get(\"filesystem_errors\") instead. Py_UTF8Mode : Use PyPreConfig.utf8_mode or PyConfig_Get(\"utf8_mode\") instead. (see Py_PreInitialize() ) The Py_InitializeFromConfig() API should be used with PyConfig to set these options. Or PyConfig_Get() can be used to get these options at runtime. © 2001 Python Software Foundation Licensed under the PSF Licens",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Pending removal in Python 3.15",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_python_2026-10/deprecations/c-api-pending-removal-in-3.15",
+   "engine": "kiwix:devdocs_en_python_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "BruceEckel/ThinkingInPython",
+  "url": "https://github.com/BruceEckel/ThinkingInPython",
+  "snippet": "Fluency, Types, and Design: An intermediate/advanced book using Python 3.15\n...\nk' PowerShell sets the variable in a statement of its own: cd Examples / 03_Foundations -- Containers $ env: PYTHONPATH = \" ../utils \" uv run python deque_timing.py tip run-one prints the PowerShell form on Windows and the POSIX form elsewhere. Use uv run python , not a bare python . A python already on your PATH may be an older release, and these examples use Python 3.15 syntax. Even a 3.15 python lacks the packages",
+  "full_content": "Fluency, Types, and Design: An intermediate/advanced book using Python 3.15\n...\nk' PowerShell sets the variable in a statement of its own: cd Examples / 03_Foundations -- Containers $ env: PYTHONPATH = \" ../utils \" uv run python deque_timing.py tip run-one prints the PowerShell form on Windows and the POSIX form elsewhere. Use uv run python , not a bare python . A python already on your PATH may be an older release, and these examples use Python 3.15 syntax. Even a 3.15 python lacks the packages the examples import, which live in the project's .venv . Optional: Building the Book Building the book itself needs more. tip site , tip local , tip serve , and tip epub need pandoc on your PATH, tip pdf also needs typst , and tip prose needs the standalone vale binary. Check fo\n...\nder it had brought everything up to Python 3.15, with type annotations, passing standards checkers, cleaning up prose, etc. I began going back through my Pycon presentations and blog posts and adding those. Edit checklist For my own bookkeeping. The unchecked boxes do not mean a chapter hasn't been edited, just that it hasn't gotten an edit in this pass (there are multiple edit passes). ⬜ 01_Introduction.md ⬜ 02_Foundations--Tour.md ⬜ 03_Foundations--Containers.md ⬜ 04_Foundations--Control_Flow.md ⬜ 05_Foundations--Functions.md ⬜ 06_Foundations--Modules_and_Packages.md ⬜ 07_Foundations--Classes.md ⬜ 08_Foundations--Static_Types.md ⬜ 09_Foundations--Class_Attributes.md ⬜ 10_Foundations--Clean\n...\nGitHub - BruceEckel/ThinkingInPython: Fluency, Types, and Design: An intermediate/advanced book using Python 3.15 · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 6,420 Commits 6,420 Commits Folders and files Name Name Last commit message Last commit date .claude .claude .github .github .zed .zed Chapters Chapters Examples Examples Solutions Solutions archive archive deep_review deep_",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "BruceEckel/ThinkingInPython",
+   "source": "https://github.com/BruceEckel/ThinkingInPython",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Python 3.15's JIT is now back on track",
+  "url": "https://fidget-spinner.github.io/posts/jit-on-track.html",
+  "snippet": "\n...\nZheaoli, Tomas Roun, Reiden Ong, Donghee Na, and I am probably missing a few more. I’m going to cover a lesser talked about part of a JIT: the people, and a bit of luck. If you want the technical details of how we did it, it’s here Part 1: A community-led JIT The Faster CPython team lost its main sponsor in 2025. I immediately raised the idea of community stewardship . At the time, I was pretty uncertain this would work. JIT projects are not known to be good for new contributors. It histori",
+  "full_content": "\n...\nZheaoli, Tomas Roun, Reiden Ong, Donghee Na, and I am probably missing a few more. I’m going to cover a lesser talked about part of a JIT: the people, and a bit of luck. If you want the technical details of how we did it, it’s here Part 1: A community-led JIT The Faster CPython team lost its main sponsor in 2025. I immediately raised the idea of community stewardship . At the time, I was pretty uncertain this would work. JIT projects are not known to be good for new contributors. It historically requires a lot of prior expertise. At the CPython core sprint in Cambridge, the JIT core team met, and we wrote a plan for a 5% faster JIT by 3.15 and a 10% faster JIT by 3.16, with free-threading su\n...\nPython 3.15’s JIT is now back on track | Ken Jin’s Blog Ken Jin's Blog Python 3.15’s JIT is now back on track 17 Mar 2026 (JIT performance as of 17 March (PST). Lower is better versus interpreter. Image credits to https://doesjitgobrrr.com/). Great news—we’ve hit our (very modest) performance goals for the CPython JIT over a year early for macOS AArch64, and a few months early for x86_64 Linux. The 3.15 alpha JIT is about 11-12% faster on macOS AArch64 than the tail calling interpreter, and 5-6% faster than the standard interpreter on x86_64 Linux. These numbers are geometric means and are preliminary. The actual range is something like a 20% slowdown to over 100% speedup (ignoring the unpac\n...\n faster than the standard interpreter on x86_64 Linux. These numbers are geometric means and are preliminary. The actual range is something like a 20% slowdown to over 100% speedup (ignoring the unpack_sequence microbenchmark). We don’t have proper free-threading support yet, but we’re aiming for that in 3.15/3.16. The JIT is now back on track. I cannot overstate how tough this was . There was a point where I was seriously wondering if the JIT project would ever produce meaningful speedups. To recap, the original CPython JIT had practically no speedups: 8 months ago I posted a JIT reflections article on how the original CPython JIT in 3.13 and 3.14 was often slower than the interpreter. That",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Python 3.15's JIT is now back on track",
+   "source": "https://fidget-spinner.github.io/posts/jit-on-track.html",
+   "engine": "hackernews",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

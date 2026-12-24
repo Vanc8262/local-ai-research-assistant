@@ -1,0 +1,404 @@
+{
+  "summary": {
+    "statements": 18,
+    "cited": 18,
+    "uncited": 0,
+    "supported": 18,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "A KV cache (key-value cache) stores the attention keys and values computed for previous tokens so the model does not recompute them for every new token .",
+      "raw": "A KV cache (key-value cache) stores the attention keys and values computed for previous tokens so the model does not recompute them for every new token [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It saves those tensors after they are first computed, allowing each new token to only perform work related to itself rather than processing the entire sequence again .",
+      "raw": "It saves those tensors after they are first computed, allowing each new token to only perform work related to itself rather than processing the entire sequence again [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This technique transforms the computational cost of generating a sequence from quadratic (O(n\u00b2)) to linear (O(n)) for the decode phase by avoiding redundant calculations .",
+      "raw": "This technique transforms the computational cost of generating a sequence from quadratic (O(n\u00b2)) to linear (O(n)) for the decode phase by avoiding redundant calculations [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The fundamental trade-off is that the system exchanges GPU memory for GPU compute speed to avoid these redundant calculations .",
+      "raw": "The fundamental trade-off is that the system exchanges GPU memory for GPU compute speed to avoid these redundant calculations [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Regarding memory usage, the cache grows with the number of tokens in context and the number of concurrent requests .",
+      "raw": "Regarding memory usage, the cache grows with the number of tokens in context and the number of concurrent requests [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, the memory footprint for a single sequence of length *l* is approximately 2 * n * h * l * d_k, where *d_k* is the key dimension .",
+      "raw": "Specifically, the memory footprint for a single sequence of length *l* is approximately 2 * n * h * l * d_k, where *d_k* is the key dimension [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For example, a 70B model serving a single request with an 8,192-token context uses over 20 GB of KV cache .",
+      "raw": "For example, a 70B model serving a single request with an 8,192-token context uses over 20 GB of KV cache [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because the cache occupies memory proportional to the sequence length, long prompts and many simultaneous users can fill GPU memory quickly .",
+      "raw": "Because the cache occupies memory proportional to the sequence length, long prompts and many simultaneous users can fill GPU memory quickly [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Traditionally, naive implementations pre-allocate memory for the maximum possible sequence length for every request, which can lead to significant waste if requests are shorter than the allocated space .",
+      "raw": "Traditionally, naive implementations pre-allocate memory for the maximum possible sequence length for every request, which can lead to significant waste if requests are shorter than the allocated space [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Research indicated that such naive memory management could result in 60-80% of allocated KV cache memory being wasted .",
+      "raw": "Research indicated that such naive memory management could result in 60-80% of allocated KV cache memory being wasted [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To address this, techniques like PagedAttention treat the KV cache as non-contiguous, pageable memory, allowing for flexible allocation and deallocation .",
+      "raw": "To address this, techniques like PagedAttention treat the KV cache as non-contiguous, pageable memory, allowing for flexible allocation and deallocation [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Modern systems often use block-sparse KV management or dynamic cache allocation to reduce fragmentation and memory waste .",
+      "raw": "Modern systems often use block-sparse KV management or dynamic cache allocation to reduce fragmentation and memory waste [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Despite these optimizations, the memory bill remains large because every concurrent user has their own KV cache, meaning serving many users at once is limited by GPU memory rather than GPU math .",
+      "raw": "Despite these optimizations, the memory bill remains large because every concurrent user has their own KV cache, meaning serving many users at once is limited by GPU memory rather than GPU math [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The speed-up achieved through caching is substantial, with acceleration ratios typically reaching 10x to 100x depending on prompt length, model size, and hardware .",
+      "raw": "The speed-up achieved through caching is substantial, with acceleration ratios typically reaching 10x to 100x depending on prompt length, model size, and hardware [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, the cache introduces a bottleneck where memory bandwidth, not FLOPs, sets the speed because each generation step must read the entire cache from GPU memory .",
+      "raw": "However, the cache introduces a bottleneck where memory bandwidth, not FLOPs, sets the speed because each generation step must read the entire cache from GPU memory [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As the cache grows, reading it dominates the step, causing the GPU's arithmetic units to often sit idle waiting for the data to stream in .",
+      "raw": "As the cache grows, reading it dominates the step, causing the GPU's arithmetic units to often sit idle waiting for the data to stream in [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, context windows have limits because a longer context creates a bigger KV cache, consuming more memory and requiring more bandwidth per step .",
+      "raw": "Consequently, context windows have limits because a longer context creates a bigger KV cache, consuming more memory and requiring more bandwidth per step [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When available memory becomes insufficient due to larger caches, serving systems may need to move or discard cached state, which can increase latency and reduce throughput .",
+      "raw": "When available memory becomes insufficient due to larger caches, serving systems may need to move or discard cached state, which can increase latency and reduce throughput [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "A KV cache (key-value cache) stores the attention keys and values computed for previous tokens so the model does not recompute them for every new token .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968531,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It saves those tensors after they are first computed, allowing each new token to only perform work related to itself rather than processing the entire sequence again .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976556,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This technique transforms the computational cost of generating a sequence from quadratic (O(n\u00b2)) to linear (O(n)) for the decode phase by avoiding redundant calculations .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96005,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The fundamental trade-off is that the system exchanges GPU memory for GPU compute speed to avoid these redundant calculations .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962424,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Regarding memory usage, the cache grows with the number of tokens in context and the number of concurrent requests .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97623,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, the memory footprint for a single sequence of length *l* is approximately 2 * n * h * l * d_k, where *d_k* is the key dimension .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966411,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, a 70B model serving a single request with an 8,192-token context uses over 20 GB of KV cache .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96115,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the cache occupies memory proportional to the sequence length, long prompts and many simultaneous users can fill GPU memory quickly .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963136,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Traditionally, naive implementations pre-allocate memory for the maximum possible sequence length for every request, which can lead to significant waste if requests are shorter than the allocated space .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974806,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Research indicated that such naive memory management could result in 60-80% of allocated KV cache memory being wasted .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973875,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To address this, techniques like PagedAttention treat the KV cache as non-contiguous, pageable memory, allowing for flexible allocation and deallocation .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968378,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Modern systems often use block-sparse KV management or dynamic cache allocation to reduce fragmentation and memory waste .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929633,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Despite these optimizations, the memory bill remains large because every concurrent user has their own KV cache, meaning serving many users at once is limited by GPU memory rather than GPU math .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917089,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The speed-up achieved through caching is substantial, with acceleration ratios typically reaching 10x to 100x depending on prompt length, model size, and hardware .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97427,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, the cache introduces a bottleneck where memory bandwidth, not FLOPs, sets the speed because each generation step must read the entire cache from GPU memory .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956147,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As the cache grows, reading it dominates the step, causing the GPU's arithmetic units to often sit idle waiting for the data to stream in .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964719,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, context windows have limits because a longer context creates a bigger KV cache, consuming more memory and requiring more bandwidth per step .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943119,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When available memory becomes insufficient due to larger caches, serving systems may need to move or discard cached state, which can increase latency and reduce throughput .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.911; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910534,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

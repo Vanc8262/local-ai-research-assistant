@@ -1,0 +1,238 @@
+{
+  "summary": {
+    "statements": 10,
+    "cited": 10,
+    "uncited": 0,
+    "supported": 9,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.1,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "FlashAttention speeds up attention primarily by reducing memory traffic between the GPU's high-bandwidth memory (HBM) and its on-chip SRAM .",
+      "raw": "FlashAttention speeds up attention primarily by reducing memory traffic between the GPU's high-bandwidth memory (HBM) and its on-chip SRAM [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It achieves this by never materializing the full N \u00d7 N attention matrix in HBM .",
+      "raw": "It achieves this by never materializing the full N \u00d7 N attention matrix in HBM [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead, the algorithm splits queries, keys, and values into small tiles or blocks that fit within fast SRAM .",
+      "raw": "Instead, the algorithm splits queries, keys, and values into small tiles or blocks that fit within fast SRAM [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It loads one block of queries and key-value pairs into SRAM at a time rather than creating a full score matrix in HBM .",
+      "raw": "It loads one block of queries and key-value pairs into SRAM at a time rather than creating a full score matrix in HBM [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While processing these blocks, FlashAttention computes partial attention scores and updates running statistics using an online softmax method .",
+      "raw": "While processing these blocks, FlashAttention computes partial attention scores and updates running statistics using an online softmax method [25].",
+      "citations": [
+        "25"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This allows the algorithm to combine results incrementally without writing the full matrix out to main memory .",
+      "raw": "This allows the algorithm to combine results incrementally without writing the full matrix out to main memory [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This approach changes the memory complexity of attention from quadratic O(N\u00b2) to linear in sequence length .",
+      "raw": "This approach changes the memory complexity of attention from quadratic O(N\u00b2) to linear in sequence length [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The algorithm also fuses the softmax computation and matrix multiplication into a single kernel to eliminate overheads associated with separate operations .",
+      "raw": "The algorithm also fuses the softmax computation and matrix multiplication into a single kernel to eliminate overheads associated with separate operations [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During the backward pass, FlashAttention avoids storing large intermediate tensors like the full probability matrix; instead, it recomputes the necessary values on-the-fly using saved input blocks and online softmax statistics .",
+      "raw": "During the backward pass, FlashAttention avoids storing large intermediate tensors like the full probability matrix; instead, it recomputes the necessary values on-the-fly using saved input blocks and online softmax statistics [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, FlashAttention delivers substantial improvements in throughput and wall-clock efficiency while computing exactly the same attention as standard methods .",
+      "raw": "Consequently, FlashAttention delivers substantial improvements in throughput and wall-clock efficiency while computing exactly the same attention as standard methods [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "FlashAttention speeds up attention primarily by reducing memory traffic between the GPU's high-bandwidth memory (HBM) and its on-chip SRAM .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96345,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It achieves this by never materializing the full N \u00d7 N attention matrix in HBM .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.518; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.518013,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead, the algorithm splits queries, keys, and values into small tiles or blocks that fit within fast SRAM .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964779,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It loads one block of queries and key-value pairs into SRAM at a time rather than creating a full score matrix in HBM .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959754,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While processing these blocks, FlashAttention computes partial attention scores and updates running statistics using an online softmax method .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936384,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This allows the algorithm to combine results incrementally without writing the full matrix out to main memory .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930519,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This approach changes the memory complexity of attention from quadratic O(N\u00b2) to linear in sequence length .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack N2",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.924425,
+      "missing": [
+        "N2"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The algorithm also fuses the softmax computation and matrix multiplication into a single kernel to eliminate overheads associated with separate operations .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949818,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During the backward pass, FlashAttention avoids storing large intermediate tensors like the full probability matrix; instead, it recomputes the necessary values on-the-fly using saved input blocks and online softmax statistics .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.786; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.785762,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, FlashAttention delivers substantial improvements in throughput and wall-clock efficiency while computing exactly the same attention as standard methods .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.314; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.313705,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

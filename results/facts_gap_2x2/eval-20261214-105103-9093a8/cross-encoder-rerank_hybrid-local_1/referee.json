@@ -1,0 +1,188 @@
+{
+  "summary": {
+    "statements": 7,
+    "cited": 7,
+    "uncited": 0,
+    "supported": 5,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.0,
+    "errors_through": 0.286,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "In a retrieval pipeline, a cross-encoder reranker serves as a computationally intensive, second-stage refinement step applied after an initial efficient retrieval stage (such as lexical BM25 search or dense embedding search) , .",
+      "raw": "In a retrieval pipeline, a cross-encoder reranker serves as a computationally intensive, second-stage refinement step applied after an initial efficient retrieval stage (such as lexical BM25 search or dense embedding search) [1], [7].",
+      "citations": [
+        "1",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Deep Query-Document Analysis: Unlike bi-encoders that encode queries and documents independently, a cross-encoder jointly processes the query-document pair, allowing for deep semantic analysis and strong ranking effectiveness .",
+      "raw": "**Deep Query-Document Analysis:** Unlike bi-encoders that encode queries and documents independently, a cross-encoder jointly processes the query-document pair, allowing for deep semantic analysis and strong ranking effectiveness [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "High-Quality Result Filtering: It acts as a high-precision filter that accounts for the majority of the pipeline's overall retrieval quality .",
+      "raw": "**High-Quality Result Filtering:** It acts as a high-precision filter that accounts for the majority of the pipeline's overall retrieval quality [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Research on retrieval-augmented generation (RAG) pipelines indicates that once a strong cross-encoder reranker is present, many common additional pool-expansion and auxiliary reranking enhancements (such as hierarchical summarization, graph-based expansion, routing, and rank fusion) yield no reliable further gains .",
+      "raw": "Research on retrieval-augmented generation (RAG) pipelines indicates that once a strong cross-encoder reranker is present, many common additional pool-expansion and auxiliary reranking enhancements (such as hierarchical summarization, graph-based expansion, routing, and rank fusion) yield no reliable further gains [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Integration of First-Stage Scores: Cross-encoder inputs can also be directly augmented by injecting first-stage relevance scores (like a BM25 score) as tokens into the middle of the model's input text, which improves exact-matching capabilities and effectiveness without introducing extra pipeline steps or computational burdens .",
+      "raw": "**Integration of First-Stage Scores:** Cross-encoder inputs can also be directly augmented by injecting first-stage relevance scores (like a BM25 score) as tokens into the middle of the model's input text, which improves exact-matching capabilities and effectiveness without introducing extra pipeline steps or computational burdens [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Computational Cost: Because they cross-encode every candidate query-document pair, they introduce high computational overhead and latency .",
+      "raw": "**Computational Cost:** Because they cross-encode every candidate query-document pair, they introduce high computational overhead and latency [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, they are typically designed to process a limited subset of top candidates (e.g., the top 10 to 100 chunks) retrieved by a faster first-stage model rather than searching the entire corpus directly .",
+      "raw": "Consequently, they are typically designed to process a limited subset of top candidates (e.g., the top 10 to 100 chunks) retrieved by a faster first-stage model rather than searching the entire corpus directly [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "In a retrieval pipeline, a cross-encoder reranker serves as a computationally intensive, second-stage refinement step applied after an initial efficient retrieval stage (such as lexical BM25 search or dense embedding search) , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack BM25",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.226822,
+      "missing": [
+        "BM25"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In a retrieval pipeline, a cross-encoder reranker serves as a computationally intensive, second-stage refinement step applied after an initial efficient retrieval stage (such as lexical BM25 search or dense embedding search) , .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.565; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.564897,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Deep Query-Document Analysis: Unlike bi-encoders that encode queries and documents independently, a cross-encoder jointly processes the query-document pair, allowing for deep semantic analysis and strong ranking effectiveness .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.153 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.153256,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High-Quality Result Filtering: It acts as a high-precision filter that accounts for the majority of the pipeline's overall retrieval quality .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.404; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.404106,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Research on retrieval-augmented generation (RAG) pipelines indicates that once a strong cross-encoder reranker is present, many common additional pool-expansion and auxiliary reranking enhancements (such as hierarchical summarization, graph-based expansion, routing, and rank fusion) yield no reliable further gains .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939021,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Integration of First-Stage Scores: Cross-encoder inputs can also be directly augmented by injecting first-stage relevance scores (like a BM25 score) as tokens into the middle of the model's input text, which improves exact-matching capabilities and effectiveness without introducing extra pipeline steps or computational burdens .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.926; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.926097,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Computational Cost: Because they cross-encode every candidate query-document pair, they introduce high computational overhead and latency .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.217 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.216681,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, they are typically designed to process a limited subset of top candidates (e.g., the top 10 to 100 chunks) retrieved by a faster first-stage model rather than searching the entire corpus directly .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970373,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

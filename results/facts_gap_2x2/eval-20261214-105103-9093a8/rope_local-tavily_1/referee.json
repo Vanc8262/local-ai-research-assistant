@@ -1,0 +1,593 @@
+{
+  "summary": {
+    "statements": 27,
+    "cited": 27,
+    "uncited": 0,
+    "supported": 27,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Rotary Position Embedding (RoPE) injects token positions into a transformer's attention by rotating each query and key vector by an angle proportional to its position, rather than adding a separate position vector to the input .",
+      "raw": "Rotary Position Embedding (RoPE) injects token positions into a transformer's attention by rotating each query and key vector by an angle proportional to its position, rather than adding a separate position vector to the input [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of adding anything to the embeddings, RoPE rotates the query and key vectors by an angle that grows with position, and that single idea gives the model a clean sense of relative distance .",
+      "raw": "Instead of adding anything to the embeddings, RoPE rotates the query and key vectors by an angle that grows with position, and that single idea gives the model a clean sense of relative distance [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because rotating two vectors changes their dot product only by the difference of their angles, the attention score between two tokens depends on how far apart they are rather than on their absolute positions .",
+      "raw": "Because rotating two vectors changes their dot product only by the difference of their angles, the attention score between two tokens depends on how far apart they are rather than on their absolute positions [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each vector is split into 2D pairs, and rotating each pair means the dot product between a query and a key ends up depending only on their relative distance, not their absolute positions .",
+      "raw": "Each vector is split into 2D pairs, and rotating each pair means the dot product between a query and a key ends up depending only on their relative distance, not their absolute positions [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE causes relative position information to emerge naturally from the geometry of the rotated query-key dot product, without requiring learned relative-position parameters or a separate attention bias .",
+      "raw": "RoPE causes relative position information to emerge naturally from the geometry of the rotated query-key dot product, without requiring learned relative-position parameters or a separate attention bias [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It introduces no extra parameters, integrates relative position without a separate bias term, and extrapolates to longer sequences better than fixed absolute embeddings when paired with frequency-scaling techniques .",
+      "raw": "It introduces no extra parameters, integrates relative position without a separate bias term, and extrapolates to longer sequences better than fixed absolute embeddings when paired with frequency-scaling techniques [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE achieves relative awareness as a free consequence of geometry, requiring no extra parameters and no changes to the attention formula itself .",
+      "raw": "RoPE achieves relative awareness as a free consequence of geometry, requiring no extra parameters and no changes to the attention formula itself [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Many large language models use RoPE because it extends to sequence lengths not seen during training more gracefully than learned absolute position embeddings .",
+      "raw": "Many large language models use RoPE because it extends to sequence lengths not seen during training more gracefully than learned absolute position embeddings [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This smooth structure also extends more gracefully to longer sequences than absolute embeddings, which is why rope sits inside so many modern language models .",
+      "raw": "This smooth structure also extends more gracefully to longer sequences than absolute embeddings, which is why rope sits inside so many modern language models [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE enables better context length extension through scaling techniques, which turned out to be critical as the field pushed from 4K to 128K+ token contexts .",
+      "raw": "RoPE enables better context length extension through scaling techniques, which turned out to be critical as the field pushed from 4K to 128K+ token contexts [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A model trained on 4K tokens can serve 128K tokens using extensions like YaRN .",
+      "raw": "A model trained on 4K tokens can serve 128K tokens using extensions like YaRN [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE handles extrapolation better than learned embeddings, making it ideal for models supporting massive context windows, like Anthropic's Claude 3.5, which supports up to 200,000 tokens .",
+      "raw": "RoPE handles extrapolation better than learned embeddings, making it ideal for models supporting massive context windows, like Anthropic's Claude 3.5, which supports up to 200,000 tokens [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE demonstrates 5.8% higher accuracy than sinusoidal encoding on the Long Range Arena (LRA) benchmark .",
+      "raw": "RoPE demonstrates 5.8% higher accuracy than sinusoidal encoding on the Long Range Arena (LRA) benchmark [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "While sinusoidal encoding retains only 65% of optimal performance at 4x trained length, RoPE maintains 92% .",
+      "raw": "While sinusoidal encoding retains only 65% of optimal performance at 4x trained length, RoPE maintains 92% [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE offers a more powerful and mathematically elegant solution to positional awareness by shifting from an additive, absolute model to a multiplicative, relative one .",
+      "raw": "RoPE offers a more powerful and mathematically elegant solution to positional awareness by shifting from an additive, absolute model to a multiplicative, relative one [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By embedding relative distance directly into the self-attention mechanism, RoPE allows the model to form more robust and flexible understandings of sequence structure, leading to more coherent and contextually accurate outputs .",
+      "raw": "By embedding relative distance directly into the self-attention mechanism, RoPE allows the model to form more robust and flexible understandings of sequence structure, leading to more coherent and contextually accurate outputs [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE is the default position scheme in most open large language models .",
+      "raw": "RoPE is the default position scheme in most open large language models [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It has become the standard positional encoding mechanism across modern large language models, including Meta's Llama series, Mistral, Qwen, and DeepSeek .",
+      "raw": "It has become the standard positional encoding mechanism across modern large language models, including Meta's Llama series, Mistral, Qwen, and DeepSeek [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Nearly every modern open model, LLaMA, Mistral, Qwen, uses it .",
+      "raw": "Nearly every modern open model, LLaMA, Mistral, Qwen, uses it [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Most modern LLMs, including Llama, Mistral and Qwen, use it .",
+      "raw": "Most modern LLMs, including Llama, Mistral and Qwen, use it [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE is now the standard position encoding of open large language models (LLMs), including Llama, Mistral, Qwen, Gemma, and DeepSeek .",
+      "raw": "RoPE is now the standard position encoding of open large language models (LLMs), including Llama, Mistral, Qwen, Gemma, and DeepSeek [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Introduced in technical reports leading up to Llama 2 and widely adopted in Llama 3 (released April 2024), RoPE offers a distinct advantage: it explicitly encodes relative positions .",
+      "raw": "Introduced in technical reports leading up to Llama 2 and widely adopted in Llama 3 (released April 2024), RoPE offers a distinct advantage: it explicitly encodes relative positions [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE represents a subtle yet profound advancement in Transformer architecture .",
+      "raw": "RoPE represents a subtle yet profound advancement in Transformer architecture [16].",
+      "citations": [
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By twisting and turning the very vectors that define word meanings, it imbues LLMs with an innate understanding of order and distance, allowing them to comprehend vast swathes of text and generate coherent, contextually aware responses across extended narratives .",
+      "raw": "By twisting and turning the very vectors that define word meanings, it imbues LLMs with an innate understanding of order and distance, allowing them to comprehend vast swathes of text and generate coherent, contextually aware responses across extended narratives [16].",
+      "citations": [
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE provides a more elegant and effective solution to positional awareness while retaining compatibility with key-value caching and fused operations .",
+      "raw": "RoPE provides a more elegant and effective solution to positional awareness while retaining compatibility with key-value caching and fused operations [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE slots cleanly into FlashAttention-style kernels because it modifies the query and key vectors before the attention computation rather than patching the scores afterward .",
+      "raw": "RoPE slots cleanly into FlashAttention-style kernels because it modifies the query and key vectors before the attention computation rather than patching the scores afterward [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE is the current standard for high-performance Transformers .",
+      "raw": "RoPE is the current standard for high-performance Transformers [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Rotary Position Embedding (RoPE) injects token positions into a transformer's attention by rotating each query and key vector by an angle proportional to its position, rather than adding a separate position vector to the input .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956048,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of adding anything to the embeddings, RoPE rotates the query and key vectors by an angle that grows with position, and that single idea gives the model a clean sense of relative distance .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950142,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because rotating two vectors changes their dot product only by the difference of their angles, the attention score between two tokens depends on how far apart they are rather than on their absolute positions .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950898,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each vector is split into 2D pairs, and rotating each pair means the dot product between a query and a key ends up depending only on their relative distance, not their absolute positions .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962827,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE causes relative position information to emerge naturally from the geometry of the rotated query-key dot product, without requiring learned relative-position parameters or a separate attention bias .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96763,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It introduces no extra parameters, integrates relative position without a separate bias term, and extrapolates to longer sequences better than fixed absolute embeddings when paired with frequency-scaling techniques .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945704,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE achieves relative awareness as a free consequence of geometry, requiring no extra parameters and no changes to the attention formula itself .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963529,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Many large language models use RoPE because it extends to sequence lengths not seen during training more gracefully than learned absolute position embeddings .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948214,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This smooth structure also extends more gracefully to longer sequences than absolute embeddings, which is why rope sits inside so many modern language models .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.919; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918872,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE enables better context length extension through scaling techniques, which turned out to be critical as the field pushed from 4K to 128K+ token contexts .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.801; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.800734,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A model trained on 4K tokens can serve 128K tokens using extensions like YaRN .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.927; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92664,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE handles extrapolation better than learned embeddings, making it ideal for models supporting massive context windows, like Anthropic's Claude 3.5, which supports up to 200,000 tokens .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942127,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE demonstrates 5.8% higher accuracy than sinusoidal encoding on the Long Range Arena (LRA) benchmark .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.980; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980277,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "While sinusoidal encoding retains only 65% of optimal performance at 4x trained length, RoPE maintains 92% .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965719,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE offers a more powerful and mathematically elegant solution to positional awareness by shifting from an additive, absolute model to a multiplicative, relative one .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974724,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By embedding relative distance directly into the self-attention mechanism, RoPE allows the model to form more robust and flexible understandings of sequence structure, leading to more coherent and contextually accurate outputs .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971932,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE is the default position scheme in most open large language models .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975732,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It has become the standard positional encoding mechanism across modern large language models, including Meta's Llama series, Mistral, Qwen, and DeepSeek .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.981; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980988,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Nearly every modern open model, LLaMA, Mistral, Qwen, uses it .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916504,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Most modern LLMs, including Llama, Mistral and Qwen, use it .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932848,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE is now the standard position encoding of open large language models (LLMs), including Llama, Mistral, Qwen, Gemma, and DeepSeek .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978619,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Introduced in technical reports leading up to Llama 2 and widely adopted in Llama 3 (released April 2024), RoPE offers a distinct advantage: it explicitly encodes relative positions .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954611,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE represents a subtle yet profound advancement in Transformer architecture .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.973; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972913,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By twisting and turning the very vectors that define word meanings, it imbues LLMs with an innate understanding of order and distance, allowing them to comprehend vast swathes of text and generate coherent, contextually aware responses across extended narratives .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952897,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE provides a more elegant and effective solution to positional awareness while retaining compatibility with key-value caching and fused operations .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.865; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.865357,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE slots cleanly into FlashAttention-style kernels because it modifies the query and key vectors before the attention computation rather than patching the scores afterward .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.938421,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE is the current standard for high-performance Transformers .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.990; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.989601,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

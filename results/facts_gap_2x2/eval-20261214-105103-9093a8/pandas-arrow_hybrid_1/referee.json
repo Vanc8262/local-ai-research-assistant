@@ -1,0 +1,430 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 9,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.667,
+    "errors_through": 0.182,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Pandas 2.0 introduces official support for PyArrow-backed data types as an alternative to the traditional NumPy-backed storage .",
+      "raw": "Pandas 2.0 introduces official support for PyArrow-backed data types as an alternative to the traditional NumPy-backed storage [1, 4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These data types can be utilized by explicitly specifying a column's dtype using the `\"[pyarrow]\"` suffix (such as `\"int64[pyarrow]\"` or `\"string[pyarrow]\"`) or by using `pd.ArrowDtype` .",
+      "raw": "These data types can be utilized by explicitly specifying a column's dtype using the `\"[pyarrow]\"` suffix (such as `\"int64[pyarrow]\"` or `\"string[pyarrow]\"`) or by using `pd.ArrowDtype` [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Alternatively, users can leverage the `dtype_backend=\"pyarrow\"` keyword argument in various I/O and conversion functions , or set it globally .",
+      "raw": "Alternatively, users can leverage the `dtype_backend=\"pyarrow\"` keyword argument in various I/O and conversion functions [1, 5], or set it globally [11].",
+      "citations": [
+        "1",
+        "5",
+        "11"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Enhanced Support for Non-Numeric and Complex Data Types: NumPy was originally built primarily for scientific and numerical data, making it less efficient for other formats .",
+      "raw": "**Enhanced Support for Non-Numeric and Complex Data Types:** NumPy was originally built primarily for scientific and numerical data, making it less efficient for other formats [2, 4, 12].",
+      "citations": [
+        "2",
+        "4",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PyArrow introduces robust, native support for data types outside the numerical scope, including strings, dates and times (with various precisions), durations, binary data, decimals, lists, and maps .",
+      "raw": "PyArrow introduces robust, native support for data types outside the numerical scope, including strings, dates and times (with various precisions), durations, binary data, decimals, lists, and maps [2, 9, 11, 12].",
+      "citations": [
+        "2",
+        "9",
+        "11",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Significant Performance and Memory Improvements for Strings: Operating on string columns sees vast improvements .",
+      "raw": "**Significant Performance and Memory Improvements for Strings:** Operating on string columns sees vast improvements [1, 3].",
+      "citations": [
+        "1",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Native Nullable Semantics: PyArrow allows pandas to handle missing values consistently across all data types using a native implementation, eliminating the need to coerce integer columns containing missing values into floating-point types .",
+      "raw": "**Native Nullable Semantics:** PyArrow allows pandas to handle missing values consistently across all data types using a native implementation, eliminating the need to coerce integer columns containing missing values into floating-point types [2, 4, 7, 11].",
+      "citations": [
+        "2",
+        "4",
+        "7",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For instance, a nullable integer column can maintain its integer representation while properly displaying missing values as `<NA>` rather than `NaN` .",
+      "raw": "For instance, a nullable integer column can maintain its integer representation while properly displaying missing values as `<NA>` rather than `NaN` [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Broader Compute Function Integration and Reduced Warnings: Building on experimental features from version 1.5, pandas 2.0 (with a minimum PyArrow requirement of version 7.0) can utilize underlying PyArrow compute functions across many more methods .",
+      "raw": "**Broader Compute Function Integration and Reduced Warnings:** Building on experimental features from version 1.5, pandas 2.0 (with a minimum PyArrow requirement of version 7.0) can utilize underlying PyArrow compute functions across many more methods [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This significantly boosts performance and removes many of the `PerformanceWarnings` that previously occurred when operations fell back to NumPy .",
+      "raw": "This significantly boosts performance and removes many of the `PerformanceWarnings` that previously occurred when operations fell back to NumPy [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Optimized Storage Efficiency: PyArrow data types are generally more compact and structured with performance in mind; for example, Arrow's boolean type uses 1 bit per value compared to NumPy's 8 bits, lowering memory overhead for large-scale datasets .",
+      "raw": "**Optimized Storage Efficiency:** PyArrow data types are generally more compact and structured with performance in mind; for example, Arrow's boolean type uses 1 bit per value compared to NumPy's 8 bits, lowering memory overhead for large-scale datasets [11, 12].",
+      "citations": [
+        "11",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Pandas 2.0 introduces official support for PyArrow-backed data types as an alternative to the traditional NumPy-backed storage .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952877,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Pandas 2.0 introduces official support for PyArrow-backed data types as an alternative to the traditional NumPy-backed storage .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.981; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.980623,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These data types can be utilized by explicitly specifying a column's dtype using the `\"[pyarrow]\"` suffix (such as `\"int64[pyarrow]\"` or `\"string[pyarrow]\"`) or by using `pd.ArrowDtype` .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.916756,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Alternatively, users can leverage the `dtype_backend=\"pyarrow\"` keyword argument in various I/O and conversion functions , or set it globally .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.118 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.118001,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Alternatively, users can leverage the `dtype_backend=\"pyarrow\"` keyword argument in various I/O and conversion functions , or set it globally .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.119 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.11907,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Alternatively, users can leverage the `dtype_backend=\"pyarrow\"` keyword argument in various I/O and conversion functions , or set it globally .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack dtype_backend",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.230279,
+      "missing": [
+        "dtype_backend"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Enhanced Support for Non-Numeric and Complex Data Types: NumPy was originally built primarily for scientific and numerical data, making it less efficient for other formats .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.774; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.774378,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Enhanced Support for Non-Numeric and Complex Data Types: NumPy was originally built primarily for scientific and numerical data, making it less efficient for other formats .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.697; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.696793,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Enhanced Support for Non-Numeric and Complex Data Types: NumPy was originally built primarily for scientific and numerical data, making it less efficient for other formats .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.886; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.885957,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PyArrow introduces robust, native support for data types outside the numerical scope, including strings, dates and times (with various precisions), durations, binary data, decimals, lists, and maps .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.827; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.82707,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PyArrow introduces robust, native support for data types outside the numerical scope, including strings, dates and times (with various precisions), durations, binary data, decimals, lists, and maps .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.805; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.805188,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PyArrow introduces robust, native support for data types outside the numerical scope, including strings, dates and times (with various precisions), durations, binary data, decimals, lists, and maps .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.041 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.040933,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PyArrow introduces robust, native support for data types outside the numerical scope, including strings, dates and times (with various precisions), durations, binary data, decimals, lists, and maps .",
+      "index": "12",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.018 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.017772,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Significant Performance and Memory Improvements for Strings: Operating on string columns sees vast improvements .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.634; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.634422,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Significant Performance and Memory Improvements for Strings: Operating on string columns sees vast improvements .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970805,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Native Nullable Semantics: PyArrow allows pandas to handle missing values consistently across all data types using a native implementation, eliminating the need to coerce integer columns containing missing values into floating-point types .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.285; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.285111,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Native Nullable Semantics: PyArrow allows pandas to handle missing values consistently across all data types using a native implementation, eliminating the need to coerce integer columns containing missing values into floating-point types .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.084 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.084187,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Native Nullable Semantics: PyArrow allows pandas to handle missing values consistently across all data types using a native implementation, eliminating the need to coerce integer columns containing missing values into floating-point types .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.649; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.649029,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Native Nullable Semantics: PyArrow allows pandas to handle missing values consistently across all data types using a native implementation, eliminating the need to coerce integer columns containing missing values into floating-point types .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.229; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.229321,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For instance, a nullable integer column can maintain its integer representation while properly displaying missing values as `<NA>` rather than `NaN` .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.609; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.608698,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Broader Compute Function Integration and Reduced Warnings: Building on experimental features from version 1.5, pandas 2.0 (with a minimum PyArrow requirement of version 7.0) can utilize underlying PyArrow compute functions across many more methods .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 1.5",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957788,
+      "missing": [
+        "1.5"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This significantly boosts performance and removes many of the `PerformanceWarnings` that previously occurred when operations fell back to NumPy .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.983; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.982696,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Optimized Storage Efficiency: PyArrow data types are generally more compact and structured with performance in mind; for example, Arrow's boolean type uses 1 bit per value compared to NumPy's 8 bits, lowering memory overhead for large-scale datasets .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.667; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.667046,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Optimized Storage Efficiency: PyArrow data types are generally more compact and structured with performance in mind; for example, Arrow's boolean type uses 1 bit per value compared to NumPy's 8 bits, lowering memory overhead for large-scale datasets .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955517,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

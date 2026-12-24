@@ -1,0 +1,56 @@
+[
+ {
+  "title": "markjbrown/cosmos-global-distribution-demos",
+  "url": "https://github.com/markjbrown/cosmos-global-distribution-demos",
+  "snippet": "Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk\n...\nGitHub - markjbrown/cosmos-global-distribution-demos: Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss aler",
+  "full_content": "Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk\n...\nGitHub - markjbrown/cosmos-global-distribution-demos: Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 66 Commits 66 Commits Folders and files Name Name Last commit message Last commit date CosmosGlobalDistDemos CosmosGlobalDistDemos .gitattributes .gitattributes .gitignore .gitignore LICENSE.md L\n...\n is set at the container level at 400 RU/s. [!IMPORTANT] This solution has 11 containers provisioned at 400 RU/s each. It is recommended that you run \"Initialize\" each time you run this solution and \"Clean up\" when you are done which will delete all the databases and containers for this sample. This will reduce your costs to zero for Cosmos DB. You may also want to Stop the VM as well if not being used. About Series of benchmarks to demonstrate CAP/PACELC theorem for my distributed databases talk Resources Readme MIT license Activity Stars 40 stars Watchers 5 watching Forks 19 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\ntory 66 Commits 66 Commits Folders and files Name Name Last commit message Last commit date CosmosGlobalDistDemos CosmosGlobalDistDemos .gitattributes .gitattributes .gitignore .gitignore LICENSE.md LICENSE.md README.md README.md View all files Repository files navigation Cosmos Global Distribution Demos Introduction This solution contains a series of benchmarks that demonstrate various concepts for distributed databases, particularly around consistency and latency. The tests in this solution include: 1. Read latency between single region and multi-region replicated accounts This test shows the difference in read latency for an account with a single master in SouthEast Asia region with a fro",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "markjbrown/cosmos-global-distribution-demos",
+   "source": "https://github.com/markjbrown/cosmos-global-distribution-demos",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Devinterview-io/cap-theorem-interview-questions",
+  "url": "https://github.com/Devinterview-io/cap-theorem-interview-questions",
+  "snippet": "🟣 Cap Theorem interview questions and answers to help you prepare for your next software architecture and design patterns interview in 2026.\n...\ntions. Cassandra and Riak : Favored by distributed systems for their AP potential, especially in settings where availability and partition tolerance are crucial. Why CAP Matters Understanding the CAP theorem is foundational for the design, deployment, and operation of distributed systems. It helps in making informed decisions about the data store's desi",
+  "full_content": "🟣 Cap Theorem interview questions and answers to help you prepare for your next software architecture and design patterns interview in 2026.\n...\ntions. Cassandra and Riak : Favored by distributed systems for their AP potential, especially in settings where availability and partition tolerance are crucial. Why CAP Matters Understanding the CAP theorem is foundational for the design, deployment, and operation of distributed systems. It helps in making informed decisions about the data store's design, performance, and trade-offs, aligning with the specific needs of the application. While it's tempting to achieve the \"Holy Grail\" of a system that delivers on all three CAP attributes, in practice, prioritizing two may streamline the system's potential issues and enhance its overall functionality. 2. How does the CAP Theorem define consist\n...\nsidered true distributed systems because they can't operate if the full network is not reachable. Example: Locally replicated databases where all instances are expected to maintain consistency. CAP Theorem in Real-World Examples Google's Spanner : Balances between strong consistency and low latency using atomic clocks but not under network partitions. Amazon's DynamoDB : Ensures availability and performance at the expenses of strong consistency, offering tunable consistency levels for read operations. Cassandra and Riak : Favored by distributed systems for their AP potential, especially in settings where availability and partition tolerance are crucial. Why CAP Matters Understanding the CAP \n...\n that delivers on all three CAP attributes, in practice, prioritizing two may streamline the system's potential issues and enhance its overall functionality. 2. How does the CAP Theorem define consistency in the context of a distributed system ? In the context of distributed systems, consistency emphasizes that all nodes in the system reflect the most recent write to any part of the system . The CAP theorem, however, suggests that in the presence of a network partition (P), a choice has to be made between availability and consistency. This results in two main consistency models: Eventual Consistency : Under this model, updates made to the system will propagate and reach all nodes eventually.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Devinterview-io/cap-theorem-interview-questions",
+   "source": "https://github.com/Devinterview-io/cap-theorem-interview-questions",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Cap-and-Invest (Washington state)",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Cap-and-Invest_(Washington_state)",
+  "snippet": "\n...\nce is removed from issuance by Ecology, such that the total number of instruments available on the market remains the same. Offsets can only be purchased through the Compliance Instrument Tracking System Service (CITSS), the same digital tool used for conducting auctions and surrendering allowances. [ 7 ] As of 2026, the only types (\"protocols\") of offset projects approved by Ecology are: Destruction of Ozone Depleting Substances Protocol: Destruction of CFCs from heat pumps U.S. Forest Pro",
+  "full_content": "\n...\nce is removed from issuance by Ecology, such that the total number of instruments available on the market remains the same. Offsets can only be purchased through the Compliance Instrument Tracking System Service (CITSS), the same digital tool used for conducting auctions and surrendering allowances. [ 7 ] As of 2026, the only types (\"protocols\") of offset projects approved by Ecology are: Destruction of Ozone Depleting Substances Protocol: Destruction of CFCs from heat pumps U.S. Forest Protocol: Derived from California's U.S. Forest Protocol Urban Forest Protocol: Planting trees in urban areas (based on California's Urban Forest Protocol) Livestock Protocol: Capturing methane on pig and cat\n...\n: Derived from California's U.S. Forest Protocol Urban Forest Protocol: Planting trees in urban areas (based on California's Urban Forest Protocol) Livestock Protocol: Capturing methane on pig and cattle farms using specialized \"digester\" tanks Blue carbon sequestration projects are being explored as an additional protocol as of 2026. [ 8 ] Auctions and price history Auctions The program uses sealed-bid auctions , whereby the price that each participant bids is unknown to other participants. After bidding is closed, participants are allocated the number of allowances that they bid for, in order of highest price first, until all allowances have been accounted for. However, the price that all \n...\ncted the first auction after I-2117 was voted down to see a significant increase in settlement price. These predictions were based on both the sizeable margin of defeat for the initiative and on the current price for allowances on secondary markets. On election night, secondary market prices jumped $10 to approximately $60. However, the December 2024 auction settled at only $40.26 with a bid-to-cover ratio of 1.15. Data showed that compliance entities were generally participating in lower numbers than expected, despite projections that there is an overall shortfall of allowances. [ 18 ] [ 19 ] Compliance Businesses and other required reporting entities must cover all of their emissions with ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Cap-and-Invest (Washington state)",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Cap-and-Invest_(Washington_state)",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ }
+]

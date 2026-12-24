@@ -1,0 +1,1181 @@
+{
+  "summary": {
+    "statements": 55,
+    "cited": 55,
+    "uncited": 0,
+    "supported": 55,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Every vector in the database exists at layer 0 and is connected to its 16 nearest neighbors .",
+      "raw": "Every vector in the database exists at layer 0 and is connected to its 16 nearest neighbors [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A random sample of vectors in layer 0 are also copied into layer 1, and these layer-1 copies are connected to 16 nearest layer-1 neighbors .",
+      "raw": "A random sample of vectors in layer 0 are also copied into layer 1, and these layer-1 copies are connected to 16 nearest layer-1 neighbors [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A random sample of vectors in layer 1 are also copied into layer 2, and these layer-2 copies are connected to 16 nearest layer-2 neighbors .",
+      "raw": "A random sample of vectors in layer 1 are also copied into layer 2, and these layer-2 copies are connected to 16 nearest layer-2 neighbors [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When a vector query comes in, it starts at the highest layer and finds the nearest-neighbor vector to the input query\u2019s vector .",
+      "raw": "When a vector query comes in, it starts at the highest layer and finds the nearest-neighbor vector to the input query\u2019s vector [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It then descends to the next layer down and searches only the current best node's nearest neighbors for the one closest to the input query\u2019s vector .",
+      "raw": "It then descends to the next layer down and searches only the current best node's nearest neighbors for the one closest to the input query\u2019s vector [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It continues descending to lower layers, searching only the immediate neighbors of the current best node found in the layer above for the closest one .",
+      "raw": "It continues descending to lower layers, searching only the immediate neighbors of the current best node found in the layer above for the closest one [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "At query time HNSW starts at an entry point on the top layer and greedily walks to nearer neighbors until it cannot improve .",
+      "raw": "At query time HNSW starts at an entry point on the top layer and greedily walks to nearer neighbors until it cannot improve [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Then it drops one layer and repeats until layer 0, where it expands an `ef`-sized candidate list and returns the top-k .",
+      "raw": "Then it drops one layer and repeats until layer 0, where it expands an `ef`-sized candidate list and returns the top-k [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The search covers most of the distance in one hop on the top layer, and each lower layer then needs only a step or two to refine it .",
+      "raw": "The search covers most of the distance in one hop on the top layer, and each lower layer then needs only a step or two to refine it [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Every HNSW index has one fixed entry point, which is a node that lives on the highest layer .",
+      "raw": "Every HNSW index has one fixed entry point, which is a node that lives on the highest layer [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "On each upper layer, the search moves to whichever neighbor is closest to the query until no neighbor is closer .",
+      "raw": "On each upper layer, the search moves to whichever neighbor is closest to the query until no neighbor is closer [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Here it only tracks the single best node because the goal is just to find the right region .",
+      "raw": "Here it only tracks the single best node because the goal is just to find the right region [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The search starts at an entry node in the highest layer and compares its neighbors with the query to move to a closer node when one is available .",
+      "raw": "The search starts at an entry node in the highest layer and compares its neighbors with the query to move to a closer node when one is available [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When greedy progress stops, it descends a layer from the current node and repeats until reaching the base layer .",
+      "raw": "When greedy progress stops, it descends a layer from the current node and repeats until reaching the base layer [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "At the base layer, it maintains a bounded set of promising candidates and expands promising nodes by scoring their unvisited neighbors before returning the best `k` results found .",
+      "raw": "At the base layer, it maintains a bounded set of promising candidates and expands promising nodes by scoring their unvisited neighbors before returning the best `k` results found [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A search starts at an entry point in the sparse top layer, greedily moves toward the region closest to the query vector, then drops down a layer once no further progress can be made .",
+      "raw": "A search starts at an entry point in the sparse top layer, greedily moves toward the region closest to the query vector, then drops down a layer once no further progress can be made [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This \u201czoom in\u201d process repeats until it reaches layer 0, where it performs a fine-grained local search to find the true nearest neighbours .",
+      "raw": "This \u201czoom in\u201d process repeats until it reaches layer 0, where it performs a fine-grained local search to find the true nearest neighbours [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The search enters at the top and walks towards the query in each layer and drops to the next .",
+      "raw": "The search enters at the top and walks towards the query in each layer and drops to the next [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Then it keeps the `EF` nearest nodes it finds in layer 0 and returns the `K` nearest of them .",
+      "raw": "Then it keeps the `EF` nearest nodes it finds in layer 0 and returns the `K` nearest of them [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Think of driving across a country where motorways get you to the right region in a few long hops, main roads get you to the right town, and local streets find the exact house .",
+      "raw": "Think of driving across a country where motorways get you to the right region in a few long hops, main roads get you to the right town, and local streets find the exact house [25].",
+      "citations": [
+        "25"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A search starts at the top, where a few long hops cross the whole space, then drops to denser layers for the finer steps .",
+      "raw": "A search starts at the top, where a few long hops cross the whole space, then drops to denser layers for the finer steps [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To answer query q, HNSW descends from the highest layer down to layer 1 using a greedy search with beam size 1 .",
+      "raw": "To answer query q, HNSW descends from the highest layer down to layer 1 using a greedy search with beam size 1 [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Then it runs a beam search of size efSearch on layer 0 to gather k candidate neighbors .",
+      "raw": "Then it runs a beam search of size efSearch on layer 0 to gather k candidate neighbors [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To find the closest nodes to a query, HNSW starts at the top layer with an entry point and performs a greedy search .",
+      "raw": "To find the closest nodes to a query, HNSW starts at the top layer with an entry point and performs a greedy search [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It then descends layer by layer, refining the search at each level until reaching the bottom layer, where the final approximate nearest neighbours are found .",
+      "raw": "It then descends layer by layer, refining the search at each level until reaching the bottom layer, where the final approximate nearest neighbours are found [20].",
+      "citations": [
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "At the top layer, use the greedy local search routine on the k-ANN graph to get an approximate nearest neighbor at that layer .",
+      "raw": "At the top layer, use the greedy local search routine on the k-ANN graph to get an approximate nearest neighbor at that layer [21].",
+      "citations": [
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Using the approximate nearest neighbor found in the previous layer as an entry point, find an approximate nearest neighbor in the next layer with the same method .",
+      "raw": "Using the approximate nearest neighbor found in the previous layer as an entry point, find an approximate nearest neighbor in the next layer with the same method [21].",
+      "citations": [
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Repeat until the bottom-most layer is reached, then use the entry point to find multiple nearest neighbors .",
+      "raw": "Repeat until the bottom-most layer is reached, then use the entry point to find multiple nearest neighbors [21].",
+      "citations": [
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Carry the best node from the current layer as the entry point for the next layer down .",
+      "raw": "Carry the best node from the current layer as the entry point for the next layer down [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Reach the bottom layer (L0) and switch from greedy to beam search with ef_search width .",
+      "raw": "Reach the bottom layer (L0) and switch from greedy to beam search with ef_search width [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Maintain ef_search candidates in a priority queue and explore neighbors of all candidates until no improvement is found .",
+      "raw": "Maintain ef_search candidates in a priority queue and explore neighbors of all candidates until no improvement is found [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Return top-k results from the ef_search candidates by returning the k nearest to the query .",
+      "raw": "Return top-k results from the ef_search candidates by returning the k nearest to the query [23].",
+      "citations": [
+        "23"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Start broad, move toward the right region, then search locally .",
+      "raw": "Start broad, move toward the right region, then search locally [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HNSW does not magically know the nearest vector; instead, it follows connections in the graph .",
+      "raw": "HNSW does not magically know the nearest vector; instead, it follows connections in the graph [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If one of those connected vectors is closer to the query, it moves there .",
+      "raw": "If one of those connected vectors is closer to the query, it moves there [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Then it examines that vector\u2019s neighbors, and if another neighbor is even closer, it moves again .",
+      "raw": "Then it examines that vector\u2019s neighbors, and if another neighbor is even closer, it moves again [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The index is a stack of graphs where Layer 0 is the base graph containing all N vectors .",
+      "raw": "The index is a stack of graphs where Layer 0 is the base graph containing all N vectors [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Each layer above contains a sparser subset drawn from a geometric distribution .",
+      "raw": "Each layer above contains a sparser subset drawn from a geometric distribution [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Most of the space is pruned in the sparse upper layers, while the dense lower layer only needs local exploration .",
+      "raw": "Most of the space is pruned in the sparse upper layers, while the dense lower layer only needs local exploration [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "An HNSW index stores its graph in layers where every vector is in layer 0, and each higher layer holds a smaller sample of the layer below .",
+      "raw": "An HNSW index stores its graph in layers where every vector is in layer 0, and each higher layer holds a smaller sample of the layer below [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A search enters at the top, walks towards the query in each layer and drops to the next .",
+      "raw": "A search enters at the top, walks towards the query in each layer and drops to the next [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Connect every vector to a handful of its nearest neighbors and search by starting anywhere and keeping moving to whichever neighbor is closer to the query .",
+      "raw": "Connect every vector to a handful of its nearest neighbors and search by starting anywhere and keeping moving to whichever neighbor is closer to the query [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This is greedy search where you stop at a local minimum when no neighbor is closer .",
+      "raw": "This is greedy search where you stop at a local minimum when no neighbor is closer [25].",
+      "citations": [
+        "25"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Building the index is mostly searching where each new vector looks for its own neighbours using the graph that already exists .",
+      "raw": "Building the index is mostly searching where each new vector looks for its own neighbours using the graph that already exists [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "HNSW links each vector to its nearest neighbours and answers a query with a greedy walk .",
+      "raw": "HNSW links each vector to its nearest neighbours and answers a query with a greedy walk [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Layers are express lanes where each layer up keeps about 1 in M vectors so a search crosses the space in a few long hops and then refines .",
+      "raw": "Layers are express lanes where each layer up keeps about 1 in M vectors so a search crosses the space in a few long hops and then refines [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To find nearest neighbors, you start at some entry point in the graph and greedily walk toward your query vector, always moving to whichever neighbor is closer to the query .",
+      "raw": "To find nearest neighbors, you start at some entry point in the graph and greedily walk toward your query vector, always moving to whichever neighbor is closer to the query [27].",
+      "citations": [
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because the graph connects similar vectors, this greedy walk quickly gets you to the right neighborhood .",
+      "raw": "Because the graph connects similar vectors, this greedy walk quickly gets you to the right neighborhood [27].",
+      "citations": [
+        "27"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Given a query vector, start at some fixed \"entry point\" vertex and look at that vertex's neighbors .",
+      "raw": "Given a query vector, start at some fixed \"entry point\" vertex and look at that vertex's neighbors [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If any of them are closer to the query vector than the current vertex, then move to that vertex .",
+      "raw": "If any of them are closer to the query vector than the current vertex, then move to that vertex [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Repeat until a local optimum is found .",
+      "raw": "Repeat until a local optimum is found [22].",
+      "citations": [
+        "22"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Use the greedy local search routine on the k-ANN graph to get an approximate nearest neighbor at that layer .",
+      "raw": "Use the greedy local search routine on the k-ANN graph to get an approximate nearest neighbor at that layer [21].",
+      "citations": [
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Find the nearest neighbor before moving to the layer below it .",
+      "raw": "Find the nearest neighbor before moving to the layer below it [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Then traverse the graph again to find its nearest neighbor in the second layer .",
+      "raw": "Then traverse the graph again to find its nearest neighbor in the second layer [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This process repeats until we've reached the nearest neighbor in the bottommost graph .",
+      "raw": "This process repeats until we've reached the nearest neighbor in the bottommost graph [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Every vector in the database exists at layer 0 and is connected to its 16 nearest neighbors .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95651,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A random sample of vectors in layer 0 are also copied into layer 1, and these layer-1 copies are connected to 16 nearest layer-1 neighbors .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.914; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.914336,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A random sample of vectors in layer 1 are also copied into layer 2, and these layer-2 copies are connected to 16 nearest layer-2 neighbors .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.883; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.882682,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When a vector query comes in, it starts at the highest layer and finds the nearest-neighbor vector to the input query\u2019s vector .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943214,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It then descends to the next layer down and searches only the current best node's nearest neighbors for the one closest to the input query\u2019s vector .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.567; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.567388,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It continues descending to lower layers, searching only the immediate neighbors of the current best node found in the layer above for the closest one .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949199,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At query time HNSW starts at an entry point on the top layer and greedily walks to nearer neighbors until it cannot improve .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951067,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Then it drops one layer and repeats until layer 0, where it expands an `ef`-sized candidate list and returns the top-k .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.921; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92068,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The search covers most of the distance in one hop on the top layer, and each lower layer then needs only a step or two to refine it .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953952,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Every HNSW index has one fixed entry point, which is a node that lives on the highest layer .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.976; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975979,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "On each upper layer, the search moves to whichever neighbor is closest to the query until no neighbor is closer .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.924; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923752,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Here it only tracks the single best node because the goal is just to find the right region .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.847; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.846843,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The search starts at an entry node in the highest layer and compares its neighbors with the query to move to a closer node when one is available .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96737,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When greedy progress stops, it descends a layer from the current node and repeats until reaching the base layer .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949207,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At the base layer, it maintains a bounded set of promising candidates and expands promising nodes by scoring their unvisited neighbors before returning the best `k` results found .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943374,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A search starts at an entry point in the sparse top layer, greedily moves toward the region closest to the query vector, then drops down a layer once no further progress can be made .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918089,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This \u201czoom in\u201d process repeats until it reaches layer 0, where it performs a fine-grained local search to find the true nearest neighbours .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954623,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The search enters at the top and walks towards the query in each layer and drops to the next .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.899; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.898826,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Then it keeps the `EF` nearest nodes it finds in layer 0 and returns the `K` nearest of them .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.834; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.833715,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Think of driving across a country where motorways get you to the right region in a few long hops, main roads get you to the right town, and local streets find the exact house .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.886; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.886158,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A search starts at the top, where a few long hops cross the whole space, then drops to denser layers for the finer steps .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939748,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To answer query q, HNSW descends from the highest layer down to layer 1 using a greedy search with beam size 1 .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.857; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.85733,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Then it runs a beam search of size efSearch on layer 0 to gather k candidate neighbors .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959981,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To find the closest nodes to a query, HNSW starts at the top layer with an entry point and performs a greedy search .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945099,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It then descends layer by layer, refining the search at each level until reaching the bottom layer, where the final approximate nearest neighbours are found .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.901; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.900584,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At the top layer, use the greedy local search routine on the k-ANN graph to get an approximate nearest neighbor at that layer .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934866,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Using the approximate nearest neighbor found in the previous layer as an entry point, find an approximate nearest neighbor in the next layer with the same method .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.905; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.904942,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Repeat until the bottom-most layer is reached, then use the entry point to find multiple nearest neighbors .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.881; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.880563,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Carry the best node from the current layer as the entry point for the next layer down .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958451,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Reach the bottom layer (L0) and switch from greedy to beam search with ef_search width .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921976,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Maintain ef_search candidates in a priority queue and explore neighbors of all candidates until no improvement is found .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947721,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Return top-k results from the ef_search candidates by returning the k nearest to the query .",
+      "index": "23",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950727,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Start broad, move toward the right region, then search locally .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.788; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.787577,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HNSW does not magically know the nearest vector; instead, it follows connections in the graph .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954389,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If one of those connected vectors is closer to the query, it moves there .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917678,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Then it examines that vector\u2019s neighbors, and if another neighbor is even closer, it moves again .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.874; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.874476,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The index is a stack of graphs where Layer 0 is the base graph containing all N vectors .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966879,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Each layer above contains a sparser subset drawn from a geometric distribution .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949228,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Most of the space is pruned in the sparse upper layers, while the dense lower layer only needs local exploration .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957187,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "An HNSW index stores its graph in layers where every vector is in layer 0, and each higher layer holds a smaller sample of the layer below .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909126,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A search enters at the top, walks towards the query in each layer and drops to the next .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.836; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.835865,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Connect every vector to a handful of its nearest neighbors and search by starting anywhere and keeping moving to whichever neighbor is closer to the query .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.888; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.887813,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This is greedy search where you stop at a local minimum when no neighbor is closer .",
+      "index": "25",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.829; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.828803,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Building the index is mostly searching where each new vector looks for its own neighbours using the graph that already exists .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95133,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "HNSW links each vector to its nearest neighbours and answers a query with a greedy walk .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958724,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Layers are express lanes where each layer up keeps about 1 in M vectors so a search crosses the space in a few long hops and then refines .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92348,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To find nearest neighbors, you start at some entry point in the graph and greedily walk toward your query vector, always moving to whichever neighbor is closer to the query .",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948472,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because the graph connects similar vectors, this greedy walk quickly gets you to the right neighborhood .",
+      "index": "27",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932612,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Given a query vector, start at some fixed \"entry point\" vertex and look at that vertex's neighbors .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.909459,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If any of them are closer to the query vector than the current vertex, then move to that vertex .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.881; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.881034,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Repeat until a local optimum is found .",
+      "index": "22",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.788; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.787795,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Use the greedy local search routine on the k-ANN graph to get an approximate nearest neighbor at that layer .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.921698,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Find the nearest neighbor before moving to the layer below it .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.871; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.871056,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Then traverse the graph again to find its nearest neighbor in the second layer .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.824; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.823681,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This process repeats until we've reached the nearest neighbor in the bottommost graph .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.861; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.861138,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

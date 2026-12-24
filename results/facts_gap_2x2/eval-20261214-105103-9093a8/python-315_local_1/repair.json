@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 28,
+    "uncited": 0,
+    "supported": 26,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.929,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 27,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 28,
+    "uncited": 0,
+    "supported": 28,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 28,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "PyUnicode_AsDecodedUnicode() and PyUnicode_AsEncodedUnicode() are replaced by PyCodec_Decode() and PyCodec_Encode() respectively, noting that some codecs may return a type other than str such as bytes .",
+      "after": "PyUnicode_AsDecodedUnicode() and PyUnicode_AsEncodedUnicode() are replaced by PyCodec_Decode() and PyCodec_Encode() respectively, noting that some codecs may return a type other than str such as bytes [2].",
+      "reason": "The source text explicitly states the replacement mappings and notes regarding potential return types for both functions mentioned in the claim."
+    },
+    {
+      "action": "rewritten",
+      "before": "The CPython JIT performance goals were met early for macOS AArch64 and x86_64 Linux in Python 3.15 .",
+      "after": "The CPython JIT performance goals were met early for macOS AArch64 and x86_64 Linux [8].",
+      "reason": "the decider doubts it (p 0.60, confidence 0.03); The passage explicitly states that the performance goals were achieved early for both specified platforms."
+    }
+  ]
+}

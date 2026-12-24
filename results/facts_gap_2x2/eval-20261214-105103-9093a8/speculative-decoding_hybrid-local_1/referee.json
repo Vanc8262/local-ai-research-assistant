@@ -1,0 +1,314 @@
+{
+  "summary": {
+    "statements": 6,
+    "cited": 6,
+    "uncited": 0,
+    "supported": 4,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.333,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Speculative decoding speeds up Large Language Model (LLM) text generation by transforming the standard, slow autoregressive generation process\u2014where the model outputs only one token at a time\u2014into a \"draft-then-verify\" pipeline .",
+      "raw": "Speculative decoding speeds up Large Language Model (LLM) text generation by transforming the standard, slow autoregressive generation process\u2014where the model outputs only one token at a time\u2014into a \"draft-then-verify\" pipeline [3, 8].",
+      "citations": [
+        "3",
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Draft Token Generation: A smaller, lightweight model (often called a draft model, drafter, or speculator) quickly proposes a sequence of multiple candidate tokens (or n-grams) based on the context .",
+      "raw": "**Draft Token Generation:** A smaller, lightweight model (often called a draft model, drafter, or speculator) quickly proposes a sequence of multiple candidate tokens (or n-grams) based on the context [1, 3, 6, 8].",
+      "citations": [
+        "1",
+        "3",
+        "6",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Parallel Verification: Instead of processing these tokens sequentially, the larger, more powerful target LLM evaluates all the proposed candidate tokens simultaneously in a single forward pass .",
+      "raw": "**Parallel Verification:** Instead of processing these tokens sequentially, the larger, more powerful target LLM evaluates all the proposed candidate tokens simultaneously in a single forward pass [5, 7, 8].",
+      "citations": [
+        "5",
+        "7",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Through a modified rejection sampling scheme, the target model verifies the tokens to ensure they match its own output distribution, preserving the exact quality and results of standard decoding without sacrificing text accuracy .",
+      "raw": "Through a modified rejection sampling scheme, the target model verifies the tokens to ensure they match its own output distribution, preserving the exact quality and results of standard decoding without sacrificing text accuracy [1, 5, 8].",
+      "citations": [
+        "1",
+        "5",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Efficiency and Speedups: By validating multiple tokens in a single parallel pass, speculative decoding typically cuts wall-clock latency and accelerates overall LLM inference speed by roughly 2 to 3 times (and up to 5x or more depending on advanced optimizations and hardware setups) .",
+      "raw": "**Efficiency and Speedups:** By validating multiple tokens in a single parallel pass, speculative decoding typically cuts wall-clock latency and accelerates overall LLM inference speed by roughly 2 to 3 times (and up to 5x or more depending on advanced optimizations and hardware setups) [4, 6, 8].",
+      "citations": [
+        "4",
+        "6",
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The overall performance and speedup of speculative decoding depend heavily on factors such as the draft model's latency and the chosen draft model .",
+      "raw": "The overall performance and speedup of speculative decoding depend heavily on factors such as the draft model's latency and the chosen draft model [1][5][2].",
+      "citations": [
+        "1",
+        "5",
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Speculative decoding speeds up Large Language Model (LLM) text generation by transforming the standard, slow autoregressive generation process\u2014where the model outputs only one token at a time\u2014into a \"draft-then-verify\" pipeline .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack draft-then-verify",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.760305,
+      "missing": [
+        "draft-then-verify"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Speculative decoding speeds up Large Language Model (LLM) text generation by transforming the standard, slow autoregressive generation process\u2014where the model outputs only one token at a time\u2014into a \"draft-then-verify\" pipeline .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack draft-then-verify",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952568,
+      "missing": [
+        "draft-then-verify"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Draft Token Generation: A smaller, lightweight model (often called a draft model, drafter, or speculator) quickly proposes a sequence of multiple candidate tokens (or n-grams) based on the context .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.380; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.380077,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Draft Token Generation: A smaller, lightweight model (often called a draft model, drafter, or speculator) quickly proposes a sequence of multiple candidate tokens (or n-grams) based on the context .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.549; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.549377,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Draft Token Generation: A smaller, lightweight model (often called a draft model, drafter, or speculator) quickly proposes a sequence of multiple candidate tokens (or n-grams) based on the context .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.420; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.419864,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Draft Token Generation: A smaller, lightweight model (often called a draft model, drafter, or speculator) quickly proposes a sequence of multiple candidate tokens (or n-grams) based on the context .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.380; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.380171,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Parallel Verification: Instead of processing these tokens sequentially, the larger, more powerful target LLM evaluates all the proposed candidate tokens simultaneously in a single forward pass .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.265; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.264648,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Parallel Verification: Instead of processing these tokens sequentially, the larger, more powerful target LLM evaluates all the proposed candidate tokens simultaneously in a single forward pass .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.529; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.529324,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Parallel Verification: Instead of processing these tokens sequentially, the larger, more powerful target LLM evaluates all the proposed candidate tokens simultaneously in a single forward pass .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.785; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.784689,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Through a modified rejection sampling scheme, the target model verifies the tokens to ensure they match its own output distribution, preserving the exact quality and results of standard decoding without sacrificing text accuracy .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.010 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.010233,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Through a modified rejection sampling scheme, the target model verifies the tokens to ensure they match its own output distribution, preserving the exact quality and results of standard decoding without sacrificing text accuracy .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.004 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.004156,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Through a modified rejection sampling scheme, the target model verifies the tokens to ensure they match its own output distribution, preserving the exact quality and results of standard decoding without sacrificing text accuracy .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941866,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Efficiency and Speedups: By validating multiple tokens in a single parallel pass, speculative decoding typically cuts wall-clock latency and accelerates overall LLM inference speed by roughly 2 to 3 times (and up to 5x or more depending on advanced optimizations and hardware setups) .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.048 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.048135,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Efficiency and Speedups: By validating multiple tokens in a single parallel pass, speculative decoding typically cuts wall-clock latency and accelerates overall LLM inference speed by roughly 2 to 3 times (and up to 5x or more depending on advanced optimizations and hardware setups) .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.021 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.021258,
+      "missing": [
+        "5x"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Efficiency and Speedups: By validating multiple tokens in a single parallel pass, speculative decoding typically cuts wall-clock latency and accelerates overall LLM inference speed by roughly 2 to 3 times (and up to 5x or more depending on advanced optimizations and hardware setups) .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.056 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.056484,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The overall performance and speedup of speculative decoding depend heavily on factors such as the draft model's latency and the chosen draft model .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94188,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The overall performance and speedup of speculative decoding depend heavily on factors such as the draft model's latency and the chosen draft model .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.080 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.080485,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The overall performance and speedup of speculative decoding depend heavily on factors such as the draft model's latency and the chosen draft model .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.089 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.089183,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

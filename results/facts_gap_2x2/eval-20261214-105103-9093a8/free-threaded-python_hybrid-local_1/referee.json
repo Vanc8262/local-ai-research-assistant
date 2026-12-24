@@ -1,0 +1,283 @@
+{
+  "summary": {
+    "statements": 7,
+    "cited": 7,
+    "uncited": 0,
+    "supported": 5,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.286,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Free-threaded Python refers to a version of CPython built or configured without the Global Interpreter Lock (GIL), enabling true multi-threaded parallelism where multiple threads can execute Python bytecode concurrently .",
+      "raw": "Free-threaded Python refers to a version of CPython built or configured without the Global Interpreter Lock (GIL), enabling true multi-threaded parallelism where multiple threads can execute Python bytecode concurrently [1, 2, 6, 8].",
+      "citations": [
+        "1",
+        "2",
+        "6",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 703 (\"Making the Global Interpreter Lock Optional in CPython\") changes CPython by introducing an option to make the GIL optional .",
+      "raw": "PEP 703 (\"Making the Global Interpreter Lock Optional in CPython\") changes CPython by introducing an option to make the GIL optional [2, 8].",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Accepted as an explicitly experimental feature starting in Python 3.13, PEP 703 lays out a multi-phase rollout to reshape CPython internals, semantics, APIs, and ABIs .",
+      "raw": "Accepted as an explicitly experimental feature starting in Python 3.13, PEP 703 lays out a multi-phase rollout to reshape CPython internals, semantics, APIs, and ABIs [1, 2].",
+      "citations": [
+        "1",
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "True Parallelism: By removing the GIL, CPU-bound tasks can achieve significant speedups (e.g., running multiple times faster than sequential counterparts) through multi-threading instead of being restricted to a single thread at a time .",
+      "raw": "**True Parallelism:** By removing the GIL, CPU-bound tasks can achieve significant speedups (e.g., running multiple times faster than sequential counterparts) through multi-threading instead of being restricted to a single thread at a time [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Implementation Complexity: Under the hood, PEP 703 incorporates complex internal mechanisms to manage thread-safety safely without the GIL, such as lockless list and dictionary APIs relying on QSBR (Quiescent State Based Reclamation) and deadlock-avoiding critical sections .",
+      "raw": "**Implementation Complexity:** Under the hood, PEP 703 incorporates complex internal mechanisms to manage thread-safety safely without the GIL, such as lockless list and dictionary APIs relying on QSBR (Quiescent State Based Reclamation) and deadlock-avoiding critical sections [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Ecosystem and Concurrency Shifts: While the GIL previously provided implicit safety (such as preventing memory corruption, though it still allowed silent lost updates during multi-bytecode operations like `counter += 1`), free-threaded Python requires developers and AI tools to be much more careful with explicit locks and thread-safe data structures to prevent race conditions and deadlocks .",
+      "raw": "**Ecosystem and Concurrency Shifts:** While the GIL previously provided implicit safety (such as preventing memory corruption, though it still allowed silent lost updates during multi-bytecode operations like `counter += 1`), free-threaded Python requires developers and AI tools to be much more careful with explicit locks and thread-safe data structures to prevent race conditions and deadlocks [3, 6].",
+      "citations": [
+        "3",
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Phased Rollout: The proposal established an experimental phase (starting with a build-time option in Python 3.13) so that core developers, package maintainers, and the scientific/ML/AI ecosystem could test compatibility, adapt third-party packages, and resolve thread-related issues before it becomes a fully supported default .",
+      "raw": "**Phased Rollout:** The proposal established an experimental phase (starting with a build-time option in Python 3.13) so that core developers, package maintainers, and the scientific/ML/AI ecosystem could test compatibility, adapt third-party packages, and resolve thread-related issues before it becomes a fully supported default [1, 2, 4].",
+      "citations": [
+        "1",
+        "2",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Free-threaded Python refers to a version of CPython built or configured without the Global Interpreter Lock (GIL), enabling true multi-threaded parallelism where multiple threads can execute Python bytecode concurrently .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.503; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.503107,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Free-threaded Python refers to a version of CPython built or configured without the Global Interpreter Lock (GIL), enabling true multi-threaded parallelism where multiple threads can execute Python bytecode concurrently .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.465; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.464558,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Free-threaded Python refers to a version of CPython built or configured without the Global Interpreter Lock (GIL), enabling true multi-threaded parallelism where multiple threads can execute Python bytecode concurrently .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.303; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.302505,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Free-threaded Python refers to a version of CPython built or configured without the Global Interpreter Lock (GIL), enabling true multi-threaded parallelism where multiple threads can execute Python bytecode concurrently .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.312; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.312046,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 703 (\"Making the Global Interpreter Lock Optional in CPython\") changes CPython by introducing an option to make the GIL optional .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.906185,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 703 (\"Making the Global Interpreter Lock Optional in CPython\") changes CPython by introducing an option to make the GIL optional .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932782,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Accepted as an explicitly experimental feature starting in Python 3.13, PEP 703 lays out a multi-phase rollout to reshape CPython internals, semantics, APIs, and ABIs .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.109 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.108897,
+      "missing": [
+        "3.13"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Accepted as an explicitly experimental feature starting in Python 3.13, PEP 703 lays out a multi-phase rollout to reshape CPython internals, semantics, APIs, and ABIs .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.139 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.138806,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "True Parallelism: By removing the GIL, CPU-bound tasks can achieve significant speedups (e.g., running multiple times faster than sequential counterparts) through multi-threading instead of being restricted to a single thread at a time .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.493; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.492999,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Implementation Complexity: Under the hood, PEP 703 incorporates complex internal mechanisms to manage thread-safety safely without the GIL, such as lockless list and dictionary APIs relying on QSBR (Quiescent State Based Reclamation) and deadlock-avoiding critical sections .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908436,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ecosystem and Concurrency Shifts: While the GIL previously provided implicit safety (such as preventing memory corruption, though it still allowed silent lost updates during multi-bytecode operations like `counter += 1`), free-threaded Python requires developers and AI tools to be much more careful with explicit locks and thread-safe data structures to prevent race conditions and deadlocks .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.208 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.20764,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Ecosystem and Concurrency Shifts: While the GIL previously provided implicit safety (such as preventing memory corruption, though it still allowed silent lost updates during multi-bytecode operations like `counter += 1`), free-threaded Python requires developers and AI tools to be much more careful with explicit locks and thread-safe data structures to prevent race conditions and deadlocks .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.034 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.033702,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Phased Rollout: The proposal established an experimental phase (starting with a build-time option in Python 3.13) so that core developers, package maintainers, and the scientific/ML/AI ecosystem could test compatibility, adapt third-party packages, and resolve thread-related issues before it becomes a fully supported default .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.071 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.071275,
+      "missing": [
+        "3.13"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Phased Rollout: The proposal established an experimental phase (starting with a build-time option in Python 3.13) so that core developers, package maintainers, and the scientific/ML/AI ecosystem could test compatibility, adapt third-party packages, and resolve thread-related issues before it becomes a fully supported default .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.873315,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Phased Rollout: The proposal established an experimental phase (starting with a build-time option in Python 3.13) so that core developers, package maintainers, and the scientific/ML/AI ecosystem could test compatibility, adapt third-party packages, and resolve thread-related issues before it becomes a fully supported default .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.012 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.012051,
+      "missing": [
+        "3.13"
+      ],
+      "quote_unmatched": false
+    }
+  ]
+}

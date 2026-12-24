@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 5,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.583,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 8,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 9,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "This quantization allows QLoRA to achieve approximately four times the memory savings compared to full-precision loading, reducing the VRAM footprint to roughly 0.5GB per 1GB of model size .",
+      "after": "",
+      "reason": "The source confirms the specific memory saving ratio (0.5GB per 1GB) but attributes the comparison to 'up to 60% greater VRAM savings compared to LoRA' rather than 'four times the memory savings compared to full-precision loading'."
+    },
+    {
+      "action": "removed",
+      "before": "This recursive optimization saves an additional roughly 0.37 to 0.5 bits per parameter on average .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.71, confidence 0.13); The passage explicitly states that double quantization saves an additional roughly 0.37 bits per parameter on average, matching the lower bound of the claim."
+    },
+    {
+      "action": "removed",
+      "before": "These combined techniques allow QLoRA to enable the fine-tuning of massive models, such as those with 65 billion parameters, on consumer-grade GPUs like a single 48GB unit, tasks that are often impossible with standard LoRA due to memory constraints .",
+      "after": "",
+      "reason": "The source confirms QLoRA enables fine-tuning on a single GPU but does not explicitly mention the specific 65-billion parameter figure."
+    },
+    {
+      "action": "rewritten",
+      "before": "Although QLoRA achieves superior memory efficiency, it trades off some speed, being potentially 50% to 200% slower than LoRA due to the computational overhead of dequantizing weights on every forward pass .",
+      "after": "Although QLoRA achieves superior memory efficiency, it trades off some speed, being potentially 50% to 200% slower than LoRA [1].",
+      "reason": "the model's quote is not in the source: The passage explicitly confirms that QLoRA trades speed for memory efficiency, being 50% to 200% slower due to dequantization overhead."
+    },
+    {
+      "action": "cited",
+      "before": "Consequently, while LoRA prioritizes performance and is faster when sufficient VRAM is available, QLoRA prioritizes memory efficiency to make fine-tuning feasible on hardware with limited resources .",
+      "after": "Consequently, while LoRA prioritizes performance and is faster when sufficient VRAM is available, QLoRA prioritizes memory efficiency to make fine-tuning feasible on hardware with limited resources [14].",
+      "reason": "The passage explicitly states that LoRA prioritizes speed and performance over memory efficiency when VRAM is sufficient, directly supporting the claim."
+    }
+  ]
+}

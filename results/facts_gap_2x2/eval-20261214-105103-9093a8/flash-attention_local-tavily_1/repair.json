@@ -1,0 +1,52 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 3,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.75,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 10,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "While processing these blocks, FlashAttention computes partial attention scores and updates running statistics using an online softmax method .",
+      "after": "While processing these blocks, FlashAttention computes partial attention scores and updates running statistics using an online softmax method [25].",
+      "reason": "The passage confirms that FlashAttention uses an online softmax method during block-wise processing to compute attention scores."
+    },
+    {
+      "action": "removed",
+      "before": "By keeping all intermediate values in SRAM and only touching HBM at the start to read inputs and at the end to write outputs, FlashAttention minimizes expensive round trips across the memory hierarchy .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passage explicitly states that keeping intermediate values in SRAM while touching HBM only at the start and end is a feature of the FlashAttention algorithm."
+    },
+    {
+      "action": "removed",
+      "before": "This strategy trades extra computation for drastically reduced memory usage, effectively making the algorithm IO-aware .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.72, confidence 0.15); The passage confirms that FlashAttention uses tiling to minimize memory operations, which corresponds to trading extra computation for reduced memory usage while being IO-aware."
+    }
+  ]
+}

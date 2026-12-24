@@ -1,0 +1,146 @@
+[
+ {
+  "title": "PyCoder’s Weekly | Issue #573",
+  "url": "https://pycoders.com/issues/573",
+  "snippet": "Pandas 2.0 vs Pandas 1: Performance Comparison Pandas 2.0 was recently released with the new pyarrow backend. In the article, we did a quick performance…\n...\nribes the process and links to a video demo. With the corresponding Slashdot Discussion . BENJ EDWARDS Pandas 2.0 vs Pandas 1: Performance Comparison Pandas 2.0 was recently released with the new pyarrow backend. In the article, we did a quick performance comparison between the new pyarrow backend in 2.0 with the standard in Pandas 1. The r",
+  "full_content": "Pandas 2.0 vs Pandas 1: Performance Comparison Pandas 2.0 was recently released with the new pyarrow backend. In the article, we did a quick performance…\n...\nribes the process and links to a video demo. With the corresponding Slashdot Discussion . BENJ EDWARDS Pandas 2.0 vs Pandas 1: Performance Comparison Pandas 2.0 was recently released with the new pyarrow backend. In the article, we did a quick performance comparison between the new pyarrow backend in 2.0 with the standard in Pandas 1. The results were expected, a big speedup in terms of String processing and null value handling, but slower with numeric processing and aggregations. SANTIAGO BASULTO • Shared by Santiago Basulto Build AI-powered Internal Tools 10x Faster with Python & Superblocks With Superblocks, create AI-powered internal apps connecting libraries like Plotly, Numpy, & more, \n...\nPyCoder’s Weekly | Issue #573 Issue #573 Self-Healing Code, Pandas 2.0 Performance, Automation, and More April 18, 2023 Subscribe » « Previous Issue Next Issue » Self-Healing Code, Pandas 2.0 Performance, Automation, and More \"Self-Healing\" Programs That Fix Themselves Thanks to AI #573 – APRIL 18, 2023 VIEW IN BROWSER “Self-Healing” Programs That Fix Themselves Thanks to AI Wolverine is a Python tool that responds to script crashes by using ChatGPT to look for solutions. This brief article describes the process and links to a video demo. With the corresponding Slashdot Discussion . BENJ EDWARDS Pandas 2.0 vs Pandas 1: Performance Comparison Pandas 2.0 was recently released with the new pyar\n...\ntomation of your repetitive business tasks with Python? How are you going to share your helpful tools with co-workers? This week on the show, Sampo Ahokas from Robocorp is here to discuss robotic process automation (RPA) and distribution of these robots. REAL PYTHON podcast PEP 695 “Type Parameter Syntax” Accepted PYTHON.ORG EU’s Proposed CRA Consequences for Python Ecosystem PYTHON SOFTWARE FOUNDATION Discussions Pip 23.1 Released: Massive Improvement to Backtracking REDDIT What Lesser-Known Computer Accessories Do You Use? HACKER NEWS Python Jobs Software Engineer - Backend/Python (100% Remote) CLOSE 📍 ANYWHERE More Python Jobs >>> Articles & Tutorials Manipulating ZIP Files With Python In",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PyCoder’s Weekly | Issue #573",
+   "source": "https://pycoders.com/issues/573",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "PyArrow Functionality — pandas 3.2.0.dev0 documentation",
+  "url": "https://pandas.pydata.org/docs/dev/user_guide/pyarrow.html",
+  "snippet": "pandas can utilize PyArrow to extend functionality and improve the performance of various APIs. This includes:\n...\nPyArrow Functionality — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon Collapse Sidebar Expand Sidebar PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve the performance of various APIs. This includes: More extensive data types compared to NumPy Missing data sup",
+  "full_content": "pandas can utilize PyArrow to extend functionality and improve the performance of various APIs. This includes:\n...\nPyArrow Functionality — pandas 3.2.0.dev0 documentation Skip to main content Back to top Ctrl + K Choose version System Settings Light Dark GitHub X Mastodon Collapse Sidebar Expand Sidebar PyArrow Functionality # pandas can utilize PyArrow to extend functionality and improve the performance of various APIs. This includes: More extensive data types compared to NumPy Missing data support (NA) for all data types Performant IO reader integration Facilitate interoperability with other dataframe libraries based on the Apache Arrow specification (e.g. polars, cuDF) To use this functionality, please ensure you have installed the minimum supported PyArrow version. Data Structure Integration # A Seri\n...\n Out[28]: 0 [('1', '2')] 1 [('10', '20')] 2 <NA> dtype: map<string, string>[pyarrow] To retrieve a pyarrow pyarrow.ChunkedArray from a Series or Index , you can call the pyarrow array constructor on the Series or Index . In [29]: ser = pd . Series ([ 1 , 2 , None ], dtype = \"uint8[pyarrow]\" ) In [30]: pa . array ( ser ) Out[30]: <pyarrow.lib.UInt8Array object at 0x7f18f20432e0> [ 1, 2, null ] In [31]: idx = pd . Index ( ser ) In [32]: pa . array ( idx ) Out[32]: <pyarrow.lib.UInt8Array object at 0x7f18f20435e0> [ 1, 2, null ] To convert a pyarrow.Table to a DataFrame , you can call the pyarrow.Table.to_pandas() method with types_mapper=pd.ArrowDtype . In [33]: table = pa . table ([ pa . arra\n...\n 0x7f18f20435e0> [ 1, 2, null ] To convert a pyarrow.Table to a DataFrame , you can call the pyarrow.Table.to_pandas() method with types_mapper=pd.ArrowDtype . In [33]: table = pa . table ([ pa . array ([ 1 , 2 , 3 ], type = pa . int64 ())], names = [ \"a\" ]) In [34]: df = table . to_pandas ( types_mapper = pd . ArrowDtype ) In [35]: df Out[35]: a 0 1 1 2 2 3 In [36]: df . dtypes Out[36]: a int64[pyarrow] dtype: object Operations # PyArrow data structure integration is implemented through pandas’ ExtensionArray interface ; therefore, supported functionality exists where this interface is integrated within the pandas API. Additionally, this functionality is accelerated with PyArrow compute fun",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "PyArrow Functionality — pandas 3.2.0.dev0 documentation",
+   "source": "https://pandas.pydata.org/docs/dev/user_guide/pyarrow.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "What kind of data does pandas handle? — pandas 2.0.0 documentati…",
+  "url": "https://pandas.pydata.org/pandas-docs/version/2.0.0/getting_started/intro_tutorials/01_table_oriented.html",
+  "snippet": "To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd, so loading pandas as pd is assumed…",
+  "full_content": "To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd, so loading pandas as pd is assumed…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What kind of data does pandas handle? — pandas 2.0.0 documentati…",
+   "source": "https://pandas.pydata.org/pandas-docs/version/2.0.0/getting_started/intro_tutorials/01_table_oriented.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "What kind of data does pandas handle? — pandas 2.0.3 documentati…",
+  "url": "https://pandas.pydata.org/pandas-docs/version/2.0/getting_started/intro_tutorials/01_table_oriented.html",
+  "snippet": "To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd , so loading pandas as pd is assumed…\n...\nWhat kind of data does pandas handle? — pandas 2.0.3 documentation Ctrl + K 2.0.3 GitHub Twitter What kind of data does pandas handle? # I want to start using pandas In [1]: import pandas as pd To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd , so loading pandas as pd is",
+  "full_content": "To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd , so loading pandas as pd is assumed…\n...\nWhat kind of data does pandas handle? — pandas 2.0.3 documentation Ctrl + K 2.0.3 GitHub Twitter What kind of data does pandas handle? # I want to start using pandas In [1]: import pandas as pd To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd , so loading pandas as pd is assumed standard practice for all of the pandas documentation. pandas data table representation # I want to store passenger data of the Titanic. For a number of passengers, I know the name (characters), age (integers) and sex (male/female) data. In [2]: df = pd . DataFrame ( ...: { ...: \"Name\" : [ ...: \"Braund, Mr. Owen Harris\" , ...: \"Allen, Mr. William He\n...\nesult is a pandas Series . To select the column, use the column label in between square brackets [] . Note If you are familiar to Python dictionaries , the selection of a single column is very similar to selection of dictionary values based on the key. You can create a Series from scratch as well: In [5]: ages = pd . Series ([ 22 , 35 , 58 ], name = \"Age\" ) In [6]: ages Out[6]: 0 22 1 35 2 58 Name: Age, dtype: int64 A pandas Series has no column labels, as it is just a single column of a DataFrame . A Series does have row labels. Do something with a DataFrame or Series # I want to know the maximum Age of the passengers We can do this on the DataFrame by selecting the Age column and applying \n...\nme . A Series does have row labels. Do something with a DataFrame or Series # I want to know the maximum Age of the passengers We can do this on the DataFrame by selecting the Age column and applying max() : In [7]: df [ \"Age\" ] . max () Out[7]: 58 Or to the Series : In [8]: ages . max () Out[8]: 58 As illustrated by the max() method, you can do things with a DataFrame or Series . pandas provides a lot of functionalities, each of them a method you can apply to a DataFrame or Series . As methods are functions, do not forget to use parentheses () . I’m interested in some basic statistics of the numerical data of my data table In [9]: df . describe () Out[9]: Age count 3.000000 mean 38.333333 s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What kind of data does pandas handle? — pandas 2.0.3 documentati…",
+   "source": "https://pandas.pydata.org/pandas-docs/version/2.0/getting_started/intro_tutorials/01_table_oriented.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "wesm/pandas2",
+  "url": "https://github.com/wesm/pandas2",
+  "snippet": "Design documents and code for the pandas 2.0 effort.\n...\nGitHub - wesm/pandas2: Design documents and code for the pandas 2.0 effort. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} This repository was archived by the owner on Apr 10, 2024. It is now read-only. master ",
+  "full_content": "Design documents and code for the pandas 2.0 effort.\n...\nGitHub - wesm/pandas2: Design documents and code for the pandas 2.0 effort. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} This repository was archived by the owner on Apr 10, 2024. It is now read-only. master Branches Tags Go to file Code Open more actions menu Latest commit History 7 Commits 7 Commits Folders and files Name Name Last commit message Last commit date scripts scripts source source .gitignore .gitignore .travis.yml .travis.yml Makefile Makefile README.md README.md github_deploy_key.enc github_deploy_key.enc index.rst index.rst make.bat make.bat requirements.txt requirements.txt View all files Repository files navigation Design Documents for pandas Project This repository contains an evolving set of documents about the internal (library developer-facing) and external (user-facing) aspects of the pandas project. About Design documents and code for the pandas 2.0 effort. pandas-dev.github.io/pandas2/ Resources Readme Activity Stars 304 stars Watchers 1 watching Forks 36 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "wesm/pandas2",
+   "source": "https://github.com/wesm/pandas2",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Error installing scikit-fda in Github Codespace (fdasrsf build issue)",
+  "url": "https://stackoverflow.com/questions/78395786/error-installing-scikit-fda-in-github-codespace-fdasrsf-build-issue",
+  "snippet": "I am trying to import a library in a script on a github codespace, namely skfda . the package wasn't present so I I tried to pip install, I tried conda and I tried to clone the the repo from github but the result is always the same: note: This error originates from a subprocess, and is likely not a problem with pip. ERROR: Failed building wheel for fdasrsf Failed to build fdasrsf ERROR: Could not build wheels for fdasrsf, which is required to install pyproject.toml-based projects the funny thing",
+  "full_content": "I am trying to import a library in a script on a github codespace, namely skfda . the package wasn't present so I I tried to pip install, I tried conda and I tried to clone the the repo from github but the result is always the same: note: This error originates from a subprocess, and is likely not a problem with pip. ERROR: Failed building wheel for fdasrsf Failed to build fdasrsf ERROR: Could not build wheels for fdasrsf, which is required to install pyproject.toml-based projects the funny thing is that I write in a google colab notebook : ! pip install scikit-fda the package is installed correctly so the problem must be the environment. so I did this ! pip freeze > requirements.txt ! cat requirements.txt and the result was: absl-py==1.4.0 aiohttp==3.9.3 aiosignal==1.3.1 alabaster==0.7.16 albumentations==1.3.1 altair==4.2.2 annotated-types==0.6.0 anyio==3.7.1 appdirs==1.4.4 argon2-cffi==23.1.0 argon2-cffi-bindings==21.2.0 array-record==0.5.0 arviz==0.15.1 astropy==5.3.4 astunparse==1.6.3 async-timeout==4.0.3 atpublic==4.0 attrs==23.2.0 audioread==3.0.1 autograd==1.6.2 Babel==2.14.0 backcall==0.2.0 beautifulsoup4==4.12.3 bidict==0.23.1 bigframes==0.26.0 bleach==6.1.0 blinker==1.4 blis==0.7.11 blosc2==2.0.0 bokeh==3.3.4 bqplot==0.12.43 branca==0.7.1 build==1.1.1 CacheControl==0.14.0 cachetools==5.3.3 catalogue==2.0.10 certifi==2024.2.2 cffi==1.16.0 chardet==5.2.0 charset-normalizer==3.3.2 chex==0.1.86 click==8.1.7 click-plugins==1.1.1 cligj==0.7.2 cloudpathlib==0.16.0 cloudpick",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Error installing scikit-fda in Github Codespace (fdasrsf build issue)",
+   "source": "https://stackoverflow.com/questions/78395786/error-installing-scikit-fda-in-github-codespace-fdasrsf-build-issue",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "moyix/panda",
+  "url": "https://github.com/moyix/panda",
+  "snippet": "Deprecated repo for PANDA 1.0 – see PANDA 2.0 repository\n...\nGitHub - moyix/panda: Deprecated repo for PANDA 1.0 – see PANDA 2.0 repository · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit Histor",
+  "full_content": "Deprecated repo for PANDA 1.0 – see PANDA 2.0 repository\n...\nGitHub - moyix/panda: Deprecated repo for PANDA 1.0 – see PANDA 2.0 repository · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1,719 Commits 1,719 Commits Folders and files Name Name Last commit message Last commit date docs docs qemu qemu scripts scripts testing testing volatility volatility .gitignore .gitignore .travis.yml .travis.yml README.md README.md Vagrantfile Vagrantfile pa\n...\nt commit message Last commit date docs docs qemu qemu scripts scripts testing testing volatility volatility .gitignore .gitignore .travis.yml .travis.yml README.md README.md Vagrantfile Vagrantfile panda-comment.py panda-comment.py panda_install.bash panda_install.bash provision.sh provision.sh View all files Repository files navigation PANDA This repository is deprecated. Please refer to PANDA 2 . No new updates will be made to this repository. PANDA is an open-source Platform for Architecture-Neutral Dynamic Analysis. It is built upon the QEMU whole system emulator, and so analyses have access to all code executing in the guest and all data. PANDA adds the ability to record and replay exec\n...\nNeutral Dynamic Analysis. It is built upon the QEMU whole system emulator, and so analyses have access to all code executing in the guest and all data. PANDA adds the ability to record and replay executions, enabling iterative, deep, whole system analyses. Further, the replay log files are compact and shareable, allowing for repeatable experiments. A nine billion instruction boot of FreeBSD, e.g., is represented by only a few hundred MB. PANDA leverages QEMU's support of thirteen different CPU architectures to make analyses of those diverse instruction sets possible within the LLVM IR. In this way, PANDA can have a single dynamic taint analysis, for example, that precisely supports many CPUs",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "moyix/panda",
+   "source": "https://github.com/moyix/panda",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "moyix/panda",
+  "url": "https://github.com/moyix/panda",
+  "snippet": "Deprecated repo for PANDA 1.0 – see PANDA 2.0 repository\n...\nburgh, Scotland, July 2015. [5] B. Dolan-Gavitt, P. Hulin, T. Leek, E. Kirda, A. Mambretti, W. Robertson, F. Ulrich, R. Whelan. LAVA: Large-scale Automated Vulnerability Addition. 37th IEEE Symposium on Security and Privacy, San Jose, California, May 2016. License GPLv2. Acknowledgements This work was sponsored by the Assistant Secretary of Defense for Research and Engineering under Air Force Contract #FA8721-05-C-0002. About Deprecate",
+  "full_content": "Deprecated repo for PANDA 1.0 – see PANDA 2.0 repository\n...\nburgh, Scotland, July 2015. [5] B. Dolan-Gavitt, P. Hulin, T. Leek, E. Kirda, A. Mambretti, W. Robertson, F. Ulrich, R. Whelan. LAVA: Large-scale Automated Vulnerability Addition. 37th IEEE Symposium on Security and Privacy, San Jose, California, May 2016. License GPLv2. Acknowledgements This work was sponsored by the Assistant Secretary of Defense for Research and Engineering under Air Force Contract #FA8721-05-C-0002. About Deprecated repo for PANDA 1.0 – see PANDA 2.0 repository github.com/panda-re/panda Resources Readme Activity Stars 108 stars Watchers 7 watching Forks 42 forks Report repository Releases Packages Used by Contributors Languages You can’t perform that action at this time.\n...\nGitHub - moyix/panda: Deprecated repo for PANDA 1.0 – see PANDA 2.0 repository · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1,719 Commits 1,719 Commits Folders and files Name Name Last commit message Last commit date docs docs qemu qemu scripts scripts testing testing volatility volatility .gitignore .gitignore .travis.yml .travis.yml README.md README.md Vagrantfile Vagrantfile pa\n...\nt commit message Last commit date docs docs qemu qemu scripts scripts testing testing volatility volatility .gitignore .gitignore .travis.yml .travis.yml README.md README.md Vagrantfile Vagrantfile panda-comment.py panda-comment.py panda_install.bash panda_install.bash provision.sh provision.sh View all files Repository files navigation PANDA This repository is deprecated. Please refer to PANDA 2 . No new updates will be made to this repository. PANDA is an open-source Platform for Architecture-Neutral Dynamic Analysis. It is built upon the QEMU whole system emulator, and so analyses have access to all code executing in the guest and all data. PANDA adds the ability to record and replay exec",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "moyix/panda",
+   "source": "https://github.com/moyix/panda",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

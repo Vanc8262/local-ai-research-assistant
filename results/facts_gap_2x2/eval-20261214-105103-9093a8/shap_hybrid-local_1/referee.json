@@ -1,0 +1,183 @@
+{
+  "summary": {
+    "statements": 5,
+    "cited": 5,
+    "uncited": 0,
+    "supported": 4,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.2,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Based on the provided sources, SHAP (SHapley Additive exPlanation) values explain a machine learning model's predictions by decomposing them into individual feature contributions in a fair and mathematically grounded way .",
+      "raw": "Based on the provided sources, SHAP (SHapley Additive exPlanation) values explain a machine learning model's predictions by decomposing them into individual feature contributions in a fair and mathematically grounded way [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Game Theory Foundations: SHAP borrows the concept of Shapley values from cooperative game theory to assign feature attributions and locally explain the predicted outcome of a specific instance .",
+      "raw": "**Game Theory Foundations:** SHAP borrows the concept of Shapley values from cooperative game theory to assign feature attributions and locally explain the predicted outcome of a specific instance [5, 6].",
+      "citations": [
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Feature Contributions: They attribute contributions to each feature, which helps clarify how much individual variables drive the model's output .",
+      "raw": "**Feature Contributions:** They attribute contributions to each feature, which helps clarify how much individual variables drive the model's output [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Local Interpretability: SHAP values are primarily used to locally explain the prediction of a single instance of interest .",
+      "raw": "**Local Interpretability:** SHAP values are primarily used to locally explain the prediction of a single instance of interest [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Advanced Extensions: While standard SHAP analyzes feature attributions, newer adaptations and methods (such as Kernel SHAP, TreeSHAP, and generalized frameworks like G-SHAP or shapiq) extend these values to evaluate interaction effects, multi-class explanations, and group attributions across various black-box models like tree ensembles and deep neural networks .",
+      "raw": "**Advanced Extensions:** While standard SHAP analyzes feature attributions, newer adaptations and methods (such as Kernel SHAP, TreeSHAP, and generalized frameworks like G-SHAP or shapiq) extend these values to evaluate interaction effects, multi-class explanations, and group attributions across various black-box models like tree ensembles and deep neural networks [4, 5, 6, 10].",
+      "citations": [
+        "4",
+        "5",
+        "6",
+        "10"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Based on the provided sources, SHAP (SHapley Additive exPlanation) values explain a machine learning model's predictions by decomposing them into individual feature contributions in a fair and mathematically grounded way .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.740; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.740028,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Game Theory Foundations: SHAP borrows the concept of Shapley values from cooperative game theory to assign feature attributions and locally explain the predicted outcome of a specific instance .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.141 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.140629,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Game Theory Foundations: SHAP borrows the concept of Shapley values from cooperative game theory to assign feature attributions and locally explain the predicted outcome of a specific instance .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.625; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.625075,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Feature Contributions: They attribute contributions to each feature, which helps clarify how much individual variables drive the model's output .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.868; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.86815,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Local Interpretability: SHAP values are primarily used to locally explain the prediction of a single instance of interest .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.957; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957334,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced Extensions: While standard SHAP analyzes feature attributions, newer adaptations and methods (such as Kernel SHAP, TreeSHAP, and generalized frameworks like G-SHAP or shapiq) extend these values to evaluate interaction effects, multi-class explanations, and group attributions across various black-box models like tree ensembles and deep neural networks .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.011 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.010512,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced Extensions: While standard SHAP analyzes feature attributions, newer adaptations and methods (such as Kernel SHAP, TreeSHAP, and generalized frameworks like G-SHAP or shapiq) extend these values to evaluate interaction effects, multi-class explanations, and group attributions across various black-box models like tree ensembles and deep neural networks .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.042 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.041658,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced Extensions: While standard SHAP analyzes feature attributions, newer adaptations and methods (such as Kernel SHAP, TreeSHAP, and generalized frameworks like G-SHAP or shapiq) extend these values to evaluate interaction effects, multi-class explanations, and group attributions across various black-box models like tree ensembles and deep neural networks .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.010 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.009925,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced Extensions: While standard SHAP analyzes feature attributions, newer adaptations and methods (such as Kernel SHAP, TreeSHAP, and generalized frameworks like G-SHAP or shapiq) extend these values to evaluate interaction effects, multi-class explanations, and group attributions across various black-box models like tree ensembles and deep neural networks .",
+      "index": "10",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.020 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.02011,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

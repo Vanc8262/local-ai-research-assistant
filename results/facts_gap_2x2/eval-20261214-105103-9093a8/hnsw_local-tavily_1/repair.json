@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 58,
+    "uncited": 0,
+    "supported": 56,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.966,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 57,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 58,
+    "uncited": 0,
+    "supported": 58,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 58,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "It then descends to the next layer down and searches only the current best node's nearest neighbors for the one closest to the input query’s vector .",
+      "after": "It then descends to the next layer down and searches only the current best node's nearest neighbors for the one closest to the input query’s vector [3].",
+      "reason": "The source explicitly states that the search process descends from the top layer to the next layer while continuing the greedy walk from the current position."
+    },
+    {
+      "action": "cited",
+      "before": "Connect every vector to a handful of its nearest neighbors and search by starting anywhere and keeping moving to whichever neighbor is closer to the query .",
+      "after": "Connect every vector to a handful of its nearest neighbors and search by starting anywhere and keeping moving to whichever neighbor is closer to the query [10].",
+      "reason": "The passage explicitly describes connecting vectors to nearest neighbors and performing greedy routing by moving to the closest neighbor until no closer neighbor exists."
+    }
+  ]
+}

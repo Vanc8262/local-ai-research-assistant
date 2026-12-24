@@ -1,0 +1,146 @@
+[
+ {
+  "title": "How to improve tensorflow 2.0 code for policy gradient?",
+  "url": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/65354/how-to-improve-tensorflow-2-0-code-for-policy-gradient",
+  "snippet": "...\n...\nHow to improve tensorflow 2.0 code for policy gradient? - Data Science Stack Exchange How to improve tensorflow 2.0 code for policy gradient? Asked Dec 23 '19 at 21:45 Active Jun 21 '21 at 12:07 Viewed 148 times 1 I recreated some code I found online for solving the bandits problem using policy gradient. The example was in tensorflow 1.0 so I recreated it with tensorflow 2.0 using eager execution and gradient tape, however, when training the model, I have to convert the weights Tensor to",
+  "full_content": "...\n...\nHow to improve tensorflow 2.0 code for policy gradient? - Data Science Stack Exchange How to improve tensorflow 2.0 code for policy gradient? Asked Dec 23 '19 at 21:45 Active Jun 21 '21 at 12:07 Viewed 148 times 1 I recreated some code I found online for solving the bandits problem using policy gradient. The example was in tensorflow 1.0 so I recreated it with tensorflow 2.0 using eager execution and gradient tape, however, when training the model, I have to convert the weights Tensor to a numpy array, update the weights then reassign the tf.Variable back from the numpy array. I feel this is not performant and could find a better way. Full code is here https://github.com/entrpn/reinforcement\n...\n array, update the weights then reassign the tf.Variable back from the numpy array. I feel this is not performant and could find a better way. Full code is here https://github.com/entrpn/reinforcement-learning/blob/master/tf2_rl/bandits.py The main code I'm looking to improve as follows: def train(agent,action,reward, learning_rate=0.001): with tf.GradientTape() as t: current_loss = loss(agent(action),reward) dW = t.gradient(current_loss,[agent.weights]) weights_as_np = agent.weights.numpy() responsible_weight = agent.weights[action] responsible_weight_dw = np.array(dW)[0][action] weights_as_np[action] = weights_as_np[action] - learning_rate*responsible_weight_dw agent.weights.assign(tf.Vari\n...\nponsible_weight = agent.weights[action] responsible_weight_dw = np.array(dW)[0][action] weights_as_np[action] = weights_as_np[action] - learning_rate*responsible_weight_dw agent.weights.assign(tf.Variable(weights_as_np)) tensorflow reinforcement-learning policy-gradients edited May 25 '20 at 19:09 Brian Spiering 25,118 2 35 134 asked Dec 23 '19 at 21:45 Juan Acevedo 111 3 1 Answers 1 1 If possible, try to use just tensorflow functions (put the .numpy() part out, for example), and put a @tf.function decorator on top of train() function. The role of @tf.function is that it transforms a whole function into a tensorflow op. The whole function will be execute an order of magnitude faster than a n",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to improve tensorflow 2.0 code for policy gradient?",
+   "source": "http://127.0.0.1:8090/content/datascience.stackexchange.com_en_all_2026-10/questions/65354/how-to-improve-tensorflow-2-0-code-for-policy-gradient",
+   "engine": "kiwix:datascience.stackexchange.com_en_all_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "ButtySaylee/data-insights-generator-v2",
+  "url": "https://github.com/ButtySaylee/data-insights-generator-v2",
+  "snippet": "This Streamlit-based web application helps schools analyze student survey data to uncover insights into belonging and well-being, with enhanced features for data processing, visualization, and reporting. This repository is a standalone project created to develop and deploy version 2.0, incorporating new functionalities and improvements.\n...\nGitHub - ButtySaylee/data-insights-generator-v2: This Streamlit-based web application helps schools analyze student survey data to uncover insights into belo",
+  "full_content": "This Streamlit-based web application helps schools analyze student survey data to uncover insights into belonging and well-being, with enhanced features for data processing, visualization, and reporting. This repository is a standalone project created to develop and deploy version 2.0, incorporating new functionalities and improvements.\n...\nGitHub - ButtySaylee/data-insights-generator-v2: This Streamlit-based web application helps schools analyze student survey data to uncover insights into belonging and well-being, with enhanced features for data processing, visualization, and reporting. This repository is a standalone project created to develop and deploy version 2.0, incorporating new functionalities and improvements. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Co\n...\nxt 3. Configure environment variables Create a .env file and add your credentials: MONGODB_URI=your_mongodb_atlas_uri GOOGLE_SHEETS_API_KEY=your_google_api_key 4. Run the app streamlit run app.py 5. Example data Sample survey data is available in sample_data/ for quick testing. 🗂️ Project Structure ├── app.py ├── modules/ ├── sample_data/ ├── public/ ├── README.md ├── requirements.txt ├── .env.example 🛠️ Tech Stack Languages: Python Frameworks: Streamlit, Pandas, Plotly Database: MongoDB Atlas PDF Reports: FPDF APIs: Google Sheets API 🤝 Contributing We welcome contributions! Fork the repo Create your feature branch ( git checkout -b feature/AmazingFeature ) Commit your changes ( git commit -\n...\nwith 💙 by Butty Saylee & [Jahnavi] 📢 Contact For questions or feedback, open an issue or email: buttysaylee4@gmail.com \"Turning data into decisions. Building tech that empowers.\" About This Streamlit-based web application helps schools analyze student survey data to uncover insights into belonging and well-being, with enhanced features for data processing, visualization, and reporting. This repository is a standalone project created to develop and deploy version 2.0, incorporating new functionalities and improvements. Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ButtySaylee/data-insights-generator-v2",
+   "source": "https://github.com/ButtySaylee/data-insights-generator-v2",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "C Sharp 2.0",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/C_Sharp_2.0",
+  "snippet": "...\n...\nross-language whereas C++ templates cannot. They support some features not supported directly by C++ templates such as type constraints on generic parameters by use of interfaces. On the other hand, C# does not support non-type generic parameters. Unlike generics in Java, .NET generics use reification to make parameterized types first-class objects in the CLI Virtual Machine, which allows for optimizations and preservation of the type information. [ 1 ] Static classes Static classes are ",
+  "full_content": "...\n...\nross-language whereas C++ templates cannot. They support some features not supported directly by C++ templates such as type constraints on generic parameters by use of interfaces. On the other hand, C# does not support non-type generic parameters. Unlike generics in Java, .NET generics use reification to make parameterized types first-class objects in the CLI Virtual Machine, which allows for optimizations and preservation of the type information. [ 1 ] Static classes Static classes are classes that cannot be instantiated or inherited from, and that only allow static members. Their purpose is similar to that of modules in many procedural languages. Generator functionality The .NET 2.0 Framew\n...\nturns all even numbers. public static IEnumerable < int > GetEven ( IEnumerable < int > numbers ) { foreach ( int i in numbers ) { if ( i % 2 == 0 ) yield return i ; } } There is also a yield break statement, in which control is unconditionally returned to the caller of the iterator. There is an implicit yield break at the end of each generator method. Anonymous delegates As a precursor to the lambda functions introduced in C# 3.0, C#2.0 added anonymous delegates. These provide closure -like functionality to C#. [ 3 ] Code inside the body of an anonymous delegate has full read/write access to local variables, method parameters, and class members in scope of the delegate, excepting out and re\n...\nble, rather than to the actual values at each creation. See a fuller discussion of this distinction. Delegate covariance and contravariance Conversions from method groups to delegate types are covariant and contravariant in return and parameter types, respectively. [ 4 ] The accessibility of property accessors can be set independently Example: string status = string . Empty ; public string Status { get { return status ; } // anyone can get value of this property, protected set { status = value ; } // but only derived classes can change it } Nullable value types Nullable value types (denoted by a question mark, e.g. int? i = null; ) which add null to the set of allowed values for any value ty",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "C Sharp 2.0",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/C_Sharp_2.0",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Givemeskills/Rock-Paper-Scissors-2.0",
+  "url": "https://github.com/Givemeskills/Rock-Paper-Scissors-2.0",
+  "snippet": "Improvement on V1: Changed the original code to add new functionality and added a UI with buttons. Page is now fully responsive too!\n...\nGitHub - Givemeskills/Rock-Paper-Scissors-2.0: Improvement on V1: Changed the original code to add new functionality and added a UI with buttons. Page is now fully responsive too! · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switche",
+  "full_content": "Improvement on V1: Changed the original code to add new functionality and added a UI with buttons. Page is now fully responsive too!\n...\nGitHub - Givemeskills/Rock-Paper-Scissors-2.0: Improvement on V1: Changed the original code to add new functionality and added a UI with buttons. Page is now fully responsive too! · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 9 Commits 9 Commits Folders and files Name Name Last commit message Last commit date game.js game.js index.html index.html paper.png paper.png rock.png rock.png scissors.png scissors.png style.css style.css View all files About Improvement on V1: Changed the original code to add new functionality and added a UI with buttons. Page is now fully responsive too! Activity Stars 0 stars Watchers 1 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Givemeskills/Rock-Paper-Scissors-2.0",
+   "source": "https://github.com/Givemeskills/Rock-Paper-Scissors-2.0",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "What kind of data does pandas handle? — pandas 2.0.0 documentati…",
+  "url": "https://pandas.pydata.org/pandas-docs/version/2.0.0/getting_started/intro_tutorials/01_table_oriented.html",
+  "snippet": "To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd, so loading pandas as pd is assumed…",
+  "full_content": "To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd, so loading pandas as pd is assumed…",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What kind of data does pandas handle? — pandas 2.0.0 documentati…",
+   "source": "https://pandas.pydata.org/pandas-docs/version/2.0.0/getting_started/intro_tutorials/01_table_oriented.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "What kind of data does pandas handle? — pandas 2.0.3 documentati…",
+  "url": "https://pandas.pydata.org/pandas-docs/version/2.0/getting_started/intro_tutorials/01_table_oriented.html",
+  "snippet": "To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd , so loading pandas as pd is assumed…\n...\nWhat kind of data does pandas handle? — pandas 2.0.3 documentation Ctrl + K 2.0.3 GitHub Twitter What kind of data does pandas handle? # I want to start using pandas In [1]: import pandas as pd To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd , so loading pandas as pd is",
+  "full_content": "To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd , so loading pandas as pd is assumed…\n...\nWhat kind of data does pandas handle? — pandas 2.0.3 documentation Ctrl + K 2.0.3 GitHub Twitter What kind of data does pandas handle? # I want to start using pandas In [1]: import pandas as pd To load the pandas package and start working with it, import the package. The community agreed alias for pandas is pd , so loading pandas as pd is assumed standard practice for all of the pandas documentation. pandas data table representation # I want to store passenger data of the Titanic. For a number of passengers, I know the name (characters), age (integers) and sex (male/female) data. In [2]: df = pd . DataFrame ( ...: { ...: \"Name\" : [ ...: \"Braund, Mr. Owen Harris\" , ...: \"Allen, Mr. William He\n...\nesult is a pandas Series . To select the column, use the column label in between square brackets [] . Note If you are familiar to Python dictionaries , the selection of a single column is very similar to selection of dictionary values based on the key. You can create a Series from scratch as well: In [5]: ages = pd . Series ([ 22 , 35 , 58 ], name = \"Age\" ) In [6]: ages Out[6]: 0 22 1 35 2 58 Name: Age, dtype: int64 A pandas Series has no column labels, as it is just a single column of a DataFrame . A Series does have row labels. Do something with a DataFrame or Series # I want to know the maximum Age of the passengers We can do this on the DataFrame by selecting the Age column and applying \n...\nme . A Series does have row labels. Do something with a DataFrame or Series # I want to know the maximum Age of the passengers We can do this on the DataFrame by selecting the Age column and applying max() : In [7]: df [ \"Age\" ] . max () Out[7]: 58 Or to the Series : In [8]: ages . max () Out[8]: 58 As illustrated by the max() method, you can do things with a DataFrame or Series . pandas provides a lot of functionalities, each of them a method you can apply to a DataFrame or Series . As methods are functions, do not forget to use parentheses () . I’m interested in some basic statistics of the numerical data of my data table In [9]: df . describe () Out[9]: Age count 3.000000 mean 38.333333 s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "What kind of data does pandas handle? — pandas 2.0.3 documentati…",
+   "source": "https://pandas.pydata.org/pandas-docs/version/2.0/getting_started/intro_tutorials/01_table_oriented.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "CognitiveAISystems/MIKASA-Robo",
+  "url": "https://github.com/CognitiveAISystems/MIKASA-Robo",
+  "snippet": "🔥 [ICLR 2026] Benchmark for robotic tabletop manipulation memory-intensive tasks\n...\nGitHub - CognitiveAISystems/MIKASA-Robo: 🔥 [ICLR 2026] Benchmark for robotic tabletop manipulation memory-intensive tasks · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches",
+  "full_content": "🔥 [ICLR 2026] Benchmark for robotic tabletop manipulation memory-intensive tasks\n...\nGitHub - CognitiveAISystems/MIKASA-Robo: 🔥 [ICLR 2026] Benchmark for robotic tabletop manipulation memory-intensive tasks · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 7 Commits 7 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows assets assets baselines baselines docs docs examples examples mikasa_robo_suite mikasa_robo_sui\n...\not/remember_color_3_vla_v0/ . The dataset guide covers the public RLDS and LeRobot releases, local collection, dataset fields, and export workflows. Useful Links Documentation Installation Quick Start Environments and Tasks Benchmarking Datasets Citation If you use MIKASA-Robo-VLA in your research, please cite: @inproceedings { cherepanov2026memory , title = { Memory, Benchmark \\& Robots: A Benchmark for Solving Complex Tasks with Reinforcement Learning } , author = { Egor Cherepanov and Nikita Kachaev and Alexey Kovalev and Aleksandr I. Panov } , booktitle = { The Fourteenth International Conference on Learning Representations } , year = { 2026 } , url = { https://openreview.net/forum?id=9c\n...\nensive robotic manipulation benchmark for Vision-Language-Action research. Gather And Recall Shell Game Shuffle Color Lamp Touch Remember Color Batteries Checker Find Imposter Color Intercept Chain Of Colors Take It Back What is MIKASA-Robo-VLA? MIKASA-Robo-VLA extends the MIKASA-Robo memory benchmark to language-conditioned Vision-Language-Action research. It provides tabletop robotic manipulation environments that require an agent to retain and use information across delayed, occluded, temporal, or multi-stage interactions. The canonical VLA benchmark contains 90 tasks with natural-language instructions, ManiSkill/Gymnasium environments, and released trajectory datasets for training and ev",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "CognitiveAISystems/MIKASA-Robo",
+   "source": "https://github.com/CognitiveAISystems/MIKASA-Robo",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "mohammadtavakoli78/BEAM",
+  "url": "https://github.com/mohammadtavakoli78/BEAM",
+  "snippet": "[ICLR 2026] Beyond a Million Tokens: Benchmarking and Enhancing Long-Term Memory in LLMs\n...\nGitHub - mohammadtavakoli78/BEAM: [ICLR 2026] Beyond a Million Tokens: Benchmarking and Enhancing Long-Term Memory in LLMs · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main",
+  "full_content": "[ICLR 2026] Beyond a Million Tokens: Benchmarking and Enhancing Long-Term Memory in LLMs\n...\nGitHub - mohammadtavakoli78/BEAM: [ICLR 2026] Beyond a Million Tokens: Benchmarking and Enhancing Long-Term Memory in LLMs · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 17 Commits 17 Commits Folders and files Name Name Last commit message Last commit date chats chats src src topics topics LICENSE LICENSE README.md README.md requirements.txt requirements.txt View all files Repository \n...\nquire long-term memory and thus long-context reasoning, for example in conversational settings, is hampered by the existing benchmarks, which often lack narrative coherence, cover narrow domains, and only test simple recall-oriented tasks. This paper introduces a comprehensive solution to these challenges. First, we present a novel framework for automatically generating long (up to 10M tokens), coherent, and topically diverse conversations, accompanied by probing questions targeting a wide range of memory abilities. From this, we construct BEAM, a new benchmark comprising 100 conversations and 2,000 validated questions. Second, to enhance model performance, we propose LIGHT–a framework inspi\n...\ns after each turn. At inference time, LIGHT retrieves and integrates information from all three memory systems, enabling the model to produce more grounded, coherent, and contextually consistent responses even in conversations spanning millions of tokens. 🔬 Evaluation Results LIGHT demonstrates consistent improvements across all evaluated models on the BEAM benchmark, achieving 3.5%–12.7% higher accuracy on probing questions compared to the strongest baselines. An ablation study confirms that each component—episodic retrieval, working memory, and scratchpad—contributes complementary benefits to overall performance. 🧩 How to Use LIGHT The detailed implementation of each memory component—episo",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "mohammadtavakoli78/BEAM",
+   "source": "https://github.com/mohammadtavakoli78/BEAM",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

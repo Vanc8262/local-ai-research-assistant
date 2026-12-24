@@ -1,0 +1,249 @@
+{
+  "summary": {
+    "statements": 10,
+    "cited": 10,
+    "uncited": 0,
+    "supported": 8,
+    "not_supported": 2,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.2,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "SHAP (SHapley Additive exPlanation) explains machine learning model predictions by decomposing them into contributions from individual features in a fair way .",
+      "raw": "SHAP (SHapley Additive exPlanation) explains machine learning model predictions by decomposing them into contributions from individual features in a fair way [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The method assigns each feature an importance value for a particular prediction based on a unified framework that identifies a new class of additive feature importance measures .",
+      "raw": "The method assigns each feature an importance value for a particular prediction based on a unified framework that identifies a new class of additive feature importance measures [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "As a whole, SHAP values represent the contribution of each feature to the difference between the actual prediction and the base (average) prediction .",
+      "raw": "As a whole, SHAP values represent the contribution of each feature to the difference between the actual prediction and the base (average) prediction [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, the sum of SHAP values equals the difference between the model's prediction and the base prediction, rather than matching the raw confidence score directly unless the base prediction is zero .",
+      "raw": "Consequently, the sum of SHAP values equals the difference between the model's prediction and the base prediction, rather than matching the raw confidence score directly unless the base prediction is zero [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To handle complex models where experts struggle to interpret results despite high accuracy, SHAP borrows the Shapley value concept from game theory to locally explain the predicted outcome of an instance of interest .",
+      "raw": "To handle complex models where experts struggle to interpret results despite high accuracy, SHAP borrows the Shapley value concept from game theory to locally explain the predicted outcome of an instance of interest [8].",
+      "citations": [
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In scenarios involving correlated features, traditional implementations may ignore feature dependence, leading to issues like putting too much weight on unlikely data points when sampling from marginal distributions .",
+      "raw": "In scenarios involving correlated features, traditional implementations may ignore feature dependence, leading to issues like putting too much weight on unlikely data points when sampling from marginal distributions [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, TreeSHAP addresses this problem by explicitly modeling the conditional expected prediction, although doing so changes the value function slightly .",
+      "raw": "However, TreeSHAP addresses this problem by explicitly modeling the conditional expected prediction, although doing so changes the value function slightly [13].",
+      "citations": [
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When features are additively modeled in boosted trees, the SHAP dependence plot for such a feature corresponds to its partial dependence plot up to a vertical shift .",
+      "raw": "When features are additively modeled in boosted trees, the SHAP dependence plot for such a feature corresponds to its partial dependence plot up to a vertical shift [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Naive SHAP analysis cannot distinguish between main effects and interaction effects, even though understanding these interactions is important because combinations of variables with little individual effect can have an unexpectedly large impact on the outcome .",
+      "raw": "Naive SHAP analysis cannot distinguish between main effects and interaction effects, even though understanding these interactions is important because combinations of variables with little individual effect can have an unexpectedly large impact on the outcome [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Advanced approaches introduce methods like the Shapley-Taylor index to consider interaction effects within SHAP analysis . others explore using Large Language Models to translate technical SHAP outputs into plain language explanations for non-technical audiences .",
+      "raw": "Advanced approaches introduce methods like the Shapley-Taylor index to consider interaction effects within SHAP analysis [6]. others explore using Large Language Models to translate technical SHAP outputs into plain language explanations for non-technical audiences [3].",
+      "citations": [
+        "6",
+        "3"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "SHAP (SHapley Additive exPlanation) explains machine learning model predictions by decomposing them into contributions from individual features in a fair way .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955494,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The method assigns each feature an importance value for a particular prediction based on a unified framework that identifies a new class of additive feature importance measures .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935383,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "As a whole, SHAP values represent the contribution of each feature to the difference between the actual prediction and the base (average) prediction .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941763,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, the sum of SHAP values equals the difference between the model's prediction and the base prediction, rather than matching the raw confidence score directly unless the base prediction is zero .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.084 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.084192,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To handle complex models where experts struggle to interpret results despite high accuracy, SHAP borrows the Shapley value concept from game theory to locally explain the predicted outcome of an instance of interest .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94329,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In scenarios involving correlated features, traditional implementations may ignore feature dependence, leading to issues like putting too much weight on unlikely data points when sampling from marginal distributions .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.863654,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, TreeSHAP addresses this problem by explicitly modeling the conditional expected prediction, although doing so changes the value function slightly .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.940; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939966,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When features are additively modeled in boosted trees, the SHAP dependence plot for such a feature corresponds to its partial dependence plot up to a vertical shift .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958435,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Naive SHAP analysis cannot distinguish between main effects and interaction effects, even though understanding these interactions is important because combinations of variables with little individual effect can have an unexpectedly large impact on the outcome .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927838,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced approaches introduce methods like the Shapley-Taylor index to consider interaction effects within SHAP analysis . others explore using Large Language Models to translate technical SHAP outputs into plain language explanations for non-technical audiences .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.006 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.006285,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced approaches introduce methods like the Shapley-Taylor index to consider interaction effects within SHAP analysis . others explore using Large Language Models to translate technical SHAP outputs into plain language explanations for non-technical audiences .",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.007 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.007059,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}
