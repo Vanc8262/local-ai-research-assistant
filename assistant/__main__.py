@@ -40,6 +40,8 @@
     python -m assistant decide probe [-t local]             which decision method works on a local tier
     python -m assistant decide check [-t local -t local-backup] [--debias]
                                                             score the decider on evals/decide_cases.toml
+    python -m assistant matcher rescore runs/eval-<id>... --out DIR | audit --out FILE
+                                                            matcher v2 against finished evals; one-spelling audit
     python -m assistant vault plan                          what the picks in vault.toml would add
     python -m assistant vault sync [--only NAME ...]        store the picked models, nothing else
     python -m assistant vault list|verify [NAME ...]        the stored models, and a re-hash of their files
@@ -590,7 +592,8 @@ def _bench_eval(settings, args, plan: dict) -> int:
         base_url = settings.tier(plan["tier"]).base_url
         out_dir, rows = run_eval(settings, plan["questions"], plan["modes"], verify_tier=args.verify_tier,
                                  reload=not args.no_reload, runs=spec.runs, candidate_tier=plan["tier"],
-                                 bench=bench, eval_id=eval_id, **_snapshot_options(args),
+                                 bench=bench, eval_id=eval_id, matcher_version=spec.matcher_version,
+                                 **_snapshot_options(args),
                                  offload_probe=lambda: parse_offload(fetch_llama_swap_log(base_url)))
     except BaseException as stopped:   # a crash or Ctrl-C still used up the attempt
         if plan["test"]:
@@ -1644,6 +1647,27 @@ def _fmt(value, pattern: str) -> str:
     return "-" if value is None else pattern.format(value)
 
 
+def cmd_matcher(settings, args) -> int:
+    """matcher rescore <eval dir>... --out DIR | audit --out FILE: matcher v2 against finished evals, files only."""
+    from . import matcher_rescore
+    folder = Path(args.questions_dir)
+    if args.action == "audit":
+        target = Path(args.out or "results/matcher_audit.md")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(matcher_rescore.audit(folder), encoding="utf-8")
+        print(f"Saved: {target}")
+        return 0
+    if not args.paths:
+        print("matcher rescore needs at least one eval folder")
+        return 1
+    out = Path(args.out or "results/matcher_rescore")
+    result = matcher_rescore.rescore([Path(p) for p in args.paths], out, folder,
+                                     trace=Path(args.trace) if args.trace else None)
+    print(f"{result['rows']} facts, {result['new']} new matches, {result['skipped']} runs skipped; "
+          f"v1 recompute agrees on {result['agree']} of {result['agree'] + len(result['disagree'])} runs. Saved: {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):   # Windows consoles are cp1252; an emoji in a reply must not crash
         if hasattr(stream, "reconfigure"):
@@ -1789,6 +1813,12 @@ def main(argv: list[str] | None = None) -> int:
     store.add_argument("names", nargs="*", help="verify: model names; scan: one file")
     store.add_argument("--picks", default="vault.toml", help="the models chosen for the vault")
     store.add_argument("--only", nargs="+", metavar="NAME", help="sync: just these picks")
+    mat = sub.add_parser("matcher", help="matcher v2 against finished evals (no model calls): rescore, or audit the questions")
+    mat.add_argument("action", choices=("rescore", "audit"))
+    mat.add_argument("paths", nargs="*", help="rescore: eval folders")
+    mat.add_argument("--out", help="rescore: output folder; audit: output file")
+    mat.add_argument("--questions-dir", default="evals", help="the folder holding the *questions*.toml files")
+    mat.add_argument("--trace", help="rescore: facts_trace_groups.csv to join as trace_category_v1")
     args = parser.parse_args(argv)
     args.argv = list(sys.argv[1:] if argv is None else argv)
     if args.command == "vault" and args.action == "sync":
@@ -1798,7 +1828,7 @@ def main(argv: list[str] | None = None) -> int:
     handler = {"tiers": cmd_tiers, "ask": cmd_ask, "search": cmd_search, "show": cmd_show,
                "proxy": cmd_proxy, "codex": cmd_codex,
                "research": cmd_research, "verify": cmd_verify, "repair": cmd_repair,
-               "eval": cmd_eval, "rescore": cmd_rescore, "referee": cmd_referee, "scorecard": cmd_scorecard, "claims": cmd_claims, "decide": cmd_decide, "vault": cmd_vault}[args.command]
+               "eval": cmd_eval, "rescore": cmd_rescore, "referee": cmd_referee, "scorecard": cmd_scorecard, "claims": cmd_claims, "decide": cmd_decide, "vault": cmd_vault, "matcher": cmd_matcher}[args.command]
     return handler(settings, args)
 
 

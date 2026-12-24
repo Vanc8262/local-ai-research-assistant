@@ -547,3 +547,26 @@ def test_summary_shows_the_fallback_share_per_mode():
     text = summary_markdown([row, old])
     assert "Tavily topped up 3 of 12 searches; 1 of 12 came back empty." in text
     assert text.count("topped up") == 1
+
+
+def test_manifest_gets_calls_seed_and_draft_lines_also_when_the_eval_aborts(tmp_path, monkeypatch, stub_manifest):
+    from assistant.evaluate import EvalAborted
+    from assistant.runlog import RunLog
+    monkeypatch.setattr("assistant.manifest.server_draft_lines", lambda base_url, fetch=None: ["mtp on"])
+    settings = settings_for(tmp_path)
+    settings.seed = 20261221
+    logs = []
+
+    def fake_one(settings, question, mode, *a, **k):
+        log = RunLog(settings.runs_dir)
+        log.step("model", tier="local", sent={"temperature": 0.0, "max_tokens": 9, "extra_body": {}, "seed": 20261221,
+                                              "step": "check"}, draft_n=10, draft_n_accepted=8)
+        logs.append(log.path)
+        return {**_stub_row(question, mode, 10, 1), "run_id": log.run_id}
+    monkeypatch.setattr("assistant.evaluate._one", fake_one)
+    with pytest.raises(EvalAborted):
+        run_eval(settings, [Question(id="q", text="q")], ["local"], runs=1, ram_interval_s=60, candidate_tier="local")
+    (out_dir,) = settings.runs_dir.glob("eval-*")
+    manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["seed"] == 20261221 and manifest["server"]["draft_lines"] == ["mtp on"]
+    assert manifest["calls"]["local/check"]["calls"] == 1 and manifest["calls"]["local/check"]["acceptance"] == 0.8
