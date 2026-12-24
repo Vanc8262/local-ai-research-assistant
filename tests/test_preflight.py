@@ -14,6 +14,7 @@ from assistant.preflight import (CANDIDATE_CREDITS, HYBRID_CREDITS, ROUND_CREDIT
                                  log_problems, require_passed, run_problems, search_problems, tavily_credits_left,
                                  write_record)
 from assistant.ledger import read_ledger, record_attempt
+from assistant.referee import PROMPT_HASH, prompt_hash_for
 from assistant.research import run_research
 from assistant.runlog import RunLog
 import test_ledger
@@ -429,3 +430,57 @@ def test_variance_probe_refusals(bench, capsys, extra):
     assert bench("--candidate", "gemma-e4b", *extra) == 2
     assert "--variance-probe" in capsys.readouterr().out
     assert not bench.calls and read_ledger(bench.ledger) == []
+
+
+# --- the hybrid reference's key ----------------------------------------------------------------------
+
+@pytest.fixture
+def hybrid(bench, monkeypatch):
+    """The bench with a scoring 2 spec and a config that has Gemini's tier; run(*argv) starts a hybrid run."""
+    _real_rule(monkeypatch)
+    monkeypatch.setattr(cli.preflight, "require_passed", lambda key, root: None)
+    monkeypatch.delenv("TEST_GEMINI_KEY", raising=False)
+    text = test_ledger.SPEC.read_text(encoding="utf-8").replace(PROMPT_HASH, prompt_hash_for(2))
+    spec = bench.tmp / "scoring2.toml"
+    spec.write_text(text.replace("runs = 1\n", "runs = 1\nscoring = 2\n", 1), encoding="utf-8")
+    monkeypatch.setattr(test_ledger, "SPEC", spec)
+    config = bench.tmp / "assistant.toml"
+    config.write_text(config.read_text(encoding="utf-8") + '\n[tiers.gemini]\nkind = "cloud"\nmodel = "gemini"\n'
+                      'base_url = "http://cloud/v1"\napi_key_env = "TEST_GEMINI_KEY"\n', encoding="utf-8")
+    _good_run(bench)
+    return lambda *argv: bench("--candidate", "gemma-e4b", *argv)
+
+
+HYBRID_RUNS = [["--split", "test", "--mode", "hybrid"], ["--split", "dev", "--preflight", "--mode", "hybrid"]]
+
+
+@pytest.mark.parametrize("argv", HYBRID_RUNS)
+def test_a_v2_hybrid_test_run_and_its_preflight_need_the_writers_key(bench, hybrid, monkeypatch, capsys, argv):
+    assert hybrid(*argv) == 2
+    assert "TEST_GEMINI_KEY is not set" in capsys.readouterr().out
+    assert not bench.calls and read_ledger(bench.ledger) == []
+    monkeypatch.setenv("TEST_GEMINI_KEY", "AIza-secret")
+    assert hybrid(*argv) == 0
+    assert len(bench.calls) == 1 and "AIza-secret" not in capsys.readouterr().out
+
+
+def test_a_v2_hybrid_test_run_needs_the_writers_tier(bench, hybrid, capsys):
+    config = bench.tmp / "assistant.toml"
+    config.write_text(config.read_text(encoding="utf-8").split("\n[tiers.gemini]")[0], encoding="utf-8")
+    assert hybrid("--split", "test", "--mode", "hybrid") == 2
+    assert "'gemini'" in capsys.readouterr().out and not bench.calls
+
+
+@pytest.mark.parametrize("argv", [["--split", "test"], ["--split", "dev", "--preflight"],
+                                  ["--split", "dev", "--mode", "hybrid"]])
+def test_other_v2_runs_need_no_gemini_key(hybrid, argv):
+    assert hybrid(*argv) == 0
+
+
+@pytest.mark.parametrize("argv", HYBRID_RUNS)
+def test_v1_hybrid_runs_start_without_the_key_as_before(bench, monkeypatch, argv):
+    _real_rule(monkeypatch)
+    monkeypatch.setattr(cli.preflight, "require_passed", lambda key, root: None)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    _good_run(bench)
+    assert bench("--candidate", "gemma-e4b", *argv) == 0
