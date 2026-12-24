@@ -1,0 +1,238 @@
+# Research bench v2 TEST split, part 2: 25 new questions, written 2026-12-24 by a fresh session that
+# did not read the v1 test reports, the per-question scorecards, the referee gold set or the gold-set
+# thread. Inputs were only evals/bench_test_questions.toml (v1's 25, for format and to avoid overlap),
+# the dev files named in evals/bench_v1.toml, and the Task 8 notes. Approved by Van 2026-12-24 (00:10 UTC).
+#
+# Bench v2 uses these 25 together with v1's 25 (evals/bench_test_questions.toml, unchanged).
+# All are public (they may run hybrid). None is marked codex. `expect` follows the v1 file:
+# whole words, case-insensitive, optional plural "s", in the report body only; any one spelling in
+# a group counts. Each group is a fact a correct answer states, not a word any answer would use.
+# Topic mix copies v1: local-models and ai-llm have 2 each, every other topic 3.
+# Every group was checked against the source on the `# sources:` line above its question (fetched
+# 2026-12-24). Where a source gives a fact one way, the group lists the usual other spellings too.
+
+# --- python ---
+
+[[question]]
+public = true
+id = "python-dataclass"
+topic = "python"
+# sources: https://peps.python.org/pep-0557/
+text = "What does Python's dataclass decorator generate for a class, which PEP and Python version introduced it, and how can it make instances read-only?"
+expect = [["__init__"], ["__repr__", "__eq__"], ["PEP 557", "PEP-557"], ["3.7"], ["frozen", "frozen=True", "FrozenInstanceError"]]
+
+[[question]]
+public = true
+id = "pep-484-type-hints"
+topic = "python"
+# sources: https://peps.python.org/pep-0484/
+text = "What did PEP 484 add to Python, and does the interpreter check type hints when the code runs?"
+expect = [["typing module"], ["mypy"], ["3.5"], ["Guido van Rossum", "Jukka Lehtosalo", "Łukasz Langa", "Lukasz Langa"], ["no type checking happens at runtime", "not enforced", "not checked at runtime", "ignored at runtime", "static type checker", "static type checkers", "static analysis"]]
+
+[[question]]
+public = true
+id = "python-venv"
+topic = "python"
+# sources: https://peps.python.org/pep-0405/
+text = "How does Python's built-in venv module keep a project's installed packages separate from the system Python?"
+expect = [["pyvenv.cfg"], ["site-packages"], ["sys.prefix", "sys.base_prefix"], ["PEP 405", "PEP-405", "3.3"], ["activate", "activation script", "activate script", "PATH"]]
+
+# --- software-eng ---
+
+[[question]]
+public = true
+id = "git-bisect"
+topic = "software-eng"
+# sources: https://git-scm.com/docs/git-bisect
+text = "How does git bisect find the commit that introduced a bug, and how can the search be automated?"
+expect = [["binary search"], ["git bisect good", "git bisect bad", "bisect good", "bisect bad"], ["git bisect run", "bisect run"], ["125", "exit code", "exit status"], ["git bisect reset", "bisect reset", "git bisect skip", "bisect skip"]]
+
+[[question]]
+public = true
+id = "test-pyramid"
+topic = "software-eng"
+# sources: https://martinfowler.com/bliki/TestPyramid.html
+text = "What is the test pyramid in software testing, who made it widely known, and why does it put few tests at the top?"
+expect = [["Mike Cohn", "Cohn"], ["Succeeding with Agile", "2009"], ["unit test"], ["UI test", "UI tests", "end-to-end", "end to end", "E2E", "user interface"], ["brittle", "slow", "expensive", "flaky"]]
+
+[[question]]
+public = true
+id = "technical-debt"
+topic = "software-eng"
+# sources: https://martinfowler.com/bliki/TechnicalDebt.html
+text = "Who coined the term 'technical debt', and how does the debt metaphor explain the cost of messy code over time?"
+expect = [["Ward Cunningham", "Cunningham"], ["1992"], ["OOPSLA", "WyCash"], ["interest"], ["principal", "pay off", "paying off", "pay down", "paying down", "refactor", "refactoring"]]
+
+# --- cloud ---
+
+[[question]]
+public = true
+id = "sqs-standard-vs-fifo"
+topic = "cloud"
+# sources: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html
+#          https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html
+#          https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagegroupid-property.html
+text = "How do Amazon SQS standard queues and FIFO queues differ in delivery, ordering and throughput?"
+expect = [["at-least-once", "at least once"], ["exactly-once", "exactly once"], ["message group", "message group ID", "MessageGroupId"], ["300", "3,000", "3000", "30,000"], ["deduplication", "deduplication ID", "5-minute", "five-minute"]]
+
+[[question]]
+public = true
+id = "k8s-probes"
+topic = "cloud"
+# sources: https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/
+text = "How do Kubernetes liveness, readiness and startup probes differ, and what happens when each one fails?"
+expect = [["kubelet"], ["restart", "restarts", "restarted", "restarting"], ["endpoint", "endpoints", "EndpointSlice", "load balancer"], ["httpGet", "HTTP GET", "tcpSocket", "TCP", "exec", "gRPC"]]
+
+[[question]]
+public = true
+id = "blue-green-deploy"
+topic = "cloud"
+# sources: https://martinfowler.com/bliki/BlueGreenDeployment.html
+#          https://martinfowler.com/bliki/CanaryRelease.html
+text = "How does a blue-green deployment release a new version without downtime, and how does it differ from a canary release?"
+expect = [["two identical", "identical environments", "identical production environments", "two production environments", "two environments"], ["router", "load balancer", "DNS"], ["rollback", "roll back", "rolls back", "switch back", "switching back"], ["small subset", "subset of users", "small group", "small percentage", "small fraction", "gradually", "incrementally"], ["Jez Humble", "Dan North", "Daniel Terhorst-North", "Continuous Delivery", "Martin Fowler"]]
+
+# --- ml ---
+
+[[question]]
+public = true
+id = "dropout"
+topic = "ml"
+# sources: https://jmlr.org/papers/v15/srivastava14a.html
+text = "How does dropout reduce overfitting in neural networks, and what changes at test time?"
+expect = [["Srivastava", "Hinton"], ["2014", "2012", "JMLR", "Journal of Machine Learning Research"], ["co-adaptation", "co-adapting", "co-adapt"], ["ensemble", "thinned network", "thinned networks", "averaging"], ["scaled", "rescaled", "scaling", "smaller weights", "inverted dropout"]]
+
+[[question]]
+public = true
+id = "l1-vs-l2"
+topic = "ml"
+# sources: https://academic.oup.com/jrsssb/article/58/1/267/7027929
+text = "How do L1 (lasso) and L2 (ridge) regularization differ in what they do to a model's weights?"
+expect = [["exactly zero", "exactly 0"], ["sparse", "sparsity"], ["feature selection", "variable selection"], ["Tibshirani", "1996"], ["absolute value", "absolute values", "squared", "sum of squares"]]
+
+[[question]]
+public = true
+id = "adam-optimizer"
+topic = "ml"
+# sources: https://arxiv.org/abs/1412.6980 (Algorithm 1 in the PDF)
+text = "How does the Adam optimizer adapt the step size for each parameter, and what default settings did its authors recommend?"
+expect = [["Kingma", "Jimmy Ba"], ["first moment", "second moment", "first and second moments"], ["bias correction", "bias-corrected", "bias-correction"], ["0.999"], ["0.001", "1e-8", "10^-8"]]
+
+# --- ai-llm ---
+
+[[question]]
+public = true
+id = "chain-of-thought"
+topic = "ai-llm"
+# sources: https://research.google/blog/language-models-perform-reasoning-via-chain-of-thought/
+#          https://arxiv.org/abs/2205.11916 (Kojima et al., zero-shot)
+text = "What is chain-of-thought prompting, and what did the original study find about when it helps?"
+expect = [["Wei", "Jason Wei", "Google"], ["GSM8K"], ["PaLM", "540B", "540 billion"], ["100B", "100 billion", "emergent", "model scale"], ["think step by step", "zero-shot", "Kojima"]]
+
+[[question]]
+public = true
+id = "scaled-dot-product-attention"
+topic = "ai-llm"
+# sources: https://arxiv.org/abs/1706.03762 (sections 3.2.1 and 3.2.2 in the PDF)
+text = "In the Transformer architecture, how does scaled dot-product attention compute its output, and why is it scaled?"
+expect = [["Vaswani", "Attention Is All You Need"], ["2017", "NIPS", "NeurIPS"], ["d_k", "square root", "sqrt"], ["softmax"], ["gradient", "gradients"]]
+
+# --- agents ---
+
+[[question]]
+public = true
+id = "llm-function-calling"
+topic = "agents"
+# sources: https://openai.com/index/function-calling-and-other-api-updates
+#          https://simonwillison.net/2023/Jun/13/function-calling/
+text = "How does function calling (tool calling) work in LLM APIs such as OpenAI's, and when did OpenAI introduce it?"
+expect = [["JSON Schema"], ["2023"], ["gpt-4-0613", "gpt-3.5-turbo-0613", "0613"], ["arguments"], ["function_call", "tool_calls", "tool_choice"]]
+
+[[question]]
+public = true
+id = "toolformer"
+topic = "agents"
+# sources: https://arxiv.org/abs/2302.04761 (base model and affiliation from the PDF)
+text = "How does Meta's Toolformer teach a language model to decide by itself when to call external tools?"
+expect = [["self-supervised", "self supervised"], ["calculator", "calendar", "translation system", "machine translation", "search engine", "question answering"], ["GPT-J", "6.7B", "6.7 billion"], ["Schick", "2023"]]
+
+[[question]]
+public = true
+id = "tree-of-thoughts"
+topic = "agents"
+# sources: https://arxiv.org/abs/2305.10601 (search algorithms and affiliations from the PDF)
+text = "How does the Tree of Thoughts method extend chain-of-thought prompting, and what results did it report?"
+expect = [["Game of 24"], ["74%", "74 percent"], ["backtrack", "backtracking", "lookahead", "look ahead"], ["breadth-first", "BFS", "depth-first", "DFS"], ["Yao", "Princeton", "DeepMind", "NeurIPS 2023"]]
+
+# --- rag ---
+
+[[question]]
+public = true
+id = "original-rag-paper"
+topic = "rag"
+# sources: https://arxiv.org/abs/2005.11401 (retriever, generator and variant names from the PDF)
+text = "What did the original 2020 retrieval-augmented generation (RAG) paper combine, and how do its two model variants differ?"
+expect = [["Lewis", "Patrick Lewis", "Facebook", "Facebook AI"], ["DPR", "Dense Passage Retriever", "Dense Passage Retrieval"], ["BART"], ["RAG-Sequence", "RAG-Token"], ["parametric", "non-parametric", "Wikipedia"]]
+
+[[question]]
+public = true
+id = "colbert-late-interaction"
+topic = "rag"
+# sources: https://arxiv.org/abs/2004.12832 (MaxSim, venue and affiliation from the PDF)
+text = "How does the ColBERT retrieval model score documents, and why is it faster than running a full BERT cross-encoder on every pair?"
+expect = [["late interaction"], ["MaxSim", "maximum similarity", "max similarity"], ["Khattab", "Zaharia", "Stanford"], ["precompute", "precomputed", "pre-computed", "pre-compute", "offline"], ["SIGIR", "2020"]]
+
+[[question]]
+public = true
+id = "graphrag"
+topic = "rag"
+# sources: https://arxiv.org/abs/2404.16130 (Leiden and affiliations from the PDF)
+text = "How does Microsoft's GraphRAG answer questions about a whole document collection, and how does that differ from ordinary vector RAG?"
+expect = [["Leiden"], ["community summaries", "community summary", "community detection"], ["knowledge graph", "entity graph"], ["global", "sensemaking", "query-focused summarization", "QFS"], ["partial answers", "partial responses", "map-reduce", "map reduce"]]
+
+# --- local-models ---
+
+[[question]]
+public = true
+id = "vllm-pagedattention"
+topic = "local-models"
+# sources: https://arxiv.org/abs/2309.06180
+text = "How does vLLM's PagedAttention cut the memory wasted on the KV cache when serving LLMs?"
+expect = [["virtual memory", "paging", "operating system", "operating systems"], ["fragmentation"], ["near-zero", "near zero"], ["2-4x", "2-4 times", "2 to 4 times", "2x to 4x", "2-4×"], ["Kwon", "SOSP"]]
+
+[[question]]
+public = true
+id = "llamafile"
+topic = "local-models"
+# sources: https://hacks.mozilla.org/2023/11/introducing-llamafile/
+#          https://github.com/mozilla-ai/llamafile
+text = "What is Mozilla's llamafile, and how does one file run an LLM on many operating systems?"
+expect = [["Cosmopolitan", "Cosmopolitan Libc"], ["llama.cpp"], ["Justine Tunney"], ["six operating systems", "six OSes", "6 operating systems", "Windows", "macOS", "Linux"], ["no installation", "without installation", "no install", "Actually Portable Executable"]]
+
+# --- data ---
+
+[[question]]
+public = true
+id = "anscombes-quartet"
+topic = "data"
+# sources: https://en.wikipedia.org/wiki/Anscombe%27s_quartet
+text = "What is Anscombe's quartet, and what lesson about data analysis does it teach?"
+expect = [["1973"], ["Francis Anscombe", "F. J. Anscombe", "Frank Anscombe"], ["0.816", "correlation"], ["regression line", "linear regression"], ["outlier", "outliers", "influential"]]
+
+[[question]]
+public = true
+id = "star-schema"
+topic = "data"
+# sources: https://en.wikipedia.org/wiki/Dimensional_modeling
+#          https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling/
+text = "What is a star schema in a data warehouse, and how does it differ from a snowflake schema?"
+expect = [["fact table"], ["dimension table"], ["Kimball", "Ralph Kimball"], ["grain"], ["normalized", "normalised", "normalization", "normalisation", "denormalized", "denormalised"]]
+
+[[question]]
+public = true
+id = "bonferroni-correction"
+topic = "data"
+# sources: https://en.wikipedia.org/wiki/Bonferroni_correction
+#          https://en.wikipedia.org/wiki/Family-wise_error_rate
+text = "What is the Bonferroni correction for multiple comparisons, and what are its main drawbacks and alternatives?"
+expect = [["family-wise error rate", "familywise error rate", "family-wise error", "FWER"], ["conservative", "statistical power", "loss of power", "Type II"], ["Holm", "Holm-Bonferroni", "Holm–Bonferroni", "Šidák", "Sidak"], ["false discovery rate", "FDR", "Benjamini"], ["Carlo Emilio Bonferroni", "Olive Jean Dunn", "Dunn"]]
