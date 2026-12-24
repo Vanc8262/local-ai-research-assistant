@@ -233,7 +233,7 @@ def transient(error: str) -> bool:
 def statements(report: str) -> list[Statement]:
     """The report's claims, as written, with exact duplicate texts merged (citations unioned)."""
     merged: dict[str, Statement] = {}
-    for claim in split_claims(report):
+    for claim in split_claims(report, splitter=1):
         found = merged.get(claim.text)
         if found is None:
             merged[claim.text] = Statement(claim.text, claim.raw, list(claim.citations))

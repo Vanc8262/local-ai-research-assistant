@@ -26,10 +26,13 @@ import httpx
 
 from .gateway import Gateway, PrivacyError, TierNotReady
 from .runlog import RunLog
+from .scoring import SPLITTER_VERSION
 from .text import best_passages, html_to_text
 
 CITATION_RE = re.compile(r"\[(\d+(?:\s*[,–-]\s*\d+)*)\]")
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(*])")
+# Splitter 2: a single capital initial ("A. Wiggins") does not end a sentence.
+SENTENCE_RE_V2 = re.compile(r"(?<=[.!?])(?<!(?<!\S)[A-Z]\.)\s+(?=[A-Z\"'(*])")
 # Hard facts that must appear in a source verbatim: versions like 3.15 or 1.10.7,
 # percentages, and numbers with three or more digits (years, sizes, counts).
 FACT_RE = re.compile(r"\b\d+\.\d+(?:\.\d+)*\b|\b\d+(?:\.\d+)?\s?%|\b\d{3,}\b")
@@ -168,17 +171,30 @@ def failures(summary: dict) -> list[str]:
     return [f"{summary[key]} {key.replace('_', ' ')}" for key in FAILING if summary[key]]
 
 
-def split_claims(report: str) -> list[Claim]:
+def split_claims(report: str, splitter: int = SPLITTER_VERSION) -> list[Claim]:
     """Sentences and bullets of the report body, each with the source numbers it cites."""
+    return [claim for line_claims in _walk(report, splitter) for claim in line_claims]
+
+
+def skipped_lines(report: str, splitter: int = SPLITTER_VERSION) -> int:
+    """How many lines of the report body give no claim: headings, tables, and uncited short lines.
+    Blank lines, code fences and source-list lines are not counted."""
+    return sum(not line_claims for line_claims in _walk(report, splitter))
+
+
+def _walk(report: str, splitter: int):
+    """The claims of each counted line of the report body; an empty list for a line skipped."""
+    sentence_re = SENTENCE_RE if splitter == 1 else SENTENCE_RE_V2
     body = report.split("\n## Sources", 1)[0]
-    claims = []
     for line in body.splitlines():
         line = NUMBERED_RE.sub("", line.strip().lstrip("-•").strip())
-        if (not line or line.startswith(("#", "|", "```")) or re.match(r"^\[\d+\].*https?://", line)
-                or BOLD_HEADING_RE.match(line)):
-            continue   # headings, tables, and source-list lines such as "[1] Title https://..."
+        if not line or line.startswith("```") or re.match(r"^\[\d+\].*https?://", line):
+            continue   # blank lines, code fences, and source-list lines such as "[1] Title https://..."
+        if line.startswith(("#", "|")) or BOLD_HEADING_RE.match(line):
+            yield []   # headings and tables
+            continue
         line_claims = []
-        for sentence in SENTENCE_RE.split(line.lstrip("*").strip() if not line.startswith("**") else line):
+        for sentence in sentence_re.split(line.lstrip("*").strip() if not line.startswith("**") else line):
             citations = []
             for group in CITATION_RE.findall(sentence):
                 citations += _expand(group)
@@ -194,8 +210,8 @@ def split_claims(report: str) -> list[Claim]:
                 following = claim.citations
             elif following:
                 claim.citations, claim.inherited = list(following), True
-        claims += line_claims
-    return claims
+        if line_claims or any(c.isalnum() for c in line):   # a rule such as *** is no line of text
+            yield line_claims
 
 
 def is_lead_in(text: str) -> bool:

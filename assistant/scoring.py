@@ -1,0 +1,74 @@
+"""The sentence rules of bench scoring 2: which report sentences are labels or gaps rather than claims,
+and what is left of a sentence that only attributes a claim to a source. Pure functions, no model.
+The rules are conservative: when unsure, a sentence is a claim."""
+import re
+
+from .remarks import is_source_remark
+
+SCORING_VERSIONS = (1, 2)
+REMARK_RULE_V2 = 2
+SPLITTER_VERSION = 2
+
+MAX_LABEL_WORDS = 6
+_VERBS = frozenset("is are was were be has have had do does did can may must will should uses use supports "
+                   "provides returns stores runs needs allows checks measures includes requires makes gives "
+                   "means cannot".split())
+_JOINERS = frozenset("and but or of the for vs".split())
+
+_DETERMINERS = r"(?:(?:the|these|provided|available|cited|given|retrieved)\s+)"
+_REPORTING = (r"(?:say|state|specify|provide|mention|contain|cover|describe|explain|give|include|define|name|"
+              r"address|discuss|detail)")
+_ADVERB = r"(?:(?:explicitly|specifically|directly|actually|clearly)\s+)?"
+_GAP_RE = re.compile(
+    rf"^(?:(?:however|unfortunately|also|additionally),?\s+)?"
+    rf"(?:{_DETERMINERS}+sources\s+{_ADVERB}(?:do not|don't|did not|didn't|never)\s+{_ADVERB}{_REPORTING}\b"
+    rf"|(?:none of {_DETERMINERS}+sources|no {_DETERMINERS}*sources?)\s+{_ADVERB}{_REPORTING}s?\b)",
+    re.IGNORECASE)
+_CUT_RE = re.compile(r", but\b|[;,] however,", re.IGNORECASE)
+# Other ways a second claim can be hung on a gap; such a sentence is left whole, as a claim.
+_OTHER_CLAUSE_RE = re.compile(r";|\bbut\b|, (?:although|though|while|whereas|yet|only|just|instead)\b", re.IGNORECASE)
+MIN_CLAIM_PART = 20
+
+_ATTRIBUTION_RE = re.compile(r"^(some|one|several|many|other|multiple|the|another|a) sources? (also )?"
+                             r"(state|say|note|report|suggest|claim|indicate)s? (that )?", re.IGNORECASE)
+
+
+def is_label(text: str, citations: list[str]) -> bool:
+    """A cited line that names something and asserts nothing, such as "Context Recall"."""
+    text = text.rstrip(", ")
+    if not citations or text.endswith((".", "!", "?", ":")) or re.search(r"\d", text):
+        return False
+    words = [w for w in (t.strip("\"'`()[]*,;") for t in text.split()) if any(c.isalpha() for c in w)]
+    if not words or len(words) > MAX_LABEL_WORDS:
+        return False
+    if any(w.lower() in _VERBS or w.lower().endswith(("n't", "n’t")) for w in words):
+        return False
+    if all(w[0].isupper() for w in words if w.lower() not in _JOINERS):
+        return True
+    # A mixed-case line: an ending like a verb's on the first word or a lower-case one leaves it a claim.
+    return not any(w.endswith(("s", "ed")) and not w.endswith(("ss", "us", "is"))
+                   for n, w in enumerate(words) if n == 0 or w[0].islower())
+
+
+def is_gap(text: str) -> bool:
+    """A sentence that says the sources lack something and makes no other claim."""
+    return bool(_GAP_RE.match(text)) and not _OTHER_CLAUSE_RE.search(text) and not _CUT_RE.search(text)
+
+
+def split_gap(text: str) -> tuple[str, str]:
+    """(gap part, claim part) of a sentence; either may be ""."""
+    if is_gap(text):
+        return text, ""
+    cut = _CUT_RE.search(text)
+    if cut:
+        gap, claim = text[:cut.start()].strip(), text[cut.end():].strip()
+        if is_gap(gap) and len(claim) >= MIN_CLAIM_PART:
+            return gap, claim
+    return "", text
+
+
+def strip_attribution(text: str) -> str:
+    """"Some sources state that X" gives X, unless X still remarks on the sources."""
+    lead = _ATTRIBUTION_RE.match(text)
+    rest = text[lead.end():] if lead else ""
+    return rest if rest and not is_source_remark(rest) else text
