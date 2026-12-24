@@ -331,6 +331,8 @@ def test_gaps_section_defaults_off_and_takes_only_a_boolean(tmp_path):
 # --- pins ----------------------------------------------------------------------------------
 
 SERVER = {"llama_cpp_build": "b1-abc", "commands_resolved": {"gemma": "srv -lm mmap"}}
+# the models of the shipped spec's candidate and referee tiers
+TIERS = {"local": "gemma", "local-backup": "gemma", "referee-minicheck": "gemma"}
 HASHES = {"evals/q.toml": "a" * 64}
 
 
@@ -377,7 +379,7 @@ def test_bad_pins_are_refused(tmp_path, key, value):
 @pytest.mark.parametrize("scoring", [1, 2])
 def test_matching_pins_give_no_problem(tmp_path, scoring):
     spec = _load_text(tmp_path, _pinned_text(scoring))
-    assert pin_problems(spec, server=SERVER, seed=20261221, question_hashes=HASHES, models=["gemma"]) == []
+    assert pin_problems(spec, server=SERVER, seed=20261221, question_hashes=HASHES, tier_models=TIERS) == []
 
 
 @pytest.mark.parametrize("change, needles", [
@@ -388,10 +390,12 @@ def test_matching_pins_give_no_problem(tmp_path, scoring):
     ({"seed": 7}, ("seed", "20261221", "7")),
     ({"question_hashes": {"evals/q.toml": "b" * 64}}, ("evals/q.toml", "a" * 64, "b" * 64)),
     ({"question_hashes": {"evals/new.toml": "b" * 64}}, ("evals/new.toml", "not pinned", "b" * 64)),
-    ({"models": ["qwen"]}, ("qwen", "not pinned")),
+    ({"tier_models": {**TIERS, "local-backup": "qwen"}}, ("qwen", "not pinned")),
+    ({"tier_models": {**TIERS, "referee-minicheck": "mini"}}, ("mini", "not pinned")),
+    ({"tier_models": {"local": "gemma", "local-backup": "gemma"}}, ("referee-minicheck", "no model")),
 ])
 def test_each_broken_pin_is_one_problem(tmp_path, change, needles):
-    args = {"server": SERVER, "seed": 20261221, "question_hashes": HASHES, "models": ["gemma"], **change}
+    args = {"server": SERVER, "seed": 20261221, "question_hashes": HASHES, "tier_models": TIERS, **change}
     problems = pin_problems(_load_text(tmp_path, _pinned_text()), **args)
     assert len(problems) == 1 and all(n in problems[0] for n in needles), problems
 
@@ -403,9 +407,21 @@ def test_another_rule_version_is_a_problem(tmp_path, key):
     assert key in problem and "99" in problem
 
 
-@pytest.mark.parametrize("macro", ["${nowhere}", "${env.QWEN_DRAFT_ARGS}"])
+@pytest.mark.parametrize("macro", ["${nowhere}", "${env.QWEN_DRAFT_ARGS}", "${env.QWEN4_ARGS}"])
 def test_an_unfilled_macro_is_a_problem_even_when_pinned_so(tmp_path, macro):
     spec = _load_text(tmp_path, _pinned_text(commands="{ gemma = 'srv " + macro + "' }"))
     server = {**SERVER, "commands_resolved": {"gemma": f"srv {macro}"}}
     [problem] = pin_problems(spec, server=server, seed=20261221, question_hashes=HASHES)
     assert macro in problem
+    assert ("start llama-swap with scripts/start_llama_swap.ps1" in problem) == ("env." in macro)
+
+
+def test_pinned_question_hashes_cover_every_pinned_file_the_spec_lists(tmp_path):
+    from assistant.bench_spec import pinned_question_hashes
+    (tmp_path / "evals").mkdir()
+    (tmp_path / "evals" / "dev.toml").write_text("x", encoding="utf-8")
+    spec = _load_text(tmp_path, _pinned_text(question_files='{ "evals/dev.toml" = "a", "evals/gone.toml" = "b", '
+                                                             '"evals/other.toml" = "c" }'))
+    spec.questions = {"dev": ["evals/dev.toml", "evals/unpinned.toml"], "test": [str(tmp_path / "evals/gone.toml")]}
+    assert pinned_question_hashes(spec, tmp_path) == {
+        "evals/dev.toml": sha256_file(tmp_path / "evals" / "dev.toml"), "evals/gone.toml": "missing"}

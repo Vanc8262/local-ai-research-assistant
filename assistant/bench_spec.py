@@ -170,10 +170,11 @@ def _load_pins(table: Mapping) -> Pins:
 
 
 def pin_problems(spec: BenchSpec, *, server: Mapping, seed: int, question_hashes: Mapping,
-                 models: tuple | list = ()) -> list[str]:
+                 tier_models: Mapping | None = None) -> list[str]:
     """One sentence for each thing a run differs in from spec.pins (none without [pins]). server: the
     manifest's "server" block; question_hashes: path -> sha256 of the question files the run read;
-    models: the models that must have a pinned command (the candidate's)."""
+    tier_models: tier -> model of the run's config; when given, the models of every candidate tier and
+    of the referee tier must have a pinned command."""
     pins = spec.pins
     if pins is None:
         return []
@@ -199,12 +200,19 @@ def pin_problems(spec: BenchSpec, *, server: Mapping, seed: int, question_hashes
         if found is None:
             problems.append(f"llama-swap command of {model}: pinned '{pinned}', found none")
         elif unfilled:
+            start = (" (start llama-swap with scripts/start_llama_swap.ps1)"
+                     if any(name.startswith("${env.") for name in unfilled) else "")
             problems.append(f"llama-swap command of {model} still holds {', '.join(unfilled)}, so what runs is "
-                            f"unknown: pinned '{pinned}', found '{found}'")
+                            f"unknown{start}: pinned '{pinned}', found '{found}'")
         elif found != pinned:
             problems.append(f"llama-swap command of {model}: pinned '{pinned}', found '{found}'")
-    problems += [f"llama-swap command of {model} is not pinned (found '{commands.get(model, 'none')}')"
-                 for model in models if model not in pins.commands]
+    if tier_models is not None:
+        tiers = dict.fromkeys([*(c.tier for c in spec.candidates.values()), spec.referee.tier])
+        problems += [f"llama-swap command: no model known for tier {tier}" for tier in tiers
+                     if not tier_models.get(tier)]
+        models = dict.fromkeys(tier_models[tier] for tier in tiers if tier_models.get(tier))
+        problems += [f"llama-swap command of {model} is not pinned (found '{commands.get(model, 'none')}')"
+                     for model in models if model not in pins.commands]
     v2 = spec.scoring == 2
     from .referee import DETAIL_CHECK_V2   # referee imports this module
     for name, found in (("detail_check", DETAIL_CHECK_V2 if v2 else DETAIL_CHECK_VERSION),
@@ -213,6 +221,19 @@ def pin_problems(spec: BenchSpec, *, server: Mapping, seed: int, question_hashes
         if found != getattr(pins, name):
             problems.append(f"{name} version: pinned {getattr(pins, name)}, found {found}")
     return problems
+
+
+def pinned_question_hashes(spec: BenchSpec, root: Path) -> dict[str, str]:
+    """path from the repo root -> sha256 now ("missing" when gone) of each question file that both
+    spec.pins and the spec list, whether or not a run reads it."""
+    pinned = {name.replace("\\", "/") for name in spec.pins.question_files} if spec.pins else set()
+    hashes = {}
+    for listed in (path for paths in spec.questions.values() for path in paths):
+        path = Path(root) / listed
+        name = (path.relative_to(root) if path.is_relative_to(root) else path).as_posix()
+        if name in pinned:
+            hashes[name] = sha256_file(path) if path.is_file() else "missing"
+    return hashes
 
 
 def load_bench(path: str | Path) -> BenchSpec:

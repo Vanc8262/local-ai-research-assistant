@@ -698,19 +698,28 @@ def test_bench_takes_gaps_section_from_the_spec_not_the_config(bench):
 
 # --- pins ----------------------------------------------------------------------------------
 
-def _pinned_bench(bench, monkeypatch, *argv, frozen=True, build="b1"):
+def _pinned_bench(bench, monkeypatch, *argv, frozen=True, build="b1", pinned=("gemma", "qwen", "mini")):
     """A version 2 spec with [pins] for the fake server; `build` is what the server reports."""
     from assistant import referee
     from assistant.remarks import REMARK_RULE_VERSION
-    monkeypatch.setattr(cli, "server_info", lambda settings, tier, **kw: {
-        "llama_cpp_build": build, "commands_resolved": {"gemma": "srv -lm mmap"}})
+    reads = []
+
+    def server(settings, tier, **kw):   # a second reading fails, as a stopped server would
+        reads.append(tier)
+        return {"llama_cpp_build": build if len(reads) == 1 else "",
+                "commands_resolved": {m: "srv -lm mmap" for m in ("gemma", "qwen", "mini")}}
+    monkeypatch.setattr(cli, "server_info", server)
     hashes = ", ".join(f'"evals/{n}.toml" = "'
                        f'{sha256_file(bench.repo / "evals" / (n + ".toml"))}"' for n in ("dev_a", "dev_b", "test"))
     path = bench.repo / "evals" / "bench.toml"
     config = bench.tmp / "assistant.toml"
-    config.write_text(config.read_text(encoding="utf-8") + "\n[run]\nseed = 5\n", encoding="utf-8")
+    tiers = "".join(f'\n[tiers.{name}]\nkind = "local"\nbase_url = "http://127.0.0.1:1234/v1"\nmodel = "{model}"\n'
+                    for name, model in (("local", "gemma"), ("local-backup", "qwen"), ("referee-minicheck", "mini")))
+    config.write_text(re.sub(r"(?ms)^\[tiers\..*?(?=^\[(?!tiers)|\Z)", "", config.read_text(encoding="utf-8"))
+                      + tiers + "\n[run]\nseed = 5\n", encoding="utf-8")
+    commands = ", ".join(f'{m} = "srv -lm mmap"' for m in pinned)
     pins = (f'\n[pins]\nllama_cpp_build = "b1"\nseed = 5\n'
-            f'question_files = {{ {hashes} }}\ncommands = {{ gemma = "srv -lm mmap" }}\n'
+            f'question_files = {{ {hashes} }}\ncommands = {{ {commands} }}\n'
             f"detail_check = {referee.DETAIL_CHECK_VERSION}\nremark_rule = {REMARK_RULE_VERSION}\nsplitter = 1\n")
     real = cli.load_bench
 
@@ -726,6 +735,23 @@ def _pinned_bench(bench, monkeypatch, *argv, frozen=True, build="b1"):
 def test_matching_pins_let_the_test_split_run(bench, monkeypatch, capsys):
     assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "test") == 0
     assert len(bench.calls) == 1 and "Warning" not in capsys.readouterr().out
+    # the reading that was checked is the one the manifest gets
+    assert bench.calls[0]["server"]["llama_cpp_build"] == "b1"
+
+
+def test_pins_must_cover_the_referees_model(bench, monkeypatch, capsys):
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "test",
+                         pinned=("gemma", "qwen")) == 2
+    assert "mini is not pinned" in capsys.readouterr().out and bench.calls == []
+
+
+def test_a_pinned_dev_file_that_changed_refuses_the_test_split(bench, monkeypatch, capsys):
+    from assistant import bench_spec
+    real = bench_spec.sha256_file
+    monkeypatch.setattr(bench_spec, "sha256_file",
+                        lambda path: "0" * 64 if str(path).endswith("dev_b.toml") else real(path))
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "test") == 2
+    assert "dev_b.toml: pinned sha256" in capsys.readouterr().out and bench.calls == []
 
 
 @pytest.mark.parametrize("split", [["--split", "test"], ["--split", "dev", "--preflight"]])

@@ -45,7 +45,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .bench_spec import (REFEREE_CAVEAT, BenchSpec, PassLine, normal_hash, pin_problems,
-                         question_file_problems)
+                         pinned_question_hashes, question_file_problems)
 from .referee import PROMPT_HASH, describe, setup_hash
 from .fit import _number, fit_failures, report_seconds
 from .ledger import committed_eval_ids
@@ -481,11 +481,12 @@ def build_cards(eval_dirs: list[Path], spec: BenchSpec, *, env=os.environ, commi
         problems += [f"{name}: {p}" for p in question_file_problems(bench, Path(repo_root or REPO_ROOT))]
         problems += _referee_problems(eval_dir, spec, test)
         if test and spec.pins:
-            ref = spec.candidates.get(bench.get("candidate", ""))
-            model = ((manifest.get("tiers") or {}).get(ref.tier) or {}).get("model") if ref else None
+            tiers = manifest.get("tiers") or {}
             problems += [f"{name}: {p}" for p in pin_problems(
                 spec, server=manifest.get("server") or {}, seed=manifest.get("seed"),
-                question_hashes=bench.get("question_files") or {}, models=[model] if model else [])]
+                question_hashes={**pinned_question_hashes(spec, Path(repo_root or REPO_ROOT)),
+                                 **(bench.get("question_files") or {})},
+                tier_models={tier: (table or {}).get("model") for tier, table in tiers.items()})]
     if problems:
         raise ScorecardRefused("\n".join(problems))
     cards, reference = [], []

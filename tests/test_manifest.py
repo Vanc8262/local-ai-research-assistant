@@ -168,12 +168,56 @@ def test_commands_resolved_fills_macros_and_the_draft_args(tmp_path):
     ("--x hf_janedoe1234567890", "--x ***"),
     ("--x 0123456789abcdef0123456789abcdefjanedoe", "--x ***"),
     ("-ot per_layer_token_embd=CPU --reasoning-tokens 512", "-ot per_layer_token_embd=CPU --reasoning-tokens 512"),
+    ("-ot blk\\.1\\.ffn=CPU -np 1", "-ot blk\\.1\\.ffn=CPU -np 1"),
+    ("-m C:\\Users\\Jane Doe\\my -old\\a.gguf -np 1", "-m a.gguf -np 1"),
+    ("-m C:\\Users\\Jane Doe\\my -old stuff\\a.gguf", "-m a.gguf"),
+    ("--slot-save-path C:\\Users\\janedoe -np 1", "--slot-save-path ~ -np 1"),
+    ("--slot-save-path C:\\Users\\Jane Doe\\ -np 1", "--slot-save-path ~ -np 1"),
+    ('--slot-save-path "/home/janedoe"', '--slot-save-path "~"'),
+    ("--slot-save-path ~janedoe", "--slot-save-path ~"),
+    ("-m models\\janedoe\\a.gguf", "-m a.gguf"),
+    ("-m .\\janedoe\\a.gguf", "-m a.gguf"),
+    ("-m ~/janedoe/a.gguf", "-m a.gguf"),
+    ("--slot-save-path C:\\Users\\janedoe\\s -ot blk\\.1=CPU", "--slot-save-path s -ot blk\\.1=CPU"),
+    ("--slot-save-path /home/janedoe/s -m D:\\janedoe\\m.gguf", "--slot-save-path s -m m.gguf"),
+    ("/opt/janedoe/llama-server -m x.gguf", "llama-server -m x.gguf"),
 ])
 def test_commands_resolved_holds_no_folder_name_or_key(tmp_path, args, expected):
     yaml = 'models:\n  "qwen3.5-9b":\n    cmd: |\n      ${env.QWEN_DRAFT_ARGS}\n'
     command = _resolved(tmp_path, yaml, {"QWEN_DRAFT_ARGS": args})
     assert command == expected
     assert "jane" not in command.lower() and "O'Brien" not in command
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+def test_commands_resolved_takes_the_draft_args_the_start_script_saved(tmp_path, encoding):
+    saved = tmp_path / "qwen_draft_args.json"   # beside config.yaml
+    saved.write_text(json.dumps({"QWEN_DRAFT_ARGS": "--model-draft D:\\janedoe\\d.gguf"}), encoding=encoding)
+    command = _resolved(tmp_path, env={"QWEN_DRAFT_ARGS": "-np 9"})
+    assert "--model-draft d.gguf" in command and "-np 9" not in command and "jane" not in command
+    assert "--model-draft d.gguf" in _resolved(tmp_path)
+
+
+@pytest.mark.parametrize("content", ["not json", "[1]", '{"QWEN_DRAFT_ARGS": ""}', '{"QWEN_DRAFT_ARGS": 3}', "{}"])
+def test_an_unreadable_saved_draft_args_file_falls_back_to_the_environment(tmp_path, content):
+    (tmp_path / "qwen_draft_args.json").write_text(content, encoding="utf-8")
+    assert "-np 9" in _resolved(tmp_path, env={"QWEN_DRAFT_ARGS": "-np 9"})
+    assert "${env.QWEN_DRAFT_ARGS}" in _resolved(tmp_path)
+
+
+def test_a_blank_line_does_not_cut_a_command_short(tmp_path):
+    yaml = ('models:\n  "qwen3.5-9b":\n    cmd: |\n      srv\n\n      -np 1\n  \n      -lm mmap\n\n'
+            '  "other":\n    cmd: |\n      srv --other\n')
+    assert _resolved(tmp_path, yaml) == "srv -np 1 -lm mmap"
+
+
+def test_manifest_records_the_server_block_it_is_given(tmp_path):
+    def probed(url):
+        raise AssertionError("probed again")
+    server = {"llama_cpp_build": "b1", "commands": {}, "draft_lines": []}
+    manifest = build_manifest(_settings(tmp_path), modes=[], runs=1, question_ids=[], hash_files=False,
+                              fetch_props=probed, fetch_logs=probed, server=server)
+    assert manifest["server"] == server
 
 
 def test_commands_resolved_of_the_shipped_config(tmp_path):

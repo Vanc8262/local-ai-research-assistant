@@ -78,7 +78,8 @@ from .runlog import RunLog, new_run_id, read_run
 from .search import SearchError, search
 from .repair import RepairError, repair_run
 from .bench_spec import (REFEREE_CAVEAT, BenchSpecError, candidate_key, check_referee_kind, check_referee_pin,
-                         check_served_model, load_bench, normal_hash, pin_problems, served_model_path)
+                         check_served_model, load_bench, normal_hash, pin_problems, pinned_question_hashes,
+                         served_model_path)
 from .ledger import (DEFAULT_LEDGER, AttemptFinal, RetestLimit, check_attempt, finish_attempt, finish_attempts,
                      read_ledger, record_attempt)
 from .manifest import REPO_ROOT, _git, server_info, sha256_file
@@ -566,9 +567,13 @@ def _bench_plan(settings, args) -> dict:
              "ledger": ledger_rel if test else None,
              "search": {"tavily_fallback": _bench_fallback(spec, args), "snapshot": snapshot},
              "retest_reason": (getattr(args, "retest_reason", "") or "").strip()}
+    server = None
     if spec.pins:
-        problems = pin_problems(spec, server=server_info(settings, ref.tier), seed=settings.seed,
-                                question_hashes=bench["question_files"], models=[tier.model])
+        server = server_info(settings, ref.tier)   # run_eval records this same reading
+        problems = pin_problems(spec, server=server, seed=settings.seed,
+                                question_hashes={**pinned_question_hashes(spec, Path(REPO_ROOT)),
+                                                 **bench["question_files"]},
+                                tier_models={name: t.model for name, t in settings.tiers.items()})
         if problems and spec.frozen and (test or pre):
             raise BenchRefused("this run doesn't match the spec's [pins]:\n  " + "\n  ".join(problems))
         for problem in problems:
@@ -576,7 +581,7 @@ def _bench_plan(settings, args) -> dict:
     if (test or pre) and spec.tavily_fallback:   # last: it is the one call that leaves this PC
         _check_tavily_credits(spec, ledger, hybrid="hybrid" in modes, unchecked=args.tavily_unchecked)
     return {"spec": spec, "tier": ref.tier, "questions": questions, "modes": modes, "test": test,
-            "commit": commit, "bench": bench, "preflight": pre,
+            "commit": commit, "bench": bench, "preflight": pre, "server": server,
             "runs": spec.runs if probe is None else probe}
 
 
@@ -634,6 +639,7 @@ def _bench_eval(settings, args, plan: dict) -> int:
                                  reload=not args.no_reload, runs=plan["runs"], candidate_tier=plan["tier"],
                                  bench=bench, eval_id=eval_id, matcher_version=spec.matcher_version,
                                  **_snapshot_options(args),
+                                 **({"server": plan["server"]} if plan["server"] else {}),
                                  offload_probe=lambda: parse_offload(fetch_llama_swap_log(base_url)))
     except BaseException as stopped:   # a crash or Ctrl-C still used up the attempt
         if plan["test"]:

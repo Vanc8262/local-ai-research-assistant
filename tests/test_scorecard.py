@@ -841,7 +841,8 @@ def test_scorecard_refuses_a_test_eval_that_breaks_a_pin(tmp_path):
     fine = make_eval(tmp_path, "eval-a", questions(2), split="test")
     path = fine / "manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
-    manifest.update(seed=1, tiers={"local": {"model": "gemma"}},
+    tiers = {name: {"model": "gemma"} for name in ("local", "local-backup", "referee-minicheck")}
+    manifest.update(seed=1, tiers=tiers,
                     server={"llama_cpp_build": "b1", "commands_resolved": {"gemma": "srv"}})
     path.write_text(json.dumps(manifest), encoding="utf-8")
     pins = Pins("b1", 1, dict(manifest["bench"]["question_files"]), {"gemma": "srv"}, DETAIL_CHECK_VERSION,
@@ -852,6 +853,10 @@ def test_scorecard_refuses_a_test_eval_that_breaks_a_pin(tmp_path):
         build_cards([fine], replace(SPEC, pins=replace(pins, llama_cpp_build="b2")), **args)
     with pytest.raises(ScorecardRefused, match="not pinned"):
         build_cards([fine], replace(SPEC, pins=replace(pins, commands={"other": "srv"})), **args)
+    manifest["tiers"].pop("local")   # nothing says which model the candidate was
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ScorecardRefused, match="no model known for tier local"):
+        build_cards([fine], replace(SPEC, pins=pins), **args)
 
 
 def test_a_variance_probe_is_never_shown_as_pass_or_miss(repo, tmp_path):

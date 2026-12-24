@@ -1,0 +1,2 @@
+# the bench hashes the question files; keep their bytes the same on Windows and Linux
+evals/*.toml text eol=lf

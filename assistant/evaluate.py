@@ -198,7 +198,7 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
              reloader=reload_model, runs: int = RUNS, ram_interval_s: float = 15.0,
              questions_path: str | Path | None = None, snapshot_dir: str | Path | None = None,
              snapshot_mode: str = "record", candidate_tier: str | None = None, bench: dict | None = None,
-             eval_id: str | None = None, matcher_version: int = 1,
+             eval_id: str | None = None, matcher_version: int = 1, server: dict | None = None,
              offload_probe: Callable[[], tuple[int, int] | None] | None = None) -> tuple[Path, list[dict]]:
     """snapshot_dir: record the page searches of local and offline modes there, one folder per
     question and mode (snapshot_mode "record"), or answer them from an earlier recording
@@ -213,7 +213,8 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
     offload_probe: called once after the first question, while the candidate is still loaded, for
     (layers on the GPU, layers in the model) or None when unknown; saved in manifest.json as
     bench.offload for the fit check (assistant/fit.py). A probe that raises counts as unknown.
-    Only a bench eval (bench given) is probed."""
+    Only a bench eval (bench given) is probed. server: the server block for manifest.json, when the
+    caller already read it (see build_manifest)."""
     if type(matcher_version) is not int or matcher_version not in MATCHER_VERSIONS:
         raise ValueError(f"matcher version must be one of {MATCHER_VERSIONS}, not {matcher_version!r}")
     if candidate_tier is not None and settings.tier(candidate_tier).kind != "local":
@@ -222,7 +223,8 @@ def run_eval(settings: Settings, questions: list[Question], modes: list[str], *,
     out_dir = Path(settings.runs_dir) / f"eval-{eval_id or new_run_id()}"
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = build_manifest(settings, modes=modes, runs=runs, question_ids=[q.id for q in questions],
-                              questions_path=questions_path, bench=bench, server_tier=candidate_tier)
+                              questions_path=questions_path, bench=bench, server_tier=candidate_tier,
+                              server=server)
     write_manifest(out_dir, manifest)
     rows = []
     try:

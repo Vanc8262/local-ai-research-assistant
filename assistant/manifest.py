@@ -122,6 +122,7 @@ def refresh_run_facts(settings: Settings, manifest: dict, run_ids: list[str], ti
 
 
 DRAFT_ARGS = "${env.QWEN_DRAFT_ARGS}"
+DRAFT_ARGS_FILE = "qwen_draft_args.json"   # beside config.yaml; git-ignored
 MACRO = re.compile(r"\$\{([\w.-]+)\}")
 # A flag whose value is a secret; the name has to end so, or --reasoning-tokens would count.
 SECRET_FLAG = re.compile(r"""(?i)(?<!\S)(--?[\w-]*(?:api-?key|token|secret|password)|-hft)([ =]+)("[^"]*"|'[^']*'|\S+)""")
@@ -129,21 +130,38 @@ SECRET_FLAG = re.compile(r"""(?i)(?<!\S)(--?[\w-]*(?:api-?key|token|secret|passw
 SECRET_WORD = re.compile(r"""(?<![^\s="'])(?:(?:sk-|hf_|ghp_|github_pat_|gsk_|xai-|tvly-|AIza)[\w+-]{8,}"""
                          r"""|(?=[\w+-]*\d)(?=[\w+-]*[A-Za-z])[A-Za-z0-9_+]{32,})(?![^\s"'])""")
 QUOTED = re.compile(r""""[^"]*"|(?<![^\s=])'[^']*'(?!\S)""")
-# An unquoted path may hold spaces, so it runs up to the next flag or quote: too much is cut rather
-# than a folder name left behind.
-BARE_PATH = re.compile(r"""(?<![^\s"])((?:--?[\w-]+=)?)([^\s"]*[\\/](?:(?!\s--?[A-Za-z])[^"])*)""")
+# What starts a path: a drive letter, a slash (not the backslash of a regex like \.1), ~, ./ or .\
+PATH_PREFIX = r"""(?:[A-Za-z]:[\\/]|/|\\(?![.(\[^])|~|\.\.?[\\/])"""
+FILE_END = r"""\.(?:gguf|exe|bin|safetensors|jinja)(?![^\s"'])"""   # how a model or program file name ends
+NEW_PATH = rf"\s{PATH_PREFIX}"
+NEXT_FLAG = r"\s--?[A-Za-z][\w-]*(?=[\s=]|$)"
+# An unquoted path may hold spaces. Up to a model file name it may also hold a folder like "my -old",
+# when a slash still follows; without such a name it stops at the next flag.
+BARE_PATH = re.compile(
+    rf"""(?<![^\s"=])(?:{PATH_PREFIX}|(?=[^\s"=]*[\\/])(?=[^\s"]*{FILE_END}))"""
+    rf"""(?:(?:(?!{NEW_PATH})(?!{NEXT_FLAG}(?![^"]*?[\\/]))[^"])*?{FILE_END}"""
+    rf"""|(?:(?!{NEW_PATH})(?!{NEXT_FLAG})[^"])*)""")
 
 
 def _file_name(path: str) -> str:
-    return re.split(r"[\\/]", path.rstrip().rstrip("\\/"))[-1]
+    """The last part of a path; "~" for a profile folder, whose own name is the user's."""
+    parts = re.split(r"[\\/]", path.rstrip().rstrip("\\/"))
+    profile = parts[-1].startswith("~") or (len(parts) > 1 and parts[-2].lower() in ("users", "home"))
+    return "~" if profile else parts[-1]
+
+
+def _quoted_path(match: re.Match) -> str:
+    quote, text = match[0][0], match[0][1:-1]
+    if re.match(PATH_PREFIX, text) or (re.search(r"[\\/]", text) and re.search(FILE_END, text)):
+        return quote + _file_name(text) + quote
+    return match[0]
 
 
 def _public_command(command: str) -> str:
     """The command with secrets masked and every file path cut to its file name: the repo is public."""
     command = SECRET_WORD.sub("***", SECRET_FLAG.sub(r"\1\2***", command))
-    command = QUOTED.sub(lambda m: m[0][0] + _file_name(m[0][1:-1]) + m[0][0]
-                         if re.search(r"[\\/]", m[0]) else m[0], command)
-    return BARE_PATH.sub(lambda m: m[1] + _file_name(m[2]), command)
+    command = QUOTED.sub(_quoted_path, command)
+    return BARE_PATH.sub(lambda m: _file_name(m[0]) + m[0][len(m[0].rstrip()):], command)
 
 
 def _macros(text: str) -> dict[str, str]:
@@ -170,10 +188,20 @@ def resolve_command(command: str, macros: dict[str, str], env) -> str:
 
 
 def unfilled_macros(command: str) -> list[str]:
-    """The macros a resolved command still holds that change what runs. ${PORT} and the other
-    ${env.X} paths are llama-swap's to fill."""
+    """The macros a resolved command still holds that change what runs: unknown ones and ${env.*ARGS}.
+    ${PORT} and the ${env.X} paths are llama-swap's to fill."""
     return [m[0] for m in MACRO.finditer(command)
-            if m[0] == DRAFT_ARGS or not (m[1] == "PORT" or m[1].startswith("env."))]
+            if m[1] != "PORT" and (not m[1].startswith("env.") or m[1].endswith("ARGS"))]
+
+
+def _saved_draft_args(path: Path) -> str:
+    """QWEN_DRAFT_ARGS as scripts/start_llama_swap.ps1 started llama-swap with it, or "" when the
+    file is missing or unreadable."""
+    try:
+        value = json.loads(path.read_text(encoding="utf-8-sig")).get("QWEN_DRAFT_ARGS")
+    except (OSError, ValueError, AttributeError):
+        return ""
+    return value if isinstance(value, str) else ""
 
 
 def server_info(settings: Settings, tier_name: str | None = None, fetch_props=None,
@@ -203,10 +231,13 @@ def server_info(settings: Settings, tier_name: str | None = None, fetch_props=No
     commands = {}
     # shortcut: regex needs 2/4/6-space indentation and the `cmd: |` form; use a YAML parser if the config format changes.
     # No yaml module here: each entry is `  "name":` then `    cmd: |` and an indented block.
-    for name, cmd in re.findall(r'^  "?([^"\n:]+)"?:\n    cmd: \|\n((?:      .*\n?)+)', text, re.MULTILINE):
+    for name, cmd in re.findall(r'^  "?([^"\n:]+)"?:\n    cmd: \|\n((?:(?:      .*|[ \t]*)(?:\n|$))+)', text, re.MULTILINE):
         if any(t.model == name for t in local):
             commands[name] = cmd.strip()
     macros = _macros(text)
+    saved = _saved_draft_args(config_path.with_name(DRAFT_ARGS_FILE))
+    if saved:   # what the running llama-swap got; this shell's variable may differ
+        env = {**env, "QWEN_DRAFT_ARGS": saved}
     resolved = {name: resolve_command(cmd, macros, env) for name, cmd in commands.items()}
     return {"llama_cpp_build": build, "commands": commands, "draft_lines": draft_lines,
             **({"commands_resolved": resolved} if resolved else {})}
@@ -216,9 +247,10 @@ def build_manifest(settings: Settings, *, modes: list[str], runs: int, question_
                    questions_path: str | Path | None = None, env=os.environ, hash_files: bool = True,
                    bench: dict | None = None, fetch_props=None,
                    llama_swap_config: Path | None = None, server_tier: str | None = None,
-                   fetch_logs=None) -> dict:
+                   fetch_logs=None, server: dict | None = None) -> dict:
     """bench: the research bench stamp of a candidate run (version, split, candidate, candidate_key,
-    candidate_gguf_sha256), saved under "bench" so a score names the bench and candidate it is for."""
+    candidate_gguf_sha256), saved under "bench" so a score names the bench and candidate it is for.
+    server: a server_info block already read (the one the pins were checked on), recorded as it is."""
     tiers = {}
     for name, tier in settings.tiers.items():
         tiers[name] = {key: value for key, value in asdict(tier).items() if key != "extra_body"}
@@ -239,7 +271,8 @@ def build_manifest(settings: Settings, *, modes: list[str], runs: int, question_
         "runs": runs,
         "questions": question_ids,
         "gguf": gguf_files(env, hash_files),
-        "server": server_info(settings, server_tier, fetch_props, llama_swap_config, fetch_logs, env),
+        "server": server if server is not None else server_info(settings, server_tier, fetch_props,
+                                                               llama_swap_config, fetch_logs, env),
         "seed": settings.seed,
     }
     if questions_path and Path(questions_path).is_file():
