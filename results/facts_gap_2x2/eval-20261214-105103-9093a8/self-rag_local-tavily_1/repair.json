@@ -1,0 +1,70 @@
+{
+  "before": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 7,
+    "partial": 6,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.538,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 12,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Standard RAG retrieves indiscriminately without ensuring complete support from cited sources, while Self-RAG uses special reflection tokens to signal the need for retrieval or to confirm an output's relevance, support, or completeness .",
+      "after": "Standard RAG retrieves indiscriminately without ensuring complete support from cited sources, while Self-RAG uses special reflection tokens to signal the need for retrieval or to confirm an output's relevance, support, or completeness [28].",
+      "reason": "The source explicitly contrasts Self-RAG's use of reflection tokens for verification with standard RAG's indiscriminate retrieval."
+    },
+    {
+      "action": "cited",
+      "before": "While standard RAG relies on a fixed architecture where the retriever pulls top documents and the generator answers, Self-RAG shifts retrieval-time decisions into the generator itself .",
+      "after": "While standard RAG relies on a fixed architecture where the retriever pulls top documents and the generator answers, Self-RAG shifts retrieval-time decisions into the generator itself [6].",
+      "reason": "The source explicitly contrasts standard RAG's fixed architecture with SRAG variants that shift retrieval-time decisions into the generator."
+    },
+    {
+      "action": "cited",
+      "before": "Standard RAG adds latency and may introduce noise by fetching irrelevant information for every query, whereas Self-RAG reduces unnecessary retrieval and improves factuality through self-reflection .",
+      "after": "Standard RAG adds latency and may introduce noise by fetching irrelevant information for every query, whereas Self-RAG reduces unnecessary retrieval and improves factuality through self-reflection [3].",
+      "reason": "The source explicitly states that standard RAG adds latency and introduces noise due to always retrieving, while Self-RAG addresses this by adaptively retrieving only when beneficial."
+    },
+    {
+      "action": "removed",
+      "before": "In standard RAG, errors in context often lead directly to hallucinations because the system trusts whatever comes back, while Self-RAG introduces introspective cycles to determine if outputs are satisfactory .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.50, confidence 0.00); The passages explicitly state that fixed retrieval in standard RAG causes context errors to lead to hallucinations, while Self-RAG uses introspective cycles (iterative retrieval) to handle this."
+    },
+    {
+      "action": "cited",
+      "before": "Standard RAG incorporates all documents into the prompt increasing input length, while Self-RAG intelligently assesses when retrieval is necessary to bring in external data only when it adds value .",
+      "after": "Standard RAG incorporates all documents into the prompt increasing input length, while Self-RAG intelligently assesses when retrieval is necessary to bring in external data only when it adds value [18].",
+      "reason": "The source explicitly contrasts standard RAG's indiscriminate retrieval with Self-RAG's adaptive mechanism that retrieves documents only when necessary."
+    },
+    {
+      "action": "cited",
+      "before": "Standard RAG does not evaluate whether retrieved evidence is entailed by the final generation, while Self-RAG critiques its own responses to ensure they are well-supported by evidence .",
+      "after": "Standard RAG does not evaluate whether retrieved evidence is entailed by the final generation, while Self-RAG critiques its own responses to ensure they are well-supported by evidence [18].",
+      "reason": "The source explicitly states that traditional RAG models lack this self-reflective critique mechanism compared to Self-RAG."
+    }
+  ]
+}

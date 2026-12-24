@@ -9,6 +9,7 @@ import pytest
 
 import fake_model
 from assistant.config import Settings, Tier
+from assistant.runlog import RunLog
 from assistant.evaluate import Question, load_questions, report_body, rescore, run_eval
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -112,6 +113,27 @@ def test_a_private_question_never_runs_hybrid_or_reaches_tavily(tmp_path, monkey
                        transport=transport([]), runs=1)
     assert [r["mode"] for r in rows] == ["local"]
     assert [(c["public"], c["public_search"]) for c in calls] == [(False, False)]
+
+
+def test_the_diagnostic_modes_split_writer_from_search():
+    from assistant.evaluate import MODES
+    assert MODES["local-tavily"] == (None, "tavily", True)
+    assert MODES["hybrid-local"] == ("gemini", "searxng", True)
+
+
+@pytest.mark.parametrize("mode, tier, search", [("local-tavily", "local", "tavily"), ("hybrid-local", "gemini", "searxng")])
+def test_diagnostic_modes_pass_their_tier_and_search_and_skip_private_questions(tmp_path, monkeypatch, mode, tier, search):
+    from assistant import evaluate
+    calls = []
+    def fake_research(settings, text, log, **options):
+        calls.append(options)
+        raise RuntimeError("stop here")
+    monkeypatch.setattr(evaluate, "run_research", fake_research)
+    questions = [Question(id="pub", text="q", public=True), Question(id="priv", text="q")]
+    _, rows = run_eval(settings_for(tmp_path), questions, [mode], runner=["never-run"], transport=transport([]),
+                       runs=1, candidate_tier="local", reload=False)
+    assert [r["question"] for r in rows] == ["pub"]
+    assert [(c["tier"], c["search"], c["public"]) for c in calls] == [(tier, search, True)]
 
 
 def test_shipped_questions_load():
@@ -496,6 +518,35 @@ def test_abort_waits_for_100_claims_mid_eval_but_not_at_the_end(tmp_path, monkey
         _abort_on_check_errors(rows, False, final=True)
     with pytest.raises(EvalAborted):   # 3 in 100 is over the limit even mid-eval
         _abort_on_check_errors([_stub_row(Question(id="q", text="q"), "local", 100, 3)], False)
+
+
+def test_summary_counts_searches(tmp_path):
+    from assistant.evaluate import search_counts
+    log = RunLog(tmp_path, task="counts")
+    log.step("search", query="a", hits=4, sources=[{"source": "kiwix_wikipedia", "hits": 4}])
+    log.step("search", query="b", hits=5, sources=[{"source": "github", "hits": 1}, {"source": "tavily", "hits": 4}])
+    log.step("search", query="c", hits=0, sources=[])
+    log.step("search", query="d", hits=2, sources=[])
+    log.step("model", purpose="proxy")
+    assert search_counts(log) == {"searches": 4, "fallback_searches": 1, "empty_searches": 1}
+
+
+def test_dead_search_abort():
+    from assistant.evaluate import EvalAborted, _abort_on_dead_search
+    with pytest.raises(EvalAborted, match="6 of 10"):
+        _abort_on_dead_search([{"searches": 4, "empty_searches": 3}, {"searches": 6, "empty_searches": 3}])
+    _abort_on_dead_search([{"searches": 10, "empty_searches": 5}])
+    _abort_on_dead_search([{"searches": 9, "empty_searches": 9}])
+    _abort_on_dead_search([{}])
+
+
+def test_summary_shows_the_fallback_share_per_mode():
+    from assistant.evaluate import summary_markdown
+    row = {**_stub_row(Question(id="q", text="q"), "local", 10, 0), "searches": 12, "fallback_searches": 3, "empty_searches": 1}
+    old = _stub_row(Question(id="q", text="q"), "codex", 10, 0)   # no search counts: no line
+    text = summary_markdown([row, old])
+    assert "Tavily topped up 3 of 12 searches; 1 of 12 came back empty." in text
+    assert text.count("topped up") == 1
 
 
 def test_manifest_gets_calls_seed_and_draft_lines_also_when_the_eval_aborts(tmp_path, monkeypatch, stub_manifest):

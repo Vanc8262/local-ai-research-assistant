@@ -1,0 +1,178 @@
+{
+  "summary": {
+    "statements": 6,
+    "cited": 6,
+    "uncited": 0,
+    "supported": 5,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.167,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "In `llama.cpp`, GGUF quantization formats reduce the precision used to store model weights, shrinking the file size and lowering memory and hardware requirements to make large language models easier to deploy locally .",
+      "raw": "In `llama.cpp`, GGUF quantization formats reduce the precision used to store model weights, shrinking the file size and lowering memory and hardware requirements to make large language models easier to deploy locally [1, 5].",
+      "citations": [
+        "1",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Q4_K_M (Medium K-Quant): This uses a \"K-quant\" recipe where different parts of the model use mixed precision rather than a flat bit-width .",
+      "raw": "**Q4_K_M (Medium K-Quant):** This uses a \"K-quant\" recipe where different parts of the model use mixed precision rather than a flat bit-width [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Q8_0: This is an older, simpler quantization scheme rather than a K-quant type .",
+      "raw": "**Q8_0:** This is an older, simpler quantization scheme rather than a K-quant type [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Quality Loss: Fewer bits inherently carry some risk of quality loss .",
+      "raw": "**Quality Loss:** Fewer bits inherently carry some risk of quality loss [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, the performance drop is not always uniform or severe, and it depends heavily on the task, the model architecture, and the aggressiveness of the quantization .",
+      "raw": "However, the performance drop is not always uniform or severe, and it depends heavily on the task, the model architecture, and the aggressiveness of the quantization [1, 8].",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "However, aggressive or lower-bit quantization can reveal limitations first in tasks that require precise long-context tracking, such as meeting summaries (where details like dates or names might be mishandled) .",
+      "raw": "However, aggressive or lower-bit quantization can reveal limitations first in tasks that require precise long-context tracking, such as meeting summaries (where details like dates or names might be mishandled) [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "In `llama.cpp`, GGUF quantization formats reduce the precision used to store model weights, shrinking the file size and lowering memory and hardware requirements to make large language models easier to deploy locally .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.840; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.840345,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In `llama.cpp`, GGUF quantization formats reduce the precision used to store model weights, shrinking the file size and lowering memory and hardware requirements to make large language models easier to deploy locally .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.775; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.774965,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Q4_K_M (Medium K-Quant): This uses a \"K-quant\" recipe where different parts of the model use mixed precision rather than a flat bit-width .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.581; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.580535,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Q8_0: This is an older, simpler quantization scheme rather than a K-quant type .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.068 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.067921,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Quality Loss: Fewer bits inherently carry some risk of quality loss .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929164,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, the performance drop is not always uniform or severe, and it depends heavily on the task, the model architecture, and the aggressiveness of the quantization .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.704; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.704422,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, the performance drop is not always uniform or severe, and it depends heavily on the task, the model architecture, and the aggressiveness of the quantization .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.274; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.274215,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "However, aggressive or lower-bit quantization can reveal limitations first in tasks that require precise long-context tracking, such as meeting summaries (where details like dates or names might be mishandled) .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933518,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

@@ -1,0 +1,2021 @@
+{
+  "summary": {
+    "statements": 95,
+    "cited": 95,
+    "uncited": 0,
+    "supported": 95,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "New features in Python 3.15 include explicit lazy imports following PEP 810 and a new syntax for unpacking in comprehensions according to PEP 798 .",
+      "raw": "New features in Python 3.15 include explicit lazy imports following PEP 810 and a new syntax for unpacking in comprehensions according to PEP 798 [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The standard library now includes a sampling profiler named Tachyon under profiling.sampling, while cProfile has been renamed to profiling.tracing .",
+      "raw": "The standard library now includes a sampling profiler named Tachyon under profiling.sampling, while cProfile has been renamed to profiling.tracing [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Performance tests show that the speed of Python 3.15 is largely comparable to 3.14, though the experimental JIT achieved a 1.2x boost .",
+      "raw": "Performance tests show that the speed of Python 3.15 is largely comparable to 3.14, though the experimental JIT achieved a 1.2x boost [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "By introducing explicit lazy imports following PEP 810, modules can be loaded only when they are actually used, which should massively reduce startup costs for applications with heavy dependencies .",
+      "raw": "By introducing explicit lazy imports following PEP 810, modules can be loaded only when they are actually used, which should massively reduce startup costs for applications with heavy dependencies [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, the new unpacking syntax in comprehensions according to PEP 798 allows for more concise code .",
+      "raw": "Additionally, the new unpacking syntax in comprehensions according to PEP 798 allows for more concise code [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These adjustments suggest that the language is increasingly focused on increasing efficiency in both program execution and writing .",
+      "raw": "These adjustments suggest that the language is increasingly focused on increasing efficiency in both program execution and writing [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python 3.15 introduces five notable features: explicit lazy imports (PEP 810) that defer module execution until first use, a new built-in frozendict (PEP 814) for immutable hashable dictionaries, a built-in sentinel (PEP 661) for unambiguous placeholder values, unpacking inside comprehensions (PEP 798) for flattening nested structures, and Tachyon, a high-frequency sampling profiler (PEP 799) that can attach to running processes and sample up to 1,000,000 times per second .",
+      "raw": "Python 3.15 introduces five notable features: explicit lazy imports (PEP 810) that defer module execution until first use, a new built-in frozendict (PEP 814) for immutable hashable dictionaries, a built-in sentinel (PEP 661) for unambiguous placeholder values, unpacking inside comprehensions (PEP 798) for flattening nested structures, and Tachyon, a high-frequency sampling profiler (PEP 799) that can attach to running processes and sample up to 1,000,000 times per second [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Highlights include a built-in `sentinel` type, unpacking in comprehensions, `frozendict`, and an explicit option to import modules lazily .",
+      "raw": "Highlights include a built-in `sentinel` type, unpacking in comprehensions, `frozendict`, and an explicit option to import modules lazily [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The release also adds typing and C API improvements .",
+      "raw": "The release also adds typing and C API improvements [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python 3.15 brings a new built-in immutable dictionary, explicit lazy imports, unpacking inside comprehensions, a new Sentinel type, a significantly upgraded JIT compiler, better profiling tools, UTF 8 becomes the default encoding, and even improvements to Python's command line experience .",
+      "raw": "Python 3.15 brings a new built-in immutable dictionary, explicit lazy imports, unpacking inside comprehensions, a new Sentinel type, a significantly upgraded JIT compiler, better profiling tools, UTF 8 becomes the default encoding, and even improvements to Python's command line experience [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The headline features include PEP 798 for unpacking in comprehensions, PEP 829 for package startup files, PEP 799 adding the Tachyon sampling profiler, PEPs 803, 820, and 793 for free-threaded stable ABI, and PEP 831 for frame pointers turned on by default in builds .",
+      "raw": "The headline features include PEP 798 for unpacking in comprehensions, PEP 829 for package startup files, PEP 799 adding the Tachyon sampling profiler, PEPs 803, 820, and 793 for free-threaded stable ABI, and PEP 831 for frame pointers turned on by default in builds [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Typing gets three changes too: PEPs 728, 747 and 800 .",
+      "raw": "Typing gets three changes too: PEPs 728, 747 and 800 [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The experimental JIT compiler, error messages and command-line colors were also improved .",
+      "raw": "The experimental JIT compiler, error messages and command-line colors were also improved [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The UTF-8 change matters most on Windows .",
+      "raw": "The UTF-8 change matters most on Windows [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Code that relied on the old default encoding can switch back with `PYTHONUTF8=0` .",
+      "raw": "Code that relied on the old default encoding can switch back with `PYTHONUTF8=0` [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The JIT, a compiler that turns hot Python code into machine code while it runs, is now faster .",
+      "raw": "The JIT, a compiler that turns hot Python code into machine code while it runs, is now faster [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The official installers changed too .",
+      "raw": "The official installers changed too [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Windows 64-bit builds now use the tail-calling interpreter, a faster way to run Python's main loop .",
+      "raw": "Windows 64-bit builds now use the tail-calling interpreter, a faster way to run Python's main loop [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Linux Compatible puts that gain at 15-20%, and up to 40% for small, long-running pure-Python scripts .",
+      "raw": "Linux Compatible puts that gain at 15-20%, and up to 40% for small, long-running pure-Python scripts [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The official macOS installers now include free-threading support by default .",
+      "raw": "The official macOS installers now include free-threading support by default [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Free threading lets Python run code on several CPU cores at once without the global interpreter lock .",
+      "raw": "Free threading lets Python run code on several CPU cores at once without the global interpreter lock [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Main new features include PEP 686 changing the default encoding to UTF-8 .",
+      "raw": "Main new features include PEP 686 changing the default encoding to UTF-8 [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 810 introduces explicit lazy imports to speed up startup time, adds the lazy soft keyword, provides the -X lazy_imports command-line option and the PYTHON_LAZY_IMPORTS environment variable, supports functions such as sys.set_lazy_imports(), and allows lazy imports only at module scope .",
+      "raw": "PEP 810 introduces explicit lazy imports to speed up startup time, adds the lazy soft keyword, provides the -X lazy_imports command-line option and the PYTHON_LAZY_IMPORTS environment variable, supports functions such as sys.set_lazy_imports(), and allows lazy imports only at module scope [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 814 adds the built-in type frozendict, which is immutable, is not a subclass of dict .",
+      "raw": "PEP 814 adds the built-in type frozendict, which is immutable, is not a subclass of dict [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It supports zero-overhead profiling, requires no code modification, can attach to running processes by PID, and provides multiple modes and output formats .",
+      "raw": "It supports zero-overhead profiling, requires no code modification, can attach to running processes by PID, and provides multiple modes and output formats [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, Python 3.15 improves error messages: AttributeError exceptions provide more helpful suggestions when an object does not have a certain attribute but a similar attribute is available through one of its members .",
+      "raw": "Additionally, Python 3.15 improves error messages: AttributeError exceptions provide more helpful suggestions when an object does not have a certain attribute but a similar attribute is available through one of its members [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The command-line output has richer colors .",
+      "raw": "The command-line output has richer colors [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python 3.15 introduces explicit lazy imports, built-in immutable dictionaries, a new sentinel type, unpacking in comprehensions, and improvements to the experimental JIT compiler .",
+      "raw": "Python 3.15 introduces explicit lazy imports, built-in immutable dictionaries, a new sentinel type, unpacking in comprehensions, and improvements to the experimental JIT compiler [7].",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Explicit Lazy Imports (PEP 810): This allows for significantly faster startup times by deferring the loading of modules until they are actually accessed .",
+      "raw": "Explicit Lazy Imports (PEP 810): This allows for significantly faster startup times by deferring the loading of modules until they are actually accessed [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Immutable Mappings (PEP 814): The introduction of a `frozendict` built-in provides a native way to handle read-only dictionaries, improving memory safety and hashability .",
+      "raw": "Immutable Mappings (PEP 814): The introduction of a `frozendict` built-in provides a native way to handle read-only dictionaries, improving memory safety and hashability [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Sentinel Built-in (PEP 661): A long-awaited feature that standardizes the \"missing value\" pattern .",
+      "raw": "The Sentinel Built-in (PEP 661): A long-awaited feature that standardizes the \"missing value\" pattern [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unpacking in Comprehensions (PEP 798): Extending the flexibility of list, set, and dict comprehensions .",
+      "raw": "Unpacking in Comprehensions (PEP 798): Extending the flexibility of list, set, and dict comprehensions [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "UTF-8 by Default (PEP 686): Removing legacy encoding hurdles across different operating systems .",
+      "raw": "UTF-8 by Default (PEP 686): Removing legacy encoding hurdles across different operating systems [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "JIT Compiler Optimizations: The Just-In-Time compiler has seen a performance increase of roughly 8\u20139% on x86-64 Linux architectures .",
+      "raw": "JIT Compiler Optimizations: The Just-In-Time compiler has seen a performance increase of roughly 8\u20139% on x86-64 Linux architectures [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python 3.15 also removes old modules and APIs such as `sre_compile`, `CGIHTTPRequestHandler` and `typing.ByteString` .",
+      "raw": "Python 3.15 also removes old modules and APIs such as `sre_compile`, `CGIHTTPRequestHandler` and `typing.ByteString` [14].",
+      "citations": [
+        "14"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python 3.15 introduces several changes compared with Python 3.14 .",
+      "raw": "Python 3.15 introduces several changes compared with Python 3.14 [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Some of the major highlights include explicit lazy imports to defer module loading .",
+      "raw": "Some of the major highlights include explicit lazy imports to defer module loading [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A new immutable `frozendict` type .",
+      "raw": "A new immutable `frozendict` type [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unpacking support in comprehensions .",
+      "raw": "Unpacking support in comprehensions [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A built-in `sentinel` type .",
+      "raw": "A built-in `sentinel` type [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "UTF-8 as the default encoding .",
+      "raw": "UTF-8 as the default encoding [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Improvements to the experimental JIT compiler .",
+      "raw": "Improvements to the experimental JIT compiler [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A dedicated profiling package .",
+      "raw": "A dedicated profiling package [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "New typing features and improved error messages .",
+      "raw": "New typing features and improved error messages [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Major new features include PEP 810: Explicit lazy imports for faster startup times .",
+      "raw": "Major new features include PEP 810: Explicit lazy imports for faster startup times [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 814: Add `frozendict` built-in type .",
+      "raw": "PEP 814: Add `frozendict` built-in type [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 661: Add `sentinel` built-in type .",
+      "raw": "PEP 661: Add `sentinel` built-in type [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 798: Unpacking in comprehensions .",
+      "raw": "PEP 798: Unpacking in comprehensions [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 686: Python now uses UTF-8 as the default encoding .",
+      "raw": "PEP 686: Python now uses UTF-8 as the default encoding [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 829: Package startup configuration files .",
+      "raw": "PEP 829: Package startup configuration files [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 799: Tachyon: High frequency statistical sampling profiler .",
+      "raw": "PEP 799: Tachyon: High frequency statistical sampling profiler [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 799: A dedicated profiling package for organizing Python profiling tools .",
+      "raw": "PEP 799: A dedicated profiling package for organizing Python profiling tools [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "More color .",
+      "raw": "More color [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 728: `TypedDict` with typed extra items .",
+      "raw": "PEP 728: `TypedDict` with typed extra items [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 747: Annotating type forms with `TypeForm` .",
+      "raw": "PEP 747: Annotating type forms with `TypeForm` [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 800: Disjoint bases in the type system .",
+      "raw": "PEP 800: Disjoint bases in the type system [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 803, 820, 793: Stable ABI for free-threaded builds and related C API .",
+      "raw": "PEP 803, 820, 793: Stable ABI for free-threaded builds and related C API [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 782: A new `PyBytesWriter` C API to create a Python bytes object .",
+      "raw": "PEP 782: A new `PyBytesWriter` C API to create a Python bytes object [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 788: Protection against finalization in the C API .",
+      "raw": "PEP 788: Protection against finalization in the C API [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "PEP 831: Frame pointers are enabled by default for improved system-level observability .",
+      "raw": "PEP 831: Frame pointers are enabled by default for improved system-level observability [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The JIT (Just-In-Time) compiler, which was introduced experimentally in Python 3.13, has taken a further leap forward in 3.15 .",
+      "raw": "The JIT (Just-In-Time) compiler, which was introduced experimentally in Python 3.13, has taken a further leap forward in 3.15 [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "According to benchmark results, performance improvements in geometric mean have been confirmed at approximately 8-9% on x86-64 Linux environments and 12-13% on AArch64 macOS environments .",
+      "raw": "According to benchmark results, performance improvements in geometric mean have been confirmed at approximately 8-9% on x86-64 Linux environments and 12-13% on AArch64 macOS environments [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In addition to adopting LLVM 21 as a build-time dependency, this speedup is supported by optimizations in register allocation and the introduction of a new trace frontend .",
+      "raw": "In addition to adopting LLVM 21 as a build-time dependency, this speedup is supported by optimizations in register allocation and the introduction of a new trace frontend [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In particular, a wider range of code paths than before, such as object creation, generators, and overloaded operators, are now targets for the JIT .",
+      "raw": "In particular, a wider range of code paths than before, such as object creation, generators, and overloaded operators, are now targets for the JIT [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Furthermore, for 64-bit Windows binaries, a 'tail-calling interpreter' utilizing new features of MSVC 18 has been adopted, with some cases showing up to a 40% speedup in pure Python scripts .",
+      "raw": "Furthermore, for 64-bit Windows binaries, a 'tail-calling interpreter' utilizing new features of MSVC 18 has been adopted, with some cases showing up to a 40% speedup in pure Python scripts [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These improvements allow developers to benefit from performance gains simply by migrating to the latest interpreter without rewriting their code .",
+      "raw": "These improvements allow developers to benefit from performance gains simply by migrating to the latest interpreter without rewriting their code [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The development team is also making flexible policy changes for the sake of stability .",
+      "raw": "The development team is also making flexible policy changes for the sake of stability [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The 'Incremental Garbage Collector (GC)', which was introduced experimentally in Python 3.14, has been reverted to the traditional 'Generational GC' in 3.15 .",
+      "raw": "The 'Incremental Garbage Collector (GC)', which was introduced experimentally in Python 3.14, has been reverted to the traditional 'Generational GC' in 3.15 [18].",
+      "citations": [
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "One of the biggest goals of recent Python releases has been performance improvement .",
+      "raw": "One of the biggest goals of recent Python releases has been performance improvement [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python 3.15 introduces several interpreter optimizations that reduce execution overhead and improve runtime efficiency .",
+      "raw": "Python 3.15 introduces several interpreter optimizations that reduce execution overhead and improve runtime efficiency [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even small performance improvements can translate into significant savings at scale .",
+      "raw": "Even small performance improvements can translate into significant savings at scale [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python has steadily improved its error reporting, and Python 3.15 takes it further .",
+      "raw": "Python has steadily improved its error reporting, and Python 3.15 takes it further [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Developers now receive more precise and actionable feedback when exceptions occur .",
+      "raw": "Developers now receive more precise and actionable feedback when exceptions occur [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Better autocomplete .",
+      "raw": "Better autocomplete [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Safer refactoring .",
+      "raw": "Safer refactoring [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Improved code readability .",
+      "raw": "Improved code readability [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Stronger static analysis .",
+      "raw": "Stronger static analysis [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Large codebases especially benefit from these improvements .",
+      "raw": "Large codebases especially benefit from these improvements [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Asynchronous programming is now a core part of modern backend development .",
+      "raw": "Asynchronous programming is now a core part of modern backend development [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Python 3.15 continues improving the asyncio ecosystem .",
+      "raw": "Python 3.15 continues improving the asyncio ecosystem [26].",
+      "citations": [
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Among the most important new features in Python 3.15 are delayed imports for faster application startup .",
+      "raw": "Among the most important new features in Python 3.15 are delayed imports for faster application startup [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Improved experimental JIT compiler .",
+      "raw": "Improved experimental JIT compiler [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "UTF-8 used by default for text encoding .",
+      "raw": "UTF-8 used by default for text encoding [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "New data types, such as frozendict and sentinel .",
+      "raw": "New data types, such as frozendict and sentinel [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Advanced tools for identifying performance issues .",
+      "raw": "Advanced tools for identifying performance issues [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Clearer error messages .",
+      "raw": "Clearer error messages [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Improvements for parallel execution and Python extensions .",
+      "raw": "Improvements for parallel execution and Python extensions [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Lazy Imports does not guarantee that all applications will be accelerated .",
+      "raw": "Lazy Imports does not guarantee that all applications will be accelerated [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Results depend on the project architecture and how modules are used .",
+      "raw": "Results depend on the project architecture and how modules are used [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Version 3.15 brings significant optimizations to the experimental Just-In-Time (JIT) compiler .",
+      "raw": "Version 3.15 brings significant optimizations to the experimental Just-In-Time (JIT) compiler [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It aims to speed up the execution of certain code sequences by compiling them at runtime .",
+      "raw": "It aims to speed up the execution of certain code sequences by compiling them at runtime [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For example, a developer can use such an object for configurations or parameter sets that should not be accidentally changed .",
+      "raw": "For example, a developer can use such an object for configurations or parameter sets that should not be accidentally changed [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The benefits include more predictable application behavior and reduced risk of unintended changes .",
+      "raw": "The benefits include more predictable application behavior and reduced risk of unintended changes [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Another novelty is the introduction of the sentinel type .",
+      "raw": "Another novelty is the introduction of the sentinel type [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This allows the explicit representation of special values used in program logic .",
+      "raw": "This allows the explicit representation of special values used in program logic [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "New features in Python 3.15 include explicit lazy imports following PEP 810 and a new syntax for unpacking in comprehensions according to PEP 798 .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937582,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The standard library now includes a sampling profiler named Tachyon under profiling.sampling, while cProfile has been renamed to profiling.tracing .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964663,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Performance tests show that the speed of Python 3.15 is largely comparable to 3.14, though the experimental JIT achieved a 1.2x boost .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965803,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "By introducing explicit lazy imports following PEP 810, modules can be loaded only when they are actually used, which should massively reduce startup costs for applications with heavy dependencies .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962078,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, the new unpacking syntax in comprehensions according to PEP 798 allows for more concise code .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.9375,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These adjustments suggest that the language is increasingly focused on increasing efficiency in both program execution and writing .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.951613,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python 3.15 introduces five notable features: explicit lazy imports (PEP 810) that defer module execution until first use, a new built-in frozendict (PEP 814) for immutable hashable dictionaries, a built-in sentinel (PEP 661) for unambiguous placeholder values, unpacking inside comprehensions (PEP 798) for flattening nested structures, and Tachyon, a high-frequency sampling profiler (PEP 799) that can attach to running processes and sample up to 1,000,000 times per second .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.863; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.863456,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Highlights include a built-in `sentinel` type, unpacking in comprehensions, `frozendict`, and an explicit option to import modules lazily .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942091,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The release also adds typing and C API improvements .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942804,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python 3.15 brings a new built-in immutable dictionary, explicit lazy imports, unpacking inside comprehensions, a new Sentinel type, a significantly upgraded JIT compiler, better profiling tools, UTF 8 becomes the default encoding, and even improvements to Python's command line experience .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.901714,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The headline features include PEP 798 for unpacking in comprehensions, PEP 829 for package startup files, PEP 799 adding the Tachyon sampling profiler, PEPs 803, 820, and 793 for free-threaded stable ABI, and PEP 831 for frame pointers turned on by default in builds .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.827; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.826873,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Typing gets three changes too: PEPs 728, 747 and 800 .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.922; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.922099,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The experimental JIT compiler, error messages and command-line colors were also improved .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947974,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The UTF-8 change matters most on Windows .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947437,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Code that relied on the old default encoding can switch back with `PYTHONUTF8=0` .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.952; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.952365,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The JIT, a compiler that turns hot Python code into machine code while it runs, is now faster .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.896; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.895646,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The official installers changed too .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.931421,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Windows 64-bit builds now use the tail-calling interpreter, a faster way to run Python's main loop .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.978505,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Linux Compatible puts that gain at 15-20%, and up to 40% for small, long-running pure-Python scripts .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.927; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927058,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The official macOS installers now include free-threading support by default .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974801,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Free threading lets Python run code on several CPU cores at once without the global interpreter lock .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94278,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Main new features include PEP 686 changing the default encoding to UTF-8 .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964056,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 810 introduces explicit lazy imports to speed up startup time, adds the lazy soft keyword, provides the -X lazy_imports command-line option and the PYTHON_LAZY_IMPORTS environment variable, supports functions such as sys.set_lazy_imports(), and allows lazy imports only at module scope .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.892; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.892079,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 814 adds the built-in type frozendict, which is immutable, is not a subclass of dict .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.786; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.786046,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It supports zero-overhead profiling, requires no code modification, can attach to running processes by PID, and provides multiple modes and output formats .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.851; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.851428,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, Python 3.15 improves error messages: AttributeError exceptions provide more helpful suggestions when an object does not have a certain attribute but a similar attribute is available through one of its members .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949155,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The command-line output has richer colors .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935535,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python 3.15 introduces explicit lazy imports, built-in immutable dictionaries, a new sentinel type, unpacking in comprehensions, and improvements to the experimental JIT compiler .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935026,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Explicit Lazy Imports (PEP 810): This allows for significantly faster startup times by deferring the loading of modules until they are actually accessed .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953978,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Immutable Mappings (PEP 814): The introduction of a `frozendict` built-in provides a native way to handle read-only dictionaries, improving memory safety and hashability .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962208,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Sentinel Built-in (PEP 661): A long-awaited feature that standardizes the \"missing value\" pattern .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943356,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unpacking in Comprehensions (PEP 798): Extending the flexibility of list, set, and dict comprehensions .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910196,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "UTF-8 by Default (PEP 686): Removing legacy encoding hurdles across different operating systems .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94931,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "JIT Compiler Optimizations: The Just-In-Time compiler has seen a performance increase of roughly 8\u20139% on x86-64 Linux architectures .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958099,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python 3.15 also removes old modules and APIs such as `sre_compile`, `CGIHTTPRequestHandler` and `typing.ByteString` .",
+      "index": "14",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.892; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.89152,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python 3.15 introduces several changes compared with Python 3.14 .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947726,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Some of the major highlights include explicit lazy imports to defer module loading .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.963667,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A new immutable `frozendict` type .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944648,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unpacking support in comprehensions .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.946754,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A built-in `sentinel` type .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964477,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "UTF-8 as the default encoding .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971616,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Improvements to the experimental JIT compiler .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.919; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.919269,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A dedicated profiling package .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.934; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934255,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "New typing features and improved error messages .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95465,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Major new features include PEP 810: Explicit lazy imports for faster startup times .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.956047,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 814: Add `frozendict` built-in type .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942691,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 661: Add `sentinel` built-in type .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932409,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 798: Unpacking in comprehensions .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.917308,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 686: Python now uses UTF-8 as the default encoding .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948858,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 829: Package startup configuration files .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.580; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.580012,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 799: Tachyon: High frequency statistical sampling profiler .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.763; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.762935,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 799: A dedicated profiling package for organizing Python profiling tools .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.873186,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "More color .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.694; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.693534,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 728: `TypedDict` with typed extra items .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.918; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.918203,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 747: Annotating type forms with `TypeForm` .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.848; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.847878,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 800: Disjoint bases in the type system .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.815; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.815452,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 803, 820, 793: Stable ABI for free-threaded builds and related C API .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.809; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.808789,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 782: A new `PyBytesWriter` C API to create a Python bytes object .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949935,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 788: Protection against finalization in the C API .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910084,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "PEP 831: Frame pointers are enabled by default for improved system-level observability .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.951; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95098,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The JIT (Just-In-Time) compiler, which was introduced experimentally in Python 3.13, has taken a further leap forward in 3.15 .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.947; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947341,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "According to benchmark results, performance improvements in geometric mean have been confirmed at approximately 8-9% on x86-64 Linux environments and 12-13% on AArch64 macOS environments .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.975; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.975108,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In addition to adopting LLVM 21 as a build-time dependency, this speedup is supported by optimizations in register allocation and the introduction of a new trace frontend .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948782,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In particular, a wider range of code paths than before, such as object creation, generators, and overloaded operators, are now targets for the JIT .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.956; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.95576,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Furthermore, for 64-bit Windows binaries, a 'tail-calling interpreter' utilizing new features of MSVC 18 has been adopted, with some cases showing up to a 40% speedup in pure Python scripts .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.966; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965616,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These improvements allow developers to benefit from performance gains simply by migrating to the latest interpreter without rewriting their code .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968964,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The development team is also making flexible policy changes for the sake of stability .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.94321,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The 'Incremental Garbage Collector (GC)', which was introduced experimentally in Python 3.14, has been reverted to the traditional 'Generational GC' in 3.15 .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.972197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "One of the biggest goals of recent Python releases has been performance improvement .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.973898,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python 3.15 introduces several interpreter optimizations that reduce execution overhead and improve runtime efficiency .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.981; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.98083,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even small performance improvements can translate into significant savings at scale .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960197,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python has steadily improved its error reporting, and Python 3.15 takes it further .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968098,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Developers now receive more precise and actionable feedback when exceptions occur .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.980; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.979851,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Better autocomplete .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.970082,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Safer refactoring .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949179,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Improved code readability .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960781,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Stronger static analysis .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958174,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Large codebases especially benefit from these improvements .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965484,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Asynchronous programming is now a core part of modern backend development .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.933392,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Python 3.15 continues improving the asyncio ecosystem .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.987; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.987226,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Among the most important new features in Python 3.15 are delayed imports for faster application startup .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.968; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.968119,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Improved experimental JIT compiler .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939459,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "UTF-8 used by default for text encoding .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971355,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "New data types, such as frozendict and sentinel .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962502,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Advanced tools for identifying performance issues .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.938; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.937645,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Clearer error messages .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.960; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.959537,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Improvements for parallel execution and Python extensions .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.873; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.872743,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Lazy Imports does not guarantee that all applications will be accelerated .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942436,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Results depend on the project architecture and how modules are used .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.957602,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Version 3.15 brings significant optimizations to the experimental Just-In-Time (JIT) compiler .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.982; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.98169,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It aims to speed up the execution of certain code sequences by compiling them at runtime .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.958; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958211,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, a developer can use such an object for configurations or parameter sets that should not be accidentally changed .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.911; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.911356,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The benefits include more predictable application behavior and reduced risk of unintended changes .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942216,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Another novelty is the introduction of the sentinel type .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935507,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This allows the explicit representation of special values used in program logic .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.955; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.955414,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

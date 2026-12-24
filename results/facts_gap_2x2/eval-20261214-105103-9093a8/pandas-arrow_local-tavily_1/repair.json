@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 28,
+    "uncited": 0,
+    "supported": 27,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.964,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 27,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 28,
+    "uncited": 0,
+    "supported": 28,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 28,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Apache Arrow offers broader and better support for data types compared to NumPy, including improved support for dates and times with different precision and sizes .",
+      "after": "Apache Arrow offers broader and better support for data types compared to NumPy, including improved support for dates and times with different precision and sizes [5].",
+      "reason": "The source explicitly states that Arrow offers broader and better support for data types than NumPy, specifically highlighting improved support for dates/times with varying precision and sizes."
+    }
+  ]
+}

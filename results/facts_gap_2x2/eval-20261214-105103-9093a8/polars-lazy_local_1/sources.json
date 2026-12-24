@@ -1,0 +1,110 @@
+[
+ {
+  "title": "api-evangelist/polars",
+  "url": "https://github.com/api-evangelist/polars",
+  "snippet": "Polars — independent third-party profile of a public API surface, by API Evangelist. Polars is a blazingly fast, open-source DataFrame library and query engine written in Rust, with first-party bindings for Python, Rust, Node.js, and R. It provides lazy and eager execution, streaming for larger-than-memory datasets, automatic query optimization, mu\n...\nGitHub - api-evangelist/polars: Polars — independent third-party profile of a public API surface, by API Evangelist. Polars is a blazingly fast, ",
+  "full_content": "Polars — independent third-party profile of a public API surface, by API Evangelist. Polars is a blazingly fast, open-source DataFrame library and query engine written in Rust, with first-party bindings for Python, Rust, Node.js, and R. It provides lazy and eager execution, streaming for larger-than-memory datasets, automatic query optimization, mu\n...\nGitHub - api-evangelist/polars: Polars — independent third-party profile of a public API surface, by API Evangelist. Polars is a blazingly fast, open-source DataFrame library and query engine written in Rust, with first-party bindings for Python, Rust, Node.js, and R. It provides lazy and eager execution, streaming for larger-than-memory datasets, automatic query optimization, mu · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Op\n...\nanother tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date .gitignore .gitignore README.md README.md View all files Repository files navigation Polars About this repository This is not our API. This repository is an independent, third-party profile of a company's publicly available API surface, maintained by API Evangelist . API Evangelist does not operate, host, resell, or support this company's APIs, and is not affiliated wit\n...\nom so your team can see the same surface we did, and we will take the listing down on request while you work through it. Full detail: Where this data comes from Polars is a blazingly fast, open-source DataFrame library and query engine written in Rust, with first-party bindings for Python, Rust, Node.js, and R. It provides lazy and eager execution, streaming for larger-than-memory datasets, automatic query optimization, multi-threading, and the Apache Arrow columnar memory format. Polars Cloud extends the same DataFrame API to managed and on-premise distributed compute with zero code changes. The project is developed by pola-rs and backed by Accel and Bain Capital Ventures. Areas: Company · ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "api-evangelist/polars",
+   "source": "https://github.com/api-evangelist/polars",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "How to show full column width of a Polars dataframe?",
+  "url": "https://stackoverflow.com/questions/75929721/how-to-show-full-column-width-of-a-polars-dataframe",
+  "snippet": "I'm trying to display the full width of column in polars dataframe. Given the following polars dataframe: import polars as pl df = pl.DataFrame({ 'column_1': ['TF-IDF embeddings are done on the initial corpus, with no additional N-Gram representations or further preprocessing', 'In the eager API, the expression is evaluated immediately. The eager API produces results immediately after execution, similar to pandas. The lazy API is similar to Spark, where a plan is formed upon execution of a query",
+  "full_content": "I'm trying to display the full width of column in polars dataframe. Given the following polars dataframe: import polars as pl df = pl.DataFrame({ 'column_1': ['TF-IDF embeddings are done on the initial corpus, with no additional N-Gram representations or further preprocessing', 'In the eager API, the expression is evaluated immediately. The eager API produces results immediately after execution, similar to pandas. The lazy API is similar to Spark, where a plan is formed upon execution of a query, but the plan does not actually access the data until the collect method is called to execute the query in parallel across all CPU cores. In simple terms: Lazy execution means that an expression is not immediately evaluated.'], 'column_2': ['Document clusterings may misrepresent the visualization of document clusterings due to dimensionality reduction (visualization is pleasing for its own sake - rather than for prediction/inference)', 'Polars has two APIs, eager and lazy. In the eager API, the expression is evaluated immediately. The eager API produces results immediately after execution, similar to pandas. The lazy API is similar to Spark, where a plan is formed upon execution of a query, but the plan does not actually access the data until the collect method is called to execute the query in parallel across all CPU cores. In simple terms: Lazy execution means that an expression is not immediately evaluated.'] }) I tried the following: pl.Config.set_fmt_str_lengths = 200 pl.Config.s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "How to show full column width of a Polars dataframe?",
+   "source": "https://stackoverflow.com/questions/75929721/how-to-show-full-column-width-of-a-polars-dataframe",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Qore (programming language)",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Qore_(programming_language)",
+  "snippet": "...Language Reference Manual: Threading\". Docs.qore.org. Archived from the original on 2016-08-13. Retrieved 2016-08-10. ^ \"Program Class\". Qore.org. Archived from the original on 2016-08-13. Retrieved 2016-06-13. ^ \"Modules · qorelanguage/qore Wiki · GitHub\". Github.com. 2016-06-12. Retrieved 2016-08-10. External links Official website Qore Wiki (github.com) Qore for the Perl Programmer (houston.pm.org) openSUSE (software.opensuse.org) NetBSD (ftp.netbsd.org) FreeBSD (portsmon.freebsd.org)...\n.",
+  "full_content": "...Language Reference Manual: Threading\". Docs.qore.org. Archived from the original on 2016-08-13. Retrieved 2016-08-10. ^ \"Program Class\". Qore.org. Archived from the original on 2016-08-13. Retrieved 2016-06-13. ^ \"Modules · qorelanguage/qore Wiki · GitHub\". Github.com. 2016-06-12. Retrieved 2016-08-10. External links Official website Qore Wiki (github.com) Qore for the Perl Programmer (houston.pm.org) openSUSE (software.opensuse.org) NetBSD (ftp.netbsd.org) FreeBSD (portsmon.freebsd.org)...\n...\n , .qtest Website www .qore .org Influenced by Perl , D , C++ , Java Qore is an interpreted , high-level , general-purpose , garbage collected dynamic programming language , featuring support for code embedding and sandboxing with optional strong typing and a focus on fundamental support for multithreading and SMP scalability. Qore is unique because it is an interpreted scripting language with fundamental support for multithreading (meaning more than one part of the same code can run at the same time), and additionally because it features automatic memory management (meaning programmers do not have to allocate and free memory explicitly) while also supporting the RAII idiom with destructors \n...\nQore (programming language) Qore Paradigm multi-paradigm : thread safe / parallel / shared memory , functional , imperative , object-oriented ( class-based ), procedural , functional Designed by David Nichols Developer David Nichols Stable release 1.16.1 / July 2, 2023 ( 2023-07-02 ) Typing discipline Dynamic, Optionally Strong Implementation language C++ , Pthreads OS Cross-platform License MIT License , GNU General Public License , GNU Lesser General Public License Filename extensions .q , .qm , .qtest Website www .qore .org Influenced by Perl , D , C++ , Java Qore is an interpreted , high-level , general-purpose , garbage collected dynamic programming language , featuring support for code\n...\n time), and additionally because it features automatic memory management (meaning programmers do not have to allocate and free memory explicitly) while also supporting the RAII idiom with destructors for scope-based resource management and exception-safe programming . [ 1 ] This is due to Qore's unique prompt collection implementation for garbage collection . Qore Scripts Qore scripts typically have the following extensions: .q : for Qore scripts .qm : for Qore user modules .qtest : for Qore test scripts Executable Qore scripts on Unix-like operating systems will typically start with a hashbang to specify the filename of the interpreter as follows: #!/usr/bin/env qore Syntax Qore syntax is s",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Qore (programming language)",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Qore_(programming_language)",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Robinishear/golang-fundamentals",
+  "url": "https://github.com/Robinishear/golang-fundamentals",
+  "snippet": "A hands-on Go (Golang) learning repository covering core programming fundamentals, memory management, interfaces, polymorphism, dependency injection, and modular software architecture through practical examples.\n...\nGitHub - Robinishear/golang-fundamentals: A hands-on Go (Golang) learning repository covering core programming fundamentals, memory management, interfaces, polymorphism, dependency injection, and modular software architecture through practical examples. · GitHub Skip to content You s",
+  "full_content": "A hands-on Go (Golang) learning repository covering core programming fundamentals, memory management, interfaces, polymorphism, dependency injection, and modular software architecture through practical examples.\n...\nGitHub - Robinishear/golang-fundamentals: A hands-on Go (Golang) learning repository covering core programming fundamentals, memory management, interfaces, polymorphism, dependency injection, and modular software architecture through practical examples. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 41 Commits 41 Commits Folders and files Name Name Last commit message Last commit date\n...\neter in a function definition. No Unused Imports or Variables: The Go compiler strictly enforces clean code — any unreferenced import or variable will trigger a compilation error. Made with ❤️ for Golang Developers. Happy Coding! About A hands-on Go (Golang) learning repository covering core programming fundamentals, memory management, interfaces, polymorphism, dependency injection, and modular software architecture through practical examples. Topics concurrency dependency-injection design-patterns go go-basics go-learning go-programming golang golang-fundamentals interfaces learn-go pointers polymorphism programming slices software-architecture structs Resources Readme Activity Stars 5 star\n...\nariable will trigger a compilation error. Made with ❤️ for Golang Developers. Happy Coding! About A hands-on Go (Golang) learning repository covering core programming fundamentals, memory management, interfaces, polymorphism, dependency injection, and modular software architecture through practical examples. Topics concurrency dependency-injection design-patterns go go-basics go-learning go-programming golang golang-fundamentals interfaces learn-go pointers polymorphism programming slices software-architecture structs Resources Readme Activity Stars 5 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Robinishear/golang-fundamentals",
+   "source": "https://github.com/Robinishear/golang-fundamentals",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Windows Fundamentals for Legacy PCs",
+  "url": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Windows_Fundamentals_for_Legacy_PCs",
+  "snippet": "...Pocket PC 2000 Pocket PC 2002 Mobile 2003 Mobile 5.0 Mobile 6.0 Mobile 6.1 Mobile 6.5 Windows Phone Phone 7 Phone 8 Phone 8.1 10 Mobile Cancelled Cairo Nashville Neptune Odyssey 10X Related Development 95 XP Vista Editions XP Vista 7 8 10 11 New features XP Vista 7 8 10 11 Removed features XP Vista 7 8 10 11 Version history Phone 10 10 Mobile 11 Version comparison Vista and XP Criticism XP Vista 10 Windows for Pen Computing Microsoft Plus! Microsoft PowerToys Windows Server Essentials Categor",
+  "full_content": "...Pocket PC 2000 Pocket PC 2002 Mobile 2003 Mobile 5.0 Mobile 6.0 Mobile 6.1 Mobile 6.5 Windows Phone Phone 7 Phone 8 Phone 8.1 10 Mobile Cancelled Cairo Nashville Neptune Odyssey 10X Related Development 95 XP Vista Editions XP Vista 7 8 10 11 New features XP Vista 7 8 10 11 Removed features XP Vista 7 8 10 11 Version history Phone 10 10 Mobile 11 Version comparison Vista and XP Criticism XP Vista 10 Windows for Pen Computing Microsoft Plus! Microsoft PowerToys Windows Server Essentials Category...\n...\ner 2003 Windows Mobile 2003 Windows Mobile 5.0 Windows Fundamentals for Legacy PCs (\" WinFLP \") is a thin client release of the Windows NT operating system developed by Microsoft [ 4 ] and optimized for older, less powerful hardware . It was released on July 8, 2006, nearly two years after its Windows XP SP2 counterpart was released in August 2004, and is not marketed as a full-fledged general purpose operating system, although it is functionally able to perform most of the tasks generally associated with one. It includes only certain functionality for local workloads such as security, management, document viewing related tasks and the .NET Framework. It is designed to work as a client–serve\n...\nWindows Fundamentals for Legacy PCs Windows Fundamentals for Legacy PCs Version of the Windows NT operating system Windows Fundamentals for Legacy PCs desktop, showing start menu and \"About Windows\" dialog box Developer Microsoft Source model Closed-source Source-available (through Shared Source Initiative ) Released to manufacturing July 8, 2006 ( 2006-07-08 ) Final release 5.1.2600.5512 Service Pack 3 (SP3) / October 7, 2008 ( 2008-10-07 ) [ 1 ] Supported platforms IA-32 Kernel type Hybrid kernel License Proprietary commercial software Succeeded by Windows Thin PC [ 2 ] Official website web .archive .org /web /20100329083828 /http: //www .microsoft .com /licensing /software-assurance /fund\n...\niated with one. It includes only certain functionality for local workloads such as security, management, document viewing related tasks and the .NET Framework. It is designed to work as a client–server solution with RDP clients or other third party clients such as Citrix ICA . Windows Fundamentals for Legacy PCs reached end of support on April 8, 2014, along with most other Windows XP editions . History Windows Fundamentals for Legacy PCs was originally announced with the code name \" Eiger \" on 12 May 2005. [ 5 ] [ 6 ] [ 7 ] (\" Mönch \" was announced as a potential follow-up project at about the same time. [ 8 ] ) The name \"Windows Fundamentals for Legacy PCs\" appeared in a press release in S",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Windows Fundamentals for Legacy PCs",
+   "source": "http://127.0.0.1:8090/content/wikipedia_en_all_nopic_2026-06/Windows_Fundamentals_for_Legacy_PCs",
+   "engine": "kiwix:wikipedia_en_all_nopic_2026-06",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "ANSANJAY/MemoryLayoutofLinuxProcess",
+  "url": "https://github.com/ANSANJAY/MemoryLayoutofLinuxProcess",
+  "snippet": "A comprehensive guide exploring Linux's memory management and process memory layout. Navigate through fundamentals of memory allocation, virtual memory basics, and delve into intricate memory layouts of Linux processes\n...\nGitHub - ANSANJAY/MemoryLayoutofLinuxProcess: A comprehensive guide exploring Linux's memory management and process memory layout. Navigate through fundamentals of memory allocation, virtual memory basics, and delve into intricate memory layouts of Linux processes · GitHub Ski",
+  "full_content": "A comprehensive guide exploring Linux's memory management and process memory layout. Navigate through fundamentals of memory allocation, virtual memory basics, and delve into intricate memory layouts of Linux processes\n...\nGitHub - ANSANJAY/MemoryLayoutofLinuxProcess: A comprehensive guide exploring Linux's memory management and process memory layout. Navigate through fundamentals of memory allocation, virtual memory basics, and delve into intricate memory layouts of Linux processes · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 6 Commits 6 Commits Folders and files Name Name Last commit message Last co\n...\n2_Virtual Memory Memory Basics.md An introduction to virtual memory in Linux, examining its necessity, working, and interaction with physical memory. This document aims to ground you in the basics of memory functionality within an operating system. 3_Memory_layout.md An in-depth look at the memory layout of a Linux process. Understand the various segments like the heap, stack, text, and data sections, and how they collectively manage and store data during process execution. LICENSE Contains the license information for this documentation and repository, ensuring that the intellectual property is protected and usage guidelines are clear. README.md You are here! This file provides an overview o\n...\nlicense information for this documentation and repository, ensuring that the intellectual property is protected and usage guidelines are clear. README.md You are here! This file provides an overview of the repository and directs you to various bits of documentation to navigate through the topic effortlessly. How to Use Begin with \" 1_Memory Management in Linux.md \" to grasp the overall memory management concepts in Linux. Proceed to \" 2_Virtual Memory Memory Basics.md \" to solidify your foundational understanding of virtual memory. Explore \" 3_Memory_layout.md \" to delve into the practical aspects and visual illustrations of Linux process memory layout. Ensure to abide by the LICENSE terms w",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ANSANJAY/MemoryLayoutofLinuxProcess",
+   "source": "https://github.com/ANSANJAY/MemoryLayoutofLinuxProcess",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ }
+]

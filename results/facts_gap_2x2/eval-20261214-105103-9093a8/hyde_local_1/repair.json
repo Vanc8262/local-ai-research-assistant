@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 21,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.952,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 21,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 20,
+    "uncited": 0,
+    "supported": 20,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "HyDE is described as a retrieval method that uses \"fake\" documents to improve the answers of large language models and Retrieval-Augmented Generation (RAG) systems .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.31, confidence 0.10); The passage explicitly defines HyDE as a retrieval method using 'fake' documents to improve LLM answers, matching the claim."
+    }
+  ]
+}

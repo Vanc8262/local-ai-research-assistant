@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 3,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.643,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 12,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 10,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "Document Length Normalization: It adjusts for the fact that longer documents tend to contain more words (and potentially more term occurrences) by factoring in the document's length relative to the average document length in the corpus .",
+      "after": "**Document Length Normalization:** It adjusts for the fact that longer documents tend to contain more words (and potentially more term occurrences) by factoring in the document's length relative to the average document length in the corpus [4].",
+      "reason": "The passage explicitly defines the variables for document length and average document length used in the BM25 formula, confirming the claim."
+    },
+    {
+      "action": "removed",
+      "before": "It determines how quickly the term frequency contribution reaches a ceiling (saturation point) as the number of occurrences of a query term in a document increases .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The text explicitly states that parameter k1 determines how quickly term frequency saturates.; The passages discuss estimating a term-specific k1 parameter for BM25 but do not mention saturation points or ceilings for term frequency contributions.; The sources describe the sub-linear term frequency formula and the saturation parameter k1 but do not explicitly state that the claim defines the specific mechanism for determining how quickly the contribution reaches a ceiling."
+    },
+    {
+      "action": "removed",
+      "before": "A higher $k_1$ value means that term frequency continues to heavily influence the score even with high repetition, whereas a lower value causes term frequency saturation to happen much more quickly, limiting the scoring advantage of repetitive keyword stuffing.",
+      "after": "",
+      "reason": "The provided text discusses setting k1 as term-specific but does not contain the specific claims about how different k1 values affect term frequency saturation rates or keyword stuffing advantages.; The provided passages describe the experimental setup and data sources but do not contain the specific analysis or conclusion regarding how k1 values affect term frequency influence or saturation."
+    },
+    {
+      "action": "removed",
+      "before": "When $b = 1$, full document length normalization is applied (heavily penalizing long documents that dilute term relevance), whereas when $b = 0$, document length normalization is completely disabled .",
+      "after": "",
+      "reason": "The provided passages discuss BM25+, BM25F, and historical context but do not mention the specific behavior of the parameter b=1 or b=0 regarding length normalization."
+    },
+    {
+      "action": "removed",
+      "before": "Intermediate values scale this effect, making BM25 robust when searching across datasets with widely varying document lengths (such as short-text e-commerce catalogs versus long articles) .",
+      "after": "",
+      "reason": "The source confirms BM25 adapts to varying document types via length normalization but does not explicitly mention 'Intermediate values' scaling the effect.; The source argues that default BM25 parameters are miscalibrated for short-text catalogs and requires tuning, which contradicts the claim that intermediate values make BM25 robust across varying lengths.; The passages confirm that tunable parameters adapt BM25 for varying document lengths but do not provide specific citations or quantitative evidence supporting the claim about 'intermediate values' specifically making it robust when searching across both short-text catalogs and long articles simultaneously."
+    }
+  ]
+}

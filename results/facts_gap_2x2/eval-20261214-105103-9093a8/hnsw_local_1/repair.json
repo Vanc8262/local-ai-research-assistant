@@ -1,0 +1,58 @@
+{
+  "before": {
+    "claims": 14,
+    "uncited": 0,
+    "supported": 10,
+    "partial": 3,
+    "unsupported": 1,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.714,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 13,
+    "uncited": 0,
+    "supported": 13,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 13,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "Each vector in the index acts as a node connected to its nearest neighbors by bidirectional edges, forming a navigable graph where nodes are linked at different scales .",
+      "after": "Each vector is a node connected to its nearest neighbors by bidirectional edges, forming a navigable graph [1].",
+      "reason": "the decider doubts it (p 0.26, confidence 0.17); The source explicitly states that each vector is a node connected to its nearest neighbors by bidirectional edges to form a navigable graph."
+    },
+    {
+      "action": "rewritten",
+      "before": "The index incrementally builds a multi-layer structure consisting of hierarchical sets of proximity graphs representing nested subsets of stored elements .",
+      "after": "The index incrementally builds a multi-layer structure consisting from hierarchical sets of proximity graphs representing nested subsets of stored elements [2].",
+      "reason": "The source confirms the incremental construction of a multi-layer structure with hierarchical proximity graphs for nested subsets, but uses 'consisting from' instead of 'consisting of'."
+    },
+    {
+      "action": "removed",
+      "before": "While the graph topology is used to traverse the space, similarity between vectors is measured using user-specified distance metrics like cosine or Euclidean distance rather than being inherent to the graph structure itself .",
+      "after": "",
+      "reason": "The provided text is a question asking for definitions and does not contain the statement that similarity is measured using user-specified metrics rather than the graph structure."
+    },
+    {
+      "action": "cited",
+      "before": "Each historical query traverses exactly the graph of its target version, which requires that version's topology rather than just the visible vectors .",
+      "after": "Each historical query traverses exactly the graph of its target version, which requires that version's topology rather than just the visible vectors [4].",
+      "reason": "The source explicitly states that queries traverse the specific graph topology of their target version."
+    }
+  ]
+}

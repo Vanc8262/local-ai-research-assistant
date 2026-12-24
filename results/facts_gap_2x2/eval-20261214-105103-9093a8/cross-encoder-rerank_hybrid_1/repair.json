@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 12,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.917,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 29,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 1,
+    "decider_errors": 0,
+    "decider_calls": 29,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Higher Precision: Production deployments and benchmarks consistently show that adding a cross-encoder improves retrieval precision (such as NDCG@10, MAP@10, and MRR@10) by roughly 15% to 48%, acting as the single highest-precision-per-unit-compute upgrade a pipeline can adopt .",
+      "after": "",
+      "reason": "its rewrite failed too: The source confirms the lower end of the precision improvement range (15%) and the specific metric 'precision', but contradicts the claim by stating the upper limit is 30% rather than 48%, and omits the mention of NDCG@10, MAP@10, and MRR@10.; The source confirms the specific precision improvement percentages and metrics but does not contain the text describing the addition as the 'single highest-precision-per-unit-compute upgrade'.; source does not mention 15%, 48%; The passage confirms that adding a reranker contributes the largest increment to precision improvement, supporting the claim about high precision gains.; The source confirms significant precision improvements but explicitly states the 15% to 48% range is not universal and notes the typical uplift is 5 to 20 points, contradicting the claim's specific lower bound.; The source confirms double-digit gains but does not verify the specific '15% to 48%' range or the claim about it being the single highest-precision-per-unit-compute upgrade.; The source confirms the improvement range for NDCG@10 but does not mention MAP@10, MRR@10, or the 15% to 48% figure.; Source 2 supports the specific metric improvements (15–48%) and Source 3 supports the 'highest-precision-per-unit-compute' description, but neither source explicitly lists all three specific metrics (NDCG@10, MAP@10, and MRR@10) together in a single statement supporting the claim's enumeration."
+    }
+  ]
+}

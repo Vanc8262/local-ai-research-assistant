@@ -1,0 +1,165 @@
+{
+  "summary": {
+    "statements": 6,
+    "cited": 6,
+    "uncited": 0,
+    "supported": 5,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.167,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Both GPTQ and AWQ are popular post-training weight-only quantization (PTQ) methods used to reduce the memory and computational costs of large language model (LLM) inference by mapping weights onto a fixed 4-bit grid using techniques like scaling, clipping, or error compensation .",
+      "raw": "Both GPTQ and AWQ are popular post-training weight-only quantization (PTQ) methods used to reduce the memory and computational costs of large language model (LLM) inference by mapping weights onto a fixed 4-bit grid using techniques like scaling, clipping, or error compensation [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "GPTQ is a one-shot weight quantization method that relies on approximate second-order information (Hessian matrices) to compensate for quantization errors .",
+      "raw": "**GPTQ** is a one-shot weight quantization method that relies on approximate second-order information (Hessian matrices) to compensate for quantization errors [5].",
+      "citations": [
+        "5"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "AWQ (Activation-aware Weight Quantization) is based on the observation that not all weights are equally important; protecting just 1% of salient weights can dramatically reduce quantization error .",
+      "raw": "**AWQ (Activation-aware Weight Quantization)** is based on the observation that not all weights are equally important; protecting just 1% of salient weights can dramatically reduce quantization error [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike methods that assume inputs are identically distributed or rely purely on weight magnitudes, AWQ observes the *input activations* rather than the weights themselves to find the optimal per-channel scaling factors that protect these salient parameters .",
+      "raw": "Unlike methods that assume inputs are identically distributed or rely purely on weight magnitudes, AWQ observes the *input activations* rather than the weights themselves to find the optimal per-channel scaling factors that protect these salient parameters [3, 4].",
+      "citations": [
+        "3",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "AWQ does not rely on backpropagation or complex reconstruction algorithms; instead, it searches for optimal per-channel scaling based on activation magnitudes, which helps preserve the model's generalization capabilities across different domains and modalities without overfitting to a specific calibration set .",
+      "raw": "AWQ does not rely on backpropagation or complex reconstruction algorithms; instead, it searches for optimal per-channel scaling based on activation magnitudes, which helps preserve the model's generalization capabilities across different domains and modalities without overfitting to a specific calibration set [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For instance, implementations with reorder-free online dequantization allow AWQ to achieve notable speedups (such as 1.45x faster than GPTQ in certain configurations) .",
+      "raw": "For instance, implementations with reorder-free online dequantization allow AWQ to achieve notable speedups (such as 1.45x faster than GPTQ in certain configurations) [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Both GPTQ and AWQ are popular post-training weight-only quantization (PTQ) methods used to reduce the memory and computational costs of large language model (LLM) inference by mapping weights onto a fixed 4-bit grid using techniques like scaling, clipping, or error compensation .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.867; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.866934,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "GPTQ is a one-shot weight quantization method that relies on approximate second-order information (Hessian matrices) to compensate for quantization errors .",
+      "index": "5",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.102 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.101853,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "AWQ (Activation-aware Weight Quantization) is based on the observation that not all weights are equally important; protecting just 1% of salient weights can dramatically reduce quantization error .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964559,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike methods that assume inputs are identically distributed or rely purely on weight magnitudes, AWQ observes the *input activations* rather than the weights themselves to find the optimal per-channel scaling factors that protect these salient parameters .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.705; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.704708,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike methods that assume inputs are identically distributed or rely purely on weight magnitudes, AWQ observes the *input activations* rather than the weights themselves to find the optimal per-channel scaling factors that protect these salient parameters .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.738; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.738261,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "AWQ does not rely on backpropagation or complex reconstruction algorithms; instead, it searches for optimal per-channel scaling based on activation magnitudes, which helps preserve the model's generalization capabilities across different domains and modalities without overfitting to a specific calibration set .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.925; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925138,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For instance, implementations with reorder-free online dequantization allow AWQ to achieve notable speedups (such as 1.45x faster than GPTQ in certain configurations) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935825,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

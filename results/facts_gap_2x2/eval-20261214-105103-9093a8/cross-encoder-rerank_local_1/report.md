@@ -1,0 +1,22 @@
+# What does a cross-encoder reranker add to a retrieval pipeline?
+
+Rerankers, typically cross-encoders, are often used to re-score the documents retrieved by cheaper initial IR systems because they are assumed to be more effective despite being expensive [1]. However, experiments reveal a surprising trend where the best existing rerankers provide diminishing returns when scoring progressively more documents and actually degrade quality beyond a certain limit [1]. In fact, in this setting, rerankers can frequently assign high scores to documents with no lexical or semantic overlap with the query [1]. Cross-encoder rerankers are hard to distinguish when it comes to re-rerank SPLADE on MS MARCO [2]. Observations shift in the out-of-domain scenario, where both the type of model and the number of documents to re-rank have an impact on effectiveness [2]. Traditional cross-encoders remain very competitive even though GPT-4 demonstrates impressive zero-shot performance [2]. Unlike traditional fact-based retrieval, rationale-based retrieval typically necessitates cross-encoding of query-document pairs using large language models, incurring substantial computational costs [3]. Rabtriever optimizes the teacher's quadratic complexity on the document length to linear, verified both theoretically and empirically [3]. Our findings indicate that cross-encoder re-rankers can efficiently be improved without additional computational burden and extra steps in the pipeline by explicitly adding the output of the first-stage ranker to the model input [4]. Point-of-Interest (POI) reranking in local search must model query-conditioned tradeoffs among lexical semantics, geospatial proximity, and numerical quality signals such as rating and review count, while remaining practical under real-time serving constraints [5]. H2CE then applies a two-stage architecture: Stage 1 scores all candidates pointwise for scalable filtering, and Stage 2 performs head-to-head pairwise comparison among the top-$K$ candidates with Copeland aggregation, making fine-grained relative tradeoffs explicit while reducing pairwise cost from O(N^2) to O(N+K(K-1)) [5]. Retrieval-augmented generation commonly serves separate models for reranking and answering, duplicating model residency and passage processing [6]. Glance achieves nDCG@10 of 0.741 on SciFact and 0.345 on NFCorpus, compared with 0.721 and 0.326 for bge-reranker-v2-m3 [6]. In a scaling study, reranking quality keeps rising up to 200 candidates (43k tokens) scored from one shared prefill, where it exceeds the cross-encoder by 0.058 nDCG@10 [6]. In many RAG setups, the initial embedding search often combined with Okapi BM25 retrieval and ranking is used as a TF-IDF based fast filtering stage to quickly narrow down the top-K candidate set from a large corpus [7]. This initial stage helps remove obviously irrelevant chunks before the more expensive reranking stage often employing a cross-encoder transformer [7]. Even in a small corpus, the BM25 ranking stage can serve as an extra filter with low false-negatives high recall performance to boost accuracy by discarding clearly irrelevant chunks before the more expensive rerank [7].
+
+## Sources
+
+[1] Drowning in Documents: Consequences of Scaling Reranker Inference  
+    https://huggingface.co/papers/2411.11767
+[2] A Thorough Comparison of Cross-Encoders and LLMs for Reranking SPLADE  
+    https://huggingface.co/papers/2403.10407
+[3] Efficient Rationale-based Retrieval: On-policy Distillation from Generative Rerankers based on JEPA  
+    http://arxiv.org/abs/2604.23336v3
+[4] Injecting the BM25 Score as Text Improves BERT-Based Re-rankers  
+    https://huggingface.co/papers/2301.09728
+[5] H2CE: Modeling Geo-Semantic Interactions for POI Reranking with Heterogeneous Two-Stage Cross-Encoders  
+    http://arxiv.org/abs/2610.11277v1
+[6] Glance: The Generator Is Its Own Reranker  
+    http://arxiv.org/abs/2610.40454v1
+[7] In RAG on a single document, use only reranker?  
+    http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/48286/in-rag-on-a-single-document-use-only-reranker
+[8] Can we use a pre trained Encoder (BERT, XLM ) with a Decoder (GPT, Transformer-XL) to build a Chatbot instead of Language Translation?  
+    http://127.0.0.1:8090/content/ai.stackexchange.com_en_all_2026-10/questions/21811/can-we-use-a-pre-trained-encoder-bert-xlm-with-a-decoder-gpt-transformer-xl-to

@@ -1,0 +1,815 @@
+{
+  "summary": {
+    "statements": 20,
+    "cited": 20,
+    "uncited": 0,
+    "supported": 15,
+    "not_supported": 5,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.25,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "BM25 (short for Best Matching 25) is a ranking function and probabilistic retrieval algorithm used by search engines and information retrieval systems to estimate the relevance of documents to a given search query .",
+      "raw": "BM25 (short for Best Matching 25) is a ranking function and probabilistic retrieval algorithm used by search engines and information retrieval systems to estimate the relevance of documents to a given search query [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Developed as part of the Okapi retrieval systems, it remains a production-standard algorithm over three decades after its introduction .",
+      "raw": "Developed as part of the Okapi retrieval systems, it remains a production-standard algorithm over three decades after its introduction [2, 8].",
+      "citations": [
+        "2",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The BM25 algorithm calculates a relevance score by summing scores for each query term, combining Inverse Document Frequency (IDF) with a non-linear term frequency (TF) component that features built-in document length normalization .",
+      "raw": "The BM25 algorithm calculates a relevance score by summing scores for each query term, combining Inverse Document Frequency (IDF) with a non-linear term frequency (TF) component that features built-in document length normalization [2, 3, 9].",
+      "citations": [
+        "2",
+        "3",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "$$\\text{score}(D, Q) = \\sum \\text{IDF}(q_i) \\cdot \\frac{f(q_i, D) \\cdot (k_1 + 1)}{f(q_i, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{|D|}{\\text{avgdl}}\\right)}$$",
+      "raw": "$$\\text{score}(D, Q) = \\sum \\text{IDF}(q_i) \\cdot \\frac{f(q_i, D) \\cdot (k_1 + 1)}{f(q_i, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{|D|}{\\text{avgdl}}\\right)}$$ [7]",
+      "citations": [
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "where $f(q_i, D)$ is the term frequency, $|D|$ is the document length, and $\\text{avgdl}$ is the average document length across the corpus .",
+      "raw": "where $f(q_i, D)$ is the term frequency, $|D|$ is the document length, and $\\text{avgdl}$ is the average document length across the corpus [2, 9].",
+      "citations": [
+        "2",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "BM25\u2019s behavior is primarily governed by two tunable hyperparameters, $k_1$ and $b$, which allow the algorithm to be customized for specific domains and document collections .",
+      "raw": "BM25\u2019s behavior is primarily governed by two tunable hyperparameters, $k_1$ and $b$, which allow the algorithm to be customized for specific domains and document collections [1, 9].",
+      "citations": [
+        "1",
+        "9"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it controls: The $k_1$ parameter controls how quickly the term frequency (TF) component saturates .",
+      "raw": "**What it controls:** The $k_1$ parameter controls how quickly the term frequency (TF) component saturates [1, 6].",
+      "citations": [
+        "1",
+        "6"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Mechanism: Instead of allowing a raw, linear count where a term appearing 100 times scores 100 times higher than a term appearing once, BM25 applies a non-linear saturation curve .",
+      "raw": "**Mechanism:** Instead of allowing a raw, linear count where a term appearing 100 times scores 100 times higher than a term appearing once, BM25 applies a non-linear saturation curve [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The $k_1$ parameter determines the slope and ceiling of this saturation .",
+      "raw": "The $k_1$ parameter determines the slope and ceiling of this saturation [1, 4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Higher values (e.g., 1.2 to 2.0 or higher): Slower saturation .",
+      "raw": "**Higher values (e.g., 1.2 to 2.0 or higher):** Slower saturation [1][4][9].",
+      "citations": [
+        "1",
+        "4",
+        "9"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additional occurrences of a term continue to contribute meaningfully to the score for a longer time, making the system more sensitive to term repetition .",
+      "raw": "Additional occurrences of a term continue to contribute meaningfully to the score for a longer time, making the system more sensitive to term repetition [1, 4, 9].",
+      "citations": [
+        "1",
+        "4",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The score flattens almost immediately, meaning that a term appearing a few times yields nearly the same weight as if it appeared dozens of times, effectively preventing keyword stuffing .",
+      "raw": "The score flattens almost immediately, meaning that a term appearing a few times yields nearly the same weight as if it appeared dozens of times, effectively preventing keyword stuffing [4, 12].",
+      "citations": [
+        "4",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "At $k_1 = 0$: Term frequency is completely ignored, reducing the evaluation to a binary \"contains the term or not\" based purely on term rarity (IDF) .",
+      "raw": "**At $k_1 = 0$:** Term frequency is completely ignored, reducing the evaluation to a binary \"contains the term or not\" based purely on term rarity (IDF) [2, 4, 11].",
+      "citations": [
+        "2",
+        "4",
+        "11"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "What it controls: The $b$ parameter controls the strength of document length normalization, dictating how heavily longer documents are penalized .",
+      "raw": "**What it controls:** The $b$ parameter controls the strength of document length normalization, dictating how heavily longer documents are penalized [1, 6, 9].",
+      "citations": [
+        "1",
+        "6",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Mechanism: Longer documents naturally accumulate higher term frequencies simply by virtue of being longer, which can give them an unfair advantage .",
+      "raw": "**Mechanism:** Longer documents naturally accumulate higher term frequencies simply by virtue of being longer, which can give them an unfair advantage [2, 7].",
+      "citations": [
+        "2",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "$b = 1.0$ (Full Normalization): Applies maximum normalization .",
+      "raw": "**$b = 1.0$ (Full Normalization):** Applies maximum normalization [4][7][9].",
+      "citations": [
+        "4",
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Longer documents are heavily penalized under the assumption that their higher term counts are merely a side effect of their length .",
+      "raw": "Longer documents are heavily penalized under the assumption that their higher term counts are merely a side effect of their length [4, 7, 9].",
+      "citations": [
+        "4",
+        "7",
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "$b = 0.0$ (No Normalization): Disables length normalization entirely, treating documents of vastly different sizes (such as a 100-word text and a 10,000-word document) equally regarding length .",
+      "raw": "**$b = 0.0$ (No Normalization):** Disables length normalization entirely, treating documents of vastly different sizes (such as a 100-word text and a 10,000-word document) equally regarding length [4, 7, 9, 11].",
+      "citations": [
+        "4",
+        "7",
+        "9",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Common Defaults: Most implementations use a default of $b = 0.75$, which provides a moderate, generally effective balance across most text corpora .",
+      "raw": "**Common Defaults:** Most implementations use a default of $b = 0.75$, which provides a moderate, generally effective balance across most text corpora [1, 3, 5].",
+      "citations": [
+        "1",
+        "3",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Domain-specific adjustments (such as lower $b$ for short texts like tweets, or higher $b$ for lengthy legal documents) can further optimize retrieval performance .",
+      "raw": "Domain-specific adjustments (such as lower $b$ for short texts like tweets, or higher $b$ for lengthy legal documents) can further optimize retrieval performance [12].",
+      "citations": [
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "BM25 (short for Best Matching 25) is a ranking function and probabilistic retrieval algorithm used by search engines and information retrieval systems to estimate the relevance of documents to a given search query .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.801; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.801462,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Developed as part of the Okapi retrieval systems, it remains a production-standard algorithm over three decades after its introduction .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.058 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.057645,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Developed as part of the Okapi retrieval systems, it remains a production-standard algorithm over three decades after its introduction .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939411,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The BM25 algorithm calculates a relevance score by summing scores for each query term, combining Inverse Document Frequency (IDF) with a non-linear term frequency (TF) component that features built-in document length normalization .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack BM25",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.421936,
+      "missing": [
+        "BM25"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The BM25 algorithm calculates a relevance score by summing scores for each query term, combining Inverse Document Frequency (IDF) with a non-linear term frequency (TF) component that features built-in document length normalization .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.256; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.256453,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The BM25 algorithm calculates a relevance score by summing scores for each query term, combining Inverse Document Frequency (IDF) with a non-linear term frequency (TF) component that features built-in document length normalization .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.909; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908701,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$$\\text{score}(D, Q) = \\sum \\text{IDF}(q_i) \\cdot \\frac{f(q_i, D) \\cdot (k_1 + 1)}{f(q_i, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{|D|}{\\text{avgdl}}\\right)}$$",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.725; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.725346,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "where $f(q_i, D)$ is the term frequency, $|D|$ is the document length, and $\\text{avgdl}$ is the average document length across the corpus .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack q_i",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.899934,
+      "missing": [
+        "q_i"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "where $f(q_i, D)$ is the term frequency, $|D|$ is the document length, and $\\text{avgdl}$ is the average document length across the corpus .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.906373,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BM25\u2019s behavior is primarily governed by two tunable hyperparameters, $k_1$ and $b$, which allow the algorithm to be customized for specific domains and document collections .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947837,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "BM25\u2019s behavior is primarily governed by two tunable hyperparameters, $k_1$ and $b$, which allow the algorithm to be customized for specific domains and document collections .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947184,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it controls: The $k_1$ parameter controls how quickly the term frequency (TF) component saturates .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.870509,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it controls: The $k_1$ parameter controls how quickly the term frequency (TF) component saturates .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.895533,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mechanism: Instead of allowing a raw, linear count where a term appearing 100 times scores 100 times higher than a term appearing once, BM25 applies a non-linear saturation curve .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.959; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.958822,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The $k_1$ parameter determines the slope and ceiling of this saturation .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.504168,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The $k_1$ parameter determines the slope and ceiling of this saturation .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.637269,
+      "missing": [
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Higher values (e.g., 1.2 to 2.0 or higher): Slower saturation .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.162 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.161661,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Higher values (e.g., 1.2 to 2.0 or higher): Slower saturation .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.183 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.18285,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Higher values (e.g., 1.2 to 2.0 or higher): Slower saturation .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.210 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.210295,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additional occurrences of a term continue to contribute meaningfully to the score for a longer time, making the system more sensitive to term repetition .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.193 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.193014,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additional occurrences of a term continue to contribute meaningfully to the score for a longer time, making the system more sensitive to term repetition .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.908; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.908433,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additional occurrences of a term continue to contribute meaningfully to the score for a longer time, making the system more sensitive to term repetition .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.081 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.081477,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The score flattens almost immediately, meaning that a term appearing a few times yields nearly the same weight as if it appeared dozens of times, effectively preventing keyword stuffing .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.838; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.838371,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The score flattens almost immediately, meaning that a term appearing a few times yields nearly the same weight as if it appeared dozens of times, effectively preventing keyword stuffing .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.678; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.677874,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At $k_1 = 0$: Term frequency is completely ignored, reducing the evaluation to a binary \"contains the term or not\" based purely on term rarity (IDF) .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack contains the term or not, k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.839457,
+      "missing": [
+        "contains the term or not",
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At $k_1 = 0$: Term frequency is completely ignored, reducing the evaluation to a binary \"contains the term or not\" based purely on term rarity (IDF) .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack contains the term or not, k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.96375,
+      "missing": [
+        "contains the term or not",
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "At $k_1 = 0$: Term frequency is completely ignored, reducing the evaluation to a binary \"contains the term or not\" based purely on term rarity (IDF) .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack contains the term or not, k_1",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.738778,
+      "missing": [
+        "contains the term or not",
+        "k_1"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it controls: The $b$ parameter controls the strength of document length normalization, dictating how heavily longer documents are penalized .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.943481,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it controls: The $b$ parameter controls the strength of document length normalization, dictating how heavily longer documents are penalized .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.920; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.920365,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "What it controls: The $b$ parameter controls the strength of document length normalization, dictating how heavily longer documents are penalized .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.942; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.941548,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mechanism: Longer documents naturally accumulate higher term frequencies simply by virtue of being longer, which can give them an unfair advantage .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.713; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.71256,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Mechanism: Longer documents naturally accumulate higher term frequencies simply by virtue of being longer, which can give them an unfair advantage .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.476; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.476005,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$b = 1.0$ (Full Normalization): Applies maximum normalization .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.555; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.554855,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$b = 1.0$ (Full Normalization): Applies maximum normalization .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928983,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$b = 1.0$ (Full Normalization): Applies maximum normalization .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.715; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.71512,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Longer documents are heavily penalized under the assumption that their higher term counts are merely a side effect of their length .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948996,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Longer documents are heavily penalized under the assumption that their higher term counts are merely a side effect of their length .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.863691,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Longer documents are heavily penalized under the assumption that their higher term counts are merely a side effect of their length .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.902; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.901753,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$b = 0.0$ (No Normalization): Disables length normalization entirely, treating documents of vastly different sizes (such as a 100-word text and a 10,000-word document) equally regarding length .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 100-word, 10000-word",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.809508,
+      "missing": [
+        "100-word",
+        "10000-word"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$b = 0.0$ (No Normalization): Disables length normalization entirely, treating documents of vastly different sizes (such as a 100-word text and a 10,000-word document) equally regarding length .",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.919; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.91919,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$b = 0.0$ (No Normalization): Disables length normalization entirely, treating documents of vastly different sizes (such as a 100-word text and a 10,000-word document) equally regarding length .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 100-word, 10000-word",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.865938,
+      "missing": [
+        "100-word",
+        "10000-word"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "$b = 0.0$ (No Normalization): Disables length normalization entirely, treating documents of vastly different sizes (such as a 100-word text and a 10,000-word document) equally regarding length .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.852; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.852193,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Common Defaults: Most implementations use a default of $b = 0.75$, which provides a moderate, generally effective balance across most text corpora .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.657; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.656724,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Common Defaults: Most implementations use a default of $b = 0.75$, which provides a moderate, generally effective balance across most text corpora .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.911; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.911492,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Common Defaults: Most implementations use a default of $b = 0.75$, which provides a moderate, generally effective balance across most text corpora .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.657; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.656758,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Domain-specific adjustments (such as lower $b$ for short texts like tweets, or higher $b$ for lengthy legal documents) can further optimize retrieval performance .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.936; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.936302,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

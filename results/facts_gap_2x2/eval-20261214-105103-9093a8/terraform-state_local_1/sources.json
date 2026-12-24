@@ -1,0 +1,146 @@
+[
+ {
+  "title": "cloudposse/terraform-aws-tfstate-backend",
+  "url": "https://github.com/cloudposse/terraform-aws-tfstate-backend",
+  "snippet": "Terraform module that provision an S3 bucket to store the `terraform.tfstate` file and a DynamoDB table to lock the state file to prevent concurrent modifications and state corruption.\n...\nerraform.tfstate \" dynamodb_table = \" < the name of the DynamoDB locking table > \" profile = \" \" role_arn = \" \" encrypt = true } Henceforth, Terraform will also read this newly-created backend definition file. terraform init -force-copy . Terraform detects that you want to move your Terraform state to the S3 b",
+  "full_content": "Terraform module that provision an S3 bucket to store the `terraform.tfstate` file and a DynamoDB table to lock the state file to prevent concurrent modifications and state corruption.\n...\nerraform.tfstate \" dynamodb_table = \" < the name of the DynamoDB locking table > \" profile = \" \" role_arn = \" \" encrypt = true } Henceforth, Terraform will also read this newly-created backend definition file. terraform init -force-copy . Terraform detects that you want to move your Terraform state to the S3 backend, and it does so per -auto-approve . Now the state is stored in the S3 bucket, and the DynamoDB table will be used to lock the state to prevent concurrent modification. This concludes the one-time preparation. Now you can extend and modify your Terraform configuration as usual. Destroy Follow this procedure to delete your deployment. In main.tf , change the terraform_state_backend\n...\ntf versions.tf versions.tf View all files Repository files navigation Terraform module to provision an S3 bucket to store terraform.tfstate file and a DynamoDB table to lock the state file to prevent concurrent modifications and state corruption. The module supports the following: Forced server-side encryption at rest for the S3 bucket S3 bucket versioning to allow for Terraform state recovery in the case of accidental deletions and human errors State locking and consistency checking via DynamoDB table to prevent concurrent operations DynamoDB server-side encryption https://www.terraform.io/docs/backends/types/s3.html NOTE: The operators of the module (IAM Users) must have permissions to cre\n...\nket resides. Please see: hashicorp/terraform-provider-aws#629 Tip 👽 Use Atmos with Terraform Cloud Posse uses atmos to easily orchestrate multiple environments using Terraform. Works with Github Actions , Atlantis , or Spacelift . Watch demo of using Atmos with Terraform Example of running atmos to manage infrastructure from our Quick Start tutorial. Usage Create Follow this procedure just once to create your deployment. Add the terraform_state_backend module to your main.tf file. The comment will help you remember to follow this procedure in the future: # You cannot create a new backend by simply defining this and then # immediately proceeding to \"terraform apply\". The S3 backend must # be ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "cloudposse/terraform-aws-tfstate-backend",
+   "source": "https://github.com/cloudposse/terraform-aws-tfstate-backend",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "TerraformFoundation/terraform-aws-tfstate-backend",
+  "url": "https://github.com/TerraformFoundation/terraform-aws-tfstate-backend",
+  "snippet": "Terraform module that provision an S3 bucket to store the `terraform.tfstate` file and a DynamoDB table to lock the state file to prevent concurrent modifications and state corruption.\n...\n> \" key = \" terraform.tfstate \" dynamodb_table = \" < the name of the DynamoDB locking table > \" profile = \" \" role_arn = \" \" encrypt = true } Henceforth, Terraform will also read this newly-created backend definition file. terraform init -force-copy . Terraform detects that you want to move your Terraform stat",
+  "full_content": "Terraform module that provision an S3 bucket to store the `terraform.tfstate` file and a DynamoDB table to lock the state file to prevent concurrent modifications and state corruption.\n...\n> \" key = \" terraform.tfstate \" dynamodb_table = \" < the name of the DynamoDB locking table > \" profile = \" \" role_arn = \" \" encrypt = true } Henceforth, Terraform will also read this newly-created backend definition file. terraform init -force-copy . Terraform detects that you want to move your Terraform state to the S3 backend, and it does so per -auto-approve . Now the state is stored in the S3 bucket, and the DynamoDB table will be used to lock the state to prevent concurrent modification. This concludes the one-time preparation. Now you can extend and modify your Terraform configuration as usual. Destroy Follow this procedure to delete your deployment. In main.tf , change the terraform_\n...\ns3_replication_enabled = true s3_replica_bucket_arn = \" arn:aws:s3:::eg-test-terraform-tfstate-replica \" } Important In Cloud Posse's examples, we avoid pinning modules to specific versions to prevent discrepancies between the documentation and the latest released versions. However, for your own projects, we strongly advise pinning each module to the exact version you're using. This practice ensures the stability of your infrastructure. Additionally, we recommend implementing a systematic approach for updating versions to avoid unexpected changes. Makefile Targets Available targets: help Help screen help/all Display help for all targets help/short This help short screen lint Lint terraform c\n...\ntf variables.tf versions.tf versions.tf View all files Repository files navigation Terraform module to provision an S3 bucket to store terraform.tfstate file and a DynamoDB table to lock the state file to prevent concurrent modifications and state corruption. The module supports the following: Forced server-side encryption at rest for the S3 bucket S3 bucket versioning to allow for Terraform state recovery in the case of accidental deletions and human errors State locking and consistency checking via DynamoDB table to prevent concurrent operations DynamoDB server-side encryption https://www.terraform.io/docs/backends/types/s3.html NOTE: The operators of the module (IAM Users) must have permi",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "TerraformFoundation/terraform-aws-tfstate-backend",
+   "source": "https://github.com/TerraformFoundation/terraform-aws-tfstate-backend",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Prathameshsatyarthi123/s3statelocking",
+  "url": "https://github.com/Prathameshsatyarthi123/s3statelocking",
+  "snippet": "Remote Terraform state locking using S3 without need of Dynamodb.\n...\nGitHub - Prathameshsatyarthi123/s3statelocking: Remote Terraform state locking using S3 without need of Dynamodb. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code O",
+  "full_content": "Remote Terraform state locking using S3 without need of Dynamodb.\n...\nGitHub - Prathameshsatyarthi123/s3statelocking: Remote Terraform state locking using S3 without need of Dynamodb. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date README.md README.md main.tf main.tf provider.tf provider.tf View all files Repository files navigation PLZ FOLLOW FOLLOWING BLOG FOR CHECKING IMPLIMENTATION DETAILS \"\"\" https://medium.com/@prathamesh.satyarthi/efficient-terraform-state-management-without-dynamodb-using-s3-state-locking-ce980fc95d7c \"\"\" About Remote Terraform state locking using S3 without need of Dynamodb. Resources Readme Activity Stars 0 stars Watchers 1 watching Forks 1 fork Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Prathameshsatyarthi123/s3statelocking",
+   "source": "https://github.com/Prathameshsatyarthi123/s3statelocking",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Terraform state locking using DynamoDB",
+  "url": "https://stackoverflow.com/questions/43209940/terraform-state-locking-using-dynamodb",
+  "snippet": "Our Terraform layout is such that we run Terraform for many aws (100+) accounts, and save Terraform state file remotely to a central S3 bucket. The new locking feature sounds useful and wish to implement it but I am unsure if I can make use of a central DynamoDB table in the same account as that of our S3 bucket or do I need to create a DynamoDB table in each of the AWS accounts?",
+  "full_content": "Our Terraform layout is such that we run Terraform for many aws (100+) accounts, and save Terraform state file remotely to a central S3 bucket. The new locking feature sounds useful and wish to implement it but I am unsure if I can make use of a central DynamoDB table in the same account as that of our S3 bucket or do I need to create a DynamoDB table in each of the AWS accounts?",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Terraform state locking using DynamoDB",
+   "source": "https://stackoverflow.com/questions/43209940/terraform-state-locking-using-dynamodb",
+   "engine": "stackexchange",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "AkshaySiv/terraform-s3-locking-demo",
+  "url": "https://github.com/AkshaySiv/terraform-s3-locking-demo",
+  "snippet": "This repository demonstrates the use of native state locking for S3 backends introduced in Terraform v1.10. With the use_lockfile = true option, Terraform now manages .tflock files directly in the S3 bucket — eliminating the need for a DynamoDB table for state locking.\n...\nGitHub - AkshaySiv/terraform-s3-locking-demo: This repository demonstrates the use of native state locking for S3 backends introduced in Terraform v1.10. With the use_lockfile = true option, Terraform now manages .tflock files",
+  "full_content": "This repository demonstrates the use of native state locking for S3 backends introduced in Terraform v1.10. With the use_lockfile = true option, Terraform now manages .tflock files directly in the S3 bucket — eliminating the need for a DynamoDB table for state locking.\n...\nGitHub - AkshaySiv/terraform-s3-locking-demo: This repository demonstrates the use of native state locking for S3 backends introduced in Terraform v1.10. With the use_lockfile = true option, Terraform now manages .tflock files directly in the S3 bucket — eliminating the need for a DynamoDB table for state locking. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Fold\n...\n accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date images images README.md README.md backend.tf backend.tf main.tf main.tf output.tf output.tf variables.tf variables.tf View all files Repository files navigation Terraform S3 Native Locking Demo This project demonstrates the use of Terraform v1.10+ with native S3 backend locking , a new feature that eliminates the need for a DynamoDB table when managing Terraform state. 🚀 What's New? Terraform now supports native .tflock files in S3. By\n...\nm v1.10+ with native S3 backend locking , a new feature that eliminates the need for a DynamoDB table when managing Terraform state. 🚀 What's New? Terraform now supports native .tflock files in S3. By enabling use_lockfile = true in your backend configuration, Terraform will automatically manage state locks using S3 — no external lock tables needed. 📁 Project Structure . ├── main.tf # Creates a sample S3 bucket ├── backend.tf # Configures S3 backend with native locking ├── variables.tf # Input variables for region and bucket name └── outputs.tf # (Optional) Outputs to show bucket details 🛠️ Prerequisites Terraform v1.10 or later S3 bucket must exist (Terraform backend cannot create it) 🌐 Bac",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AkshaySiv/terraform-s3-locking-demo",
+   "source": "https://github.com/AkshaySiv/terraform-s3-locking-demo",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "AkshaySiv/terraform-s3-locking-demo",
+  "url": "https://github.com/AkshaySiv/terraform-s3-locking-demo",
+  "snippet": "This repository demonstrates the use of native state locking for S3 backends introduced in Terraform v1.10. With the use_lockfile = true option, Terraform now manages .tflock files directly in the S3 bucket — eliminating the need for a DynamoDB table for state locking.\n...\n accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name La",
+  "full_content": "This repository demonstrates the use of native state locking for S3 backends introduced in Terraform v1.10. With the use_lockfile = true option, Terraform now manages .tflock files directly in the S3 bucket — eliminating the need for a DynamoDB table for state locking.\n...\n accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Folders and files Name Name Last commit message Last commit date images images README.md README.md backend.tf backend.tf main.tf main.tf output.tf output.tf variables.tf variables.tf View all files Repository files navigation Terraform S3 Native Locking Demo This project demonstrates the use of Terraform v1.10+ with native S3 backend locking , a new feature that eliminates the need for a DynamoDB table when managing Terraform state. 🚀 What's New? Terraform now supports native .tflock files in S3. By\n...\nm v1.10+ with native S3 backend locking , a new feature that eliminates the need for a DynamoDB table when managing Terraform state. 🚀 What's New? Terraform now supports native .tflock files in S3. By enabling use_lockfile = true in your backend configuration, Terraform will automatically manage state locks using S3 — no external lock tables needed. 📁 Project Structure . ├── main.tf # Creates a sample S3 bucket ├── backend.tf # Configures S3 backend with native locking ├── variables.tf # Input variables for region and bucket name └── outputs.tf # (Optional) Outputs to show bucket details 🛠️ Prerequisites Terraform v1.10 or later S3 bucket must exist (Terraform backend cannot create it) 🌐 Bac\n...\nGitHub - AkshaySiv/terraform-s3-locking-demo: This repository demonstrates the use of native state locking for S3 backends introduced in Terraform v1.10. With the use_lockfile = true option, Terraform now manages .tflock files directly in the S3 bucket — eliminating the need for a DynamoDB table for state locking. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 3 Commits 3 Commits Fold",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AkshaySiv/terraform-s3-locking-demo",
+   "source": "https://github.com/AkshaySiv/terraform-s3-locking-demo",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "Lock and upgrade provider versions",
+  "url": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/tutorials/configuration-language/provider-versioning",
+  "snippet": "...\n...\nn also use the -upgrade flag to downgrade the provider versions if the version constraints are modified to specify a lower provider version that the one specified in the lock file. Plan your configuration to ensure that it works with the upgraded provider. $ terraform plan random_pet.petname: Refreshing state... [id=gratefully-radically-quickly-fitting-troll] aws_s3_bucket.sample: Refreshing state... [id=gratefully-radically-quickly-fitting-troll] No changes. Your infrastructure matches ",
+  "full_content": "...\n...\nn also use the -upgrade flag to downgrade the provider versions if the version constraints are modified to specify a lower provider version that the one specified in the lock file. Plan your configuration to ensure that it works with the upgraded provider. $ terraform plan random_pet.petname: Refreshing state... [id=gratefully-radically-quickly-fitting-troll] aws_s3_bucket.sample: Refreshing state... [id=gratefully-radically-quickly-fitting-troll] No changes. Your infrastructure matches the configuration. Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are needed. Tip Occasionally a provider upgrade will require that you to m\n...\n from an initialized Terraform configuration. Then, you will update the Terraform dependency lock file to use the latest version of the AWS provider, and edit the Terraform configuration to conform to the new provider version's requirements. Prerequisites You can complete this tutorial using the same workflow with either Terraform Community Edition or HCP Terraform. HCP Terraform is a platform that you can use to manage and execute your Terraform projects. It includes features like remote state and execution, structured plan output, workspace resource summaries, and more. Select the HCP Terraform tab to complete this tutorial using HCP Terraform. Terraform Community Edition HCP Terraform Thi\n...\nand execution, structured plan output, workspace resource summaries, and more. Select the HCP Terraform tab to complete this tutorial using HCP Terraform. Terraform Community Edition HCP Terraform This tutorial assumes that you are familiar with the Terraform workflow. If you are new to Terraform, complete the Get Started tutorials first. In order to complete this tutorial, you will need the following: Terraform v1.2+ installed locally . An AWS account with local credentials configured for use with Terraform . This tutorial assumes that you are familiar with the Terraform and HCP Terraform workflows. If you are new to Terraform, complete the Get Started tutorials first. If you are new to HCP",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Lock and upgrade provider versions",
+   "source": "http://127.0.0.1:8090/content/devdocs_en_terraform_2026-10/tutorials/configuration-language/provider-versioning",
+   "engine": "kiwix:devdocs_en_terraform_2026-10",
+   "layer": "offline"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Terraform State Rm: How to Remove a Resource From State File",
+  "url": "https://spacelift.io/blog/terraform-state-rm",
+  "snippet": "Terraform State Management In this article, we will take a look at the terraform state rm command, explaining what it is and how to use it, showing basic…\n...\nar resource, but you still want the resource to exist and be managed manually or by other means. After running terraform state rm , Terraform will remove the specified resource from its state, which means that Terraform will no longer track, manage, or attempt to update that resource. Keep in mind that this operation only removes the resou",
+  "full_content": "Terraform State Management In this article, we will take a look at the terraform state rm command, explaining what it is and how to use it, showing basic…\n...\nar resource, but you still want the resource to exist and be managed manually or by other means. After running terraform state rm , Terraform will remove the specified resource from its state, which means that Terraform will no longer track, manage, or attempt to update that resource. Keep in mind that this operation only removes the resource from the state; it does not destroy or delete the actual resource in your infrastructure. You must also remove the corresponding resource block from your .tf configuration files. If you don’t, the next terraform plan will show the resource as needing to be created, because Terraform no longer has a state entry for it but still sees it defined in code. C\n...\ntf configuration files. If you don’t, the next terraform plan will show the resource as needing to be created, because Terraform no longer has a state entry for it but still sees it defined in code. Command options The basic syntax of the terraform state rm command: terraform [global options] state rm [options] ADDRESS... Options for the command include the following: -dry-run — If set, prints out what would’ve been removed but doesn’t actually remove anything. -lock=false — Don’t hold a state lock during the operation. This is dangerous if others might concurrently run commands against the same workspace. -lock-timeout=0s — Duration to retry a state lock. -var-file=FILENAME — sets values fo\n...\nTerraform State Rm: Removing a Resource From State File [Virtual Event] Automated GitOps for Citizen Developers Register Now ➡️ Terraform Terraform State Rm: Removing a Resource From State File Jack Roper Updated 02 Jun 2026 · 10 min read Reviewed by: Tim Davis Tim Davis Terraform State Management Spacelift can manage Terraform state for you with a sophisticated state backend synchronized with the rest of the application for maximum security and convenience. Book a demo In this article, we will take a look at the terraform state rm command, explaining what it is and how to use it, showing basic syntax and the available options. We will explain why you might want to remove a resource from the",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Terraform State Rm: How to Remove a Resource From State File",
+   "source": "https://spacelift.io/blog/terraform-state-rm",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

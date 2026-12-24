@@ -1,0 +1,383 @@
+{
+  "summary": {
+    "statements": 17,
+    "cited": 17,
+    "uncited": 0,
+    "supported": 17,
+    "not_supported": 0,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.0,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "The Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run by executing a reconciliation loop that typically runs every 15 seconds .",
+      "raw": "The Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run by executing a reconciliation loop that typically runs every 15 seconds [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During each cycle, the controller queries the Metrics API for current utilization values and applies a proportional algorithm .",
+      "raw": "During each cycle, the controller queries the Metrics API for current utilization values and applies a proportional algorithm [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The core calculation uses the formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` .",
+      "raw": "The core calculation uses the formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This formula multiplies the current number of replicas by the ratio of the current metric value to the target metric value .",
+      "raw": "This formula multiplies the current number of replicas by the ratio of the current metric value to the target metric value [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For example, if there are 3 pods and the current CPU utilization is 80% against a 50% target, the calculation results in `ceil[3 * (80/50)]`, which equals 5 pods needed .",
+      "raw": "For example, if there are 3 pods and the current CPU utilization is 80% against a 50% target, the calculation results in `ceil[3 * (80/50)]`, which equals 5 pods needed [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If the current metric value exceeds the desired metric value, the number of replicas increases .",
+      "raw": "If the current metric value exceeds the desired metric value, the number of replicas increases [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, if the current metric value is lower than the desired metric value, the number of replicas decreases .",
+      "raw": "Conversely, if the current metric value is lower than the desired metric value, the number of replicas decreases [11].",
+      "citations": [
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The controller takes the mean of the utilization across all targeted Pods to produce a ratio used to scale the number of desired replicas .",
+      "raw": "The controller takes the mean of the utilization across all targeted Pods to produce a ratio used to scale the number of desired replicas [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When multiple metrics are specified, the HPA calculates the desired replica count for each metric independently and then selects the largest value as the final desired replica count .",
+      "raw": "When multiple metrics are specified, the HPA calculates the desired replica count for each metric independently and then selects the largest value as the final desired replica count [3].",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The HPA also considers the `minReplicas` and `maxReplicas` values specified in the definition to ensure the replica count stays within configured bounds .",
+      "raw": "The HPA also considers the `minReplicas` and `maxReplicas` values specified in the definition to ensure the replica count stays within configured bounds [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Before applying changes, the controller applies a tolerance threshold; specifically, it skips any scaling action if the ratio falls within \u00b110% of 1.0 .",
+      "raw": "Before applying changes, the controller applies a tolerance threshold; specifically, it skips any scaling action if the ratio falls within \u00b110% of 1.0 [16].",
+      "citations": [
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Additionally, the control plane skips scaling actions if the new ratio reverses the scale direction or is within the configurable tolerance .",
+      "raw": "Additionally, the control plane skips scaling actions if the new ratio reverses the scale direction or is within the configurable tolerance [9].",
+      "citations": [
+        "9"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "To avoid rapid fluctuations due to dynamic load patterns, the HPA employs a stabilization window before scaling down .",
+      "raw": "To avoid rapid fluctuations due to dynamic load patterns, the HPA employs a stabilization window before scaling down [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The HPA updates the API data store with the calculated number of replicas, and the deployment control loop subsequently watches for these changes to update the ReplicaSet .",
+      "raw": "The HPA updates the API data store with the calculated number of replicas, and the deployment control loop subsequently watches for these changes to update the ReplicaSet [10].",
+      "citations": [
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The HPA continuously monitors the metrics server for resource usage, usually at intervals of 15 seconds, and compares the observed average CPU or memory usage against the target defined in the manifest .",
+      "raw": "The HPA continuously monitors the metrics server for resource usage, usually at intervals of 15 seconds, and compares the observed average CPU or memory usage against the target defined in the manifest [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The controller ensures that the number of replicas remains within the defined minimum and maximum limits while adjusting to maintain the target utilization .",
+      "raw": "The controller ensures that the number of replicas remains within the defined minimum and maximum limits while adjusting to maintain the target utilization [19].",
+      "citations": [
+        "19"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "If the current usage significantly exceeds the target, the HPA calculates a new replica count and patches the deployment to add more pods .",
+      "raw": "If the current usage significantly exceeds the target, the HPA calculates a new replica count and patches the deployment to add more pods [15].",
+      "citations": [
+        "15"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "The Kubernetes Horizontal Pod Autoscaler (HPA) decides how many replicas to run by executing a reconciliation loop that typically runs every 15 seconds .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976503,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During each cycle, the controller queries the Metrics API for current utilization values and applies a proportional algorithm .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.97249,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The core calculation uses the formula: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]` .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977024,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This formula multiplies the current number of replicas by the ratio of the current metric value to the target metric value .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.888; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.887528,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, if there are 3 pods and the current CPU utilization is 80% against a 50% target, the calculation results in `ceil[3 * (80/50)]`, which equals 5 pods needed .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.450; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.449716,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the current metric value exceeds the desired metric value, the number of replicas increases .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.974; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.974456,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, if the current metric value is lower than the desired metric value, the number of replicas decreases .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.945; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944674,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The controller takes the mean of the utilization across all targeted Pods to produce a ratio used to scale the number of desired replicas .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.934648,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When multiple metrics are specified, the HPA calculates the desired replica count for each metric independently and then selects the largest value as the final desired replica count .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.967; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.966636,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The HPA also considers the `minReplicas` and `maxReplicas` values specified in the definition to ensure the replica count stays within configured bounds .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.979; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.979217,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Before applying changes, the controller applies a tolerance threshold; specifically, it skips any scaling action if the ratio falls within \u00b110% of 1.0 .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.977061,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Additionally, the control plane skips scaling actions if the new ratio reverses the scale direction or is within the configurable tolerance .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.841; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.841131,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "To avoid rapid fluctuations due to dynamic load patterns, the HPA employs a stabilization window before scaling down .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.671; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.670844,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The HPA updates the API data store with the calculated number of replicas, and the deployment control loop subsequently watches for these changes to update the ReplicaSet .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962285,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The HPA continuously monitors the metrics server for resource usage, usually at intervals of 15 seconds, and compares the observed average CPU or memory usage against the target defined in the manifest .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971163,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The controller ensures that the number of replicas remains within the defined minimum and maximum limits while adjusting to maintain the target utilization .",
+      "index": "19",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.919; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.919201,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "If the current usage significantly exceeds the target, the HPA calculates a new replica count and patches the deployment to add more pods .",
+      "index": "15",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.935; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.935201,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

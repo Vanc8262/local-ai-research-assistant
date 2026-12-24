@@ -1,0 +1,534 @@
+{
+  "summary": {
+    "statements": 12,
+    "cited": 12,
+    "uncited": 0,
+    "supported": 11,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.083,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Rotary Position Embedding (RoPE) is a positional encoding mechanism used in Transformer-based models to inject token order and position information into the self-attention mechanism .",
+      "raw": "Rotary Position Embedding (RoPE) is a positional encoding mechanism used in Transformer-based models to inject token order and position information into the self-attention mechanism [9, 18].",
+      "citations": [
+        "9",
+        "18"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Unlike traditional methods that add absolute position vectors directly to token embeddings at the input layer, RoPE operates multiplicatively and geometrically .",
+      "raw": "Unlike traditional methods that add absolute position vectors directly to token embeddings at the input layer, RoPE operates multiplicatively and geometrically [2, 3].",
+      "citations": [
+        "2",
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, RoPE encodes a token's absolute position by applying geometric rotations to its query ($Q$) and key ($K$) vectors in the complex plane (or via 2D orthogonal block matrices) by an angle proportional to the token's position in the sequence .",
+      "raw": "Specifically, RoPE encodes a token's absolute position by applying geometric rotations to its query ($Q$) and key ($K$) vectors in the complex plane (or via 2D orthogonal block matrices) by an angle proportional to the token's position in the sequence [2, 4, 13, 20].",
+      "citations": [
+        "2",
+        "4",
+        "13",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Higher-dimensional vectors are managed by partitioning them into 2D groups with varying rotation frequencies .",
+      "raw": "Higher-dimensional vectors are managed by partitioning them into 2D groups with varying rotation frequencies [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "A key mathematical consequence of this design is that when the dot product between a rotated query and key is computed, the absolute position values cancel out, meaning the resulting attention score depends solely on the relative distance ($m - n$) between the two tokens .",
+      "raw": "A key mathematical consequence of this design is that when the dot product between a rotated query and key is computed, the absolute position values cancel out, meaning the resulting attention score depends solely on the relative distance ($m - n$) between the two tokens [6, 11, 21].",
+      "citations": [
+        "6",
+        "11",
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "RoPE has become the de facto industry standard and default positional encoding for virtually all modern open-weight and open-source large language models (such as LLaMA, Mistral, Qwen, Gemma, and DeepSeek) due to several distinct theoretical and engineering advantages :",
+      "raw": "RoPE has become the de facto industry standard and default positional encoding for virtually all modern open-weight and open-source large language models (such as LLaMA, Mistral, Qwen, Gemma, and DeepSeek) due to several distinct theoretical and engineering advantages [1, 2, 3, 7]:",
+      "citations": [
+        "1",
+        "2",
+        "3",
+        "7"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Relative Position Awareness from Absolute Encoding: It delivers the best of both worlds\u2014it applies a rotation based on absolute positions, yet the resulting attention dot product inherently reflects relative distances without needing explicit relative position bias matrices .",
+      "raw": "**Relative Position Awareness from Absolute Encoding:** It delivers the best of both worlds\u2014it applies a rotation based on absolute positions, yet the resulting attention dot product inherently reflects relative distances without needing explicit relative position bias matrices [1, 21].",
+      "citations": [
+        "1",
+        "21"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Zero Extra Parameters: RoPE introduces no learned parameters or position tables; the rotations are computed dynamically on the fly .",
+      "raw": "**Zero Extra Parameters:** RoPE introduces no learned parameters or position tables; the rotations are computed dynamically on the fly [1, 7, 20].",
+      "citations": [
+        "1",
+        "7",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Superior Length Extrapolation: Because positional information is embedded through cyclical rotation angles rather than rigid, fixed training tables, models equipped with RoPE generalize much more gracefully to sequence lengths longer than those encountered during training .",
+      "raw": "**Superior Length Extrapolation:** Because positional information is embedded through cyclical rotation angles rather than rigid, fixed training tables, models equipped with RoPE generalize much more gracefully to sequence lengths longer than those encountered during training [5, 11, 12].",
+      "citations": [
+        "5",
+        "11",
+        "12"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "When combined with frequency-scaling and extension techniques (such as NTK-aware scaling or YaRN), models trained on shorter contexts (e.g., 4K tokens) can successfully extend to massive context windows like 128K tokens or more .",
+      "raw": "When combined with frequency-scaling and extension techniques (such as NTK-aware scaling or YaRN), models trained on shorter contexts (e.g., 4K tokens) can successfully extend to massive context windows like 128K tokens or more [1, 7, 8].",
+      "citations": [
+        "1",
+        "7",
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "KV-Cache Compatibility: RoPE can be integrated seamlessly with key-value (KV) caching .",
+      "raw": "**KV-Cache Compatibility:** RoPE can be integrated seamlessly with key-value (KV) caching [2][20].",
+      "citations": [
+        "2",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Key vectors can be rotated once and stored directly in the cache, keeping inference highly efficient and compatible with fused operations .",
+      "raw": "Key vectors can be rotated once and stored directly in the cache, keeping inference highly efficient and compatible with fused operations [2, 20].",
+      "citations": [
+        "2",
+        "20"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Rotary Position Embedding (RoPE) is a positional encoding mechanism used in Transformer-based models to inject token order and position information into the self-attention mechanism .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.906; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.905634,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Rotary Position Embedding (RoPE) is a positional encoding mechanism used in Transformer-based models to inject token order and position information into the self-attention mechanism .",
+      "index": "18",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.897; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.896681,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike traditional methods that add absolute position vectors directly to token embeddings at the input layer, RoPE operates multiplicatively and geometrically .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.887; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.887136,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Unlike traditional methods that add absolute position vectors directly to token embeddings at the input layer, RoPE operates multiplicatively and geometrically .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.762; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.762064,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, RoPE encodes a token's absolute position by applying geometric rotations to its query ($Q$) and key ($K$) vectors in the complex plane (or via 2D orthogonal block matrices) by an angle proportional to the token's position in the sequence .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.109 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.108952,
+      "missing": [
+        "2D"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, RoPE encodes a token's absolute position by applying geometric rotations to its query ($Q$) and key ($K$) vectors in the complex plane (or via 2D orthogonal block matrices) by an angle proportional to the token's position in the sequence .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 2D",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.309709,
+      "missing": [
+        "2D"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, RoPE encodes a token's absolute position by applying geometric rotations to its query ($Q$) and key ($K$) vectors in the complex plane (or via 2D orthogonal block matrices) by an angle proportional to the token's position in the sequence .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.344; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.343706,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, RoPE encodes a token's absolute position by applying geometric rotations to its query ($Q$) and key ($K$) vectors in the complex plane (or via 2D orthogonal block matrices) by an angle proportional to the token's position in the sequence .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.656; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.655855,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Higher-dimensional vectors are managed by partitioning them into 2D groups with varying rotation frequencies .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.977; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.976798,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A key mathematical consequence of this design is that when the dot product between a rotated query and key is computed, the absolute position values cancel out, meaning the resulting attention score depends solely on the relative distance ($m - n$) between the two tokens .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.972; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971968,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A key mathematical consequence of this design is that when the dot product between a rotated query and key is computed, the absolute position values cancel out, meaning the resulting attention score depends solely on the relative distance ($m - n$) between the two tokens .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.925; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.925289,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "A key mathematical consequence of this design is that when the dot product between a rotated query and key is computed, the absolute position values cancel out, meaning the resulting attention score depends solely on the relative distance ($m - n$) between the two tokens .",
+      "index": "21",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.816; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.816262,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE has become the de facto industry standard and default positional encoding for virtually all modern open-weight and open-source large language models (such as LLaMA, Mistral, Qwen, Gemma, and DeepSeek) due to several distinct theoretical and engineering advantages :",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.063 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.063124,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE has become the de facto industry standard and default positional encoding for virtually all modern open-weight and open-source large language models (such as LLaMA, Mistral, Qwen, Gemma, and DeepSeek) due to several distinct theoretical and engineering advantages :",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.018 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.017892,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE has become the de facto industry standard and default positional encoding for virtually all modern open-weight and open-source large language models (such as LLaMA, Mistral, Qwen, Gemma, and DeepSeek) due to several distinct theoretical and engineering advantages :",
+      "index": "3",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.028 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.02818,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "RoPE has become the de facto industry standard and default positional encoding for virtually all modern open-weight and open-source large language models (such as LLaMA, Mistral, Qwen, Gemma, and DeepSeek) due to several distinct theoretical and engineering advantages :",
+      "index": "7",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.610; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.609533,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Relative Position Awareness from Absolute Encoding: It delivers the best of both worlds\u2014it applies a rotation based on absolute positions, yet the resulting attention dot product inherently reflects relative distances without needing explicit relative position bias matrices .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.793; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.792805,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Relative Position Awareness from Absolute Encoding: It delivers the best of both worlds\u2014it applies a rotation based on absolute positions, yet the resulting attention dot product inherently reflects relative distances without needing explicit relative position bias matrices .",
+      "index": "21",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.136 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.135543,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Zero Extra Parameters: RoPE introduces no learned parameters or position tables; the rotations are computed dynamically on the fly .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923434,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Zero Extra Parameters: RoPE introduces no learned parameters or position tables; the rotations are computed dynamically on the fly .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.156 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.155686,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Zero Extra Parameters: RoPE introduces no learned parameters or position tables; the rotations are computed dynamically on the fly .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.824; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.824008,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Superior Length Extrapolation: Because positional information is embedded through cyclical rotation angles rather than rigid, fixed training tables, models equipped with RoPE generalize much more gracefully to sequence lengths longer than those encountered during training .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953777,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Superior Length Extrapolation: Because positional information is embedded through cyclical rotation angles rather than rigid, fixed training tables, models equipped with RoPE generalize much more gracefully to sequence lengths longer than those encountered during training .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.884; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.884025,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Superior Length Extrapolation: Because positional information is embedded through cyclical rotation angles rather than rigid, fixed training tables, models equipped with RoPE generalize much more gracefully to sequence lengths longer than those encountered during training .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.932; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932014,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When combined with frequency-scaling and extension techniques (such as NTK-aware scaling or YaRN), models trained on shorter contexts (e.g., 4K tokens) can successfully extend to massive context windows like 128K tokens or more .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.060 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.060039,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When combined with frequency-scaling and extension techniques (such as NTK-aware scaling or YaRN), models trained on shorter contexts (e.g., 4K tokens) can successfully extend to massive context windows like 128K tokens or more .",
+      "index": "7",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack 4K, 128K",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.548637,
+      "missing": [
+        "4K",
+        "128K"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "When combined with frequency-scaling and extension techniques (such as NTK-aware scaling or YaRN), models trained on shorter contexts (e.g., 4K tokens) can successfully extend to massive context windows like 128K tokens or more .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.023 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.023143,
+      "missing": [
+        "128K"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "KV-Cache Compatibility: RoPE can be integrated seamlessly with key-value (KV) caching .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.930; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.92983,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "KV-Cache Compatibility: RoPE can be integrated seamlessly with key-value (KV) caching .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.960694,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Key vectors can be rotated once and stored directly in the cache, keeping inference highly efficient and compatible with fused operations .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.929322,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Key vectors can be rotated once and stored directly in the cache, keeping inference highly efficient and compatible with fused operations .",
+      "index": "20",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.923; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.923493,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

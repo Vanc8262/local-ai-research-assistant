@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 9,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.818,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 9,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 11,
+    "uncited": 0,
+    "supported": 11,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 11,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "rewritten",
+      "before": "Restructuring the speculative batch as a tree also reduces generation costs and increases the expected tokens per batch, leading to reduced single-batch decoding latency .",
+      "after": "Restructuring the speculative batch as a tree reduces generation costs and increases the expected tokens per batch [6].",
+      "reason": "the model's quote is not in the source: The source explicitly states that restructuring the batch as a tree reduces generation costs, increases expected tokens per batch, and leads to reduced single-batch decoding latency."
+    },
+    {
+      "action": "rewritten",
+      "before": "Finally, adapting the edge draft LLM configuration and tuning the speculative decoding length at runtime based on user-query patterns can optimize end-to-end throughput in collaborative edge-cloud environments .",
+      "after": "Finally, adapting the edge draft LLM configuration and tuning the speculative decoding length at runtime can optimize end-to-end throughput in collaborative edge-cloud environments [7].",
+      "reason": "the model's quote is not in the source: The claim is directly supported by the text stating that ELIAS adapts the edge draft LLM configuration and tunes the speculative decoding length at runtime based on user-query patterns to improve throughput."
+    }
+  ]
+}

@@ -13,8 +13,7 @@ project files, approved by Van on 2026-11-13):
 - bonus: SearXNG's general engines (Brave, Google, DuckDuckGo). Used when they answer;
   nothing depends on them.
 
-`route` picks two or three live sources from the query's words, asks every chosen source at
-once, and merges the lists by reciprocal rank, at most `per_source` hits from each.
+`pick_live` chooses live sources from the kind of question (explanatory, paper, tool, news), every\nchosen source is asked at once, and the lists are merged by reciprocal rank with a cap per source\n(`caps`, else `per_source`), explainer sources first at equal rank.
 `offline=True` asks kiwix-serve alone, so the query never leaves the PC.
 
 The live and bonus layers send the search text to public services, like SearXNG always
@@ -43,13 +42,13 @@ LAYERS = ("offline", "live", "bonus")
 LIVE_SOURCES = ("arxiv", "openalex", "hf_papers", "github", "stackexchange", "hackernews")
 TIMEOUT_S = 20.0
 
-ACADEMIC = re.compile(r"\b(paper|papers|study|research|model|models|llm|llms|quantiz\w*|train\w*|fine-?tun\w*|"
-                      r"lora|qlora|rag|retriev\w*|transformer\w*|neural|learning|attention|benchmark\w*|"
-                      r"embedding\w*|agent\w*|diffusion|inference|reasoning|arxiv)\b", re.I)
-CODE = re.compile(r"\b(python|library|package|error|exception|api|function|install\w*|docker|kubernetes|"
-                  r"aws|azure|gcp|cloud|code|coding|llama\.?cpp|gguf|framework|sql|git|github|pandas|"
-                  r"numpy|pytorch|cli|release|version|syntax|compiler|terraform)\b", re.I)
+PAPER = re.compile(r"\b(papers?|stud(?:y|ies)|benchmarks?|arxiv|surveys?|preprints?|et al|proceedings)\b|"
+                   r"[\"\u201c][^\"\u201d]{6,}[\"\u201d]|(?<!\w)['\u2018][^'\u2018\u2019]{6,}['\u2019](?!\w)", re.I)
+TOOL = re.compile(r"\b(library|libraries|package|packages|repo|repos|repository|cli|install\w*|release[sd]?|versions?|"
+                  r"api|exception|docker|kubernetes|aws|azure|gcp|llama\.?cpp|gguf|framework|sql|git|github|"
+                  r"pandas|numpy|pytorch|compiler|terraform)\b", re.I)
 NEWS = re.compile(r"\b(latest|new|newest|release[sd]?|announc\w*|launch\w*|20\d\d)\b", re.I)
+EXPLAINERS = ("kiwix_wikipedia", "kiwix", "stackexchange", "searxng")
 STOP = set("""a an and are as at be by can do does did for from how in is it its of on or that the this to
 what when which who why with vs versus compared comparison comparisons difference differences differ different
 between main their each one these those there into other about more most such like also than then them they
@@ -61,7 +60,7 @@ measurable significant significantly provide provides stable""".split())
 
 
 # Bump when a client changes how it builds its request, so old cached hits are not reused.
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 
 
 class RateGate:
@@ -78,7 +77,7 @@ class RateGate:
 
 GATES = {"arxiv": RateGate(3.1), "openalex": RateGate(1.0), "hf_papers": RateGate(1.0),
          "github": RateGate(6.0), "stackexchange": RateGate(1.0), "hackernews": RateGate(0.5),
-         "searxng": RateGate(4.0), "kiwix": RateGate(0.0)}
+         "searxng": RateGate(4.0), "kiwix": RateGate(0.0), "kiwix_wikipedia": RateGate(0.0)}
 
 
 def _technical(word: str) -> bool:
@@ -96,28 +95,54 @@ def keywords(query: str, limit: int = 6) -> list[str]:
     return (names + [w for w in words if w not in names])[:limit]
 
 
-def pick_live(query: str, allowed: tuple[str, ...] | list[str] = LIVE_SOURCES) -> list[str]:
-    """Two or three live sources for this query: papers for research questions, GitHub and
-    Stack Exchange for code and tools, Hacker News for news of a release."""
-    chosen: list[str] = []
-    if ACADEMIC.search(query):
-        chosen += ["arxiv", "openalex", "hf_papers"]
-    if CODE.search(query):
-        chosen += ["github", "stackexchange"]
+def query_kinds(query: str) -> set[str]:
+    """What the question is besides an explanation: "paper", "tool", "news". Empty: explanatory only."""
+    kinds = set()
+    if PAPER.search(query):
+        kinds.add("paper")
+    if TOOL.search(query):
+        kinds.add("tool")
     if NEWS.search(query):
+        kinds.add("news")
+    return kinds
+
+
+def pick_live(query: str, allowed: tuple[str, ...] | list[str] = LIVE_SOURCES) -> list[str]:
+    """Live sources for this query: Stack Exchange always (explainers), one paper index for
+    paper questions (arXiv only when OpenAlex is not allowed), GitHub for tools, Hacker News for news."""
+    kinds = query_kinds(query)
+    chosen = ["stackexchange"]
+    if "paper" in kinds:
+        chosen.append("openalex" if "openalex" in allowed else "arxiv")
+        words = re.findall(r"[A-Za-z0-9][\w.+-]*", query)
+        if "tool" not in kinds and any(_technical(w) for w in words):
+            chosen.append("hf_papers")
+    if "tool" in kinds:
+        chosen.append("github")
+    if "news" in kinds:
         chosen.append("hackernews")
-    if not chosen:
-        chosen = ["openalex", "github", "hackernews"]
-    picked = [name for name in dict.fromkeys(chosen) if name in allowed]
-    if len(picked) > 3:   # a question that is both: one paper index, then the code sources
-        picked = [n for n in picked if n in ("openalex", "hf_papers")][:1] + \
-                 [n for n in picked if n not in ("arxiv", "openalex", "hf_papers")][:2]
-    return picked
+    return [name for name in dict.fromkeys(chosen) if name in allowed]
 
 
 def _hit(title: str, url: str, content: str, engine: str, layer: str) -> dict:
     return {"title": " ".join((title or "").split()), "url": url, "content": " ".join((content or "").split()),
             "engine": engine, "layer": layer}
+
+
+def _get_with_retry(client: httpx.Client, url: str, *, params, headers=None, gate: RateGate,
+                    default_wait_s: float) -> httpx.Response:
+    """GET once; on 429 wait (Retry-After if the server gives it, at most 10 s, else default_wait_s),
+    then try once more. A second 429 is returned for the caller's raise_for_status to report."""
+    resp = client.get(url, params=params, headers=headers)
+    if resp.status_code == 429:
+        try:
+            wait = min(float(resp.headers.get("Retry-After", default_wait_s)), 10.0)
+        except ValueError:
+            wait = default_wait_s
+        time.sleep(max(0.0, wait))
+        gate.wait()
+        resp = client.get(url, params=params, headers=headers)
+    return resp
 
 
 # --- live sources -------------------------------------------------------------------------------
@@ -128,8 +153,9 @@ def arxiv(client: httpx.Client, query: str, k: int) -> list[dict]:
     tries = [" AND ".join(f"all:{w}" for w in words[:n]) for n in (3, 2) if len(words) >= n] or \
             [f"all:{w}" for w in words[:1]]
     for search in tries:
-        resp = client.get("https://export.arxiv.org/api/query",
-                          params={"search_query": search, "max_results": k, "sortBy": "relevance"})
+        resp = _get_with_retry(client, "https://export.arxiv.org/api/query",
+                               params={"search_query": search, "max_results": k, "sortBy": "relevance"},
+                               gate=GATES["arxiv"], default_wait_s=3.0)
         resp.raise_for_status()
         entries = ET.fromstring(resp.text).findall(f"{atom}entry")
         if entries:
@@ -152,7 +178,8 @@ def openalex(client: httpx.Client, query: str, k: int) -> list[dict]:
               "select": "id,doi,title,abstract_inverted_index,primary_location"}
     if os.environ.get("OPENALEX_API_KEY"):
         params["api_key"] = os.environ["OPENALEX_API_KEY"]
-    resp = client.get("https://api.openalex.org/works", params=params)
+    resp = _get_with_retry(client, "https://api.openalex.org/works", params=params,
+                           gate=GATES["openalex"], default_wait_s=1.0)
     resp.raise_for_status()
     out = []
     for work in resp.json().get("results", []):
@@ -253,7 +280,7 @@ def kiwix(client: httpx.Client, base_url: str, books: list[str], query: str, k: 
 
 
 def searxng(client: httpx.Client, base_url: str, query: str, k: int) -> list[dict]:
-    resp = client.get(f"{base_url.rstrip('/')}/search", params={"q": query, "format": "json"}, timeout=10.0)
+    resp = client.get(f"{base_url.rstrip('/')}/search", params={"q": " ".join(keywords(query, 5)) or query, "format": "json"}, timeout=10.0)
     resp.raise_for_status()
     return [_hit(h.get("title", ""), h["url"], h.get("content", ""), "searxng", "bonus")
             for h in resp.json().get("results", []) if h.get("url")][:k]
@@ -270,7 +297,9 @@ class Router:
     cache_dir: Path | None = None
     cache_days: float = 7.0
     per_source: int = 2
+    caps: dict[str, int] = field(default_factory=dict)
     _resolved: list[str] | None = field(default=None, init=False, repr=False)
+    _books_error: Exception | None = field(default=None, init=False, repr=False)
 
     def books(self, client: httpx.Client) -> list[str]:
         """The configured books as kiwix-serve names them. kiwix_books may give a name without
@@ -282,10 +311,11 @@ class Router:
                 resp = client.get(f"{self.kiwix_url.rstrip('/')}/catalog/v2/entries", params={"count": "-1"})
                 resp.raise_for_status()
                 served = sorted(set(re.findall(r"/content/([^/\"?#]+)", resp.text)))
-            except (httpx.HTTPError, ValueError):
-                pass   # kiwix-serve not running: the offline layer is simply empty this time
+            except (httpx.HTTPError, ValueError) as exc:
+                self._books_error = exc   # kiwix-serve not running: reported as an error row, retried next time
             if not served:
                 return []
+            self._books_error = None
             picked = []
             for want in self.kiwix_books:
                 matches = [name for name in served if name == want or name.startswith(want + "_")]
@@ -298,7 +328,7 @@ class Router:
         """(hits, outcome). Outcome is "ok", "cached", "empty" or "error: ..."."""
         path = None
         if self.cache_dir:
-            scope = ",".join(self._resolved or []) if name == "kiwix" else ""   # new ZIMs: new results
+            scope = ",".join(self._resolved or []) if name in ("kiwix", "kiwix_wikipedia") else ""   # new ZIMs: new results
             digest = hashlib.sha256(f"{CACHE_VERSION}\n{name}\n{scope}\n{' '.join(query.lower().split())}\n{k}".encode()).hexdigest()[:24]
             path = Path(self.cache_dir) / f"{name}-{digest}.json"
             try:
@@ -320,8 +350,18 @@ class Router:
         """(name, search taking the client) for every source this query goes to, offline first."""
         out = []
         books = self.books(client) if self.kiwix_url and self.kiwix_books else []
-        if books:   # one search over every book, so kiwix-serve ranks them against each other
-            out.append(("kiwix", lambda c: kiwix(c, self.kiwix_url, books, query, k)))
+        if self.kiwix_url and self.kiwix_books and not books and self._books_error is not None:
+            error = self._books_error
+
+            def down(c):
+                raise error
+            out.append(("kiwix", down))
+        wikipedia = [b for b in books if b.startswith("wikipedia_")]
+        others = [b for b in books if not b.startswith("wikipedia_")]
+        if wikipedia:   # Wikipedia is asked on its own, so its explainer pages are not outranked by the manuals
+            out.append(("kiwix_wikipedia", lambda c: kiwix(c, self.kiwix_url, wikipedia, query, k)))
+        if others:
+            out.append(("kiwix", lambda c: kiwix(c, self.kiwix_url, others, query, k)))
         if not offline:
             for name in pick_live(query, self.live):
                 out.append((name, (lambda n=name: lambda c: LIVE[n](c, query, k))()))
@@ -345,11 +385,12 @@ class Router:
                     GATES[name].wait()
                     return ask(client)
                 hits, outcome = self._cached(name, query, k, gated)
+                hits = [{**h, "source": name} for h in hits]
                 return name, hits, {"source": name, "outcome": outcome, "hits": len(hits),
                                     "s": round(time.perf_counter() - started, 2)}
             with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
                 answers = list(pool.map(run, jobs))
-        merged = merge([on_topic(query, hits) for _, hits, _ in answers], k, self.per_source)
+        merged = merge([(name, on_topic(query, hits)) for name, hits, _ in answers], k, self.caps, self.per_source)
         return merged, [status for _, _, status in answers]
 
 
@@ -366,15 +407,18 @@ def on_topic(query: str, hits: list[dict]) -> list[dict]:
     return [h for h in hits if pattern.search(f"{h.get('title', '')} {h.get('content', '')}".lower())]
 
 
-def merge(lists: list[list[dict]], k: int, per_source: int = 2, rrf: int = 60) -> list[dict]:
-    """Reciprocal rank fusion over the sources' lists (earlier lists win ties), at most
-    `per_source` hits from each source and one hit per URL."""
+def merge(lists: list[tuple[str, list[dict]]], k: int, caps: dict[str, int], default_cap: int = 2,
+          explainer_first: bool = True, rrf: int = 60) -> list[dict]:
+    """Reciprocal rank fusion over the sources' (name, hits) lists, at most caps[name] (else
+    `default_cap`) hits from each source and one hit per URL. At equal rank explainer sources
+    come first (then earlier lists)."""
     scored = []
-    for order, hits in enumerate(lists):
-        for rank, hit in enumerate(hits[:per_source]):
-            scored.append((1 / (rrf + rank + 1), -order, -rank, hit))
+    for order, (name, hits) in enumerate(lists):
+        first = int(explainer_first and name in EXPLAINERS)
+        for rank, hit in enumerate(hits[:caps.get(name, default_cap)]):
+            scored.append((1 / (rrf + rank + 1), first, -order, -rank, hit))
     out, seen = [], set()
-    for *_, hit in sorted(scored, key=lambda s: s[:3], reverse=True):
+    for *_, hit in sorted(scored, key=lambda s: s[:4], reverse=True):
         if hit["url"] and hit["url"] not in seen:
             seen.add(hit["url"])
             out.append(hit)

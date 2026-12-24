@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 0,
+    "unsupported": 2,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.889,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 16,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 20,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "It bypasses the need to explicitly train a separate reward model or run a reinforcement learning loop .",
+      "after": "",
+      "reason": "The provided text describes a process that explicitly involves training a reward model (Step 1) and running DPO using that model, which contradicts the claim that the method bypasses the need to train a separate reward model.; The provided text describes a toolkit that explicitly includes 'reward model training' and requires running the reward-model stage before PPO, which contradicts the claim that the method bypasses the need for a separate reward model."
+    },
+    {
+      "action": "removed",
+      "before": "It learns entirely from a fixed, pre-collected dataset of preference pairs without generating new rollouts on the fly during the optimization phase .",
+      "after": "",
+      "reason": "The provided passages describe the available training methods (PPO, DPO) but do not explicitly state that the learning process uses only a fixed pre-collected dataset without generating new rollouts."
+    }
+  ]
+}

@@ -76,3 +76,33 @@ def test_research_replays_page_searches_without_the_network(tmp_path):
                             snapshot=replay)
     assert [s["link"] for s in replayed.sources] == [s["link"] for s in recorded.sources]
     assert seen == [] and replay.counts["exact"] == 1
+
+
+def test_replay_keeps_counts(tmp_path, monkeypatch):
+    import assistant.web_pages
+    from assistant.evaluate import search_counts
+    monkeypatch.setattr(assistant.web_pages, "MIN_GAP_S", 0)
+    script = tmp_path / "ldr.py"
+    script.write_text(SEARCHING_LDR, encoding="utf-8")
+    monkeypatch.setenv("TAVILY_API_KEY", "tvly-k")
+    settings = Settings(runs_dir=tmp_path / "runs", default_tier="local", codex_dir=tmp_path / "codex")
+    settings.tiers["local"] = Tier(name="local", kind="local", base_url="http://localhost/v1", model="gemma")
+    settings.search.live, settings.search.searxng_bonus = [], False   # the router asks nobody: every search is thin
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.host)
+        if request.url.host == "api.tavily.com":
+            return httpx.Response(200, json={"results": [{"title": "T", "url": "https://t.example/a", "content": "Python 3.15 adds lazy imports."}]})
+        return httpx.Response(200, text="<p>Python 3.15 adds lazy imports.</p>", headers={"content-type": "text/html"})
+
+    snapshots, counts = tmp_path / "snap", []
+    for mode in ("record", "replay"):
+        log = RunLog(settings.runs_dir, task=mode)
+        run_research(settings, "q", log, public=True, runner=[sys.executable, str(script)],
+                     transport=httpx.MockTransport(handler), snapshot=SearchSnapshot(snapshots, mode))
+        counts.append(search_counts(log))
+        if mode == "record":
+            seen.clear()
+    assert counts[0] == counts[1] == {"searches": 1, "fallback_searches": 1, "empty_searches": 0}
+    assert "api.tavily.com" not in seen

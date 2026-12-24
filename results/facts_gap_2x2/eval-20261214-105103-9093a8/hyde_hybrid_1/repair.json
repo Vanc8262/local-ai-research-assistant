@@ -1,0 +1,40 @@
+{
+  "before": {
+    "claims": 17,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.941,
+    "dangling_citations": 0,
+    "doubted": 9,
+    "decider_errors": 0,
+    "decider_calls": 45,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 16,
+    "uncited": 0,
+    "supported": 16,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 8,
+    "decider_errors": 0,
+    "decider_calls": 44,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "By shifting from query-to-document matching to answer-to-answer matching, it significantly improves retrieval recall .",
+      "after": "",
+      "reason": "the model's quote is not in the source: The passages explicitly state that HyDE inverts the problem by generating a document-like answer to match against real documents, which dramatically improves retrieval recall.; the decider doubts it (p 0.31, confidence 0.11); The passage explicitly states that the method uses answer-to-answer matching rather than query-to-document matching.; a quote is not in its source; The sources collectively explain that generating a hypothetical answer shifts the retrieval task from matching queries to documents to matching answers to documents, which improves recall by bridging the gap between different rhetorical structures."
+    }
+  ]
+}

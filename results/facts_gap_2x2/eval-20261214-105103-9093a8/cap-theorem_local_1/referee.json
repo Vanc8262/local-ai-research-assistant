@@ -1,0 +1,194 @@
+{
+  "summary": {
+    "statements": 8,
+    "cited": 8,
+    "uncited": 0,
+    "supported": 7,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.75,
+    "errors_through": 0.125,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Source describes a GitHub repository containing benchmarks intended to demonstrate the CAP/PACELC theorem but does not state the theorem's definition itself.",
+      "raw": "Source [1] describes a GitHub repository containing benchmarks intended to demonstrate the CAP/PACELC theorem but does not state the theorem's definition itself.",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Source explains that understanding the CAP theorem is foundational for designing distributed systems and that while achieving all three attributes (Consistency, Availability, Partition Tolerance) is often called the \"Holy Grail,\" in practice a system must prioritize two attributes to streamline potential issues.",
+      "raw": "Source [2] explains that understanding the CAP theorem is foundational for designing distributed systems and that while achieving all three attributes (Consistency, Availability, Partition Tolerance) is often called the \"Holy Grail,\" in practice a system must prioritize two attributes to streamline potential issues.",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This source further states that the theorem suggests that in the presence of a network partition, a choice has to be made between availability and consistency .",
+      "raw": "This source further states that the theorem suggests that in the presence of a network partition, a choice has to be made between availability and consistency [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Regarding specific implementations, Source mentions that Cassandra and Riak are favored for their AP potential in settings where availability and partition tolerance are crucial.",
+      "raw": "Regarding specific implementations, Source [2] mentions that Cassandra and Riak are favored for their AP potential in settings where availability and partition tolerance are crucial.",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Conversely, it states that Google's Spanner balances strong consistency and low latency but operates without network partitions, and Amazon's DynamoDB ensures availability and performance at the expense of strong consistency .",
+      "raw": "Conversely, it states that Google's Spanner balances strong consistency and low latency but operates without network partitions, and Amazon's DynamoDB ensures availability and performance at the expense of strong consistency [2].",
+      "citations": [
+        "2"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Source also defines consistency in this context as the requirement that all nodes in the system reflect the most recent write to any part of the system.",
+      "raw": "Source [2] also defines consistency in this context as the requirement that all nodes in the system reflect the most recent write to any part of the system.",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Finally, Source identifies eventual consistency as a model where updates made to the system will propagate and reach all nodes eventually.",
+      "raw": "Finally, Source [2] identifies eventual consistency as a model where updates made to the system will propagate and reach all nodes eventually.",
+      "citations": [
+        "2"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Source discusses environmental offset protocols and auctions and contains no information regarding the CAP theorem or distributed data stores.",
+      "raw": "Source [3] discusses environmental offset protocols and auctions and contains no information regarding the CAP theorem or distributed data stores.",
+      "citations": [
+        "3"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Source describes a GitHub repository containing benchmarks intended to demonstrate the CAP/PACELC theorem but does not state the theorem's definition itself.",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.608; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.607998,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Source explains that understanding the CAP theorem is foundational for designing distributed systems and that while achieving all three attributes (Consistency, Availability, Partition Tolerance) is often called the \"Holy Grail,\" in practice a system must prioritize two attributes to streamline potential issues.",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.856; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.856497,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This source further states that the theorem suggests that in the presence of a network partition, a choice has to be made between availability and consistency .",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.943; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942876,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Regarding specific implementations, Source mentions that Cassandra and Riak are favored for their AP potential in settings where availability and partition tolerance are crucial.",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.929; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928986,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Conversely, it states that Google's Spanner balances strong consistency and low latency but operates without network partitions, and Amazon's DynamoDB ensures availability and performance at the expense of strong consistency .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.191 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.190786,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Source also defines consistency in this context as the requirement that all nodes in the system reflect the most recent write to any part of the system.",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.939; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.939478,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Finally, Source identifies eventual consistency as a model where updates made to the system will propagate and reach all nodes eventually.",
+      "index": "2",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.864; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.86388,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Source discusses environmental offset protocols and auctions and contains no information regarding the CAP theorem or distributed data stores.",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.888; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.88782,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

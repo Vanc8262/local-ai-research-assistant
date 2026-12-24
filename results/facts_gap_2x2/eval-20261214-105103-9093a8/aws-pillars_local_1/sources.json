@@ -1,0 +1,146 @@
+[
+ {
+  "title": "AWS Well-Architected Framework: The 6 Pillars Explained in Detail",
+  "url": "https://k21academy.com/aws-cloud/6-pillars-of-aws-well-architected-framework/",
+  "snippet": "key ideas that support a solid and dependable cloud infrastructure. There are six of these pillars: Operational Excellence, ; Security, Reliability, ...\n...\nions Why are the 6 pillars of the AWS Well-Architected Framework essential for building a successful cloud infrastructure? The six pillars of the AWS Well-Architected Framework—Security, Operational Excellence, Reliability, Performance Efficiency, Cost Optimization, and Sustainability—are crucial because they address all key aspects of cloud",
+  "full_content": "key ideas that support a solid and dependable cloud infrastructure. There are six of these pillars: Operational Excellence, ; Security, Reliability, ...\n...\nions Why are the 6 pillars of the AWS Well-Architected Framework essential for building a successful cloud infrastructure? The six pillars of the AWS Well-Architected Framework—Security, Operational Excellence, Reliability, Performance Efficiency, Cost Optimization, and Sustainability—are crucial because they address all key aspects of cloud architecture. Together, they provide a comprehensive approach to building systems that are secure, reliable, scalable, cost-effective, and environmentally friendly. By focusing on these pillars, you can ensure your applications perform well, are protected from threats, and can adapt to changing business needs. How does the AWS Well-Architected Framework \n...\nAWS Well-Architected Framework: The 6 Pillars Explained in Detail Free Live Masterclass From Your IT Role to a High-Paying AWS AI Career A 2027 roadmap for experienced IT pros. Find your path into AWS AI, and the role it leads to. Master, Position, Land: the framework hiring managers screen for right now Live demos: Amazon Rekognition, Amazon Bedrock and Agentic AI agents in action Gift for staying till the end: Certification or Interview Q&A Thursday, 10th December 8 AM PST Thu 10 Dec 11 AM EST Thu 10 Dec 4 PM GMT Thu 10 Dec 9:30 PM IST Thu 10 Dec Class starts in 00 Days 00 Hrs 00 Min 00 Sec Reserve My Free Spot 100% free · Limited live seats · Maybe later Free Live From Your IT Role to a H\n...\n Thu 10 Dec 4 PM GMT Thu 10 Dec 9:30 PM IST Thu 10 Dec Class starts in 00 Days 00 Hrs 00 Min 00 Sec Reserve My Free Spot 100% free · Limited live seats · Maybe later Free Live From Your IT Role to a High-Paying AWS AI Career A 2027 roadmap for experienced IT pros. Find your path, and the role it leads to. Thu, 10th Dec, 2026 8:00 AM PST 11:00 AM EST 4:00 PM GMT 9:30 PM IST Starts in 00 d 00 h 00 m 00 s Reserve My Free Spot Skip to content Home Blog AWS Well-Architected Framework: Exploring the 6 Pillars for Cloud Success Home Blog AWS Well-Architected Framework: Exploring the 6 Pillars for Cloud Success October 1, 2026 Masroof Ahmad 1825 AWS CLOUD Share Post Now : Join Free Class HOW TO GET ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWS Well-Architected Framework: The 6 Pillars Explained in Detail",
+   "source": "https://k21academy.com/aws-cloud/6-pillars-of-aws-well-architected-framework/",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "The Five Pillars of the Framework - AWS Well-Architected Framework",
+  "url": "https://wa.aws.amazon.com/wellarchitected/2020-07-02T19-33-23/wat.pillars.wa-pillars.en.html",
+  "snippet": "When architecting technology solutions, if you neglect the five pillars of operational excellence, security, reliability, performance efficiency, and cost ...\n...\nThe Five Pillars of the Framework - AWS Well-Architected Framework AWS Well-Architected Framework The Five Pillars of the Framework This content is outdated. This version of the Well-Architected Framework is now found at: https://docs.aws.amazon.com/en_us/wellarchitected/2022-03-31/framework/the-pillars-of-the-framework.html The Five P",
+  "full_content": "When architecting technology solutions, if you neglect the five pillars of operational excellence, security, reliability, performance efficiency, and cost ...\n...\nThe Five Pillars of the Framework - AWS Well-Architected Framework AWS Well-Architected Framework The Five Pillars of the Framework This content is outdated. This version of the Well-Architected Framework is now found at: https://docs.aws.amazon.com/en_us/wellarchitected/2022-03-31/framework/the-pillars-of-the-framework.html The Five Pillars of the Framework Creating a software system is a lot like constructing a building. If the foundation is not solid, structural problems can undermine the integrity and function of the building. When architecting technology solutions, if you neglect the five pillars of operational excellence, security , reliability , performance efficiency , and cost optimization , it can become challenging to build a system that delivers on your expectations and requirements. Incorporating these pillars into your architecture will help you produce stable and efficient systems. This will allow you to focus on the other aspects of design, such as functional requirements. Operational Excellence Security Reliability Performance Efficiency Cost Optimization",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "The Five Pillars of the Framework - AWS Well-Architected Framework",
+   "source": "https://wa.aws.amazon.com/wellarchitected/2020-07-02T19-33-23/wat.pillars.wa-pillars.en.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "manishknema/aws-well-architected-handbook",
+  "url": "https://github.com/manishknema/aws-well-architected-handbook",
+  "snippet": "Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns\n...\nGitHub - manishknema/aws-well-architected-handbook: Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refres",
+  "full_content": "Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns\n...\nGitHub - manishknema/aws-well-architected-handbook: Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} master Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date .gitignore .gitignore AWS_Well_Architected_handbook.md AWS_Well_Architected_handbook.md modern-data-arch-11.png modern-data-arch-11.png View all files About Personal AWS Well Architected Framework handbook — 6 pillars, data architecture, microservices patterns Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "manishknema/aws-well-architected-handbook",
+   "source": "https://github.com/manishknema/aws-well-architected-handbook",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+  "url": "https://github.com/anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+  "snippet": "A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool.\n...\ncklist. It surfaces risk and forces you to justify decisions. There are six pillars. Sustainability (added in 2021) is the one most people forget, and scalability is not a pillar at all; it lives within Reliability. Even a single S3 bucket generates meaningful architectural questions across all six pillars. The framewor",
+  "full_content": "A hands-on architecture review of an encrypted Amazon S3 workload, assessed against all six pillars of the AWS Well-Architected Framework using the AWS Well-Architected Tool.\n...\ncklist. It surfaces risk and forces you to justify decisions. There are six pillars. Sustainability (added in 2021) is the one most people forget, and scalability is not a pillar at all; it lives within Reliability. Even a single S3 bucket generates meaningful architectural questions across all six pillars. The framework gives teams a common language for risk, cost, resilience, security, and business value. It turns cloud architecture from opinion-based design into structured, evidence-based decision-making. Skills Demonstrated AWS Well-Architected Framework (all six pillars) and the AWS Well-Architected Tool Amazon S3 architecture: encryption, access control, versioning, lifecycle policies,\n...\nhind each trade-off. Workload under review: a secure S3 bucket with server-side encryption, deployed in a single region and treated as a production workload for the purpose of the review. Tooling: AWS Well-Architected Tool (workload definition, pillar-by-pillar review, risk identification, improvement plan, milestone tracking). What I Did Defined the workload in the AWS Well-Architected Tool, capturing its environment, region, and business context. Reviewed the workload against all six pillars , answering the framework's questions honestly rather than aspirationally. Identified risks and let the tool classify them by severity (High, Medium, Low). Generated an improvement plan that prioritise\n...\n answering the framework's questions honestly rather than aspirationally. Identified risks and let the tool classify them by severity (High, Medium, Low). Generated an improvement plan that prioritises high-risk items and maps each to AWS best practices. Saved a milestone (\"Initial Architecture Review\") to baseline the workload so future reviews can measure real progress. The Six Pillars Applied to an S3 Workload The value of the framework is that it turns a simple storage bucket into a series of pointed questions. These are the areas I assessed for each pillar. 1. Operational Excellence Is activity visible through CloudTrail and CloudWatch (logging, metrics, alerts)? Can the workload be red",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+   "source": "https://github.com/anuagarwaluk/AWS-Well-Architected-Framework-Review-Architecting-for-Excellence",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Release notes - AWS Well-Architected Framework",
+  "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/release-notes.html",
+  "snippet": "Nov 16, 2026 ... The six individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document. All pillar guidance ...\n...\nded. New questions added to the Security and Cost Optimization pillars. April 10, 2023 Minor update Added definition for level of effort and updated best practices in the appendix. October 20, 2022 Major update Added Sustainability Pillar and updated links. December 2, 2021 Minor update Removed non-inclusive language. April 22, 2",
+  "full_content": "Nov 16, 2026 ... The six individual pillar whitepapers have been consolidated into a single unified AWS Well-Architected Framework document. All pillar guidance ...\n...\nded. New questions added to the Security and Cost Optimization pillars. April 10, 2023 Minor update Added definition for level of effort and updated best practices in the appendix. October 20, 2022 Major update Added Sustainability Pillar and updated links. December 2, 2021 Minor update Removed non-inclusive language. April 22, 2021 Minor update Fixed numerous links. March 10, 2021 Minor update Minor editorial changes throughout. July 15, 2020 Major update Review and rewrite of most questions and answers. July 8, 2020 Whitepaper updated Addition of AWS Well-Architected Tool, links to AWS Well-Architected Labs, and AWS Well-Architected Partners, minor fixes to enable multiple language version\n...\nd answers. July 8, 2020 Whitepaper updated Addition of AWS Well-Architected Tool, links to AWS Well-Architected Labs, and AWS Well-Architected Partners, minor fixes to enable multiple language version of framework. July 1, 2019 Whitepaper updated Review and rewrite of most questions and answers, to ensure questions focus on one topic at a time. Added common terms to definitions (workload, component etc). Changed presentation of question in main body to include descriptive text. November 1, 2018 Whitepaper updated Updates to simplify question text, standardize answers, and improve readability. June 1, 2018 Whitepaper updated Operational Excellence moved to front of pillars and rewritten so it\n...\nWhitepaper updated Updates to simplify question text, standardize answers, and improve readability. June 1, 2018 Whitepaper updated Operational Excellence moved to front of pillars and rewritten so it frames other pillars. Refreshed other pillars to reflect evolution of AWS. November 1, 2017 Whitepaper updated Updated the Framework to include operational excellence pillar, and revised and updated the other pillars to reduce duplication and incorporate learnings from carrying out reviews with thousands of customers. November 1, 2016 Minor updates Updated the Appendix with current Amazon CloudWatch Logs information. November 1, 2015 Initial publication AWS Well-Architected Framework published.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Release notes - AWS Well-Architected Framework",
+   "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/release-notes.html",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "AlexTheChap/Datathon2026",
+  "url": "https://github.com/AlexTheChap/Datathon2026",
+  "snippet": "Agentic investment decision-support prototype on AWS (PolyFinances Datathon 2026). A Strands orchestrator runs six Claude sub-agents on public market data; deterministic rules and every weight & recommendation is checked against its cited evidence. Web frontend with login + SMS alerts. Simulation only, not investment advice.\n...\nundamentals and ESG data for the S&P 500 additions, are the next data extensions. Exclusion lists apply to every company we could match to this universe. Survivorship bi",
+  "full_content": "Agentic investment decision-support prototype on AWS (PolyFinances Datathon 2026). A Strands orchestrator runs six Claude sub-agents on public market data; deterministic rules and every weight & recommendation is checked against its cited evidence. Web frontend with login + SMS alerts. Simulation only, not investment advice.\n...\nundamentals and ESG data for the S&P 500 additions, are the next data extensions. Exclusion lists apply to every company we could match to this universe. Survivorship bias. The S&P 500 extension uses current constituents, which can flatter historical metrics for those names. Every indicator shows its period and source, so users can see what it rests on. About Agentic investment decision-support prototype on AWS (PolyFinances Datathon 2026). A Strands orchestrator runs six Claude sub-agents on public market data; deterministic rules and every weight & recommendation is checked against its cited evidence. Web frontend with login + SMS alerts. Simulation only, not investment advice. Resources R\n...\nGitHub - AlexTheChap/Datathon2026: Agentic investment decision-support prototype on AWS (PolyFinances Datathon 2026). A Strands orchestrator runs six Claude sub-agents on public market data; deterministic rules and every weight & recommendation is checked against its cited evidence. Web frontend with login + SMS alerts. Simulation only, not investment advice. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu \n...\nthon scripts/deploy_sms_alerts.py --sec-contact \" Fitfolio Datathon you@example.com \" --test The site's demo accounts only appear if AF_DEMO_PASSWORD is set in .env when deploy_frontend.py runs. 9. Known limits Historical window. Indicators use five years of daily data (Nov 2021 – Nov 2026), which includes the 2022 drawdown. Past results do not predict future returns. Coverage. The universe is the 31 starting assets plus the S&P 500 constituents. Canadian coverage beyond the starting list, and fundamentals and ESG data for the S&P 500 additions, are the next data extensions. Exclusion lists apply to every company we could match to this universe. Survivorship bias. The S&P 500 extension uses ",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AlexTheChap/Datathon2026",
+   "source": "https://github.com/AlexTheChap/Datathon2026",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "VarunKesarwani/VarunKesarwani",
+  "url": "https://github.com/VarunKesarwani/VarunKesarwani",
+  "snippet": "run Gupta Senior Technical Lead · Enterprise Solution Architect C# / .NET · Distributed Systems · Azure · Edge & Cloud Platforms · AI Systems 📍 Chennai, India · 🌍 Open to relocation LinkedIn · GitHub · Email I build enterprise software that connects cloud services, on-premises systems, and hardware. Over 15+ years in banking and gaming, I have combined hands-on architecture and development with production troubleshooting, customer deployments, and technical leadership. My recent work includes Ro",
+  "full_content": "run Gupta Senior Technical Lead · Enterprise Solution Architect C# / .NET · Distributed Systems · Azure · Edge & Cloud Platforms · AI Systems 📍 Chennai, India · 🌍 Open to relocation LinkedIn · GitHub · Email I build enterprise software that connects cloud services, on-premises systems, and hardware. Over 15+ years in banking and gaming, I have combined hands-on architecture and development with production troubleshooting, customer deployments, and technical leadership. My recent work includes Roslyn-based code intelligence, Model Context Protocol (MCP) services, AI agents, and retrieval-augmented generation (RAG). I’m extending this experience through an independent AI investment analytics platform. Career highlights • 400+ casino deployments: Led the India engineering team for the Power Kiosk Management System, with hands-on architecture and development contributions. • 200+ casino environments: Helped design a shared hardware abstraction platform with standardized gRPC APIs for 11 hardware categories. • Approximately 98% fewer associated field issues: Independently architected and developed a business-critical Printer Service. • Approximately 80% fewer support tickets: Built a reconciliation tool connecting to 350+ databases and eliminated all reported player-point mismatch issues. • Teams of up to 10 engineers: Hiring, mentoring, architecture reviews, cross-functional collaboration, and India–US delivery coordination. Technical skills |Area |Technologies and capabilities | |------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------| |Languages & applications|C#, .NET, ASP.NET Core/MVC, C++, Python, Angular, Electron, WPF, JavaScript/jQuery | |APIs & messaging |REST, gRPC, WCF, Kafka, RabbitMQ, MQTT, SignalR | |Cloud & identity |Microsoft Azure Web Apps, Microsoft Entra ID, AWS IoT, Okta, OAuth 2.0, IAM | |Data & search |SQL Server, Oracle, DB2, PostgreSQL/TimescaleDB, MongoDB, SQLite, Elasticsearch, Qdrant | |AI & developer tooling |MCP, AI agents, RAG, semantic retrieval, Roslyn, Rasa, Microsoft LUIS, Ollama, hosted LLMs, GitHub Copilot | |Engineering & operations|Distributed systems, multi-tenant SaaS, edge/cloud integration, observability, incident response, WinDbg, SQL optimization, Docker, IIS, Azure DevOps| Current engineering focus Enterprise AI Investment & Analytics Platform — An independent research platform integrating prices, financials, news, annual-report RAG, and portfolio data through five MCP servers, an ASP.NET Core orchestration layer, and an Angular interface. LangChain orchestration is in progress; historical backtesting is planned. RepositoryIntelligence — A Roslyn indexer and C# MCP server for conversational code exploration. I independently built the indexer and server, and collaborated on the AI agent and documentation-RAG integration. Neo4j support is planned. Professional experience Senior Technical Lead IGT India Pvt. Ltd. | Chennai, India | 2021-Present <details> <summary>Explore projects, contributions, and technologies</summary> Engineering Leadership & Team Building • Lead distributed engineering teams of up to 10 engineers across India and the US, with hands-on ownership of architecture, design reviews, code quality, sprint planning, QA sign-offs and release readiness. • Hired and built an eight-developer engineering organization in India during Everi’s Atrient acquisition, achieving 100% core retention over more than five years. • Worked across loyalty, kiosk, payment and shared hardware platforms, partnering with QA, Technical Services, customers and US engineering stakeholders. Service Operating Panel (SOP) - Kiosk Operations Platform • Played a pivotal role in implementing loyalty kiosk capabilities within SOP, bringing prior loyalty-platform experience into a shared application used across Self-Service Kiosks, Cage Dispensers, ATMs, E-Cash Terminals, Loyalty Kiosks and pay...[cut 15398 chars]",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "VarunKesarwani/VarunKesarwani",
+   "source": "https://github.com/VarunKesarwani/VarunKesarwani",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "AWS Well-Architected Framework",
+  "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/2024-06-27/framework/wellarchitected-framework-2024-06-27.pdf",
+  "snippet": "Jun 27, 2024 ... All other trademarks not owned by Amazon are the property of their respective owners, who may or may not be affiliated with, connected to, or.",
+  "full_content": "Jun 27, 2024 ... All other trademarks not owned by Amazon are the property of their respective owners, who may or may not be affiliated with, connected to, or.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "AWS Well-Architected Framework",
+   "source": "https://docs.aws.amazon.com/pdfs/wellarchitected/2024-06-27/framework/wellarchitected-framework-2024-06-27.pdf",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

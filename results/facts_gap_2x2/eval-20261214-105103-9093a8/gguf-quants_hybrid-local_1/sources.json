@@ -1,0 +1,146 @@
+[
+ {
+  "title": "GGUF Quantization Explained: Q4_K_M vs Q8 - Acta Ai",
+  "url": "https://acta.ai/blogs/gguf-quantization-explained",
+  "snippet": "Nov 9, 2026 ... GGUF quantization in plain English: what Q4_K_M, Q5_K_M and Q8_0 mean, how size trades against quality, and how to pick the right file on ...\n...\nGGUF Quantization Explained: Q4_K_M vs Q8 | Acta Skip to content Quick answer: GGUF is a single-file format for running open models with llama.cpp and the apps built on it. GGUF quantization shrinks a model by storing each weight in fewer bits: Q8_0 uses about 8, Q5_K_M about 5, Q4_K_M about 4 to 5. Fewer bits mean a smaller, faster fil",
+  "full_content": "Nov 9, 2026 ... GGUF quantization in plain English: what Q4_K_M, Q5_K_M and Q8_0 mean, how size trades against quality, and how to pick the right file on ...\n...\nGGUF Quantization Explained: Q4_K_M vs Q8 | Acta Skip to content Quick answer: GGUF is a single-file format for running open models with llama.cpp and the apps built on it. GGUF quantization shrinks a model by storing each weight in fewer bits: Q8_0 uses about 8, Q5_K_M about 5, Q4_K_M about 4 to 5. Fewer bits mean a smaller, faster file with some quality loss. For most laptops, Q4_K_M is the sensible first pick. The first time you open the \"Files and versions\" tab of a GGUF repo on Hugging Face, it looks like someone sneezed on a keyboard. Q2_K, Q3_K_S, IQ3_XXS, Q4_K_M, Q5_K_S, Q6_K, Q8_0, sometimes twenty files for one model, ranging from a couple of gigabytes to something that won't fit o\n...\nare, but expect a real drop in quality. For on-device use, a small model at a sensible quantization is usually the better trade; see small language models on device . Does quantization matter for meeting summaries? More than for casual chat. Summarizing a meeting means tracking names, owners and dates across a long transcript, and that's where aggressive quantization shows first: a dropped action item, two people merged into one. If you're testing a model for this, use Q4_K_M or higher and compare against a transcript you know well. Our guide to the best open source LLM for meeting summaries includes a test prompt. If what you actually want is the meeting notes rather than a model to tune, A\n...\nd is the recipe size: small, medium or large. A Q4_K_M file isn't all 4-bit. It keeps some of the more sensitive parts of the model at higher precision, so it's a little bigger and a little better than Q4_K_S. _0 or _1 , as in Q8_0 or Q4_0, are the older, simpler schemes. IQ , as in IQ3_XXS, are newer formats aimed at very low bit counts. For reference, the Hugging Face table lists the base k-quant types at these bits per weight, as of November 2026: Q2_K 2.625, Q3_K 3.4375, Q4_K 4.5, Q5_K 5.5 and Q6_K 6.5625. Q8_0 is roughly 8. How much quality do you lose at each level? I'm not going to give you percentages, because they depend on the model, the task and how you measure. The general patter",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "GGUF Quantization Explained: Q4_K_M vs Q8 - Acta Ai",
+   "source": "https://acta.ai/blogs/gguf-quantization-explained",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "1"
+ },
+ {
+  "title": "Q4_K_M vs Q5_K_M vs Q8_0: GGUF Quant Size and Quality (2026)",
+  "url": "https://www.agenticwire.news/article/q4-k-m-vs-q5-k-m",
+  "snippet": "Sep 26, 2026 ... What do Q4_K_M, Q5_K_M and Q8_0 mean? ... GGUF is the binary model file format from llama.cpp creator Georgi Gerganov that llama.cpp, Ollama and ...",
+  "full_content": "Sep 26, 2026 ... What do Q4_K_M, Q5_K_M and Q8_0 mean? ... GGUF is the binary model file format from llama.cpp creator Georgi Gerganov that llama.cpp, Ollama and ...",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Q4_K_M vs Q5_K_M vs Q8_0: GGUF Quant Size and Quality (2026)",
+   "source": "https://www.agenticwire.news/article/q4-k-m-vs-q5-k-m",
+   "engine": "searxng",
+   "layer": "bonus"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "2"
+ },
+ {
+  "title": "Ralpberry-Labs/llama-cpp-gguf-guide",
+  "url": "https://github.com/Ralpberry-Labs/llama-cpp-gguf-guide",
+  "snippet": "llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator.\n...\ntab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date tests tes",
+  "full_content": "llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator.\n...\ntab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name Last commit message Last commit date tests tests tools tools LICENSE LICENSE README.md README.md _config.yml _config.yml meta.json meta.json View all files Repository files navigation llama.cpp GGUF Guide: Quantization Explained (Q4_K_M, IQ4_XS, Q8_0), Quality vs Size, Converting and Running Models A complete, practical guide to the GGUF model format and llama.cpp quantization. It explains what names like Q4_K_M, Q5_K_S, IQ3_XXS, Q8_0 and MXFP4 actually mean, how many bits per weight each uses,\n...\n A complete, practical guide to the GGUF model format and llama.cpp quantization. It explains what names like Q4_K_M, Q5_K_S, IQ3_XXS, Q8_0 and MXFP4 actually mean, how many bits per weight each uses, how much quality you lose, which file to download for your RAM or VRAM, and how to convert a Hugging Face model to GGUF, build an importance matrix, quantize it and test it. It also includes two small dependency-free Python tools: a GGUF inspector that reads any .gguf file's metadata and real bits per weight, and a size and memory calculator. It is for people running local LLMs with llama.cpp, Ollama, LM Studio, Jan or KoboldCpp, and for anyone publishing their own quantized models. Last review\n...\nGitHub - Ralpberry-Labs/llama-cpp-gguf-guide: llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Ralpberry-Labs/llama-cpp-gguf-guide",
+   "source": "https://github.com/Ralpberry-Labs/llama-cpp-gguf-guide",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "3"
+ },
+ {
+  "title": "Ralpberry-Labs/llama-cpp-gguf-guide",
+  "url": "https://github.com/Ralpberry-Labs/llama-cpp-gguf-guide",
+  "snippet": "llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator.\n...\nGitHub - Ralpberry-Labs/llama-cpp-gguf-guide: llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a depe",
+  "full_content": "llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator.\n...\nGitHub - Ralpberry-Labs/llama-cpp-gguf-guide: llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator. · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} main Branches Tags Go to file Code Open more actions menu Latest commit History 1 Commit 1 Commit Folders and files Name Name\n...\nabet soup, a star helps others find it. More free resources Part of the Ralpberry Labs open-source collection. See also Top 100 Open Source . About llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator. ralpberry-labs.github.io/llama-cpp-gguf-guide/ Topics gguf huggingface imatrix inference k-quants llama-cpp llm llm-quantization lm-studio local-llm model-compression ollama python quantization Resources Readme MIT license Activity Custom properties Stars 0 stars Watchers 0 watching Forks 0 forks Repor\n...\ne collection. See also Top 100 Open Source . About llama.cpp GGUF guide: quantization explained (Q4_K_M, Q5_K_M, Q8_0, IQ4_XS, MXFP4), bits per weight, quality vs size, imatrix, converting Hugging Face models to GGUF, KV cache quantization, plus a dependency-free GGUF inspector and size calculator. ralpberry-labs.github.io/llama-cpp-gguf-guide/ Topics gguf huggingface imatrix inference k-quants llama-cpp llm llm-quantization lm-studio local-llm model-compression ollama python quantization Resources Readme MIT license Activity Custom properties Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Ralpberry-Labs/llama-cpp-gguf-guide",
+   "source": "https://github.com/Ralpberry-Labs/llama-cpp-gguf-guide",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "4"
+ },
+ {
+  "title": "Which Quantization Should I Use? A Unified Evaluation of llama.cpp Quantization on Llama-3.1-8B-Instruct",
+  "url": "http://arxiv.org/abs/2601.14277",
+  "snippet": "Quantization is a practical technique for making large language models easier to deploy by reducing the precision used to store and operate on model weights. This can lower memory use and improve runtime feasibility on constrained hardware, which is especially relevant for users running models locally. Quantization in llama.cpp enables large language models to run on commodity hardware, but available formats are often evaluated inconsistently, making it hard to choose among schemes. We present a",
+  "full_content": "Quantization is a practical technique for making large language models easier to deploy by reducing the precision used to store and operate on model weights. This can lower memory use and improve runtime feasibility on constrained hardware, which is especially relevant for users running models locally. Quantization in llama.cpp enables large language models to run on commodity hardware, but available formats are often evaluated inconsistently, making it hard to choose among schemes. We present a unified empirical study of the llama.cpp quantization on a single modern model, Llama-3.1-8B-Instruct (FP16, GGUF), covering 3-8 bit K-quant and legacy formats. We evaluate downstream task performance across standard reasoning, knowledge, instruction-following, and truthfulness benchmarks, and also measure perplexity and CPU throughput (prefill/decoding) alongside model size, compression, and quantization time. Ultimately, this work is a practical guide for choosing a llama.cpp quantization scheme, helping readers make informed, context-aware decisions for their intended use and resource budget.\n...\nilable formats are often evaluated inconsistently, making it hard to choose among schemes. We present a unified empirical study of the this http URL quantization on a single modern model, Llama-3.1-8B-Instruct (FP16, GGUF), covering 3-8 bit K-quant and legacy formats. We evaluate downstream task performance across standard reasoning, knowledge, instruction-following, and truthfulness benchmarks, and also measure perplexity and CPU throughput (prefill/decoding) alongside model size, compression, and quantization time. Ultimately, this work is a practical guide for choosing a this http URL quantization scheme, helping readers make informed, context-aware decisions for their intended use and re\n...\nand quantization time. Ultimately, this work is a practical guide for choosing a this http URL quantization scheme, helping readers make informed, context-aware decisions for their intended use and resource budget. Comments: 17 pages, 6 tables, 1 figure Subjects: Machine Learning (cs.LG) Cite as: arXiv:2601.14277 [cs.LG] (or arXiv:2601.14277v1 [cs.LG] for this version) https://doi.org/10.48550/arXiv.2601.14277 Focus to learn more arXiv-issued DOI via DataCite Submission history From: Uygar Kurt [ view email ] [v1] Sun, 11 Jan 2026 18:52:37 UTC (68 KB) Full-text links: Access Paper: View a PDF of the paper titled Which Quantization Should I Use? A Unified Evaluation of llama.cpp Quantization \n...\n[2601.14277] Which Quantization Should I Use? A Unified Evaluation of llama.cpp Quantization on Llama-3.1-8B-Instruct Skip to main content Search arXiv Press Enter to search · Advanced search Computer Science > Machine Learning arXiv:2601.14277 (cs) [Submitted on 11 Jan 2026] Title: Which Quantization Should I Use? A Unified Evaluation of llama.cpp Quantization on Llama-3.1-8B-Instruct Authors: Uygar Kurt View a PDF of the paper titled Which Quantization Should I Use? A Unified Evaluation of llama.cpp Quantization on Llama-3.1-8B-Instruct, by Uygar Kurt View PDF HTML (experimental) Abstract: Quantization is a practical technique for making large language models easier to deploy by reducing t",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Which Quantization Should I Use? A Unified Evaluation of llama.cpp Quantization on Llama-3.1-8B-Instruct",
+   "source": "http://arxiv.org/abs/2601.14277",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "5"
+ },
+ {
+  "title": "Data and code for: Performance and energy of quantized LLM inference on a laptop CPU (llama.cpp, Q2_K to Q8_0, AMD Ryzen 5 5625U)",
+  "url": "https://doi.org/10.5281/zenodo.25152933",
+  "snippet": "This record contains the complete code and data to reproduce the results of \"Predicting the performance and energy of quantized LLM decoding on laptop CPUs: a bandwidth-aware model validated on a held-out model\" (Sudhan.M.B, Saravanan Srinivasan). We measured decode speed, package power, energy per token and perplexity for three small language models (Qwen3-4B, Llama-3.2-3B and Gemma-3-4B), each at six GGUF quantization levels (Q2_K, Q3_K_M, Q4_K_M, Q5_K_M, Q6_K and Q8_0). The runs used llama.cp",
+  "full_content": "This record contains the complete code and data to reproduce the results of \"Predicting the performance and energy of quantized LLM decoding on laptop CPUs: a bandwidth-aware model validated on a held-out model\" (Sudhan.M.B, Saravanan Srinivasan). We measured decode speed, package power, energy per token and perplexity for three small language models (Qwen3-4B, Llama-3.2-3B and Gemma-3-4B), each at six GGUF quantization levels (Q2_K, Q3_K_M, Q4_K_M, Q5_K_M, Q6_K and Q8_0). The runs used llama.cpp on an AMD Ryzen 5 5625U laptop (6 cores, 12 threads, DDR4-3200), across thread counts and three power plans (boost on, boost off and power-capped). Power was logged at 100 ms with AMD uProf. Memory bandwidth was characterised with STREAM, a read-only sweep and custom GEMV kernels. The record includes all benchmark scripts, the raw benchmark JSON and 567 power logs, the processed CSVs, the analysis scripts, the six figures and the tables. The model was fitted on Qwen and Llama only, and it predicts Gemma's decode speed within 10% and its energy per token within 8%. The model weights and WikiText-2 are not included: scripts download them, and the README lists SHA-256 hashes to check them against. Code is under the MIT licence and data under CC BY 4.0.\n...\nand data to reproduce the results of \"Predicting the performance and energy of quantized LLM decoding on laptop CPUs: a bandwidth-aware model validated on a held-out model\" (Sudhan.M.B, Saravanan Srinivasan). We measured decode speed, package power, energy per token and perplexity for three small language models (Qwen3-4B, Llama-3.2-3B and Gemma-3-4B), each at six GGUF quantization levels (Q2_K, Q3_K_M, Q4_K_M, Q5_K_M, Q6_K and Q8_0). The runs used llama.cpp on an AMD Ryzen 5 5625U laptop (6 cores, 12 threads, DDR4-3200), across thread counts and three power plans (boost on, boost off and power-capped). Power was logged at 100 ms with AMD uProf. Memory bandwidth was characterised with STREAM\n...\non 5 Views 0 Downloads Show more details All versions This version Views Total views 5 5 Downloads Total downloads 0 0 Data volume Total data volume 0 Bytes 0 Bytes More info on how stats are collected.... Versions External resources Indexed in OpenAIRE Communities Keywords and subjects Keywords large language models; LLM inference; quantization; llama.cpp; GGUF; CPU inference; energy efficiency; power measurement; memory bandwidth; roofline model; performance modeling; DVFS; OpenMP; edge computing; AMD Zen 3 Details DOI DOI Badge DOI 10.5281/zenodo.25152934 Markdown [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25152934.svg)](https://doi.org/10.5281/zenodo.25152934) reStructuredText .\n...\nData and code for: Performance and energy of quantized LLM inference on a laptop CPU (llama.cpp, Q2_K to Q8_0, AMD Ryzen 5 5625U) | Zenodo Skip to main Published December 13, 2026 | Version 1.0.0 Software Open Data and code for: Performance and energy of quantized LLM inference on a laptop CPU (llama.cpp, Q2_K to Q8_0, AMD Ryzen 5 5625U) Authors/Creators Murugan, Sudhan (Researcher) 1 Show affiliations 1. SRM Institute of Science and Technology Description This record contains the complete code and data to reproduce the results of \"Predicting the performance and energy of quantized LLM decoding on laptop CPUs: a bandwidth-aware model validated on a held-out model\" (Sudhan.M.B, Saravanan Srin",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Data and code for: Performance and energy of quantized LLM inference on a laptop CPU (llama.cpp, Q2_K to Q8_0, AMD Ryzen 5 5625U)",
+   "source": "https://doi.org/10.5281/zenodo.25152933",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "6"
+ },
+ {
+  "title": "ohgeebtw/geezuz-qwen3.8-27b-dual-gpu",
+  "url": "https://github.com/ohgeebtw/geezuz-qwen3.8-27b-dual-gpu",
+  "snippet": "Multi-GPU (tensor-parallel) CUDA megakernel for Qwen3.8-27B GGUF (Q4_K_M, Q5_K_M, Q6_K, Q8_0) with on-device MTP speculative decoding. Fork of open-jet's single-GPU megakernel, extended to 2 GPUs over P2P.\n...\nU output is not byte-identical to the one-GPU output: the math is ordered and rounded differently, so when two tokens are almost tied the other one can win. To check that this costs no quality, each build is scored against llama.cpp's next-token distributions: top-token agreement, mean KL ",
+  "full_content": "Multi-GPU (tensor-parallel) CUDA megakernel for Qwen3.8-27B GGUF (Q4_K_M, Q5_K_M, Q6_K, Q8_0) with on-device MTP speculative decoding. Fork of open-jet's single-GPU megakernel, extended to 2 GPUs over P2P.\n...\nU output is not byte-identical to the one-GPU output: the math is ordered and rounded differently, so when two tokens are almost tied the other one can win. To check that this costs no quality, each build is scored against llama.cpp's next-token distributions: top-token agreement, mean KL divergence and perplexity. Geezuz vs upstream. Reference: llama.cpp b10246 batched on the CPU, q8_0 KV, 4,092 positions of this repository's code and README, each with at least 1,024 tokens of context ( --score-path mixed --kv q8 ). engine top token agrees KL divergence (mean, nats) perplexity (reference 4.1372) upstream, one GPU 96.75% 0.00406 4.1356 Geezuz, one GPU 96.75% 0.00406 4.1356 Geezuz, two GPUs 9\n...\n-path mixed --kv q8 ). engine top token agrees KL divergence (mean, nats) perplexity (reference 4.1372) upstream, one GPU 96.75% 0.00406 4.1356 Geezuz, one GPU 96.75% 0.00406 4.1356 Geezuz, two GPUs 96.75% 0.00413 4.1313 The one-GPU build matches upstream to the last digit. The two-GPU build disagrees at the same 133 positions with the same perplexity within noise: two cards cost no quality. (Agreement is lower than in upstream's study below because this reference ran on the CPU, which rounds differently; what matters is the comparison between the rows.) All-reduce format (two GPUs, same reference; Q8_0 is scored against the Q4_K_M reference, so its rows include the gap between the quants): \n...\n622 tok/s in total on Q4_K_M. A task split into 8 independent parts finishes about 3.4x faster than as one request. All slots share one KV pool, so a long request and several short ones fit together; when the pool runs full, the newest request pauses until room frees up. Which quants? Q4_K_M (unsloth) is tuned, benchmarked and checked for quality; batched decode is also tuned on Q8_0. Q5_K_M, Q6_K and UD-Q4_K_M load but are not tuned or checked. Q8_0 (28.7 GB) only fits on two cards. How long can the context be? The model's native context is 262,144 tokens. One GPU: fp16 KV up to ~80K tokens, q8_0 above (147K per upstream). Two GPUs: the full 262,144 tokens fit with fp16 KV. The longest cont",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "ohgeebtw/geezuz-qwen3.8-27b-dual-gpu",
+   "source": "https://github.com/ohgeebtw/geezuz-qwen3.8-27b-dual-gpu",
+   "engine": "github",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "7"
+ },
+ {
+  "title": "Post-Training Weight Quantization in Small Language Models: Reasoning–Efficiency Trade-offs Across GGUF Precision Levels",
+  "url": "https://github.com/PrakyathMC/quantization-reasoning-slm_research/releases/tag/v1.0.1",
+  "snippet": "Weight quantization can reduce the storage and computational requirements of languagemodels, but it may also affect their reasoning capabilities. This study investigates whetherquantization causes gradual or abrupt degradation in the reasoning performance of smalllanguage models. Three instruction-tuned models were evaluated: Qwen3-0.6B, Gemma 3 1BIT, Llama 3.2 1B Instruct. Each model was tested using a BF16 reference version and fiveGGUF quantization formats: Q8_0, Q6_K, Q5_K_M, Q4_K_M and Q3_K",
+  "full_content": "Weight quantization can reduce the storage and computational requirements of languagemodels, but it may also affect their reasoning capabilities. This study investigates whetherquantization causes gradual or abrupt degradation in the reasoning performance of smalllanguage models. Three instruction-tuned models were evaluated: Qwen3-0.6B, Gemma 3 1BIT, Llama 3.2 1B Instruct. Each model was tested using a BF16 reference version and fiveGGUF quantization formats: Q8_0, Q6_K, Q5_K_M, Q4_K_M and Q3_K_M.Evaluation was performed on the same fixed 50-question subset of the GSM8K mathematicalreasoning dataset. Exact-answer accuracy, average latency, peak RAM usage, generationspeed, and stored model size were recorded. The results show that quantization did notproduce one universal degradation pattern. Accuracy changes varied across models andprecision levels. Qwen Q4_K_M matched its BF16 accuracy, Gemma Q4_K_M recorded a numerically higher accuracy than BF16 in this pilot sample, 44% versus 42%; this small difference should not beinterpreted as evidence of a meaningful improvement, and Llama Q6_K achieved the highest quantized accuracy for that model. However, Q3_K_M produced larger accuracy reductions for Qwen and Llama. Quantization consistently improved storage and inference efficiency. These findings suggestthat quantization provides practical efficiency benefits, but the effect on reasoningperformance is model-dependent. Keywords: weight quantization; small language models; GGUF; reasoning; llama.cpp;inference efficiency, GSM8K\n...\nRelease v1.0.1 — DOI Archival Release · PrakyathMC/quantization-reasoning-slm_research · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} v1.0.1 — DOI Archival Release Latest Latest Compare Choose a tag to compare Sorry, something went wrong. Filter Loading Sorry, something went wrong. Uh oh! There was an error while loading. Please reload this page . No results found View all tags PrakyathMC released this 21 Oct 17:45 · 4 commits to main since this release v1.0.1 856c396 Archival release of the final research paper, code, analysis outputs, figures, and reproducibility materials. Assets 2 Loading Uh oh! There was an error while loading. Please reload this page . All reactions You can’t perform that action at this time.",
+  "author": "",
+  "date": "",
+  "metadata": {
+   "title": "Post-Training Weight Quantization in Small Language Models: Reasoning–Efficiency Trade-offs Across GGUF Precision Levels",
+   "source": "https://github.com/PrakyathMC/quantization-reasoning-slm_research/releases/tag/v1.0.1",
+   "engine": "openalex",
+   "layer": "live"
+  },
+  "score": 1.0,
+  "source": "pages",
+  "retriever_type": "PageRetriever",
+  "index": "8"
+ }
+]

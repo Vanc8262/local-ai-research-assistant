@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 7,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 2,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.714,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 7,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 5,
+    "uncited": 0,
+    "supported": 5,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 5,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "Missing data support: They offer missing data support (`NA`) across all data types .",
+      "after": "",
+      "reason": "its rewrite failed too: the decider doubts it (p 0.68, confidence 0.09); The passage explicitly states that pandas can utilize PyArrow to provide missing data support for all data types."
+    },
+    {
+      "action": "removed",
+      "before": "Performant IO reader integration: They facilitate high-performance input/output reader integration .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.68, confidence 0.09); The source explicitly lists 'Performant IO reader integration' as a capability enabled by utilizing PyArrow."
+    }
+  ]
+}

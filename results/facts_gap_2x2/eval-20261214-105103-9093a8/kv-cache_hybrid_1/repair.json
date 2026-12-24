@@ -1,0 +1,46 @@
+{
+  "before": {
+    "claims": 18,
+    "uncited": 1,
+    "supported": 16,
+    "partial": 1,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 0.944,
+    "citation_accuracy": 0.941,
+    "dangling_citations": 0,
+    "doubted": 5,
+    "decider_errors": 0,
+    "decider_calls": 30,
+    "check_errors": 0
+  },
+  "after": {
+    "claims": 18,
+    "uncited": 0,
+    "supported": 18,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 0,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 4,
+    "decider_errors": 0,
+    "decider_calls": 31,
+    "check_errors": 0
+  },
+  "changes": [
+    {
+      "action": "cited",
+      "before": "$$\\text{2} \\times \\text{layers} \\times \\text{KV heads} \\times \\text{head dimension} \\times \\text{tokens} \\times \\text{bytes per element}$$",
+      "after": "$$\\text{2} \\times \\text{layers} \\times \\text{KV heads} \\times \\text{head dimension} \\times \\text{tokens} \\times \\text{bytes per element}$$ [1]",
+      "reason": "The passage explicitly states the formula for KV cache storage requirements matches the claim."
+    },
+    {
+      "action": "cited",
+      "before": "Because the KV cache often consumes more memory than the model weights themselves during long-context or high-concurrency workloads, modern inference engines rely on advanced optimization techniques .",
+      "after": "Because the KV cache often consumes more memory than the model weights themselves during long-context or high-concurrency workloads, modern inference engines rely on advanced optimization techniques [11].",
+      "reason": "The passage explicitly states that the KV cache can consume more memory than the model weights in specific high-concurrency workloads."
+    }
+  ]
+}

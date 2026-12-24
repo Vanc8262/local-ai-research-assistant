@@ -32,6 +32,7 @@ MAX_PAGE_BYTES = 2 * 2**20
 TOPIC_ENGINES = "arxiv,openalex,mwmbl,wikipedia,github,stackoverflow,hackernews"
 SEARCH_TIMEOUT_S = 30.0   # SearXNG waits on slow or rate-limited engines; pages keep the 10 s default
 TAVILY_URL = "https://api.tavily.com/search"
+TAVILY_FALLBACK_K = 5   # results asked of Tavily for a thin search
 MIN_GAP_S = 4.0   # between SearXNG queries: LDR fires several at once and Brave answers 429
 _gate, _last = threading.Lock(), [0.0]
 
@@ -56,15 +57,27 @@ def page_text(client: httpx.Client, url: str) -> str:
         return ""
 
 
-def tavily_hits(client: httpx.Client, key: str, query: str, k: int) -> list[dict]:
+def tavily_search(client: httpx.Client, key: str, query: str, k: int) -> tuple[list[dict], str]:
+    """(hits, outcome): outcome is "ok", "empty" or "error: ..."."""
     try:
         resp = client.post(TAVILY_URL, json={"query": query, "max_results": k},
                            headers={"Authorization": f"Bearer {key}"}, timeout=SEARCH_TIMEOUT_S)
         resp.raise_for_status()
-        return [{"title": r.get("title", ""), "url": r["url"], "content": r.get("content", "")}
+        hits = [{"title": r.get("title", ""), "url": r["url"], "content": r.get("content", "")}
                 for r in resp.json().get("results", []) if r.get("url")][:k]
-    except (httpx.HTTPError, ValueError):
-        return []
+    except (httpx.HTTPError, ValueError) as exc:
+        return [], f"error: {type(exc).__name__}: {str(exc)[:120]}"   # str() of an HTTP error holds no key
+    return hits, "ok" if hits else "empty"
+
+
+def tavily_hits(client: httpx.Client, key: str, query: str, k: int) -> list[dict]:
+    return tavily_search(client, key, query, k)[0]
+
+
+def is_thin(hits: list[dict], explainers: int, total: int) -> bool:
+    """Fewer than `explainers` hits from the explainer sources, or fewer than `total` hits in all."""
+    from assistant.sources import EXPLAINERS
+    return sum(h.get("source") in EXPLAINERS for h in hits) < explainers or len(hits) < total
 
 
 def searxng_hits(client: httpx.Client, searxng_url: str, query: str, k: int, engines: str = "") -> list[dict]:
@@ -81,24 +94,33 @@ def searxng_hits(client: httpx.Client, searxng_url: str, query: str, k: int, eng
 
 
 def search_pages(searxng_url: str, query: str, k: int = 6, transport=None, tavily_key: str = "",
-                 router=None, offline: bool = False, status: list | None = None) -> list[dict]:
+                 router=None, offline: bool = False, status: list | None = None,
+                 thin: tuple[int, int] | None = None) -> list[dict]:
     """[{title, url, text, engine, layer}]: the top k results, each with its snippet and best
     page passages. A page that cannot be fetched keeps its snippet alone.
 
     With a `router` (sources.Router, the default from assistant.toml), the offline Kiwix
     copies, the free public APIs and SearXNG's general engines are asked together; `status`
     collects one row per source asked. `offline` keeps every request on this PC.
+    With a router, Tavily is asked for 5 results when a key was passed (research.py passes one
+    only for public questions), the search is not offline and the router's hits are thin
+    (`is_thin` with `thin` = (explainers, total); None: only an empty answer is thin). Its hits
+    are appended after the router's, and a "tavily" row goes into `status`.
     Without a router, SearXNG's general engines are asked first, then Tavily when a key was
-    passed (research.py passes one only for public questions), then SearXNG's topic engines.
-    Either way Tavily is asked only when nothing else answered."""
+    passed, then SearXNG's topic engines; Tavily is asked only when nothing else answered."""
     with httpx.Client(timeout=httpx.Timeout(10.0, connect=5.0), follow_redirects=True,
                       headers={"User-Agent": USER_AGENT}, transport=transport) as client:
         if router is not None:
             hits, rows = router.search(query, k, offline=offline, transport=transport)
             if status is not None:
                 status.extend(rows)
-            if not hits and tavily_key and not offline:
-                hits = [{**h, "engine": "tavily", "layer": "cloud"} for h in tavily_hits(client, tavily_key, query, k)]
+            if tavily_key and not offline and is_thin(hits, *(thin or (0, 1))):
+                found, outcome = tavily_search(client, tavily_key, query, TAVILY_FALLBACK_K)
+                have = {h["url"] for h in hits}
+                found = [h for h in found if h["url"] not in have]
+                hits = hits + [{**h, "engine": "tavily", "layer": "cloud"} for h in found]
+                if status is not None:
+                    status.append({"source": "tavily", "outcome": outcome, "hits": len(found), "reason": "thin"})
         else:
             hits, engine = searxng_hits(client, searxng_url, query, k), "searxng"
             if not hits and tavily_key:

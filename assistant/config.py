@@ -91,7 +91,7 @@ class ResearchSettings:
     embed_url: str = ""                  # empty means the default tier's server
     codex_k: int = 8                     # codex chunks per search
     codex_min_sources: int = 10          # distinct codex chunks the write-up sees at least (ldr_runner.top_up)
-    tavily_fallback: bool = True         # public searxng research asks Tavily when SearXNG returns nothing
+    tavily_fallback: bool = True         # public searxng research tops up a thin search with Tavily
     web_min_sources: int = 8             # distinct web results the write-up sees at least (ldr_runner.top_up)
     web_pages: int = 6                   # searxng results per search, each with page passages; 0 = snippets only
 
@@ -112,7 +112,10 @@ class SearchSettings:
                                                      "stackexchange", "hackernews"])
     searxng_bonus: bool = True           # also ask SearXNG's general engines
     cache_days: float = 7.0
-    per_source: int = 2                  # hits any one source may place in a search's results
+    per_source: int = 2                  # hits any source not named in caps may place in a search's results
+    caps: dict[str, int] = field(default_factory=dict)   # [search.caps]: per-source hit caps
+    thin_explainers: int = 3             # fewer explainer hits than this, or fewer than thin_total hits, is a thin search
+    thin_total: int = 5
 
     def __post_init__(self) -> None:
         unknown = set(self.live) - set(LIVE_SOURCES)

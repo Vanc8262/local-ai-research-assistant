@@ -1,0 +1,64 @@
+{
+  "before": {
+    "claims": 162,
+    "uncited": 0,
+    "supported": 155,
+    "partial": 3,
+    "unsupported": 2,
+    "unchecked": 2,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 0.969,
+    "dangling_citations": 0,
+    "doubted": 2,
+    "decider_errors": 0,
+    "decider_calls": 157,
+    "check_errors": 2
+  },
+  "after": {
+    "claims": 159,
+    "uncited": 0,
+    "supported": 157,
+    "partial": 0,
+    "unsupported": 0,
+    "unchecked": 2,
+    "citation_coverage": 1.0,
+    "citation_accuracy": 1.0,
+    "dangling_citations": 0,
+    "doubted": 0,
+    "decider_errors": 0,
+    "decider_calls": 157,
+    "check_errors": 2
+  },
+  "changes": [
+    {
+      "action": "removed",
+      "before": "How to recognize when you have enough information involves calling `finish` .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.58, confidence 0.02); The text explicitly lists recognizing when to call 'finish' as a key element demonstrated in few-shot examples."
+    },
+    {
+      "action": "cited",
+      "before": "The full plan is not known at the beginning .",
+      "after": "The full plan is not known at the beginning [22].",
+      "reason": "The text explicitly lists the claim as a property resulting from the ReAct control structure."
+    },
+    {
+      "action": "cited",
+      "before": "The state grows over time as observations are added .",
+      "after": "The state grows over time as observations are added [22].",
+      "reason": "The passage explicitly states that 'The state grows over time as observations are added.'"
+    },
+    {
+      "action": "removed",
+      "before": "ReAct solves both .",
+      "after": "",
+      "reason": "The passage states the claim explicitly but does not specify what 'both' refers to in the provided text."
+    },
+    {
+      "action": "removed",
+      "before": "Step B: Action Generation involves the LLM deciding which action to take based on the thought .",
+      "after": "",
+      "reason": "the decider doubts it (p 0.63, confidence 0.05); The passage explicitly labels the step involving the probability of an action given context and reasoning as 'Step B: Action Generation'."
+    }
+  ]
+}

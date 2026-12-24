@@ -1,0 +1,823 @@
+{
+  "summary": {
+    "statements": 21,
+    "cited": 21,
+    "uncited": 0,
+    "supported": 20,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 1.0,
+    "errors_through": 0.048,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Speculative decoding accelerates Large Language Model (LLM) text generation by replacing the slow, sequential, one-token-at-a-time autoregressive generation process with a collaborative \"draft-and-verify\" loop .",
+      "raw": "Speculative decoding accelerates Large Language Model (LLM) text generation by replacing the slow, sequential, one-token-at-a-time autoregressive generation process with a collaborative \"draft-and-verify\" loop [1, 11, 14].",
+      "citations": [
+        "1",
+        "11",
+        "14"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This optimization typically yields a 2 to 4 times speedup in inference time without altering the final output distribution or sacrificing text quality .",
+      "raw": "This optimization typically yields a 2 to 4 times speedup in inference time without altering the final output distribution or sacrificing text quality [4, 12, 26].",
+      "citations": [
+        "4",
+        "12",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Speculative decoding uses two models :",
+      "raw": "Speculative decoding uses two models [1]:",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Draft Model: A much smaller, faster, and cheaper model that quickly generates a short sequence of candidate tokens (typically 3 to $K$ tokens, where $K$ is around 3 to 8) autoregressively .",
+      "raw": "**The Draft Model:** A much smaller, faster, and cheaper model that quickly generates a short sequence of candidate tokens (typically 3 to $K$ tokens, where $K$ is around 3 to 8) autoregressively [1, 2, 9, 16].",
+      "citations": [
+        "1",
+        "2",
+        "9",
+        "16"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The Target Model: The large, high-accuracy model whose answers are actually desired .",
+      "raw": "**The Target Model:** The large, high-accuracy model whose answers are actually desired [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Instead of generating tokens sequentially, the target model processes the original context alongside all of the draft model's candidate tokens simultaneously in a single parallel forward pass (often utilizing causal masking) .",
+      "raw": "Instead of generating tokens sequentially, the target model processes the original context alongside all of the draft model's candidate tokens simultaneously in a **single parallel forward pass** (often utilizing causal masking) [1, 6, 11].",
+      "citations": [
+        "1",
+        "6",
+        "11"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Standard LLM text generation is typically limited by memory bandwidth rather than raw compute .",
+      "raw": "Standard LLM text generation is typically limited by memory bandwidth rather than raw compute [11, 26].",
+      "citations": [
+        "11",
+        "26"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "During standard decoding, the hardware spends most of its time moving massive model weights through memory to generate just a single token, leaving the accelerator partly idle .",
+      "raw": "During standard decoding, the hardware spends most of its time moving massive model weights through memory to generate just a single token, leaving the accelerator partly idle [11, 17].",
+      "citations": [
+        "11",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Speculative decoding exploits this idle compute capacity .",
+      "raw": "Speculative decoding exploits this idle compute capacity [1, 24].",
+      "citations": [
+        "1",
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Because checking a batch of multiple drafted tokens in a single target model pass takes roughly the same amount of time and hardware cost as generating a single token normally, every correct guess by the draft model is essentially \"free\" .",
+      "raw": "Because checking a batch of multiple drafted tokens in a single target model pass takes roughly the same amount of time and hardware cost as generating a single token normally, every correct guess by the draft model is essentially \"free\" [2, 5, 10, 17].",
+      "citations": [
+        "2",
+        "5",
+        "10",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, a single expensive forward pass of the target model can yield multiple accepted tokens instead of just one .",
+      "raw": "Consequently, a single expensive forward pass of the target model can yield multiple accepted tokens instead of just one [24].",
+      "citations": [
+        "24"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Once the target model evaluates the candidate positions in parallel, a verification rule (typically based on rejection sampling) checks the proposed tokens from left to right against the target model's probability distributions ($p_{\\text{target}}$ versus $p_{\\text{draft}}$) :",
+      "raw": "Once the target model evaluates the candidate positions in parallel, a verification rule (typically based on rejection sampling) checks the proposed tokens from left to right against the target model's probability distributions ($p_{\\text{target}}$ versus $p_{\\text{draft}}$) [2, 3, 9, 17]:",
+      "citations": [
+        "2",
+        "3",
+        "9",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Acceptance: If the draft model's predictions align with what the target model would have produced, the tokens are accepted in bulk .",
+      "raw": "**Acceptance:** If the draft model's predictions align with what the target model would have produced, the tokens are accepted in bulk [1, 13].",
+      "citations": [
+        "1",
+        "13"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Specifically, a token is accepted if the target model assigns it a sufficient probability relative to the draft model .",
+      "raw": "Specifically, a token is accepted if the target model assigns it a sufficient probability relative to the draft model [9, 28].",
+      "citations": [
+        "9",
+        "28"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Correction and Fallback: At the first point of disagreement or rejection, the system halts further accepted candidate tokens .",
+      "raw": "**Correction and Fallback:** At the first point of disagreement or rejection, the system halts further accepted candidate tokens [3, 17].",
+      "citations": [
+        "3",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The target model's own prediction for that first rejected position is then used to generate a guaranteed-correct token .",
+      "raw": "The target model's own prediction for that first rejected position is then used to generate a guaranteed-correct token [10, 17].",
+      "citations": [
+        "10",
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Even in the worst-case scenario\u2014where the draft model's very first guess is completely wrong\u2014the target model still produces one valid token for that round .",
+      "raw": "Even in the worst-case scenario\u2014where the draft model's very first guess is completely wrong\u2014the target model still produces one valid token for that round [5, 10].",
+      "citations": [
+        "5",
+        "10"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Thus, speculative decoding is never slower than standard decoding (aside from a negligible overhead for running the draft model) .",
+      "raw": "Thus, speculative decoding is never slower than standard decoding (aside from a negligible overhead for running the draft model) [17].",
+      "citations": [
+        "17"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "The actual performance boost depends heavily on the acceptance rate (the proportion of drafted tokens that the target model ultimately approves) :",
+      "raw": "The actual performance boost depends heavily on the **acceptance rate** (the proportion of drafted tokens that the target model ultimately approves) [5, 30]:",
+      "citations": [
+        "5",
+        "30"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "High Predictability / High Acceptance: When text is highly predictable (such as boilerplate, structured code, repetitive patterns, or factual continuations), the draft model achieves a high acceptance rate, resulting in long runs of text per cycle and maximum speedups .",
+      "raw": "**High Predictability / High Acceptance:** When text is highly predictable (such as boilerplate, structured code, repetitive patterns, or factual continuations), the draft model achieves a high acceptance rate, resulting in long runs of text per cycle and maximum speedups [5, 6].",
+      "citations": [
+        "5",
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Low Predictability / Low Acceptance: In open-ended reasoning or complex creative writing, the draft model's guesses are frequently rejected, causing the system to pay the overhead of drafting without receiving many tokens in return, which minimizes the performance benefit .",
+      "raw": "**Low Predictability / Low Acceptance:** In open-ended reasoning or complex creative writing, the draft model's guesses are frequently rejected, causing the system to pay the overhead of drafting without receiving many tokens in return, which minimizes the performance benefit [4, 5].",
+      "citations": [
+        "4",
+        "5"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Speculative decoding accelerates Large Language Model (LLM) text generation by replacing the slow, sequential, one-token-at-a-time autoregressive generation process with a collaborative \"draft-and-verify\" loop .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack draft-and-verify",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.5616,
+      "missing": [
+        "draft-and-verify"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Speculative decoding accelerates Large Language Model (LLM) text generation by replacing the slow, sequential, one-token-at-a-time autoregressive generation process with a collaborative \"draft-and-verify\" loop .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack draft-and-verify",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.743311,
+      "missing": [
+        "draft-and-verify"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Speculative decoding accelerates Large Language Model (LLM) text generation by replacing the slow, sequential, one-token-at-a-time autoregressive generation process with a collaborative \"draft-and-verify\" loop .",
+      "index": "14",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack draft-and-verify",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.315256,
+      "missing": [
+        "draft-and-verify"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This optimization typically yields a 2 to 4 times speedup in inference time without altering the final output distribution or sacrificing text quality .",
+      "index": "4",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.208 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.207732,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This optimization typically yields a 2 to 4 times speedup in inference time without altering the final output distribution or sacrificing text quality .",
+      "index": "12",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.948006,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This optimization typically yields a 2 to 4 times speedup in inference time without altering the final output distribution or sacrificing text quality .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.953; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.953394,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Speculative decoding uses two models :",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969553,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Draft Model: A much smaller, faster, and cheaper model that quickly generates a short sequence of candidate tokens (typically 3 to $K$ tokens, where $K$ is around 3 to 8) autoregressively .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.084 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.084119,
+      "missing": [
+        "8"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Draft Model: A much smaller, faster, and cheaper model that quickly generates a short sequence of candidate tokens (typically 3 to $K$ tokens, where $K$ is around 3 to 8) autoregressively .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.066 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.066243,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Draft Model: A much smaller, faster, and cheaper model that quickly generates a short sequence of candidate tokens (typically 3 to $K$ tokens, where $K$ is around 3 to 8) autoregressively .",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.174 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.174279,
+      "missing": [
+        "8"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Draft Model: A much smaller, faster, and cheaper model that quickly generates a short sequence of candidate tokens (typically 3 to $K$ tokens, where $K$ is around 3 to 8) autoregressively .",
+      "index": "16",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.274; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.273655,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The Target Model: The large, high-accuracy model whose answers are actually desired .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.704; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.704002,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of generating tokens sequentially, the target model processes the original context alongside all of the draft model's candidate tokens simultaneously in a single parallel forward pass (often utilizing causal masking) .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.079 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.079453,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of generating tokens sequentially, the target model processes the original context alongside all of the draft model's candidate tokens simultaneously in a single parallel forward pass (often utilizing causal masking) .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.917; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.91679,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Instead of generating tokens sequentially, the target model processes the original context alongside all of the draft model's candidate tokens simultaneously in a single parallel forward pass (often utilizing causal masking) .",
+      "index": "11",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.053 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.053355,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard LLM text generation is typically limited by memory bandwidth rather than raw compute .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.971; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.971301,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Standard LLM text generation is typically limited by memory bandwidth rather than raw compute .",
+      "index": "26",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.795; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.795232,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During standard decoding, the hardware spends most of its time moving massive model weights through memory to generate just a single token, leaving the accelerator partly idle .",
+      "index": "11",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.944; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.944273,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "During standard decoding, the hardware spends most of its time moving massive model weights through memory to generate just a single token, leaving the accelerator partly idle .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.928; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.928045,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Speculative decoding exploits this idle compute capacity .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.961; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.961104,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Speculative decoding exploits this idle compute capacity .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.954; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.954187,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because checking a batch of multiple drafted tokens in a single target model pass takes roughly the same amount of time and hardware cost as generating a single token normally, every correct guess by the draft model is essentially \"free\" .",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack free",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.942578,
+      "missing": [
+        "free"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because checking a batch of multiple drafted tokens in a single target model pass takes roughly the same amount of time and hardware cost as generating a single token normally, every correct guess by the draft model is essentially \"free\" .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950453,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because checking a batch of multiple drafted tokens in a single target model pass takes roughly the same amount of time and hardware cost as generating a single token normally, every correct guess by the draft model is essentially \"free\" .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.900; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.900177,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Because checking a batch of multiple drafted tokens in a single target model pass takes roughly the same amount of time and hardware cost as generating a single token normally, every correct guess by the draft model is essentially \"free\" .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.931; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.930753,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, a single expensive forward pass of the target model can yield multiple accepted tokens instead of just one .",
+      "index": "24",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.965; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.965077,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once the target model evaluates the candidate positions in parallel, a verification rule (typically based on rejection sampling) checks the proposed tokens from left to right against the target model's probability distributions ($p_{\\text{target}}$ versus $p_{\\text{draft}}$) :",
+      "index": "2",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.099 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.098874,
+      "missing": [
+        "p_"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once the target model evaluates the candidate positions in parallel, a verification rule (typically based on rejection sampling) checks the proposed tokens from left to right against the target model's probability distributions ($p_{\\text{target}}$ versus $p_{\\text{draft}}$) :",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.258; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.257817,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once the target model evaluates the candidate positions in parallel, a verification rule (typically based on rejection sampling) checks the proposed tokens from left to right against the target model's probability distributions ($p_{\\text{target}}$ versus $p_{\\text{draft}}$) :",
+      "index": "9",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack p_",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.531224,
+      "missing": [
+        "p_"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Once the target model evaluates the candidate positions in parallel, a verification rule (typically based on rejection sampling) checks the proposed tokens from left to right against the target model's probability distributions ($p_{\\text{target}}$ versus $p_{\\text{draft}}$) :",
+      "index": "17",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "passages lack p_",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.526575,
+      "missing": [
+        "p_"
+      ],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Acceptance: If the draft model's predictions align with what the target model would have produced, the tokens are accepted in bulk .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.881; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.881333,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Acceptance: If the draft model's predictions align with what the target model would have produced, the tokens are accepted in bulk .",
+      "index": "13",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.850; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.849891,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, a token is accepted if the target model assigns it a sufficient probability relative to the draft model .",
+      "index": "9",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.949; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.949283,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Specifically, a token is accepted if the target model assigns it a sufficient probability relative to the draft model .",
+      "index": "28",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.927; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.927374,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Correction and Fallback: At the first point of disagreement or rejection, the system halts further accepted candidate tokens .",
+      "index": "3",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.447; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.446622,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Correction and Fallback: At the first point of disagreement or rejection, the system halts further accepted candidate tokens .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.259; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.259137,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The target model's own prediction for that first rejected position is then used to generate a guaranteed-correct token .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.948; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.947866,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The target model's own prediction for that first rejected position is then used to generate a guaranteed-correct token .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.757; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.756674,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even in the worst-case scenario\u2014where the draft model's very first guess is completely wrong\u2014the target model still produces one valid token for that round .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.950; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.950233,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Even in the worst-case scenario\u2014where the draft model's very first guess is completely wrong\u2014the target model still produces one valid token for that round .",
+      "index": "10",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.946; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.945565,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Thus, speculative decoding is never slower than standard decoding (aside from a negligible overhead for running the draft model) .",
+      "index": "17",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.962; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962455,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The actual performance boost depends heavily on the acceptance rate (the proportion of drafted tokens that the target model ultimately approves) :",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.964; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.964192,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "The actual performance boost depends heavily on the acceptance rate (the proportion of drafted tokens that the target model ultimately approves) :",
+      "index": "30",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.858; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.857838,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High Predictability / High Acceptance: When text is highly predictable (such as boilerplate, structured code, repetitive patterns, or factual continuations), the draft model achieves a high acceptance rate, resulting in long runs of text per cycle and maximum speedups .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.627; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.627397,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "High Predictability / High Acceptance: When text is highly predictable (such as boilerplate, structured code, repetitive patterns, or factual continuations), the draft model achieves a high acceptance rate, resulting in long runs of text per cycle and maximum speedups .",
+      "index": "6",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.120 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.120276,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Low Predictability / Low Acceptance: In open-ended reasoning or complex creative writing, the draft model's guesses are frequently rejected, causing the system to pay the overhead of drafting without receiving many tokens in return, which minimizes the performance benefit .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.828; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.827722,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Low Predictability / Low Acceptance: In open-ended reasoning or complex creative writing, the draft model's guesses are frequently rejected, causing the system to pay the overhead of drafting without receiving many tokens in return, which minimizes the performance benefit .",
+      "index": "5",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.718; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.717559,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}

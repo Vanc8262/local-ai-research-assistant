@@ -1,0 +1,322 @@
+{
+  "summary": {
+    "statements": 11,
+    "cited": 11,
+    "uncited": 0,
+    "supported": 10,
+    "not_supported": 1,
+    "unclear": 0,
+    "referee_errors": 0,
+    "referee_failed": 0,
+    "quote_unmatched": 0,
+    "facts_right": 0.667,
+    "errors_through": 0.091,
+    "prompt_version": 3,
+    "prompt_hash": "0e33e55ed7475788f7bcfffdf62106972ade64fd8e71e8531d239489a018fb63",
+    "setup_hash": "7d0b1bc185664c3d423264a41f518e529ab31cc64ca9904428f19ba8a3429268",
+    "referee_setup": "checker minicheck at 0.219902 with doc_prefix",
+    "complete": true,
+    "referee_sha256": "807273d259a9cd3005310f264d5944cb46752c31ca0f57870fc641158b983cd1"
+  },
+  "caveat": "A referee pass means the referee accepted the report, not that every sentence is true.",
+  "statements": [
+    {
+      "text": "Indiscriminate): Standard RAG approaches typically operate in an *ad hoc* or unconditional manner, indiscriminately retrieving and incorporating a fixed number of passages for every query regardless of whether external knowledge is actually necessary or relevant , .",
+      "raw": "Indiscriminate):** Standard RAG approaches typically operate in an *ad hoc* or unconditional manner, indiscriminately retrieving and incorporating a fixed number of passages for every query regardless of whether external knowledge is actually necessary or relevant [1], [8].",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "In contrast, Self-RAG retrieves information *on-demand* .",
+      "raw": "In contrast, Self-RAG retrieves information *on-demand* [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "It can dynamically decide when retrieval is required, execute multiple retrievals when needed, or completely skip retrieval if the model's parametric knowledge is sufficient , .",
+      "raw": "It can dynamically decide when retrieval is required, execute multiple retrievals when needed, or completely skip retrieval if the model's parametric knowledge is sufficient [4], [8].",
+      "citations": [
+        "4",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Use of Special \"Reflection Tokens\": A core distinguishing feature of Self-RAG is its integration of special tokens called reflection tokens during the generation process .",
+      "raw": "**Use of Special \"Reflection Tokens\":** A core distinguishing feature of Self-RAG is its integration of special tokens called reflection tokens during the generation process [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "These tokens allow the model to critique and evaluate its own behavior and outputs at a fine-grained level .",
+      "raw": "These tokens allow the model to critique and evaluate its own behavior and outputs at a fine-grained level [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "For example, the model predicts tokens to assess whether a retrieved passage is relevant, whether the generated text is supported by the evidence, and how useful the final output is .",
+      "raw": "For example, the model predicts tokens to assess whether a retrieved passage is relevant, whether the generated text is supported by the evidence, and how useful the final output is [6].",
+      "citations": [
+        "6"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Inference-Phase Controllability: Because Self-RAG generates reflection tokens as an integral part of its output, the language model becomes controllable during the inference phase , .",
+      "raw": "**Inference-Phase Controllability:** Because Self-RAG generates reflection tokens as an integral part of its output, the language model becomes controllable during the inference phase [1], [4].",
+      "citations": [
+        "1",
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "This enables users or the system to tailor the model's behavior and generation path to diverse task requirements or preferences using specialized decoding strategies (such as segment-wise beam search) .",
+      "raw": "This enables users or the system to tailor the model's behavior and generation path to diverse task requirements or preferences using specialized decoding strategies (such as segment-wise beam search) [4].",
+      "citations": [
+        "4"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Self-Critique and Factuality Performance: While standard RAG can reduce factual inaccuracies compared to relying solely on parametric memory, it can still introduce unhelpful responses due to poor passage incorporation .",
+      "raw": "**Self-Critique and Factuality Performance:** While standard RAG can reduce factual inaccuracies compared to relying solely on parametric memory, it can still introduce unhelpful responses due to poor passage incorporation [1].",
+      "citations": [
+        "1"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Self-RAG addresses this by training the language model to not only generate text but also critique itself and validate evidence .",
+      "raw": "Self-RAG addresses this by training the language model to not only generate text but also critique itself and validate evidence [1][8].",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "verdict": "supported",
+      "referee_failed": false
+    },
+    {
+      "text": "Consequently, Self-RAG yields higher faithfulness scores and improved citation accuracy\u2014particularly in open-domain QA, reasoning, fact verification, and long-form generation tasks\u2014though this enhanced critique mechanism can come at the cost of increased latency , .",
+      "raw": "Consequently, Self-RAG yields higher faithfulness scores and improved citation accuracy\u2014particularly in open-domain QA, reasoning, fact verification, and long-form generation tasks\u2014though this enhanced critique mechanism can come at the cost of increased latency [1], [8].",
+      "citations": [
+        "1",
+        "8"
+      ],
+      "verdict": "not_supported",
+      "referee_failed": false
+    }
+  ],
+  "judgements": [
+    {
+      "statement": "Indiscriminate): Standard RAG approaches typically operate in an *ad hoc* or unconditional manner, indiscriminately retrieving and incorporating a fixed number of passages for every query regardless of whether external knowledge is actually necessary or relevant , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.654; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.654121,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Indiscriminate): Standard RAG approaches typically operate in an *ad hoc* or unconditional manner, indiscriminately retrieving and incorporating a fixed number of passages for every query regardless of whether external knowledge is actually necessary or relevant , .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.129 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.12884,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "In contrast, Self-RAG retrieves information *on-demand* .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.969; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969054,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It can dynamically decide when retrieval is required, execute multiple retrievals when needed, or completely skip retrieval if the model's parametric knowledge is sufficient , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.910; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.910473,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "It can dynamically decide when retrieval is required, execute multiple retrievals when needed, or completely skip retrieval if the model's parametric knowledge is sufficient , .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.051 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.050588,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Use of Special \"Reflection Tokens\": A core distinguishing feature of Self-RAG is its integration of special tokens called reflection tokens during the generation process .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.970; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.969512,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "These tokens allow the model to critique and evaluate its own behavior and outputs at a fine-grained level .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.614; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.613677,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "For example, the model predicts tokens to assess whether a retrieved passage is relevant, whether the generated text is supported by the evidence, and how useful the final output is .",
+      "index": "6",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.871; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.870837,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Inference-Phase Controllability: Because Self-RAG generates reflection tokens as an integral part of its output, the language model becomes controllable during the inference phase , .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.963; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.962766,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Inference-Phase Controllability: Because Self-RAG generates reflection tokens as an integral part of its output, the language model becomes controllable during the inference phase , .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.221; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.221454,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "This enables users or the system to tailor the model's behavior and generation path to diverse task requirements or preferences using specialized decoding strategies (such as segment-wise beam search) .",
+      "index": "4",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.560; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.560214,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Self-Critique and Factuality Performance: While standard RAG can reduce factual inaccuracies compared to relying solely on parametric memory, it can still introduce unhelpful responses due to poor passage incorporation .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.481; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.480662,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Self-RAG addresses this by training the language model to not only generate text but also critique itself and validate evidence .",
+      "index": "1",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.933; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.932988,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Self-RAG addresses this by training the language model to not only generate text but also critique itself and validate evidence .",
+      "index": "8",
+      "verdict": "supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.245; every detail found",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.245072,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, Self-RAG yields higher faithfulness scores and improved citation accuracy\u2014particularly in open-domain QA, reasoning, fact verification, and long-form generation tasks\u2014though this enhanced critique mechanism can come at the cost of increased latency , .",
+      "index": "1",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.009 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.008586,
+      "missing": [],
+      "quote_unmatched": false
+    },
+    {
+      "statement": "Consequently, Self-RAG yields higher faithfulness scores and improved citation accuracy\u2014particularly in open-domain QA, reasoning, fact verification, and long-form generation tasks\u2014though this enhanced critique mechanism can come at the cost of increased latency , .",
+      "index": "8",
+      "verdict": "not_supported",
+      "quote": "",
+      "reason": "checker P(supported) 0.018 below 0.219902",
+      "referee_error": "",
+      "referee_failed": false,
+      "p_supported": 0.018106,
+      "missing": [],
+      "quote_unmatched": false
+    }
+  ]
+}
