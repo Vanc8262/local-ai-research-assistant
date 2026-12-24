@@ -926,10 +926,12 @@ def test_v1_markdown_is_unchanged(tmp_path):
             GOLDEN / f"scorecard_v1{suffix}").read_text(encoding="utf-8")
 
 
-def make_v2(root, name, runs, *, files=None, candidate="gemma-e4b", drop=(), scoring=2, search=True):
+def make_v2(root, name, runs, *, files=None, candidate="gemma-e4b", drop=(), scoring=2, search=True,
+            failed=True):
     """A bench v2 eval. Each run dict: question, outcome, minutes, facts, mode, and any V2_DEFAULTS column.
     files: question file name -> question ids (each expects 4 facts); default one file with every question.
-    drop: referee.csv columns left out; scoring: what the referee.csv rows say they were scored with."""
+    drop: referee.csv columns left out; scoring: what the referee.csv rows say they were scored with;
+    search, failed: whether summary.csv has the search counts, and the one of failed Tavily calls."""
     out = make_eval(root, name, runs, version=2, candidate=candidate)
     ids = list(dict.fromkeys(r["question"] for r in runs))
     recorded = {}
@@ -950,6 +952,8 @@ def make_v2(root, name, runs, *, files=None, candidate="gemma-e4b", drop=(), sco
                "min_free_ram_mb": 4000, "run_id": run_id, "facts": 0.123}   # evaluate.py's facts: never read
         if search:
             row |= {"searches": r.get("searches", 5), "fallback_searches": r.get("fallback_searches", 2)}
+            row |= {"tavily_failed": r.get("tavily_failed", 0)} if failed else {}
+        row |= {key: r[key] for key in ("writer_tier", "local_tokens") if key in r}
         rows.append(row)
         if row["outcome"] != "ok":
             continue
@@ -985,10 +989,10 @@ def v2_eval(tmp_path):
 def test_v2_card_counts_every_outcome_and_the_facts(tmp_path):
     (c,), _ = build_cards([v2_eval(tmp_path)], SPEC2, env={})
     assert c.counts == {
-        "supported": 33, "supported_together": 1, "not_supported": 2, "uncited": 3, "broken_only": 1,
+        "supported": 33, "supported_together": 1, "rejected": 2, "uncited": 3, "broken_only": 1,
         "unclear": 0, "labels": 2, "gaps": 4, "skipped": 4, "broken_citations": 3, "broken_statements": 2,
         "facts_total": 12, "facts_accepted": 5, "facts_in_sources": 2, "facts_absent": 1,
-        "searches": 15, "fallback_searches": 6, "no_report": 1}
+        "searches": 15, "fallback_searches": 6, "tavily_failed": 0, "no_report": 1, "no_claims": 0}
     assert c.errors_through == pytest.approx(6 / 40)   # (uncited + broken_only + rejected) / statements
     assert c.facts_right == pytest.approx((0.75 + 0.5 + 0) / 3)   # the referee's, a run without a report 0
     assert c.halves == {"old.toml": pytest.approx(0.625), "new.toml": 0.0}
@@ -998,8 +1002,10 @@ def test_v2_section_has_a_row_for_every_count(tmp_path):
     cards, reference = build_cards([v2_eval(tmp_path)], SPEC2, env={})
     text = "\n".join(outcome_section(cards))
     assert "| gemma-e4b | 33 | 1 | 2 | 3 | 1 | 0 | 2 | 4 | 4 |" in text
-    # broken citations, sentences with one, gap share, no answer, searches, topped up
-    assert "| gemma-e4b | 3 | 2 | 8.0% | 1 of 3 | 15 | 6 (40.0%) |" in text   # 4 gaps of 40 + 2 + 4 + 4
+    # broken citations, sentences with one, gap share, no answer, only gaps or labels, searches, topped up, failed
+    assert "| gemma-e4b | 3 | 2 | 8.0% | 1 of 3 | 0 of 3 | 15 | 6 (40.0%) | 0 |" in text   # 4 gaps of 40 + 2 + 4 + 4
+    assert "a run that stopped before its research ended adds nothing" in text
+    assert "In the sources, not written or only in a sentence that was not accepted" in text
     # written, in the sources only, in no source, no report: shares of the 12 expected facts
     assert "| gemma-e4b | 12 | 41.7% | 16.7% | 8.3% | 33.3% |" in text
     assert "| Candidate | old.toml | new.toml |" in text and "| gemma-e4b | 62.5% | 0.0% |" in text
@@ -1027,6 +1033,8 @@ def test_v2_scorecard_and_csv(tmp_path):
     with card_path.with_suffix(".csv").open(encoding="utf-8") as handle:
         row = next(csv.DictReader(handle))
     assert row["supported"] == "10" and row["facts_accepted"] == "3" and row["fallback_searches"] == "2"
+    assert row["rejected"] == "0" and "not_supported" not in row and row["tavily_failed"] == "0"
+    assert row["no_claims"] == "0"
     assert row["no_report"] == "0" and float(row["facts_right questions.toml"]) == 0.75
 
 
@@ -1064,8 +1072,57 @@ def test_v2_refuses_missing_columns_instead_of_counting_0(tmp_path):
 
 def test_v2_unrecorded_searches_show_a_dash_not_0(tmp_path):
     cards, _ = build_cards([make_v2(tmp_path, "eval-a", questions(2), search=False)], SPEC2, env={})
-    assert not {"searches", "fallback_searches"} & set(cards[0].counts)
-    assert "| 0 of 2 | - | - |" in "\n".join(outcome_section(cards))
+    assert not {"searches", "fallback_searches", "tavily_failed"} & set(cards[0].counts)
+    assert "| 0 of 2 | 0 of 2 | - | - | - |" in "\n".join(outcome_section(cards))
+
+
+def test_v2_counts_failed_tavily_calls_and_shows_a_dash_for_an_older_summary(tmp_path):
+    runs = [{"question": "q1", "tavily_failed": 3, "fallback_searches": 0}, {"question": "q2", "tavily_failed": 1}]
+    cards, _ = build_cards([make_v2(tmp_path, "eval-a", runs)], SPEC2, env={})
+    assert cards[0].counts["tavily_failed"] == 4
+    assert "| 10 | 2 (20.0%) | 4 |" in "\n".join(outcome_section(cards))
+    cards, _ = build_cards([make_v2(tmp_path, "eval-b", runs, failed=False)], SPEC2, env={})
+    assert "| 10 | 2 (20.0%) | - |" in "\n".join(outcome_section(cards))
+
+
+def test_v2_counts_reports_with_only_gap_lines_or_labels(tmp_path):
+    empty = {"statements": 0, "supported": 0, "facts": 0, "facts_accepted": 0, "facts_absent": 3}
+    cards, _ = build_cards([make_v2(tmp_path, "eval-a", [
+        {"question": "q1"}, {"question": "q2", "gaps": 5, **empty}, {"question": "q3", "labels": 1, **empty},
+        {"question": "q4", "outcome": "no_report"}])], SPEC2, env={})
+    assert (cards[0].counts["no_claims"], cards[0].counts["no_report"]) == (2, 1)
+    text = "\n".join(outcome_section(cards))
+    assert "Reports with no answer | Reports with only gap lines or labels" in text and "| 1 of 4 | 2 of 4 |" in text
+
+
+def hybrid_card(tmp_path, runs):
+    """(the scorecard's text, its reference row in the CSV) for one local run and these hybrid ones."""
+    out = make_v2(tmp_path, "eval-a", [{"question": "q0"}] + [
+        {"question": f"q{n}", "mode": "hybrid", **run} for n, run in enumerate(runs)])
+    cards, reference = build_cards([out], SPEC2, env={})
+    write_scorecard(tmp_path / "card.md", cards, SPEC2, reference=reference)
+    with (tmp_path / "card.csv").open(encoding="utf-8") as handle:
+        return (tmp_path / "card.md").read_text(encoding="utf-8"), list(csv.DictReader(handle))[-1]
+
+
+def test_v2_flags_a_reference_the_local_model_wrote(tmp_path):
+    gemini = {"writer_tier": "gemini", "local_tokens": 0}
+    text, row = hybrid_card(tmp_path, [
+        gemini, {"writer_tier": "local", "local_tokens": 900}, {"writer_tier": "gemini", "local_tokens": 50},
+        {"writer_tier": "local", "local_tokens": 0, "outcome": "no_report"}])   # no report: nothing was written
+    flag = ("the local model wrote 1 of 3 reports and answered research calls in 1 more, "
+            "because the cloud calls failed")
+    assert f"**Warning:** gemma-e4b (hybrid, eval-a): {flag}" in text and flag in row["flags"]
+
+
+def test_v2_does_not_flag_a_reference_gemini_wrote(tmp_path):
+    text, row = hybrid_card(tmp_path, [{"writer_tier": "gemini", "local_tokens": 0}] * 2)
+    assert "Warning" not in text and "local model" not in row["flags"]
+
+
+def test_v2_says_when_the_writer_of_a_reference_was_not_recorded(tmp_path):
+    text, _ = hybrid_card(tmp_path, [{"writer_tier": "gemini", "local_tokens": 0}, {"writer_tier": ""}])
+    assert "which model wrote 1 of 2 reports was not recorded" in text and "local model wrote" not in text
 
 
 def test_v2_refuses_a_question_in_none_of_its_files(tmp_path):

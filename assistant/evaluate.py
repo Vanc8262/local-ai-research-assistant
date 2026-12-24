@@ -88,7 +88,8 @@ FIELDS = ("question", "mode", "run", "outcome", "research_s", "verify_s", "repai
           "coverage_before", "accuracy_before", "facts_before", "cited", "rewritten", "removed",
           "removed_share", "changed", "changed_share", "unchecked", "gate_failures", "doubted", "decider_errors", "decider_calls", "check_errors", "min_free_ram_mb", "local_tokens", "cloud_tokens",
           "gate", "run_id", "error", "tavily_sources", "offline_sources", "live_sources", "bonus_sources",
-          "searches", "fallback_searches", "empty_searches", "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed", "matcher_version")
+          "searches", "fallback_searches", "empty_searches", "snapshot_recorded", "snapshot_exact", "snapshot_nearest", "snapshot_missed", "matcher_version",
+          "tavily_failed", "writer_tier")
 
 
 class EvalAborted(RuntimeError):
@@ -325,7 +326,7 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
         row.update({f"snapshot_{key}": value for key, value in snapshot.counts.items()})
     row["research_s"] = round(time.perf_counter() - started, 1)
     row["sources"], row["tavily_sources"] = len(result.sources), result.tavily_sources
-    row.update(search_counts(log))
+    row.update(search_counts(log), writer_tier=report_writer(log))
     for layer in ("offline", "live", "bonus"):
         row[f"{layer}_sources"] = result.layer_sources.get(layer, 0)
     if search != "codex" and result.summary and not result.sources:   # blocked search, not a bad report
@@ -380,20 +381,34 @@ def _one(settings, question: Question, mode: str, verify_tier, runner, transport
 
 
 def search_counts(log: RunLog) -> dict:
-    """Searches in the run, those that asked Tavily (a tavily row in their sources) and those with no hits."""
+    """Searches in the run, those Tavily added hits to, those with no hits and the Tavily calls that failed.
+    A Tavily call that worked but added nothing is in neither of the two Tavily counts."""
     steps = [s for s in read_run(log.path) if s.get("kind") == "search"]
+    tavily = [r for s in steps for r in s.get("sources") or [] if r.get("source") == "tavily"]   # one a search at most
     return {"searches": len(steps),
-            "fallback_searches": sum(any(r.get("source") == "tavily" for r in s.get("sources") or []) for s in steps),
-            "empty_searches": sum(not s.get("hits") for s in steps)}
+            "fallback_searches": sum(r.get("outcome") == "ok" and (r.get("hits") or 0) > 0 for r in tavily),
+            "empty_searches": sum(not s.get("hits") for s in steps),
+            "tavily_failed": sum(str(r.get("outcome") or "").startswith("error") for r in tavily)}
+
+
+def _research_calls(log: RunLog) -> list[dict]:
+    """The model calls of the research run (LDR's, through the proxy), not those of verify and repair."""
+    return [s for s in read_run(log.path) if s.get("kind") == "model" and s.get("purpose", "").startswith("proxy")]
+
+
+def report_writer(log: RunLog) -> str:
+    """The tier that wrote the report: the last research call that answered, as LDR's quick mode ends with the
+    write-up. "" when none did. _tokens can't tell: the proxy also answers single failed cloud calls locally."""
+    return next((s["tier"] for s in reversed(_research_calls(log))
+                 if s.get("outcome") == "ok" and (s.get("answer") or "").strip()), "")
 
 
 def _tokens(log: RunLog) -> dict:
     """Tokens of the research run (not verification), split by where they were spent."""
     totals = {"local_tokens": 0, "cloud_tokens": 0}
-    for step in read_run(log.path):
-        if step.get("kind") == "model" and step.get("purpose", "").startswith("proxy"):
-            key = "local_tokens" if step.get("tier_kind") == "local" else "cloud_tokens"
-            totals[key] += (step.get("prompt_tokens") or 0) + (step.get("completion_tokens") or 0)
+    for step in _research_calls(log):
+        key = "local_tokens" if step.get("tier_kind") == "local" else "cloud_tokens"
+        totals[key] += (step.get("prompt_tokens") or 0) + (step.get("completion_tokens") or 0)
     return totals
 
 
@@ -448,6 +463,9 @@ def summary_markdown(rows: list[dict], lowest_ram: tuple | None = None) -> str:
         if searches:
             lines.append(f"Tavily topped up {sum(int(r.get('fallback_searches') or 0) for r in done)} of {searches} searches; "
                          f"{sum(int(r.get('empty_searches') or 0) for r in done)} of {searches} came back empty.")
+            failed = sum(int(r.get("tavily_failed") or 0) for r in done)
+            if failed:
+                lines[-1] += f" {failed} Tavily calls failed and added nothing."
         layered = {layer: sum(int(r.get(f"{layer}_sources") or 0) for r in done) for layer in ("offline", "live", "bonus")}
         total = sum(int(r.get("sources") or 0) for r in done)
         if any(layered.values()) and total:

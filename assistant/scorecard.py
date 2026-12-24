@@ -52,7 +52,7 @@ from pathlib import Path
 
 from .bench_spec import (REFEREE_CAVEAT, BenchSpec, PassLine, normal_hash, pin_problems,
                          pinned_question_hashes, question_file_problems)
-from .evaluate import load_questions
+from .evaluate import MODES, load_questions
 from .referee import PROMPT_HASH, describe, setup_hash
 from .fit import _number, fit_failures, report_seconds
 from .ledger import committed_eval_ids
@@ -67,8 +67,11 @@ MIN_SHARED = 10   # paired questions a measure needs before it can separate two 
 V2_COLUMNS = ("supported", "supported_together", "not_supported", "uncited", "broken_only", "unclear", "labels",
               "gaps", "skipped", "broken_citations", "broken_statements", "facts_total", "facts_accepted",
               "facts_in_sources", "facts_absent")
-SEARCH_COLUMNS = ("searches", "fallback_searches")
-COUNT_KEYS = (*V2_COLUMNS, *SEARCH_COLUMNS, "no_report")
+SEARCH_COLUMNS = ("searches", "fallback_searches", "tavily_failed")
+# a card's counts: `rejected` is referee.csv's not_supported without uncited and broken_only; no_claims: reports
+# with only gap lines or labels
+COUNT_KEYS = (*("rejected" if key == "not_supported" else key for key in V2_COLUMNS), *SEARCH_COLUMNS,
+              "no_report", "no_claims")
 AUDIT_DIR = "results/bench_v2_audit"   # <eval_id>.json: `referee audit score --strata`
 AUDIT_NUMBERS = ("raw", "corrected", "ci_low", "ci_high", "n", "unclear")
 RAW_DECIDES = "The raw number decides the pass."
@@ -101,12 +104,13 @@ class Card:
     referee_failed_share: float | None = None   # statements the referee could not judge, of all statements
     check_error_share: float | None = None   # claims the checker gave no verdict on, of all claims checked
     run_class: str = "bench"   # "bench" or VARIANCE_PROBE
-    # scoring 2 only. counts: COUNT_KEYS summed over the card's runs; here not_supported is the outcome
-    # alone (rejected), and facts_total also holds the facts of runs without a report
+    # scoring 2 only. counts: COUNT_KEYS summed over the card's runs; facts_total also holds the facts of
+    # runs without a report
     counts: dict[str, int] = field(default_factory=dict)
     halves: dict[str, float] = field(default_factory=dict)   # question file name -> facts right
     runs: int = 0              # scoring 2 only: the runs behind the counts
     audit: dict | None = None  # scoring 2 only: the scored hand audit, when there is one
+    writer_note: str = ""      # scoring 2 only: a cloud reference that the local model wrote or helped with
 
 
 @dataclass
@@ -225,13 +229,35 @@ def _v2_counts(eval_dir: Path, mode: str, files: dict[str, dict[str, int]]) -> d
             counts[key] += _count(row.get(key))
         if row.get("outcome") == "ok":
             unknown |= {key for key in SEARCH_COLUMNS if (row.get(key) or "") == ""}
+            judged = referee[row["run_id"]]
             for key in V2_COLUMNS:
-                counts[key] += _count(referee[row["run_id"]][key])
+                counts["rejected" if key == "not_supported" else key] += _count(judged[key])
+            counts["no_claims"] += _count(judged["statements"]) == 0
         else:
             counts["no_report"] += 1
             counts["facts_total"] += expected[row["question"]]
-    counts["not_supported"] -= counts["uncited"] + counts["broken_only"]
+    counts["rejected"] -= counts["uncited"] + counts["broken_only"]
     return {key: value for key, value in counts.items() if key not in unknown}
+
+
+def _writer_note(eval_dir: Path, mode: str) -> str:
+    """For a mode that a cloud model writes: how many of its reports the local model wrote instead, and how many
+    it only helped with (the proxy answers a failed cloud call locally). "" when the cloud model did all of it.
+    local_tokens holds research calls only: the local check and repair, normal for a reference, aren't in it."""
+    wanted = MODES.get(mode, (None,))[0]
+    if wanted is None:
+        return ""
+    rows = [r for r in eval_rows(eval_dir, mode) if r.get("outcome") == "ok"]
+    unknown = sum(not r.get("writer_tier") for r in rows)
+    wrote = sum((r.get("writer_tier") or wanted) != wanted for r in rows)
+    helped = sum(r.get("writer_tier") == wanted and _count(r.get("local_tokens")) > 0 for r in rows)
+    notes = []
+    if wrote or helped:
+        notes.append(f"the local model wrote {wrote} of {len(rows)} reports and answered research calls in {helped} "
+                     "more, because the cloud calls failed")
+    if unknown:
+        notes.append(f"which model wrote {unknown} of {len(rows)} reports was not recorded")
+    return "; ".join(notes)
 
 
 def _halves(per_q: dict[str, dict], files: dict[str, dict[str, int]]) -> dict[str, float]:
@@ -530,6 +556,9 @@ def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env, root:
         card.runs = len(eval_rows(eval_dir, mode))
         if mode == LOCAL:
             card.audit = _audit(eval_dir, card.errors_through, root)
+        card.writer_note = _writer_note(eval_dir, mode)
+        if card.writer_note:
+            card.flags.append(card.writer_note)
     return card
 
 
@@ -731,14 +760,16 @@ def outcome_section(cards: list[Card]) -> list[str]:
     local = _labels([c for c in cards if c.mode == LOCAL])
     label = {id(c): local[id(c)] if c.mode == LOCAL else f"{c.candidate} ({c.mode} reference)" for c in cards}
     rows = lambda cells: [[label[id(c)], *cells(c, c.counts)] for c in cards]
-    outcomes = ("supported", "supported_together", "not_supported", "uncited", "broken_only", "unclear")
+    outcomes = ("supported", "supported_together", "rejected", "uncited", "broken_only", "unclear")
 
     def citations(card, n):
         lines = sum(n[key] for key in (*outcomes, "labels", "gaps", "skipped"))
-        searches, topped = n.get("searches"), n.get("fallback_searches")
+        searches, topped, failed = (n.get(key) for key in SEARCH_COLUMNS)
         return [n["broken_citations"], n["broken_statements"], _share(n["gaps"], lines),
-                f"{n['no_report']} of {card.runs}", "-" if searches is None else searches,
-                "-" if searches is None or topped is None else f"{topped} ({_share(topped, searches)})"]
+                f"{n['no_report']} of {card.runs}", f"{n['no_claims']} of {card.runs}",
+                "-" if searches is None else searches,
+                "-" if searches is None or topped is None else f"{topped} ({_share(topped, searches)})",
+                "-" if failed is None else failed]
 
     facts = ("facts_accepted", "facts_in_sources", "facts_absent")
     lines = ["## Outcomes", "",
@@ -750,11 +781,16 @@ def outcome_section(cards: list[Card]) -> list[str]:
     lines += ["", "Gap share: gaps over every sentence or line counted above. Nobody checks whether a gap line "
                   "is true.", ""]
     lines += _table(["Candidate", "Broken citations", "Sentences with one", "Gap share", "Reports with no answer",
-                     "Searches", "Topped up by Tavily"], rows(citations))
-    lines += ["", "Expected facts, all questions together (so the first share can differ from facts right, an "
-                  "average over questions). No report: the facts of runs without a report, all missed.", ""]
-    lines += _table(["Candidate", "Expected facts", "In accepted text", "In the sources, not written",
-                     "Not in any source", "No report"],
+                     "Reports with only gap lines or labels", "Searches", "Topped up by Tavily",
+                     "Failed Tavily calls"], rows(citations))
+    lines += ["", "Topped up: searches that Tavily added hits to. In the last three columns, a run that stopped before "
+                  "its research ended adds nothing, and neither do the searches of a run that uses Tavily alone, as "
+                  "hybrid does.", ""]
+    lines += ["Expected facts, all questions together (so the first share can differ from facts right, an average "
+              "over questions). No report: the facts of runs without a report, all missed.", ""]
+    lines += _table(["Candidate", "Expected facts", "In accepted text",
+                     "In the sources, not written or only in a sentence that was not accepted", "Not in any source",
+                     "No report"],
                     rows(lambda c, n: [n["facts_total"], *(_share(n[key], n["facts_total"]) for key in facts),
                                        _share(n["facts_total"] - sum(n[key] for key in facts), n["facts_total"])]))
     names = list(dict.fromkeys(name for card in cards for name in card.halves))
@@ -840,6 +876,9 @@ def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str |
             lines.append(f"| {card.mode} | {card.candidate} | {card.eval_id} | {_with_ci(card.facts_right, card.facts_ci)} | "
                          f"{_with_ci(card.errors_through, card.errors_ci)} | {_pct(card.referee_failed_share)} | "
                          f"{_minutes(card.median_minutes)} |")
+        for card in reference:
+            if card.writer_note:
+                lines += ["", f"**Warning:** {card.candidate} ({card.mode}, {card.eval_id}): {card.writer_note}."]
     every = list(cards) + list(reference)
     if v2:
         lines += [""] + outcome_section(every)
