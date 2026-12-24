@@ -433,9 +433,7 @@ def _check_ledger_committed(ledger: Path, ledger_rel: str | None) -> None:
 def _check_tavily_credits(spec, ledger: Path, *, hybrid: bool, unchecked: bool) -> None:
     """BenchRefused unless the Tavily account has the credits this run needs. A count that can't be
     read passes only with --tavily-unchecked. No message here holds the key."""
-    key = os.environ.get("TAVILY_API_KEY", "")
-    if not key:
-        raise BenchRefused("the Tavily fallback is on but TAVILY_API_KEY is not set in the environment")
+    key = os.environ.get("TAVILY_API_KEY", "")   # _bench_plan has refused a run without one
     round_start = not any(r.get("split") == "test" and r.get("bench_version") == str(spec.version)
                           for r in read_ledger(ledger))
     need = preflight.credits_needed(round_start, hybrid)
@@ -454,7 +452,7 @@ def _bench_plan(settings, args) -> dict:
     setting, so a frozen bench can't be overridden by a flag. The test split also needs a frozen,
     committed spec whose referee prompt is this code's, the committed ledger, a clean tree at a commit
     (the candidate key names it), the candidate's GGUF, the pinned referee, and room under the retest
-    cap; llama-swap must serve the candidate GGUF that was hashed (on dev a mismatch, or no
+    cap; a run with the Tavily fallback on needs TAVILY_API_KEY; llama-swap must serve the candidate GGUF that was hashed (on dev a mismatch, or no
     answer, is only a warning); last, the spec's [pins] (a warning too, except for a frozen spec on the
     test split or preflight); with the Tavily fallback on, the test split and the preflight also need
     enough Tavily credits. Cheap checks run first."""
@@ -503,6 +501,8 @@ def _bench_plan(settings, args) -> dict:
         if changed:
             raise BenchRefused("the test split and the preflight run the spec as written, with the candidate as "
                                f"checker: leave out {', '.join(changed)}")
+    if _bench_fallback(spec, args) and not os.environ.get("TAVILY_API_KEY"):   # never run silently without Tavily
+        raise BenchRefused("the Tavily fallback is on but TAVILY_API_KEY is not set in the environment")
     if test and not spec.frozen:
         raise BenchRefused(f"the test split needs a frozen bench spec (frozen = true in {args.bench}); "
                            "use --split dev until then")

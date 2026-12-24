@@ -8,6 +8,7 @@ import re
 import sys
 import tomllib
 from dataclasses import asdict, replace
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -203,6 +204,7 @@ def test_distractor_allows_three_flips(pairs, spec, flips, passed):
     gateway = FakeReferee(lambda s, d: 0.9 if (s, d.split("\n\n", 1)[1]) in flipped else 0.05)
     result = checks.check_distractor(pairs, gateway, spec)
     assert result.passed is passed and f"{flips} of 57" in result.headline
+    assert "picked for another sentence" in "\n".join(result.lines) and "easier" in "\n".join(result.lines)
     assert len(gateway.asked) == 57
 
 
@@ -276,9 +278,22 @@ def saved(evals):
     return json.loads((evals.run / "referee.json").read_text(encoding="utf-8"))
 
 
+def same(evals, scorecard):
+    return checks.check_v1_same([evals.eval_dir], checks.load_spec(V1), scorecard, required=("eval-a",))
+
+
+def test_v1_same_needs_all_three_v1_evals(evals, scorecard):
+    assert checks.V1_EVALS == ("eval-20261212-223816-5d9520", "eval-20261213-162847-f7a825",
+                               "eval-20261213-204818-4d7bb5")
+    stored = (ROOT / "results" / "bench_v1_scorecard.csv").read_text(encoding="utf-8")
+    assert all(name in stored for name in checks.V1_EVALS[1:])
+    with pytest.raises(ValueError, match="5d9520.*f7a825.*4d7bb5"):
+        checks.check_v1_same([evals.eval_dir], checks.load_spec(V1), scorecard)
+
+
 def test_v1_same_reproduces_the_stored_verdicts_and_scorecard(evals, scorecard):
     before = snapshot(evals.runs)
-    result = checks.check_v1_same([evals.eval_dir], checks.load_spec(V1), scorecard)
+    result = same(evals, scorecard)
     assert result.passed, result.lines
     assert snapshot(evals.runs) == before
 
@@ -295,31 +310,32 @@ def test_v1_same_fails_on_a_changed_stored_verdict(evals, scorecard, change):
     else:
         del data["statements"][-1]
     (evals.run / "referee.json").write_text(json.dumps(data), encoding="utf-8")
-    result = checks.check_v1_same([evals.eval_dir], checks.load_spec(V1), scorecard)
+    result = same(evals, scorecard)
     assert not result.passed and "r1" in "\n".join(result.lines)
 
 
 def test_v1_same_reads_the_v1_file_kept_after_a_v2_rescore(evals, scorecard):
     (evals.run / "referee.json").rename(evals.run / "referee.scoring1.json")
     (evals.run / "referee.json").write_text('{"summary": {"scoring": 2}}', encoding="utf-8")
-    assert checks.check_v1_same([evals.eval_dir], checks.load_spec(V1), scorecard).passed
+    assert same(evals, scorecard).passed
 
 
 def test_v1_same_fails_when_the_scorecard_differs_or_names_another_eval(evals, scorecard):
     csv_file = scorecard.with_suffix(".csv")
     text = csv_file.read_text(encoding="utf-8")
     csv_file.write_text(text.replace("eval-a", "eval-b"), encoding="utf-8")
-    result = checks.check_v1_same([evals.eval_dir], checks.load_spec(V1), scorecard)
+    result = same(evals, scorecard)
     assert not result.passed and "eval-b" in "\n".join(result.lines)
     csv_file.write_text(text, encoding="utf-8")
     scorecard.write_text(scorecard.read_text(encoding="utf-8") + "x", encoding="utf-8")
-    result = checks.check_v1_same([evals.eval_dir], checks.load_spec(V1), scorecard)
+    result = same(evals, scorecard)
     assert not result.passed and "scorecard" in result.headline
 
 
 def test_kinds_lists_labels_and_gaps_with_their_report_and_changes_nothing(evals):
     before = snapshot(evals.runs)
-    result = checks.check_kinds([evals.eval_dir])
+    held = len(checks.statements(REPORT))
+    result = checks.check_kinds([evals.eval_dir], sentences=held)
     text = "\n".join(result.lines)
     assert result.passed and "1 label" in result.headline and "1 gap" in result.headline
     for sentence in ("Context Recall", "The sources do not state who invented it"):
@@ -329,17 +345,29 @@ def test_kinds_lists_labels_and_gaps_with_their_report_and_changes_nothing(evals
     assert snapshot(evals.runs) == before
 
 
+@pytest.mark.parametrize("wrong", [None, 1])
+def test_kinds_fails_unless_the_evals_hold_the_610_v1_sentences(evals, wrong):
+    assert checks.V1_SENTENCES == 610
+    held = len(checks.statements(REPORT))
+    result = checks.check_kinds([evals.eval_dir], sentences=wrong and held + wrong)
+    assert not result.passed and f"{held} sentences" in result.headline
+    assert str(held + 1 if wrong else 610) in result.headline and "Context Recall" in "\n".join(result.lines)
+
+
 @pytest.fixture
 def rescore(evals):
     gguf = evals.tmp / "mini.gguf"
     gguf.write_bytes(b"gguf")
+    manifest = json.loads((evals.eval_dir / "manifest.json").read_text(encoding="utf-8"))
+    manifest["bench"]["search"] = {"tavily_fallback": True, "snapshot": None}
+    (evals.eval_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     spec = checks.load_spec(V2)
     spec.referee.sha256 = sha256_file(gguf)
     settings = Settings(runs_dir=evals.tmp / "log", model_server="llama-swap", tiers={
         "referee-minicheck": Tier("referee-minicheck", "local", "http://127.0.0.1:1234/v1", "referee-minicheck")})
 
-    def run(answer=lambda s, d: 0.05 if "whales" in s else 0.9):
-        return checks.rescore_dev(evals.eval_dir, spec, settings, FakeReferee(answer),
+    def run(answer=lambda s, d: 0.05 if "whales" in s else 0.9, questions=("bm25",)):
+        return checks.rescore_dev(evals.eval_dir, spec, settings, FakeReferee(answer), questions=questions,
                                   env={"MINICHECK_GGUF": str(gguf)}, reloader=lambda *a: None,
                                   served=lambda url, model: str(gguf))
     return run
@@ -350,6 +378,8 @@ def test_rescore_dev_scores_a_copy_and_leaves_the_eval_alone(evals, rescore):
     result = rescore()
     text = "\n".join(result.lines)
     assert result.passed and "bm25" in text and "facts right" in result.headline
+    for part in ("qwen-9b", "Tavily fallback on", "1 question"):
+        assert part in result.headline
     assert snapshot(evals.runs) == before
 
 
@@ -363,9 +393,34 @@ def test_rescore_dev_fails_when_judgements_are_missing_or_the_eval_is_no_dev_run
         rescore()
 
 
+@pytest.mark.parametrize("field, value, reason", [
+    ("candidate", "gemma-e4b", "gemma-e4b"), ("search", {"tavily_fallback": False}, "Tavily fallback off"),
+    ("search", None, "Tavily fallback off")])
+def test_rescore_dev_refuses_another_candidate_or_the_run_without_tavily(evals, rescore, field, value, reason):
+    manifest = json.loads((evals.eval_dir / "manifest.json").read_text(encoding="utf-8"))
+    manifest["bench"][field] = value
+    (evals.eval_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match=reason):
+        rescore()
+
+
+@pytest.mark.parametrize("change", ["second question", "failed run", "hybrid only", "the bench's own"])
+def test_rescore_dev_needs_a_local_report_for_every_dev_question(evals, rescore, change):
+    summary = evals.eval_dir / "summary.csv"
+    text = summary.read_text(encoding="utf-8")
+    if change == "failed run":
+        summary.write_text(text.replace(",ok,", ",error,"), encoding="utf-8")
+    elif change == "hybrid only":
+        summary.write_text(text.replace(",local,", ",hybrid,"), encoding="utf-8")
+    questions = {"second question": ("bm25", "other"), "the bench's own": None}.get(change, ("bm25",))
+    with pytest.raises(ValueError, match="1 of 25" if questions is None else "of [12] dev questions"):
+        rescore(questions=questions)
+
+
 # ---- the command ----
 
-def test_the_command_writes_the_file_and_exits_0_or_1(evals, tmp_path, capsys):
+def test_the_command_writes_the_file_and_exits_0_or_1(evals, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(checks, "V1_SENTENCES", len(checks.statements(REPORT)))
     out = tmp_path / "out"
     assert checks.main(["kinds", "--eval", str(evals.eval_dir)], out=out) == 0
     assert "PASS" in capsys.readouterr().out and "PASS" in (out / "kinds.md").read_text(encoding="utf-8")
@@ -374,6 +429,24 @@ def test_the_command_writes_the_file_and_exits_0_or_1(evals, tmp_path, capsys):
     text = (out / "kinds.md").read_text(encoding="utf-8")
     assert "FAIL" in capsys.readouterr().out and "FAIL" in text and "PASS" not in text and "report.md" in text
     assert str(evals.tmp) not in text
+
+
+def test_every_result_file_names_its_date_commit_and_prompt_hash(evals, tmp_path):
+    checks.main(["kinds", "--eval", str(evals.eval_dir)], out=tmp_path)
+    text = (tmp_path / "kinds.md").read_text(encoding="utf-8")
+    assert date.today().isoformat() in text and prompt_hash_for(2) in text
+    assert re.search(r"commit [0-9a-f]{40}", text)
+
+
+def test_an_interrupted_check_leaves_no_old_result(tmp_path, monkeypatch):
+    (tmp_path / "pairs.md").write_text("**PASS**", encoding="utf-8")
+
+    def interrupted(*args):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(checks, "_run", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        checks.main(["pairs"], out=tmp_path)
+    assert not (tmp_path / "pairs.md").exists()
 
 
 def test_a_check_that_cannot_reach_the_referee_fails(tmp_path, monkeypatch, capsys):

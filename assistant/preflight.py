@@ -87,10 +87,17 @@ def tavily_credits_left(key: str, get=httpx.get) -> int | None:
         if reply.status_code != 200:
             return None
         body = reply.json()
-        left = body["account"]["plan_limit"] - body["account"]["plan_usage"]
+
+        def number(part: str, name: str) -> int:
+            value = body[part][name]
+            if type(value) is not int or value < 0:
+                raise ValueError("not a count")
+            return value
+
+        left = number("account", "plan_limit") - number("account", "plan_usage")
         if body["key"]["limit"] is not None:
-            left = min(left, body["key"]["limit"] - body["key"]["usage"])
-        return int(left)
+            left = min(left, number("key", "limit") - number("key", "usage"))
+        return left
     except Exception:   # noqa: BLE001
         return None
 

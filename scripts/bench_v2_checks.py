@@ -1,18 +1,19 @@
 """The checks bench v2 must pass before its freeze (docs/superpowers/specs/2026-12-23-bench-v2-design.md).
 
-    v1-same --eval DIR...    check 1: scoring 1 still gives the stored v1 verdicts and scorecard. No model: the
-                             referee's stored P(supported) values are replayed.
+    v1-same --eval DIR...    check 1: scoring 1 still gives the stored v1 verdicts and scorecard, on all three
+                             v1 evals. No model: the referee's stored P(supported) values are replayed.
     pairs                    check 3: the 290 labelled pairs judged again under scoring 2. No bad pair may go from
                              rejected to accepted, and at least 3 of the 16 bench false alarms must clear.
     distractor               check 4: the 57 bad pairs the referee rejects, each read together with a source of
                              another question. At most 3 may flip to accepted.
-    kinds --eval DIR...      check 5: every sentence scoring 2 calls a label or a gap, for Van to read. No model.
-    rescore-dev --eval DIR   check 6: the stored dev run scored under scoring 2, on a copy.
+    kinds --eval DIR...      check 5: every sentence scoring 2 calls a label or a gap, for Van to read, from the
+                             610 v1 sentences. No model.
+    rescore-dev --eval DIR   check 6: Qwen's stored Tavily dev run scored under scoring 2, on a copy.
 
 Each prints PASS or FAIL, writes results/bench_v2_checks/<name>.md and exits 0 or 1. A check that couldn't be
-done in full is a FAIL with the reason. pairs, distractor and rescore-dev ask the pinned referee through
-llama-swap; no check takes a test attempt or changes an eval. The files are public: they hold report
-sentences, ids and numbers, never source text, notes, folder names or email addresses.
+done in full is a FAIL with the reason, and the old result file is removed before a check starts. pairs,
+distractor and rescore-dev ask the pinned referee through llama-swap; no check takes a test attempt or changes an eval. The files are
+public: they hold report sentences, ids and numbers, never source text, notes, folder names or email addresses.
 
     .venv\\Scripts\\python.exe scripts\\bench_v2_checks.py pairs
 """
@@ -31,6 +32,7 @@ import tempfile
 from collections import defaultdict, deque
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -46,9 +48,10 @@ from assistant.config import load_settings                                      
 from assistant.detail_check import clean_sentence, missing                               # noqa: E402
 from assistant.evaluate import load_questions, reload_model                              # noqa: E402
 from assistant.gateway import Gateway, PrivacyError, TierNotReady                        # noqa: E402
-from assistant.manifest import sha256_file                                               # noqa: E402
+from assistant.manifest import _git, sha256_file                                         # noqa: E402
 from assistant.referee import (DETAIL_CHECK_V2, PASSAGE_COUNT, REMARK_REASON, SCORE_KEYS, _sentences,   # noqa: E402
-                               check_prompt, judge_checker, score_eval, score_run, statements)
+                               check_prompt, judge_checker, prompt_hash_for, score_eval, score_run,
+                               statements)
 from assistant.remarks import is_source_remark                                           # noqa: E402
 from assistant.runlog import RunLog                                                      # noqa: E402
 from assistant.scoring import is_label, split_gap, strip_attribution                     # noqa: E402
@@ -61,6 +64,10 @@ BENCH_BAD, OLDER_BAD = 24, 33      # labelled bad pairs that the v1 referee reje
 FALSE_ALARMS, MIN_CLEARED = 16, 3
 MAX_FLIPS = 3
 MAX_DEV_DROP = 0.10
+# the three local v1 runs (round 1 and the two retests of the stored scorecard), and their sentences
+V1_EVALS = ("eval-20261212-223816-5d9520", "eval-20261213-162847-f7a825", "eval-20261213-204818-4d7bb5")
+V1_SENTENCES = 610
+DEV_CANDIDATE = "qwen-9b"          # whose stored Tavily dev run check 6 scores again
 TOGETHER = ("g053", "g007")        # one sentence and its two sources in citation order, backed only by both together
 NO_SOURCE = "no such source"
 
@@ -266,6 +273,8 @@ def check_distractor(pairs: list[Pair], gateway, spec: BenchSpec) -> Result:
     lines = [f"- Flipped to accepted: {_ids(flips)}.",
              f"- Each sentence was read with the best {PASSAGE_COUNT // 2} passages of its own source and of one "
              f"source of another question (drawn with seed {SEED}), the way scoring 2 reads two sources together.",
+             "- The added passages were picked for another sentence. In a real report they would be the ones closest "
+             "to this sentence, so this check is somewhat easier than real use.",
              *(["", "## Not judged", "", *failed] if failed else []),
              "", "## All pairs", "", "| Pair | Unrelated source from | Now | P(supported) |", "|---|---|---|---|",
              *(f"| {pair.pair_id} | {other.pair_id} ({other.question_id}) | {v.outcome} | {_number(v.p)} |"
@@ -379,8 +388,12 @@ def _scorecard_problems(eval_dirs: list[Path], v1: BenchSpec, summaries: dict[st
         return [f"not compared: {public(str(exc))}"]
 
 
-def check_v1_same(eval_dirs: list[Path], v1: BenchSpec, stored: Path = RESULTS / "bench_v1_scorecard.md") -> Result:
+def check_v1_same(eval_dirs: list[Path], v1: BenchSpec, stored: Path = RESULTS / "bench_v1_scorecard.md",
+                  required: tuple[str, ...] | None = None) -> Result:
     check_prompt(v1)
+    absent = [name for name in required or V1_EVALS if name not in {d.name for d in eval_dirs}]
+    if absent:
+        raise ValueError(f"check 1 needs every v1 eval; also give --eval {', '.join(absent)}")
     questions = {q.id: q for paths in v1.questions.values() for path in paths for q in load_questions(path)}
     differences, summaries, runs, sentences, wrong = [], {}, 0, 0, 0
     for eval_dir in eval_dirs:
@@ -413,7 +426,8 @@ def check_v1_same(eval_dirs: list[Path], v1: BenchSpec, stored: Path = RESULTS /
     return Result(not wrong and not card, headline, lines)
 
 
-def check_kinds(eval_dirs: list[Path]) -> Result:
+def check_kinds(eval_dirs: list[Path], sentences: int | None = None) -> Result:
+    expected = sentences or V1_SENTENCES
     found, v1_sentences, reports = {"label": [], "gap": []}, 0, 0
     for eval_dir in eval_dirs:
         for row in _ok_runs(eval_dir, "local"):
@@ -424,20 +438,35 @@ def check_kinds(eval_dirs: list[Path]) -> Result:
                     found[sentence["kind"]].append(f"- {eval_dir.name}, {row['question']} ({row['run_id']}): "
                                                    f"{sentence['text']}")
     count = lambda kind: f"{len(found[kind])} {kind}{'' if len(found[kind]) == 1 else 's'}"
-    headline = f"{count('label')} and {count('gap')} listed from {reports} local reports; Van reads them next"
-    return Result(True, headline, [
+    complete = v1_sentences == expected
+    headline = f"{count('label')} and {count('gap')} listed from {reports} local reports" + (
+        "; Van reads them next" if complete else
+        f", but they hold {v1_sentences} sentences as v1 counts them, not the {expected} of the three v1 runs")
+    return Result(complete, headline, [
         f"- Evals: {', '.join(d.name for d in eval_dirs)}, with {v1_sentences} sentences as v1 counts them.",
         "- PASS here only means the list is complete. Check 5 passes when Van has read it and none is a claim.",
         "- A sentence that holds a gap and a claim is listed with its gap part; the claim is still judged.",
         "", "## Labels", "", *(found["label"] or ["None."]), "", "## Gaps", "", *(found["gap"] or ["None."])])
 
 
-def rescore_dev(eval_dir: Path, spec: BenchSpec, settings, gateway, **score_kwargs) -> Result:
-    """score_eval on a copy of a stored dev run. score_kwargs (env, reloader, served) are for the tests."""
+def rescore_dev(eval_dir: Path, spec: BenchSpec, settings, gateway, *, candidate: str = DEV_CANDIDATE,
+                questions: tuple[str, ...] | None = None, **score_kwargs) -> Result:
+    """score_eval on a copy of the stored Tavily dev run: that candidate, the fallback on, and a local report
+    for every dev question (`questions`, the spec's when not given). score_kwargs (env, reloader, served) are
+    for the tests."""
     eval_dir = Path(eval_dir)
-    split = (json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8")).get("bench") or {}).get("split")
-    if split != "dev":
+    bench = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8")).get("bench") or {}
+    if bench.get("split") != "dev":
         raise ValueError(f"{eval_dir.name} is not a dev bench run; a stored test run gets no v2 score")
+    wanted = set(questions or (q.id for path in spec.questions["dev"] for q in load_questions(path)))
+    reported = wanted & {r["question"] for r in _read_csv(eval_dir / "summary.csv")
+                         if r.get("outcome") == "ok" and (r.get("mode") or "local") == "local"}
+    tavily = bool((bench.get("search") or {}).get("tavily_fallback"))
+    setup = (f"{bench.get('candidate')}, Tavily fallback {'on' if tavily else 'off'}, "
+             f"{len(reported)} of {len(wanted)} dev questions")
+    if bench.get("candidate") != candidate or not tavily or reported != wanted:
+        raise ValueError(f"{eval_dir.name} has {setup} with a local report; check 6 needs {candidate}, Tavily "
+                         f"fallback on and all {len(wanted)}")
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(folder) / eval_dir.name
         copy.mkdir()
@@ -454,11 +483,13 @@ def rescore_dev(eval_dir: Path, spec: BenchSpec, settings, gateway, **score_kwar
     problems = [f"{len(unjudged)} runs not fully judged"] if unjudged else []
     if failed is not None and failed > spec.referee.max_referee_failed:
         problems.append(f"the referee could not judge {share(failed)} of the sentences")
-    headline = "; ".join([f"facts right {share(facts)} under scoring 2", *problems])
-    lines = [f"- Eval: {eval_dir.name}, {len(per_question)} questions, local mode.",
+    count = f"{len(per_question)} question{'' if len(per_question) == 1 else 's'}"
+    search = f"{bench['candidate']}, Tavily fallback on, {count}"
+    headline = "; ".join([f"{search}: facts right {share(facts)} under scoring 2", *problems])
+    lines = [f"- Eval: {eval_dir.name}, local mode. Candidate, search setup and questions: {search}.",
              f"- Errors through: {share(scorecard.pooled(per_question))}.",
              f"- Check 6 needs facts right of at least {share(facts - MAX_DEV_DROP)} from this candidate's new dev run "
-             f"with the full v2 setup ({MAX_DEV_DROP:.0%} points below this run). This file doesn't make that "
+             f"with the full v2 setup ({MAX_DEV_DROP * 100:.0f} points below this run). This file doesn't make that "
              "comparison.",
              "- A re-scored dev run is not a v2 bench score.",
              *(["", "## Not fully judged", "", *(f"- {run_id}" for run_id in unjudged)] if unjudged else []),
@@ -526,6 +557,8 @@ def main(argv: list[str] | None = None, out: Path = OUT) -> int:
             command.add_argument("--eval", nargs=evals, type=Path, required=True, metavar="DIR",
                                  help="eval folder under runs/")
     args = parser.parse_args(argv)
+    path = out / f"{args.check}.md"
+    path.unlink(missing_ok=True)   # a crash or Ctrl-C must not leave an earlier PASS behind
     try:
         result = _run(args.check, [d.resolve() for d in getattr(args, "eval", [])])
     except (OSError, KeyError, TypeError, ValueError, TierNotReady, PrivacyError, httpx.HTTPError,
@@ -533,10 +566,11 @@ def main(argv: list[str] | None = None, out: Path = OUT) -> int:
         result = Result(False, f"the check could not be done: {type(exc).__name__}: "
                                + public(" ".join(str(exc).split())), [])
     word = "PASS" if result.passed else "FAIL"
+    stamp = (f"Run on {date.today().isoformat()} at commit {_git('-C', str(ROOT), 'rev-parse', 'HEAD') or 'unknown'}, "
+             f"scoring 2 referee prompt hash {prompt_hash_for(2)}.")
     text = _EMAIL.sub(NO_EMAIL, "\n".join([f"# Bench v2 check: {args.check}", "", f"**{word}**: {result.headline}", "",
-                             *result.lines, "", REFEREE_CAVEAT, ""]))
+                                           stamp, "", *result.lines, "", REFEREE_CAVEAT, ""]))
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"{args.check}.md"
     path.write_text(text, encoding="utf-8")
     print(f"{word} {args.check}: {result.headline}")
     print(f"Saved: {path}")

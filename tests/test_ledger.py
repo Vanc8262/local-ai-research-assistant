@@ -329,7 +329,11 @@ def test_test_split_refuses_flags_that_change_the_run(bench, capsys, flag):
     assert flag[0] in capsys.readouterr().out and not bench.calls
 
 
-def test_tavily_fallback_flag_dev_only(bench, capsys):
+def test_tavily_fallback_flag_dev_only(bench, monkeypatch, capsys):
+    monkeypatch.delenv("TAVILY_API_KEY", raising=False)
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--tavily-fallback") == 2
+    assert "TAVILY_API_KEY" in capsys.readouterr().out and not bench.calls
+    monkeypatch.setenv("TAVILY_API_KEY", "tvly-test-key")
     assert bench("--candidate", "gemma-e4b", "--split", "dev", "--tavily-fallback") == 0
     (call,) = bench.calls
     assert call["settings"].research.tavily_fallback is True

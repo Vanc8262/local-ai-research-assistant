@@ -289,7 +289,11 @@ def _bad_header(url, **kwargs):
     _bad_header, _usage(text="<html>down for maintenance</html>"), _usage(body=[]), _usage(body={}),
     _usage(body={"account": NORMAL["account"]}), _usage(body={**NORMAL, "account": {"plan_usage": 1}}),
     _usage(body={**NORMAL, "account": {"plan_usage": 1, "plan_limit": None}}),
-    _usage(body={**NORMAL, "key": {"limit": 100}})])
+    _usage(body={**NORMAL, "key": {"limit": 100}}),
+    *(_usage(body={**NORMAL, "account": {**NORMAL["account"], field: value}})
+      for field in ("plan_usage", "plan_limit") for value in (-1, 1.5, 100.0, "100", True)),
+    *(_usage(body={**NORMAL, "key": {"usage": 10, "limit": 210, field: value}})
+      for field in ("usage", "limit") for value in (-1, 1.5, "100", True))])
 def test_tavily_credits_left_is_none_when_it_cannot_be_read(get, capsys, caplog):
     assert tavily_credits_left(KEY, get) is None
     captured = capsys.readouterr()
@@ -369,6 +373,18 @@ def test_preflight_needs_the_credits_too(bench, tavily, monkeypatch, capsys):
     tavily["left"] = 100
     assert bench("--candidate", "gemma-e4b", "--split", "dev", "--preflight") == 2
     assert "600" in capsys.readouterr().out and not bench.calls
+
+
+@pytest.mark.parametrize("extra", [[], ["--preflight"], ["--mode", "hybrid"]])
+def test_every_run_with_the_fallback_on_is_refused_without_a_key(bench, tavily, monkeypatch, capsys, extra):
+    monkeypatch.delenv("TAVILY_API_KEY")
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", *extra) == 2
+    assert "TAVILY_API_KEY" in capsys.readouterr().out and not bench.calls and tavily["asked"] == []
+
+
+def test_a_run_with_the_fallback_off_needs_no_key(bench, tavily, monkeypatch):
+    monkeypatch.delenv("TAVILY_API_KEY")
+    assert bench("--candidate", "gemma-e4b", "--split", "dev", "--no-tavily") == 0
 
 
 def test_dev_runs_never_ask_for_credits(bench, tavily):
