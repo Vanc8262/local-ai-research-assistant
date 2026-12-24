@@ -571,8 +571,7 @@ def _bench_plan(settings, args) -> dict:
     if spec.pins:
         server = server_info(settings, ref.tier)   # run_eval records this same reading
         problems = pin_problems(spec, server=server, seed=settings.seed,
-                                question_hashes={**pinned_question_hashes(spec, Path(REPO_ROOT)),
-                                                 **bench["question_files"]},
+                                question_hashes=pinned_question_hashes(spec, Path(REPO_ROOT), bench["question_files"]),
                                 tier_models={name: t.model for name, t in settings.tiers.items()})
         if problems and spec.frozen and (test or pre):
             raise BenchRefused("this run doesn't match the spec's [pins]:\n  " + "\n  ".join(problems))

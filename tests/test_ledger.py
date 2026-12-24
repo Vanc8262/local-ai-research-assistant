@@ -8,6 +8,7 @@ import pytest
 
 from assistant import __main__ as cli
 from assistant import ledger as ledger_module
+from assistant.bench_spec import question_file_hash
 from assistant.ledger import (FINAL_STATUSES, LEDGER_FIELDS, MAX_TEST_ATTEMPTS, AttemptFinal, RetestLimit,
                               check_attempt, finish_attempt, finish_attempts, read_ledger, record_attempt)
 from assistant.manifest import sha256_file
@@ -710,7 +711,7 @@ def _pinned_bench(bench, monkeypatch, *argv, frozen=True, build="b1", pinned=("g
                 "commands_resolved": {m: "srv -lm mmap" for m in ("gemma", "qwen", "mini")}}
     monkeypatch.setattr(cli, "server_info", server)
     hashes = ", ".join(f'"evals/{n}.toml" = "'
-                       f'{sha256_file(bench.repo / "evals" / (n + ".toml"))}"' for n in ("dev_a", "dev_b", "test"))
+                       f'{question_file_hash(bench.repo / "evals" / (n + ".toml"))}"' for n in ("dev_a", "dev_b", "test"))
     path = bench.repo / "evals" / "bench.toml"
     config = bench.tmp / "assistant.toml"
     tiers = "".join(f'\n[tiers.{name}]\nkind = "local"\nbase_url = "http://127.0.0.1:1234/v1"\nmodel = "{model}"\n'
@@ -747,8 +748,8 @@ def test_pins_must_cover_the_referees_model(bench, monkeypatch, capsys):
 
 def test_a_pinned_dev_file_that_changed_refuses_the_test_split(bench, monkeypatch, capsys):
     from assistant import bench_spec
-    real = bench_spec.sha256_file
-    monkeypatch.setattr(bench_spec, "sha256_file",
+    real = bench_spec.question_file_hash
+    monkeypatch.setattr(bench_spec, "question_file_hash",
                         lambda path: "0" * 64 if str(path).endswith("dev_b.toml") else real(path))
     assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "test") == 2
     assert "dev_b.toml: pinned sha256" in capsys.readouterr().out and bench.calls == []
@@ -769,3 +770,17 @@ def test_dev_split_only_warns_about_a_broken_pin(bench, monkeypatch, capsys, fro
     assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "dev", frozen=frozen,
                          build="b2") == 0
     assert "Warning: llama.cpp build" in capsys.readouterr().out and len(bench.calls) == 1
+
+
+def test_crlf_question_files_still_match_their_pins(bench, monkeypatch, capsys):
+    load = cli.load_bench   # the pins hold the LF hashes; the files turn CRLF before the run
+
+    def crlf(spec_path):
+        spec = load(spec_path)
+        for path in (bench.repo / "evals").glob("*.toml"):
+            if path.name != "bench.toml":
+                path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        return spec
+    monkeypatch.setattr(cli, "load_bench", crlf)
+    assert _pinned_bench(bench, monkeypatch, "--candidate", "gemma-e4b", "--split", "dev") == 0
+    assert "question file" not in capsys.readouterr().out

@@ -425,3 +425,31 @@ def test_pinned_question_hashes_cover_every_pinned_file_the_spec_lists(tmp_path)
     spec.questions = {"dev": ["evals/dev.toml", "evals/unpinned.toml"], "test": [str(tmp_path / "evals/gone.toml")]}
     assert pinned_question_hashes(spec, tmp_path) == {
         "evals/dev.toml": sha256_file(tmp_path / "evals" / "dev.toml"), "evals/gone.toml": "missing"}
+
+
+def test_the_pin_hash_of_a_question_file_ignores_crlf(tmp_path):
+    from assistant.bench_spec import pinned_question_hashes, question_file_hash
+    spec = _load_text(tmp_path, _pinned_text(question_files='{ "evals/dev.toml" = "a" }'))
+    path = tmp_path / "evals" / "dev.toml"
+    path.parent.mkdir()
+    spec.questions = {"dev": ["evals/dev.toml"]}
+    path.write_bytes(b'[[question]]\nid = "q1"\n')
+    lf = question_file_hash(path)
+    assert lf == sha256_file(path)
+    recorded = {"evals/dev.toml": sha256_file(path)}
+    path.write_bytes(b'[[question]]\r\nid = "q1"\r\n')
+    assert question_file_hash(path) == lf
+    assert pinned_question_hashes(spec, tmp_path) == {"evals/dev.toml": lf}
+    # the raw hash a run records (v1 included) still tells the two apart
+    assert question_file_problems({"question_files": recorded}, tmp_path) != []
+    assert question_file_problems({"question_files": {"evals/dev.toml": sha256_file(path)}}, tmp_path) == []
+
+
+def test_pinned_question_hashes_take_the_files_a_run_read_the_same_way(tmp_path):
+    from assistant.bench_spec import pinned_question_hashes, question_file_hash
+    spec = _load_text(tmp_path, _pinned_text())
+    extra = tmp_path / "extra.toml"
+    extra.write_bytes(b"a\r\n")
+    hashes = pinned_question_hashes(spec, tmp_path, ["extra.toml", "gone.toml"])
+    assert hashes["extra.toml"] == question_file_hash(extra) != sha256_file(extra)
+    assert hashes["gone.toml"] == "missing"

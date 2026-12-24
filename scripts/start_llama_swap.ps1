@@ -105,9 +105,16 @@ if (-not $swap) {
 if (-not $swap) { throw "llama-swap not found. Install it with: winget install mostlygeek.llama-swap" }
 
 # What llama-swap starts with, for the bench's pin check: the eval runs in another shell.
-[IO.File]::WriteAllText((Join-Path $repo "services\llama-swap\qwen_draft_args.json"),
-    (ConvertTo-Json @{ QWEN_DRAFT_ARGS = [string]$env:QWEN_DRAFT_ARGS }),
-    (New-Object System.Text.UTF8Encoding($false)))
+# A failed write only weakens that check, so llama-swap still starts; an old file must not stay behind.
+$draftFile = Join-Path $repo "services\llama-swap\qwen_draft_args.json"
+try {
+    [IO.File]::WriteAllText($draftFile,
+        (ConvertTo-Json @{ QWEN_DRAFT_ARGS = [string]$env:QWEN_DRAFT_ARGS }),
+        (New-Object System.Text.UTF8Encoding($false)))
+} catch {
+    Write-Warning "Could not write $draftFile ($($_.Exception.Message))"
+    Remove-Item $draftFile -Force -ErrorAction SilentlyContinue
+}
 
 Write-Host "llama-server: $env:LLAMA_SERVER"
 Write-Host "Gemma: $env:GEMMA_GGUF`nQwen:  $env:QWEN_GGUF ($env:QWEN_DRAFT_ARGS)`nNomic: $env:NOMIC_GGUF"

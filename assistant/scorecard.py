@@ -552,8 +552,8 @@ def build_cards(eval_dirs: list[Path], spec: BenchSpec, *, env=os.environ, commi
             tiers = manifest.get("tiers") or {}
             problems += [f"{name}: {p}" for p in pin_problems(
                 spec, server=manifest.get("server") or {}, seed=manifest.get("seed"),
-                question_hashes={**pinned_question_hashes(spec, Path(repo_root or REPO_ROOT)),
-                                 **(bench.get("question_files") or {})},
+                question_hashes=pinned_question_hashes(spec, Path(repo_root or REPO_ROOT),
+                                                       bench.get("question_files") or ()),
                 tier_models={tier: (table or {}).get("model") for tier, table in tiers.items()})]
     if problems:
         raise ScorecardRefused("\n".join(problems))

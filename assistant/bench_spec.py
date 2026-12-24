@@ -79,7 +79,7 @@ class Pins:
     """[pins]: what a run must match, on top of the referee pin. A frozen spec from version 2 needs it."""
     llama_cpp_build: str
     seed: int
-    question_files: dict[str, str]   # path (from the repo root) -> sha256
+    question_files: dict[str, str]   # path (from the repo root) -> question_file_hash
     commands: dict[str, str]         # model -> llama-swap command, as the manifest's commands_resolved
     detail_check: int
     remark_rule: int
@@ -172,7 +172,7 @@ def _load_pins(table: Mapping) -> Pins:
 def pin_problems(spec: BenchSpec, *, server: Mapping, seed: int, question_hashes: Mapping,
                  tier_models: Mapping | None = None) -> list[str]:
     """One sentence for each thing a run differs in from spec.pins (none without [pins]). server: the
-    manifest's "server" block; question_hashes: path -> sha256 of the question files the run read;
+    manifest's "server" block; question_hashes: path -> hash, from pinned_question_hashes;
     tier_models: tier -> model of the run's config; when given, the models of every candidate tier and
     of the referee tier must have a pinned command."""
     pins = spec.pins
@@ -223,16 +223,28 @@ def pin_problems(spec: BenchSpec, *, server: Mapping, seed: int, question_hashes
     return problems
 
 
-def pinned_question_hashes(spec: BenchSpec, root: Path) -> dict[str, str]:
-    """path from the repo root -> sha256 now ("missing" when gone) of each question file that both
-    spec.pins and the spec list, whether or not a run reads it."""
+def question_file_hash(path: str | Path) -> str:
+    """The hash [pins] question_files holds: sha256 with CRLF read as LF, so a Windows and a Linux
+    checkout of one question file match. Manifests keep the raw sha256_file."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def pinned_question_hashes(spec: BenchSpec, root: Path, run_files=()) -> dict[str, str]:
+    """path from the repo root -> question_file_hash now ("missing" when gone) of each question file
+    that both spec.pins and the spec list, whether or not a run reads it, and of each of run_files
+    (the names a run recorded)."""
+    root = Path(root)
     pinned = {name.replace("\\", "/") for name in spec.pins.question_files} if spec.pins else set()
-    hashes = {}
+    names = []
     for listed in (path for paths in spec.questions.values() for path in paths):
-        path = Path(root) / listed
+        path = root / listed
         name = (path.relative_to(root) if path.is_relative_to(root) else path).as_posix()
         if name in pinned:
-            hashes[name] = sha256_file(path) if path.is_file() else "missing"
+            names.append(name)
+    hashes = {}
+    for name in [*names, *run_files]:
+        path = root / name
+        hashes[name] = question_file_hash(path) if path.is_file() else "missing"
     return hashes
 
 

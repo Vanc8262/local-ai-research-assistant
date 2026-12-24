@@ -135,12 +135,12 @@ PATH_PREFIX = r"""(?:[A-Za-z]:[\\/]|/|\\(?![.(\[^])|~|\.\.?[\\/])"""
 FILE_END = r"""\.(?:gguf|exe|bin|safetensors|jinja)(?![^\s"'])"""   # how a model or program file name ends
 NEW_PATH = rf"\s{PATH_PREFIX}"
 NEXT_FLAG = r"\s--?[A-Za-z][\w-]*(?=[\s=]|$)"
-# An unquoted path may hold spaces. Up to a model file name it may also hold a folder like "my -old",
-# when a slash still follows; without such a name it stops at the next flag.
+# One more character of an unquoted path: it may hold spaces, but never runs into a flag or a second path.
+PATH_CHAR = rf"""(?:(?!{NEW_PATH})(?!{NEXT_FLAG})[^"])"""
+# Starts like a path, or has a slash in its first word and a model file name further on.
 BARE_PATH = re.compile(
-    rf"""(?<![^\s"=])(?:{PATH_PREFIX}|(?=[^\s"=]*[\\/])(?=[^\s"]*{FILE_END}))"""
-    rf"""(?:(?:(?!{NEW_PATH})(?!{NEXT_FLAG}(?![^"]*?[\\/]))[^"])*?{FILE_END}"""
-    rf"""|(?:(?!{NEW_PATH})(?!{NEXT_FLAG})[^"])*)""")
+    rf"""(?<![^\s"=])(?:{PATH_PREFIX}|(?=[^\s"=]*[\\/])(?={PATH_CHAR}*?{FILE_END}))"""
+    rf"""(?:{PATH_CHAR}*?{FILE_END}|{PATH_CHAR}*)""")
 
 
 def _file_name(path: str) -> str:

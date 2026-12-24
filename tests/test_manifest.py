@@ -2,6 +2,8 @@ import pytest
 
 from assistant.config import Settings, Tier
 import json
+import re
+from pathlib import Path
 
 from assistant.manifest import build_manifest, call_summary, server_draft_lines
 
@@ -170,7 +172,14 @@ def test_commands_resolved_fills_macros_and_the_draft_args(tmp_path):
     ("-ot per_layer_token_embd=CPU --reasoning-tokens 512", "-ot per_layer_token_embd=CPU --reasoning-tokens 512"),
     ("-ot blk\\.1\\.ffn=CPU -np 1", "-ot blk\\.1\\.ffn=CPU -np 1"),
     ("-m C:\\Users\\Jane Doe\\my -old\\a.gguf -np 1", "-m a.gguf -np 1"),
-    ("-m C:\\Users\\Jane Doe\\my -old stuff\\a.gguf", "-m a.gguf"),
+    # a word like " -old " reads as a flag, so the path stops there: a flag is never swallowed
+    ("-m C:\\Users\\Jane Doe\\my -old stuff\\a.gguf", "-m my -old a.gguf"),
+    ("-m models/jane doe/a.gguf -np 1", "-m a.gguf -np 1"),
+    ("-m models\\jane doe\\a.gguf", "-m a.gguf"),
+    ("--model-draft=models/jane doe/a.gguf", "--model-draft=a.gguf"),
+    ("--slot-save-path D:\\cache -ngl 0 --lora adapters/x.gguf", "--slot-save-path cache -ngl 0 --lora x.gguf"),
+    ("--slot-save-path D:\\cache -md drafts\\d.gguf", "--slot-save-path cache -md d.gguf"),
+    ("--slot-save-path /home/janedoe/s --lora adapters/x.gguf", "--slot-save-path s --lora x.gguf"),
     ("--slot-save-path C:\\Users\\janedoe -np 1", "--slot-save-path ~ -np 1"),
     ("--slot-save-path C:\\Users\\Jane Doe\\ -np 1", "--slot-save-path ~ -np 1"),
     ('--slot-save-path "/home/janedoe"', '--slot-save-path "~"'),
@@ -226,3 +235,12 @@ def test_commands_resolved_of_the_shipped_config(tmp_path):
     command = _resolved(tmp_path, text, {"QWEN_DRAFT_ARGS": "-np 1"})
     assert command == ('"${env.LLAMA_SERVER}" --host 127.0.0.1 --port ${PORT} -m "${env.QWEN_GGUF}" -c 32768 '
                        '-ngl 99 -lm mmap -cram 0 -np 1 -kvu -fa auto -t 4 --no-mmproj -np 1')
+
+
+def test_a_failed_draft_args_write_does_not_stop_the_start_script():
+    script = (Path(__file__).resolve().parent.parent / "scripts" / "start_llama_swap.ps1").read_text(encoding="utf-8")
+    block = re.search(r"^try \{(.*?)^\} catch \{(.*?)^\}", script, flags=re.M | re.S)
+    assert block, "the write must sit in try/catch"
+    assert "WriteAllText($draftFile" in block[1]
+    assert "Write-Warning" in block[2] and "Remove-Item $draftFile" in block[2] and "SilentlyContinue" in block[2]
+    assert "throw" not in block[2]
