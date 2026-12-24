@@ -1,12 +1,13 @@
 """The referee audit sheet and corrected errors-through, from fixture eval folders (no model)."""
 import csv
 import json
+import random
 from pathlib import Path
 
 import pytest
 
 from assistant import referee_audit
-from assistant.referee_audit import sample, score, score_table, write_sheet
+from assistant.referee_audit import sample, sample_strata, score, score_strata, score_table, write_sheet, write_strata
 
 
 def make_eval(tmp_path, verdicts, numeric=()):
@@ -138,3 +139,176 @@ def test_cli_audit_sample_writes_nothing_for_an_empty_draw(tmp_path, monkeypatch
             str(eval_dir)]
     assert cli.main(args) == 1
     assert not (tmp_path / "results" / "referee_audit").exists()
+
+
+# --- the two-stratum audit of a scoring 2 eval ------------------------------------------------
+
+def make_v2_eval(tmp_path, outcomes: dict, *, name="eval-2", scoring=2):
+    """An ok local run with `outcomes` (outcome -> how many statements), each citing sources 1 and 2.
+    A statement's text does not name its outcome."""
+    run = tmp_path / "r1"
+    run.mkdir(exist_ok=True)
+    (run / "sources.json").write_text(json.dumps([
+        {"index": 1, "title": "First", "url": "https://a/1", "snippet": "alpha snippet"},
+        {"index": 2, "title": "=Second", "url": "https://a/2", "snippet": "beta snippet"}]), encoding="utf-8")
+    listed = [o for o, count in outcomes.items() for _ in range(count)]
+    random.Random(5).shuffle(listed)
+    statements = [{"text": f"Sentence {i:03d} holds", "judged_text": f"Sentence {i:03d} holds",
+                   "citations": ["1", "2"], "outcome": o, "broken": [],
+                   "verdict": "unclear" if o == "unclear" else "supported"} for i, o in enumerate(listed)]
+    (run / "referee.json").write_text(json.dumps({"summary": {"scoring": scoring, "complete": True},
+                                                  "statements": statements}), encoding="utf-8")
+    eval_dir = tmp_path / name
+    eval_dir.mkdir()
+    (eval_dir / "summary.csv").write_text("run_id,outcome,mode,question\nr1,ok,local,q\n", encoding="utf-8")
+    return eval_dir, {s["text"]: s["outcome"] for s in statements}
+
+
+def fill(sheet, outcome_of, bad: dict):
+    """Label the sheet: the first bad[stratum] rows of a stratum not_supported, the rest supported."""
+    with sheet.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    left = dict(bad)
+    for row in rows:
+        stratum = "rejected" if outcome_of[row["statement"]] == "not_supported" else "accepted"
+        row["label"] = "not_supported" if left.get(stratum, 0) > 0 else "supported"
+        left[stratum] = left.get(stratum, 0) - 1
+    rewrite(sheet, rows)
+    return rows
+
+
+def rewrite(sheet, rows):
+    with sheet.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=referee_audit.STRATA_FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+@pytest.mark.parametrize("rejected, accepted, want", [(7, 200, (7, 33)), (50, 100, (20, 20)), (3, 5, (3, 5))])
+def test_strata_sizes(tmp_path, rejected, accepted, want):
+    eval_dir, outcome_of = make_v2_eval(tmp_path, {"not_supported": rejected, "supported": accepted - 2,
+                                                   "supported_together": 2, "label": 9, "gap": 9, "uncited": 9,
+                                                   "broken_only": 9, "unclear": 9})
+    rows, key = sample_strata(eval_dir)
+    drawn = [outcome_of[r["statement"]] for r in rows]
+    assert (drawn.count("not_supported"), len(drawn) - drawn.count("not_supported")) == want
+    assert set(drawn) <= {"not_supported", "supported", "supported_together"}
+    assert key["statements"] == rejected + accepted + 27   # all but labels and gaps
+    assert [r["audit_id"] for r in rows] == [f"a{n:03d}" for n in range(1, len(rows) + 1)]
+
+
+def test_strata_sheet_and_passages_are_blind(tmp_path):
+    eval_dir, outcome_of = make_v2_eval(tmp_path, {"not_supported": 7, "supported": 30, "supported_together": 30})
+    rows, key = sample_strata(eval_dir)
+    sheet = write_strata(rows, key, eval_dir / "audit.csv")
+    assert sheet.read_bytes().startswith(b"\xef\xbb\xbf")
+    text = sheet.read_text(encoding="utf-8-sig")
+    assert text.splitlines()[0] == "audit_id,run_id,statement,source,label"
+    assert "First; =Second" in text
+    passages = (eval_dir / "audit_passages.md").read_text(encoding="utf-8")
+    for leak in ("supported", "verdict", "stratum", "rejected", "accepted", "weight", "together"):
+        assert leak not in text and leak not in passages.lower()
+    # every entry shows every cited source's passages, whatever its outcome
+    entries = ("\n" + passages).split("\n## ")[1:]
+    assert len(entries) == 40
+    assert all(e.count("### [1]") == 1 and e.count("### [2]") == 1 and "beta snippet" in e for e in entries)
+    # shuffled: the seven rejected do not sit together
+    where = [i for i, r in enumerate(rows) if outcome_of[r["statement"]] == "not_supported"]
+    assert where != list(range(where[0], where[0] + 7))
+    assert json.loads((eval_dir / "audit_key.json").read_text(encoding="utf-8")) == key
+
+
+def test_strata_cells_are_guarded_against_formulas(tmp_path):
+    eval_dir, _ = make_v2_eval(tmp_path, {"supported": 1})
+    rows, key = sample_strata(eval_dir)
+    rows[0]["statement"] = "=1+1"
+    text = write_strata(rows, key, tmp_path / "s.csv").read_text(encoding="utf-8-sig")
+    assert ",'=1+1," in text
+
+
+def test_strata_same_seed_same_sheet(tmp_path):
+    eval_dir, _ = make_v2_eval(tmp_path, {"not_supported": 30, "supported": 60})
+    texts = lambda **kw: [r["statement"] for r in sample_strata(eval_dir, **kw)[0]]
+    assert texts() == texts() != texts(seed=1)
+
+
+def test_strata_needs_a_scoring_2_referee_file(tmp_path):
+    eval_dir, _ = make_v2_eval(tmp_path, {"supported": 3}, scoring=1)
+    with pytest.raises(ValueError, match="scoring 2"):
+        sample_strata(eval_dir)
+
+
+def test_score_strata_corrects_within_each_stratum(tmp_path):
+    eval_dir, outcome_of = make_v2_eval(tmp_path, {"not_supported": 20, "supported": 80})
+    rows, key = sample_strata(eval_dir)
+    sheet = write_strata(rows, key, eval_dir / "audit.csv")
+    fill(sheet, outcome_of, {"rejected": 5, "accepted": 1})
+    r = score_strata(sheet, eval_dir / "audit_key.json")
+    assert r["raw"] == pytest.approx(0.20) and r["corrected"] == pytest.approx(0.09)
+    assert (r["n"], r["unclear"]) == (40, 0)
+    assert 0 <= r["ci_low"] < r["corrected"] < r["ci_high"] <= 1
+    assert r == score_strata(sheet, eval_dir / "audit_key.json")   # fixed seed
+
+
+def test_score_strata_counts_uncited_and_broken_without_labels(tmp_path):
+    eval_dir, outcome_of = make_v2_eval(tmp_path, {"not_supported": 2, "supported": 4, "uncited": 2,
+                                                   "broken_only": 1, "unclear": 1, "gap": 5})
+    rows, key = sample_strata(eval_dir)
+    sheet = write_strata(rows, key, eval_dir / "audit.csv")
+    fill(sheet, outcome_of, {})   # every drawn sentence turns out fine
+    r = score_strata(sheet, eval_dir / "audit_key.json")
+    assert r["raw"] == pytest.approx(0.5) and r["corrected"] == pytest.approx(0.3)
+
+
+def test_score_strata_leaves_unclear_labels_out(tmp_path):
+    eval_dir, outcome_of = make_v2_eval(tmp_path, {"not_supported": 4, "supported": 6})
+    rows, key = sample_strata(eval_dir)
+    sheet = write_strata(rows, key, eval_dir / "audit.csv")
+    filled = fill(sheet, outcome_of, {"rejected": 3})
+    first = next(r for r in filled if r["label"] == "supported" and outcome_of[r["statement"]] == "not_supported")
+    first["label"] = "Unclear"   # Excel may capitalise
+    rewrite(sheet, filled)
+    r = score_strata(sheet, eval_dir / "audit_key.json")
+    assert r["corrected"] == pytest.approx(0.4) and (r["n"], r["unclear"]) == (10, 1)   # 4 * 3/3 of 10
+    for row in filled:
+        if outcome_of[row["statement"]] == "not_supported":
+            row["label"] = "unclear"
+    rewrite(sheet, filled)
+    with pytest.raises(ValueError, match="rejected"):   # no rate to stand on
+        score_strata(sheet, eval_dir / "audit_key.json")
+
+
+def test_score_strata_refuses_unlabelled_missing_and_bad_rows(tmp_path):
+    eval_dir, outcome_of = make_v2_eval(tmp_path, {"supported": 6})
+    rows, key = sample_strata(eval_dir)
+    sheet = write_strata(rows, key, eval_dir / "audit.csv")
+    filled = fill(sheet, outcome_of, {})
+    for change, match in ((filled[:2] + [{**filled[2], "label": ""}] + filled[3:], "a003"),
+                          (filled[:3] + [{**filled[3], "label": "yes"}] + filled[4:], "a004"),
+                          (filled[:4] + filled[5:], "a005"),
+                          (filled + [filled[0]], "a001"),
+                          (filled[:5] + [{**filled[5], "run_id": "other"}], "a006")):
+        rewrite(sheet, change)
+        with pytest.raises(ValueError, match=match):
+            score_strata(sheet, eval_dir / "audit_key.json")
+
+
+def test_cli_strata_sample_and_score(tmp_path, monkeypatch, capsys):
+    from assistant import __main__ as cli
+    eval_dir, outcome_of = make_v2_eval(tmp_path, {"not_supported": 20, "supported": 80})
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
+    base = ["--config", str(Path(__file__).parent.parent / "assistant.toml"), "referee", "audit"]
+    assert cli.main([*base, "sample", str(eval_dir), "--strata"]) == 0
+    sheet = eval_dir / "audit.csv"   # under the git-ignored runs folder, not results/
+    assert sheet.is_file() and (eval_dir / "audit_passages.md").is_file()
+    assert not (tmp_path / "results").exists()
+    assert cli.main([*base, "sample", str(eval_dir), "--strata"]) == 1
+    assert "already exists" in capsys.readouterr().out
+    assert cli.main([*base, "score", str(sheet), "--strata"]) == 1   # not labelled yet
+    assert "a001" in capsys.readouterr().out
+    fill(sheet, outcome_of, {"rejected": 5, "accepted": 1})
+    assert cli.main([*base, "score", str(sheet), "--strata"]) == 0
+    saved = json.loads((tmp_path / "results" / "bench_v2_audit" / "eval-2.json").read_text(encoding="utf-8"))
+    assert saved["corrected"] == pytest.approx(0.09)
+    out = capsys.readouterr().out
+    assert "9.0%" in out and "The raw number decides the pass." in out

@@ -1081,3 +1081,30 @@ def test_v2_variance_probe_keeps_its_dash(tmp_path):
     (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     cards, _ = build_cards([out], SPEC2, env={})
     assert scorecard.result(cards[0]) == "-"
+
+
+def audit_file(root, eval_id, **change):
+    """results/bench_v2_audit/<eval_id>.json under root. v2_eval's pooled errors through is 0.15."""
+    path = root / "results" / "bench_v2_audit" / f"{eval_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"eval_id": eval_id, "raw": 6 / 40, "corrected": 0.09, "ci_low": 0.05,
+                                "ci_high": 0.2, "n": 40, "unclear": 1} | change), encoding="utf-8")
+
+
+def test_v2_prints_the_audit_beside_the_raw_number(tmp_path):
+    eval_dir = v2_eval(tmp_path)
+    (c,), _ = build_cards([eval_dir], SPEC2, env={}, repo_root=tmp_path)
+    assert "The raw number decides the pass." not in scorecard_markdown([c], SPEC2, None)
+    audit_file(tmp_path, "eval-a")
+    (c,), _ = build_cards([eval_dir], SPEC2, env={}, repo_root=tmp_path)
+    assert c.errors_through == pytest.approx(0.15) and not c.passes   # the raw number decides
+    text = scorecard_markdown(rank([c], PASS), SPEC2, None)
+    assert "| gemma-e4b | 15.0% | 9.0% (5.0% to 20.0%) | 40 | 1 |" in text
+    assert "The raw number decides the pass." in text
+
+
+def test_v2_refuses_an_audit_of_other_referee_scores(tmp_path):
+    eval_dir = v2_eval(tmp_path)
+    audit_file(tmp_path, "eval-a", raw=0.3)
+    with pytest.raises(ScorecardRefused, match="audit"):
+        build_cards([eval_dir], SPEC2, env={}, repo_root=tmp_path)

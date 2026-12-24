@@ -5,6 +5,10 @@ referee's verdict (statements with a number, a date or a quote are drawn three t
 since that is where the referee is most likely wrong). Scoring then joins the labels to the
 verdicts saved in runs/<run_id>/referee.json and prints the raw errors-through share beside two
 corrected ones. Weighted draws are undone by weighting each audited row 1/weight.
+
+A scoring 2 eval is audited in two strata instead (sample_strata, score_strata): every rejected
+sentence up to 20, the rest of the 40 at random from the accepted ones. Sheet, passages and key
+stay in the eval folder under runs/; the key holds each row's stratum, so it is not for the labeller.
 """
 from __future__ import annotations
 
@@ -14,10 +18,16 @@ import random
 import re
 from pathlib import Path
 
-from .referee import referee_passages, stored_source_text
+from .evaluate import load_questions
+from .manifest import REPO_ROOT
+from .referee import ACCEPTED, NOT_CLAIMS, referee_passages, stored_source_text
+from .scorecard import BOOTSTRAP_N, SEED as BOOTSTRAP_SEED, _quantile
 
 FIELDS = ("audit_id", "run_id", "statement", "source", "weight", "label")
 LABELS = ("supported", "not_supported")
+STRATA_FIELDS = ("audit_id", "run_id", "statement", "source", "label")
+STRATA_LABELS = (*LABELS, "unclear")
+STRATA_SEED = 20261221
 NUMERIC_WEIGHT = 3
 _NUMERIC = re.compile(r'\d|"[^"]+"|\u201c[^\u201d]+\u201d|\b(?:January|February|March|April|May|June|July|'
                       r'August|September|October|November|December)\b')
@@ -28,15 +38,18 @@ def _read_csv(path: Path) -> list[dict]:
         return list(csv.DictReader(handle))
 
 
-def _judged(eval_dir: Path) -> list[tuple[str, dict]]:
-    """(run_id, saved statement) for every statement of the eval's ok runs, in a fixed order."""
-    out = []
+def _saved(eval_dir: Path):
+    """(run_id, saved referee.json) of the eval's ok runs, in a fixed order."""
     for row in sorted(_read_csv(Path(eval_dir) / "summary.csv"), key=lambda r: r["run_id"]):
         if row.get("outcome") != "ok" or (row.get("mode") or "local") != "local":
             continue   # only the candidate's own rows, as scorecard.eval_rows does
-        saved = json.loads((Path(eval_dir).parent / row["run_id"] / "referee.json").read_text(encoding="utf-8"))
-        out += [(row["run_id"], st) for st in saved["statements"]]
-    return out
+        yield row["run_id"], json.loads(
+            (Path(eval_dir).parent / row["run_id"] / "referee.json").read_text(encoding="utf-8"))
+
+
+def _judged(eval_dir: Path) -> list[tuple[str, dict]]:
+    """(run_id, saved statement) for every statement of the eval's ok runs, in a fixed order."""
+    return [(run_id, st) for run_id, saved in _saved(eval_dir) for st in saved["statements"]]
 
 
 def _sources(run_dir: Path) -> dict[str, dict]:
@@ -152,3 +165,136 @@ def score_table(result: dict) -> str:
            "specificity when the human says supported."] if result["unclear"] else []),
         "Corrected numbers rest on a small hand-labelled sample and are estimates, not proof that every "
         "sentence is true; facts right stays raw in bench v1."])
+
+
+# --- the two-stratum audit (scoring 2) ---------------------------------------------------------
+
+def sample_strata(eval_dir: Path, n: int = 40, max_rejected: int = 20,
+                  seed: int = STRATA_SEED) -> tuple[list[dict], dict]:
+    """(shuffled rows without verdicts, key). Rejected sentences (outcome not_supported) up to
+    max_rejected, the rest of n from the accepted ones. Labels and gaps are not claims; uncited and
+    broken_only are errors without a label; unclear ones are neither rejected nor accepted."""
+    eval_dir = Path(eval_dir)
+    judged = []
+    for run_id, saved in _saved(eval_dir):
+        summary = saved.get("summary") or {}
+        if summary.get("scoring") != 2 or summary.get("complete") is not True:
+            raise ValueError(f"run {run_id} is not fully judged under scoring 2; run `assistant referee` on "
+                             f"{eval_dir.name} with the v2 spec first")
+        judged += [(run_id, st) for st in saved["statements"] if st["outcome"] not in NOT_CLAIMS]
+    rejected = [j for j in judged if j[1]["outcome"] == "not_supported"]
+    accepted = [j for j in judged if j[1]["outcome"] in ACCEPTED]
+    rng = random.Random(seed)
+    taken = min(len(rejected), max_rejected, n)
+    drawn = [("rejected", *j) for j in rng.sample(rejected, taken)]
+    drawn += [("accepted", *j) for j in rng.sample(accepted, min(len(accepted), n - taken))]
+    rng.shuffle(drawn)   # the order must not tell the strata apart
+    rows, sources, strata = [], {}, {}
+    for number, (stratum, run_id, st) in enumerate(drawn, start=1):
+        audit_id = f"a{number:03d}"
+        run_dir = eval_dir.parent / run_id
+        found = sources.setdefault(run_id, _sources(run_dir))
+        cited = [found[i].get("title") or found[i].get("link") or found[i].get("url") or ""
+                 for i in st["citations"] if i in found]
+        rows.append({"audit_id": audit_id, "run_id": run_id, "statement": st["text"], "source": "; ".join(cited),
+                     "label": "", "_citations": st["citations"], "_query": st.get("judged_text") or st["text"],
+                     "_run_dir": str(run_dir), "_question": _question(eval_dir, run_id)})
+        strata[audit_id] = {"run_id": run_id, "stratum": stratum}
+    count = lambda outcome: sum(st["outcome"] == outcome for _, st in judged)
+    key = {"eval_id": eval_dir.name, "seed": seed, "statements": len(judged), "uncited": count("uncited"),
+           "broken_only": count("broken_only"), "rejected": len(rejected), "accepted": len(accepted),
+           "rows": strata}
+    return rows, key
+
+
+def _question(eval_dir: Path, run_id: str) -> str:
+    """The text of the question the run answered, or "" when the eval's question files aren't here."""
+    try:
+        files = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8"))["bench"]["question_files"]
+    except (OSError, KeyError, TypeError, ValueError):
+        return ""
+    wanted = next((r.get("question") for r in _read_csv(eval_dir / "summary.csv") if r["run_id"] == run_id), "")
+    for name in files:
+        path = Path(REPO_ROOT) / name
+        if path.is_file():
+            for question in load_questions(path):
+                if question.id == wanted:
+                    return question.text
+    return ""
+
+
+def _cell(text: str) -> str:
+    """Excel would read a cell that starts like this as a formula."""
+    return "'" + text if text.startswith(("=", "+", "-", "@")) else text
+
+
+def write_strata(rows: list[dict], key: dict, out_csv: Path) -> Path:
+    """The labelling CSV (utf-8 with a byte-order mark, for Excel), <out>_passages.md with every cited
+    source's passages for each sentence, and <out>_key.json."""
+    out_csv = Path(out_csv)
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    lines, cache = [], {}
+    for row in rows:
+        lines += [f"## {row['audit_id']}", ""]
+        if row["_question"]:
+            lines += [f"Question: {row['_question']}", ""]
+        lines += [f"Sentence: {row['statement']}", ""]
+        run_dir = Path(row["_run_dir"])
+        sources = cache.setdefault(run_dir, _sources(run_dir))
+        for index in row["_citations"]:
+            if index not in sources:
+                lines += [f"### [{index}] no such source", ""]
+                continue
+            text = stored_source_text(run_dir, index, sources[index])
+            lines += [f"### [{index}] {sources[index].get('title', '')}", ""]
+            passages = referee_passages(row["_query"], sources[index], text) if text else ["(no stored source text)"]
+            lines += [f"> {p.strip()}".replace("\n", "\n> ") + "\n" for p in passages]
+    (out_csv.parent / f"{out_csv.stem}_passages.md").write_text("\n".join(lines), encoding="utf-8")
+    (out_csv.parent / f"{out_csv.stem}_key.json").write_text(json.dumps(key, indent=2), encoding="utf-8")
+    with out_csv.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=STRATA_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows([{k: _cell(row[k]) for k in STRATA_FIELDS} for row in rows])
+    return out_csv
+
+
+def score_strata(labelled_csv: Path, key_json: Path) -> dict:
+    """Raw and audit-corrected errors through, with a 95% interval from resampling the labelled rows
+    within each stratum. Every row of the key must be labelled; unclear labels are left out of the rates."""
+    key = json.loads(Path(key_json).read_text(encoding="utf-8"))
+    bad = {"rejected": [], "accepted": []}   # per stratum, whether each labelled row is in truth an error
+    seen, unclear = set(), 0
+    with Path(labelled_csv).open(newline="", encoding="utf-8-sig") as handle:
+        for row in csv.DictReader(handle):
+            audit_id = (row.get("audit_id") or "").strip()
+            drawn = key["rows"].get(audit_id)
+            if drawn is None or audit_id in seen or row.get("run_id") != drawn["run_id"]:
+                raise ValueError(f"{audit_id or '(no audit_id)'}: not a row of this sample, or there twice; "
+                                 "do not edit the audit_id and run_id columns")
+            seen.add(audit_id)
+            label = (row.get("label") or "").strip().lower()
+            if label not in STRATA_LABELS:
+                raise ValueError(f"{audit_id}: label must be supported, not_supported or unclear, not {label!r}")
+            if label == "unclear":
+                unclear += 1
+            else:
+                bad[drawn["stratum"]].append(label == "not_supported")
+    missing = sorted(set(key["rows"]) - seen)
+    if missing:
+        raise ValueError(f"rows missing from the sheet, so unlabelled: {', '.join(missing)}")
+    empty = [name for name, found in bad.items() if key[name] and not found]
+    if empty or not key["statements"]:
+        raise ValueError(f"no supported or not_supported label among the {' or '.join(empty) or 'drawn'} "
+                         "sentences, so there is no rate to correct with")
+
+    def corrected(draw) -> float:
+        errors = key["uncited"] + key["broken_only"]
+        errors += sum(key[name] * sum(draw(found)) / len(found) for name, found in bad.items() if found)
+        return errors / key["statements"]
+
+    rng = random.Random(BOOTSTRAP_SEED)
+    means = sorted(corrected(lambda found: rng.choices(found, k=len(found))) for _ in range(BOOTSTRAP_N))
+    return {"eval_id": key["eval_id"],
+            "raw": (key["uncited"] + key["broken_only"] + key["rejected"]) / key["statements"],
+            "corrected": corrected(lambda found: found),
+            "ci_low": _quantile(means, 0.025), "ci_high": _quantile(means, 0.975), "n": len(seen), "unclear": unclear}

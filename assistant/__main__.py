@@ -27,6 +27,8 @@
                                                             judge an eval's reports with the pinned referee
     python -m assistant referee audit sample runs/eval-<id> | score <labelled csv> runs/eval-<id>
                                                             hand-label a sample of the referee's verdicts; errors through corrected
+    python -m assistant referee audit sample runs/eval-<id> --strata | score <eval dir>/audit.csv --strata
+                                                            bench v2's audit: 40 sentences, rejected and accepted apart
     python -m assistant referee calibrate sample|spot|agree|split|seal|run ... [--round v2]
            (v2: seal <csv> --round v2 [--reseal])
            (v3: sample <eval dirs> --round v3 [--exclude <csv>...]; excludes the v1 and v2 pairs itself;
@@ -755,6 +757,10 @@ def cmd_audit(args) -> int:
     sample of the referee's verdicts, then show errors through corrected by the labels."""
     action, paths = (args.words[1:2] or [""])[0], args.words[2:]
     try:
+        if args.strata:   # never falls through to the three-weight audit
+            if len(paths) == 1 and action in ("sample", "score"):
+                return _audit_strata(action, Path(paths[0]), args)
+            action = ""
         if action == "sample" and len(paths) == 1:
             eval_dir = Path(paths[0])
             try:
@@ -780,8 +786,38 @@ def cmd_audit(args) -> int:
     except (OSError, KeyError, TypeError, ValueError) as exc:
         print(f"Audit refused: {_one_line(exc)}")
         return 1
-    print("Usage: referee audit sample <eval dir> [--n N --seed S] | referee audit score <labelled csv> <eval dir>")
+    print("Usage: referee audit sample <eval dir> [--n N --seed S] | referee audit score <labelled csv> <eval dir>"
+          " | with --strata: referee audit sample <eval dir> | score <labelled csv>")
     return 2
+
+
+def _audit_strata(action: str, path: Path, args) -> int:
+    """sample: the two-stratum sheet in the eval folder (under runs/, never committed). score: its
+    labels, saved as numbers only under results/ for the scorecard."""
+    if action == "sample":
+        target = path / "audit.csv"
+        if target.exists():   # a second draw would blank Van's hand labels
+            print(f"Audit refused: {target} already exists; move it aside to draw a new sample")
+            return 1
+        kwargs = {key: value for key, value in (("n", args.n), ("seed", args.seed)) if value is not None}
+        rows, key = referee_audit.sample_strata(path, **kwargs)
+        if not rows:
+            print("Audit refused: the draw has no statements, so nothing was written")
+            return 1
+        out = referee_audit.write_strata(rows, key, target)
+        print(f"Wrote {len(rows)} statements to {out} (passages and key beside it; don't open the key). Fill "
+              f"`label` with supported, not_supported or unclear, then run: "
+              f"python -m assistant referee audit score {out} --strata")
+        return 0
+    result = referee_audit.score_strata(path, path.with_name(f"{path.stem}_key.json"))
+    saved = Path(REPO_ROOT) / scorecard.AUDIT_DIR / f"{result['eval_id']}.json"
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    saved.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(f"Errors through, raw: {result['raw']:.1%}; audit-corrected: {result['corrected']:.1%} "
+          f"(95% interval {result['ci_low']:.1%} to {result['ci_high']:.1%}); {result['n']} labelled, "
+          f"{result['unclear']} of them unclear. {scorecard.RAW_DECIDES}")
+    print(f"Saved: {saved}")
+    return 0
 
 
 def _scored(card) -> str:
@@ -1813,6 +1849,7 @@ def main(argv: list[str] | None = None) -> int:
     ref.add_argument("--technical-retry", metavar="REASON",
                      help="calibrate run --round v3 --look 2: why look 1 failed for a technical reason; "
                      "recorded in holdout_looks.csv")
+    ref.add_argument("--strata", action="store_true", help="audit sample|score: bench v2's two-stratum audit")
     ref.add_argument("--look", type=int, help="calibrate run --split holdout, run|render --round v3: the look number "
                      "(1 or 2)")
     ref.add_argument("--kind", choices=("chat", "checker"), help="calibrate run: referee kind (default: the spec's)")

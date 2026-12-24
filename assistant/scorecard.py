@@ -37,6 +37,7 @@ Under scoring 2 the referee's `statements` already leave out labels and gaps and
 already holds uncited, broken_only and rejected, so errors through pools the same way. Such a card
 also carries the referee's counts per outcome, the split of the expected facts and facts right per
 question file (outcome_section), and prints the referee's measured rates, not the calibration report.
+When a card's hand audit has been scored (AUDIT_DIR), errors through is also shown corrected by it.
 """
 from __future__ import annotations
 
@@ -68,6 +69,8 @@ V2_COLUMNS = ("supported", "supported_together", "not_supported", "uncited", "br
               "facts_in_sources", "facts_absent")
 SEARCH_COLUMNS = ("searches", "fallback_searches")
 COUNT_KEYS = (*V2_COLUMNS, *SEARCH_COLUMNS, "no_report")
+AUDIT_DIR = "results/bench_v2_audit"   # <eval_id>.json: `referee audit score --strata`
+RAW_DECIDES = "The raw number decides the pass."
 
 
 class ScorecardRefused(Exception):
@@ -102,6 +105,7 @@ class Card:
     counts: dict[str, int] = field(default_factory=dict)
     halves: dict[str, float] = field(default_factory=dict)   # question file name -> facts right
     runs: int = 0              # scoring 2 only: the runs behind the counts
+    audit: dict | None = None  # scoring 2 only: the scored hand audit, when there is one
 
 
 @dataclass
@@ -458,6 +462,19 @@ def _referee_problems(eval_dir: Path, spec: BenchSpec, test: bool) -> list[str]:
     return problems
 
 
+def _audit(eval_dir: Path, errors_through: float | None, root: Path) -> dict | None:
+    """The eval's scored hand audit, or None. Refused when its raw share isn't the card's: the reports
+    were judged again after the sample was drawn."""
+    path = Path(root) / AUDIT_DIR / f"{Path(eval_dir).name}.json"
+    if not path.is_file():
+        return None
+    audit = json.loads(path.read_text(encoding="utf-8"))
+    if errors_through is None or abs(audit["raw"] - errors_through) > 1e-9:
+        raise ScorecardRefused(f"{Path(eval_dir).name}: the audit in {AUDIT_DIR} was made from other referee "
+                               "scores (its raw errors through differs); draw and label a new sample")
+    return audit
+
+
 _committed_eval_ids = committed_eval_ids   # the ledger's helper, under its old name here
 
 
@@ -504,6 +521,8 @@ def _card(eval_dir: Path, manifest: dict, spec: BenchSpec, mode: str, env, root:
         card.counts = _v2_counts(eval_dir, mode, files)
         card.halves = _halves(per_q, files)
         card.runs = len(eval_rows(eval_dir, mode))
+        if mode == LOCAL:
+            card.audit = _audit(eval_dir, card.errors_through, root)
     return card
 
 
@@ -738,6 +757,22 @@ def outcome_section(cards: list[Card]) -> list[str]:
     return lines
 
 
+def audit_section(cards: list[Card]) -> list[str]:
+    """Raw beside audit-corrected errors through; empty when no card has a scored audit."""
+    if not any(card.audit for card in cards):
+        return []
+    labels, rows = _labels(cards), []
+    for card in cards:
+        a = card.audit
+        found = (["not audited", "-", "-"] if a is None else
+                 [_with_ci(a["corrected"], (a["ci_low"], a["ci_high"])), a["n"], a["unclear"]])
+        rows.append([labels[id(card)], _pct(card.errors_through), *found])
+    return ["## Audit", "", "Errors through corrected by the hand-labelled sample: rejected and accepted sentences "
+            "are each scaled by the share their labels call not supported. " + RAW_DECIDES, "",
+            *_table(["Candidate", "Errors through, raw", "Audit-corrected (95% interval)", "Sentences labelled",
+                     "Labelled unclear"], rows)]
+
+
 def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str | None,
                        reference: list[Card] = ()) -> str:
     """cards in rank order (see rank)."""
@@ -801,6 +836,9 @@ def scorecard_markdown(cards: list[Card], spec: BenchSpec, calibration_md: str |
     every = list(cards) + list(reference)
     if v2:
         lines += [""] + outcome_section(every)
+        audited = audit_section(cards)
+        if audited:
+            lines += [""] + audited
         lines += ["", "## Referee measured rates", "", _referee_rates_paragraph(spec)]
     else:
         lines += [""] + _calibration_lines(spec, calibration_md)
