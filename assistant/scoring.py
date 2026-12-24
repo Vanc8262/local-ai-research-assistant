@@ -12,8 +12,15 @@ SPLITTER_VERSION = 2
 MAX_LABEL_WORDS = 6
 _VERBS = frozenset("is are was were be has have had do does did can may must will should uses use supports "
                    "provides returns stores runs needs allows checks measures includes requires makes gives "
-                   "means cannot".split())
+                   "means cannot lacks locks scales dropped drops adds handles improves reduces keeps sends reads "
+                   "writes works takes".split())
 _JOINERS = frozenset("and but or of the for vs".split())
+# A line with a pronoun or quantifier, a negator or answer word, or a preposition says something about its subject.
+_PRONOUNS = frozenset("they it this these both all".split())
+_ANSWERS = frozenset("no not only yes none".split())
+_PREPOSITIONS = frozenset("in on by to with than from".split())
+_CLAIM_WORDS = _VERBS | _PRONOUNS | _ANSWERS | _PREPOSITIONS
+_CLAIM_MARKS_RE = re.compile(r"[<>=:]")
 
 _DETERMINERS = r"(?:(?:the|these|provided|available|cited|given|retrieved)\s+)"
 _REPORTING = (r"(?:say|state|specify|provide|mention|contain|cover|describe|explain|give|include|define|name|"
@@ -25,23 +32,34 @@ _GAP_RE = re.compile(
     rf"|(?:none of {_DETERMINERS}+sources|no {_DETERMINERS}*sources?)\s+{_ADVERB}{_REPORTING}s?\b)",
     re.IGNORECASE)
 _CUT_RE = re.compile(r", but\b|[;,] however,", re.IGNORECASE)
-# Other ways a second claim can be hung on a gap; such a sentence is left whole, as a claim.
-_OTHER_CLAUSE_RE = re.compile(r";|\bbut\b|, (?:although|though|while|whereas|yet|only|just|instead)\b", re.IGNORECASE)
+# Ways a second claim can be hung on a gap; a sentence with any of them is left whole, as a claim.
+_ASIDE_RE = re.compile(r"[;:(—]|\s[-–]+\s|--")                 # punctuation that opens another statement
+_JOINED_CLAUSE_RE = re.compile(r"\b(?:but|because|so|meaning|otherwise)\b|, (?:which|as|although|though|while|"
+                               r"whereas|yet|only|just|instead)\b", re.IGNORECASE)
+_LATER_HOWEVER_RE = re.compile(r"(?<!^)\bhowever\b", re.IGNORECASE)      # an opening "However," is fine
+_NEW_AND_CLAUSE_RE = re.compile(r", and\b(?!\s+(?:nor|what|how|when|where|why|who|whether|do not|does not)\b)",
+                                re.IGNORECASE)
+_INNER_END_RE = re.compile(r"[.!?]\s+[A-Z]")                     # the text holds more than one sentence
+_SECOND_CLAIM_RES = (_ASIDE_RE, _JOINED_CLAUSE_RE, _LATER_HOWEVER_RE, _NEW_AND_CLAUSE_RE, _INNER_END_RE)
 MIN_CLAIM_PART = 20
 
-_ATTRIBUTION_RE = re.compile(r"^(some|one|several|many|other|multiple|the|another|a) sources? (also )?"
-                             r"(state|say|note|report|suggest|claim|indicate)s? (that )?", re.IGNORECASE)
+# "source" takes the -s verb and "sources" the base form. "report", "note" and "claim" are also nouns,
+# so after "sources" they count as verbs only when "that" follows.
+_ONE_SOURCE_SAYS = r"source (?:also )?(?:states|says|notes|reports|suggests|claims|indicates)\b(?: that\b)?"
+_SOURCES_SAY = r"sources (?:also )?(?:(?:state|say|suggest|indicate)\b(?: that\b)?|(?:report|note|claim) that\b)"
+_ATTRIBUTION_RE = re.compile(rf"^(?:some|one|several|many|other|multiple|the|another|a) "
+                             rf"(?:{_ONE_SOURCE_SAYS}|{_SOURCES_SAY})\s+", re.IGNORECASE)
 
 
 def is_label(text: str, citations: list[str]) -> bool:
     """A cited line that names something and asserts nothing, such as "Context Recall"."""
     text = text.rstrip(", ")
-    if not citations or text.endswith((".", "!", "?", ":")) or re.search(r"\d", text):
+    if not citations or text.endswith((".", "!", "?")) or re.search(r"\d", text) or _CLAIM_MARKS_RE.search(text):
         return False
     words = [w for w in (t.strip("\"'`()[]*,;") for t in text.split()) if any(c.isalpha() for c in w)]
     if not words or len(words) > MAX_LABEL_WORDS:
         return False
-    if any(w.lower() in _VERBS or w.lower().endswith(("n't", "n’t")) for w in words):
+    if any(w.lower() in _CLAIM_WORDS or w.lower().endswith(("n't", "n’t", "ly")) for w in words):
         return False
     if all(w[0].isupper() for w in words if w.lower() not in _JOINERS):
         return True
@@ -52,7 +70,7 @@ def is_label(text: str, citations: list[str]) -> bool:
 
 def is_gap(text: str) -> bool:
     """A sentence that says the sources lack something and makes no other claim."""
-    return bool(_GAP_RE.match(text)) and not _OTHER_CLAUSE_RE.search(text) and not _CUT_RE.search(text)
+    return bool(_GAP_RE.match(text)) and not any(second.search(text) for second in _SECOND_CLAIM_RES)
 
 
 def split_gap(text: str) -> tuple[str, str]:

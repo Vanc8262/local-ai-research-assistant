@@ -113,3 +113,54 @@ def test_skipped_lines():
               "[2] Title https://example.org\n")
     assert skipped_lines(report) == 5
     assert skipped_lines(report, splitter=1) == 5
+
+
+@pytest.mark.parametrize("text", [
+    "The sources do not say who wrote it, and Redis was released in 2009.",
+    "The sources do not say who wrote it, so it was probably Salvatore Sanfilippo.",
+    "The sources do not say who wrote it, which was released in 2009.",
+    "The sources do not say who wrote it, however Redis was released in 2009.",
+    "The sources do not say who wrote it however Redis was released in 2009.",
+    "The sources do not say who wrote it, as Redis predates its own documentation.",
+    "The sources do not mention it because Redis never supported transactions.",
+    "The sources do not state a date: Redis was released in 2009.",
+    "The sources do not state a date - Redis was released in 2009.",
+    "The sources do not state a date — Redis was released in 2009.",
+    "The sources do not state a date (Redis was released in 2009).",
+    "The sources do not mention any limit, meaning Redis has no size limit.",
+    "No source states otherwise: Redis is single threaded.",
+    "The sources do not say who proposed Plan B. Redis was released in 2009 [1]."])
+def test_gap_hiding_a_claim(text):
+    assert not is_gap(text) and split_gap(text) == ("", text)
+
+
+@pytest.mark.parametrize("tail", ["nor when", "and what it costs", "and how", "and when", "and where", "and why",
+                                  "and who", "and whether it shards", "and do not say when",
+                                  "and does not say when"])
+def test_gap_that_continues(tail):
+    assert is_gap(f"The sources do not say who wrote it, {tail}.")
+
+
+@pytest.mark.parametrize("text", [
+    "They differ greatly", "Both scale well", "Not thread safe", "No native sharding", "Only Linux", "Yes", "No",
+    "Much faster than Flask", "Written in C", "Kafka > RabbitMQ", "GPL, not MIT", "Python creator: Guido van Rossum",
+    "Redis Lacks Joins", "Postgres Locks Rows", "Kafka Scales Horizontally", "Python Dropped Support",
+    "Rust Drops Values", "Redis Adds Streams", "Nginx Handles Load", "Caching Improves Latency",
+    "Compression Reduces Size", "Git Keeps History", "Client Sends Headers", "Worker Reads Queue",
+    "Server Writes Logs", "Failover Works", "Migration Takes Hours"])
+def test_short_claims_are_not_labels(text):
+    assert not is_label(text, ["2"])
+
+
+@pytest.mark.parametrize("text", [
+    "A source report is generated nightly.", "A source note is attached.", "Many sources report errors to Sentry.",
+    "Several sources note fields in the header.", "Some sources claim tokens expire."])
+def test_nouns_are_not_attributions(text):
+    assert strip_attribution(text) == text
+
+
+@pytest.mark.parametrize("lead", ["One source states", "Another source says that", "The source also notes",
+                                  "A source reports", "Some sources say", "Many sources report that",
+                                  "Other sources also claim that", "Multiple sources suggest"])
+def test_attribution_verb_forms(lead):
+    assert strip_attribution(f"{lead} Redis supports transactions.") == "Redis supports transactions."
