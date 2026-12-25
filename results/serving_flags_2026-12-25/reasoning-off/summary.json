@@ -1,0 +1,71 @@
+{
+  "name": "reasoning-off",
+  "status": "ok",
+  "extra_args": [
+    "--reasoning",
+    "off"
+  ],
+  "command": [
+    "C:\\Users\\vanc8\\tools\\llama.cpp\\b12292\\llama-server.exe",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "10099",
+    "-m",
+    "D:\\models\\lmstudio-community\\Qwen3.5-9B-GGUF\\Qwen3.5-9B-Q4_K_M.gguf",
+    "-c",
+    "32768",
+    "-ngl",
+    "99",
+    "-lm",
+    "mmap",
+    "-cram",
+    "0",
+    "-np",
+    "1",
+    "-kvu",
+    "-fa",
+    "auto",
+    "-t",
+    "4",
+    "--no-mmproj",
+    "--model-draft",
+    "D:\\models\\qwen3.5-9b-mtp\\Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf",
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-max",
+    "2",
+    "--reasoning",
+    "off"
+  ],
+  "background_apps": [
+    "msedge.exe"
+  ],
+  "help_lines": [
+    "-rea,  --reasoning [on|off|auto]        Use reasoning/thinking in the chat ('on', 'off', or 'auto', default:"
+  ],
+  "swap_start_mb": 202,
+  "load_s": 6.4,
+  "vram_after_load_mb": 7762,
+  "seed_identical": false,
+  "decode_tps_2k": 63.69,
+  "prefill_tps_2k": 1665.11,
+  "decode_tps_16k": 61.43,
+  "prefill_tps_16k": 1690.95,
+  "decode_tps_long": null,
+  "prefill_tps_long": null,
+  "draft_accept_rate": 0.5514705882352942,
+  "peak_vram_mb": 7802,
+  "sanity_passed": 3,
+  "errors": [],
+  "min_free_ram_mb": 2427,
+  "swap_growth_mb": 0,
+  "draft_log_count": 9,
+  "draft_log_tail": [
+    "0.34.586.302 I slot print_timing: id  0 | task 166 | draft acceptance = 0.25000 (    1 accepted /     4 generated), mean len =  1.50",
+    "0.34.778.678 I slot print_timing: id  0 | task 171 | draft acceptance = 1.00000 (    2 accepted /     2 generated), mean len =  3.00",
+    "0.35.110.318 I slot print_timing: id  0 | task 175 | draft acceptance = 1.00000 (   10 accepted /    10 generated), mean len =  3.00",
+    "0.36.047.575 I slot print_timing: id  0 | task 183 | draft acceptance = 0.50000 (   14 accepted /    28 generated), mean len =  2.00",
+    "0.36.840.199 I slot print_timing: id  0 | task 200 | draft acceptance = 0.33333 (   14 accepted /    42 generated), mean len =  1.67"
+  ]
+}

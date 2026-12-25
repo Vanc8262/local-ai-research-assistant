@@ -1,0 +1,72 @@
+{
+  "name": "ctx-64k",
+  "status": "ok",
+  "extra_args": [
+    "-c",
+    "65536"
+  ],
+  "command": [
+    "C:\\Users\\vanc8\\tools\\llama.cpp\\b12292\\llama-server.exe",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "10099",
+    "-m",
+    "D:\\models\\lmstudio-community\\Qwen3.5-9B-GGUF\\Qwen3.5-9B-Q4_K_M.gguf",
+    "-c",
+    "32768",
+    "-ngl",
+    "99",
+    "-lm",
+    "mmap",
+    "-cram",
+    "0",
+    "-np",
+    "1",
+    "-kvu",
+    "-fa",
+    "auto",
+    "-t",
+    "4",
+    "--no-mmproj",
+    "--model-draft",
+    "D:\\models\\qwen3.5-9b-mtp\\Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf",
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-max",
+    "2",
+    "-c",
+    "65536"
+  ],
+  "background_apps": [
+    "msedge.exe"
+  ],
+  "help_lines": [
+    "-c,    --ctx-size N                     size of the prompt context (default: 0, 0 = loaded from model)",
+    "when set without -c/--ctx-size, the shared KV pool is sized to"
+  ],
+  "swap_start_mb": 202,
+  "load_s": 6.4,
+  "vram_after_load_mb": 8958,
+  "seed_identical": false,
+  "decode_tps_2k": 74.95,
+  "prefill_tps_2k": 1655.26,
+  "decode_tps_16k": 72.22,
+  "prefill_tps_16k": 1688.56,
+  "decode_tps_long": 60.77,
+  "prefill_tps_long": 1356.83,
+  "draft_accept_rate": 0.7368932038834951,
+  "peak_vram_mb": 8998,
+  "sanity_passed": 3,
+  "errors": [],
+  "min_free_ram_mb": 2332,
+  "swap_growth_mb": 0,
+  "draft_log_count": 10,
+  "draft_log_tail": [
+    "1.34.321.417 I slot print_timing: id  0 | task 577 | draft acceptance = 0.82946 (  214 accepted /   258 generated), mean len =  2.66",
+    "1.36.125.414 I slot print_timing: id  0 | task 709 | draft acceptance = 0.84314 (   86 accepted /   102 generated), mean len =  2.69",
+    "1.40.589.538 I slot print_timing: id  0 | task 763 | draft acceptance = 0.82463 (  221 accepted /   268 generated), mean len =  2.65",
+    "1.48.032.362 I slot print_timing: id  0 | task 900 | draft acceptance = 0.65760 (  290 accepted /   441 generated), mean len =  2.31",
+    "1.55.037.338 I slot print_timing: id  0 | task 1124 | draft acceptance = 0.68837 (  296 accepted /   430 generated), mean len =  2.38"
+  ]
+}

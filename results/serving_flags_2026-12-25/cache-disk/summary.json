@@ -1,0 +1,59 @@
+{
+  "name": "cache-disk",
+  "status": "flag_unknown",
+  "extra_args": [
+    "--cache-disk",
+    "results\\serving_flags_2026-12-25\\cache-disk/kvcache",
+    "--cache-ram",
+    "512",
+    "--ctx-checkpoints",
+    "2"
+  ],
+  "command": [
+    "C:\\Users\\vanc8\\tools\\llama.cpp\\b12292\\llama-server.exe",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "10099",
+    "-m",
+    "D:\\models\\lmstudio-community\\Qwen3.5-9B-GGUF\\Qwen3.5-9B-Q4_K_M.gguf",
+    "-c",
+    "32768",
+    "-ngl",
+    "99",
+    "-lm",
+    "mmap",
+    "-cram",
+    "0",
+    "-np",
+    "1",
+    "-kvu",
+    "-fa",
+    "auto",
+    "-t",
+    "4",
+    "--no-mmproj",
+    "--model-draft",
+    "D:\\models\\qwen3.5-9b-mtp\\Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf",
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-max",
+    "2",
+    "--cache-disk",
+    "results\\serving_flags_2026-12-25\\cache-disk/kvcache",
+    "--cache-ram",
+    "512",
+    "--ctx-checkpoints",
+    "2"
+  ],
+  "background_apps": [
+    "msedge.exe"
+  ],
+  "help_lines": [
+    "-ctxcp, --ctx-checkpoints, --swa-checkpoints N",
+    "-cram, --cache-ram N                    set the maximum cache size in MiB (default: 8192, 0 for decision"
+  ],
+  "missing": [
+    "--cache-disk"
+  ]
+}
