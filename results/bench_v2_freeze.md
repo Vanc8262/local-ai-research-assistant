@@ -37,11 +37,11 @@ Every report finished. The scorecard marks fit `gpu?`: the GPU offload was not r
 
 ## The referee minimum was not met
 
-Calibration asked for not-supported recall of at least 0.85. The measured rate is 0.600, so that minimum is NOT met, as in v1. Van accepted that with the v2 spec. All candidates face the same referee.
+Calibration asked for not-supported recall of at least 0.85. The measured rate is 0.600, so that minimum is NOT met, as in v1. Van chose this referee for v1 with its measured rates printed on every scorecard, and the v2 design Van approved keeps it. All candidates face the same referee.
 
 ## Gap lines with an extra remark
 
-About 25 of the 94 dev gap lines also carry an extra remark after "beyond" or "other than", and nothing judges it. Van chose on 2026-12-25 to keep the rule. If every one of those remarks were an error, errors through on dev would be at most 4.1% for Qwen and 2.1% for Gemma.
+About 25 of the 94 dev gap lines (22 Qwen, 3 Gemma) also carry an extra remark after a word such as "beyond", "other than", "outside of" or "unless", and nothing judges it. Van chose on 2026-12-25 to keep the rule. If every one of those remarks were an error, errors through on dev would be at most 4.1% for Qwen and 2.1% for Gemma.
 
 ## Rules from here
 
