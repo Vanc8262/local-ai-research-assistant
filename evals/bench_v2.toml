@@ -1,23 +1,15 @@
-# Research bench v2: not frozen yet. Design: docs/superpowers/specs/2026-12-23-bench-v2-design.md.
+# Research bench v2: frozen on 2026-12-25 (results/bench_v2_freeze.md). Design: docs/superpowers/specs/2026-12-23-bench-v2-design.md.
 #
 # v2 keeps v1's referee, threshold, pass line, fit limits and candidates. It turns on the sentence rules of
 # scoring 2 (assistant/scoring.py), the gaps section and the Tavily fallback, and has 50 test questions.
 # The four rules in the header of bench_v1.toml hold here too. v1 and v2 scores are never compared.
 #
-# The freeze needs Van's yes, every check in scripts/bench_v2_checks.py passed, and Van must have read
-# results/bench_v2_checks/kinds.md and kinds-dev.md. It fills in:
-#   - frozen and frozen_on;
-#   - the three measured_* fields of [referee], from the `pairs` check (results/bench_v2_checks/pairs.md);
-#   - a [pins] table at the end of the file. Don't copy it by hand: paste what this prints for a check 6 dev run:
-#       .venv\Scripts\python.exe scripts\bench_v2_checks.py pins --eval runs/eval-<id>
-#     llama_cpp_build, seed (20261221) and commands (one line per model: both candidates and the referee) come
-#       from its manifest.json, commands from server.commands_resolved. llama-swap must have been started with
-#       scripts/start_llama_swap.ps1, which saves the draft arguments that the resolved Qwen command needs.
-#     question_files has the hash of each file under [questions] from assistant.bench_spec.question_file_hash,
-#       not sha256sum: it reads CRLF as LF, so it is the same on Windows and Linux.
-#     detail_check, remark_rule and splitter are the code's versions.
-#     A key with a dot in it, such as "qwen3.5-9b", needs its quotes.
-# tests/test_bench_v2.py has two tests that expect an unfrozen file; they change in the same commit.
+# The freeze, with Van's yes on 2026-12-25 after the checks in scripts/bench_v2_checks.py passed, filled in
+# frozen, frozen_on, the three measured_* fields of [referee] (from results/bench_v2_checks/pairs.md) and the
+# [pins] table at the end of the file. The pins were printed by `bench_v2_checks.py pins` from a check 6 dev run:
+# llama_cpp_build, seed and commands came from its manifest.json (commands from server.commands_resolved, with
+# llama-swap started by scripts/start_llama_swap.ps1, which saves Qwen's draft arguments), and question_files
+# holds assistant.bench_spec.question_file_hash of each file (it reads CRLF as LF, unlike sha256sum).
 #
 # Round 1 needs a second yes from Van. In this order (commands: README, "Bench v2 round 1"):
 #   1. commit the freeze;
@@ -32,8 +24,8 @@
 # A referee pass means the referee accepted the report, not that every sentence is true.
 
 version = 2
-frozen = false
-frozen_on = ""
+frozen = true
+frozen_on = "2026-12-25"
 runs = 1
 search = "searxng"
 tavily_fallback = true    # Tavily tops up a public search that comes back thin; a private one never leaves the PC
@@ -60,9 +52,9 @@ threshold = 0.219902
 max_referee_failed = 0.02
 min_supported_recall = 0.90
 min_not_supported_recall = 0.85
-measured_supported_recall = 0.0       # not measured yet under scoring 2
-measured_not_supported_recall = 0.0
-measured_on = ""
+measured_supported_recall = 0.929     # 79 of 85
+measured_not_supported_recall = 0.600 # 33 of 55
+measured_on = "the 140 pairs of referee calibration v3 (labelled by Van and Claude, disagreements settled by Van), judged again under scoring 2 on 2026-12-24 (results/bench_v2_checks/pairs.md)"
 
 [candidates.gemma-e4b]
 tier = "local"
@@ -81,3 +73,21 @@ context = 32768
 [pass_line]
 min_facts_right = 0.75
 max_errors_through = 0.10
+
+[pins]
+llama_cpp_build = "b12292-af6b5243d"
+seed = 20261221
+detail_check = 5
+remark_rule = 2
+splitter = 2
+
+[pins.question_files]
+"evals/research_questions.toml" = "f546dc8389e88adf4bf61dba6359b35a297ab10a3afd9cd1f9db2a5c4a7951a7"
+"evals/heldout_questions.toml" = "a56f3d23c87703017e6a66b62b72272386bb82a245e38e7556cc4c18797116e9"
+"evals/bench_test_questions.toml" = "afe39b4763506fb6b21c32d3c0c601f70dfc380271a4e8f06584938b7e2d0984"
+"evals/bench_v2_test_questions.toml" = "51855f354fdd766429a466d0ef755e8433152e4af6f152a876280f3d8384b04c"
+
+[pins.commands]
+"gemma-4-e4b-qat" = "\"${env.LLAMA_SERVER}\" --host 127.0.0.1 --port ${PORT} -m \"${env.GEMMA_GGUF}\" -c 32768 -ngl 99 -lm none -cram 0 -np 1 -kvu -fa auto -t 4 --no-mmproj"
+"qwen3.5-9b" = "\"${env.LLAMA_SERVER}\" --host 127.0.0.1 --port ${PORT} -m \"${env.QWEN_GGUF}\" -c 32768 -ngl 99 -lm none -cram 0 -np 1 -kvu -fa auto -t 4 --no-mmproj --model-draft Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf --spec-type draft-mtp --spec-draft-n-max 2"
+"referee-minicheck" = "\"${env.LLAMA_SERVER}\" --host 127.0.0.1 --port ${PORT} -m \"${env.MINICHECK_GGUF}\" -c 8192 -ngl 99 -lm none -cram 0 -np 1 -kvu -fa auto -t 4 --no-mmproj"

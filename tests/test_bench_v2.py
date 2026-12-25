@@ -22,8 +22,8 @@ from assistant.config import Settings, Tier
 from assistant.detail_check import clean_sentence
 from assistant.evaluate import fact_pattern, load_questions
 from assistant.manifest import _macros, sha256_file
-from assistant.referee import check_prompt, prompt_hash_for, score_run
-from assistant.scoring import strip_attribution
+from assistant.referee import DETAIL_CHECK_V2, check_prompt, prompt_hash_for, score_run
+from assistant.scoring import REMARK_RULE_V2, SPLITTER_VERSION, strip_attribution
 
 ROOT = Path(__file__).resolve().parents[1]
 V1, V2 = ROOT / "evals" / "bench_v1.toml", ROOT / "evals" / "bench_v2.toml"
@@ -37,15 +37,16 @@ _module.loader.exec_module(checks)
 
 def test_v2_equals_v1_except_for_the_fields_the_design_changes():
     old, new = asdict(load_bench(V1)), asdict(load_bench(V2))
-    changed = {"version": 2, "frozen": False, "frozen_on": "", "tavily_fallback": True, "gaps_section": True,
+    changed = {"version": 2, "frozen": True, "frozen_on": "2026-12-25", "tavily_fallback": True, "gaps_section": True,
                "scoring": 2}
     assert {k: new[k] for k in changed} == changed
     assert new["questions"] == {"dev": old["questions"]["dev"],
                                 "test": ["evals/bench_test_questions.toml", "evals/bench_v2_test_questions.toml"]}
-    assert (new["runs"], new["matcher_version"], new["pins"]) == (1, 1, None)
-    empty = {"measured_supported_recall": 0.0, "measured_not_supported_recall": 0.0, "measured_on": ""}
-    assert new["referee"] == {**old["referee"], "prompt_hash": prompt_hash_for(2), **empty}
-    same = set(old) - set(changed) - {"questions", "referee"}
+    assert (new["runs"], new["matcher_version"]) == (1, 1) and new["pins"]
+    measured = {k: new["referee"][k] for k in
+                ("measured_supported_recall", "measured_not_supported_recall", "measured_on")}
+    assert new["referee"] == {**old["referee"], "prompt_hash": prompt_hash_for(2), **measured}
+    same = set(old) - set(changed) - {"questions", "referee", "pins"}
     assert {k: new[k] for k in same} == {k: old[k] for k in same}
 
 
@@ -53,11 +54,21 @@ def test_the_code_accepts_the_v2_referee_prompt():
     check_prompt(load_bench(V2))
 
 
-def test_the_v2_file_says_what_the_freeze_fills_in():
+def test_the_frozen_v2_file_holds_the_measured_rates_and_the_pins():
+    spec = load_bench(V2)
+    result = (ROOT / "results" / "bench_v2_checks" / "pairs.md").read_text(encoding="utf-8")
+    right, supported, caught, unsupported = map(int, re.search(
+        r"^\| 140 older pairs \| (\d+) of (\d+) = [\d.]+ \| (\d+) of (\d+) =", result, flags=re.M).groups())
+    assert spec.referee.measured_supported_recall == round(right / supported, 3)
+    assert spec.referee.measured_not_supported_recall == round(caught / unsupported, 3)
+    assert "results/bench_v2_checks/pairs.md" in spec.referee.measured_on
+    assert (spec.pins.detail_check, spec.pins.remark_rule, spec.pins.splitter) == (
+        DETAIL_CHECK_V2, REMARK_RULE_V2, SPLITTER_VERSION)
+    files = [name for split in ("dev", "test") for name in spec.questions[split]]
+    assert spec.pins.question_files == {name: question_file_hash(ROOT / name) for name in files}
     text = V2.read_text(encoding="utf-8")
-    assert "pins" not in tomllib.loads(text)
     for part in ("[pins]", "question_file_hash", "commands_resolved", "start_llama_swap.ps1", "measured_on",
-                 "GEMINI_API_KEY", "--record-search", "kinds-dev.md"):
+                 "GEMINI_API_KEY", "--record-search", "verify or repair"):
         assert part in text
 
 
@@ -454,11 +465,9 @@ def test_pins_prints_a_table_that_a_frozen_spec_loads(pinned_run, tmp_path, caps
     printed = capsys.readouterr().out
     assert snapshot(tmp_path) == before and not (tmp_path / "out").exists()   # to the screen only
     assert printed.startswith("[pins]\n") and '"qwen3.5-9b" = ' in printed
-    text = V2.read_text(encoding="utf-8").split("\n[pins]")[0].replace("frozen = false", "frozen = true")
-    for name in ("supported", "not_supported"):
-        text = re.sub(rf"^measured_{name}_recall = 0.0", f"measured_{name}_recall = 0.9", text, flags=re.M)
+    text = V2.read_text(encoding="utf-8").split("\n[pins]")[0]
     frozen = tmp_path / "frozen.toml"
-    frozen.write_text(text.replace('measured_on = ""', 'measured_on = "x"') + "\n" + printed, encoding="utf-8")
+    frozen.write_text(text + "\n" + printed, encoding="utf-8")
     spec, manifest = load_bench(frozen), pinned_run.manifest
     files = [name for split in ("dev", "test") for name in spec.questions[split]]
     assert spec.pins.question_files == {name: question_file_hash(ROOT / name) for name in files}
