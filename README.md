@@ -1,8 +1,139 @@
-# Local AI Research & Implementation Assistant
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.svg">
+  <img alt="Local AI Research Assistant: researches a topic, checks every claim against its sources, and implements the result in a repo, on one consumer GPU" src="docs/img/hero-light.svg" width="100%">
+</picture>
 
-A local-first assistant that researches a topic and then implements the result in a code repository. Existing open-source engines do the searching and editing; this project is the orchestration layer on top of them: a router that decides which model handles each step, a policy that keeps private code on the machine, and a run log that makes local-only and hybrid runs comparable.
+<p align="center">
+  <a href="https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FVanc8262%2Flocal-ai-research-assistant%2Fmain%2Fdocs%2Fdiagrams%2Flocal-ai-assistant-map.drawio"><b>🗺️ Project map (diagrams.net)</b></a> ·
+  <a href="results/stage2_closing_report.md"><b>📄 Stage 2 report</b></a> ·
+  <a href="docs/superpowers/specs/2026-12-23-bench-v2-design.md"><b>🧪 Bench v2 design</b></a> ·
+  <a href="results/bench_v1_scorecard.md"><b>📊 Bench v1 scorecard</b></a> ·
+  <a href="bench/README.md"><b>⏱️ Stage 0 harness</b></a> ·
+  <a href="#running-it-stage-1"><b>▶️ Commands</b></a> ·
+  <a href="#architecture"><b>🔒 Privacy rules</b></a>
+</p>
 
-**Status:** Stage 2 complete pending sign-off ([closing report](results/stage2_closing_report.md)). On 2026-11-14 hybrid passed 10 of 10 ([results](results/stage2_hybrid_2026-11-14.md)). In the latest local eval (2026-11-14, two runs per question, no cloud search), 8 of 10 local reports pass the gate, with 85% of sources from offline Kiwix copies and free keyless APIs ([results](results/stage2_eval_2026-11-14.md)). On 2026-11-13, 10 of 10 codex reports passed ([results](results/stage2_eval_2026-11-13b.md)). A pass shows the checker accepts a report, not that every sentence is true. Stage 0 chose Gemma 4 E4B QAT as the default local model and Qwen3.5 9B as the backup (see [Stage 0 results](#stage-0-results)). See [bench/README.md](bench/README.md) to run the harness.
+> [!IMPORTANT]
+> **Where things stand (26 Dec 2026).** ✅ Stages 0, 1 and 2 are done: Stage 2 closed on 14 Nov with hybrid reports passing 10 of 10, codex reports 10 of 10 and fully local reports 8 of 10 ([closing report](results/stage2_closing_report.md)). 🧪 Between Stages 2 and 3, a **research bench** grades candidate models on the real research job. Bench v1 showed both local models below the 75% facts line because of search, not the writer; bench v2 (50 questions, search fixes) is frozen and its dev runs reached 94% (Qwen) and 80% (Gemma). ⏳ **Next:** bench v2 round 1 on 1 Jan, then Stage 3 (code implementation). A passing check means the checker accepts a report, not that every sentence is true.
+
+## 📍 Where we are
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/roadmap-dark.svg">
+  <img alt="Roadmap: Stages 0, 1 and 2 done; research bench v2 frozen and waiting for round 1; Stages 3, 4 and 5 planned" src="docs/img/roadmap-light.svg" width="100%">
+</picture>
+
+## 🧩 How it fits together
+
+Two halves share one set of local models. The **research agent** does the work; the **model bench** measures which model should do it.
+
+```mermaid
+flowchart LR
+    Q(["❓ Question"]) --> R["🔎 assistant research<br/>private by default"]
+    R --> LDR["📚 Local Deep Research<br/>plans searches, writes report"]
+    LDR -- searches --> S["🧭 Search router<br/>Kiwix offline · free APIs · SearXNG"]
+    LDR -- model calls --> G["🛡️ Gateway + proxy<br/>default-deny privacy check"]
+    G --> L["🖥️ llama-swap + llama.cpp<br/>Gemma 4 E4B · Qwen3.5 9B"]
+    G -. "--public only" .-> C["☁️ Gemini free tier"]
+    S -. "thin public search" .-> T["☁️ Tavily top-up"]
+    LDR --> V["✅ verify + repair<br/>every claim traced to a source"]
+    V --> OUT(["📄 Cited report"])
+    G --> LOG[("📝 Run log<br/>tier · tokens · speed")]
+    B["🧪 Research bench<br/>frozen questions"] -. runs the agent .-> R
+    B --> REF["⚖️ Referee MiniCheck 7B<br/>+ scorecard"]
+    REF --> PICK(["🙋 Van picks the models"])
+    PICK --> VAULT[("🔐 Model vault")]
+```
+
+<details>
+<summary><b>🔎 The research pipeline step by step</b></summary>
+
+```mermaid
+flowchart TB
+    A["1. assistant research<br/>--search searxng · offline · codex"] --> B["2. Local Deep Research<br/>own venv, proxy is its only model provider"]
+    B --> C["3. Search router<br/>sorts the query, caps hits per source, fetches 8 pages"]
+    C --> C1["Kiwix: Wikipedia, DevDocs,<br/>Stack Exchange copies"]
+    C --> C2["Free APIs: Stack Exchange, arXiv,<br/>OpenAlex, HF papers, GitHub, HN"]
+    C --> C3["SearXNG: general engines,<br/>a bonus when they answer"]
+    B --> D["4. Draft report + sources.json"]
+    D --> E["5. verify: claims, citations, detail check,<br/>quoted support, decider second opinion"]
+    E --> F["6. repair: re-cite, trim (delete words only), or remove"]
+    F --> G["7. Eval gate: 6+ claims, 80% supported before repair,<br/>at most 15% changed, 75% of expected facts"]
+```
+
+</details>
+
+<details>
+<summary><b>🧪 How the model bench works</b></summary>
+
+```mermaid
+flowchart LR
+    SPEC["📜 Frozen spec<br/>bench_v2.toml"] --> PRE["🚦 Preflight<br/>real searches must hit"]
+    PRE --> RUN["🏃 Test run<br/>agent answers every question"]
+    RUN --> LED[("📒 Ledger<br/>3 attempts per version")]
+    RUN --> REF["⚖️ Referee<br/>MiniCheck 7B per sentence"]
+    REF --> SC["📊 Scorecard<br/>facts right · errors through · fit"]
+    SC --> AUD["🧑‍⚖️ Blind audit<br/>40 hand labels"]
+    AUD --> PICK(["🙋 Van picks"])
+```
+
+| Bench | Questions | Gemma 4 E4B | Qwen3.5 9B | Pass line |
+|:--|:--:|:--:|:--:|:--:|
+| v1 round 1 (13 Dec) | 25 test | 52.9% facts right | stopped (thinking loops) | 75% facts, ≤10% errors |
+| v1 retest (14 Dec) | 25 test | 49.2% · 4.5% errors | 56.9% · 1.6% errors | 75% facts, ≤10% errors |
+| v2 dev runs (24-25 Dec) | dev | 80.0% · 1.3% errors | 94.0% · 0.9% errors | (dev, not scored) |
+| v2 round 1 | 50 test | ⏳ 1 Jan | ⏳ 1 Jan | 75% facts, ≤10% errors |
+
+The referee accepts about 93% of supported sentences and catches about 60% of unsupported ones, so every scorecard prints those error rates. v1 and v2 scores are never compared with each other.
+
+</details>
+
+## 🗺️ Full project map
+
+The [project map](docs/diagrams/local-ai-assistant-map.drawio) is a draw.io file with four pages. [Open it in diagrams.net](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FVanc8262%2Flocal-ai-research-assistant%2Fmain%2Fdocs%2Fdiagrams%2Flocal-ai-assistant-map.drawio), or download it and drag it onto [app.diagrams.net](https://app.diagrams.net).
+
+| Page | What it shows |
+|:--|:--|
+| 1. Big picture | Roadmap status, the agent and the bench side by side, the shared foundation on the PC |
+| 2. Research agent | Model path, search path and check path, with what leaves the PC |
+| 3. Model benchmark | The Stage 0 harness, the research bench step by step, and the results so far |
+| 4. All work and what's next | Every piece of work from 24 Oct to 26 Dec (PRs #1 to #48), and the planned work in order |
+
+## ⏭️ What's next
+
+- [ ] **Bench v2 round 1** (1 Jan, when the free search credits reset), then the referee, scorecard and blind audit
+- [ ] Fix what round 1 shows, then decide the default models
+- [ ] Benchmark the Heretic Gemma (chat only if it passes)
+- [ ] Vault picks: Van chooses which models and weights to keep
+- [ ] Codex upkeep: hand review of the AWS reports, add the Python and GGUF papers
+- [ ] **Stage 3:** code executor (Aider or OpenCode, chosen by benchmark) on a git branch, gated by tests
+- [ ] **Stage 4:** router and policy, with a canary test that private code and private search never leave the PC
+- [ ] **Stage 5:** one real task in one of Van's repos from a single request
+- [ ] Also planned: a web browsing agent (Fara 1.5 with a reader fallback) and a free replacement for the Tavily top-up
+
+## 🗂️ Repo map
+
+<pre>
+local-ai-research-assistant/
+├── <a href="assistant/">assistant/</a>          ← the orchestration layer: gateway, proxy, research, search router, verify, repair, eval, bench, vault
+├── <a href="assistant.toml">assistant.toml</a>      ← tiers, per-step model profiles, search and research settings
+├── <a href="bench/">bench/</a>              ← Stage 0 model harness (tools, code, research, vision, speed, headroom)
+├── <a href="evals/">evals/</a>              ← research questions and the frozen bench specs (bench_v1.toml, bench_v2.toml)
+├── <a href="services/">services/</a>           ← llama-swap model config and SearXNG settings
+├── <a href="compose.yaml">compose.yaml</a>        ← SearXNG and Kiwix in Docker
+├── <a href="codex/">codex/</a>              ← catalog of free papers, docs and books for the knowledge codex
+├── <a href="scripts/">scripts/</a>            ← PowerShell setup (llama.cpp, models, Kiwix) and one-off probes
+├── <a href="results/">results/</a>            ← every eval, bench and probe write-up, with manifests
+├── <a href="docs/">docs/</a>               ← designs and plans (superpowers/), referee rounds, diagrams, images
+├── <a href="tests/">tests/</a>              ← pytest suite, no model or GPU needed
+└── <a href="vault.toml">vault.toml</a>          ← the models Van picks to keep (none yet)
+</pre>
+
+---
+
+## 📖 Reference
+
+The sections below are the full technical reference: goals, constraints, commands, search, the model server, the bench rules and the Stage 0 results.
 
 ## Goals
 
@@ -23,28 +154,7 @@ A local-first assistant that researches a topic and then implements the result i
 
 ## Architecture
 
-Diagram: [architecture and roadmap in Lucidchart](https://lucid.app/lucidchart/e69a0a96-1ba7-483e-8d6d-a11ad69f0bb4/edit?invitationId=inv_44ca14c2-e204-4f9a-ab1c-3cc3aca7dd2e). It shows every component, which paths leave the PC, and the status of each stage.
-
-```
-                 Orchestrator
-     request -> research -> plan -> implement -> report
-            |                            |
-     Research engine               Code executor
-  (Local Deep Research,         (Aider or OpenCode,
-        SearXNG)                 decided in Stage 3)
-            |                            |
-            +----------- Router ---------+
-          every model call passes through here
-                        |
-     +------------------+------------------+
-     |                  |                  |
- Local model      Free cloud tier     Manual hand-off
- (llama.cpp)     (Gemini Flash, Groq)  (started by a person,
- private code,   no private code,       never routed)
- or by default   quota left
-
- Run log: tier, tokens, latency and result for every step
-```
+The diagrams in [How it fits together](#-how-it-fits-together) and the [project map](docs/diagrams/local-ai-assistant-map.drawio) show every component and which paths leave the PC. An older [Lucidchart version](https://lucid.app/lucidchart/e69a0a96-1ba7-483e-8d6d-a11ad69f0bb4/edit?invitationId=inv_44ca14c2-e204-4f9a-ab1c-3cc3aca7dd2e) from 5 Nov also has the roadmap.
 
 The code-locality check is default-deny. Anything read from a repo is tagged private unless the router confirms the repo's GitHub remote is public. Files that git ignores, such as `.env`, stay private even in a public repo.
 
@@ -249,7 +359,7 @@ The research bench compares candidate models on one frozen, versioned spec, [`ev
 .\.venv\Scripts\python.exe -m assistant scorecard runs/eval-<A> runs/eval-<B> --bench evals/bench_v1.toml
 ```
 
-**Bench v2 (not frozen yet).** [`evals/bench_v2.toml`](evals/bench_v2.toml) keeps v1's referee and pass line. It judges a sentence against its sources together when none backs it alone, counts labels and "the sources don't say" lines separately, turns on the Tavily fallback and has 50 test questions. v1 and v2 scores are never compared. Design: [docs/superpowers/specs/2026-12-23-bench-v2-design.md](docs/superpowers/specs/2026-12-23-bench-v2-design.md). Before the freeze every check below must pass. First open Docker Desktop (SearXNG and Kiwix run in it). Then use two PowerShell windows. In the first, set `MINICHECK_GGUF` and (re)start llama-swap with `powershell -ExecutionPolicy Bypass -File scripts\start_llama_swap.ps1`; the script sets `GEMMA_GGUF` and `QWEN_GGUF` in that window itself, to the newest matching files under `D:\models`, whatever they were. In the second, set `MINICHECK_GGUF`, `QWEN_GGUF`, `GEMMA_GGUF` (the same files), `TAVILY_API_KEY` and, for round 1's hybrid run, `GEMINI_API_KEY`, and run the checks, in this order:
+**Bench v2 (frozen 25 Dec; the freeze commit lands with the round 1 results).** [`evals/bench_v2.toml`](evals/bench_v2.toml) keeps v1's referee and pass line. It judges a sentence against its sources together when none backs it alone, counts labels and "the sources don't say" lines separately, turns on the Tavily fallback and has 50 test questions. v1 and v2 scores are never compared. Design: [docs/superpowers/specs/2026-12-23-bench-v2-design.md](docs/superpowers/specs/2026-12-23-bench-v2-design.md). Before the freeze every check below must pass. First open Docker Desktop (SearXNG and Kiwix run in it). Then use two PowerShell windows. In the first, set `MINICHECK_GGUF` and (re)start llama-swap with `powershell -ExecutionPolicy Bypass -File scripts\start_llama_swap.ps1`; the script sets `GEMMA_GGUF` and `QWEN_GGUF` in that window itself, to the newest matching files under `D:\models`, whatever they were. In the second, set `MINICHECK_GGUF`, `QWEN_GGUF`, `GEMMA_GGUF` (the same files), `TAVILY_API_KEY` and, for round 1's hybrid run, `GEMINI_API_KEY`, and run the checks, in this order:
 
 ```powershell
 # no model: v1 still gives its stored scores; every label and gap in the v1 reports, for Van to read
