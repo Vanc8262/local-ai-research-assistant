@@ -278,11 +278,12 @@ OpenCode config shape, checked against OpenCode 1.19.6 with `opencode debug conf
 - Test: `tests/test_agent_tools.py`, `tests/test_mcp_servers.py`
 
 **Interfaces:**
-- Consumes: `sources.Router` (offline layer via `Router.search(query, k, offline=True)`), `codex_index.load_retriever` (runs only in the LDR venv, see below), settings from `config.load_settings`.
+- Consumes: `web_pages.search_pages` and `research.make_router` through `page_searcher` (Van, 2026-12-28: use the most recent web search routing), `codex_index.load_retriever` (runs only in the LDR venv, see below), settings from `config.load_settings`.
 - Consumes also: `profiles.TOOL_PORTS` (Task 4).
 - Produces:
-  - `offline_docs(router: Router, query: str, k: int = 6) -> list[dict]` (keys `title, url, text`; text cut to 1,500 characters)
-  - `web_search(router: Router, query: str, k: int = 6) -> list[dict]` (same keys; `offline=False`)
+  - `research.page_searcher(settings, *, public: bool, offline: bool, transport=None) -> Callable[[str, list], list[dict]]`: the search wiring that daily research uses today (router with caps, page passages, Tavily top-up of a thin public search), moved out of `run_research` with no change in behaviour, so research and the tools share one path and later search changes (the approved free search pool goes into `web_pages.search_pages`) reach both
+  - `offline_docs(search, query: str) -> list[dict]` (`search` = `page_searcher(settings, public=False, offline=True)`; keys `title, url, text`; text cut to 1,500 characters)
+  - `web_search(search, query: str) -> list[dict]` (`search` = `page_searcher(settings, public=True, offline=False)`; same keys)
   - `codex_search(retriever, query: str) -> list[dict]` (keys `title, page, text`)
   - `check_privacy_header(headers: Mapping[str, str]) -> None` raising `PermissionError` unless `X-Assistant-Privacy` equals `public`
   - `build_server(name: str, settings) -> MCPServer` (mcp 2.x: `from mcp.server.mcpserver import MCPServer`; `FastMCP` is gone) in `mcp_servers.py`, streamable HTTP at `/mcp`, host `127.0.0.1`, port `TOOL_PORTS[name]`
@@ -292,7 +293,8 @@ The codex index needs langchain, which only the LDR venv has, and that venv must
 Each server accepts Host headers `127.0.0.1:*`, `localhost:*` and `host.docker.internal:*` only (`TransportSecuritySettings.allowed_hosts`; Open WebUI calls from Docker through the last one) and no browser origins. The web-search server calls `check_privacy_header` on every tool call and is not started by `assistant up` unless a public profile exists.
 
 - [ ] **Step 1: Write failing tests:**
-  - `test_offline_docs_uses_offline_layer` (fake Router records `offline=True`; result keys and 1,500-char cut).
+  - `test_page_searcher_matches_daily_research` (public with a key set: `search_pages` gets the router, the key, `web_pages` and the thin limits from settings; private: an empty key even when the variable is set; offline: `offline=True`, no key).
+  - `test_offline_docs_uses_offline_layer` (the server's search is built with `offline=True`; result keys and 1,500-char cut).
   - `test_web_search_requires_public_header` (`{}` → `PermissionError`; `{"X-Assistant-Privacy": "public"}` passes).
   - `test_codex_search_shapes_hits` (fake retriever returning objects with `page_content` and `metadata`).
   - `test_codex_worker_protocol` (run the worker loop on in-memory streams with a fake retriever: a hit line, an error line for a failing query, and the loop keeps going).
