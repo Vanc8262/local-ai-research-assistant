@@ -46,6 +46,10 @@
                                                             score the decider on evals/decide_cases.toml
     python -m assistant matcher rescore runs/eval-<id>... --out DIR | audit --out FILE
                                                             matcher v2 against finished evals; one-spelling audit
+    python -m assistant vault add <repo> --why W [--include GLOB] [--revision COMMIT]
+                                                            pick a Hugging Face model yourself and download it
+    python -m assistant vault import <folder> --name N --license L --why W
+                                                            the same for a model folder already on this PC
     python -m assistant vault plan                          what the picks in vault.toml would add
     python -m assistant vault sync [--only NAME ...]        store the picked models, nothing else
     python -m assistant vault list|verify [NAME ...]        the stored models, and a re-hash of their files
@@ -58,6 +62,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import struct
 import subprocess
 import sys
 from dataclasses import replace
@@ -67,6 +72,7 @@ from pathlib import Path, PurePosixPath
 import httpx
 
 from .codex import CatalogError, build_index, fetch, load_catalog, read_manifest
+from .cards import VAULT_RE, draft_card
 from .config import load_settings
 from .decide import METHODS, Decider, noul
 from . import decide_check
@@ -1693,9 +1699,108 @@ def _probe(settings, gateway, log, tiers) -> int:
     return 0
 
 
+def _print_results(results) -> None:
+    for result in results:
+        state = "stored" if result.ok else "NOT stored (fix the problems below and rerun)"
+        print(f"{result.name}@{result.revision[:12] or 'import'} license={vault.printable(result.license)}: {state}")
+        for check in result.files:
+            print(f"    {check.outcome:<14} {vault.printable(check.path)}  {vault.printable(check.detail)}")
+
+
+def _hand_pick(args) -> tuple[vault.Pick, str]:
+    """The pick `vault add` or `vault import` asks about, and the summary shown before the yes.
+    Everything that can be refused is refused here, so nobody is asked about a pick that cannot work."""
+    adding = args.action == "add"
+    wrong = [flag for flag, value in (("--name", args.name), ("--license", args.license)) if adding and value]
+    wrong += [flag for flag, value in (("--include", args.include), ("--revision", args.revision))
+              if not adding and value]
+    if wrong:
+        raise vault.VaultError(f"vault {args.action} does not take {', '.join(wrong)}")
+    if len(args.names) != 1:
+        raise vault.VaultError("vault add needs one repo" if adding else "vault import needs one folder")
+    name = args.names[0] if adding else args.name or ""
+    if not VAULT_RE.fullmatch(name):
+        raise vault.VaultError(f"model name must be <publisher>/<repo> in letters, digits, '.', '_' and '-', "
+                               f"not {name!r}" + ("" if adding else " (--name)"))
+    vault.model_dir(Path("."), name)
+    vault.check_not_picked(args.picks, name)
+    if not (args.why or "").strip():
+        raise vault.VaultError(f"{name}: say why you picked it (--why \"...\")")
+    if adding:
+        found = vault.preview_repo(name, args.revision or "", args.include)
+        pick = vault.Pick(name=name, why=args.why, revision=found.revision, include=args.include or [])
+        files, license_, origin = found.files, found.license, f"commit {found.revision}"
+    else:
+        source = Path(args.names[0]).resolve()
+        files = vault.preview_folder(source)
+        pick = vault.Pick(name=name, why=args.why, source="import", path=source.as_posix(),
+                          license=args.license or "")
+        license_, origin = pick.license, f"from {source.as_posix()}"
+    vault.pick_block(pick)      # refuses control characters
+    lines = [f"{name}, {origin}"]
+    lines += [f"  {size / 1e9:>7.2f} GB  {vault.printable(path)}" for path, size in files]
+    lines += [f"{len(files)} files, {sum(size for _, size in files) / 1e9:.2f} GB in all",
+              f"license: {vault.printable(license_)}", f"why: {pick.why}"]
+    return pick, "\n".join(lines)
+
+
+def _write_card(root: Path, name: str) -> None:
+    """A draft model card for a newly stored model. An existing card is never touched."""
+    stored = vault.read_manifest(root)["models"].get(name, {}).get("files", {})
+    gguf = next((f for f in sorted(stored) if f.endswith(".gguf") and "/" not in f
+                 and not f.lower().startswith("mmproj")), None)
+    card_id = vault.card_slug(name)
+    if not gguf or not card_id:
+        why = "no GGUF file at the top of the model folder" if not gguf else "no card id can be made from its name"
+        print(f"No model card written for {name}: {why}.")
+        return
+    path = REPO_ROOT / "model_cards" / f"{card_id}.toml"
+    if path.exists():
+        print(f"{path} already exists, so it was left as is.")
+        return
+    try:
+        text = draft_card(card_id, name, vault.model_dir(root, name) / gguf)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x", encoding="utf-8") as handle:
+            handle.write(text)
+    except (ValueError, OSError, struct.error) as exc:
+        print(f"No model card written for {name}: {vault.printable(exc)}")
+        return
+    print(f"Draft model card: {path} (check it against the vendor's model page)")
+
+
+def _vault_by_hand(settings, args) -> int:
+    """`vault add` and `vault import`: ask, write the pick, store it, draft its card."""
+    pick, summary = _hand_pick(args)
+    if not vault.confirm_pick(summary):
+        print("Nothing was added.")
+        return 1
+    vault.append_pick(Path(args.picks), pick)
+    print(f"Added {pick.name} to {args.picks}.")
+    root = settings.vault_dir
+    rerun = (f"The pick stays in {args.picks}. No model card was written. To try the download again: "
+             f"python -m assistant vault sync --only {pick.name}")
+    log = RunLog(settings.runs_dir, task=f"vault {args.action} into {root}")
+    try:
+        results = vault.sync(root, vault.load_picks(args.picks), log, only=[pick.name])
+    except (vault.VaultError, OSError) as exc:
+        print(f"vault: {vault.printable(exc)}\n{rerun}")
+        return 1
+    _print_results(results)
+    if not all(r.ok for r in results):
+        print(rerun)
+        return 1
+    if not results:
+        print("Already in the vault, so nothing was downloaded.")
+    _write_card(root, pick.name)
+    return 0
+
+
 def cmd_vault(settings, args) -> int:
     root = settings.vault_dir
     try:
+        if args.action in ("add", "import"):
+            return _vault_by_hand(settings, args)
         if args.action == "list":
             models = vault.read_manifest(root)["models"]
             for name, entry in sorted(models.items()):
@@ -1737,13 +1842,9 @@ def cmd_vault(settings, args) -> int:
         log = RunLog(settings.runs_dir, task=f"vault sync into {root}")
         results = vault.sync(root, picks, log, only=args.names or None)
     except vault.VaultError as exc:
-        print(f"vault: {exc}")
+        print(f"vault: {vault.printable(exc)}")
         return 1
-    for result in results:
-        state = "stored" if result.ok else "NOT stored (fix the problems below and rerun)"
-        print(f"{result.name}@{result.revision[:12] or 'import'} license={result.license}: {state}")
-        for check in result.files:
-            print(f"    {check.outcome:<14} {check.path}  {check.detail}")
+    _print_results(results)
     if not results:
         print("Every pick is already stored.")
     else:
@@ -1925,8 +2026,15 @@ def main(argv: list[str] | None = None) -> int:
     dec.add_argument("--debias", action="store_true",
                      help="also ask with the options reversed and average, against first-option bias")
     store = sub.add_parser("vault", help="the model vault: verified local copies of the models you picked")
-    store.add_argument("action", choices=("plan", "sync", "list", "verify", "scan"))
-    store.add_argument("names", nargs="*", help="verify: model names; scan: one file")
+    store.add_argument("action", choices=("add", "import", "plan", "sync", "list", "verify", "scan"))
+    store.add_argument("names", nargs="*",
+                       help="add: one repo; import: one folder; verify: model names; scan: one file")
+    store.add_argument("--why", help="add, import: why you picked this model")
+    store.add_argument("--include", action="append", metavar="GLOB",
+                       help="add: weight files to keep, e.g. *Q4_K_M.gguf; repeat for more")
+    store.add_argument("--revision", help="add: the commit to pin (default: the repo's current one)")
+    store.add_argument("--name", help="import: the name to file it under, <publisher>/<repo>")
+    store.add_argument("--license", help="import: the base model's license")
     store.add_argument("--picks", default="vault.toml", help="the models chosen for the vault")
     store.add_argument("--only", nargs="+", metavar="NAME", help="sync: just these picks")
     mat = sub.add_parser("matcher", help="matcher v2 against finished evals (no model calls): rescore, or audit the questions")

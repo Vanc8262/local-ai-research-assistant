@@ -8,8 +8,11 @@ import pytest
 
 import fake_model
 from assistant import __main__ as cli
+from assistant import vault
+from assistant.cards import load_cards
 from assistant.gateway import Gateway
 from assistant.verify import CAVEAT, failures
+from test_vault import gguf, hub
 
 CONFIG = """
 [assistant]
@@ -278,3 +281,153 @@ def test_cli_calibrate_run_bad_label_exits_1(run, monkeypatch, tmp_path, capsys)
     assert run(SUPPORTED, "referee", "calibrate", "run", str(csv_path), "--bench", str(bench), "--tier", "local") == 1
     out = capsys.readouterr().out
     assert "p007" in out and "labels must be one of" in out and "holdout" not in out
+
+
+# ---------- vault add and vault import by hand ----------
+
+COMMIT = "c" * 40
+EXISTING = "# keep me\r\n"
+
+
+@pytest.fixture
+def by_hand(tmp_path, monkeypatch):
+    """A temp config, vault.toml and model_cards folder, and a fake Hugging Face."""
+    config = tmp_path / "assistant.toml"
+    config.write_text(CONFIG.format(runs=(tmp_path / "runs").as_posix()).replace(
+        "[assistant]", f'[assistant]\nvault_dir = "{(tmp_path / "v").as_posix()}"'), encoding="utf-8")
+    picks = tmp_path / "vault.toml"
+    picks.write_bytes(EXISTING.encode())
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
+    files = {"Model-Q4_K_M.gguf": gguf(), "Model-Q8_0.gguf": gguf(), "mmproj-Q4_K_M.gguf": gguf(),
+             "LICENSE": b"Apache", "evil\x1b[2J.txt": b"x"}
+    client = vault._client
+    monkeypatch.setattr(vault, "_client", lambda transport=None: client(hub(files, license_="apa\x1bche")))
+
+    def go(*argv):
+        return cli.main(["--config", str(config), "vault", *argv, "--picks", str(picks)])
+    go.picks, go.root, go.cards, go.files = picks, tmp_path / "v", tmp_path / "model_cards", files
+    return go
+
+
+def answer(monkeypatch, value, seen=None):
+    def confirm(summary):
+        if seen is not None:
+            seen.append(summary)
+        return value
+    monkeypatch.setattr(vault, "confirm_pick", confirm)
+
+
+ADD = ("add", "acme/My_Model-GGUF", "--why", "bench 1", "--include", "*Q4_K_M.gguf")
+
+
+def test_cli_vault_add_declined_changes_nothing(by_hand, monkeypatch, capsys):
+    monkeypatch.setattr(vault, "_repo_info", lambda client, repo, revision: {
+        "sha": COMMIT, "siblings": [{"rfilename": "m.gguf", "size": 2_000_000_000}]})
+    monkeypatch.setattr(vault, "sync", lambda *a, **k: pytest.fail("sync was called"))
+    answer(monkeypatch, False)
+    assert by_hand("add", "acme/m", "--why", "w") == 1
+    assert by_hand.picks.read_bytes() == EXISTING.encode()
+    assert not by_hand.root.exists() and not by_hand.cards.exists()
+    assert "Nothing was added" in capsys.readouterr().out
+
+
+def test_cli_vault_add_without_keyboard_changes_nothing(by_hand, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    assert by_hand(*ADD) == 1
+    assert by_hand.picks.read_bytes() == EXISTING.encode() and not by_hand.root.exists()
+    assert "needs you at the keyboard" in capsys.readouterr().out
+
+
+def test_cli_vault_add_shows_what_it_stores_then_writes_a_card(by_hand, monkeypatch, capsys):
+    seen = []
+    answer(monkeypatch, True, seen)
+    assert by_hand(*ADD) == 0
+    (summary,) = seen
+    stored = vault.read_manifest(by_hand.root)["models"]["acme/My_Model-GGUF"]["files"]
+    assert set(stored) == {"Model-Q4_K_M.gguf", "mmproj-Q4_K_M.gguf", "LICENSE"}   # not the evil name
+    for name in stored:
+        assert name in summary
+    assert "evil" not in summary
+    assert "Model-Q8_0" not in summary and "apache" in summary and COMMIT[:1] in summary
+    assert f"{sum(f['bytes'] for f in stored.values()) / 1e9:.2f} GB in all" in summary
+    assert "\x1b" not in summary + capsys.readouterr().out
+
+    (pick,) = vault.load_picks(by_hand.picks)
+    assert (pick.name, pick.why, pick.include) == ("acme/My_Model-GGUF", "bench 1", ["*Q4_K_M.gguf"])
+    assert by_hand.picks.read_bytes().startswith(EXISTING.encode())
+    card = load_cards(by_hand.cards)["my-model"]
+    assert (card.vault, card.file) == ("acme/My_Model-GGUF", "Model-Q4_K_M.gguf")
+
+    before = by_hand.picks.read_bytes()
+    assert by_hand(*ADD) == 1
+    assert "already picked" in capsys.readouterr().out and len(seen) == 1
+    assert by_hand.picks.read_bytes() == before
+
+
+def test_cli_vault_add_never_overwrites_a_card(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    by_hand.cards.mkdir()
+    (by_hand.cards / "my-model.toml").write_bytes(b"# mine\n")
+    assert by_hand(*ADD) == 0
+    assert (by_hand.cards / "my-model.toml").read_bytes() == b"# mine\n"
+    assert "already exists" in capsys.readouterr().out
+
+
+def test_cli_vault_add_without_a_top_level_gguf_writes_no_card(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    by_hand.files.clear()
+    by_hand.files.update({"sub/m.gguf": gguf(), "mmproj-x.gguf": gguf()})
+    assert by_hand("add", "acme/m", "--why", "w") == 0
+    assert not by_hand.cards.exists() and "No model card" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("argv, message", [
+    (("add", "acme/m", "--why", "w", "--include", "*nope*"), "check include"),
+    (("add", "acme/m"), "say why"),
+    (("add", "acme/m", "--why", "a\nb"), "control character"),
+    (("add", "acme/m?x", "--why", "w"), "letters, digits"),
+    (("add", "--why", "w"), "one repo"),
+    (("add", "acme/m", "--why", "w", "--license", "mit"), "--license"),
+])
+def test_cli_vault_add_refuses_before_asking(by_hand, monkeypatch, capsys, argv, message):
+    monkeypatch.setattr(vault, "confirm_pick", lambda summary: pytest.fail("asked"))
+    assert by_hand(*argv) == 1
+    assert message in capsys.readouterr().out
+    assert by_hand.picks.read_bytes() == EXISTING.encode()
+
+
+def test_cli_vault_add_failed_download_keeps_the_pick(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+
+    def fail(*args, **kwargs):
+        raise vault.VaultError("cannot reach Hugging Face")
+    monkeypatch.setattr(vault, "sync", fail)
+    assert by_hand(*ADD) == 1
+    assert [p.name for p in vault.load_picks(by_hand.picks)] == ["acme/My_Model-GGUF"]
+    out = capsys.readouterr().out
+    assert "cannot reach" in out and "vault sync --only acme/My_Model-GGUF" in out
+
+
+def test_cli_vault_import(by_hand, monkeypatch, tmp_path, capsys):
+    seen = []
+    answer(monkeypatch, True, seen)
+    source = tmp_path / "lm studio" / "gemma"
+    source.mkdir(parents=True)
+    (source / "gemma.gguf").write_bytes(gguf())
+    (source / "stray.pt").write_bytes(b"x")
+    argv = ("import", str(source), "--name", "google/gemma-GGUF", "--license", "apache-2.0", "--why", "w")
+    assert by_hand(*argv) == 0
+    assert "gemma.gguf" in seen[0] and "stray.pt" not in seen[0] and "apache-2.0" in seen[0]
+    (pick,) = vault.load_picks(by_hand.picks)
+    assert (pick.source, pick.path, pick.license) == ("import", source.resolve().as_posix(), "apache-2.0")
+    assert load_cards(by_hand.cards)["gemma"].file == "gemma.gguf"
+
+
+def test_cli_vault_import_refuses_a_folder_without_weights(by_hand, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(vault, "confirm_pick", lambda summary: pytest.fail("asked"))
+    argv = ("--name", "a/b", "--license", "mit", "--why", "w")
+    assert by_hand("import", str(tmp_path / "nowhere"), *argv) == 1
+    assert by_hand("import", str(tmp_path), *argv) == 1
+    assert by_hand.picks.read_bytes() == EXISTING.encode()
+    out = capsys.readouterr().out
+    assert "not a folder" in out
