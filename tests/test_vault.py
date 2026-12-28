@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 import pickle
 import stat
@@ -335,6 +336,15 @@ class Stdin:
         return self.tty
 
 
+class Screen(io.StringIO):
+    def __init__(self, tty=True):
+        super().__init__()
+        self.tty = tty
+
+    def isatty(self):
+        return self.tty
+
+
 def test_confirm_pick_refuses_without_tty(capsys):
     def ask(prompt):
         raise AssertionError("asked without a keyboard")
@@ -343,21 +353,31 @@ def test_confirm_pick_refuses_without_tty(capsys):
 
 
 @pytest.mark.parametrize("answer, expected", [("y", True), (" YES ", True), ("", False), ("n", False)])
-def test_confirm_pick_yes_and_no(answer, expected, capsys):
-    prompts = []
+def test_confirm_pick_yes_and_no(answer, expected):
+    prompts, screen = [], Screen()
 
     def ask(prompt):
         prompts.append(prompt)
         return answer
-    assert vault.confirm_pick("summary", stdin=Stdin(True), ask=ask) is expected
+    assert vault.confirm_pick("summary", stdin=Stdin(True), ask=ask, stdout=screen) is expected
     assert prompts == ["Add this pick to vault.toml and download it? [y/N] "]
-    assert "summary" in capsys.readouterr().out
+    assert "summary" in screen.getvalue()
+
+
+@pytest.mark.parametrize("screen", [Screen(tty=False), None])
+def test_confirm_pick_refuses_when_the_question_would_not_be_seen(screen, monkeypatch, capsys):
+    def ask(prompt):
+        raise AssertionError("asked a question nobody can see")
+    monkeypatch.setattr("sys.stdout", screen)
+    assert vault.confirm_pick("summary", stdin=Stdin(True), ask=ask) is False
+    monkeypatch.undo()
+    assert "needs you at the keyboard" in capsys.readouterr().err
 
 
 def test_confirm_pick_end_of_input_is_no():
     def ask(prompt):
         raise EOFError
-    assert vault.confirm_pick("summary", stdin=Stdin(True), ask=ask) is False
+    assert vault.confirm_pick("summary", stdin=Stdin(True), ask=ask, stdout=Screen()) is False
 
 
 @pytest.mark.parametrize("repo, slug", [

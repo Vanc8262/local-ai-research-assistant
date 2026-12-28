@@ -36,6 +36,7 @@ import sys
 import tempfile
 import tomllib
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -301,6 +302,7 @@ class Preview:
     revision: str
     license: str
     files: list[tuple[str, int]]        # (path, bytes)
+    hashes: dict[str, str]              # path -> SHA-256, where Hugging Face publishes one
 
 
 def preview_repo(repo: str, revision: str = "", include: list[str] | None = None, *, transport=None) -> Preview:
@@ -317,7 +319,8 @@ def preview_repo(repo: str, revision: str = "", include: list[str] | None = None
         raise VaultError(f"{repo}: asked for commit {revision[:12]}, Hugging Face returned {commit[:12]}")
     files, _ = _select_files(info, repo, commit, include)
     return Preview(commit, _license_of(info),
-                   [(s["rfilename"], s.get("size") or (s.get("lfs") or {}).get("size") or 0) for s in files])
+                   [(s["rfilename"], s.get("size") or (s.get("lfs") or {}).get("size") or 0) for s in files],
+                   {s["rfilename"]: s["lfs"]["sha256"] for s in files if (s.get("lfs") or {}).get("sha256")})
 
 
 def preview_folder(source: str | Path) -> list[tuple[str, int]]:
@@ -325,14 +328,54 @@ def preview_folder(source: str | Path) -> list[tuple[str, int]]:
     source = Path(source)
     if not source.is_dir():
         raise VaultError(f"{source} is not a folder")
-    files = []
+    return [(rel, path.stat().st_size) for rel, path in _select_folder(source)[0]]
+
+
+def _select_folder(source: Path) -> tuple[list[tuple[str, Path]], list[FileCheck]]:
+    """((name, path) of the files `import_local` takes from a folder, what it leaves there and why)."""
+    files, left_out = [], []
     for path in sorted(p for p in source.rglob("*") if p.is_file()):
         rel = path.relative_to(source).as_posix()
-        if classify(rel) != "refused":
-            files.append((rel, path.stat().st_size))
+        if classify(rel) == "refused":
+            left_out.append(FileCheck(rel, "not_allowed", "pickle, code or unknown file type; left where it is"))
+        else:
+            files.append((rel, path))
     if not any(classify(rel) == "weight" for rel, _ in files):
         raise VaultError(f"{source}: no safetensors or GGUF weights to import")
-    return files
+    return files, left_out
+
+
+def stored_as(vault_dir: str | Path, name: str, files: list[tuple[str, int]], *, revision: str = "",
+              hash_of: Callable[[str], str] = lambda path: "") -> str:
+    """The name the vault already stores exactly these files under, or "" if it has no such model.
+
+    `sync` skips a stored model, so a pick that differs from it would be recorded and never
+    downloaded. That is a VaultError here. `revision` is "" for an import, which has no commit;
+    a size of 0 or an empty hash means it is not known.
+    """
+    models = read_manifest(vault_dir)["models"]
+    key = name if name in models else next((k for k in sorted(models) if k.casefold() == name.casefold()), "")
+    if not key:
+        return ""
+    entry = models[key]
+    stored = {path.casefold(): record for path, record in entry["files"].items()}
+    new = {path.casefold(): (path, size) for path, size in files}
+    same = set(stored) == set(new) and (not revision or entry.get("revision") == revision)
+    for folded, (path, size) in new.items() if same else ():
+        record = stored[folded]
+        if size and size != record["bytes"]:
+            same = False
+            break
+        digest = hash_of(path)
+        if digest and digest != record["sha256"]:
+            same = False
+            break
+    if same:
+        return key
+    now = [f"commit {entry['revision']}" if entry.get("revision") else "imported from a folder"]
+    now += [f"  {record['bytes'] / 1e9:>7.2f} GB  {path}" for path, record in sorted(entry["files"].items())]
+    raise VaultError("\n".join([f"{key} is already in the vault with other files or another commit, and the vault "
+                                "keeps one entry per repo. Stored now:", *now]))
 
 
 def printable(text: object) -> str:
@@ -408,14 +451,11 @@ def import_local(vault_dir: str | Path, source: str | Path, name: str, log: RunL
     if not source.is_dir():
         raise VaultError(f"{source} is not a folder")
     target = model_dir(vault_dir, name)
-    result = AddResult(name=name, license=license_)
+    files, left_out = _select_folder(source)
+    result = AddResult(name=name, license=license_, files=left_out)
     entry = {"source": "import", "origin": origin or str(source), "license": license_,
              "added_at": _now(), "files": {}}
-    for path in sorted(p for p in source.rglob("*") if p.is_file()):
-        rel = path.relative_to(source).as_posix()
-        if classify(rel) == "refused":
-            result.files.append(FileCheck(rel, "not_allowed", "pickle, code or unknown file type; left where it is"))
-            continue
+    for rel, path in files:
         problem = scan_file(path)
         if problem:
             result.files.append(FileCheck(rel, "refused", problem))
@@ -577,11 +617,17 @@ def append_pick(picks_path: Path, pick: Pick) -> None:
         temp.unlink(missing_ok=True)
 
 
-def confirm_pick(summary: str, *, stdin=sys.stdin, ask=input) -> bool:
-    """Show what would be added and take a typed yes. Only a person at the keyboard can pick."""
-    print(summary)
+def confirm_pick(summary: str, *, stdin=sys.stdin, ask=input, stdout=None) -> bool:
+    """Show what would be added and take a typed yes. Only a person at the keyboard can pick,
+    and only one who can see the question."""
+    stdout = sys.stdout if stdout is None else stdout
+    print(summary, file=stdout)
     if stdin is None or not stdin.isatty():
-        print("vault add needs you at the keyboard")
+        print("vault add needs you at the keyboard", file=stdout)
+        return False
+    if stdout is None or not stdout.isatty():
+        # On stderr, because stdout goes somewhere the person is not looking.
+        print("vault add needs you at the keyboard, with its output on the screen", file=sys.stderr)
         return False
     try:
         return ask("Add this pick to vault.toml and download it? [y/N] ").strip().lower() in {"y", "yes"}
@@ -618,8 +664,10 @@ def plan(vault_dir: str | Path, picks: list[Pick]) -> list[tuple[str, str]]:
 
 
 def sync(vault_dir: str | Path, picks: list[Pick], log: RunLog, *, only: list[str] | None = None,
-         transport=None) -> list[AddResult]:
-    """Store each pick that is not in the vault yet. Never removes anything."""
+         transport=None, on_stored: Callable[[str], None] | None = None) -> list[AddResult]:
+    """Store each pick that is not in the vault yet. Never removes anything.
+
+    `on_stored` gets each name as soon as it is stored, so a later pick that fails does not skip it."""
     unknown = set(only or ()) - {p.name for p in picks}
     if unknown:
         raise VaultError(f"not picked in vault.toml: {', '.join(sorted(unknown))}")
@@ -637,5 +685,7 @@ def sync(vault_dir: str | Path, picks: list[Pick], log: RunLog, *, only: list[st
             manifest = read_manifest(vault_dir)
             manifest["models"][pick.name]["why"] = pick.why
             write_manifest(vault_dir, manifest)
+            if on_stored:
+                on_stored(pick.name)
         results.append(result)
     return results

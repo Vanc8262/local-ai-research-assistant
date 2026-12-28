@@ -51,7 +51,7 @@
     python -m assistant vault import <folder> --name N --license L --why W
                                                             the same for a model folder already on this PC
     python -m assistant vault plan                          what the picks in vault.toml would add
-    python -m assistant vault sync [--only NAME ...]        store the picked models, nothing else
+    python -m assistant vault sync [--only NAME ...]        store the picked models, nothing else; draft their cards
     python -m assistant vault list|verify [NAME ...]        the stored models, and a re-hash of their files
     python -m assistant vault scan <file>                   check one weight file before loading it
 
@@ -65,6 +65,7 @@ import os
 import struct
 import subprocess
 import sys
+import tomllib
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -1707,7 +1708,7 @@ def _print_results(results) -> None:
             print(f"    {check.outcome:<14} {vault.printable(check.path)}  {vault.printable(check.detail)}")
 
 
-def _hand_pick(args) -> tuple[vault.Pick, str]:
+def _hand_pick(args, root: Path) -> tuple[vault.Pick, str]:
     """The pick `vault add` or `vault import` asks about, and the summary shown before the yes.
     Everything that can be refused is refused here, so nobody is asked about a pick that cannot work."""
     adding = args.action == "add"
@@ -1728,11 +1729,16 @@ def _hand_pick(args) -> tuple[vault.Pick, str]:
         raise vault.VaultError(f"{name}: say why you picked it (--why \"...\")")
     if adding:
         found = vault.preview_repo(name, args.revision or "", args.include)
-        pick = vault.Pick(name=name, why=args.why, revision=found.revision, include=args.include or [])
         files, license_, origin = found.files, found.license, f"commit {found.revision}"
+        stored = vault.stored_as(root, name, files, revision=found.revision,
+                                 hash_of=lambda path: found.hashes.get(path, ""))
+        name = stored or name       # the vault's spelling, so sync sees it as stored
+        pick = vault.Pick(name=name, why=args.why, revision=found.revision, include=args.include or [])
     else:
         source = Path(args.names[0]).resolve()
         files = vault.preview_folder(source)
+        stored = vault.stored_as(root, name, files, hash_of=lambda path: vault.sha256_of(source / path))
+        name = stored or name
         pick = vault.Pick(name=name, why=args.why, source="import", path=source.as_posix(),
                           license=args.license or "")
         license_, origin = pick.license, f"from {source.as_posix()}"
@@ -1741,14 +1747,17 @@ def _hand_pick(args) -> tuple[vault.Pick, str]:
     lines += [f"  {size / 1e9:>7.2f} GB  {vault.printable(path)}" for path, size in files]
     lines += [f"{len(files)} files, {sum(size for _, size in files) / 1e9:.2f} GB in all",
               f"license: {vault.printable(license_)}", f"why: {pick.why}"]
+    if stored:
+        lines.append("These files are already stored in the vault, so nothing is downloaded; "
+                     "only the pick is recorded.")
     return pick, "\n".join(lines)
 
 
 def _write_card(root: Path, name: str) -> None:
-    """A draft model card for a newly stored model. An existing card is never touched."""
+    """A draft model card for a stored model. An existing card is never touched."""
     stored = vault.read_manifest(root)["models"].get(name, {}).get("files", {})
     gguf = next((f for f in sorted(stored) if f.endswith(".gguf") and "/" not in f
-                 and not f.lower().startswith("mmproj")), None)
+                 and not f.lower().startswith("mmproj") and "mtp-only" not in f.lower()), None)
     card_id = vault.card_slug(name)
     if not gguf or not card_id:
         why = "no GGUF file at the top of the model folder" if not gguf else "no card id can be made from its name"
@@ -1756,7 +1765,15 @@ def _write_card(root: Path, name: str) -> None:
         return
     path = REPO_ROOT / "model_cards" / f"{card_id}.toml"
     if path.exists():
-        print(f"{path} already exists, so it was left as is.")
+        try:
+            other = str(tomllib.loads(path.read_text(encoding="utf-8-sig")).get("vault", ""))
+        except (ValueError, OSError):       # an unreadable card is still left as is
+            other = ""
+        if other and other.casefold() != name.casefold():
+            print(f"{path} is the card for {vault.printable(other)}, so it was left as is. {name} has no model "
+                  "card yet; write one under another file name.")
+        else:
+            print(f"{path} already exists, so it was left as is.")
         return
     try:
         text = draft_card(card_id, name, vault.model_dir(root, name) / gguf)
@@ -1771,20 +1788,23 @@ def _write_card(root: Path, name: str) -> None:
 
 def _vault_by_hand(settings, args) -> int:
     """`vault add` and `vault import`: ask, write the pick, store it, draft its card."""
-    pick, summary = _hand_pick(args)
+    root = settings.vault_dir
+    pick, summary = _hand_pick(args, root)
     if not vault.confirm_pick(summary):
         print("Nothing was added.")
         return 1
     vault.append_pick(Path(args.picks), pick)
     print(f"Added {pick.name} to {args.picks}.")
-    root = settings.vault_dir
-    rerun = (f"The pick stays in {args.picks}. No model card was written. To try the download again: "
-             f"python -m assistant vault sync --only {pick.name}")
+    rerun = (f"The pick stays in {args.picks}. No model card was written. To try the download again, which also "
+             f"writes the card: python -m assistant vault sync --only {pick.name}")
     log = RunLog(settings.runs_dir, task=f"vault {args.action} into {root}")
     try:
         results = vault.sync(root, vault.load_picks(args.picks), log, only=[pick.name])
-    except (vault.VaultError, OSError) as exc:
+    except (vault.VaultError, OSError, struct.error) as exc:     # struct.error: a truncated GGUF
         print(f"vault: {vault.printable(exc)}\n{rerun}")
+        return 1
+    except KeyboardInterrupt:
+        print(f"\nvault: stopped.\n{rerun}")
         return 1
     _print_results(results)
     if not all(r.ok for r in results):
@@ -1806,7 +1826,8 @@ def cmd_vault(settings, args) -> int:
             for name, entry in sorted(models.items()):
                 size = sum(f["bytes"] for f in entry["files"].values()) / 1e9
                 where = entry.get("revision", "")[:12] or "import"
-                print(f"{name:<52} {size:>7.2f} GB  {entry['license']:<14} {where}  {entry.get('why', '')}")
+                license_ = vault.printable(entry["license"])
+                print(f"{name:<52} {size:>7.2f} GB  {license_:<14} {where}  {entry.get('why', '')}")
             print(f"\n{len(models)} models in {root}")
             return 0
         if args.action == "scan":
@@ -1840,7 +1861,8 @@ def cmd_vault(settings, args) -> int:
                 print("\n'not picked' models stay until you delete them; the vault never deletes.")
             return 0
         log = RunLog(settings.runs_dir, task=f"vault sync into {root}")
-        results = vault.sync(root, picks, log, only=args.names or None)
+        results = vault.sync(root, picks, log, only=args.names or None,
+                             on_stored=lambda name: _write_card(root, name))
     except vault.VaultError as exc:
         print(f"vault: {vault.printable(exc)}")
         return 1

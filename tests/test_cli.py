@@ -12,7 +12,7 @@ from assistant import vault
 from assistant.cards import load_cards
 from assistant.gateway import Gateway
 from assistant.verify import CAVEAT, failures
-from test_vault import gguf, hub
+from test_vault import COMMIT, gguf, hub
 
 CONFIG = """
 [assistant]
@@ -285,7 +285,6 @@ def test_cli_calibrate_run_bad_label_exits_1(run, monkeypatch, tmp_path, capsys)
 
 # ---------- vault add and vault import by hand ----------
 
-COMMIT = "c" * 40
 EXISTING = "# keep me\r\n"
 
 
@@ -348,12 +347,13 @@ def test_cli_vault_add_shows_what_it_stores_then_writes_a_card(by_hand, monkeypa
     for name in stored:
         assert name in summary
     assert "evil" not in summary
-    assert "Model-Q8_0" not in summary and "apache" in summary and COMMIT[:1] in summary
+    assert "Model-Q8_0" not in summary and "apache" in summary and COMMIT in summary
     assert f"{sum(f['bytes'] for f in stored.values()) / 1e9:.2f} GB in all" in summary
     assert "\x1b" not in summary + capsys.readouterr().out
 
     (pick,) = vault.load_picks(by_hand.picks)
     assert (pick.name, pick.why, pick.include) == ("acme/My_Model-GGUF", "bench 1", ["*Q4_K_M.gguf"])
+    assert pick.revision == COMMIT
     assert by_hand.picks.read_bytes().startswith(EXISTING.encode())
     card = load_cards(by_hand.cards)["my-model"]
     assert (card.vault, card.file) == ("acme/My_Model-GGUF", "Model-Q4_K_M.gguf")
@@ -431,3 +431,166 @@ def test_cli_vault_import_refuses_a_folder_without_weights(by_hand, monkeypatch,
     assert by_hand.picks.read_bytes() == EXISTING.encode()
     out = capsys.readouterr().out
     assert "not a folder" in out
+
+
+# ---------- a repo that is already in the vault ----------
+
+def stored_then_unpicked(by_hand, monkeypatch, capsys, argv=ADD):
+    """Add a model, then take its pick out of vault.toml again; the files stay in the vault."""
+    answer(monkeypatch, True)
+    assert by_hand(*argv) == 0
+    by_hand.picks.write_bytes(EXISTING.encode())
+    capsys.readouterr()
+    return (by_hand.root / "manifest.json").read_bytes()
+
+
+def refused_as_stored(by_hand, monkeypatch, capsys, manifest, argv):
+    monkeypatch.setattr(vault, "confirm_pick", lambda summary: pytest.fail("asked"))
+    assert by_hand(*argv) == 1
+    out = capsys.readouterr().out
+    assert "one entry per repo" in out
+    assert by_hand.picks.read_bytes() == EXISTING.encode()
+    assert (by_hand.root / "manifest.json").read_bytes() == manifest
+    return out
+
+
+@pytest.mark.parametrize("name", ["acme/My_Model-GGUF", "ACME/my_model-gguf"])
+def test_cli_vault_add_refuses_other_files_of_a_stored_repo(by_hand, monkeypatch, capsys, name):
+    manifest = stored_then_unpicked(by_hand, monkeypatch, capsys)
+    out = refused_as_stored(by_hand, monkeypatch, capsys, manifest,
+                            ("add", name, "--why", "w", "--include", "*Q8_0.gguf"))
+    assert "acme/My_Model-GGUF" in out and "Model-Q4_K_M.gguf" in out and COMMIT in out
+
+
+def test_cli_vault_add_refuses_a_stored_repo_at_another_commit(by_hand, monkeypatch, capsys):
+    stored_then_unpicked(by_hand, monkeypatch, capsys)
+    manifest = vault.read_manifest(by_hand.root)
+    manifest["models"]["acme/My_Model-GGUF"]["revision"] = "b" * 40
+    vault.write_manifest(by_hand.root, manifest)
+    out = refused_as_stored(by_hand, monkeypatch, capsys, (by_hand.root / "manifest.json").read_bytes(), ADD)
+    assert "b" * 40 in out
+
+
+def test_cli_vault_add_refuses_a_stored_file_with_another_hash(by_hand, monkeypatch, capsys):
+    manifest = stored_then_unpicked(by_hand, monkeypatch, capsys)
+    old = by_hand.files["Model-Q4_K_M.gguf"]
+    by_hand.files["Model-Q4_K_M.gguf"] = old[:-1] + b"X"     # same name and size
+    refused_as_stored(by_hand, monkeypatch, capsys, manifest, ADD)
+
+
+@pytest.mark.parametrize("name", ["acme/My_Model-GGUF", "ACME/my_model-gguf"])
+def test_cli_vault_add_of_what_is_stored_records_only_the_pick(by_hand, monkeypatch, capsys, name):
+    manifest = stored_then_unpicked(by_hand, monkeypatch, capsys)
+    seen = []
+    answer(monkeypatch, True, seen)
+    assert by_hand("add", name, "--why", "again", "--include", "*Q4_K_M.gguf") == 0
+    assert "already stored" in seen[0] and "only the pick is recorded" in seen[0]
+    (pick,) = vault.load_picks(by_hand.picks)
+    assert pick.name == "acme/My_Model-GGUF"     # the vault's spelling, so sync sees it as stored
+    assert (by_hand.root / "manifest.json").read_bytes() == manifest
+    assert "nothing was downloaded" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("change, code", [(None, 0), ("content", 1), ("extra", 1)])
+def test_cli_vault_import_of_a_stored_name(by_hand, monkeypatch, tmp_path, capsys, change, code):
+    source = tmp_path / "gemma"
+    source.mkdir()
+    (source / "gemma.gguf").write_bytes(gguf())
+    argv = ("import", str(source), "--name", "google/gemma-GGUF", "--license", "apache-2.0", "--why", "w")
+    manifest = stored_then_unpicked(by_hand, monkeypatch, capsys, argv)
+    if change == "content":
+        (source / "gemma.gguf").write_bytes(gguf()[:-1] + b"X")
+    if change == "extra":
+        (source / "other.gguf").write_bytes(gguf())
+    if code:
+        refused_as_stored(by_hand, monkeypatch, capsys, manifest, argv)
+        return
+    seen = []
+    answer(monkeypatch, True, seen)
+    assert by_hand(*argv) == 0
+    assert "already stored" in seen[0]
+    assert (by_hand.root / "manifest.json").read_bytes() == manifest
+
+
+# ---------- model cards from sync, and failures after the pick is written ----------
+
+def test_cli_vault_sync_writes_the_card_after_a_failed_download(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    good = vault._client
+    monkeypatch.setattr(vault, "_client", lambda transport=None: httpx.Client(
+        transport=hub(by_hand.files, tamper="Model-Q4_K_M.gguf")))
+    assert by_hand(*ADD) == 1
+    assert not by_hand.cards.exists()
+    monkeypatch.setattr(vault, "_client", good)
+    assert by_hand("sync") == 0
+    assert load_cards(by_hand.cards)["my-model"].file == "Model-Q4_K_M.gguf"
+
+    (by_hand.cards / "my-model.toml").write_bytes(b"# mine\n")
+    assert by_hand("sync") == 0                   # nothing to store, so no card is touched
+    assert (by_hand.cards / "my-model.toml").read_bytes() == b"# mine\n"
+
+
+def test_cli_vault_sync_cards_what_it_stored_before_a_later_pick_fails(by_hand, capsys):
+    by_hand.picks.write_text(
+        f'[[model]]\nname = "acme/first"\nrevision = "{COMMIT}"\nwhy = "w"\n\n'
+        f'[[model]]\nname = "acme/second"\nrevision = "{COMMIT}"\ninclude = ["*nope*"]\nwhy = "w"\n',
+        encoding="utf-8")
+    assert by_hand("sync") == 1
+    assert list(load_cards(by_hand.cards)) == ["first"]
+
+
+@pytest.mark.parametrize("files, expected", [
+    ({"Aaa-mtp-ONLY-Q4.gguf": gguf(), "Model.gguf": gguf()}, "Model.gguf"),
+    ({"Aaa-MTP-ONLY-Q4.gguf": gguf()}, None),
+])
+def test_cli_vault_add_never_cards_a_draft_head(by_hand, monkeypatch, capsys, files, expected):
+    answer(monkeypatch, True)
+    by_hand.files.clear()
+    by_hand.files.update(files)
+    assert by_hand("add", "acme/m", "--why", "w") == 0
+    if expected:
+        assert load_cards(by_hand.cards)["m"].file == expected
+    else:
+        assert not by_hand.cards.exists() and "No model card" in capsys.readouterr().out
+
+
+def test_cli_vault_add_says_when_a_card_id_belongs_to_another_model(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    assert by_hand(*ADD) == 0
+    before = (by_hand.cards / "my-model.toml").read_bytes()
+    capsys.readouterr()
+    assert by_hand("add", "other/My_Model-GGUF", "--why", "w", "--include", "*Q4_K_M.gguf") == 0
+    out = capsys.readouterr().out
+    assert "card for acme/My_Model-GGUF" in out and "other/My_Model-GGUF has no model card yet" in out
+    assert (by_hand.cards / "my-model.toml").read_bytes() == before
+
+
+def check_rerun_message(by_hand, capsys):
+    assert [p.name for p in vault.load_picks(by_hand.picks)] == ["acme/My_Model-GGUF"]
+    assert "vault sync --only acme/My_Model-GGUF" in capsys.readouterr().out
+
+
+def test_cli_vault_add_truncated_gguf_prints_the_rerun_message(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    by_hand.files["Model-Q4_K_M.gguf"] = b"GGUF\x03\x00"
+    assert by_hand(*ADD) == 1
+    check_rerun_message(by_hand, capsys)
+
+
+def test_cli_vault_add_ctrl_c_prints_the_rerun_message(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+
+    def stop(*args, **kwargs):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(vault, "sync", stop)
+    assert by_hand(*ADD) == 1
+    check_rerun_message(by_hand, capsys)
+
+
+def test_cli_vault_list_strips_the_license(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    assert by_hand(*ADD) == 0                     # the fake hub's license holds an ESC
+    capsys.readouterr()
+    assert by_hand("list") == 0
+    out = capsys.readouterr().out
+    assert "apache" in out and "\x1b" not in out
