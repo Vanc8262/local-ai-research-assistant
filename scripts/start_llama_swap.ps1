@@ -1,4 +1,4 @@
-# Start llama-swap on 127.0.0.1:1234 with services/llama-swap/config.yaml.
+# Start llama-swap on 127.0.0.1:1234 with services/llama-swap/config.yaml, or the file given by -Config.
 # Needs, once: scripts\install_llama_cpp.ps1 (llama-server), scripts\copy_models.ps1 (the
 # GGUF files in D:\models) and `winget install mostlygeek.llama-swap`. assistant.toml has
 # model_server = "llama-swap" to match.
@@ -7,7 +7,8 @@
 param(
     [string]$Listen = "127.0.0.1:1234",
     [string]$Models = "D:\models",
-    [string]$LlamaCpp = (Join-Path $env:USERPROFILE "tools\llama.cpp")
+    [string]$LlamaCpp = (Join-Path $env:USERPROFILE "tools\llama.cpp"),
+    [string]$Config = ""
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path $PSScriptRoot -Parent
@@ -119,4 +120,5 @@ try {
 Write-Host "llama-server: $env:LLAMA_SERVER"
 Write-Host "Gemma: $env:GEMMA_GGUF`nQwen:  $env:QWEN_GGUF ($env:QWEN_DRAFT_ARGS)`nNomic: $env:NOMIC_GGUF"
 Write-Host "llama-swap on http://$Listen (Ctrl+C to stop)"
-& $swap --config (Join-Path $repo "services\llama-swap\config.yaml") --listen $Listen
+if (-not $Config) { $Config = Join-Path $repo "services\llama-swap\config.yaml" }
+& $swap --config $Config --listen $Listen
