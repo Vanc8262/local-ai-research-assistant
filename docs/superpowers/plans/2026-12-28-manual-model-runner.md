@@ -12,15 +12,16 @@
 
 ## Global Constraints
 
-- `requires-python = ">=3.11"`; no new required dependency. `mcp` goes in a new optional extra `agents = ["mcp>=1.2"]`; code that imports it is skipped by tests when it is missing (`pytest.importorskip("mcp")`).
+- `requires-python = ">=3.11"`; no new required dependency. `mcp` goes in a new optional extra `agents = ["mcp>=2.4,<3"]`; code that imports it is skipped by tests when it is missing (`pytest.importorskip("mcp")`).
 - `pytest` must pass with no model, no llama-swap, no Docker, no OpenCode and no `mcp` installed (CLAUDE.md promise).
 - Only Van picks vault models: `vault add` / `vault import` refuse to run when stdin is not a TTY and always ask `Add this pick to vault.toml and download it? [y/N]`. Nothing else writes `vault.toml`.
 - Private by default: a profile without `privacy` is `"private"`; a private profile may not list `web-search`; generated configs for private profiles contain no web-search URL. Default-deny: any unknown privacy value is an error.
 - Keys only from environment variables (`OPENWEBUI_API_KEY`), never in a file in the repo.
 - The hand-written bench part of `services/llama-swap/config.yaml` is never rewritten; generated output goes to `services/llama-swap/config.generated.yaml` (git-ignored).
 - Every server binds `127.0.0.1` only.
-- Coding sessions: one new branch `agent/<profile>/<task>` per task, never on main; these bash patterns are always denied and a profile cannot allow them: `git push*`, `git merge*`, `git rebase*`, `git reset --hard*`, `git checkout main*`, `git switch main*`, `git branch -D*`, `rm -rf*`.
+- Coding sessions: one new branch `agent/<profile>/<task>` per task, never on main; these bash patterns are always denied and a profile cannot allow them: `git push*`, `git merge*`, `git rebase*`, `git reset --hard*`, `git checkout main*`, `git switch main*`, `git branch -D*`, `rm -rf*`, `*--no-verify*`.
 - Folder name `model_cards/` (not `models/`, which `.gitignore` already ignores).
+- The LDR venv (`settings.research.ldr_python`) is part of the frozen bench: never install or upgrade anything in it.
 - Windows is the target (paths like `D:/model-vault`); write paths into generated files with forward slashes.
 
 ## Review Focus
@@ -85,11 +86,12 @@ temperature = 0.7
 top_p = 0.8
 top_k = 20
 presence_penalty = 1.5
+repeat_last_n = 1024
 ```
 
-Validation rules: `id` matches `^[a-z0-9][a-z0-9.\-]{0,47}$` and equals the file stem; `vault` passes `vault.model_dir` checks; `file` ends in `.gguf` and has no `/`, `\` or `"`; `context` between 2048 and 262144; at least one mode; mode names match `^[a-z][a-z-]{0,23}$`; sampling keys only from `{"temperature","top_p","top_k","min_p","presence_penalty","repeat_penalty"}`; `extra_flags` and `draft` contain no `"`.
+Validation rules: `id` matches `^[a-z0-9][a-z0-9.\-]{0,47}$` and equals the file stem; `vault` passes `vault.model_dir` checks; `file` ends in `.gguf` and has no `/`, `\` or `"`; `context` between 2048 and 262144; at least one mode; mode names match `^[a-z][a-z-]{0,23}$`; sampling keys only from `{"temperature","top_p","top_k","min_p","presence_penalty","repeat_penalty","repeat_last_n"}`; `extra_flags` and `draft` contain no `"`.
 
-Starter cards (values from the spec's model-guidance table): `qwen3.5-9b` modes `general` (thinking false, 0.7/0.8/20/presence 1.5), `coding` (thinking false, 0.7/0.8/20/presence 1.5, the measured reliable mode), `think-general` (thinking true, 1.0/0.95/20/presence 1.5), `think-coding` (thinking true, 0.6/0.95/20/presence 0.0); `draft = "Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf"` is NOT set (the draft lives under a different vault name; leave `""` and a comment). `gemma-4-e4b` vault `google/gemma-4-E4B-it-qat-q4_0-gguf`, file `gemma-4-E4B_q4_0-it.gguf`, modes `general` (thinking false) and `think-general` (thinking true), both 1.0/0.95/top_k 64. Header comment in each card: where each value came from.
+Starter cards (values from the spec's model-guidance table): `qwen3.5-9b` modes `general` (thinking false, 0.7/0.8/20/presence 1.5), `coding` (thinking false, 0.7/0.8/20/presence 1.5, the measured reliable mode; both of these also `repeat_last_n = 1024`, as in `assistant.toml`), `think-general` (thinking true, 1.0/0.95/20/presence 1.5), `think-coding` (thinking true, 0.6/0.95/20/presence 0.0); `draft = "Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf"` is NOT set (the draft lives under a different vault name; leave `""` and a comment). `gemma-4-e4b` vault `google/gemma-4-E4B-it-qat-q4_0-gguf`, file `gemma-4-E4B_q4_0-it.gguf`, modes `general` (thinking false) and `think-general` (thinking true), both 1.0/0.95/top_k 64. Header comment in each card: where each value came from.
 
 - [ ] **Step 1: Write failing tests** in `tests/test_cards.py`:
   - `test_load_starter_cards`: `load_cards(REPO/"model_cards")` has keys `{"qwen3.5-9b","gemma-4-e4b"}`; `cards["qwen3.5-9b"].modes["think-coding"].sampling["temperature"] == 0.6`; `.modes["coding"].thinking is False`.
@@ -134,13 +136,16 @@ Each entry, for every mode of every card whose `vault` is in `manifest["models"]
       ${server} -m "<vault_dir>/<publisher>/<repo>/<file>" -c <context> ${lean} --jinja <sampling flags> <thinking flag> <draft flags> <extra_flags>
 ```
 
-Sampling flags: `temperature→--temp`, `top_p→--top-p`, `top_k→--top-k`, `min_p→--min-p`, `presence_penalty→--presence-penalty`, `repeat_penalty→--repeat-penalty`. Thinking false → `--reasoning-budget 0`. Draft → `--model-draft "<path>" --spec-type draft-mtp --spec-draft-n-max 2` (the flags `start_llama_swap.ps1` uses today). Paths with forward slashes. Skipped reasons: `"not in the vault"`, `"file not in the vault entry"`. If no card is served, return `bench_text` unchanged with no group.
+Sampling flags: `temperature→--temp`, `top_p→--top-p`, `top_k→--top-k`, `min_p→--min-p`, `presence_penalty→--presence-penalty`, `repeat_penalty→--repeat-penalty`, `repeat_last_n→--repeat-last-n`. Thinking → `--reasoning on` or `--reasoning off`, always explicit (llama.cpp's flag; it sets the template's `enable_thinking`). Draft → `--model-draft "<path>" --spec-type draft-mtp --spec-draft-n-max 2` (the flags `start_llama_swap.ps1` uses today). Paths with forward slashes. Skipped reasons: `"not in the vault"`, `"file not in the vault entry"`. If no card is served, return `bench_text` unchanged with no group.
+
+The codex tool needs the embedding model while a chat model is loaded, and the bench's own embedding entry sits in an exclusive group, so using it would unload the chat model on every codex search. When at least one card is served, also generate `EMBED_ID = "vault/tools-embed"` (exported from `swapgen.py`): `${server} -m "${env.NOMIC_GGUF}" --embedding --pooling mean -c 2048 -b 2048 -ub 2048 -ngl 0 -np 1 -lm mmap -cram 0` with the same `ttl`, in its own group `"vault-tools"` with `swap: false`, `exclusive: false`, `persistent: true`. It runs on the CPU, so it takes no GPU memory. `served` does not list it.
 
 - [ ] **Step 1: Write failing tests:**
   - `test_bench_part_unchanged`: with the real `services/llama-swap/config.yaml` text and one served card, comparing `bench_text.splitlines()` with `out.text.splitlines()` through `difflib.SequenceMatcher(autojunk=False)` gives only `equal` and `insert` opcodes.
-  - `test_entry_flags`: a manifest holding `lmstudio-community/Qwen3.5-9B-GGUF` with file `Qwen3.5-9B-Q4_K_M.gguf`; served ids include `vault/qwen3.5-9b@coding`; its cmd contains `--temp 0.7`, `--top-k 20`, `--reasoning-budget 0`, `--jinja`, `-c 32768`; the `think-coding` entry has no `--reasoning-budget`.
+  - `test_entry_flags`: a manifest holding `lmstudio-community/Qwen3.5-9B-GGUF` with file `Qwen3.5-9B-Q4_K_M.gguf`; served ids include `vault/qwen3.5-9b@coding`; its cmd contains `--temp 0.7`, `--top-k 20`, `--repeat-last-n 1024`, `--reasoning off`, `--jinja`, `-c 32768`; the `think-coding` entry has `--reasoning on`.
   - `test_path_with_spaces`: `vault_dir = Path("D:/my vault")` → cmd contains `-m "D:/my vault/lmstudio-community/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf"`.
   - `test_skips_cards_not_in_vault`: empty manifest → `served == []`, `skipped == [("gemma-4-e4b","not in the vault"), ("qwen3.5-9b","not in the vault")]`, `text == bench_text`.
+  - `test_embedder_stays_loaded_beside_a_chat_model`: `vault/tools-embed` is in the `vault-tools` group with `exclusive: false`, `persistent: true`, is not a member of `vault`, not in `served`, and its cmd has `-ngl 0`.
   - `test_group_lists_all_served`: the appended group's `members` equals `served`.
   - `test_requires_one_groups_line`: bench text without `groups:` raises `ValueError`.
 - [ ] **Step 2:** Run; expected fail.
@@ -159,7 +164,7 @@ Sampling flags: `temperature→--temp`, `top_p→--top-p`, `top_k→--top-k`, `m
 - Produces:
   - `append_pick(picks_path: Path, pick: Pick) -> None`: appends a `[[model]]` block (with a `# added by hand <UTC date>` comment) to `vault.toml`; raises `VaultError` if the name is already picked; the result must still load with `load_picks`.
   - `confirm_pick(summary: str, *, stdin=sys.stdin, ask=input) -> bool`: `False` and a message `vault add needs you at the keyboard` when `not stdin.isatty()`; otherwise `ask("Add this pick to vault.toml and download it? [y/N] ").strip().lower() in {"y","yes"}`.
-  - CLI flow `vault add <repo> --why W [--include G ...] [--revision C]`: resolve `C` (default: the repo's current commit via `_repo_info`), print files to download, total size and license, `confirm_pick`, `append_pick`, `sync(only=[repo])`, then write `model_cards/<slug>.toml` from `draft_card` for the first downloaded GGUF if that card does not exist (slug: repo part lowercased, `-gguf` suffix dropped). `vault import <folder> --name N --license L --why W` the same with `source="import"`.
+  - CLI flow `vault add <repo> --why W [--include G ...] [--revision C]`: resolve `C` (default: the repo's current commit via `_repo_info`), print files to download, total size and license, `confirm_pick`, `append_pick`, `sync(only=[repo])`, then write `model_cards/<slug>.toml` from `draft_card` for the first stored GGUF that is not an `mmproj*` file, if that card does not exist (slug: repo part lowercased, `-gguf` suffix dropped, any character a card id does not allow turned into `-`). A repo or folder with no such GGUF at its top level gets no card, and says so. Refuse an already picked name before asking. A download that fails leaves the pick in place and says to rerun `vault sync`. `vault import <folder> --name N --license L --why W` the same with `source="import"`.
 
 - [ ] **Step 1: Write failing tests:**
   - `test_append_pick_roundtrip` (tmp `vault.toml` with one pick → append second → `load_picks` returns both; header comments preserved).
@@ -184,13 +189,13 @@ Sampling flags: `temperature→--temp`, `top_p→--top-p`, `top_k→--top-k`, `m
   - `class ProfileError(ValueError)`
   - `TOOLS = ("files", "git", "shell", "codex", "offline-docs", "web-search")`
   - `TOOL_PORTS = {"codex": 8771, "offline-docs": 8772, "web-search": 8773}`
-  - `FORCED_DENY = ("git push*", "git merge*", "git rebase*", "git reset --hard*", "git checkout main*", "git switch main*", "git branch -D*", "rm -rf*")`
+  - `FORCED_DENY = ("git push*", "git merge*", "git rebase*", "git reset --hard*", "git checkout main*", "git switch main*", "git branch -D*", "rm -rf*", "*--no-verify*")`
   - `@dataclass(frozen=True) class Profile: name: str; front_end: str; model: str; mode: str; prompt: Path; rules: tuple[Path, ...]; privacy: str; tools: tuple[str, ...]; edit: str; web: str; bash: dict[str, str]`
   - `load_profiles(folder: Path, cards: dict[str, ModelCard]) -> dict[str, Profile]`
   - `Profile.served_model -> str` (property, `served_id(model, mode)`)
   - `system_prompt(profile: Profile) -> str`: prompt file text, then each rules file under a `## Rules: <stem>` heading, in listed order.
 
-Profile format: as in the spec section 4, keys `name, front_end ("chat"|"opencode"|"aider", default "chat"), model, mode, prompt, rules, privacy, tools, [permissions] edit, web, bash`. Defaults: `privacy="private"`, `edit="ask"`, `web="deny"`, `bash={"*":"ask"}`, `rules=["core"]`. Validation: `model` is a card id and `mode` one of its modes; prompt and rule files exist under `agents/`; tools ⊆ `TOOLS`; actions ∈ `{"allow","ask","deny"}`; `privacy` ∈ `{"private","public"}`; `"web-search"` with private → `ProfileError("web-search needs privacy = \"public\"")`; `web != "deny"` with private → same kind of error. For `front_end` in `{"opencode","aider"}`, every `FORCED_DENY` pattern is set to `"deny"` after loading, overriding the file.
+Profile format: as in the spec section 4, keys `name, front_end ("chat"|"opencode"|"aider", default "chat"), model, mode, prompt, rules, privacy, tools, [permissions] edit, web, bash`. Defaults: `privacy="private"`, `edit="ask"`, `web="deny"`, `bash={"*":"ask"}`, `rules=["core"]`. Validation: `model` is a card id and `mode` one of its modes; prompt and rule files exist under `agents/`; tools ⊆ `TOOLS`; actions ∈ `{"allow","ask","deny"}`; `privacy` ∈ `{"private","public"}`; `"web-search"` with private → `ProfileError("web-search needs privacy = \"public\"")`; `web != "deny"` with private → same kind of error. For `front_end` in `{"opencode","aider"}`, every `FORCED_DENY` pattern is set to `"deny"` after loading, overriding the file. OpenCode lets the last matching pattern win, so `bash` is ordered: `"*"` first, then the profile's own patterns, then the forced denies last (remove and re-add a key the profile already had).
 
 Starter profiles (spec section 4): `chat` (front_end chat, gemma-4-e4b general, rules core+chat, tools none); `researcher` (chat, gemma-4-e4b think-general, rules core+research, tools codex+offline-docs, edit deny); `coder` (opencode, qwen3.5-9b coding, rules core+coding, tools files+git+shell+codex+offline-docs, permissions exactly as the spec's coder block); `reviewer` (opencode, qwen3.5-9b coding, rules core+review, edit deny, bash `{"*":"ask","git diff*":"allow","git log*":"allow","python -m pytest*":"ask"}`).
 
@@ -200,7 +205,7 @@ Rule file content: write each from the spec's section 8 bullets for that file, a
   - `test_load_starter_profiles` (four names; `coder.served_model == "vault/qwen3.5-9b@coding"`).
   - `test_private_is_default` (profile file without `privacy` → `"private"`).
   - `test_private_cannot_use_web_search` and `test_private_cannot_allow_web`.
-  - `test_forced_denies_override_profile` (coder file with `"git push*" = "allow"` → loaded `bash["git push*"] == "deny"`; all `FORCED_DENY` present).
+  - `test_forced_denies_override_profile` (coder file with `"git push*" = "allow"` → loaded `bash["git push*"] == "deny"`; all `FORCED_DENY` present; `list(bash)[0] == "*"` and the last `len(FORCED_DENY)` keys are `FORCED_DENY`).
   - `test_unknown_mode_rejected`, `test_unknown_tool_rejected`, `test_bad_action_rejected`.
   - `test_system_prompt_order` (prompt text first, then `## Rules: core`, then `## Rules: coding`).
   - `test_rule_files_have_required_phrases` (the phrases above).
@@ -219,13 +224,13 @@ Rule file content: write each from the spec's section 8 bullets for that file, a
 **Interfaces:**
 - Consumes: `Profile`, `system_prompt`, `load_profiles`, `TOOL_PORTS` (Task 4).
 - Produces:
-  - `render_opencode(profile: Profile, served_models: list[str], rules_files: list[Path], llama_url: str = "http://127.0.0.1:1234/v1") -> dict`
+  - `render_opencode(profile: Profile, instructions: list[Path], llama_url: str = "http://127.0.0.1:1234/v1") -> dict`
   - `HOOK_MARKER = "# assistant agent-session guard"`
   - `@dataclass class Session: repo: Path; branch: str; config_path: Path`
   - `start_session(repo: Path, profile: Profile, task: str, runs_dir: Path, main: str = "main") -> Session`
-  - `launch_opencode(session: Session) -> int` (runs `opencode` in `repo` with env `OPENCODE_CONFIG=<config_path>` and `ASSISTANT_AGENT_SESSION=1`; returns its exit code)
+  - `launch_opencode(session: Session) -> int` (runs `opencode` in `repo` with the env from `session_env(session: Session) -> dict[str, str]`: the current environment plus `OPENCODE_CONFIG=<config_path>`, `OPENCODE_CONFIG_CONTENT=<the file's text>`, `OPENCODE_DISABLE_PROJECT_CONFIG=1`, `OPENCODE_DISABLE_MODELS_FETCH=1`, `OPENCODE_DISABLE_CLAUDE_CODE=1` (Claude Code skills would eat the 32K context), `OPENCODE_DISABLE_LSP_DOWNLOAD=1` and `ASSISTANT_AGENT_SESSION=1`; returns its exit code; resolves `opencode` with `shutil.which`, because npm installs `opencode.cmd` on Windows, and says how to install it when missing)
 
-OpenCode config shape (OpenCode's `https://opencode.ai/config.json` schema; first check the installed version with `opencode --version` on the PC and the schema it validates against; if that version uses the newer `providers`/`permissions` array form, change only `render_opencode` and its test to match and note the version in `agents/README.md`):
+OpenCode config shape, checked against OpenCode 1.19.6 with `opencode debug config` on 2026-12-28 (note that version in `agents/README.md`). A repo's own `opencode.json` is merged after `OPENCODE_CONFIG` and overrides it, so a repo could re-allow `git push*` or turn sharing on. The launch therefore also sets `OPENCODE_DISABLE_PROJECT_CONFIG=1` and passes the same JSON in `OPENCODE_CONFIG_CONTENT`; with project config off, the repo's AGENTS.md must be listed by absolute path:
 
 ```json
 {
@@ -237,15 +242,16 @@ OpenCode config shape (OpenCode's `https://opencode.ai/config.json` schema; firs
                "models": {"vault/qwen3.5-9b@coding": {"name": "vault/qwen3.5-9b@coding"}}}},
   "enabled_providers": ["local"],
   "model": "local/vault/qwen3.5-9b@coding",
-  "instructions": ["<abs path agents/rules/core.md>", "<abs path agents/rules/coding.md>", "AGENTS.md"],
-  "permission": {"edit": "ask", "webfetch": "deny", "websearch": "deny", "bash": {"*": "ask", "git status": "allow", "git push*": "deny"}},
+  "small_model": "local/vault/qwen3.5-9b@coding",
+  "instructions": ["<abs path agents/rules/core.md>", "<abs path agents/rules/coding.md>", "<abs path of the repo's AGENTS.md, only when it exists>"],
+  "permission": {"edit": "ask", "webfetch": "deny", "websearch": "deny", "external_directory": "ask", "bash": {"*": "ask", "git status": "allow", "git push*": "deny"}},
   "mcp": {"codex": {"type": "remote", "url": "http://127.0.0.1:8771/mcp", "enabled": true}}
 }
 ```
 
 `mcp` holds only the profile's MCP tools (`codex`, `offline-docs`, `web-search`); `files`, `git`, `shell` are OpenCode built-ins and add nothing there. A web-search entry carries `"headers": {"X-Assistant-Privacy": "public"}`.
 
-`start_session` steps, in order, each failure raising `SessionError` before anything changes: repo is a git work tree; `git status --porcelain` empty; task matches `^[a-z0-9][a-z0-9-]{1,40}$`; branch `agent/<profile>/<task>` does not exist; `.git/hooks/pre-commit` either absent or contains `HOOK_MARKER` (else `SessionError("a pre-commit hook already exists; not replacing it")`). Then: `git fetch origin <main>` if an `origin` remote exists (a failure is a printed warning); `git switch -c <branch> <origin/main if fetched else main>`; write the hook (POSIX sh, works under Git for Windows) that exits 1 with "agent sessions may not commit on main" when `ASSISTANT_AGENT_SESSION=1` and the current branch is `main` or `master`; write the config to `runs_dir/sessions/<UTC stamp>-<profile>-<task>/opencode.json`. The config never goes inside the repo.
+`start_session` steps, in order, each failure raising `SessionError` before anything changes: repo is a git work tree; `git status --porcelain` empty; task matches `^[a-z0-9][a-z0-9-]{1,40}$`; branch `agent/<profile>/<task>` does not exist; the hook path (`git rev-parse --git-path hooks/pre-commit`, so worktrees and `core.hooksPath` work; refuse if it lies in the work tree outside `.git`) is either absent or contains `HOOK_MARKER` (else `SessionError("a pre-commit hook already exists; not replacing it")`). Then: `git fetch origin <main>` if an `origin` remote exists (a failure is a printed warning; so is a local `<main>` holding commits that `origin/<main>` lacks, since the new branch won't have them); `git switch -c <branch> <origin/main if fetched else main>`; write the hook (POSIX sh, works under Git for Windows) that, when `ASSISTANT_AGENT_SESSION=1`, exits 1 unless the current branch starts with `agent/` (message: "agent sessions may not commit on <branch>"), which covers main, any other branch and a detached HEAD; write the config to `runs_dir/sessions/<UTC stamp>-<profile>-<task>/opencode.json`. The config never goes inside the repo.
 
 - [ ] **Step 1: Write failing tests** (git tests use a real temp repo made with `git init -b main` and one commit):
   - `test_render_local_provider_only` (`enabled_providers == ["local"]`, `share == "disabled"`, model id prefixed `local/`).
@@ -257,6 +263,8 @@ OpenCode config shape (OpenCode's `https://opencode.ai/config.json` schema; firs
   - `test_keeps_existing_foreign_hook` (pre-exists without marker → `SessionError`; hook bytes unchanged).
   - `test_hook_blocks_commit_on_main_in_session` (skip on platforms without `sh`; run `git commit` on main with `ASSISTANT_AGENT_SESSION=1` → non-zero; without the variable → commit succeeds).
   - `test_config_written_outside_repo`.
+  - `test_session_env_blocks_repo_config` (`OPENCODE_DISABLE_PROJECT_CONFIG == "1"`, and `OPENCODE_CONFIG_CONTENT` parses to the same dict as the file).
+  - `test_repo_agents_md_is_loaded_by_absolute_path` (present → last instruction; absent → not listed).
 - [ ] **Step 2:** Run; expected fail.
 - [ ] **Step 3:** Implement both modules and the CLI command (prints the branch, the config path and "merging is your step").
 - [ ] **Step 4:** Run; expected pass.
@@ -265,8 +273,8 @@ OpenCode config shape (OpenCode's `https://opencode.ai/config.json` schema; firs
 ### Task 6: Tool servers (MCP)
 
 **Files:**
-- Create: `assistant/agent_tools.py`, `assistant/mcp_servers.py`
-- Modify: `pyproject.toml` (`[project.optional-dependencies] agents = ["mcp>=1.2"]`), `assistant/__main__.py` (`tools serve codex|offline-docs|web-search`)
+- Create: `assistant/agent_tools.py`, `assistant/mcp_servers.py`, `assistant/codex_worker.py`
+- Modify: `pyproject.toml` (`[project.optional-dependencies] agents = ["mcp>=2.4,<3"]`), `assistant/__main__.py` (`tools serve codex|offline-docs|web-search`)
 - Test: `tests/test_agent_tools.py`, `tests/test_mcp_servers.py`
 
 **Interfaces:**
@@ -277,14 +285,17 @@ OpenCode config shape (OpenCode's `https://opencode.ai/config.json` schema; firs
   - `web_search(router: Router, query: str, k: int = 6) -> list[dict]` (same keys; `offline=False`)
   - `codex_search(retriever, query: str) -> list[dict]` (keys `title, page, text`)
   - `check_privacy_header(headers: Mapping[str, str]) -> None` raising `PermissionError` unless `X-Assistant-Privacy` equals `public`
-  - `build_server(name: str, settings) -> FastMCP` in `mcp_servers.py`, streamable HTTP at `/mcp`, host `127.0.0.1`, port `TOOL_PORTS[name]`
+  - `build_server(name: str, settings) -> MCPServer` (mcp 2.x: `from mcp.server.mcpserver import MCPServer`; `FastMCP` is gone) in `mcp_servers.py`, streamable HTTP at `/mcp`, host `127.0.0.1`, port `TOOL_PORTS[name]`
 
-The codex server must run with the LDR venv's Python (`settings.ldr_python`, which has langchain); `tools serve codex` starts `settings.ldr_python -m assistant.mcp_servers codex` with the repo as working directory; `mcp` must be installed in that venv too (README step). The web-search server calls `check_privacy_header` on every request and is not started by `assistant up` unless a public profile exists.
+The codex index needs langchain, which only the LDR venv has, and that venv must not change. So the codex server runs in the project venv like the others and starts `codex_worker.py` with `settings.research.ldr_python` as a long-lived child: one JSON object per line in (`{"query": "..."}`), one per line out (`{"hits": [...]}` or `{"error": "..."}`), using only the stdlib and `codex_index`. It loads the index with embedding model `swapgen.EMBED_ID` on the llama-swap URL, restarts the child once if it died, and never blocks forever (60 s timeout). Send the worker's stray prints to stderr so stdout stays JSON.
+
+Each server accepts Host headers `127.0.0.1:*`, `localhost:*` and `host.docker.internal:*` only (`TransportSecuritySettings.allowed_hosts`; Open WebUI calls from Docker through the last one) and no browser origins. The web-search server calls `check_privacy_header` on every tool call and is not started by `assistant up` unless a public profile exists.
 
 - [ ] **Step 1: Write failing tests:**
   - `test_offline_docs_uses_offline_layer` (fake Router records `offline=True`; result keys and 1,500-char cut).
   - `test_web_search_requires_public_header` (`{}` → `PermissionError`; `{"X-Assistant-Privacy": "public"}` passes).
   - `test_codex_search_shapes_hits` (fake retriever returning objects with `page_content` and `metadata`).
+  - `test_codex_worker_protocol` (run the worker loop on in-memory streams with a fake retriever: a hit line, an error line for a failing query, and the loop keeps going).
   - `test_build_server_binds_localhost` (`pytest.importorskip("mcp")`; server settings host `127.0.0.1`, port 8772 for offline-docs).
 - [ ] **Step 2:** Run; expected fail.
 - [ ] **Step 3:** Implement.
@@ -301,16 +312,16 @@ The codex server must run with the LDR venv's Python (`settings.ldr_python`, whi
 **Interfaces:**
 - Consumes: Tasks 1, 2, 4, 6.
 - Produces:
-  - `preset_payload(profile: Profile) -> dict` (`{"id": "agent-<name>", "name": "<name> (<served_model>)", "base_model_id": served_model, "params": {"system": system_prompt(profile)}, "meta": {"description": ..., "toolIds": [...]}}`; `toolIds` lists only the profile's MCP tools, never `web-search` for private profiles)
-  - `sync_presets(base_url: str, api_key: str, profiles: list[Profile], client: httpx.Client) -> list[str]` (creates or updates each chat-front-end preset through Open WebUI's models API; check the endpoint paths against the pinned image's API docs at `/docs` and record them in a module comment)
+  - `preset_payload(profile: Profile) -> dict` (`{"id": "agent-<name>", "name": "<name> (<served_model>)", "base_model_id": served_model, "params": {"system": system_prompt(profile)}, "meta": {"description": ..., "toolIds": [...]}}`; `toolIds` lists only the profile's MCP tools as `server:mcp:<name>`, never `web-search` for private profiles)
+  - `sync_presets(base_url: str, api_key: str, profiles: list[Profile], client: httpx.Client) -> list[str]` (creates or updates each chat-front-end preset through Open WebUI's models API; in 0.14.3: `GET /api/v1/models/model?id=`, `POST /api/v1/models/create`, `POST /api/v1/models/model/update`; body = `ModelForm`; record them in a module comment)
   - `bench_model_loaded(running: list[str]) -> str | None` (first id not starting with `vault/`, else `None`)
-  - CLI: `models` (table: card id, modes, in vault yes/no, size on disk, profiles using it); `serve` (generate `config.generated.yaml`, print served and skipped, then run `powershell -ExecutionPolicy Bypass -File scripts/start_llama_swap.ps1 -Config <generated>`); `up` (reminds "Open Docker Desktop first"; if llama-swap answers on 127.0.0.1:1234, read `/running`, and when `bench_model_loaded` returns an id, print a warning and ask `[y/N]` before going on; if it does not answer, start `serve` in a new console window and wait up to 60 s for it; if it answers without any `vault/` model in `/v1/models`, say it is running the bench config and must be restarted with `assistant serve`; then `docker compose --profile chat up -d`, start the tool servers as background processes, and `chat sync` when `OPENWEBUI_API_KEY` is set); `chat <profile>` (open `http://127.0.0.1:3000/?model=agent-<profile>` in the browser); `chat sync`.
+  - CLI: `models` (table: card id, modes, in vault yes/no, size on disk, profiles using it); `serve` (generate `config.generated.yaml`, print served and skipped, stop with a clear message if something already answers on 127.0.0.1:1234, then run `powershell -ExecutionPolicy Bypass -File scripts/start_llama_swap.ps1 -Config <generated>`); `up` (reminds "Open Docker Desktop first"; if llama-swap answers on 127.0.0.1:1234, read `/running`, and when `bench_model_loaded` returns an id, print a warning and ask `[y/N]` before going on; if it does not answer, start `serve` in a new console window and wait up to 60 s for it; if it answers without any `vault/` model in `/v1/models`, say it is running the bench config and must be restarted with `assistant serve`; then `docker compose --profile chat up -d`, start the `codex` and `offline-docs` tool servers (`web-search` only when a public profile lists it) each in its own console window so closing the window stops it, skipping any whose port already answers, and `chat sync` when `OPENWEBUI_API_KEY` is set); `chat <profile>` (open `http://127.0.0.1:3000/?model=agent-<profile>` in the browser); `chat sync`.
 
-compose service (pin the image to a release tag current at build time, not `main`):
+compose service (pinned to the release this plan was checked against):
 
 ```yaml
   open-webui:
-    image: ghcr.io/open-webui/open-webui:<pinned tag>
+    image: ghcr.io/open-webui/open-webui:v0.14.3
     container_name: open-webui
     profiles: ["chat"]
     ports:
@@ -322,7 +333,13 @@ compose service (pin the image to a release tag current at build time, not `main
       ANONYMIZED_TELEMETRY: "false"
       DO_NOT_TRACK: "true"
       SCARF_NO_ANALYTICS: "true"
-      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:-local-only-change-me}
+      ENABLE_VERSION_UPDATE_CHECK: "false"
+      ENABLE_COMMUNITY_SHARING: "false"
+      ENABLE_API_KEYS: "true"            # `assistant chat sync` uses one, from OPENWEBUI_API_KEY
+      CORS_ALLOW_ORIGIN: http://127.0.0.1:3000
+      # WEBUI_SECRET_KEY is left unset on purpose: the image makes a random one. A fixed default in this
+      # file would let anyone who read it forge a login.
+      TOOL_SERVER_CONNECTIONS: '[...]'   # JSON: the codex and offline-docs MCP servers; never web-search
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -340,7 +357,7 @@ plus a top-level `volumes: {open-webui: {}}`. The compose profile keeps `docker 
   - `test_up_asks_when_bench_model_loaded` (monkeypatched HTTP and `input → "n"`: returns non-zero and runs no docker command).
   - `test_compose_chat_profile_only` (parse `compose.yaml` text: the `open-webui` block contains `profiles: ["chat"]` and `127.0.0.1:3000:8080`; `searxng` and `kiwix` blocks have no `profiles`).
 - [ ] **Step 2:** Run; expected fail.
-- [ ] **Step 3:** Implement; add README section "Chat and code by hand" (install OpenCode, `pip install -e .[agents]`, `assistant vault add`, `assistant serve`, `assistant up`, first Open WebUI login makes the admin account, create its API key into the `OPENWEBUI_API_KEY` user env var, add the tool servers in Admin Settings → Integrations, `assistant code coder <repo> --task <name>`, merging is Van's step).
+- [ ] **Step 3:** Implement; add README section "Chat and code by hand" (install OpenCode, `pip install -e .[agents]`, `assistant vault add`, `assistant serve`, `assistant up`, first Open WebUI login makes the admin account, create its API key into the `OPENWEBUI_API_KEY` user env var, `assistant code coder <repo> --task <name>`, merging is Van's step).
 - [ ] **Step 4:** Run the whole suite once: `python -m pytest -q`; expected: all pass, no new skips other than the `mcp`/`sh` ones.
 - [ ] **Step 5:** Commit.
 
@@ -350,7 +367,7 @@ No model-written code runs in this task.
 
 - [ ] `opencode --version` and `docker --version`; record both in `agents/README.md`.
 - [ ] `python -m assistant models` lists both cards; with Van's own pick done (`vault import` of the Gemma GGUF, typed by Van), `python -m assistant serve` serves its modes and `curl http://127.0.0.1:1234/v1/models` lists `vault/gemma-4-e4b@general`.
-- [ ] Check `--reasoning-budget 0` is accepted by the installed llama.cpp build (b12292); if not, use the build's thinking-off flag and fix Task 2's mapping and test.
+- [ ] Check the installed llama.cpp build (b12292) accepts `--reasoning on|off`; check a codex search keeps the chat model loaded (`/running` lists both `vault/tools-embed` and the chat model).
 - [ ] `python -m assistant up`; Open WebUI at http://127.0.0.1:3000 reaches llama-swap through `host.docker.internal` (if it cannot reach a server bound to 127.0.0.1, stop and report; do not bind llama-swap to 0.0.0.0). Ask one question through the `chat` preset; record free RAM before and after Open WebUI starts.
 - [ ] `python -m assistant code reviewer <scratch repo> --task smoke-check`: OpenCode starts on `agent/reviewer/smoke-check`, the model answers "list the files", an edit request is refused by permissions, `git push` is denied, and a chained command such as `git diff && echo hi` still asks (if an allow pattern lets it through, drop the wildcard allows and report it).
 - [ ] Write results to `results/manual_model_runner_check_2026-12-<dd>.md`; commit.
