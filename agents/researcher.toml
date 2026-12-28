@@ -1,0 +1,11 @@
+# Looks things up in the codex and the offline copies. Cannot edit.
+name = "researcher"
+front_end = "chat"
+model = "gemma-4-e4b"
+mode = "think-general"
+prompt = "agents/prompts/researcher.md"
+rules = ["core", "research"]
+privacy = "private"
+tools = ["codex", "offline-docs"]
+[permissions]
+edit = "deny"

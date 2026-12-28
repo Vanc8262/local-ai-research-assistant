@@ -1,0 +1,13 @@
+# Writes code on its own branch, one branch per task.
+name = "coder"
+front_end = "opencode"
+model = "qwen3.5-9b"
+mode = "coding"                  # picks the model card's sampling for coding
+prompt = "agents/prompts/coder.md"
+rules = ["core", "coding"]
+privacy = "private"              # private = offline tools only
+tools = ["files", "git", "shell", "codex", "offline-docs"]
+[permissions]
+edit = "ask"
+web = "deny"
+bash = { "*" = "ask", "git status" = "allow", "git diff*" = "allow", "git push*" = "deny", "git merge*" = "deny", "git checkout main*" = "deny", "rm *" = "deny" }
