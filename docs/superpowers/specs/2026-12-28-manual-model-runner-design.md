@@ -120,7 +120,7 @@ mode = "coding"                  # picks the model card's sampling for coding
 prompt = "agents/prompts/coder.md"
 rules = ["core", "coding"]       # guideline files from agents/rules/ (section 8)
 privacy = "private"              # private = offline tools only
-tools = ["files", "git", "codex", "offline-docs"]
+tools = ["files", "git", "shell", "codex", "offline-docs"]
 [permissions]
 edit = "ask"
 web = "deny"
