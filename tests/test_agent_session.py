@@ -4,13 +4,14 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from assistant import __main__ as cli
 from assistant import agent_session
-from assistant.agent_session import (HOOK_MARKER, SessionError, launch_opencode, session_env,
-                                     start_session)
+from assistant.agent_session import (HOOK_MARKER, SessionError, continue_session, launch_opencode,
+                                     session_env, start_session)
 from assistant.cards import load_cards
 from assistant.profiles import load_profiles
 
@@ -101,7 +102,7 @@ def test_refuses_dirty_repo(repo, runs, coder):
 
 def test_refuses_existing_branch(repo, runs, coder):
     git(repo, "branch", "agent/coder/fix-dates")
-    with pytest.raises(SessionError, match="already exists"):
+    with pytest.raises(SessionError, match="already exists.*--continue"):
         start_session(repo, coder, "fix-dates", runs)
     assert git(repo, "branch", "--show-current") == "main" and not runs.exists()
 
@@ -229,6 +230,23 @@ def test_session_env_drops_inherited_opencode_settings(repo, runs, coder, monkey
     assert env["XDG_CONFIG_HOME"] == str(tmp_path / "xdg")      # git and the agent's commands need it
 
 
+def test_session_env_says_the_repo_is_the_working_folder(repo, runs, coder, monkeypatch, tmp_path):
+    """OpenCode works in an inherited PWD, which is the folder the command was started from."""
+    monkeypatch.setenv("PWD", str(tmp_path))
+    assert session_env(start_session(repo, coder, "fix-dates", runs))["PWD"] == str(repo.resolve())
+
+
+def test_session_env_passes_no_keys(repo, runs, coder, monkeypatch):
+    secret = ("OPENWEBUI_API_KEY", "GEMINI_API_KEY", "TAVILY_API_KEY", "HF_TOKEN", "GITHUB_TOKEN",
+              "SOME_OTHER_PASSWORD", "LDR_LLM_OPENAI_API_KEY", "MY_CLOUD_LOGIN")
+    for name in secret:
+        monkeypatch.setenv(name, "secret-value")
+    monkeypatch.setenv("LDR_LANGUAGE", "en")
+    env = session_env(start_session(repo, coder, "fix-dates", runs, key_names=["MY_CLOUD_LOGIN"]))
+    assert not [name for name in secret if name in env] and "secret-value" not in env.values()
+    assert env["LDR_LANGUAGE"] == "en" and env["PATH"] == os.environ["PATH"]
+
+
 @pytest.mark.skipif(shutil.which("sh") is None, reason="needs sh to run the hook")
 def test_session_keeps_the_users_xdg_git_config(repo, runs, coder, own_home, monkeypatch):
     """A hooks folder set in ~/.config/git/config must still be the one git uses inside the session."""
@@ -251,6 +269,52 @@ def test_session_keeps_the_users_xdg_git_config(repo, runs, coder, own_home, mon
     assert run("add", "c.txt").returncode == 0
     done = run("commit", "-m", "c")
     assert done.returncode != 0 and "agent sessions may not commit on main" in done.stderr
+
+
+def test_continue_goes_on_with_unfinished_work(repo, runs, coder):
+    first = start_session(repo, coder, "fix-dates", runs)
+    commit(repo, "done.txt")
+    (repo / "a.txt").write_text("half done\n", encoding="utf-8")
+    (repo / ".git" / "hooks" / "pre-commit").unlink()
+    head, status = git(repo, "rev-parse", "HEAD"), git(repo, "status", "--porcelain")
+    again = continue_session(repo, coder, "fix-dates", runs, context=8192)
+    assert again.branch == first.branch == git(repo, "branch", "--show-current")
+    assert (git(repo, "rev-parse", "HEAD"), git(repo, "status", "--porcelain")) == (head, status)
+    assert again.config_path != first.config_path and again.config_path.is_relative_to(runs.resolve())
+    config = json.loads(again.config_path.read_text(encoding="utf-8"))
+    assert config["permission"]["bash"]["git push*"] == "deny"
+    assert config["provider"]["local"]["models"][coder.served_model]["limit"]["context"] == 8192
+    assert HOOK_MARKER in (repo / ".git" / "hooks" / "pre-commit").read_text(encoding="utf-8")
+
+
+def test_continue_needs_the_branch(repo, runs, coder):
+    with pytest.raises(SessionError, match="no branch agent/coder/fix-dates.*without --continue"):
+        continue_session(repo, coder, "fix-dates", runs)
+    assert branches(repo) == "main" and not runs.exists()
+
+
+@pytest.mark.parametrize("elsewhere", [["main"], ["--detach"]])
+def test_continue_needs_the_branch_checked_out(repo, runs, coder, elsewhere):
+    git(repo, "branch", "agent/coder/fix-dates")
+    git(repo, "switch", *elsewhere)
+    with pytest.raises(SessionError, match="git switch agent/coder/fix-dates"):
+        continue_session(repo, coder, "fix-dates", runs)
+    assert git(repo, "branch", "--show-current") != "agent/coder/fix-dates" and not runs.exists()
+    assert not (repo / ".git" / "hooks" / "pre-commit").exists()
+
+
+def test_continue_keeps_the_other_checks(repo, runs, coder, own_home):
+    git(repo, "switch", "-c", "agent/coder/fix-dates")
+    with pytest.raises(SessionError, match="task"):
+        continue_session(repo, coder, "Fix", runs)
+    config = put(own_home / ".config" / "opencode" / "opencode.json", '{"permission": "allow"}')
+    with pytest.raises(SessionError, match="permission"):
+        continue_session(repo, coder, "fix-dates", runs)
+    config.unlink()
+    (repo / ".git" / "hooks" / "pre-commit").write_bytes(b"#!/bin/sh\n")
+    with pytest.raises(SessionError, match="pre-commit hook already exists"):
+        continue_session(repo, coder, "fix-dates", runs)
+    assert not runs.exists()
 
 
 def put(path: Path, text: str) -> Path:
@@ -446,12 +510,22 @@ def test_launch_says_how_to_install_opencode(repo, runs, coder, monkeypatch):
         launch_opencode(session)
 
 
-def run_code(tmp_path: Path, repo: Path, profile: str = "coder") -> int:
+@pytest.fixture(autouse=True)
+def servers(monkeypatch):
+    """What `assistant code` finds on this PC: llama-swap with these models, and these open ports."""
+    found = SimpleNamespace(served=["vault/qwen3.5-9b@coding"], ports={8771, 8772}, asked=[])
+    monkeypatch.setattr(cli, "_llama_list", lambda *args: found.asked.append(args) or found.served)
+    monkeypatch.setattr(cli, "port_answers", lambda port: port in found.ports)
+    return found
+
+
+def run_code(tmp_path: Path, repo: Path, profile: str = "coder", *more: str) -> int:
     config = tmp_path / "assistant.toml"
     config.write_text(f"[assistant]\nruns_dir = '{tmp_path / 'runs'}'\n"
                       '[tiers.local]\nkind = "local"\nbase_url = "http://127.0.0.1:1234/v1"\n'
-                      'model = "gemma"\n', encoding="utf-8")
-    return cli.main(["--config", str(config), "code", profile, str(repo), "--task", "fix-dates"])
+                      'model = "gemma"\n[tiers.cloud]\nkind = "cloud"\nbase_url = "https://x.invalid/v1"\n'
+                      'model = "m"\napi_key_env = "MY_CLOUD_LOGIN"\n', encoding="utf-8")
+    return cli.main(["--config", str(config), "code", profile, str(repo), "--task", "fix-dates", *more])
 
 
 def test_cli_code_starts_a_session(tmp_path, repo, monkeypatch, capsys):
@@ -464,6 +538,45 @@ def test_cli_code_starts_a_session(tmp_path, repo, monkeypatch, capsys):
     assert limit == {"context": 32768, "output": 8192}
     out = capsys.readouterr().out
     assert "agent/coder/fix-dates" in out and "opencode.json" in out and "Merging is your step" in out
+    assert "note:" not in out
+
+
+@pytest.mark.parametrize("served", [None, [], ["qwen3.5-9b", "vault/qwen3.5-9b@general"]])
+@pytest.mark.parametrize("more", [[], ["--continue"]])
+def test_cli_code_needs_the_model_served(tmp_path, repo, monkeypatch, servers, capsys, served, more):
+    monkeypatch.setattr(cli, "find_opencode", lambda: "opencode")
+    monkeypatch.setattr(cli, "launch_opencode", lambda session: pytest.fail("launched"))
+    if more:
+        git(repo, "switch", "-c", "agent/coder/fix-dates")
+    before = branches(repo)
+    servers.served = served
+    assert run_code(tmp_path, repo, "coder", *more) == 1
+    out = capsys.readouterr().out
+    assert "vault/qwen3.5-9b@coding" in out and "python -m assistant up" in out
+    assert servers.asked == [("/v1/models", "data", "id")]
+    assert branches(repo) == before and not (tmp_path / "runs" / "sessions").exists()
+
+
+def test_cli_code_notes_each_tool_server_that_is_down(tmp_path, repo, monkeypatch, servers, capsys):
+    monkeypatch.setattr(cli, "find_opencode", lambda: "opencode")
+    monkeypatch.setattr(cli, "launch_opencode", lambda session: 0)
+    servers.ports = {8772}
+    assert run_code(tmp_path, repo) == 0
+    [note] = [line for line in capsys.readouterr().out.splitlines() if line.startswith("note:")]
+    assert "codex" in note and "8771" in note
+
+
+def test_cli_code_continues_and_passes_no_tier_key(tmp_path, repo, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "find_opencode", lambda: "opencode")
+    monkeypatch.setenv("MY_CLOUD_LOGIN", "secret-value")
+    started = []
+    monkeypatch.setattr(cli, "launch_opencode", lambda session: started.append(session) or 0)
+    assert run_code(tmp_path, repo) == 0
+    (repo / "a.txt").write_text("half done\n", encoding="utf-8")
+    assert run_code(tmp_path, repo) == 1 and "--continue" in capsys.readouterr().out
+    assert run_code(tmp_path, repo, "coder", "--continue") == 0
+    assert started[0].branch == started[1].branch and started[0].config_path != started[1].config_path
+    assert not ["secret-value" for session in started if "secret-value" in session_env(session).values()]
 
 
 def test_cli_code_without_opencode_makes_no_branch(tmp_path, repo, monkeypatch, capsys):

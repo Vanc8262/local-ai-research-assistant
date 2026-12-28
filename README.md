@@ -282,12 +282,19 @@ Run any model in the [vault](#model-vault) yourself, through an agent profile in
 
 **Once**
 
-1. Install the tool servers and OpenCode: `pip install -e ".[agents]"` and `npm i -g opencode-ai`.
-2. Add the models the starter profiles use, unless the vault has them (`python -m assistant models` shows that). Each command shows what it will download and asks first:
+1. Set up the [model server](#model-server) if it is not there yet: llama.cpp, llama-swap and the model files in `D:\models`.
+2. Install the tool servers and OpenCode: `pip install -e ".[agents]"` and `npm i -g opencode-ai`.
+3. Add the models the starter profiles use, unless the vault has them (`python -m assistant models` shows that). Each command shows what it will download and asks first:
 
 ```powershell
 python -m assistant vault add google/gemma-4-E4B-it-qat-q4_0-gguf --include "*q4_0-it.gguf" --why "chat by hand"
 python -m assistant vault add lmstudio-community/Qwen3.5-9B-GGUF --include "*Q4_K_M.gguf" --why "coding by hand"
+```
+
+A model that is already in `D:\models` can be copied into the vault instead of downloaded again. `--name` must be the `vault` name in the model's card, here `model_cards/gemma-4-e4b.toml`:
+
+```powershell
+python -m assistant vault import D:\models\google\gemma-4-E4B-it-qat-q4_0-gguf --name google/gemma-4-E4B-it-qat-q4_0-gguf --license apache-2.0 --why "chat by hand"
 ```
 
 The vault keeps one entry per repo, so another quant of the same repo cannot be added beside it.
@@ -297,11 +304,15 @@ The vault keeps one entry per repo, so another quant of the same repo cannot be 
 1. Close the bench's llama-swap window, if one is open, and open Docker Desktop.
 2. `python -m assistant up`. It starts llama-swap with the vault models (`assistant serve` alone does only this), the chat page and the tool servers, each server in its own window. It asks first if a bench model is loaded.
 
+The first `up` downloads the chat page's Docker image, which is several GB, so give it time. It also says that the codex server did not start if there is no codex index yet. Building the index needs llama-swap, so leave its window open, run `python -m assistant codex index` once, then `up` again.
+
 **First time in the chat page**
 
 1. Open http://127.0.0.1:3000. The first account you make there is the admin account.
 2. Create an API key under Settings > Account > API keys. Save it as the user environment variable `OPENWEBUI_API_KEY` (Windows search: "Edit environment variables for your account"), never in a file. Typing it into a PowerShell command would leave it in the history file.
 3. Open a new terminal and run `python -m assistant chat sync`. It makes one preset per chat profile, and `up` does the same from now on. Run it again after changing a profile.
+
+Open WebUI's own tools are off, because one of them runs code the model writes. Leave "Builtin Tools" off when you edit a model there. It stores most settings from `compose.yaml` in its database at the first start (the tool servers, the embedding model for attached files, the default for its own tools), so a later change to those in `compose.yaml` does nothing: change them in its admin settings.
 
 **Chat and code**
 
@@ -310,11 +321,11 @@ python -m assistant chat researcher                             # opens the chat
 python -m assistant code coder D:\repos\myproject --task fix-dates   # OpenCode on branch agent/coder/fix-dates
 ```
 
-A coding session works only on its own branch. Reviewing and merging it is your step. The codex tool needs its index once (`python -m assistant codex index`), and the offline docs need the [offline copies](#web-search-without-a-search-api).
+A coding session works only on its own branch. Reviewing and merging it is your step. To go on with a task later, run the same command with `--continue`. Do not reopen it with plain `opencode`: that has none of the profile's rules. The offline docs need the [offline copies](#web-search-without-a-search-api).
 
 **Privacy and web search.** The starter profiles are private and use only the codex and the offline copies. The chat page has no web search. A public OpenCode profile that lists `web-search` searches the web the same way [daily research](#search) does, and spends Tavily credits when a public search comes back thin.
 
-**Stop everything:** close the llama-swap and tool server windows, then `docker compose --profile chat down` (this also stops SearXNG and Kiwix). Your chats are kept.
+**Stop everything:** close the llama-swap and tool server windows, then `docker compose --profile chat down` (this also stops SearXNG and Kiwix). Your chats are kept. Do this before a bench run: the chat page and the small embedding model (`vault/tools-embed`) take RAM that the bench measures. Then start what the bench needs again: `docker compose up -d` and `scripts\start_llama_swap.ps1`.
 
 ## Stage 0 results
 

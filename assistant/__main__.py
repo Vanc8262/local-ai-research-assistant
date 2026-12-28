@@ -54,8 +54,9 @@
     python -m assistant vault sync [--only NAME ...]        store the picked models, nothing else; draft their cards
     python -m assistant vault list|verify [NAME ...]        the stored models, and a re-hash of their files
     python -m assistant vault scan <file>                   check one weight file before loading it
-    python -m assistant code <profile> <repo> --task SLUG [--main main]
-                                                            a coding session in OpenCode on a new branch
+    python -m assistant code <profile> <repo> --task SLUG [--main main] [--continue]
+                                                            a coding session in OpenCode on a new branch;
+                                                            --continue: on the task's branch, as you left it
     python -m assistant models                              model cards, what the vault holds, who uses them
     python -m assistant serve                               llama-swap with the vault models added
     python -m assistant up                                  serve, the chat page and the tool servers
@@ -87,7 +88,7 @@ from pathlib import Path, PurePosixPath
 
 import httpx
 
-from .agent_session import SessionError, find_opencode, launch_opencode, start_session
+from .agent_session import SessionError, continue_session, find_opencode, launch_opencode, start_session
 from .agent_tools import not_ready
 from .codex import CatalogError, build_index, fetch, load_catalog, read_manifest
 from .cards import VAULT_RE, CardError, draft_card, load_cards
@@ -100,7 +101,7 @@ from .fit import fetch_llama_swap_log, parse_offload
 from .gateway import Gateway, PrivacyError, TierNotReady
 from .profiles import TOOL_PORTS, ProfileError, load_profiles
 from .proxy import Proxy, make_server
-from .research import SEARCH_TOOLS, run_research
+from .research import SEARCH_TOOLS, run_research, tier_key_names
 from .runlog import RunLog, new_run_id, read_run
 from .search import SearchError, search
 from .repair import RepairError, repair_run
@@ -1920,6 +1921,18 @@ def cmd_vault(settings, args) -> int:
     return 0 if all(r.ok for r in results) else 1
 
 
+def _check_served(profile) -> None:
+    """SessionError unless llama-swap serves the profile's model. Loads nothing."""
+    served = _llama_list("/v1/models", "data", "id")
+    if served is None:
+        raise SessionError(f"llama-swap does not answer on 127.0.0.1:{LLAMA_PORT}, so {profile.served_model} "
+                           "cannot run; start it with: python -m assistant up")
+    if profile.served_model not in served:
+        raise SessionError(f"llama-swap does not serve {profile.served_model}. If python -m assistant models "
+                           "shows its card in the vault, close the llama-swap window and run: "
+                           "python -m assistant up")
+
+
 def cmd_code(settings, args) -> int:
     try:
         cards = load_cards(REPO_ROOT / "model_cards")
@@ -1934,10 +1947,18 @@ def cmd_code(settings, args) -> int:
         print(f"not started: {args.profile}: {problem}. Profiles for coding sessions: {usable}")
         return 1
     try:
-        find_opencode()          # before the branch is made, so a missing install leaves the repo alone
+        # Before the branch is made, so a missing install or model leaves the repo alone.
+        find_opencode()
+        _check_served(profile)
+        for tool in profile.tools:
+            if tool in TOOL_PORTS and not port_answers(TOOL_PORTS[tool]):
+                print(f"note: the {tool} tool server does not answer on port {TOOL_PORTS[tool]}, so the agent "
+                      "cannot use it. python -m assistant up starts it.")
         # A relative runs_dir is taken from this project, not from the folder the command runs in.
-        session = start_session(Path(args.repo), profile, args.task, REPO_ROOT / settings.runs_dir,
-                                main=args.main, context=cards[profile.model].context)
+        where = (Path(args.repo), profile, args.task, REPO_ROOT / settings.runs_dir)
+        options = {"context": cards[profile.model].context, "key_names": tier_key_names(settings)}
+        session = (continue_session(*where, **options) if args.resume
+                   else start_session(*where, main=args.main, **options))
         print(f"Branch: {session.branch} (in {session.repo})\nConfig: {session.config_path}\n"
               "The work stays on this branch. Merging is your step.", flush=True)
         return launch_opencode(session)
@@ -2411,6 +2432,8 @@ def main(argv: list[str] | None = None) -> int:
     code.add_argument("repo", help="the git repository to work in")
     code.add_argument("--task", required=True, help="a short name for the branch, such as fix-dates")
     code.add_argument("--main", default="main", help="the branch to start from (default: main)")
+    code.add_argument("--continue", dest="resume", action="store_true",
+                      help="go on with the task's branch, which must be checked out; unfinished work may be there")
     sub.add_parser("models", help="the model cards, whether the vault holds them and which agents use them")
     sub.add_parser("serve", help="start llama-swap with the vault models added to the bench config")
     sub.add_parser("up", help="start llama-swap, the chat page and the tool servers")

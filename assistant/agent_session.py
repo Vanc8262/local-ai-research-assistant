@@ -11,12 +11,14 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .opencode_cfg import render_opencode
 from .profiles import Profile
+from .research import is_secret
 
 TASK_RE = re.compile(r"[a-z0-9][a-z0-9-]{1,40}")
 FETCH_TIMEOUT_S = 60
@@ -54,6 +56,7 @@ class Session:
     repo: Path
     branch: str
     config_path: Path
+    key_names: tuple[str, ...] = ()     # variables session_env drops beside the known keys
 
 
 def _run_git(repo: Path, *args: str, **options) -> subprocess.CompletedProcess:
@@ -206,19 +209,16 @@ def _start_point(repo: Path, main: str) -> str:
 
 
 def start_session(repo: Path, profile: Profile, task: str, runs_dir: Path, main: str = "main", *,
-                  context: int | None = None) -> Session:
-    """Make branch agent/<profile>/<task> from `main`, install the commit guard, write the config."""
-    repo = _work_tree(Path(repo).resolve())
-    if _run_git(repo, "rev-parse", "--verify", "--quiet", "HEAD").returncode:
-        raise SessionError(f"{repo} has no commits yet; make a first commit, then start again")
+                  context: int | None = None, key_names: Iterable[str] = ()) -> Session:
+    """Make branch agent/<profile>/<task> from `main`, install the commit guard, write the config.
+    `key_names`: variables that hold keys under names of their own, which OpenCode must not see."""
+    repo, branch = _task_branch(repo, profile, task)
+    if _has_ref(repo, f"refs/heads/{branch}"):
+        raise SessionError(f"branch {branch} already exists; pick another task name, or go on with that "
+                           f"branch: git switch {branch}, then add --continue to this command")
     # --untracked-files: a repo's own settings must not hide new files from this check.
     if _git_out(repo, "status", "--porcelain", "--untracked-files=normal"):
         raise SessionError(f"{repo} has uncommitted changes; commit or stash them first")
-    if not TASK_RE.fullmatch(task):
-        raise SessionError(f"task {task!r} must be 2 to 41 of a-z, 0-9 and '-', starting with a letter or digit")
-    branch = f"agent/{profile.name}/{task}"
-    if _has_ref(repo, f"refs/heads/{branch}"):
-        raise SessionError(f"branch {branch} already exists; pick another task name")
     hook = _hook_path(repo)
     _check_global_config()
     # With refs/heads/ in front, a name starting with '-' or holding '~' or '^' cannot pass as a branch.
@@ -232,30 +232,71 @@ def start_session(repo: Path, profile: Profile, task: str, runs_dir: Path, main:
         made = f" The branch {branch} was made; nothing was deleted." if _has_ref(repo, f"refs/heads/{branch}") else ""
         raise SessionError(f"git switch failed: {switched.stderr.strip()}{made}")
     try:
-        hook.parent.mkdir(parents=True, exist_ok=True)
-        hook.write_bytes(HOOK.encode("utf-8"))     # bytes: sh needs LF line ends, on Windows too
-        hook.chmod(0o755)
-        # Looked for after the switch: the new branch's copy is the one that counts.
-        notes = [repo / "AGENTS.md"] if (repo / "AGENTS.md").is_file() else []
-        config = render_opencode(profile, [profile.prompt, *profile.rules, *notes], context=context)
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        config_path = sessions / f"{stamp}-{profile.name}-{task}" / "opencode.json"
-        config_path.parent.mkdir(parents=True)
-        config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+        config_path = _set_up(repo, profile, task, hook, sessions, context)
     except OSError as exc:
         raise SessionError(f"the branch {branch} was made and is checked out, but the session could not be "
                            f"set up: {exc}. Nothing was deleted.") from None
-    return Session(repo, branch, config_path)
+    return Session(repo, branch, config_path, tuple(key_names))
+
+
+def continue_session(repo: Path, profile: Profile, task: str, runs_dir: Path, *,
+                     context: int | None = None, key_names: Iterable[str] = ()) -> Session:
+    """Another session on a task's branch, which must be checked out already. Unfinished work may be
+    there; git is only read. The config is written again, so the profile's rules hold as they are now."""
+    repo, branch = _task_branch(repo, profile, task)
+    if not _has_ref(repo, f"refs/heads/{branch}"):
+        raise SessionError(f"there is no branch {branch} in {repo}; start the task without --continue")
+    if _run_git(repo, "symbolic-ref", "--quiet", "HEAD").stdout.strip() != f"refs/heads/{branch}":
+        raise SessionError(f"{branch} is not checked out in {repo}; run git switch {branch} there, "
+                           "then start again")
+    hook = _hook_path(repo)
+    _check_global_config()
+    sessions = _sessions_folder(repo, runs_dir)
+    try:
+        config_path = _set_up(repo, profile, task, hook, sessions, context)
+    except OSError as exc:
+        raise SessionError(f"the session could not be set up: {exc}. The branch {branch} was not "
+                           "changed.") from None
+    return Session(repo, branch, config_path, tuple(key_names))
+
+
+def _task_branch(repo: Path, profile: Profile, task: str) -> tuple[Path, str]:
+    """The repo's top folder and the branch for `task`, which need not exist yet."""
+    repo = _work_tree(Path(repo).resolve())
+    if _run_git(repo, "rev-parse", "--verify", "--quiet", "HEAD").returncode:
+        raise SessionError(f"{repo} has no commits yet; make a first commit, then start again")
+    if not TASK_RE.fullmatch(task):
+        raise SessionError(f"task {task!r} must be 2 to 41 of a-z, 0-9 and '-', starting with a letter or digit")
+    return repo, f"agent/{profile.name}/{task}"
+
+
+def _set_up(repo: Path, profile: Profile, task: str, hook: Path, sessions: Path, context: int | None) -> Path:
+    """Install the commit guard and write this session's config; the config's path."""
+    hook.parent.mkdir(parents=True, exist_ok=True)
+    hook.write_bytes(HOOK.encode("utf-8"))     # bytes: sh needs LF line ends, on Windows too
+    hook.chmod(0o755)
+    # Looked for with the branch checked out: its copy is the one that counts.
+    notes = [repo / "AGENTS.md"] if (repo / "AGENTS.md").is_file() else []
+    config = render_opencode(profile, [profile.prompt, *profile.rules, *notes], context=context)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    config_path = sessions / f"{stamp}-{profile.name}-{task}" / "opencode.json"
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    return config_path
 
 
 def session_env(session: Session) -> dict[str, str]:
     """The environment OpenCode runs in. A repo's own opencode.json is merged last and could allow
     `git push*` or turn sharing on, so project config is off and our config is also passed inline.
     XDG_CONFIG_HOME stays the user's: git reads its hooks path and ignore rules from there, so the
-    global OpenCode config is checked by start_session instead."""
+    global OpenCode config is checked at the start instead. No key goes in: the model is local, and the
+    agent's shell commands could read it."""
     env = {name: value for name, value in os.environ.items()
-           if not name.upper().startswith("OPENCODE_") or name.upper() in KEPT_ENV}
+           if name.upper() in KEPT_ENV
+           or not (name.upper().startswith("OPENCODE_") or is_secret(name, session.key_names))}
     env.update({
+        # OpenCode works in an inherited PWD (Git Bash, Linux), whatever folder it is started in.
+        "PWD": str(session.repo),
         "OPENCODE_CONFIG": session.config_path.as_posix(),
         "OPENCODE_CONFIG_CONTENT": session.config_path.read_text(encoding="utf-8"),
         "OPENCODE_DISABLE_PROJECT_CONFIG": "1",

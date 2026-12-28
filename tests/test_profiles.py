@@ -46,15 +46,18 @@ def test_starter_permissions(cards):
     assert coder.tools == ("files", "git", "shell", "codex", "offline-docs")
     assert coder.edit == "ask"
     assert coder.bash["*"] == "ask"
-    assert coder.bash["git status"] == coder.bash["git diff"] == coder.bash["git diff *"] == "allow"
-    assert "git diff*" not in coder.bash       # that also matches git difftool -x, which runs anything
     assert coder.bash["rm *"] == "deny"
     assert profiles["chat"].tools == ()
     assert profiles["researcher"].edit == profiles["reviewer"].edit == "deny"
     reviewer = profiles["reviewer"].bash
-    assert all(reviewer[p] == "allow" for p in ("git diff", "git diff *", "git log", "git log *"))
-    assert "git diff*" not in reviewer and "git log*" not in reviewer
     assert reviewer["python -m pytest*"] == "ask"
+
+    # Exact commands only: a wildcard also matches `> file` and `--no-index a /etc/x`.
+    def allowed(name):
+        return [pattern for pattern, action in profiles[name].bash.items() if action == "allow"]
+    assert allowed("coder") == ["git status", "git diff"]
+    assert allowed("reviewer") == ["git status", "git diff", "git diff --stat", "git diff --cached",
+                                   "git log --oneline -20"]
 
 
 def test_private_is_default(tmp_path, cards):
@@ -89,8 +92,31 @@ def test_forced_denies_override_profile(tmp_path, cards, front_end):
     assert bash["git push*"] == "deny"
     assert all(bash[pattern] == "deny" for pattern in FORCED_DENY)
     assert list(bash)[0] == "*"
-    assert list(bash)[1] == "git log *"
+    assert list(bash)[1:3] == ["git log *", "git log *>*"] and bash["git log *>*"] == "ask"
     assert tuple(bash)[-len(FORCED_DENY):] == FORCED_DENY
+
+
+@pytest.mark.parametrize("front_end", ["opencode", "aider"])
+def test_a_wildcard_allow_still_asks_before_writing_a_file(tmp_path, cards, front_end):
+    """`git diff > out.txt` matches `git diff *`, so it would write a file unasked even with edit = "deny"."""
+    folder = _agents(tmp_path, f'front_end = "{front_end}"', permissions=(
+        'bash = { "git status" = "allow", "git diff *" = "allow", "npm run *" = "ask", "git log -?" = "allow", '
+        '"git log -p*" = "deny" }'))
+    bash = load_profiles(folder, cards)["demo"].bash
+    assert list(bash.items())[:-len(FORCED_DENY)] == [
+        ("*", "ask"), ("git status", "allow"), ("git diff *", "allow"), ("git diff *>*", "ask"),
+        ("npm run *", "ask"), ("git log -?", "allow"), ("git log -?>*", "ask"), ("git log -p*", "deny")]
+
+
+@pytest.mark.parametrize("bash, action", [
+    ('"git diff *" = "allow", "git diff *>*" = "deny"', "deny"),      # written after it: the profile's own wins
+    ('"git diff *>*" = "deny", "git diff *" = "allow"', "ask"),       # written before it: the allow would have won
+])
+def test_a_profiles_own_redirect_pattern_keeps_its_order(tmp_path, cards, bash, action):
+    folder = _agents(tmp_path, 'front_end = "opencode"', permissions=f"bash = {{ {bash} }}")
+    loaded = load_profiles(folder, cards)["demo"].bash
+    assert loaded["git diff *>*"] == action
+    assert list(loaded).index("git diff *>*") == list(loaded).index("git diff *") + 1
 
 
 def test_catch_all_is_added_when_missing(tmp_path, cards):

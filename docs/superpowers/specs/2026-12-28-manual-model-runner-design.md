@@ -124,7 +124,7 @@ tools = ["files", "git", "shell", "codex", "offline-docs"]
 [permissions]
 edit = "ask"
 web = "deny"
-bash = { "*" = "ask", "git status" = "allow", "git diff" = "allow", "git diff *" = "allow", "git push*" = "deny", "git merge*" = "deny", "git checkout main*" = "deny", "rm *" = "deny" }
+bash = { "*" = "ask", "git status" = "allow", "git diff" = "allow", "git push*" = "deny", "git merge*" = "deny", "git checkout main*" = "deny", "rm *" = "deny" }
 ```
 
 Starter profiles: `chat` (plain questions, no tools), `researcher` (codex and offline docs, read-only), `coder` (above), `reviewer` (reads code and runs tests, can’t edit). Copy one to make a new agent. Any model card can be named in any profile, so trying a new model is a one-line change.

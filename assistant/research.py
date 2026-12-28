@@ -20,7 +20,7 @@ import re
 import subprocess
 import time
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -51,17 +51,28 @@ CLOUD_SEARCH = {"tavily": "TAVILY_API_KEY"}
 # Keys the assistant reads, which LDR (third-party code) never needs: its model calls go
 # through the gateway proxy, and a public run hands it the Tavily key in the job itself.
 KNOWN_SECRETS = ("TAVILY_API_KEY", "HF_TOKEN", "GITHUB_TOKEN", "OPENALEX_API_KEY", "STACKEXCHANGE_KEY",
-                 "GEMINI_API_KEY", "BENCH_API_KEY")
+                 "GEMINI_API_KEY", "BENCH_API_KEY", "OPENWEBUI_API_KEY")
 SECRET_SUFFIXES = ("_KEY", "_TOKEN", "_SECRET", "_PASSWORD")
+
+
+def tier_key_names(settings: Settings) -> set[str]:
+    """The variables the tiers read their keys from, which can have any name."""
+    return {t.api_key_env for t in settings.tiers.values() if t.api_key_env}
+
+
+def is_secret(name: str, key_names: Iterable[str]) -> bool:
+    """Whether an environment variable holds a key or token, by its name."""
+    name = name.upper()
+    return name in KNOWN_SECRETS or name in {n.upper() for n in key_names} or name.endswith(SECRET_SUFFIXES)
 
 
 def ldr_env(settings: Settings, environ=None) -> dict:
     """The environment for the LDR subprocess: this one, minus every key and token. Names
     LDR itself reads (LDR_*) stay."""
     environ = os.environ if environ is None else environ
-    secrets = set(KNOWN_SECRETS) | {t.api_key_env for t in settings.tiers.values() if t.api_key_env}
+    key_names = tier_key_names(settings)
     return {name: value for name, value in environ.items()
-            if name.startswith("LDR_") or not (name.upper() in secrets or name.upper().endswith(SECRET_SUFFIXES))}
+            if name.startswith("LDR_") or not is_secret(name, key_names)}
 
 
 @dataclass

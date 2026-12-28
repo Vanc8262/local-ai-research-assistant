@@ -80,6 +80,19 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8-sig").strip()
 
 
+def _ask_before_redirects(bash: dict[str, str]) -> dict[str, str]:
+    """`git diff > out.txt` matches `git diff *` and writes a file, even with edit = "deny". So each
+    wildcard allow is followed by the same pattern with `>*`, which asks."""
+    ordered: dict[str, str] = {}
+    for pattern, action in bash.items():
+        ordered.pop(pattern, None)          # the profile's own `>*` pattern keeps its own place
+        ordered[pattern] = action
+        if action == "allow" and re.search(r"[*?]", pattern):
+            ordered.pop(f"{pattern}>*", None)
+            ordered[f"{pattern}>*"] = "ask"
+    return ordered
+
+
 def _parse(raw: dict, path: Path, folder: Path, cards: dict[str, ModelCard]) -> Profile:
     def require(ok: bool, problem: str) -> None:
         if not ok:
@@ -167,6 +180,7 @@ def _parse(raw: dict, path: Path, folder: Path, cards: dict[str, ModelCard]) -> 
                     or bool(NARROW_ALLOW_RE.match(re.split(r"[*?]", pattern)[0])),
                     f'bash {pattern!r} = "allow" is too broad; use "ask", or name the command and '
                     "subcommand before the wildcard, such as 'git diff *'")
+        bash = _ask_before_redirects(bash)
         bash.update(dict.fromkeys(FORCED_DENY, "deny"))
 
     return Profile(name, front_end, model, mode, prompt, tuple(rules), privacy, tuple(tools), edit, web, bash)
