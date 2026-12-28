@@ -8,6 +8,7 @@ import pytest
 
 from assistant import webui
 from assistant.profiles import TOOL_PORTS, Profile
+from assistant.swapgen import EMBED_ID
 
 ROOT = Path(__file__).resolve().parent.parent
 KEY = "sk-secret-123"
@@ -56,6 +57,24 @@ def test_preset_public_has_no_web_search_either(tmp_path):
     assert webui.preset_payload(public)["meta"]["toolIds"] == []
     note = webui.web_search_note([public])
     assert "OpenCode" in note and "research --public" in note and "chat" in note and "\n" not in note
+
+
+def test_preset_turns_open_webuis_own_tools_off(tmp_path):
+    """They are on when nothing is said, and one of them runs model-written Python on the server."""
+    assert webui.preset_payload(profile(tmp_path))["meta"]["capabilities"] == {"builtin_tools": False}
+
+
+@pytest.mark.parametrize("before, after", [
+    ({"vision": True, "builtin_tools": True, "citations": False},
+     {"vision": True, "builtin_tools": False, "citations": False}),
+    ({"vision": False}, {"vision": False, "builtin_tools": False}),
+    (None, {"builtin_tools": False}),
+])
+def test_an_update_turns_them_off_and_keeps_the_other_capabilities(tmp_path, before, after):
+    server = Server({"agent-chat": {"id": "agent-chat", "params": {}, "meta": {"capabilities": before}}})
+    server.sync([profile(tmp_path)])
+    [(_, body)] = server.posted()
+    assert body["meta"]["capabilities"] == after
 
 
 def test_no_web_search_note_without_a_public_chat_profile_that_lists_it(tmp_path):
@@ -160,3 +179,23 @@ def test_compose_connects_the_local_tool_servers_and_never_web_search():
         assert c["type"] == "mcp" and c["auth_type"] == "none" and c["config"]["enable"] is True
         assert c["config"]["access_grants"] == [{"principal_type": "user", "principal_id": "*",
                                                  "permission": "read"}]
+
+
+def setting(name: str) -> str:
+    """One environment value of the chat page, without its quotes."""
+    [value] = re.findall(rf"^      {name}: (.*)$", services()["open-webui"], flags=re.MULTILINE)
+    return re.sub(r"\s+#.*$", "", value).strip("'\"")
+
+
+def test_compose_turns_off_what_runs_code_on_the_server():
+    assert json.loads(setting("DEFAULT_MODEL_METADATA")) == {"capabilities": {"builtin_tools": False}}
+    for name in ("ENABLE_TOOLS", "ENABLE_FUNCTIONS", "ENABLE_AUTOMATIONS"):
+        assert setting(name) == "false"
+    # Either would take the codex and offline-docs servers away too.
+    assert not re.search(r"^ +ENABLE_(PLUGINS|TOOL_SERVERS):", services()["open-webui"], flags=re.MULTILINE)
+
+
+def test_compose_embeds_through_llama_swap():
+    """Otherwise Open WebUI downloads an embedding model and loads it inside its 1 GB."""
+    assert setting("RAG_EMBEDDING_ENGINE") == "openai"
+    assert setting("RAG_EMBEDDING_MODEL") == EMBED_ID

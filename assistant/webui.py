@@ -8,6 +8,10 @@ Open WebUI 0.14.3's models API, checked against its source (routers/models.py):
 An update replaces params and meta whole, so it starts from the preset as it is now and changes
 only what comes from the profile. What was set in Open WebUI beside that stays.
 
+Open WebUI's own tools are turned off in every preset. They are on by default, an admin passes every
+permission check, and one of them (manage_tool) runs model-written Python on the server. The tool
+servers a preset lists do not depend on that setting.
+
 Web search is never given to a preset. A tool server connected to Open WebUI is global, so a
 private chat could switch it on.
 """
@@ -35,7 +39,8 @@ def preset_payload(profile: Profile) -> dict:
     return {"id": preset_id(profile.name), "name": f"{profile.name} ({profile.served_model})",
             "base_model_id": profile.served_model, "params": {"system": system_prompt(profile)},
             "meta": {"description": f"The {profile.name} agent ({profile.privacy}), {with_tools}.",
-                     "toolIds": [f"server:mcp:{tool}" for tool in tools]}}
+                     "toolIds": [f"server:mcp:{tool}" for tool in tools],
+                     "capabilities": {"builtin_tools": False}}}
 
 
 def web_search_note(profiles: list[Profile]) -> str | None:
@@ -68,8 +73,10 @@ def _sync(api: str, headers: dict, profile: Profile, client: httpx.Client) -> st
     if found.get("write_access") is False:
         # Open WebUI hides the params from a reader, so merging would start from nothing.
         raise WebUIError(f"{name}: this API key's user may not change the preset; use the admin account's key")
+    meta = found.get("meta") or {}
+    capabilities = {**(meta.get("capabilities") or {}), **wanted["meta"]["capabilities"]}
     body = {**wanted, "params": {**(found.get("params") or {}), **wanted["params"]},
-            "meta": {**(found.get("meta") or {}), **wanted["meta"]}}
+            "meta": {**meta, **wanted["meta"], "capabilities": capabilities}}
     _send(client, "POST", f"{api}/model/update", name, headers=headers, json=body)
     return f"updated {name}"
 
