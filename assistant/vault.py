@@ -62,6 +62,10 @@ class VaultError(ValueError):
     """Something the vault refuses to store or cannot do."""
 
 
+class NoWeights(VaultError):
+    """A folder to import that yields no weight file."""
+
+
 @dataclass
 class FileCheck:
     path: str                       # relative to the model's folder
@@ -341,7 +345,7 @@ def _select_folder(source: Path) -> tuple[list[tuple[str, Path]], list[FileCheck
         else:
             files.append((rel, path))
     if not any(classify(rel) == "weight" for rel, _ in files):
-        raise VaultError(f"{source}: no safetensors or GGUF weights to import")
+        raise NoWeights(f"{source}: no safetensors or GGUF weights to import")
     return files, left_out
 
 
@@ -472,7 +476,7 @@ def import_local(vault_dir: str | Path, source: str | Path, name: str, log: RunL
         log.step("vault", action="import", model=name, file=rel, outcome="imported",
                  bytes=dest.stat().st_size, sha256=digest)
     if not any(classify(f.path) == "weight" and f.outcome == "imported" for f in result.files):
-        raise VaultError(f"{source}: no safetensors or GGUF weights to import")
+        raise NoWeights(f"{source}: no safetensors or GGUF weights to import")
     if result.ok:
         manifest = read_manifest(vault_dir)
         manifest["models"][name] = entry
@@ -680,7 +684,12 @@ def sync(vault_dir: str | Path, picks: list[Pick], log: RunLog, *, only: list[st
             result = add(vault_dir, pick.name, log, revision=pick.revision, include=pick.include or None,
                          transport=transport)
         else:
-            result = import_local(vault_dir, pick.path, pick.name, log, license_=pick.license)
+            try:
+                result = import_local(vault_dir, pick.path, pick.name, log, license_=pick.license)
+            except NoWeights as exc:     # a failed pick, so the ones after it are still stored
+                log.step("vault", action="import", model=pick.name, outcome="refused", detail=str(exc))
+                result = AddResult(name=pick.name, license=pick.license,
+                                   files=[FileCheck(pick.path, "refused", str(exc))])
         if result.ok:
             manifest = read_manifest(vault_dir)
             manifest["models"][pick.name]["why"] = pick.why

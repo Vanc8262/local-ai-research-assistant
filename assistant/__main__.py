@@ -1753,9 +1753,31 @@ def _hand_pick(args, root: Path) -> tuple[vault.Pick, str]:
     return pick, "\n".join(lines)
 
 
+def _read_card(path: Path) -> dict:
+    """A card's keys, or {} if it cannot be read, so one broken card stops nothing."""
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError):
+        return {}
+
+
 def _write_card(root: Path, name: str) -> None:
-    """A draft model card for a stored model. An existing card is never touched."""
+    """A draft model card for a stored model, unless a card already names it. An existing
+    card is never touched."""
     stored = vault.read_manifest(root)["models"].get(name, {}).get("files", {})
+    # By the model a card names, not its file name: a hand-written card can have any id.
+    naming = []
+    for path in sorted((REPO_ROOT / "model_cards").glob("*.toml")):
+        card = _read_card(path)
+        if str(card.get("vault", "")).casefold() == name.casefold():
+            naming.append((path, str(card.get("file", ""))))
+    if naming:
+        path, file = next((c for c in naming if c[1] in stored), naming[0])
+        print(f"{path} is already the card for {name}, so no new card was written.")
+        if file not in stored:
+            print(f"Its file, {vault.printable(file) or '(none)'}, is not among the stored files, so the model "
+                  "is not served until the card names a stored one.")
+        return
     gguf = next((f for f in sorted(stored) if f.endswith(".gguf") and "/" not in f
                  and not f.lower().startswith("mmproj") and "mtp-only" not in f.lower()), None)
     card_id = vault.card_slug(name)
@@ -1765,11 +1787,8 @@ def _write_card(root: Path, name: str) -> None:
         return
     path = REPO_ROOT / "model_cards" / f"{card_id}.toml"
     if path.exists():
-        try:
-            other = str(tomllib.loads(path.read_text(encoding="utf-8-sig")).get("vault", ""))
-        except (ValueError, OSError):       # an unreadable card is still left as is
-            other = ""
-        if other and other.casefold() != name.casefold():
+        other = str(_read_card(path).get("vault", ""))
+        if other:
             print(f"{path} is the card for {vault.printable(other)}, so it was left as is. {name} has no model "
                   "card yet; write one under another file name.")
         else:
@@ -1797,22 +1816,30 @@ def _vault_by_hand(settings, args) -> int:
     print(f"Added {pick.name} to {args.picks}.")
     rerun = (f"The pick stays in {args.picks}. No model card was written. To try the download again, which also "
              f"writes the card: python -m assistant vault sync --only {pick.name}")
+
+    def after_failure() -> str:
+        if pick.name not in vault.read_manifest(root)["models"]:
+            return rerun
+        # sync skips a stored model, so a rerun would not write the card.
+        return (f"The files are stored and the pick is in {args.picks}. If model_cards has no card for "
+                f"{pick.name}, write one by hand: vault sync will not.")
+
     log = RunLog(settings.runs_dir, task=f"vault {args.action} into {root}")
     try:
         results = vault.sync(root, vault.load_picks(args.picks), log, only=[pick.name])
+        _print_results(results)
+        if not all(r.ok for r in results):
+            print(rerun)
+            return 1
+        if not results:
+            print("Already in the vault, so nothing was downloaded.")
+        _write_card(root, pick.name)
     except (vault.VaultError, OSError, struct.error) as exc:     # struct.error: a truncated GGUF
-        print(f"vault: {vault.printable(exc)}\n{rerun}")
+        print(f"vault: {vault.printable(exc)}\n{after_failure()}")
         return 1
     except KeyboardInterrupt:
-        print(f"\nvault: stopped.\n{rerun}")
+        print(f"\nvault: stopped.\n{after_failure()}")
         return 1
-    _print_results(results)
-    if not all(r.ok for r in results):
-        print(rerun)
-        return 1
-    if not results:
-        print("Already in the vault, so nothing was downloaded.")
-    _write_card(root, pick.name)
     return 0
 
 

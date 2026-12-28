@@ -594,3 +594,59 @@ def test_cli_vault_list_strips_the_license(by_hand, monkeypatch, capsys):
     assert by_hand("list") == 0
     out = capsys.readouterr().out
     assert "apache" in out and "\x1b" not in out
+
+
+# ---------- a card that already names the model ----------
+
+def existing_card(by_hand, card_id, name, file):
+    by_hand.cards.mkdir(exist_ok=True)
+    (by_hand.cards / f"{card_id}.toml").write_text(f'vault = "{name}"\nfile = "{file}"\n', encoding="utf-8")
+
+
+def test_cli_vault_add_writes_no_second_card_for_a_model(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    existing_card(by_hand, "starter", "ACME/my_model-gguf", "Model-Q4_K_M.gguf")
+    (by_hand.cards / "aaa.toml").write_bytes(b"not = = toml")     # broken cards are skipped, not fatal
+    (by_hand.cards / "bbb.toml").write_bytes(b"\xff\xfe")
+    assert by_hand(*ADD) == 0
+    out = capsys.readouterr().out
+    assert "starter.toml" in out and "not served" not in out
+    assert not (by_hand.cards / "my-model.toml").exists()
+
+
+def test_cli_vault_add_says_when_the_models_card_names_a_file_not_stored(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    existing_card(by_hand, "starter", "acme/My_Model-GGUF", "Model-Q8_0.gguf")
+    assert by_hand(*ADD) == 0
+    out = capsys.readouterr().out
+    assert "starter.toml" in out and "Model-Q8_0.gguf" in out and "not served" in out
+    assert not (by_hand.cards / "my-model.toml").exists()
+
+
+def test_cli_vault_sync_goes_on_after_an_import_without_weights(by_hand, tmp_path, capsys):
+    source = tmp_path / "empty"
+    source.mkdir()
+    (source / "LICENSE").write_bytes(b"x")
+    by_hand.picks.write_text(
+        f'[[model]]\nname = "acme/empty"\nsource = "import"\npath = "{source.as_posix()}"\n'
+        f'license = "mit"\nwhy = "w"\n\n[[model]]\nname = "acme/second"\nrevision = "{COMMIT}"\nwhy = "w"\n',
+        encoding="utf-8")
+    assert by_hand("sync") == 1
+    assert list(vault.read_manifest(by_hand.root)["models"]) == ["acme/second"]
+    assert "no safetensors or GGUF weights" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("where", ["after sync", "at the card"])
+def test_cli_vault_add_ctrl_c_after_storing_does_not_say_rerun(by_hand, monkeypatch, capsys, where):
+    answer(monkeypatch, True)
+    real = vault.sync
+
+    def stop(*args, **kwargs):
+        if where == "after sync":
+            real(*args, **kwargs)
+        raise KeyboardInterrupt
+    monkeypatch.setattr(*((vault, "sync") if where == "after sync" else (cli, "_write_card")), stop)
+    assert by_hand(*ADD) == 1
+    out = capsys.readouterr().out
+    assert "are stored" in out and "by hand" in out
+    assert "vault sync --only" not in out and "No model card was written" not in out
