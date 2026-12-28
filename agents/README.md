@@ -34,7 +34,7 @@ A private profile cannot use `web-search` and cannot allow or ask for web access
 
 In `bash`, the last matching pattern wins. For `opencode` and `aider` profiles these are always denied, whatever the file says: `git push*`, `git merge*`, `git rebase*`, `git reset --hard*`, `git checkout main*`, `git switch main*`, `git branch -D*`, `rm -rf*`, `*--no-verify*`, `git *--output*` (it writes a file).
 
-In those profiles, an `allow` pattern with `*` or `?` must name a command and a subcommand, then a space, before the first wildcard: `git diff *` works. `git *`, `git diff*` and `python -m *` are refused, so use `ask` for them.
+In those profiles, an `allow` pattern may only have one wildcard, a single `*` at the very end, and must name a command and a subcommand, then a space, before it: `git diff *` works. `git *`, `git diff*`, `python -m *`, `git diff * --stat` and `git log -?` are refused, so use `ask` for them.
 
 A wildcard `allow` still asks when the command holds a `>`, because `git diff > out.txt` writes a file. It does not stop options such as `git diff --no-index`, which reads files outside the repo, so prefer exact commands as the starter profiles do.
 

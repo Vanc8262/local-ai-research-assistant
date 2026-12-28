@@ -61,14 +61,16 @@ def test_preset_public_has_no_web_search_either(tmp_path):
 
 def test_preset_turns_open_webuis_own_tools_off(tmp_path):
     """They are on when nothing is said, and one of them runs model-written Python on the server."""
-    assert webui.preset_payload(profile(tmp_path))["meta"]["capabilities"] == {"builtin_tools": False}
+    assert webui.preset_payload(profile(tmp_path))["meta"]["capabilities"] == {
+        "builtin_tools": False, "file_context": True}
 
 
 @pytest.mark.parametrize("before, after", [
     ({"vision": True, "builtin_tools": True, "citations": False},
-     {"vision": True, "builtin_tools": False, "citations": False}),
-    ({"vision": False}, {"vision": False, "builtin_tools": False}),
-    (None, {"builtin_tools": False}),
+     {"vision": True, "builtin_tools": False, "citations": False, "file_context": True}),
+    ({"vision": False}, {"vision": False, "builtin_tools": False, "file_context": True}),
+    ({"file_context": False}, {"file_context": False, "builtin_tools": False}),     # the user's own choice
+    (None, {"builtin_tools": False, "file_context": True}),
 ])
 def test_an_update_turns_them_off_and_keeps_the_other_capabilities(tmp_path, before, after):
     server = Server({"agent-chat": {"id": "agent-chat", "params": {}, "meta": {"capabilities": before}}})
@@ -188,7 +190,8 @@ def setting(name: str) -> str:
 
 
 def test_compose_turns_off_what_runs_code_on_the_server():
-    assert json.loads(setting("DEFAULT_MODEL_METADATA")) == {"capabilities": {"builtin_tools": False}}
+    assert json.loads(setting("DEFAULT_MODEL_METADATA")) == {
+        "capabilities": {"builtin_tools": False, "file_context": True}}
     for name in ("ENABLE_TOOLS", "ENABLE_FUNCTIONS", "ENABLE_AUTOMATIONS"):
         assert setting(name) == "false"
     # Either would take the codex and offline-docs servers away too.
@@ -197,5 +200,7 @@ def test_compose_turns_off_what_runs_code_on_the_server():
 
 def test_compose_embeds_through_llama_swap():
     """Otherwise Open WebUI downloads an embedding model and loads it inside its 1 GB."""
-    assert setting("RAG_EMBEDDING_ENGINE") == "openai"
-    assert setting("RAG_EMBEDDING_MODEL") == EMBED_ID
+    # These names win over the RAG_ ones, which the image may set.
+    assert setting("EMBEDDING_ENGINE") == "openai"
+    assert setting("EMBEDDING_MODEL") == EMBED_ID
+    assert "RAG_EMBEDDING" not in services()["open-webui"]

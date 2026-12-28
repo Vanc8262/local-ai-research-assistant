@@ -100,12 +100,12 @@ def test_forced_denies_override_profile(tmp_path, cards, front_end):
 def test_a_wildcard_allow_still_asks_before_writing_a_file(tmp_path, cards, front_end):
     """`git diff > out.txt` matches `git diff *`, so it would write a file unasked even with edit = "deny"."""
     folder = _agents(tmp_path, f'front_end = "{front_end}"', permissions=(
-        'bash = { "git status" = "allow", "git diff *" = "allow", "npm run *" = "ask", "git log -?" = "allow", '
+        'bash = { "git status" = "allow", "git diff *" = "allow", "npm run *" = "ask", "git log *" = "allow", '
         '"git log -p*" = "deny" }'))
     bash = load_profiles(folder, cards)["demo"].bash
     assert list(bash.items())[:-len(FORCED_DENY)] == [
         ("*", "ask"), ("git status", "allow"), ("git diff *", "allow"), ("git diff *>*", "ask"),
-        ("npm run *", "ask"), ("git log -?", "allow"), ("git log -?>*", "ask"), ("git log -p*", "deny")]
+        ("npm run *", "ask"), ("git log *", "allow"), ("git log *>*", "ask"), ("git log -p*", "deny")]
 
 
 @pytest.mark.parametrize("bash, action", [
@@ -272,3 +272,14 @@ def test_byte_order_mark_is_dropped(tmp_path, cards):
     (folder / "rules" / "core.md").write_text("Core line.\n", encoding="utf-8-sig")
     text = system_prompt(load_profiles(folder, cards)["demo"])
     assert text == "Be brief.\n\n## Rules: core\n\nCore line.\n"
+
+
+@pytest.mark.parametrize("front_end", ["opencode", "aider"])
+@pytest.mark.parametrize("pattern", ["git diff * --stat", "git log -?", "git diff **", "git diff * *",
+                                     "git diff ?*", "git diff *>*"])
+def test_an_allow_wildcard_anywhere_but_at_the_end_is_refused(tmp_path, cards, front_end, pattern):
+    """The redirect rule only covers a pattern that ends in its one wildcard."""
+    folder = _agents(tmp_path, f'front_end = "{front_end}"',
+                     permissions=f'bash = {{ "{pattern}" = "allow" }}')
+    with pytest.raises(ProfileError, match="one '\\*' at the very end"):
+        load_profiles(folder, cards)

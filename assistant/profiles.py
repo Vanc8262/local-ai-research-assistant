@@ -87,7 +87,7 @@ def _ask_before_redirects(bash: dict[str, str]) -> dict[str, str]:
     for pattern, action in bash.items():
         ordered.pop(pattern, None)          # the profile's own `>*` pattern keeps its own place
         ordered[pattern] = action
-        if action == "allow" and re.search(r"[*?]", pattern):
+        if action == "allow" and pattern.endswith("*"):
             ordered.pop(f"{pattern}>*", None)
             ordered[f"{pattern}>*"] = "ask"
     return ordered
@@ -176,7 +176,12 @@ def _parse(raw: dict, path: Path, folder: Path, cards: dict[str, ModelCard]) -> 
         for pattern in FORCED_DENY:
             bash.pop(pattern, None)          # re-added so it comes after the profile's own patterns
         for pattern, action in bash.items():
-            require(action != "allow" or not re.search(r"[*?]", pattern)
+            wildcards = re.findall(r"[*?]", pattern)
+            # The `>*` rule below cannot cover `git diff * --stat` or `git log -?`.
+            require(action != "allow" or not wildcards or (wildcards == ["*"] and pattern.endswith("*")),
+                    f'bash {pattern!r} = "allow": an allow pattern may only have one \'*\' at the very end; '
+                    'use "ask"')
+            require(action != "allow" or not wildcards
                     or bool(NARROW_ALLOW_RE.match(re.split(r"[*?]", pattern)[0])),
                     f'bash {pattern!r} = "allow" is too broad; use "ask", or name the command and '
                     "subcommand before the wildcard, such as 'git diff *'")

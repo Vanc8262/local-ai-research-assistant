@@ -40,7 +40,8 @@ def preset_payload(profile: Profile) -> dict:
             "base_model_id": profile.served_model, "params": {"system": system_prompt(profile)},
             "meta": {"description": f"The {profile.name} agent ({profile.privacy}), {with_tools}.",
                      "toolIds": [f"server:mcp:{tool}" for tool in tools],
-                     "capabilities": {"builtin_tools": False}}}
+                     # Without file_context, attached documents never reach the model.
+                     "capabilities": {"builtin_tools": False, "file_context": True}}}
 
 
 def web_search_note(profiles: list[Profile]) -> str | None:
@@ -74,7 +75,8 @@ def _sync(api: str, headers: dict, profile: Profile, client: httpx.Client) -> st
         # Open WebUI hides the params from a reader, so merging would start from nothing.
         raise WebUIError(f"{name}: this API key's user may not change the preset; use the admin account's key")
     meta = found.get("meta") or {}
-    capabilities = {**(meta.get("capabilities") or {}), **wanted["meta"]["capabilities"]}
+    # file_context is only a default: the user's own value stays.
+    capabilities = {"file_context": True, **(meta.get("capabilities") or {}), "builtin_tools": False}
     body = {**wanted, "params": {**(found.get("params") or {}), **wanted["params"]},
             "meta": {**meta, **wanted["meta"], "capabilities": capabilities}}
     _send(client, "POST", f"{api}/model/update", name, headers=headers, json=body)

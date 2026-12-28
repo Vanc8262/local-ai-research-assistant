@@ -32,7 +32,11 @@ REFUSED_FLAGS = {
     **dict.fromkeys(("-c", "--ctx-size"), "use the card's context key"),
     **dict.fromkeys(("--tools", "-ag", "--agent", "--mcp-servers-config", "--mcp-servers-json",
                      "--ui-mcp-proxy", "--webui-mcp-proxy"), "tools come from the agent profile"),
+    "--rpc": "the model runs on this PC only",
+    "--reasoning": "use the mode's thinking key",
 }
+# llama.cpp's presets download a model of their own and set a port.
+PRESET_PREFIXES = ("--gpt-oss-", "--fim-qwen-", "--vision-gemma-", "--embd-gemma-")
 DRAFT_CONTEXT = 32768      # what fits this PC's GPU for the models measured so far
 
 
@@ -115,6 +119,8 @@ def _parse(raw: dict, path: Path) -> ModelCard:
         if flag.startswith("--"):
             flag = flag.replace("_", "-")         # as llama-server reads it
         require(flag not in REFUSED_FLAGS, f"extra_flags may not hold {flag}: {REFUSED_FLAGS.get(flag)}")
+        require(not flag.startswith(PRESET_PREFIXES),
+                f"extra_flags may not hold {flag}: it downloads another model and sets a port")
 
     tables = raw.get("modes")
     require(isinstance(tables, dict) and bool(tables), "needs at least one [modes.<name>] table")

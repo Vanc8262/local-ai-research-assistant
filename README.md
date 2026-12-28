@@ -312,7 +312,7 @@ The first `up` downloads the chat page's Docker image, which is several GB, so g
 2. Create an API key under Settings > Account > API keys. Save it as the user environment variable `OPENWEBUI_API_KEY` (Windows search: "Edit environment variables for your account"), never in a file. Typing it into a PowerShell command would leave it in the history file.
 3. Open a new terminal and run `python -m assistant chat sync`. It makes one preset per chat profile, and `up` does the same from now on. Run it again after changing a profile.
 
-Open WebUI's own tools are off, because one of them runs code the model writes. Leave "Builtin Tools" off when you edit a model there. It stores most settings from `compose.yaml` in its database at the first start (the tool servers, the embedding model for attached files, the default for its own tools), so a later change to those in `compose.yaml` does nothing: change them in its admin settings.
+Open WebUI's own tools are off, because one of them runs code the model writes. Leave "Builtin Tools" off when you edit a model there. Files you attach to a chat work, but knowledge collections attached to a preset don't. It stores most settings from `compose.yaml` in its database at the first start (the tool servers, the embedding model for attached files, the default for its own tools), so a later change to those in `compose.yaml` does nothing: change them in its admin settings.
 
 **Chat and code**
 
