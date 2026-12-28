@@ -6,6 +6,7 @@
 #   think-general  Qwen model card (thinking, general)
 #   think-coding   Qwen model card (thinking, coding)
 #   repeat_last_n  assistant.toml, for the non-thinking modes
+#   min_p          0.0 in every mode, as assistant.toml sends it: llama-server's own default is not 0
 # https://huggingface.co/Qwen/Qwen3.5-9B
 id = "qwen3.5-9b"
 vault = "lmstudio-community/Qwen3.5-9B-GGUF"
@@ -21,6 +22,7 @@ thinking = false
 temperature = 0.7
 top_p = 0.8
 top_k = 20
+min_p = 0.0
 presence_penalty = 1.5
 repeat_last_n = 1024
 
@@ -29,6 +31,7 @@ thinking = false
 temperature = 0.7
 top_p = 0.8
 top_k = 20
+min_p = 0.0
 presence_penalty = 1.5
 repeat_last_n = 1024
 
@@ -37,6 +40,7 @@ thinking = true
 temperature = 1.0
 top_p = 0.95
 top_k = 20
+min_p = 0.0
 presence_penalty = 1.5
 
 [modes.think-coding]
@@ -44,4 +48,5 @@ thinking = true
 temperature = 0.6
 top_p = 0.95
 top_k = 20
+min_p = 0.0
 presence_penalty = 0.0

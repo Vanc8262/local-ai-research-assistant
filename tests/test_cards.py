@@ -30,8 +30,9 @@ def test_load_starter_cards():
     qwen = cards["qwen3.5-9b"]
     assert qwen.modes["think-coding"].sampling["temperature"] == 0.6
     assert qwen.modes["coding"].thinking is False
-    assert qwen.modes["coding"].sampling == {"temperature": 0.7, "top_p": 0.8, "top_k": 20,
+    assert qwen.modes["coding"].sampling == {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0,
                                              "presence_penalty": 1.5, "repeat_last_n": 1024}
+    assert [mode.sampling.get("min_p") for mode in qwen.modes.values()] == [0.0] * 4
     assert qwen.draft == "" and qwen.context == 32768
     gemma = cards["gemma-4-e4b"]
     assert set(gemma.modes) == {"general", "think-general"}
@@ -84,11 +85,39 @@ def test_rejects_no_modes(tmp_path):
     ("temperature = 0.7", 'temperature = "0.7"'),
     ("temperature = 0.7", "temperature = nan"),
     ("context = 8192", "context = "),
+    # These would reach the quoted command line in the generated llama-swap config.
+    ('vault = "pub/foo"', """vault = 'pub/a"b'"""),
+    ('vault = "pub/foo"', r'vault = "pub/a\nb"'),
+    ('vault = "pub/foo"', r"vault = 'pub\..\x/r'"),
+    ('vault = "pub/foo"', 'vault = "pub/${PORT}"'),
+    ('vault = "pub/foo"', 'vault = "../foo"'),
+    ('vault = "pub/foo"', r'vault = "pub/foo\n"'),
+    ('file = "foo.gguf"', r'file = "a\nb.gguf"'),
+    ('file = "foo.gguf"', 'file = "${env.X}.gguf"'),
+    ("context = 8192", "context = 8192\n" r"draft = 'x\'"),
+    ("context = 8192", "context = 8192\n" r"draft = '..\..\x.gguf'"),
+    ("context = 8192", "context = 8192\n" r'draft = "a\nb"'),
+    ("context = 8192", "context = 8192\n" r'draft = "a\nb.gguf"'),
+    ("context = 8192", "context = 8192\ndraft = 'sub/d.gguf'"),
+    ("context = 8192", "context = 8192\ndraft = '$d.gguf'"),
+    ("context = 8192", "context = 8192\ndraft = 'd.bin'"),
+    ("context = 8192", "context = 8192\n" r'extra_flags = "--a\n--b"'),
+    ("context = 8192", "context = 8192\nextra_flags = '--a ${PORT}'"),
+    ('id = "foo"', r'id = "foo\n"'),
+    ("[modes.general]", r'[modes."general\n"]'),
+    # Too big to turn into a float.
+    ("temperature = 0.7", "temperature = 1" + "0" * 400),
 ])
 def test_rejects_bad_values(tmp_path, old, new):
     assert old in GOOD
     with pytest.raises(CardError, match="foo.toml"):
         load_one(tmp_path, GOOD.replace(old, new))
+
+
+def test_accepts_a_draft_file_and_extra_flags(tmp_path):
+    text = GOOD.replace("context = 8192", "context = 8192\ndraft = 'd-1.gguf'\nextra_flags = '--jinja -ub 512'")
+    card = load_one(tmp_path, text)["foo"]
+    assert (card.draft, card.extra_flags) == ("d-1.gguf", "--jinja -ub 512")
 
 
 def test_served_id():

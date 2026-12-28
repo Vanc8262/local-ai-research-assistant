@@ -7,8 +7,8 @@ line, so a typo should stop here with the card's name, not show up as odd model 
 from __future__ import annotations
 
 import json
-import math
 import re
+import sys
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,6 +17,7 @@ from . import vault
 
 ID_RE = re.compile(r"[a-z0-9][a-z0-9.\-]{0,47}")
 MODE_RE = re.compile(r"[a-z][a-z-]{0,23}")
+VAULT_RE = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 SAMPLING_KEYS = ("temperature", "top_p", "top_k", "min_p", "presence_penalty", "repeat_penalty", "repeat_last_n")
 CARD_KEYS = ("id", "vault", "file", "context", "draft", "extra_flags", "modes")
 MIN_CONTEXT, MAX_CONTEXT = 2048, 262144
@@ -78,19 +79,25 @@ def _parse(raw: dict, path: Path) -> ModelCard:
     require(bool(ID_RE.fullmatch(card_id)),
             f"id {card_id!r} must be 1 to 48 of a-z, 0-9, '.' and '-', starting with a letter or digit")
     require(card_id == path.stem, f"id {card_id!r} must match the file name")
+    # vault, file, draft and extra_flags end up in a quoted command line in the server config.
     try:
         vault.model_dir(Path("."), name)
     except vault.VaultError as exc:
         raise CardError(f"{path.name}: {exc}") from None
-    require(file.endswith(".gguf") and not set('/\\"') & set(file),
-            f"file must be a .gguf file name with no folder or quote, not {file!r}")
+    require(bool(VAULT_RE.fullmatch(name)),
+            f"vault must be <publisher>/<repo> in letters, digits, '.', '_' and '-', not {name!r}")
+    require(_is_gguf_name(file),
+            f"file must be a .gguf file name with no folder, quote or '$', not {file!r}")
 
     context = raw.get("context")
     require(type(context) is int and MIN_CONTEXT <= context <= MAX_CONTEXT,
             f"context must be a whole number from {MIN_CONTEXT} to {MAX_CONTEXT}, not {context!r}")
-    for key in ("draft", "extra_flags"):
-        value = raw.get(key, "")
-        require(isinstance(value, str) and '"' not in value, f"{key} must be text with no double quote")
+    draft, extra_flags = raw.get("draft", ""), raw.get("extra_flags", "")
+    require(draft == "" or (isinstance(draft, str) and _is_gguf_name(draft)),
+            f"draft must be empty or a .gguf file name with no folder, quote or '$', not {draft!r}")
+    require(isinstance(extra_flags, str) and extra_flags.isprintable()
+            and '"' not in extra_flags and "${" not in extra_flags,
+            f"extra_flags must be one line of text with no double quote or '${{', not {extra_flags!r}")
 
     tables = raw.get("modes")
     require(isinstance(tables, dict) and bool(tables), "needs at least one [modes.<name>] table")
@@ -102,13 +109,19 @@ def _parse(raw: dict, path: Path) -> ModelCard:
         unknown = sorted(set(sampling) - set(SAMPLING_KEYS))
         require(not unknown, f"mode {mode_name!r} has unknown key(s) {', '.join(map(repr, unknown))}")
         for key, value in sampling.items():
-            require(type(value) in (int, float) and math.isfinite(value),
+            # A range test, because math.isfinite overflows on a huge whole number.
+            require(type(value) in (int, float) and -sys.float_info.max <= value <= sys.float_info.max,
                     f"mode {mode_name!r}: {key} must be a number, not {value!r}")
         thinking = table.get("thinking", False)
         require(isinstance(thinking, bool), f"mode {mode_name!r}: thinking must be true or false")
         modes[mode_name] = Mode(mode_name, thinking, sampling)
 
-    return ModelCard(card_id, name, file, context, raw.get("draft", ""), raw.get("extra_flags", ""), modes, path)
+    return ModelCard(card_id, name, file, context, draft, extra_flags, modes, path)
+
+
+def _is_gguf_name(name: str) -> bool:
+    """A bare GGUF file name, safe to put inside a quoted argument."""
+    return name.endswith(".gguf") and name.isprintable() and not set('/\\"$') & set(name)
 
 
 def draft_card(card_id: str, vault_name: str, gguf: Path) -> str:
