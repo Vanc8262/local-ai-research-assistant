@@ -7,10 +7,14 @@ from .profiles import TOOL_PORTS, Profile
 
 
 def render_opencode(profile: Profile, instructions: list[Path],
-                    llama_url: str = "http://127.0.0.1:1234/v1") -> dict:
+                    llama_url: str = "http://127.0.0.1:1234/v1", context: int | None = None) -> dict:
     """The opencode.json for one session. `files` and `shell` are built into OpenCode and allowed
-    unless denied here, so a profile without them gets a deny; only the other tools are MCP servers."""
+    unless denied here, so a profile without them gets a deny; only the other tools are MCP servers.
+    `context` is the server's context size: told it, OpenCode compacts before the context is full."""
     model = profile.served_model
+    entry: dict = {"name": model}
+    if context is not None:
+        entry["limit"] = {"context": context, "output": min(8192, context // 4)}
     public = profile.privacy == "public"     # anything else is private: no web, whatever the rest says
     web = profile.web if public else "deny"
     mcp = {}
@@ -26,7 +30,7 @@ def render_opencode(profile: Profile, instructions: list[Path],
         "autoupdate": False,
         "provider": {"local": {"npm": "@ai-sdk/openai-compatible", "name": "llama-swap (local)",
                                "options": {"baseURL": llama_url},
-                               "models": {model: {"name": model}}}},
+                               "models": {model: entry}}},
         "enabled_providers": ["local"],
         "model": f"local/{model}",
         "small_model": f"local/{model}",

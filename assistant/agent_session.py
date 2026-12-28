@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,8 +32,17 @@ esac
 echo "agent sessions may not commit on ${{ref#refs/heads/}}" >&2
 exit 1
 """
-# These would add to or override the session's config from outside it.
-DROPPED_ENV = ("OPENCODE_PERMISSION", "OPENCODE_CONFIG_DIR")
+# Inherited OPENCODE_* settings can add to or override the session's config, so all are dropped but
+# the one that says where Git Bash is on Windows.
+KEPT_ENV = ("OPENCODE_GIT_BASH_PATH",)
+# What OpenCode 1.19.6 reads from its global folders that changes what an agent may do. The plural
+# keys are those of its newer config format. `config` is its old TOML file, which it still merges.
+GLOBAL_FILES = ("config.json", "opencode.json", "opencode.jsonc")
+GLOBAL_KEYS = ("permission", "permissions", "agent", "agents", "mode", "plugin", "plugins", "mcp", "tools")
+GLOBAL_DIRS = ("agent", "agents", "mode", "modes", "plugin", "plugins", "tool", "tools")
+# A string, or a comment, or a comma that only closes a list: strings are matched so they stay as they are.
+JSONC_COMMENT = re.compile(r'("(?:\\.|[^"\\])*")|//[^\r\n]*|/\*.*?\*/', re.DOTALL)
+JSONC_COMMA = re.compile(r'("(?:\\.|[^"\\])*")|,(?=\s*[}\]])')
 
 
 class SessionError(RuntimeError):
@@ -75,11 +85,92 @@ def _work_tree(path: Path) -> Path:
     return Path(_git_out(path, "rev-parse", "--show-toplevel")).resolve()
 
 
+def _managed_folder() -> Path:
+    """Where OpenCode reads a config set by the PC's administrator."""
+    if sys.platform == "win32":
+        return Path(os.environ.get("ProgramData") or "C:/ProgramData") / "opencode"
+    if sys.platform == "darwin":
+        return Path("/Library/Application Support/opencode")
+    return Path("/etc/opencode")
+
+
+def _global_folders() -> list[Path]:
+    """The folders outside a repo whose OpenCode config is merged into every session."""
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    if xdg and not Path(xdg).is_absolute():
+        raise SessionError(f"XDG_CONFIG_HOME is {xdg!r}, which OpenCode would read from inside the repo; "
+                           "unset it or give a full path")
+    config_home = Path(xdg) if xdg else Path.home() / ".config"
+    return [config_home / "opencode", Path.home() / ".opencode", _managed_folder()]
+
+
+def _read_jsonc(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8-sig")
+    text = JSONC_COMMENT.sub(lambda found: found[1] or " ", text)
+    text = JSONC_COMMA.sub(lambda found: found[1] or "", text)
+    data = json.loads(text) if text.strip() else {}
+    if not isinstance(data, dict):
+        raise ValueError("it is not a JSON object")
+    return data
+
+
+def _check_global_config() -> None:
+    """Refuse while a global OpenCode config could loosen the session's permissions. Keys it shares
+    with ours keep its order and new ones come after ours, and the last matching bash pattern wins."""
+    for folder in _global_folders():
+        old = folder / "config"
+        if old.is_file():
+            raise SessionError(f"OpenCode would merge the old config file {old} into the session; move it "
+                               "away, then start again")
+        for name in GLOBAL_FILES:
+            path = folder / name
+            if not os.path.lexists(path):
+                continue
+            try:
+                keys = [key for key in GLOBAL_KEYS if key in _read_jsonc(path)]
+            except (OSError, ValueError, RecursionError) as exc:
+                raise SessionError(f"the global OpenCode config {path} could not be read ({exc}), so what it "
+                                   "allows is unknown; fix it or move it away, then start again") from None
+            if keys:
+                raise SessionError(f"the global OpenCode config {path} sets {', '.join(keys)}, which could "
+                                   "change what the agent may do; move it away or remove those keys, "
+                                   "then start again")
+        for name in GLOBAL_DIRS:
+            path = folder / name
+            try:
+                filled = path.is_dir() and any(path.iterdir())
+            except OSError:
+                filled = True               # cannot tell, so treat it as holding something
+            if filled:
+                raise SessionError(f"the global OpenCode folder {path} adds to what the agent may do; "
+                                   "move it away, then start again")
+
+
+def _sessions_folder(repo: Path, runs_dir: Path) -> Path:
+    """Where this session's config folder goes: under the runs folder, or under the home folder when
+    the runs folder is inside the repo (a session on this project itself). Never inside the repo."""
+    folder = (Path(runs_dir).resolve() / "sessions").resolve()
+    if not folder.is_relative_to(repo):
+        return folder
+    fallback = (Path.home() / ".local-ai-assistant" / "sessions").resolve()
+    if fallback.is_relative_to(repo):
+        raise SessionError(f"both the runs folder and {fallback} are inside {repo}; the session config must "
+                           "be outside the repo (set runs_dir in assistant.toml to another folder)")
+    print(f"note: the runs folder is inside {repo}, so the session config goes under {fallback}")
+    return fallback
+
+
 def _hook_path(repo: Path) -> Path:
     """Where git looks for pre-commit here (worktrees and core.hooksPath included), if we may write it."""
     hook = repo / _git_out(repo, "rev-parse", "--git-path", "hooks/pre-commit")
     git_dir = (repo / _git_out(repo, "rev-parse", "--git-common-dir")).resolve()
     real = hook.parent.resolve() / hook.name
+    configured = _run_git(repo, "config", "--path", "core.hooksPath").stdout.strip()
+    # The nearest part of the path that exists: below a file or a device no folder can be made.
+    existing = next((folder for folder in real.parents if folder.exists()), None)
+    if configured.lower() in ("/dev/null", "nul") or existing is None or not existing.is_dir():
+        raise SessionError(f"git's hooks folder {configured or real.parent} is not a folder, so the commit "
+                           "guard cannot be installed; check core.hooksPath")
     if real.is_relative_to(repo) and not real.is_relative_to(git_dir):
         raise SessionError(f"this repo keeps its git hooks in its own files ({real.parent}); "
                            "not writing a hook there")
@@ -114,7 +205,8 @@ def _start_point(repo: Path, main: str) -> str:
     return remote
 
 
-def start_session(repo: Path, profile: Profile, task: str, runs_dir: Path, main: str = "main") -> Session:
+def start_session(repo: Path, profile: Profile, task: str, runs_dir: Path, main: str = "main", *,
+                  context: int | None = None) -> Session:
     """Make branch agent/<profile>/<task> from `main`, install the commit guard, write the config."""
     repo = _work_tree(Path(repo).resolve())
     if _run_git(repo, "rev-parse", "--verify", "--quiet", "HEAD").returncode:
@@ -128,13 +220,11 @@ def start_session(repo: Path, profile: Profile, task: str, runs_dir: Path, main:
     if _has_ref(repo, f"refs/heads/{branch}"):
         raise SessionError(f"branch {branch} already exists; pick another task name")
     hook = _hook_path(repo)
+    _check_global_config()
     # With refs/heads/ in front, a name starting with '-' or holding '~' or '^' cannot pass as a branch.
     if main.startswith("-") or _run_git(repo, "check-ref-format", f"refs/heads/{main}").returncode:
         raise SessionError(f"{main!r} is not a branch name")
-    runs_dir = Path(runs_dir).resolve()
-    if runs_dir.is_relative_to(repo):
-        raise SessionError(f"the runs folder {runs_dir} is inside {repo}; the session config must be outside "
-                           "the repo (set runs_dir in assistant.toml to another folder)")
+    sessions = _sessions_folder(repo, runs_dir)
     start = _start_point(repo, main)
 
     switched = _run_git(repo, "switch", "--no-track", "-c", branch, start)
@@ -147,9 +237,9 @@ def start_session(repo: Path, profile: Profile, task: str, runs_dir: Path, main:
         hook.chmod(0o755)
         # Looked for after the switch: the new branch's copy is the one that counts.
         notes = [repo / "AGENTS.md"] if (repo / "AGENTS.md").is_file() else []
-        config = render_opencode(profile, [profile.prompt, *profile.rules, *notes])
+        config = render_opencode(profile, [profile.prompt, *profile.rules, *notes], context=context)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        config_path = runs_dir / "sessions" / f"{stamp}-{profile.name}-{task}" / "opencode.json"
+        config_path = sessions / f"{stamp}-{profile.name}-{task}" / "opencode.json"
         config_path.parent.mkdir(parents=True)
         config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     except OSError as exc:
@@ -161,11 +251,11 @@ def start_session(repo: Path, profile: Profile, task: str, runs_dir: Path, main:
 def session_env(session: Session) -> dict[str, str]:
     """The environment OpenCode runs in. A repo's own opencode.json is merged last and could allow
     `git push*` or turn sharing on, so project config is off and our config is also passed inline.
-    The user's global config is shut out too: keys it shares with ours keep its order, and the last
-    matching bash pattern wins, so even a global `git push*` deny could end up before our `*`."""
-    env = {name: value for name, value in os.environ.items() if name.upper() not in DROPPED_ENV}
+    XDG_CONFIG_HOME stays the user's: git reads its hooks path and ignore rules from there, so the
+    global OpenCode config is checked by start_session instead."""
+    env = {name: value for name, value in os.environ.items()
+           if not name.upper().startswith("OPENCODE_") or name.upper() in KEPT_ENV}
     env.update({
-        "XDG_CONFIG_HOME": (session.config_path.parent / "xdg").as_posix(),    # empty: no global config
         "OPENCODE_CONFIG": session.config_path.as_posix(),
         "OPENCODE_CONFIG_CONTENT": session.config_path.read_text(encoding="utf-8"),
         "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
@@ -186,4 +276,9 @@ def find_opencode() -> str:
 
 
 def launch_opencode(session: Session) -> int:
-    return subprocess.run([find_opencode()], cwd=session.repo, env=session_env(session)).returncode
+    command = find_opencode()
+    try:
+        return subprocess.run([command], cwd=session.repo, env=session_env(session)).returncode
+    except OSError as exc:
+        raise SessionError(f"could not run opencode: {exc}. The branch {session.branch} was already made "
+                           "and is checked out; nothing was deleted.") from None

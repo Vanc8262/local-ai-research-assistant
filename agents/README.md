@@ -52,9 +52,17 @@ This works with profiles whose `front_end` is `opencode`. Your repo needs a clea
 2. Adds a `pre-commit` hook that stops an agent session from committing outside `agent/` branches. It never replaces a hook of your own; if you have one, the session does not start.
 3. Writes the session's OpenCode config under `runs/sessions/` and starts OpenCode. Merging the branch is your step.
 
-The runs folder must be outside the repo you work in. To run a session on this project itself, set `runs_dir` in `assistant.toml` to a folder elsewhere.
+The config never goes inside the repo you work in. If the runs folder is inside it, as when you work on this project itself, the config goes under `.local-ai-assistant/sessions` in your home folder, and the command says so.
 
-The session uses its own config only. A repo's `opencode.json` and `.opencode` folder are ignored, and so is your global OpenCode config, including its theme and key bindings. The repo's `AGENTS.md` is still read. Do not keep an OpenCode config in `~/.opencode`: it is still merged and can loosen the permissions.
+A repo's `opencode.json` and `.opencode` folder are ignored. The repo's `AGENTS.md` is still read. Inherited `OPENCODE_` environment variables are dropped, except `OPENCODE_GIT_BASH_PATH`.
+
+Your global OpenCode config is still used, so themes and key bindings work. It must not change what an agent may do. The session does not start, and names the file, when a global config:
+
+- has `permission`, `agent`, `mode`, `plugin`, `mcp` or `tools` (or `permissions`, `agents`, `plugins`) in `opencode.json`, `opencode.jsonc` or `config.json`;
+- cannot be read as JSON with comments, or is the old `config` file;
+- has a non-empty `agent`, `mode`, `plugin` or `tool` folder (or `agents`, `modes`, `plugins`, `tools`).
+
+The places checked are `~/.config/opencode` (or `$XDG_CONFIG_HOME/opencode`), `~/.opencode` and the folder for an administrator's config (`%ProgramData%\opencode` on Windows). Move the file away or remove those keys, then start again.
 
 The command patterns and the hook catch ordinary mistakes. They are not a sandbox, so read what you approve.
 

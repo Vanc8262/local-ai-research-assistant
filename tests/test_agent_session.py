@@ -19,6 +19,18 @@ pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
 
 
 @pytest.fixture(autouse=True)
+def own_home(tmp_path, monkeypatch):
+    """A home folder with no OpenCode or git settings, so the user's own are neither read nor needed."""
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))        # what Path.home() reads on Windows
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    monkeypatch.setattr(agent_session, "_managed_folder", lambda: tmp_path / "managed")
+    return home
+
+
+@pytest.fixture(autouse=True)
 def own_git_config(monkeypatch):
     """The user's git settings (a global hooks folder, signing) must not reach the temp repos."""
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
@@ -175,7 +187,17 @@ def test_config_written_outside_repo(repo, runs, coder):
     assert git(repo, "status", "--porcelain") == ""
 
 
-def test_refuses_a_runs_folder_inside_the_repo(repo, coder):
+def test_runs_folder_inside_the_repo_uses_the_home_folder(repo, coder, own_home, capsys):
+    session = start_session(repo, coder, "fix-dates", repo / "runs")
+    fallback = own_home.resolve() / ".local-ai-assistant" / "sessions"
+    assert session.config_path.parent.parent == fallback and session.config_path.is_file()
+    assert str(fallback) in capsys.readouterr().out
+    assert not (repo / "runs").exists() and git(repo, "status", "--porcelain") == ""
+
+
+def test_refuses_when_the_home_folder_is_inside_the_repo_too(repo, coder, monkeypatch):
+    for name in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(repo))
     with pytest.raises(SessionError, match="inside"):
         start_session(repo, coder, "fix-dates", repo / "runs")
     assert branches(repo) == "main" and not (repo / "runs").exists()
@@ -191,9 +213,164 @@ def test_session_env_blocks_repo_config(repo, runs, coder, monkeypatch):
     assert env["OPENCODE_CONFIG"] == session.config_path.as_posix()
     assert json.loads(env["OPENCODE_CONFIG_CONTENT"]) == json.loads(session.config_path.read_text(encoding="utf-8"))
     assert "OPENCODE_PERMISSION" not in env and env["PATH"] == os.environ["PATH"]
-    # An empty folder of the session's own, so the user's global opencode.json is not merged in.
-    assert Path(env["XDG_CONFIG_HOME"]) == session.config_path.parent / "xdg"
-    assert not Path(env["XDG_CONFIG_HOME"]).exists()
+
+
+def test_session_env_drops_inherited_opencode_settings(repo, runs, coder, monkeypatch, tmp_path):
+    """Any of these could add to or override the session's config; only the Git Bash path stays."""
+    dropped = ("OPENCODE_PERMISSION", "OPENCODE_CONFIG_DIR", "OPENCODE_AUTO_SHARE", "OPENCODE_AUTH_CONTENT",
+               "OPENCODE_TEST_HOME", "OPENCODE_TEST_MANAGED_CONFIG_DIR", "OPENCODE_SOMETHING_NEW")
+    for name in dropped:
+        monkeypatch.setenv(name, "x")
+    monkeypatch.setenv("OPENCODE_GIT_BASH_PATH", "bash.exe")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    env = session_env(start_session(repo, coder, "fix-dates", runs))
+    assert not [name for name in dropped if name in env]
+    assert env["OPENCODE_GIT_BASH_PATH"] == "bash.exe"
+    assert env["XDG_CONFIG_HOME"] == str(tmp_path / "xdg")      # git and the agent's commands need it
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="needs sh to run the hook")
+def test_session_keeps_the_users_xdg_git_config(repo, runs, coder, own_home, monkeypatch):
+    """A hooks folder set in ~/.config/git/config must still be the one git uses inside the session."""
+    monkeypatch.delenv("GIT_CONFIG_GLOBAL")
+    hooks = own_home / "my-hooks"
+    (own_home / ".config" / "git").mkdir(parents=True)
+    (own_home / ".config" / "git" / "config").write_text(
+        f"[core]\n\thooksPath = {hooks.as_posix()}\n", encoding="utf-8")
+    (own_home / ".config" / "git" / "ignore").write_text(".env\n", encoding="utf-8")
+    session = start_session(repo, coder, "fix-dates", runs)
+    assert HOOK_MARKER in (hooks / "pre-commit").read_text(encoding="utf-8")
+
+    def run(*args):
+        return subprocess.run(["git", *args], cwd=repo, env=session_env(session), capture_output=True, text=True)
+
+    git(repo, "switch", "main")
+    (repo / ".env").write_text("SECRET=1\n", encoding="utf-8")
+    assert run("status", "--porcelain").stdout == ""           # the global ignore rules still apply
+    (repo / "c.txt").write_text("x", encoding="utf-8")
+    assert run("add", "c.txt").returncode == 0
+    done = run("commit", "-m", "c")
+    assert done.returncode != 0 and "agent sessions may not commit on main" in done.stderr
+
+
+def put(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def refused_for(repo, runs, coder, path: Path) -> str:
+    """Start a session, expect a refusal that names `path`, and check nothing changed."""
+    with pytest.raises(SessionError) as refusal:
+        start_session(repo, coder, "fix-dates", runs)
+    message = str(refusal.value)
+    assert str(path) in message and "move it" in message
+    assert branches(repo) == "main" and not runs.exists()
+    assert not (repo / ".git" / "hooks" / "pre-commit").exists()
+    return message
+
+
+GLOBAL_FOLDERS = (".config/opencode", ".opencode")
+
+
+@pytest.mark.parametrize("folder", GLOBAL_FOLDERS)
+@pytest.mark.parametrize("name", ["opencode.json", "opencode.jsonc", "config.json"])
+def test_refuses_a_global_config_that_grants(repo, runs, coder, own_home, folder, name):
+    path = put(own_home / folder / name, '{"permission": {"bash": {"git push origin*": "allow"}}}')
+    assert "permission" in refused_for(repo, runs, coder, path)
+
+
+@pytest.mark.parametrize("key", ["permission", "agent", "mode", "plugin", "mcp", "tools",
+                                 "permissions", "agents", "plugins"])
+def test_refuses_each_key_that_changes_what_an_agent_may_do(repo, runs, coder, own_home, key):
+    path = put(own_home / ".config" / "opencode" / "opencode.json", json.dumps({"theme": "x", key: {}}))
+    assert key in refused_for(repo, runs, coder, path)
+
+
+def test_reads_jsonc_comments_and_trailing_commas(repo, runs, coder, own_home):
+    path = put(own_home / ".opencode" / "opencode.jsonc",
+               '// mine\n{\n  "theme": "a // not a comment, }",  /* "mcp": {} */\n  "tools": {"bash": true,},\n}\n')
+    message = refused_for(repo, runs, coder, path)
+    assert "tools" in message and "mcp" not in message
+
+
+@pytest.mark.parametrize("text", ['{"theme": ', "[1]", "permission = 1", "/* open"])
+def test_refuses_a_global_config_it_cannot_read(repo, runs, coder, own_home, text):
+    path = put(own_home / ".config" / "opencode" / "opencode.json", text)
+    assert "could not be read" in refused_for(repo, runs, coder, path)
+
+
+def test_refuses_the_old_toml_global_config(repo, runs, coder, own_home):
+    """OpenCode still merges a file called `config` there, with any key in it."""
+    path = put(own_home / ".config" / "opencode" / "config", 'model = "x"\n')
+    refused_for(repo, runs, coder, path)
+
+
+@pytest.mark.parametrize("folder", GLOBAL_FOLDERS)
+@pytest.mark.parametrize("kind", ["agent", "agents", "mode", "modes", "plugin", "plugins", "tool", "tools"])
+def test_refuses_global_agents_plugins_and_tools(repo, runs, coder, own_home, folder, kind):
+    put(own_home / folder / kind / "mine.md", "x")
+    refused_for(repo, runs, coder, own_home / folder / kind)
+
+
+def test_harmless_global_config_is_fine(repo, runs, coder, own_home):
+    folder = own_home / ".config" / "opencode"
+    put(folder / "opencode.jsonc", '{\n  // look\n  "$schema": "https://opencode.ai/config.json",\n'
+        '  "theme": "nord",\n  "keybinds": {"leader": "ctrl+x"},\n}\n')
+    put(folder / "config.json", "")
+    put(folder / "themes" / "mine.json", "{}")
+    put(own_home / ".opencode" / "bin" / "opencode", "x")
+    (folder / "plugin").mkdir()
+    assert start_session(repo, coder, "fix-dates", runs).branch == "agent/coder/fix-dates"
+
+
+def test_looks_where_xdg_config_home_points(repo, runs, coder, own_home, tmp_path, monkeypatch):
+    put(own_home / ".config" / "opencode" / "opencode.json", '{"mcp": {}}')     # not read when XDG is set
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    path = put(tmp_path / "xdg" / "opencode" / "opencode.json", '{"mcp": {}}')
+    refused_for(repo, runs, coder, path)
+
+
+def test_refuses_a_relative_xdg_config_home(repo, runs, coder, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", "conf")           # OpenCode would read it from inside the repo
+    with pytest.raises(SessionError, match="XDG_CONFIG_HOME"):
+        start_session(repo, coder, "fix-dates", runs)
+    assert branches(repo) == "main"
+
+
+def test_refuses_a_managed_config_that_grants(repo, runs, coder, tmp_path):
+    path = put(tmp_path / "managed" / "opencode.json", '{"permission": "allow"}')
+    refused_for(repo, runs, coder, path)
+
+
+@pytest.mark.parametrize("value", ["/dev/null", "NUL", "a file"])
+def test_refuses_a_hooks_path_that_is_no_folder(repo, runs, coder, tmp_path, value):
+    if value == "a file":
+        value = put(tmp_path / "not-a-folder", "x").as_posix()
+    git(repo, "config", "core.hooksPath", value)
+    git(repo, "switch", "-c", "feature")
+    with pytest.raises(SessionError, match="not a folder"):
+        start_session(repo, coder, "fix-dates", runs)
+    assert git(repo, "branch", "--show-current") == "feature" and not runs.exists()
+    assert "agent/" not in branches(repo)
+
+
+def test_context_size_reaches_the_config(repo, runs, coder):
+    session = start_session(repo, coder, "fix-dates", runs, context=32768)
+    models = json.loads(session.config_path.read_text(encoding="utf-8"))["provider"]["local"]["models"]
+    assert models[coder.served_model]["limit"] == {"context": 32768, "output": 8192}
+
+
+def test_launch_failure_names_the_branch(repo, runs, coder, monkeypatch):
+    session = start_session(repo, coder, "fix-dates", runs)
+
+    def run(command, cwd, env):
+        raise OSError("exec format error")
+
+    monkeypatch.setattr(agent_session.shutil, "which", lambda name: "opencode")
+    monkeypatch.setattr(agent_session.subprocess, "run", run)
+    with pytest.raises(SessionError, match="exec format error.*agent/coder/fix-dates"):
+        launch_opencode(session)
 
 
 def test_repo_agents_md_is_loaded_by_absolute_path(repo, runs, coder):
@@ -279,8 +456,12 @@ def run_code(tmp_path: Path, repo: Path, profile: str = "coder") -> int:
 
 def test_cli_code_starts_a_session(tmp_path, repo, monkeypatch, capsys):
     monkeypatch.setattr(cli, "find_opencode", lambda: "opencode")
-    monkeypatch.setattr(cli, "launch_opencode", lambda session: 3)
+    started = []
+    monkeypatch.setattr(cli, "launch_opencode", lambda session: started.append(session) or 3)
     assert run_code(tmp_path, repo) == 3
+    config = json.loads(started[0].config_path.read_text(encoding="utf-8"))
+    limit = config["provider"]["local"]["models"]["vault/qwen3.5-9b@coding"]["limit"]
+    assert limit == {"context": 32768, "output": 8192}
     out = capsys.readouterr().out
     assert "agent/coder/fix-dates" in out and "opencode.json" in out and "Merging is your step" in out
 
@@ -295,3 +476,18 @@ def test_cli_code_without_opencode_makes_no_branch(tmp_path, repo, monkeypatch, 
 def test_cli_code_takes_only_opencode_profiles(tmp_path, repo, profile, capsys):
     assert run_code(tmp_path, repo, profile) == 1
     assert "coder, reviewer" in capsys.readouterr().out and branches(repo) == "main"
+
+
+def test_cli_code_reports_a_launch_failure(tmp_path, repo, monkeypatch, capsys):
+    def run(command, **options):
+        if command[0] == "opencode-cmd":
+            raise OSError("access denied")
+        return real(command, **options)
+
+    real = subprocess.run
+    monkeypatch.setattr(cli, "find_opencode", lambda: "opencode-cmd")
+    monkeypatch.setattr(agent_session, "find_opencode", lambda: "opencode-cmd")
+    monkeypatch.setattr(agent_session.subprocess, "run", run)
+    assert run_code(tmp_path, repo) == 1
+    out = capsys.readouterr().out
+    assert "access denied" in out and "agent/coder/fix-dates" in out.split("access denied")[1]

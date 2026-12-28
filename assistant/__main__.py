@@ -1911,7 +1911,8 @@ def cmd_vault(settings, args) -> int:
 
 def cmd_code(settings, args) -> int:
     try:
-        profiles = load_profiles(REPO_ROOT / "agents", load_cards(REPO_ROOT / "model_cards"))
+        cards = load_cards(REPO_ROOT / "model_cards")
+        profiles = load_profiles(REPO_ROOT / "agents", cards)
     except (CardError, ProfileError) as exc:
         print(f"not started: {exc}")
         return 1
@@ -1925,7 +1926,7 @@ def cmd_code(settings, args) -> int:
         find_opencode()          # before the branch is made, so a missing install leaves the repo alone
         # A relative runs_dir is taken from this project, not from the folder the command runs in.
         session = start_session(Path(args.repo), profile, args.task, REPO_ROOT / settings.runs_dir,
-                                main=args.main)
+                                main=args.main, context=cards[profile.model].context)
         print(f"Branch: {session.branch} (in {session.repo})\nConfig: {session.config_path}\n"
               "The work stays on this branch. Merging is your step.", flush=True)
         return launch_opencode(session)

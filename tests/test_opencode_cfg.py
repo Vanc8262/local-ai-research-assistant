@@ -58,3 +58,10 @@ def test_render_public_web_search_has_privacy_header(coder):
     assert config["mcp"]["web-search"]["headers"] == {"X-Assistant-Privacy": "public"}
     assert config["mcp"]["web-search"]["url"] == "http://127.0.0.1:8773/mcp"
     assert config["permission"]["webfetch"] == config["permission"]["websearch"] == "ask"
+
+
+@pytest.mark.parametrize("context, output", [(32768, 8192), (131072, 8192), (8192, 2048)])
+def test_render_context_limit(coder, context, output):
+    models = render_opencode(coder, [], context=context)["provider"]["local"]["models"]
+    assert models[coder.served_model]["limit"] == {"context": context, "output": output}
+    assert "limit" not in render_opencode(coder, [])["provider"]["local"]["models"][coder.served_model]
