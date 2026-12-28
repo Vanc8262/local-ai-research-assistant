@@ -372,4 +372,7 @@ No model-written code runs in this task.
 - [ ] Check the installed llama.cpp build (b12292) accepts `--reasoning on|off`; check a codex search keeps the chat model loaded (`/running` lists both `vault/tools-embed` and the chat model).
 - [ ] `python -m assistant up`; Open WebUI at http://127.0.0.1:3000 reaches llama-swap through `host.docker.internal` (if it cannot reach a server bound to 127.0.0.1, stop and report; do not bind llama-swap to 0.0.0.0). Ask one question through the `chat` preset; record free RAM before and after Open WebUI starts.
 - [ ] `python -m assistant code reviewer <scratch repo> --task smoke-check`: OpenCode starts on `agent/reviewer/smoke-check`, the model answers "list the files", an edit request is refused by permissions, `git push` is denied, and a chained command such as `git diff && echo hi` still asks.
+- [ ] A question to the `chat` preset reaches llama-swap with no `tools` in the request, and one to `researcher` lists only the codex and offline-docs tools (the final review found Open WebUI's own tools on by default). Attach a small text file in the chat page; the model can quote it.
+- [ ] One real `codex` search through `python -m assistant tools serve codex` (the worker has only run against a fake index).
+- [ ] Close and reopen the scratch coding task with `--continue`.
 - [ ] Write results to `results/manual_model_runner_check_2026-12-<dd>.md`; commit.
