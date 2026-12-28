@@ -10,4 +10,4 @@ tools = ["files", "git", "shell", "codex", "offline-docs"]
 [permissions]
 edit = "ask"
 web = "deny"
-bash = { "*" = "ask", "git status" = "allow", "git diff*" = "allow", "git push*" = "deny", "git merge*" = "deny", "git checkout main*" = "deny", "rm *" = "deny" }
+bash = { "*" = "ask", "git status" = "allow", "git diff" = "allow", "git diff *" = "allow", "git push*" = "deny", "git merge*" = "deny", "git checkout main*" = "deny", "rm *" = "deny" }

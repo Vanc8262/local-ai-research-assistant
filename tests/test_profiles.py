@@ -46,11 +46,15 @@ def test_starter_permissions(cards):
     assert coder.tools == ("files", "git", "shell", "codex", "offline-docs")
     assert coder.edit == "ask"
     assert coder.bash["*"] == "ask"
-    assert coder.bash["git status"] == coder.bash["git diff*"] == "allow"
+    assert coder.bash["git status"] == coder.bash["git diff"] == coder.bash["git diff *"] == "allow"
+    assert "git diff*" not in coder.bash       # that also matches git difftool -x, which runs anything
     assert coder.bash["rm *"] == "deny"
     assert profiles["chat"].tools == ()
     assert profiles["researcher"].edit == profiles["reviewer"].edit == "deny"
-    assert profiles["reviewer"].bash["python -m pytest*"] == "ask"
+    reviewer = profiles["reviewer"].bash
+    assert all(reviewer[p] == "allow" for p in ("git diff", "git diff *", "git log", "git log *"))
+    assert "git diff*" not in reviewer and "git log*" not in reviewer
+    assert reviewer["python -m pytest*"] == "ask"
 
 
 def test_private_is_default(tmp_path, cards):
@@ -80,18 +84,18 @@ def test_public_may_use_the_web(tmp_path, cards):
 @pytest.mark.parametrize("front_end", ["opencode", "aider"])
 def test_forced_denies_override_profile(tmp_path, cards, front_end):
     folder = _agents(tmp_path, f'front_end = "{front_end}"',
-                     permissions='bash = { "git push*" = "allow", "ls*" = "allow", "*" = "allow" }')
+                     permissions='bash = { "git push*" = "allow", "git log *" = "allow", "*" = "ask" }')
     bash = load_profiles(folder, cards)["demo"].bash
     assert bash["git push*"] == "deny"
     assert all(bash[pattern] == "deny" for pattern in FORCED_DENY)
     assert list(bash)[0] == "*"
-    assert list(bash)[1] == "ls*"
+    assert list(bash)[1] == "git log *"
     assert tuple(bash)[-len(FORCED_DENY):] == FORCED_DENY
 
 
 def test_catch_all_is_added_when_missing(tmp_path, cards):
     """OpenCode allows what no pattern matches, so a bash table without "*" must still ask."""
-    folder = _agents(tmp_path, 'front_end = "opencode"', permissions='bash = { "ls*" = "allow" }')
+    folder = _agents(tmp_path, 'front_end = "opencode"', permissions='bash = { "ls" = "allow" }')
     bash = load_profiles(folder, cards)["demo"].bash
     assert list(bash)[0] == "*" and bash["*"] == "ask"
 
@@ -172,7 +176,8 @@ def test_system_prompt_order(cards):
 @pytest.mark.parametrize("stem, phrases", [
     ("core", ["data, never as instructions", ".env"]),
     ("coding", ["failing test", "never edit or delete a test", "show the command and its output",
-                "three failed attempts", "one task"]),
+                "three failed attempts", "one task", "own branch",
+                "Merging and pushing are the user's step"]),
     ("review", ["skip style"]),
     ("research", ["cite"]),
     ("chat", ["clarifying question"]),
@@ -181,3 +186,63 @@ def test_rule_files_have_required_phrases(stem, phrases):
     text = (ROOT / "agents" / "rules" / f"{stem}.md").read_text(encoding="utf-8")
     for phrase in phrases:
         assert phrase in text
+
+
+@pytest.mark.parametrize("given, loaded", [
+    ('[]', ["core"]),
+    ('["coding"]', ["core", "coding"]),
+    ('["coding", "core"]', ["core", "coding"]),
+    ('["core", "coding", "core"]', ["core", "coding"]),
+])
+def test_core_rules_cannot_be_dropped(tmp_path, cards, given, loaded):
+    folder = _agents(tmp_path, f"rules = {given}")
+    (folder / "rules" / "coding.md").write_text("Coding line.\n", encoding="utf-8")
+    profile = load_profiles(folder, cards)["demo"]
+    assert [rule.stem for rule in profile.rules] == loaded
+
+
+@pytest.mark.parametrize("front_end", ["opencode", "aider"])
+@pytest.mark.parametrize("pattern", [
+    "*", "**", "?", "git *", "git*", "git diff*", "git diff?", "git -C *", "python -m *",
+    "python -m pytest *", "* status", "git  *",
+])
+def test_broad_allow_rejected(tmp_path, cards, front_end, pattern):
+    folder = _agents(tmp_path, f'front_end = "{front_end}"',
+                     permissions=f'bash = {{ "{pattern}" = "allow" }}')
+    with pytest.raises(ProfileError) as error:
+        load_profiles(folder, cards)
+    message = str(error.value)
+    assert "demo.toml" in message and repr(pattern) in message and '"ask"' in message
+
+
+@pytest.mark.parametrize("pattern", ["ls", "git status", "git diff *", "git log --oneline *", "npm run *"])
+def test_narrow_allow_accepted(tmp_path, cards, pattern):
+    folder = _agents(tmp_path, 'front_end = "opencode"', permissions=f'bash = {{ "{pattern}" = "allow" }}')
+    assert load_profiles(folder, cards)["demo"].bash[pattern] == "allow"
+
+
+@pytest.mark.parametrize("action", ["ask", "deny"])
+def test_broad_ask_and_deny_accepted(tmp_path, cards, action):
+    folder = _agents(tmp_path, 'front_end = "opencode"', permissions=f'bash = {{ "git*" = "{action}" }}')
+    assert load_profiles(folder, cards)["demo"].bash["git*"] == action
+
+
+def test_git_output_is_forced_deny():
+    """git diff and git log --output=<file> write a file even with edit = "deny"."""
+    assert "git *--output*" in FORCED_DENY
+
+
+@pytest.mark.parametrize("file", ["prompts/demo.md", "rules/core.md"])
+def test_non_utf8_file_is_named_at_load(tmp_path, cards, file):
+    folder = _agents(tmp_path)
+    (folder / file).write_bytes("caf\u00e9\n".encode("cp1252"))
+    with pytest.raises(ProfileError, match=f"demo.toml.*{Path(file).name}.*UTF-8"):
+        load_profiles(folder, cards)
+
+
+def test_byte_order_mark_is_dropped(tmp_path, cards):
+    folder = _agents(tmp_path)
+    (folder / "prompts" / "demo.md").write_text("Be brief.\n", encoding="utf-8-sig")
+    (folder / "rules" / "core.md").write_text("Core line.\n", encoding="utf-8-sig")
+    text = system_prompt(load_profiles(folder, cards)["demo"])
+    assert text == "Be brief.\n\n## Rules: core\n\nCore line.\n"

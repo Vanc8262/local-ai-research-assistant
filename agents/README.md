@@ -28,8 +28,12 @@ Each `<name>.toml` here is one agent: which model and mode it uses, its prompt, 
 | `web` (under `[permissions]`) | `allow`, `ask`, `deny` | `deny` |
 | `bash` (under `[permissions]`) | command pattern = `allow`, `ask` or `deny` | `{ "*" = "ask" }` |
 
+`core` rules always apply and come first, whether or not `rules` lists them.
+
 A private profile cannot use `web-search` and cannot allow or ask for web access.
 
-In `bash`, the last matching pattern wins. For `opencode` and `aider` profiles these are always denied, whatever the file says: `git push*`, `git merge*`, `git rebase*`, `git reset --hard*`, `git checkout main*`, `git switch main*`, `git branch -D*`, `rm -rf*`, `*--no-verify*`.
+In `bash`, the last matching pattern wins. For `opencode` and `aider` profiles these are always denied, whatever the file says: `git push*`, `git merge*`, `git rebase*`, `git reset --hard*`, `git checkout main*`, `git switch main*`, `git branch -D*`, `rm -rf*`, `*--no-verify*`, `git *--output*` (it writes a file).
+
+In those profiles, an `allow` pattern with `*` or `?` must name a command and a subcommand, then a space, before the first wildcard: `git diff *` works. `git *`, `git diff*` and `python -m *` are refused, so use `ask` for them.
 
 A misspelt or unknown key stops the profile from loading, and the message names the file.

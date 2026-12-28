@@ -15,6 +15,9 @@ from .cards import ModelCard, served_id
 
 NAME_RE = re.compile(r"[a-z][a-z0-9-]{0,30}")      # part of a git branch name
 RULE_RE = re.compile(r"[a-z0-9][a-z0-9-]*")        # a bare file name in agents/rules/
+# What must stand before the first wildcard of an allow pattern: two words and a space, the second
+# not an option. Less than that ("git *", "git diff*", "python -m *") also allows commands nobody meant.
+NARROW_ALLOW_RE = re.compile(r"\S+ +[^-\s]\S* ")
 PROFILE_KEYS = ("name", "front_end", "model", "mode", "prompt", "rules", "privacy", "tools", "permissions")
 PERMISSION_KEYS = ("edit", "web", "bash")
 FRONT_ENDS = ("chat", "opencode", "aider")
@@ -24,7 +27,8 @@ ACTIONS = ("allow", "ask", "deny")
 TOOLS = ("files", "git", "shell", "codex", "offline-docs", "web-search")
 TOOL_PORTS = {"codex": 8771, "offline-docs": 8772, "web-search": 8773}
 FORCED_DENY = ("git push*", "git merge*", "git rebase*", "git reset --hard*", "git checkout main*",
-               "git switch main*", "git branch -D*", "rm -rf*", "*--no-verify*")
+               "git switch main*", "git branch -D*", "rm -rf*", "*--no-verify*",
+               "git *--output*")          # git diff and log write files with it, even with edit = "deny"
 
 
 class ProfileError(ValueError):
@@ -111,12 +115,24 @@ def _parse(raw: dict, path: Path, folder: Path, cards: dict[str, ModelCard]) -> 
     require(prompt.is_relative_to(folder), f"prompt must be inside {folder.name}/, not {raw['prompt']!r}")
     require(prompt.is_file(), f"prompt file {raw['prompt']!r} does not exist")
 
+    def readable(file: Path) -> Path:
+        """Read now, so a bad file stops the load and not a later session."""
+        try:
+            _read(file)
+        except UnicodeDecodeError:
+            require(False, f"{file.relative_to(folder).as_posix()} is not UTF-8 text; save it as UTF-8")
+        return file
+
+    readable(prompt)
+
+    # Core rules hold for every agent: always there, always first.
+    given_rules = texts("rules", raw.get("rules", []))
     rules = []
-    for rule in texts("rules", raw.get("rules", ["core"])):
+    for rule in ["core", *(rule for rule in given_rules if rule != "core")]:
         require(bool(RULE_RE.fullmatch(rule)), f"rules take bare names such as \"core\", not {rule!r}")
         file = (folder / "rules" / f"{rule}.md").resolve()
         require(file.is_relative_to(folder) and file.is_file(), f"no rules file {rule!r} in {folder.name}/rules/")
-        rules.append(file)
+        rules.append(readable(file))
 
     front_end = one_of("front_end", raw.get("front_end", "chat"), FRONT_ENDS)
     privacy = one_of("privacy", raw.get("privacy", "private"), PRIVACY)
@@ -146,6 +162,11 @@ def _parse(raw: dict, path: Path, folder: Path, cards: dict[str, ModelCard]) -> 
     if front_end in CODING_FRONT_ENDS:
         for pattern in FORCED_DENY:
             bash.pop(pattern, None)          # re-added so it comes after the profile's own patterns
-            bash[pattern] = "deny"
+        for pattern, action in bash.items():
+            require(action != "allow" or not re.search(r"[*?]", pattern)
+                    or bool(NARROW_ALLOW_RE.match(re.split(r"[*?]", pattern)[0])),
+                    f'bash {pattern!r} = "allow" is too broad; use "ask", or name the command and '
+                    "subcommand before the wildcard, such as 'git diff *'")
+        bash.update(dict.fromkeys(FORCED_DENY, "deny"))
 
     return Profile(name, front_end, model, mode, prompt, tuple(rules), privacy, tuple(tools), edit, web, bash)
