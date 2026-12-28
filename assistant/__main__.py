@@ -1791,9 +1791,9 @@ def _write_card(root: Path, name: str) -> None:
         if str(card.get("vault", "")).casefold() == name.casefold():
             naming.append((path, str(card.get("file", ""))))
     if naming:
-        path, file = next((c for c in naming if c[1] in stored), naming[0])
+        path, file = next((c for c in naming if vault.spelled(c[1], stored)), naming[0])
         print(f"{path} is already the card for {name}, so no new card was written.")
-        if file not in stored:
+        if not vault.spelled(file, stored):
             print(f"Its file, {vault.printable(file) or '(none)'}, is not among the stored files, so the model "
                   "is not served until the card names a stored one.")
         return
@@ -2028,11 +2028,11 @@ def cmd_models(settings, args) -> int:
         raise RunnerError(f"the vault's manifest.json could not be read: {vault.printable(exc)}") from None
     print(f"{'card':<20} {'modes':<44} {'vault':<6} {'size':>9}  profiles")
     for card_id, card in sorted(cards.items()):
-        files = stored.get(card.vault, {}).get("files", {})
-        there = card.file in files and (not card.draft or card.draft in files)
+        found = swapgen.find_stored(card, stored)
+        files = found.files
         size = f"{sum(f['bytes'] for f in files.values()) / 1e9:.2f} GB" if files else "-"
         users = ", ".join(name for name, p in profiles.items() if p.model == card_id) or "-"
-        print(f"{card_id:<20} {', '.join(card.modes):<44} {'yes' if there else 'no':<6} {size:>9}  {users}")
+        print(f"{card_id:<20} {', '.join(card.modes):<44} {'no' if found.missing else 'yes':<6} {size:>9}  {users}")
     return 0
 
 

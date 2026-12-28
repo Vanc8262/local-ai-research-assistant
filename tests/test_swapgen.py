@@ -120,6 +120,31 @@ def test_skips_a_card_whose_draft_is_not_in_the_entry(tmp_path):
     assert out.text == BENCH
 
 
+def test_matches_the_manifest_ignoring_case_and_serves_its_spelling(tmp_path):
+    """The vault may hold a repo under another case than the card's, and a path is served as stored."""
+    data = manifest("qwen3.5-9b-q4_k_m.GGUF", "Draft.gguf", repo=QWEN_REPO.upper())
+    out = run(data=data, cards=qwen_card(tmp_path, 'extra_flags = ""'))
+    line = cmd(out, served_id("qwen3.5-9b", "coding"))
+    assert f'-m "D:/model-vault/{QWEN_REPO.upper()}/qwen3.5-9b-q4_k_m.GGUF"' in line
+    assert f'--model-draft "D:/model-vault/{QWEN_REPO.upper()}/Draft.gguf"' in line
+
+
+def test_an_exact_match_wins_over_one_in_another_case():
+    data = manifest(QWEN_FILE.lower(), QWEN_FILE)
+    data["models"] = {QWEN_REPO.lower(): {"files": {}}, **data["models"]}
+    assert f"/{QWEN_REPO}/{QWEN_FILE}\"" in cmd(run(data=data), served_id("qwen3.5-9b", "coding"))
+
+
+def test_generated_entries_come_before_the_groups():
+    """Below `groups:` they would be read as groups, and llama-swap would serve none of them."""
+    out = run()
+    lines = out.text.splitlines()
+    groups = lines.index("groups:")
+    for model in [*out.served, EMBED_ID]:
+        assert lines.index("models:") < lines.index(f'  "{model}":') < groups
+    assert all(lines.index(f'  "{name}":') > groups for name in ("vault", "vault-tools"))
+
+
 def test_embedder_stays_loaded_beside_a_chat_model():
     out = run()
     assert members(out, "vault-tools") == [EMBED_ID]

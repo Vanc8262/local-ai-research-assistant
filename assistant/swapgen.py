@@ -24,6 +24,16 @@ EMBED_CMD = ('${server} -m "${env.NOMIC_GGUF}" --embedding --pooling mean -c 204
              "-ngl 0 -np 1 -lm mmap -cram 0")
 
 
+@dataclass(frozen=True)
+class Stored:
+    """What the vault holds for a card, spelled as in the manifest. `missing` is empty when it is all there."""
+    name: str
+    files: dict
+    file: str
+    draft: str
+    missing: str
+
+
 @dataclass
 class Generated:
     text: str
@@ -44,15 +54,14 @@ def generate(bench_text: str, cards: dict[str, ModelCard], vault_dir: Path, mani
     skipped: list[tuple[str, str]] = []
     entries: list[str] = []
     for card_id, card in sorted(cards.items()):
-        reason = _missing(card, manifest)
-        if reason:
-            skipped.append((card_id, reason))
+        stored = find_stored(card, manifest.get("models", {}))
+        if stored.missing:
+            skipped.append((card_id, stored.missing))
             continue
-        folder = f"{root}/{card.vault}"
         for mode in card.modes.values():
             model = served_id(card_id, mode.name)
             served.append(model)
-            entries.append(_entry(model, _command(card, mode, folder), ttl))
+            entries.append(_entry(model, _command(card, mode, stored, root), ttl))
     if not served:
         return Generated(bench_text, served, skipped)
 
@@ -75,27 +84,28 @@ def _command_path(vault_dir: Path) -> str:
     return path.rstrip("/")
 
 
-def _missing(card: ModelCard, manifest: dict) -> str:
-    """Empty if the vault holds everything the card needs, else why not."""
-    stored = manifest.get("models", {}).get(card.vault)
-    if stored is None:
-        return "not in the vault"
-    if card.file not in stored["files"]:
-        return "file not in the vault entry"
-    if card.draft and card.draft not in stored["files"]:
-        return "draft not in the vault entry"
-    return ""
+def find_stored(card: ModelCard, models: dict) -> Stored:
+    """The card's entry and files among the manifest's `models`, ignoring case."""
+    name = vault.spelled(card.vault, models)
+    if not name:
+        return Stored("", {}, "", "", "not in the vault")
+    files = models[name]["files"]
+    file, draft = vault.spelled(card.file, files), vault.spelled(card.draft, files)
+    missing = ("file not in the vault entry" if not file else
+               "draft not in the vault entry" if card.draft and not draft else "")
+    return Stored(name, files, file, draft, missing)
 
 
-def _command(card: ModelCard, mode: Mode, folder: str) -> str:
-    parts = ["${server}", "-m", f'"{folder}/{card.file}"', "-c", str(card.context), "${lean}", "--jinja"]
+def _command(card: ModelCard, mode: Mode, stored: Stored, root: str) -> str:
+    folder = f"{root}/{stored.name}"
+    parts = ["${server}", "-m", f'"{folder}/{stored.file}"', "-c", str(card.context), "${lean}", "--jinja"]
     for key, flag in SAMPLING_FLAGS.items():
         if key in mode.sampling:
             parts += [flag, str(mode.sampling[key])]
     # Always explicit, so a template's own default never decides.
     parts += ["--reasoning", "on" if mode.thinking else "off"]
-    if card.draft:
-        parts += ["--model-draft", f'"{folder}/{card.draft}"', "--spec-type", "draft-mtp",
+    if stored.draft:
+        parts += ["--model-draft", f'"{folder}/{stored.draft}"', "--spec-type", "draft-mtp",
                   "--spec-draft-n-max", "2"]
     if card.extra_flags:
         parts.append(card.extra_flags)

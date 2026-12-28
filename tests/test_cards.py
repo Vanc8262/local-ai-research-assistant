@@ -120,6 +120,24 @@ def test_accepts_a_draft_file_and_extra_flags(tmp_path):
     assert (card.draft, card.extra_flags) == ("d-1.gguf", "--jinja -ub 512")
 
 
+@pytest.mark.parametrize("flags", [
+    "--host 0.0.0.0", "--host=0.0.0.0", "-ub 512 --port 80", "--port=80", "'--host' ::",
+    "-m other.gguf", "--model other.gguf", "-hf pub/other", "--hf_repo pub/other", "-mu https://x/y.gguf",
+    "-md other.gguf", "--model-draft other.gguf", "-c 4096", "--ctx-size 4096",
+    "--tools all", "--agent", "--mcp-servers-config x.json", "--connect",
+])
+def test_rejects_extra_flags_that_undo_ours(tmp_path, flags):
+    text = GOOD.replace("context = 8192", f'context = 8192\nextra_flags = "{flags}"')
+    with pytest.raises(CardError, match="foo.toml: extra_flags"):
+        load_one(tmp_path, text)
+
+
+@pytest.mark.parametrize("flags", ["-a foo", "--alias foo", "--n-cpu-moe 4 -np 2", "--model-x 1", "--no-host"])
+def test_accepts_other_extra_flags(tmp_path, flags):
+    text = GOOD.replace("context = 8192", f'context = 8192\nextra_flags = "{flags}"')
+    assert load_one(tmp_path, text)["foo"].extra_flags == flags
+
+
 def test_served_id():
     assert served_id("qwen3.5-9b", "coding") == "vault/qwen3.5-9b@coding"
 

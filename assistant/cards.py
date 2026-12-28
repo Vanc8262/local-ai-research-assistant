@@ -21,6 +21,18 @@ VAULT_RE = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 SAMPLING_KEYS = ("temperature", "top_p", "top_k", "min_p", "presence_penalty", "repeat_penalty", "repeat_last_n")
 CARD_KEYS = ("id", "vault", "file", "context", "draft", "extra_flags", "modes")
 MIN_CONTEXT, MAX_CONTEXT = 2048, 262144
+# llama-server flags a card may not pass in extra_flags: the last one given wins, so each would undo what
+# the generated command or the card's checked keys set. Names from llama.cpp's common/arg.cpp.
+REFUSED_FLAGS = {
+    **dict.fromkeys(("--host", "--port", "--connect"), "the server stays on this PC, on llama-swap's port"),
+    **dict.fromkeys(("-m", "--model", "-mu", "--model-url", "-hf", "-hfr", "--hf-repo", "-hff", "--hf-file",
+                     "-dr", "--docker-repo"), "the model is the card's file in the vault"),
+    **dict.fromkeys(("-md", "--model-draft", "--spec-draft-model", "-hfd", "-hfrd", "--hf-repo-draft",
+                     "--spec-draft-hf"), "use the card's draft key"),
+    **dict.fromkeys(("-c", "--ctx-size"), "use the card's context key"),
+    **dict.fromkeys(("--tools", "-ag", "--agent", "--mcp-servers-config", "--mcp-servers-json",
+                     "--ui-mcp-proxy", "--webui-mcp-proxy"), "tools come from the agent profile"),
+}
 DRAFT_CONTEXT = 32768      # what fits this PC's GPU for the models measured so far
 
 
@@ -98,6 +110,11 @@ def _parse(raw: dict, path: Path) -> ModelCard:
     require(isinstance(extra_flags, str) and extra_flags.isprintable()
             and '"' not in extra_flags and "${" not in extra_flags,
             f"extra_flags must be one line of text with no double quote or '${{', not {extra_flags!r}")
+    for word in extra_flags.split():
+        flag = word.strip("'").split("=")[0]
+        if flag.startswith("--"):
+            flag = flag.replace("_", "-")         # as llama-server reads it
+        require(flag not in REFUSED_FLAGS, f"extra_flags may not hold {flag}: {REFUSED_FLAGS.get(flag)}")
 
     tables = raw.get("modes")
     require(isinstance(tables, dict) and bool(tables), "needs at least one [modes.<name>] table")

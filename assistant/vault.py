@@ -36,7 +36,7 @@ import sys
 import tempfile
 import tomllib
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -349,6 +349,13 @@ def _select_folder(source: Path) -> tuple[list[tuple[str, Path]], list[FileCheck
     return files, left_out
 
 
+def spelled(name: str, names: Iterable[str]) -> str:
+    """`name` as `names` spells it, or "" if it is not there. Case does not matter, as on Windows, but
+    an exact match comes first."""
+    names = sorted(names)
+    return name if name in names else next((n for n in names if n.casefold() == name.casefold()), "")
+
+
 def stored_as(vault_dir: str | Path, name: str, files: list[tuple[str, int]], *, revision: str = "",
               hash_of: Callable[[str], str] = lambda path: "") -> str:
     """The name the vault already stores exactly these files under, or "" if it has no such model.
@@ -358,7 +365,7 @@ def stored_as(vault_dir: str | Path, name: str, files: list[tuple[str, int]], *,
     a size of 0 or an empty hash means it is not known.
     """
     models = read_manifest(vault_dir)["models"]
-    key = name if name in models else next((k for k in sorted(models) if k.casefold() == name.casefold()), "")
+    key = spelled(name, models)
     if not key:
         return ""
     entry = models[key]

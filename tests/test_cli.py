@@ -606,7 +606,7 @@ def existing_card(by_hand, card_id, name, file):
 
 def test_cli_vault_add_writes_no_second_card_for_a_model(by_hand, monkeypatch, capsys):
     answer(monkeypatch, True)
-    existing_card(by_hand, "starter", "ACME/my_model-gguf", "Model-Q4_K_M.gguf")
+    existing_card(by_hand, "starter", "ACME/my_model-gguf", "model-q4_k_m.gguf")
     (by_hand.cards / "aaa.toml").write_bytes(b"not = = toml")     # broken cards are skipped, not fatal
     (by_hand.cards / "bbb.toml").write_bytes(b"\xff\xfe")
     assert by_hand(*ADD) == 0
@@ -731,6 +731,24 @@ def test_models_lists_each_card(project, capsys):
     small = next(line for line in lines if line.startswith("small"))
     assert all(part in small for part in ("general", "yes", "2.50 GB", "chat, coder"))
     assert " no " in next(line for line in lines if line.startswith("absent"))
+
+
+def test_models_and_serve_agree_on_a_file_stored_in_another_case(project, monkeypatch, capsys):
+    vault.write_manifest(project.vault, {"models": {"Me/Small": {"files": {"M.gguf": {"bytes": 2_500_000_000}}}}})
+    assert project.run("models") == 0
+    small = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("small"))
+    assert " yes " in small and "2.50 GB" in small
+    Machine(monkeypatch)
+    assert project.run("serve") == 0
+    generated = project.root / "services" / "llama-swap" / "config.generated.yaml"
+    assert "/Me/Small/M.gguf" in generated.read_text(encoding="utf-8")
+
+
+def test_models_shows_the_size_of_an_entry_that_lacks_the_cards_file(project, capsys):
+    vault.write_manifest(project.vault, {"models": {"me/small": {"files": {"other.gguf": {"bytes": 1_000_000_000}}}}})
+    assert project.run("models") == 0
+    small = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("small"))
+    assert " no " in small and "1.00 GB" in small
 
 
 def test_serve_writes_the_config_and_runs_the_start_script(project, monkeypatch, capsys):
