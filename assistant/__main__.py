@@ -54,6 +54,8 @@
     python -m assistant vault sync [--only NAME ...]        store the picked models, nothing else; draft their cards
     python -m assistant vault list|verify [NAME ...]        the stored models, and a re-hash of their files
     python -m assistant vault scan <file>                   check one weight file before loading it
+    python -m assistant code <profile> <repo> --task SLUG [--main main]
+                                                            a coding session in OpenCode on a new branch
 
 Without --public a prompt counts as private and is refused by cloud tiers.
 """
@@ -72,8 +74,9 @@ from pathlib import Path, PurePosixPath
 
 import httpx
 
+from .agent_session import SessionError, find_opencode, launch_opencode, start_session
 from .codex import CatalogError, build_index, fetch, load_catalog, read_manifest
-from .cards import VAULT_RE, draft_card
+from .cards import VAULT_RE, CardError, draft_card, load_cards
 from .config import load_settings
 from .decide import METHODS, Decider, noul
 from . import decide_check
@@ -81,6 +84,7 @@ from . import calibration, claim_sample, referee_audit, scorecard
 from .evaluate import MODES, RUNS, EvalAborted, load_questions, reload_model, rescore, run_eval
 from .fit import fetch_llama_swap_log, parse_offload
 from .gateway import Gateway, PrivacyError, TierNotReady
+from .profiles import ProfileError, load_profiles
 from .proxy import Proxy, make_server
 from .research import SEARCH_TOOLS, run_research
 from .runlog import RunLog, new_run_id, read_run
@@ -1901,6 +1905,31 @@ def cmd_vault(settings, args) -> int:
     return 0 if all(r.ok for r in results) else 1
 
 
+def cmd_code(settings, args) -> int:
+    try:
+        profiles = load_profiles(REPO_ROOT / "agents", load_cards(REPO_ROOT / "model_cards"))
+    except (CardError, ProfileError) as exc:
+        print(f"not started: {exc}")
+        return 1
+    profile = profiles.get(args.profile)
+    if profile is None or profile.front_end != "opencode":
+        usable = ", ".join(name for name, p in profiles.items() if p.front_end == "opencode") or "none"
+        problem = "no such profile" if profile is None else f"its front_end is {profile.front_end!r}"
+        print(f"not started: {args.profile}: {problem}. Profiles for coding sessions: {usable}")
+        return 1
+    try:
+        find_opencode()          # before the branch is made, so a missing install leaves the repo alone
+        # A relative runs_dir is taken from this project, not from the folder the command runs in.
+        session = start_session(Path(args.repo), profile, args.task, REPO_ROOT / settings.runs_dir,
+                                main=args.main)
+        print(f"Branch: {session.branch} (in {session.repo})\nConfig: {session.config_path}\n"
+              "The work stays on this branch. Merging is your step.", flush=True)
+        return launch_opencode(session)
+    except SessionError as exc:
+        print(f"not started: {exc}")
+        return 1
+
+
 def _fmt(value, pattern: str) -> str:
     return "-" if value is None else pattern.format(value)
 
@@ -2092,6 +2121,11 @@ def main(argv: list[str] | None = None) -> int:
     mat.add_argument("--out", help="rescore: output folder; audit: output file")
     mat.add_argument("--questions-dir", default="evals", help="the folder holding the *questions*.toml files")
     mat.add_argument("--trace", help="rescore: facts_trace_groups.csv to join as trace_category_v1")
+    code = sub.add_parser("code", help="a coding session in OpenCode, on a new branch of your repo")
+    code.add_argument("profile", help="an agent profile with front_end = \"opencode\", such as coder")
+    code.add_argument("repo", help="the git repository to work in")
+    code.add_argument("--task", required=True, help="a short name for the branch, such as fix-dates")
+    code.add_argument("--main", default="main", help="the branch to start from (default: main)")
     args = parser.parse_args(argv)
     args.argv = list(sys.argv[1:] if argv is None else argv)
     if args.command == "vault" and args.action == "sync":
@@ -2101,7 +2135,8 @@ def main(argv: list[str] | None = None) -> int:
     handler = {"tiers": cmd_tiers, "ask": cmd_ask, "search": cmd_search, "show": cmd_show,
                "proxy": cmd_proxy, "codex": cmd_codex,
                "research": cmd_research, "verify": cmd_verify, "repair": cmd_repair,
-               "eval": cmd_eval, "rescore": cmd_rescore, "referee": cmd_referee, "scorecard": cmd_scorecard, "claims": cmd_claims, "decide": cmd_decide, "vault": cmd_vault, "matcher": cmd_matcher}[args.command]
+               "eval": cmd_eval, "rescore": cmd_rescore, "referee": cmd_referee, "scorecard": cmd_scorecard, "claims": cmd_claims, "decide": cmd_decide, "vault": cmd_vault, "matcher": cmd_matcher,
+               "code": cmd_code}[args.command]
     return handler(settings, args)
 
 

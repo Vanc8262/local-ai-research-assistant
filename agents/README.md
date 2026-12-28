@@ -37,3 +37,25 @@ In `bash`, the last matching pattern wins. For `opencode` and `aider` profiles t
 In those profiles, an `allow` pattern with `*` or `?` must name a command and a subcommand, then a space, before the first wildcard: `git diff *` works. `git *`, `git diff*` and `python -m *` are refused, so use `ask` for them.
 
 A misspelt or unknown key stops the profile from loading, and the message names the file.
+
+## Start a coding session
+
+Install OpenCode once with `npm i -g opencode-ai`, have llama-swap running with the profile's model, then:
+
+```powershell
+.\.venv\Scripts\python.exe -m assistant code coder C:\path\to\repo --task fix-dates
+```
+
+This works with profiles whose `front_end` is `opencode`. Your repo needs a clean work tree and at least one commit. The command:
+
+1. Makes the branch `agent/coder/fix-dates` from `main` (`--main NAME` picks another). If there is an `origin` remote it fetches first.
+2. Adds a `pre-commit` hook that stops an agent session from committing outside `agent/` branches. It never replaces a hook of your own; if you have one, the session does not start.
+3. Writes the session's OpenCode config under `runs/sessions/` and starts OpenCode. Merging the branch is your step.
+
+The runs folder must be outside the repo you work in. To run a session on this project itself, set `runs_dir` in `assistant.toml` to a folder elsewhere.
+
+The session uses its own config only. A repo's `opencode.json` and `.opencode` folder are ignored, and so is your global OpenCode config, including its theme and key bindings. The repo's `AGENTS.md` is still read. Do not keep an OpenCode config in `~/.opencode`: it is still merged and can loosen the permissions.
+
+The command patterns and the hook catch ordinary mistakes. They are not a sandbox, so read what you approve.
+
+The config format was checked against OpenCode 1.19.6 with `opencode debug config`. If you use another version, check it again.
