@@ -20,6 +20,7 @@ import re
 import subprocess
 import time
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -148,18 +149,9 @@ def run_research(settings: Settings, query: str, log: RunLog, *, tier: str | Non
     page_search = None
     if search in ("searxng", "offline") and settings.research.web_pages:
         offline = search == "offline"
-        # Only a public question may reach Tavily. A private one never gets the key.
-        fallback_key = (os.environ.get(CLOUD_SEARCH["tavily"], "")
-                        if (public or public_search) and settings.research.tavily_fallback and not offline else "")
-        secret = secret or fallback_key
-        router = make_router(settings, offline=offline) if settings.search.router or offline else None
-
-        def live_search(text: str, status: list) -> list[dict]:
-            from .web_pages import search_pages   # see web_pages.py for why this runs here, not in LDR
-            return search_pages(settings.searxng_url, text, settings.research.web_pages,
-                                transport=transport, tavily_key=fallback_key, router=router,
-                                offline=offline, status=status,
-                                thin=(settings.search.thin_explainers, settings.search.thin_total))
+        may_leave = public or public_search   # only a public question may reach Tavily
+        secret = secret or tavily_fallback_key(settings, public=may_leave, offline=offline)
+        live_search = page_searcher(settings, public=may_leave, offline=offline, transport=transport)
 
         def one_search(text: str) -> list[dict]:
             started, status = time.perf_counter(), []
@@ -251,6 +243,32 @@ def run_research(settings: Settings, query: str, log: RunLog, *, tier: str | Non
              layer_sources=result.layer_sources, report_chars=len(result.summary),
              error=result.error, report=str(result.report_path) if result.summary else None)
     return result
+
+
+def tavily_fallback_key(settings: Settings, *, public: bool, offline: bool) -> str:
+    """The key a page search may use to top up a thin search with Tavily. A private or offline
+    search never gets it."""
+    if not public or offline or not settings.research.tavily_fallback:
+        return ""
+    return os.environ.get(CLOUD_SEARCH["tavily"], "")
+
+
+def page_searcher(settings: Settings, *, public: bool, offline: bool,
+                  transport=None) -> Callable[[str, list], list[dict]]:
+    """search(text, status) -> [{title, url, text, engine, layer}], as daily research searches:
+    the router with its caps, page passages and the Tavily top-up of a thin public search.
+    Research and the tool servers both search through here. `status` collects one row per
+    source asked."""
+    key = tavily_fallback_key(settings, public=public, offline=offline)
+    router = make_router(settings, offline=offline) if settings.search.router or offline else None
+
+    def live_search(text: str, status: list) -> list[dict]:
+        from .web_pages import search_pages   # see web_pages.py for why this runs here, not in LDR
+        return search_pages(settings.searxng_url, text, settings.research.web_pages,
+                            transport=transport, tavily_key=key, router=router,
+                            offline=offline, status=status,
+                            thin=(settings.search.thin_explainers, settings.search.thin_total))
+    return live_search
 
 
 def make_router(settings: Settings, *, offline: bool = False):

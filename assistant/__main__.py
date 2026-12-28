@@ -56,6 +56,9 @@
     python -m assistant vault scan <file>                   check one weight file before loading it
     python -m assistant code <profile> <repo> --task SLUG [--main main]
                                                             a coding session in OpenCode on a new branch
+    python -m assistant tools serve codex|offline-docs|web-search
+                                                            an agent's tool server (MCP) on 127.0.0.1;
+                                                            needs pip install -e .[agents]
 
 Without --public a prompt counts as private and is refused by cloud tiers.
 """
@@ -75,6 +78,7 @@ from pathlib import Path, PurePosixPath
 import httpx
 
 from .agent_session import SessionError, find_opencode, launch_opencode, start_session
+from .agent_tools import not_ready
 from .codex import CatalogError, build_index, fetch, load_catalog, read_manifest
 from .cards import VAULT_RE, CardError, draft_card, load_cards
 from .config import load_settings
@@ -84,7 +88,7 @@ from . import calibration, claim_sample, referee_audit, scorecard
 from .evaluate import MODES, RUNS, EvalAborted, load_questions, reload_model, rescore, run_eval
 from .fit import fetch_llama_swap_log, parse_offload
 from .gateway import Gateway, PrivacyError, TierNotReady
-from .profiles import ProfileError, load_profiles
+from .profiles import TOOL_PORTS, ProfileError, load_profiles
 from .proxy import Proxy, make_server
 from .research import SEARCH_TOOLS, run_research
 from .runlog import RunLog, new_run_id, read_run
@@ -1930,6 +1934,22 @@ def cmd_code(settings, args) -> int:
         return 1
 
 
+def cmd_tools(settings, args) -> int:
+    problem = not_ready(args.name, settings)
+    if problem:
+        print(f"not started: {problem}")
+        return 1
+    try:
+        from . import mcp_servers   # imports mcp, which only the agents extra installs
+    except ImportError as exc:
+        if (exc.name or "").split(".")[0] != "mcp":
+            raise
+        print("not started: the tool servers need the mcp package: pip install -e .[agents]")
+        return 1
+    mcp_servers.serve(args.name, settings)
+    return 0
+
+
 def _fmt(value, pattern: str) -> str:
     return "-" if value is None else pattern.format(value)
 
@@ -2126,6 +2146,9 @@ def main(argv: list[str] | None = None) -> int:
     code.add_argument("repo", help="the git repository to work in")
     code.add_argument("--task", required=True, help="a short name for the branch, such as fix-dates")
     code.add_argument("--main", default="main", help="the branch to start from (default: main)")
+    tools = sub.add_parser("tools", help="run a tool server that agents connect to")
+    tools.add_argument("action", choices=("serve",))
+    tools.add_argument("name", choices=list(TOOL_PORTS))
     args = parser.parse_args(argv)
     args.argv = list(sys.argv[1:] if argv is None else argv)
     if args.command == "vault" and args.action == "sync":
@@ -2136,7 +2159,7 @@ def main(argv: list[str] | None = None) -> int:
                "proxy": cmd_proxy, "codex": cmd_codex,
                "research": cmd_research, "verify": cmd_verify, "repair": cmd_repair,
                "eval": cmd_eval, "rescore": cmd_rescore, "referee": cmd_referee, "scorecard": cmd_scorecard, "claims": cmd_claims, "decide": cmd_decide, "vault": cmd_vault, "matcher": cmd_matcher,
-               "code": cmd_code}[args.command]
+               "code": cmd_code, "tools": cmd_tools}[args.command]
     return handler(settings, args)
 
 
