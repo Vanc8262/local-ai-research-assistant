@@ -1,6 +1,7 @@
 """Exit codes of the command line, run through `assistant.__main__.main` with mock servers."""
 import re
 import json
+import sys
 from types import SimpleNamespace
 
 import httpx
@@ -650,3 +651,226 @@ def test_cli_vault_add_ctrl_c_after_storing_does_not_say_rerun(by_hand, monkeypa
     out = capsys.readouterr().out
     assert "are stored" in out and "by hand" in out
     assert "vault sync --only" not in out and "No model card was written" not in out
+
+
+# models, serve, up and chat. Every process, port and server is faked: nothing is started.
+
+LLAMA_UP = 1234
+
+
+class Machine:
+    """What `up`, `serve` and `chat` see of the PC."""
+
+    def __init__(self, monkeypatch, *, ports=(), running=(), served=("vault/gemma-4-e4b@general",), answer="n"):
+        self.ports, self.running, self.served = set(ports), running, served
+        self.windows, self.commands, self.asked, self.opened = [], [], [], []
+        monkeypatch.setattr(cli, "port_answers", lambda port: port in self.ports)
+        monkeypatch.setattr(cli.httpx, "get", self.get)
+        monkeypatch.setattr("builtins.input", lambda prompt="": self.asked.append(prompt) or answer)
+        monkeypatch.setattr(cli.subprocess, "run", self.run)
+        monkeypatch.setattr(cli, "start_in_new_window", self.window)
+        monkeypatch.setattr(cli.webbrowser, "open", lambda url: self.opened.append(url) or True)
+        monkeypatch.setattr(cli, "not_ready", lambda name, settings: "")
+        monkeypatch.setattr(cli, "has_mcp", lambda: True)
+        monkeypatch.setattr(cli.time, "sleep", lambda s: None)
+        monkeypatch.delenv("OPENWEBUI_API_KEY", raising=False)
+
+    def get(self, url, **kwargs):
+        if url.endswith("/running"):
+            if self.running is None:
+                return httpx.Response(200, text="?")
+            return httpx.Response(200, json={"running": [{"model": m, "state": "ready"} for m in self.running]})
+        if url.endswith("/v1/models"):
+            return httpx.Response(200, json={"data": [{"id": m} for m in self.served]})
+        return httpx.Response(200, json={"status": True})
+
+    def run(self, command, **kwargs):
+        self.commands.append(command)
+        return SimpleNamespace(returncode=0)
+
+    def window(self, command):
+        self.windows.append(command)
+        if command[-1] == "serve":
+            self.ports.add(LLAMA_UP)
+        return SimpleNamespace(poll=lambda: None)
+
+    def started(self):
+        return [" ".join(c[c.index("assistant") + 3:]) for c in self.windows]   # after -m assistant --config X
+
+
+@pytest.fixture
+def project(tmp_path, monkeypatch):
+    """A small project folder: one card stored in the vault, one not, and three agents."""
+    root = tmp_path / "project"
+    for folder in ("model_cards", "agents/prompts", "agents/rules", "services/llama-swap", "scripts"):
+        (root / folder).mkdir(parents=True)
+    for card_id in ("small", "absent"):
+        (root / "model_cards" / f"{card_id}.toml").write_text(
+            f'id = "{card_id}"\nvault = "me/{card_id}"\nfile = "m.gguf"\ncontext = 4096\n'
+            "[modes.general]\nthinking = false\n", encoding="utf-8")
+    (root / "agents" / "rules" / "core.md").write_text("Rules.", encoding="utf-8")
+    (root / "agents" / "prompts" / "p.md").write_text("Prompt.", encoding="utf-8")
+    for name, front_end in (("chat", "chat"), ("coder", "opencode")):
+        (root / "agents" / f"{name}.toml").write_text(
+            f'name = "{name}"\nfront_end = "{front_end}"\nmodel = "small"\nmode = "general"\n'
+            'prompt = "agents/prompts/p.md"\ntools = ["codex"]\n', encoding="utf-8")
+    (root / "services" / "llama-swap" / "config.yaml").write_bytes(b"models:\r\n\r\ngroups:\r\n")
+    vault_dir = tmp_path / "vault"
+    vault_dir.mkdir()
+    vault.write_manifest(vault_dir, {"models": {"me/small": {"files": {"m.gguf": {"bytes": 2_500_000_000}}}}})
+    config = tmp_path / "assistant.toml"
+    config.write_text(CONFIG.format(runs=(tmp_path / "runs").as_posix()).replace(
+        "[assistant]", f'[assistant]\nvault_dir = "{vault_dir.as_posix()}"'), encoding="utf-8")
+    monkeypatch.setattr(cli, "REPO_ROOT", root)
+    return SimpleNamespace(root=root, vault=vault_dir, run=lambda *a: cli.main(["--config", str(config), *a]))
+
+
+def test_models_lists_each_card(project, capsys):
+    assert project.run("models") == 0
+    lines = capsys.readouterr().out.splitlines()
+    small = next(line for line in lines if line.startswith("small"))
+    assert all(part in small for part in ("general", "yes", "2.50 GB", "chat, coder"))
+    assert " no " in next(line for line in lines if line.startswith("absent"))
+
+
+def test_serve_writes_the_config_and_runs_the_start_script(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch)
+    assert project.run("serve") == 0
+    generated = project.root / "services" / "llama-swap" / "config.generated.yaml"
+    assert generated.read_bytes().startswith(b"models:\r\n\r\n")          # the bench part, byte for byte
+    [command] = pc.commands
+    assert command[:4] == ["powershell", "-ExecutionPolicy", "Bypass", "-File"]
+    assert command[-2:] == ["-Config", str(generated)]
+    out = capsys.readouterr().out
+    assert "vault/small@general" in out and "absent" in out and "not in the vault" in out
+
+
+def test_serve_stops_when_port_1234_already_answers(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+    assert project.run("serve") == 1
+    assert not pc.commands and "already answers" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", ["serve", "up"])
+def test_nothing_is_started_when_no_vault_model_can_be_served(project, monkeypatch, capsys, command):
+    pc = Machine(monkeypatch)
+    vault.write_manifest(project.vault, {"models": {}})
+    assert project.run(command) == 1
+    assert not pc.commands and not pc.windows
+    assert "assistant vault add" in capsys.readouterr().out
+
+
+def test_serve_without_powershell_says_so(project, monkeypatch, capsys):
+    Machine(monkeypatch)
+
+    def missing(*args, **kwargs):
+        raise FileNotFoundError("powershell")
+    monkeypatch.setattr(cli.subprocess, "run", missing)
+    assert project.run("serve") == 1
+    assert "PowerShell" in capsys.readouterr().out
+
+
+def test_up_asks_when_bench_model_loaded(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP], running=["gemma-4-e4b-qat"], answer="n")
+    assert project.run("up") != 0
+    assert len(pc.asked) == 1 and "[y/N]" in pc.asked[0]
+    assert not pc.commands and not pc.windows
+    assert "gemma-4-e4b-qat" in capsys.readouterr().out
+
+
+def test_up_asks_when_it_cannot_tell_what_is_loaded(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP], running=None, answer="")
+    assert project.run("up") == 1
+    assert len(pc.asked) == 1 and not pc.commands
+    assert "Could not tell" in capsys.readouterr().out
+
+
+def test_up_says_restart_when_the_bench_config_is_running(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP], served=["gemma-4-e4b-qat"])
+    assert project.run("up") == 1
+    assert not pc.asked and not pc.commands
+    assert "bench config" in capsys.readouterr().out
+
+
+def test_up_goes_on_after_a_yes(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP], running=["qwen3.5-9b"], answer="y")
+    assert project.run("up") == 0
+    assert pc.commands == [["docker", "compose", "--profile", "chat", "up", "-d"]]
+    assert pc.started() == ["tools serve codex", "tools serve offline-docs"]
+    out = capsys.readouterr().out
+    assert "Open Docker Desktop first" in out and "OPENWEBUI_API_KEY" in out
+
+
+def test_up_starts_serve_and_skips_tool_servers_that_answer(project, monkeypatch):
+    pc = Machine(monkeypatch, ports=[8771])
+    assert project.run("up") == 0
+    assert pc.started() == ["serve", "tools serve offline-docs"]
+    assert pc.windows[0][:3] == [sys.executable, "-m", "assistant"]
+
+
+def test_up_starts_web_search_only_for_a_public_opencode_profile(project, monkeypatch):
+    def add(name, front_end):
+        (project.root / "agents" / f"{name}.toml").write_text(
+            f'name = "{name}"\nfront_end = "{front_end}"\nmodel = "small"\nmode = "general"\n'
+            'prompt = "agents/prompts/p.md"\nprivacy = "public"\ntools = ["web-search"]\n', encoding="utf-8")
+    add("webchat", "chat")
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+    assert project.run("up") == 0 and "tools serve web-search" not in pc.started()
+    add("webcoder", "opencode")
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+    assert project.run("up") == 0 and "tools serve web-search" in pc.started()
+
+
+def test_up_stops_when_docker_is_missing_or_not_started(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+
+    def missing(*args, **kwargs):
+        raise FileNotFoundError("docker")
+    monkeypatch.setattr(cli.subprocess, "run", missing)
+    assert project.run("up") == 1
+    monkeypatch.setattr(cli.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1))
+    assert project.run("up") == 1
+    out = capsys.readouterr().out
+    assert "docker was not found" in out and "Is Docker Desktop open" in out and not pc.windows
+
+
+def test_up_stops_when_the_serve_window_closes(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch)
+    monkeypatch.setattr(cli, "start_in_new_window", lambda command: SimpleNamespace(poll=lambda: 1))
+    assert project.run("up") == 1
+    assert not pc.commands and "python -m assistant serve" in capsys.readouterr().out
+
+
+def test_up_names_a_tool_server_that_cannot_start(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+    monkeypatch.setattr(cli, "not_ready", lambda name, settings: "no index yet" if name == "codex" else "")
+    assert project.run("up") == 1
+    assert pc.started() == ["tools serve offline-docs"] and "no index yet" in capsys.readouterr().out
+
+
+def test_up_syncs_the_presets_when_the_key_is_set(project, monkeypatch, capsys):
+    Machine(monkeypatch, ports=[LLAMA_UP])
+    seen = []
+    monkeypatch.setenv("OPENWEBUI_API_KEY", "sk-test")
+    monkeypatch.setattr(cli.webui, "sync_presets",
+                        lambda url, key, profiles, client: seen.append((url, key)) or ["created agent-chat"])
+    assert project.run("up") == 0
+    assert seen == [("http://127.0.0.1:3000", "sk-test")]
+    out = capsys.readouterr().out
+    assert "created agent-chat" in out and "sk-test" not in out
+
+
+def test_chat_opens_the_preset_and_sync_needs_the_key(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch)
+    assert project.run("chat", "chat") == 0
+    assert pc.opened == ["http://127.0.0.1:3000/?model=agent-chat"]
+    assert project.run("chat", "coder") == 1 and project.run("chat", "sync") == 1
+    assert len(pc.opened) == 1 and "OPENWEBUI_API_KEY" in capsys.readouterr().out
+
+
+def test_new_window_uses_an_argument_list_in_the_repo(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(cli.subprocess, "Popen", lambda args, **kwargs: seen.update(args=args, **kwargs))
+    cli.start_in_new_window(["x", "y"])
+    assert seen["args"] == ["x", "y"] and seen["cwd"] == cli.REPO_ROOT and "shell" not in seen
+    assert seen["creationflags"] == getattr(cli.subprocess, "CREATE_NEW_CONSOLE", 0)

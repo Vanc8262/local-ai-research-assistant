@@ -56,6 +56,12 @@
     python -m assistant vault scan <file>                   check one weight file before loading it
     python -m assistant code <profile> <repo> --task SLUG [--main main]
                                                             a coding session in OpenCode on a new branch
+    python -m assistant models                              model cards, what the vault holds, who uses them
+    python -m assistant serve                               llama-swap with the vault models added
+    python -m assistant up                                  serve, the chat page and the tool servers
+    python -m assistant chat <profile>                      open an agent's chat in the browser
+    python -m assistant chat sync                           send the chat profiles to Open WebUI
+                                                            (needs OPENWEBUI_API_KEY)
     python -m assistant tools serve codex|offline-docs|web-search
                                                             an agent's tool server (MCP) on 127.0.0.1;
                                                             needs pip install -e .[agents]
@@ -65,12 +71,16 @@ Without --public a prompt counts as private and is refused by cloud tiers.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
+import socket
 import struct
 import subprocess
 import sys
+import time
 import tomllib
+import webbrowser
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -108,6 +118,7 @@ from .verify import CAVEAT, failures, verify_run
 from . import vault
 from . import preflight
 from .preflight import BenchRefused
+from . import swapgen, webui
 
 
 def cmd_tiers(settings, args) -> int:
@@ -1951,6 +1962,259 @@ def cmd_tools(settings, args) -> int:
     return 0
 
 
+# The model runner: llama-swap with the vault models, the Open WebUI chat page, the tool servers.
+
+LLAMA_PORT = 1234
+LLAMA_URL = f"http://127.0.0.1:{LLAMA_PORT}"
+WEBUI_URL = "http://127.0.0.1:3000"
+SERVE_WAIT_S = 60
+WEBUI_WAIT_S = 180          # the first start sets up its database before it answers
+
+
+class RunnerError(RuntimeError):
+    """Something the runner cannot start, in words for the user."""
+
+
+def port_answers(port: int) -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def has_mcp() -> bool:
+    return importlib.util.find_spec("mcp") is not None
+
+
+def start_in_new_window(command: list[str]) -> subprocess.Popen:
+    """A long-running child in its own console window on Windows, so closing the window stops it."""
+    return subprocess.Popen(command, cwd=REPO_ROOT, creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+
+
+def _own_command(args, *words: str) -> list[str]:
+    return [sys.executable, "-m", "assistant", "--config", str(Path(args.config).resolve()), *words]
+
+
+def _agents() -> tuple[dict, dict]:
+    try:
+        cards = load_cards(REPO_ROOT / "model_cards")
+        return cards, load_profiles(REPO_ROOT / "agents", cards)
+    except (CardError, ProfileError, OSError) as exc:
+        raise RunnerError(str(exc)) from None
+
+
+def _vault_config(settings) -> swapgen.Generated:
+    """The llama-swap config for the vault models; RunnerError when it would serve none."""
+    try:
+        cards = load_cards(REPO_ROOT / "model_cards")     # not the profiles: a bad one must not stop serve
+        bench = (REPO_ROOT / "services" / "llama-swap" / "config.yaml").read_bytes().decode("utf-8")
+        made = swapgen.generate(bench, cards, settings.vault_dir, vault.read_manifest(settings.vault_dir))
+    except (OSError, ValueError, KeyError) as exc:      # CardError is a ValueError
+        raise RunnerError(f"no llama-swap config: {vault.printable(exc)}") from None
+    if not made.served:
+        for card_id, reason in made.skipped:
+            print(f"skipped  {card_id}: {reason}")
+        raise RunnerError("no vault model can be served. Add one with: python -m assistant vault add "
+                          '<repo> --why "..." (python -m assistant models shows what the cards need)')
+    return made
+
+
+def cmd_models(settings, args) -> int:
+    cards, profiles = _agents()
+    try:
+        stored = vault.read_manifest(settings.vault_dir)["models"]
+    except (OSError, ValueError, KeyError) as exc:
+        raise RunnerError(f"the vault's manifest.json could not be read: {vault.printable(exc)}") from None
+    print(f"{'card':<20} {'modes':<44} {'vault':<6} {'size':>9}  profiles")
+    for card_id, card in sorted(cards.items()):
+        files = stored.get(card.vault, {}).get("files", {})
+        there = card.file in files and (not card.draft or card.draft in files)
+        size = f"{sum(f['bytes'] for f in files.values()) / 1e9:.2f} GB" if files else "-"
+        users = ", ".join(name for name, p in profiles.items() if p.model == card_id) or "-"
+        print(f"{card_id:<20} {', '.join(card.modes):<44} {'yes' if there else 'no':<6} {size:>9}  {users}")
+    return 0
+
+
+def cmd_serve(settings, args) -> int:
+    made = _vault_config(settings)
+    target = REPO_ROOT / swapgen.GENERATED_PATH
+    target.write_bytes(made.text.encode("utf-8"))    # bytes: the bench lines keep their line endings
+    for model in made.served:
+        print(f"serving  {model}")
+    for card_id, reason in made.skipped:
+        print(f"skipped  {card_id}: {reason}")
+    if port_answers(LLAMA_PORT):
+        raise RunnerError(f"something already answers on 127.0.0.1:{LLAMA_PORT}, probably llama-swap (the "
+                          "bench's, or an earlier serve). Close its window, then run this again.")
+    command = ["powershell", "-ExecutionPolicy", "Bypass", "-File",
+               str(REPO_ROOT / "scripts" / "start_llama_swap.ps1"), "-Config", str(target)]
+    try:
+        return subprocess.run(command, cwd=REPO_ROOT).returncode
+    except FileNotFoundError:
+        raise RunnerError("PowerShell was not found; serve starts llama-swap on Windows") from None
+    except KeyboardInterrupt:
+        return 0
+
+
+def _llama_list(path: str, key: str, field: str) -> list[str] | None:
+    """The `field` of each row under `key` in llama-swap's answer; None when it cannot be told."""
+    try:
+        response = httpx.get(f"{LLAMA_URL}{path}", timeout=10, trust_env=False)
+        if response.status_code != 200:
+            return None
+        rows = response.json()[key]
+        if not isinstance(rows, list) or not all(isinstance(row[field], str) for row in rows):
+            return None
+        return [row[field] for row in rows]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _check_running_llama_swap() -> None:
+    """Ask before going on past a loaded bench model, and refuse the bench config. Loads nothing."""
+    running = _llama_list("/running", "running", "model")
+    loaded = None if running is None else webui.bench_model_loaded(running)
+    if running is None or loaded:
+        print("Could not tell which model llama-swap has loaded." if running is None else
+              f"Warning: llama-swap has {loaded} loaded, which is not a vault model.")
+        print("A bench or research run may be using it, and chatting would unload it.")
+        try:
+            answer = input("Go on? [y/N] ")
+        except EOFError:
+            answer = ""
+        if answer.strip().lower() not in ("y", "yes"):
+            raise RunnerError("stopped; nothing was changed")
+    served = _llama_list("/v1/models", "data", "id")
+    if served is None:
+        raise RunnerError(f"what answers on 127.0.0.1:{LLAMA_PORT} did not list its models; close it, then "
+                          "run python -m assistant up again")
+    if not any(model.startswith("vault/") for model in served):
+        raise RunnerError("llama-swap is running the bench config, without vault models. Close its window "
+                          "and restart it with: python -m assistant serve")
+
+
+def _start_serve(settings, args) -> None:
+    _vault_config(settings)     # here, so a problem shows in this window and not in one that closes
+    print("Starting llama-swap in its own window...")
+    child = start_in_new_window(_own_command(args, "serve"))
+    deadline = time.monotonic() + SERVE_WAIT_S     # a refused connection alone can take seconds on Windows
+    while time.monotonic() < deadline:
+        if port_answers(LLAMA_PORT):
+            return
+        if child.poll() is not None:
+            break
+        time.sleep(1)
+    raise RunnerError(f"llama-swap did not start within {SERVE_WAIT_S} s. Run python -m assistant serve "
+                      "here to see why.")
+
+
+def _start_chat_page() -> None:
+    try:
+        done = subprocess.run(["docker", "compose", "--profile", "chat", "up", "-d"], cwd=REPO_ROOT)
+    except FileNotFoundError:
+        raise RunnerError("docker was not found; install Docker Desktop, then open a new terminal") from None
+    if done.returncode:
+        raise RunnerError("Docker could not start the chat page. Is Docker Desktop open and ready?")
+
+
+def _start_tool_servers(settings, args, profiles: dict) -> bool:
+    """Each in its own window; False when one could not be started."""
+    names = ["codex", "offline-docs"]
+    # Only OpenCode agents can use web search; the chat page is never connected to it.
+    if any(p.privacy == "public" and p.front_end == "opencode" and "web-search" in p.tools
+           for p in profiles.values()):
+        names.append("web-search")
+    ok = True
+    for name in names:
+        if port_answers(TOOL_PORTS[name]):
+            print(f"{name}: already running")
+            continue
+        problem = not_ready(name, settings) if has_mcp() else 'run: pip install -e ".[agents]"'
+        if problem:
+            print(f"{name}: not started: {problem}")
+            ok = False
+            continue
+        start_in_new_window(_own_command(args, "tools", "serve", name))
+        print(f"{name}: started in its own window")
+    return ok
+
+
+def _sync_chat(profiles: dict, key: str) -> None:
+    listed = list(profiles.values())
+    try:
+        with httpx.Client(trust_env=False) as client:   # no proxy between us and 127.0.0.1
+            for line in webui.sync_presets(WEBUI_URL, key, listed, client):
+                print(line)
+    except webui.WebUIError as exc:
+        raise RunnerError(str(exc)) from None
+    note = webui.web_search_note(listed)
+    if note:
+        print(note)
+
+
+def _wait_for_webui() -> None:
+    print("Waiting for the chat page...")
+    deadline = time.monotonic() + WEBUI_WAIT_S
+    while time.monotonic() < deadline:
+        try:
+            if httpx.get(f"{WEBUI_URL}/health", timeout=5, trust_env=False).status_code == 200:
+                return
+        except httpx.HTTPError:
+            pass
+        time.sleep(1)
+    raise RunnerError(f"the chat page did not answer within {WEBUI_WAIT_S} s; see: docker logs open-webui. "
+                      "Then run python -m assistant chat sync")
+
+
+def cmd_up(settings, args) -> int:
+    print("Open Docker Desktop first, and wait until it says it is running.")
+    _, profiles = _agents()
+    if port_answers(LLAMA_PORT):
+        _check_running_llama_swap()
+    else:
+        _start_serve(settings, args)
+    _start_chat_page()
+    ok = _start_tool_servers(settings, args, profiles)
+    key = os.environ.get("OPENWEBUI_API_KEY", "").strip()
+    if key:
+        _wait_for_webui()
+        _sync_chat(profiles, key)
+    else:
+        print("Chat profiles not sent: OPENWEBUI_API_KEY is not set (README, \"Chat and code by hand\").")
+    print(f"Chat page: {WEBUI_URL}")
+    return 0 if ok else 1
+
+
+def cmd_chat(settings, args) -> int:
+    _, profiles = _agents()
+    if args.target == "sync":
+        key = os.environ.get("OPENWEBUI_API_KEY", "").strip()
+        if not key:
+            raise RunnerError("OPENWEBUI_API_KEY is not set (README, \"Chat and code by hand\")")
+        _sync_chat(profiles, key)
+        return 0
+    profile = profiles.get(args.target)
+    if profile is None or profile.front_end != "chat":
+        usable = ", ".join(name for name, p in profiles.items() if p.front_end == "chat") or "none"
+        raise RunnerError(f"{args.target} is not a chat profile. Chat profiles: {usable}")
+    url = f"{WEBUI_URL}/?model={webui.preset_id(profile.name)}"
+    print(url)
+    webbrowser.open(url)
+    return 0
+
+
+def _runner(command):
+    """A runner command whose RunnerError is printed, not raised."""
+    def run(settings, args) -> int:
+        try:
+            return command(settings, args)
+        except RunnerError as exc:
+            print(f"{args.command}: {exc}")
+            return 1
+    return run
+
+
 def _fmt(value, pattern: str) -> str:
     return "-" if value is None else pattern.format(value)
 
@@ -2147,6 +2411,11 @@ def main(argv: list[str] | None = None) -> int:
     code.add_argument("repo", help="the git repository to work in")
     code.add_argument("--task", required=True, help="a short name for the branch, such as fix-dates")
     code.add_argument("--main", default="main", help="the branch to start from (default: main)")
+    sub.add_parser("models", help="the model cards, whether the vault holds them and which agents use them")
+    sub.add_parser("serve", help="start llama-swap with the vault models added to the bench config")
+    sub.add_parser("up", help="start llama-swap, the chat page and the tool servers")
+    chat = sub.add_parser("chat", help="open an agent's chat, or send the chat profiles to Open WebUI")
+    chat.add_argument("target", metavar="profile|sync", help="a chat profile such as researcher, or sync")
     tools = sub.add_parser("tools", help="run a tool server that agents connect to")
     tools.add_argument("action", choices=("serve",))
     tools.add_argument("name", choices=list(TOOL_PORTS))
@@ -2160,7 +2429,9 @@ def main(argv: list[str] | None = None) -> int:
                "proxy": cmd_proxy, "codex": cmd_codex,
                "research": cmd_research, "verify": cmd_verify, "repair": cmd_repair,
                "eval": cmd_eval, "rescore": cmd_rescore, "referee": cmd_referee, "scorecard": cmd_scorecard, "claims": cmd_claims, "decide": cmd_decide, "vault": cmd_vault, "matcher": cmd_matcher,
-               "code": cmd_code, "tools": cmd_tools}[args.command]
+               "code": cmd_code, "tools": cmd_tools,
+               "models": _runner(cmd_models), "serve": _runner(cmd_serve), "up": _runner(cmd_up),
+               "chat": _runner(cmd_chat)}[args.command]
     return handler(settings, args)
 
 
