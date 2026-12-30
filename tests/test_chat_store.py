@@ -1,0 +1,319 @@
+"""The chat database: the message tree, streamed text, recovery, deletion and device tokens."""
+import os
+import sqlite3
+import stat
+
+import pytest
+
+from assistant.chat.store import Store, StoreError
+
+
+@pytest.fixture
+def path(tmp_path):
+    return tmp_path / "data" / "chat.db"
+
+
+@pytest.fixture
+def store(path):
+    opened = Store(path)
+    yield opened
+    opened.close()
+
+
+def reply_of(**extra):
+    return {"model": "gemma-4-e4b", "thinking": False, "settings": {"temperature": 1.0}, **extra}
+
+
+def turn(store, chat_id, text="hello", parent=None, request_id=None, **extra):
+    request_id = request_id or os.urandom(8).hex()
+    return store.add_turn(chat_id, parent, text, reply_of(**extra), request_id)
+
+
+def file_bytes(path):
+    """Everything SQLite keeps on disk for the database."""
+    names = [path.parent / (path.name + suffix) for suffix in ("", "-wal", "-shm")]
+    return b"".join(name.read_bytes() for name in names if name.exists())
+
+
+def test_new_turn_holds_a_done_question_and_a_waiting_reply(store):
+    chat = store.create_chat()
+    user, reply = turn(store, chat["id"], "hi", request_id="r1", preset="chat", source_label="memory", mark="local")
+    assert (user["role"], user["state"], user["content"], user["parent_id"]) == ("user", "done", "hi", None)
+    assert (reply["role"], reply["state"], reply["parent_id"]) == ("assistant", "waiting", user["id"])
+    assert reply["model"] == "gemma-4-e4b" and reply["thinking"] is False
+    assert reply["settings"] == {"temperature": 1.0}
+    assert (reply["preset"], reply["source_label"], reply["mark"]) == ("chat", "memory", "local")
+    saved = store.get_chat(chat["id"])
+    assert saved["messages"] == [user, reply] and saved["active_leaf"] == reply["id"]
+    assert saved["privacy"] == "private"
+    assert store.by_request("r1") == reply
+    assert store.by_request("nothing") is None
+    assert store.get_chat("nothing") is None
+
+
+@pytest.mark.parametrize("bad, error", [
+    (reply_of(content="slipped in"), ValueError),       # not a column a caller may set
+    (reply_of(model=object()), sqlite3.Error),          # fails at the second insert
+    (reply_of(settings={"x": object()}), TypeError),
+])
+def test_turn_is_saved_whole_or_not_at_all(store, bad, error):
+    chat = store.create_chat()
+    with pytest.raises(error):
+        store.add_turn(chat["id"], None, "hello", bad, "r1")
+    saved = store.get_chat(chat["id"])
+    assert saved["messages"] == [] and saved["title"] == "New chat" and saved["active_leaf"] is None
+    turn(store, chat["id"], request_id="r1")            # the store still works and the id is free
+
+
+def test_a_request_id_is_used_once(store):
+    chat = store.create_chat()
+    _, reply = turn(store, chat["id"], request_id="r1")
+    with pytest.raises(ValueError):
+        turn(store, chat["id"], request_id="r1")
+    with pytest.raises(ValueError):
+        store.add_retry(reply["id"], reply_of(), "r1")
+    assert len(store.get_chat(chat["id"])["messages"]) == 2
+
+
+def test_retry_makes_a_sibling(store):
+    chat = store.create_chat()
+    user, first = turn(store, chat["id"])
+    second = store.add_retry(first["id"], reply_of(model="qwen3.5-9b", thinking=True), "r2")
+    assert second["parent_id"] == first["parent_id"] == user["id"]
+    assert (second["state"], second["thinking"], second["model"]) == ("waiting", True, "qwen3.5-9b")
+    saved = store.get_chat(chat["id"])
+    assert [m["id"] for m in saved["messages"]] == [user["id"], first["id"], second["id"]]
+    assert saved["active_leaf"] == second["id"]
+    assert store.by_request("r2")["id"] == second["id"]
+
+
+@pytest.mark.parametrize("target", ["user", "missing"])
+def test_only_an_answer_can_be_retried(store, target):
+    chat = store.create_chat()
+    user, _ = turn(store, chat["id"])
+    with pytest.raises(ValueError):
+        store.add_retry(user["id"] if target == "user" else "missing", reply_of(), "r2")
+    assert len(store.get_chat(chat["id"])["messages"]) == 2
+
+
+def test_editing_makes_a_branch(store):
+    chat = store.create_chat()
+    user1, reply1 = turn(store, chat["id"], "one")
+    user2, reply2 = turn(store, chat["id"], "two", parent=reply1["id"])
+    edited, reply3 = turn(store, chat["id"], "two, edited", parent=user2["parent_id"])
+    assert [m["id"] for m in store.path_to(reply3["id"])] == [user1["id"], reply1["id"], edited["id"], reply3["id"]]
+    assert [m["id"] for m in store.path_to(reply2["id"])] == [user1["id"], reply1["id"], user2["id"], reply2["id"]]
+    assert store.get_chat(chat["id"])["active_leaf"] == reply3["id"]
+    store.set_leaf(chat["id"], reply2["id"])
+    assert store.get_chat(chat["id"])["active_leaf"] == reply2["id"]
+
+
+def test_parent_must_be_in_the_same_chat(store):
+    chat, other = store.create_chat(), store.create_chat()
+    _, theirs = turn(store, other["id"])
+    for parent in (theirs["id"], "missing"):
+        with pytest.raises(ValueError):
+            turn(store, chat["id"], parent=parent)
+        with pytest.raises(ValueError):
+            store.set_leaf(chat["id"], parent)
+    with pytest.raises(ValueError):
+        turn(store, "missing")
+    assert store.get_chat(chat["id"])["messages"] == []
+    with pytest.raises(ValueError):
+        store.path_to("missing")
+
+
+def test_title_is_first_60_characters_on_one_line(store):
+    chat = store.create_chat()
+    assert chat["title"] == "New chat"
+    _, reply = turn(store, chat["id"], "  first line\n\nsecond\tline " + "x" * 80)
+    title = store.get_chat(chat["id"])["title"]
+    assert title == ("first line second line " + "x" * 80)[:60]
+    turn(store, chat["id"], "later", parent=reply["id"])
+    turn(store, chat["id"], "edited first message")
+    assert store.get_chat(chat["id"])["title"] == title
+    renamed = store.create_chat()
+    store.rename_chat(renamed["id"], "My name")
+    turn(store, renamed["id"])
+    assert store.get_chat(renamed["id"])["title"] == "My name"
+
+
+def test_chats_are_listed_by_latest_activity(store):
+    older, newer = store.create_chat(), store.create_chat()
+    assert [c["id"] for c in store.list_chats()] == [newer["id"], older["id"]]
+    _, reply = turn(store, older["id"])
+    rows = store.list_chats()
+    assert [c["id"] for c in rows] == [older["id"], newer["id"]]
+    assert set(rows[0]) == {"id", "title", "created_at", "updated_at", "running"}
+    assert [c["running"] for c in rows] == [True, False]
+    store.finish(reply["id"], "done")
+    assert [c["running"] for c in store.list_chats()] == [False, False]
+
+
+def test_events_resume_after_a_number(store):
+    chat = store.create_chat()
+    _, reply = turn(store, chat["id"])
+    assert store.add_event(reply["id"], "state", {"state": "loading", "model": "gemma-4-e4b"}) == 1
+    assert store.get_chat(chat["id"])["messages"][1]["state"] == "loading"
+    assert store.add_event(reply["id"], "reasoning", {"text": "hm"}) == 2
+    assert store.add_event(reply["id"], "text", {"text": "Hel"}) == 3
+    assert store.add_event(reply["id"], "text", {"text": "lo"}) == 4
+    assert store.events_after(reply["id"], 2) == [
+        {"seq": 3, "kind": "text", "data": {"text": "Hel"}}, {"seq": 4, "kind": "text", "data": {"text": "lo"}}]
+    assert [e["seq"] for e in store.events_after(reply["id"], 0)] == [1, 2, 3, 4]
+    running = store.get_chat(chat["id"])["messages"][1]       # a page that opens mid-reply
+    assert (running["content"], running["reasoning"]) == ("Hello", "hm")
+    assert store.path_to(reply["id"])[-1] == running
+
+
+def test_finish_joins_text_and_drops_events(store):
+    chat = store.create_chat()
+    _, reply = turn(store, chat["id"])
+    for kind, text in (("reasoning", "th"), ("text", "Hel"), ("reasoning", "ink"), ("text", "lo")):
+        store.add_event(reply["id"], kind, {"text": text})
+    done = store.finish(reply["id"], "done", prompt_tokens=12, completion_tokens=3, load_s=1.5, read_s=0.2,
+                        total_s=2.0, finish_reason="stop", source_label="memory")
+    assert (done["state"], done["content"], done["reasoning"]) == ("done", "Hello", "think")
+    assert (done["prompt_tokens"], done["completion_tokens"], done["load_s"], done["read_s"], done["total_s"],
+            done["finish_reason"], done["source_label"]) == (12, 3, 1.5, 0.2, 2.0, "stop", "memory")
+    assert store.events_after(reply["id"], 0) == []
+    assert store.finish(reply["id"], "error", error="late") == done     # finished messages never change
+    with pytest.raises(ValueError):
+        store.add_event(reply["id"], "text", {"text": "late"})
+    assert store.get_chat(chat["id"])["messages"][1] == done
+
+
+def test_finish_and_events_refuse_what_they_cannot_keep(store):
+    chat = store.create_chat()
+    _, reply = turn(store, chat["id"])
+    for state, fields in (("writing", {}), ("done", {"content": "x"}), ("done", {"state": "error"})):
+        with pytest.raises((ValueError, TypeError)):
+            store.finish(reply["id"], state, **fields)
+    with pytest.raises(ValueError):                 # only finish() ends a message, so its text is joined
+        store.add_event(reply["id"], "state", {"state": "done"})
+    with pytest.raises(ValueError):
+        store.finish("missing", "done")
+    assert store.get_chat(chat["id"])["messages"][1]["state"] == "waiting"
+    assert store.events_after(reply["id"], 0) == []
+
+
+def test_restart_marks_running_replies_interrupted(path):
+    first = Store(path)
+    chat = first.create_chat()
+    _, finished = turn(first, chat["id"])
+    first.finish(finished["id"], "stopped")
+    _, running = turn(first, chat["id"], parent=finished["id"])
+    first.add_event(running["id"], "state", {"state": "writing"})
+    first.add_event(running["id"], "text", {"text": "half an ans"})
+    first.close()
+
+    second = Store(path)
+    messages = {m["id"]: m for m in second.get_chat(chat["id"])["messages"]}
+    assert messages[running["id"]]["state"] == "interrupted"
+    assert messages[running["id"]]["content"] == "half an ans"
+    assert messages[finished["id"]]["state"] == "stopped"
+    assert second.events_after(running["id"], 0) == []
+    second.close()
+
+
+@pytest.mark.parametrize("value", [None, "x"])
+def test_missing_mark_reads_as_local(store, path, value):
+    chat = store.create_chat()
+    _, reply = turn(store, chat["id"])
+    other = sqlite3.connect(path)
+    with other:
+        other.execute("UPDATE messages SET mark = ?", (value,))
+        other.execute("UPDATE chats SET privacy = ?", (value,))
+    other.close()
+    saved = store.get_chat(chat["id"])
+    assert saved["privacy"] == "private"
+    assert [m["mark"] for m in saved["messages"]] == ["local", "local"]
+    assert [m["mark"] for m in store.path_to(reply["id"])] == ["local", "local"]
+
+
+def test_delete_removes_the_text_from_the_file(path):
+    marker = "zebrafinch-marker"
+    store = Store(path)
+    kept, gone = store.create_chat(), store.create_chat()
+    turn(store, kept["id"], "kept-question")
+    _, reply = turn(store, gone["id"], marker + " question " + marker * 500)
+    store.add_event(reply["id"], "text", {"text": marker + " answer"})
+    store.finish(reply["id"], "done")
+    _, running = turn(store, gone["id"], "again", parent=reply["id"])
+    store.add_event(running["id"], "reasoning", {"text": marker + " thought"})
+    store.rename_chat(gone["id"], marker + " title")
+    assert marker.encode() in file_bytes(path)
+
+    store.delete_chat(gone["id"])
+    assert marker.encode() not in file_bytes(path)
+    assert store.get_chat(gone["id"]) is None
+    assert store.events_after(running["id"], 0) == []
+    assert [c["id"] for c in store.list_chats()] == [kept["id"]]
+    store.close()
+    assert marker.encode() not in file_bytes(path)
+    assert b"kept-question" in file_bytes(path)
+
+
+def test_last_used_is_the_newest_answer_of_each_model(store):
+    assert store.last_used() == {}
+    chat = store.create_chat()
+    turn(store, chat["id"])
+    _, second = turn(store, chat["id"])
+    other = store.add_retry(second["id"], reply_of(model="qwen3.5-9b"), "r3")
+    assert store.last_used() == {"gemma-4-e4b": second["created_at"], "qwen3.5-9b": other["created_at"]}
+
+
+def test_load_estimate_is_the_median_of_the_last_five(store):
+    assert store.load_estimate("a") is None
+    for seconds in (100, 1, 2, 30, 4, 5):
+        store.add_load("a", seconds)
+    store.add_load("b", 7)
+    assert store.load_estimate("a") == 4
+    assert store.load_estimate("b") == 7
+
+
+def test_calls_table_has_no_text_column(store, path):
+    store.log_call(message_id="m", model="a", destination="local", outcome="ok", prompt_tokens=1,
+                   completion_tokens=2, seconds=0.5)
+    for extra in ({"text": "secret"}, {"prompt": "secret"}, {"at": "now"}):
+        with pytest.raises(TypeError):
+            store.log_call(model="a", **extra)
+    other = sqlite3.connect(path)
+    columns = [row[1] for row in other.execute("PRAGMA table_info(calls)")]
+    rows = other.execute("SELECT COUNT(*) FROM calls").fetchone()[0]
+    other.close()
+    assert columns == ["at", "message_id", "model", "destination", "outcome", "prompt_tokens",
+                       "completion_tokens", "seconds"]
+    assert rows == 1
+
+
+def test_device_token_is_stored_hashed(store, path):
+    token = store.add_device("laptop")
+    assert len(token) >= 43 and token != store.add_device("phone")
+    assert token.encode() not in file_bytes(path)
+    device = store.device_for(token)
+    assert device["name"] == "laptop" and device["last_seen"]
+    assert store.device_for("wrong") is None
+    listed = store.list_devices()
+    assert [d["name"] for d in listed] == ["laptop", "phone"]
+    assert all(set(d) == {"id", "name", "created_at", "last_seen"} for d in listed + [device])
+    store.remove_device(device["id"])
+    assert store.device_for(token) is None
+    assert [d["name"] for d in store.list_devices()] == ["phone"]
+
+
+def test_newer_database_is_refused(path):
+    path.parent.mkdir(parents=True)
+    other = sqlite3.connect(path)
+    other.execute("PRAGMA user_version = 99")
+    other.close()
+    before = path.read_bytes()
+    with pytest.raises(StoreError):
+        Store(path)
+    assert path.read_bytes() == before
+    assert sorted(p.name for p in path.parent.iterdir()) == ["chat.db"]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX file modes")
+def test_new_data_folder_is_private(store, path):
+    assert stat.S_IMODE(path.parent.stat().st_mode) == 0o700
