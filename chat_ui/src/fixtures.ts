@@ -22,7 +22,7 @@ export function status(changes: Partial<Status> = {}): Status {
 
 export function adding(changes: Partial<Adding> = {}): Adding {
   return { label: "Gemma 3 12B", state: "downloading", done_bytes: 3.2 * 1024 ** 3, total_bytes: 7.3 * 1024 ** 3, message: "",
-    model_id: null, ...changes };
+    model_id: null, can_cancel: true, stored: false, ...changes };
 }
 
 /** Chooses in the header's dropdown, as Van does. */

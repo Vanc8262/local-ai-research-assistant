@@ -89,6 +89,21 @@ button:disabled { cursor: not-allowed; }
   text-overflow: ellipsis; }
 .model-select:has(option[value=""]:checked) { border-color: var(--muted); background-color: var(--field); font-weight: 400; }
 .model-select:disabled { border-color: var(--line); border-style: dashed; background-color: transparent; opacity: 1; cursor: not-allowed; }
+/* The list is drawn by the page where the browser can: the browser's own takes Escape after an arrow for a choice.
+   Touch keeps the browser's own. */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    .model-select, .model-select::picker(select) { appearance: base-select; }
+    .model-select { align-items: center; padding: 0 12px; overflow: hidden; white-space: nowrap; }
+    .model-select::picker(select) { max-width: min(480px, 100vw - 32px); margin-top: 4px; padding: 4px; border: 1px solid var(--muted);
+      border-radius: 4px; background: var(--field); color: var(--text); font-weight: 400; }
+    .model-select option { min-height: 44px; padding: 8px 10px; border-radius: 3px; white-space: normal; }
+    .model-select option:hover:enabled, .model-select option:focus-visible { background: var(--panel); }
+    .model-select option:focus-visible { outline-offset: -3px; }
+    .model-select option:disabled { color: var(--muted); }
+    .model-select option::checkmark { color: var(--amber); }
+  }
+}
 .model-about { min-width: 0; overflow-wrap: anywhere; }
 .model-about .meter { max-width: 360px; margin: 2px 0; }
 .adding { display: flex; align-items: center; gap: 16px; min-width: 0; }
@@ -253,6 +268,14 @@ button.file:hover { border-color: var(--muted); background: var(--panel); }
   .memory { grid-column: 3; }
   .is-adding .model-picker { grid-row: 1; }
   .adding { grid-area: 2 / 1; }
+  /* Words get the width up to the memory block. The model's note makes room, so the header stays as high as it was. */
+  .adding.is-wide { grid-column: 1 / span 2; }
+  .model-bar:has(.is-wide) .model-about { grid-row: 1; }
+  .model-bar:has(.is-wide) .model-note { display: none; }
+}
+@media (min-width: 1400px) {
+  .model-bar { grid-template-columns: 480px minmax(0, 1fr) 400px; }
+  .memory-line .muted { white-space: nowrap; }
 }
 
 /* A phone on its side: the box would cover most of the window. */

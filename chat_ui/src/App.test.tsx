@@ -377,6 +377,18 @@ test("a refused add is said in the dialog, or in the header once the dialog is c
   expect(within(screen.getByRole("banner")).getByRole("alert").textContent).toBe("There is not enough free space.");
 });
 
+test("an add refused because of one in another window asks for the status at once", async () => {
+  await openDialog();
+  await press(/^Gemma 3 12B/);
+  vi.mocked(api.addModel).mockRejectedValueOnce(new api.ApiError("adding", "Phi 5 is still being added.", 409));
+  now = status({ adding: adding({ label: "Phi 5" }) });
+  await press("Add to vault");
+  screen.getByText("Phi 5 is being added. You can add another one after that.");
+  now = status({ adding: adding({ label: "Phi 5", state: "cancelled", message: "Phi 5 was cancelled." }) });
+  await wait(1_000);
+  expect(screen.queryByText("Phi 5 is still being added.")).toBeNull();
+});
+
 test("the dialog stays with what is typed while the app cannot be reached", async () => {
   await openDialog();
   await press(/^Gemma 3 12B/);

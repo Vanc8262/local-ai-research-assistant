@@ -1,4 +1,4 @@
-import { type RefObject, useId, useLayoutEffect, useRef } from "react";
+import { type KeyboardEvent, type RefObject, useId, useLayoutEffect, useRef } from "react";
 import { AddingNotice } from "./AddingNotice";
 import { count, gigabytes } from "./format";
 import { Meter } from "./Meter";
@@ -39,7 +39,7 @@ export function ModelBar({ status, selected, addButton, onPick, onFree, onAdd, o
       <div className="model-picker">
         <label htmlFor="model-select">Model</label>
         <select id="model-select" className="field model-select" ref={select} value={model?.id ?? ""} disabled={off}
-          aria-describedby={aboutId} onChange={(event) => pick(event.target.value)}>
+          aria-describedby={aboutId} onKeyDown={openList} onChange={(event) => pick(event.target.value)}>
           <option value="" disabled>Choose a model</option>
           {models.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           {missing.map(({ id, label, reason }) => (
@@ -53,6 +53,19 @@ export function ModelBar({ status, selected, addButton, onPick, onFree, onAdd, o
       <Memory status={status} onFree={onFree} />
     </div>
   );
+}
+
+/** On Windows a key on a closed dropdown changes it at once, which would load each model on the way. Here such a key
+ * opens the list, and only a choice made in there counts. */
+function openList(event: KeyboardEvent<HTMLSelectElement>) {
+  const { key, target, currentTarget: list, altKey, ctrlKey, metaKey } = event;
+  if (target !== list || altKey) return; // in the open list, or Alt+Down, which opens it anyway
+  const letter = key.length === 1 && key !== " " && !ctrlKey && !metaKey;
+  if (!letter && !/^(Arrow(Up|Down|Left|Right)|Page(Up|Down)|Home|End)$/.test(key)) return;
+  event.preventDefault();
+  try {
+    list.showPicker();
+  } catch { /* A browser that cannot: Space and a click still open the list. */ }
 }
 
 function About({ id, model, status }: { id: string; model: Model | undefined; status: Status }) {
@@ -70,7 +83,7 @@ function About({ id, model, status }: { id: string; model: Model | undefined; st
         <p className={model.state === "off" ? "sky" : "amber"}>{off ?? stateText(model, status)}</p>
       </div>
       {filled !== null && <Meter label={`Loading ${model.label}`} percent={filled} />}
-      {model.note && <p className="muted">{model.note}</p>}
+      {model.note && <p className="model-note muted">{model.note}</p>}
     </div>
   );
 }

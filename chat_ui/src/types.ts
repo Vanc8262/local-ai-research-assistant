@@ -25,6 +25,8 @@ export type Adding = {
   total_bytes: number;
   message: string;
   model_id: string | null; // once it is done
+  can_cancel: boolean; // false once the model server starts again with it
+  stored: boolean; // it is in the vault, also when what came after that failed
 };
 
 /** A model file that could be added. */

@@ -1,13 +1,12 @@
 import { type FormEvent, type MouseEvent, useCallback, useEffect, useId, useRef, useState } from "react";
-import { AddDetails, type Picked } from "./AddDetails";
+import { AddDetails, type Details, type Picked } from "./AddDetails";
 import { type AddRequest, ApiError, findModels, lookForModels } from "./api";
-import { gigabytes } from "./format";
-import { isAdding } from "./states";
+import { fileSize } from "./format";
 import type { Found, FoundFile, HubFile, Looked, Status } from "./types";
 
 type Props = {
   status: Status | null; // the last one known
-  onAdd: (request: AddRequest) => Promise<string | null>; // why it was refused, or null
+  onAdd: (request: AddRequest) => Promise<ApiError | null>; // why it was refused, or null
   onClosed: () => void;
 };
 
@@ -15,6 +14,7 @@ type Props = {
 export function AddModel({ status, onAdd, onClosed }: Props) {
   const [source, setSource] = useState<"pc" | "hub">("pc");
   const [picked, setPicked] = useState<Picked | null>(null);
+  const [typed, setTyped] = useState<Record<string, Details>>({}); // by file, so Back loses nothing
   const found = useAsked<Found>();
   const looked = useAsked<Looked>();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -60,7 +60,8 @@ export function AddModel({ status, onAdd, onClosed }: Props) {
         </div>
         <div className="dialog-body" ref={body}>
           {picked && (
-            <AddDetails picked={picked} gpu={status?.gpu ?? null} other={isAdding(status?.adding) ? status!.adding!.label : null}
+            <AddDetails picked={picked} status={status} typed={typed[keyOf(picked)]}
+              onType={(details) => setTyped((old) => ({ ...old, [keyOf(picked)]: details }))}
               onAdd={add} onBack={() => setPicked(null)} />
           )}
           {/* Kept while a file is looked at, so Back finds it as it was. */}
@@ -77,6 +78,9 @@ export function AddModel({ status, onAdd, onClosed }: Props) {
     </dialog>
   );
 }
+
+const keyOf = (picked: Picked) =>
+  (picked.source === "pc" ? picked.file.id : [picked.repo, picked.revision, picked.file.file].join(" "));
 
 type Pick = (what: Picked, event: MouseEvent<HTMLElement>) => void;
 
@@ -154,11 +158,11 @@ type RowProps = { file: FoundFile | HubFile; place: string; onPick: (event: Mous
 function FileRow({ file, place, onPick }: RowProps) {
   const about = (
     <>
-      <span className="file-line"><strong>{file.label}</strong>{" "}<span className="file-size">{gigabytes(file.bytes)} GB</span></span>{" "}
+      <span className="file-line"><strong>{file.label}</strong>{" "}<span className="file-size">{fileSize(file.bytes)}</span></span>{" "}
       <span className="file-place muted">{place}</span>
     </>
   );
-  if (file.problem) return <li className="file is-off">{about}<span>Cannot be added: {file.problem}</span></li>;
+  if (file.problem) return <li className="file is-off">{about}<span>{file.problem}</span></li>;
   return (
     <li>
       <button type="button" className="file" onClick={onPick}>

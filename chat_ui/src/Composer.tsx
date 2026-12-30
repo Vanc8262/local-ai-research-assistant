@@ -6,7 +6,7 @@ const DOUBLE_CLICK_MS = 500;
 type Props = {
   draft: string;
   label: string | null; // the model that will answer, or null when there is none
-  blocked: string | null; // why there is none
+  blocked: string | null; // why nothing can be asked, such as no model
   think: boolean | null; // null for a model that cannot
   answering: boolean;
   waitingFor?: string | null; // why nothing can be sent now
@@ -24,7 +24,7 @@ type Props = {
 export function Composer({ draft, label, blocked, think, answering, waitingFor = null, problem, focusFirst, frame, box, onDraft, onThink,
   onSend, onStop }: Props) {
   const clickedAt = useRef(-Infinity); // on Send
-  const canSend = label !== null && !answering && waitingFor === null;
+  const canSend = blocked === null && !answering && waitingFor === null;
   const { sending, ready, submit, onKeyDown } = useDraft(draft, canSend, onSend);
 
   useEffect(() => { // a browser starts at the front of text that was kept

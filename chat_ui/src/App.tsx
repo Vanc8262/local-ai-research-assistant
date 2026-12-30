@@ -74,14 +74,15 @@ export function App() {
   }
 
   /** Null, or why it was refused. The dialog shows that, or the header once it is closed. */
-  async function add(request: AddRequest): Promise<string | null> {
+  async function add(request: AddRequest): Promise<ApiError | null> {
     const from = opened.current;
     try {
       await addModel(request);
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       if (opened.current !== from) setNote({ text: error.message, failed: true, passing: passing(error) });
-      return error.message;
+      if (passing(error)) refresh();
+      return error;
     }
     setNote(null);
     refresh();
@@ -105,15 +106,17 @@ export function App() {
   }
   useEffect(goToChat, [view]); // once the new chat has taken the old one's place
 
-  /** The start screen becomes the new chat. While one is being made, whoever asks gets that same one. */
+  /** While one is being made, whoever asks gets that same one. */
   function makeChat(): Promise<OpenChat> {
-    making.current ??= createChat().then((chat) => {
-      unsent.move(null, chat.id);
-      place.adopt(chat);
-      reloadChats();
-      return chat;
-    }).finally(() => { making.current = null; });
+    making.current ??= createChat().finally(() => { making.current = null; });
     return making.current;
+  }
+
+  /** The start screen becomes the new chat. */
+  function openMade(chat: OpenChat) {
+    unsent.move(null, chat.id);
+    place.adopt(chat);
+    reloadChats();
   }
 
   function startNew() {
@@ -185,7 +188,7 @@ export function App() {
         <Conversation key={view} chatId={openId} made={made} title={chats?.find((chat) => chat.id === openId)?.title}
           status={known} offline={offline} model={selected} think={think} main={main} box={box}
           unsent={unsent}
-          onThink={setThink} onMake={makeChat} onChanged={changed} onGone={gone} />
+          onThink={setThink} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone} />
         {narrow && list}
       </div>
       {dialog && <AddModel status={known} onAdd={add} onClosed={() => showDialog(false)} />}

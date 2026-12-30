@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, getChat, isConnection, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
+import { ApiError, deleteChat, getChat, isConnection, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
 import { isAdding, isIdle, isRunning, type Passing, passing } from "./states";
 import { newestLeaf } from "./tree";
 import type { Message, OpenChat, Status } from "./types";
@@ -21,6 +21,7 @@ type Options = {
   onArrived: (place: string, text: string) => void; // a send that seemed to fail is in the chat after all
   onChanged: () => void; // the chat list and the status are out of date
   onMake: () => Promise<OpenChat>;
+  onMade: (chat: OpenChat) => void; // it has its first question, or may have it: time to open it
   onGone: (message: string) => void;
 };
 
@@ -180,13 +181,35 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
   /** The new answer, which is still empty. `edited` is the question that this one is another version of. */
   const send = ({ text, parentId, model, think }: Question, edited?: Message, say?: Say) => attempt(async () => {
     if (text.length > MAX_TEXT && Array.from(text).length > MAX_TEXT) throw new ApiError("too_large", TOO_LONG, 0);
-    if (chatId === null) newest.current ??= await outside.current.onMake();
-    const id = chatId ?? newest.current!.id;
-    return ask(edited ? placeOf(id, edited.id) : id, [parentId, model, think, text], text, async (request_id) => {
-      const { user, reply } = await sendMessage(id, { text, parent_id: parentId, model, think, request_id, follow: !edited });
-      return [user, reply];
-    });
+    const made = chatId === null ? newest.current ??= await outside.current.onMake() : null;
+    const id = made?.id ?? chatId!;
+    try {
+      return await ask(edited ? placeOf(id, edited.id) : id, [parentId, model, think, text], text, async (request_id) => {
+        const { user, reply } = await sendMessage(id, { text, parent_id: parentId, model, think, request_id, follow: !edited });
+        if (made) outside.current.onMade(made);
+        return [user, reply];
+      });
+    } catch (error) {
+      if (made && !await takenBack(id, error)) outside.current.onMade(made);
+      throw error;
+    }
   }, say);
+
+  /** Deletes a chat that was made for a question which was then refused. False if it has to stay. */
+  async function takenBack(id: string, error: unknown): Promise<boolean> {
+    if (!(error instanceof ApiError) || isConnection(error)) return false; // the question may have arrived
+    try {
+      if ((await getChat(id)).messages.length > 0) return false;
+      await deleteChat(id);
+    } catch (failure) {
+      if (!(failure instanceof ApiError)) throw failure;
+      if (failure.status !== 404) return false;
+    }
+    tried.delete(id);
+    newest.current = null;
+    outside.current.onChanged();
+    return true;
+  }
 
   /** Answers the same question again, on any model. */
   const retry = (message: Message, model: string, think: boolean) => attempt(() =>

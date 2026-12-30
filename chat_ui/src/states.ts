@@ -36,5 +36,8 @@ export const isIdle = (status: Status) => status.running === null && status.load
 
 const ADDING: Adding["state"][] = ["copying", "downloading", "checking", "starting"];
 
+/** The model server is down for a moment, to start again with the new model. */
+export const isRestarting = (adding: Adding | null | undefined) => adding?.state === "starting" && !adding.can_cancel;
+
 /** False also for one that has ended. */
 export const isAdding = (adding: Adding | null | undefined) => !!adding && ADDING.includes(adding.state);

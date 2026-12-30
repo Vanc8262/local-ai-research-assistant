@@ -5,7 +5,10 @@ import * as api from "./api";
 import { adding, fakeDialogs, status } from "./fixtures";
 import type { FoundFile, HubFile, Status } from "./types";
 
-vi.mock("./api", async (original) => ({ ApiError: (await original<typeof api>()).ApiError, findModels: vi.fn(), lookForModels: vi.fn() }));
+vi.mock("./api", async (original) => {
+  const { ApiError, isConnection } = await original<typeof api>();
+  return { ApiError, isConnection, findModels: vi.fn(), lookForModels: vi.fn() };
+});
 
 const GB = 1024 ** 3;
 const onPc = (id: string, label: string, changes: Partial<FoundFile> = {}): FoundFile =>
@@ -31,11 +34,12 @@ const type = (label: string, value: string) => fireEvent.change(screen.getByLabe
 const refusal = (message: string) => new api.ApiError("refused", message, 409);
 
 async function show(changes: Partial<Status> = {}) {
-  const onAdd = vi.fn(async (_request: api.AddRequest): Promise<string | null> => null);
+  const onAdd = vi.fn(async (_request: api.AddRequest): Promise<api.ApiError | null> => null);
   const onClosed = vi.fn();
-  render(<AddModel status={status(changes)} onAdd={onAdd} onClosed={onClosed} />);
+  const dialog = (more: Partial<Status>) => <AddModel status={status(more)} onAdd={onAdd} onClosed={onClosed} />;
+  const { rerender } = render(dialog(changes));
   await settle();
-  return { onAdd, onClosed };
+  return { onAdd, onClosed, again: (more: Partial<Status>) => rerender(dialog(more)) };
 }
 
 async function look(name = REPO) {
@@ -89,7 +93,7 @@ test("a press while the first one is under way adds nothing more, and closing is
 
 test("a refused add says why, keeps the details and can be tried again", async () => {
   const { onAdd, onClosed } = await show();
-  onAdd.mockResolvedValueOnce("There is not enough free space.");
+  onAdd.mockResolvedValueOnce(refusal("There is not enough free space."));
   await press(/^Gemma 3 12B/);
   type("Name", "Mine");
   type("License", "gemma");
@@ -127,7 +131,7 @@ test("a card of unknown size gives no promise", async () => {
 test("a file that cannot be added is listed with the reason, and is no button", async () => {
   vi.mocked(api.findModels).mockResolvedValue({ models_dir: "D:\\models", files: [onPc("part", "Split", { problem: "It is split in parts." })] });
   await show();
-  screen.getByText("Cannot be added: It is split in parts.");
+  screen.getByText("It is split in parts.");
   expect(screen.queryByRole("button", { name: /^Split/ })).toBeNull();
 });
 
@@ -200,4 +204,42 @@ test("Back returns to the list, at the file that was picked", async () => {
   expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Phi 5/ }));
   expect(screen.getByLabelText<HTMLInputElement>("Model name or address").value).toBe(REPO);
   expect(api.lookForModels).toHaveBeenCalledTimes(1);
+});
+
+test("Back keeps what was typed for that file, and for no other", async () => {
+  vi.mocked(api.findModels).mockResolvedValue({ models_dir: "D:\\models", files: [onPc("g", "Gemma 3 12B"), onPc("p", "Phi 5")] });
+  await show();
+  const values = () => ["Name", "Reason", "License"].map((label) => screen.getByLabelText<HTMLInputElement>(label).value);
+  await press(/^Gemma 3 12B/);
+  type("Name", "Mine");
+  type("Reason", "To compare");
+  type("License", "gemma");
+  await press("Back");
+  await press(/^Phi 5/);
+  expect(values()).toEqual(["Phi 5", "Added from the chat", ""]);
+  await press("Back");
+  await press(/^Gemma 3 12B/);
+  expect(values()).toEqual(["Mine", "To compare", "gemma"]);
+});
+
+test("a refusal because of another add goes away once that has ended, and any other one stays", async () => {
+  const { onAdd, again } = await show();
+  await press(/^Gemma 3 12B/);
+  type("License", "gemma");
+  onAdd.mockResolvedValueOnce(new api.ApiError("adding", "Phi 5 is still being added.", 409));
+  await press("Add to vault");
+  again({ adding: adding({ label: "Phi 5" }) });
+  expect(screen.getByRole("alert").textContent).toBe("Phi 5 is still being added.");
+  again({ adding: adding({ label: "Phi 5", state: "cancelled" }) });
+  expect(screen.queryByRole("alert")).toBeNull();
+  onAdd.mockResolvedValueOnce(refusal("There is not enough free space."));
+  await press("Add to vault");
+  again({});
+  screen.getByText("There is not enough free space.");
+});
+
+test("a file under 1 GB is shown in MB", async () => {
+  vi.mocked(api.findModels).mockResolvedValue({ models_dir: "D:\\models", files: [onPc("s", "Small", { bytes: 45.2 * 1024 ** 2 })] });
+  await show();
+  screen.getByText("45 MB");
 });

@@ -6,7 +6,7 @@ import { labelOf } from "./format";
 import { HowMade } from "./HowMade";
 import { Question } from "./Question";
 import { Reply } from "./Reply";
-import { endNote, isRunning, stateText } from "./states";
+import { endNote, isRestarting, isRunning, stateText } from "./states";
 import { Steps } from "./Steps";
 import { branchTo, siblings } from "./tree";
 import type { Message, Model, OpenChat, Status } from "./types";
@@ -28,6 +28,7 @@ type Props = {
   onThink: (on: boolean) => void;
   onChanged: () => void;
   onMake: () => Promise<OpenChat>;
+  onMade: (chat: OpenChat) => void;
   onGone: (message: string) => void;
 };
 
@@ -63,7 +64,8 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
 
   const models = status?.models ?? [];
   const picked = models.find(({ id }) => id === model);
-  const blocked = picked ? null : status?.models.length === 0 ? "Add a model first." : "Choose a model first.";
+  const blocked = !picked ? (status?.models.length === 0 ? "Add a model first." : "Choose a model first.")
+    : isRestarting(status?.adding) ? `Wait until ${status!.adding!.label} is in the list.` : null;
   const label = (id: string | null) => labelOf(id, status);
   const pair = compared?.map((id) => messages.find((message) => message.id === id)).filter((found) => found !== undefined);
   const comparing = pair?.length === 2 ? pair : null;
@@ -79,7 +81,7 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
   }
 
   async function ask(text: string, parentId: string | null, edited?: Message, say?: Say): Promise<Message | null> {
-    if (!picked) return null;
+    if (!picked || blocked) return null;
     const reply = await open.send({ text, parentId, model: picked.id, think: think && picked.can_think }, edited, say);
     if (reply) showBranch();
     return reply;

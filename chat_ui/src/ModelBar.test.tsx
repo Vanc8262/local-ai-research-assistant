@@ -98,6 +98,42 @@ test("the dropdown is on while a model downloads", () => {
   expect(select().disabled).toBe(false);
 });
 
+/** What a browser would do with a key on the dropdown, and whether the page opened the list for it. */
+function key(name: string, more = {}) {
+  const showPicker = vi.fn();
+  select().showPicker = showPicker;
+  const left = fireEvent.keyDown(select(), { key: name, ...more });
+  return { opened: showPicker.mock.calls.length === 1, left };
+}
+
+test.each(["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown", "g", "3"])(
+  "%s on the closed dropdown opens the list and chooses nothing", (name) => {
+    const { onPick } = show(off, null);
+    expect(key(name)).toEqual({ opened: true, left: false });
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+test.each([["Tab", {}], [" ", {}], ["Enter", {}], ["Escape", {}], ["Shift", {}], ["r", { ctrlKey: true }], ["ArrowDown", { altKey: true }]])(
+  "%s %o on the dropdown is left to the browser", (name, more) => {
+    show(off, null);
+    expect(key(name, more)).toEqual({ opened: false, left: true });
+  });
+
+test("a key inside the open list is left to the browser", () => {
+  show(off, null);
+  select().showPicker = vi.fn();
+  expect(fireEvent.keyDown(screen.getByRole("option", { name: "Qwen3.5 9B" }), { key: "ArrowDown" })).toBe(true);
+  expect(select().showPicker).not.toHaveBeenCalled();
+});
+
+test("where the page cannot open the list, a key still chooses nothing", () => {
+  const { onPick } = show(off, null);
+  expect(fireEvent.keyDown(select(), { key: "ArrowDown" })).toBe(false); // jsdom has no showPicker
+  select().showPicker = () => { throw new DOMException("No.", "NotAllowedError"); };
+  expect(fireEvent.keyDown(select(), { key: "ArrowDown" })).toBe(false);
+  expect(onPick).not.toHaveBeenCalled();
+});
+
 test("the keyboard is back at the dropdown after the load it started", () => {
   const { again } = show(off);
   select().focus();
@@ -137,13 +173,36 @@ test("a download shows how far it is, with Cancel", () => {
 test.each([
   [{ state: "copying" }, "Copying Gemma 3 12B"],
   [{ state: "checking" }, "Checking Gemma 3 12B"],
+  [{ state: "copying", message: "Stopping." }, "Copying Gemma 3 12B. Stopping."],
   [{ state: "starting" }, "Putting Gemma 3 12B in the list"],
+  [{ state: "starting", message: "Waiting for the answer or the loading model to finish." },
+    "Putting Gemma 3 12B in the list. Waiting for the answer or the loading model to finish."],
+  [{ state: "starting", can_cancel: false, message: "Starting the model server with the new model." },
+    "Putting Gemma 3 12B in the list. Starting the model server with the new model. This step cannot be cancelled."],
   [{ state: "done", model_id: "g" }, "Gemma 3 12B is ready to choose."],
-  [{ state: "failed", message: "The download stopped early. Try again." }, "Gemma 3 12B was not added. The download stopped early. Try again."],
-  [{ state: "cancelled" }, "Gemma 3 12B was not added. You cancelled it."],
+  [{ state: "failed", message: "The download of Gemma 3 12B stopped early. Try again." }, "The download of Gemma 3 12B stopped early. Try again."],
+  [{ state: "failed", stored: true, message: "Gemma 3 12B is in your vault, but the model server did not start with it." },
+    "Gemma 3 12B is in your vault, but the model server did not start with it."],
+  [{ state: "cancelled", message: "Gemma 3 12B was cancelled. Nothing was added." }, "Gemma 3 12B was cancelled. Nothing was added."],
 ] as const)("the state of an add: %o", (changes, text) => {
   show({ adding: adding(changes) });
   expect(screen.getByRole("status").textContent).toBe(text);
+});
+
+test("Cancel is there while the app can still cancel, also while the add waits for an answer", () => {
+  const waiting = adding({ state: "starting", message: "Waiting for the answer or the loading model to finish." });
+  const { again, onCancelAdding } = show({ running, adding: waiting });
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(onCancelAdding).toHaveBeenCalledTimes(1);
+  again({ adding: { ...waiting, can_cancel: false, message: "Starting the model server with the new model." } });
+  expect(screen.queryByRole("button", { name: /Cancel|Dismiss/ })).toBeNull();
+  again({ adding: { ...waiting, can_cancel: false, stored: true, state: "failed", message: "It did not start." } });
+  screen.getByRole("button", { name: "Dismiss" });
+});
+
+test("a model under 1 GB is counted in MB", () => {
+  show({ adding: adding({ done_bytes: 12.4 * 1024 ** 2, total_bytes: 45 * 1024 ** 2 }) });
+  screen.getByText("12 of 45 MB");
 });
 
 test("an add of unknown size has no made-up bar, and one that has ended can be dismissed", () => {
