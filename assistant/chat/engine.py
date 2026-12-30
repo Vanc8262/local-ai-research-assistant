@@ -21,7 +21,7 @@ from ..gateway import stream
 from ..sysmon import gpu_snapshot
 from .models import Catalog, ChatModel
 from .server import ModelServer, ServerError
-from .store import FINISHED, Store
+from .store import FINISHED, RUNNING, Store
 
 PROMPT = Path(__file__).with_name("prompt.md")
 REPLY_TOKENS = 4096
@@ -30,6 +30,7 @@ CHARS_PER_TOKEN = 3         # low on purpose: better refused early than cut by t
 GROUP_S = 0.05              # text that arrives within this time is saved and shown together
 GPU_S = 5.0                 # how long a reading of the graphics card is shown
 GPU_WAIT_S = 1.0            # how long status() waits for a new one
+SERVER_WAIT_S = 2.0         # how long status() waits for the model server
 AFTER_ANY_EVENT = 10**9     # more events than a reply can have
 WENT_WRONG = "Something went wrong in the app."
 REFUSALS = {
@@ -39,16 +40,18 @@ REFUSALS = {
     "needs_retry": "Retry the last answer first.",
     "empty": "Write a message first.",
     "unknown_model": "That model is not installed.",
+    "closing": "The app is closing.",
 }
 
 log = logging.getLogger(__name__)
 
 
 class Refused(RuntimeError):
-    """The request cannot be taken now, and nothing was stored. `message` is for the page."""
+    """The request cannot be taken now, and nothing was stored. `message` is for the page only: it can hold
+    a chat's title, which is the start of a prompt, so the exception's own text is just the code."""
 
     def __init__(self, code: str, message: str) -> None:
-        super().__init__(message)
+        super().__init__(code)
         self.code = code
         self.message = message
 
@@ -99,6 +102,8 @@ class Engine:
         self._reply: _Reply | None = None
         self._load: _Load | None = None
         self._ending: set[asyncio.Task] = set()     # cancelled work and unloads: the next load waits for them
+        self._unloading: asyncio.Task | None = None
+        self._closing = False
         self._last_error: dict | None = None
         self._gpu: dict | None = None
         self._gpu_task: asyncio.Task | None = None
@@ -109,18 +114,21 @@ class Engine:
     def send(self, chat_id: str, parent_id: str | None, text: str, model_id: str, think: bool,
              request_id: str) -> dict:
         """Stores the question and starts its answer. KeyError for a chat or parent that does not exist."""
+        self._refuse_if_closing()
         if stored := self.store.by_request(request_id):
             return {"user": self._message(stored["parent_id"]), "reply": stored}
         if not text.strip():
             raise _refusal("empty")
         model = self._model(model_id)
-        if self.store.get_chat(chat_id) is None:
+        if self.store.chat_row(chat_id) is None:
             raise KeyError(chat_id)
         path = self._path_to(parent_id) if parent_id is not None else []
         if path:
             parent = path[-1]
             if parent["chat_id"] != chat_id:
                 raise KeyError(parent_id)
+            if parent["state"] in RUNNING:
+                self._refuse_if_answering()         # it says what to wait for
             answered = parent["role"] == "assistant" and parent["state"] in FINISHED
             if not answered or not parent["content"].strip():
                 raise _refusal("needs_retry")
@@ -133,6 +141,7 @@ class Engine:
 
     def retry(self, message_id: str, model_id: str, think: bool, request_id: str) -> dict:
         """Starts another answer to the same question, beside the first. KeyError if that is no answer."""
+        self._refuse_if_closing()
         if stored := self.store.by_request(request_id):
             return stored
         model = self._model(model_id)
@@ -147,11 +156,13 @@ class Engine:
 
     def load(self, model_id: str) -> None:
         """Returns at once. A failure shows in status()."""
+        self._refuse_if_closing()
         model = self._model(model_id)
         self._refuse_if_answering()
         self._refuse_if_busy(model)
         if self._load:
             return
+        self._last_error = None
         load = self._load = _Load(model)
         load.task = self._start_task(self._run_load(load))
         load.task.add_done_callback(lambda task: self._forget_load(load))
@@ -160,18 +171,21 @@ class Engine:
         """Ends the reply at once, keeping its text. Harmless when it has already ended."""
         if self._reply and self._reply.id == message_id:
             self._abandon(self._reply, "stopped")
-        return self._message(message_id)
+        return self._settled(message_id)
 
     async def free(self) -> None:
         """Takes the model off the graphics card. A load under way is given up."""
+        self._refuse_if_closing()
         self._refuse_if_answering()
         self._give_up_load()
-        unload = self._start_task(self._unload())
-        self._ending.add(unload)
-        await asyncio.shield(unload)        # it goes on if the page that asked leaves
+        if self._unloading is None or self._unloading.done():   # one at a time: two would wait for each other
+            self._unloading = self._start_task(self._unload())
+            self._ending.add(self._unloading)
+        await asyncio.shield(self._unloading)       # it goes on if the page that asked leaves
 
     async def close(self) -> None:
-        """Ends all work. The caller stops the model server, and closes the store after this."""
+        """Ends all work and takes no more. The caller then stops the model server and closes the store."""
+        self._closing = True
         if self._reply:
             self._abandon(self._reply, "interrupted")
         self._give_up_load()
@@ -187,10 +201,11 @@ class Engine:
     # -- watching ----------------------------------------------------------------
 
     def follow(self, message_id: str, after: int) -> AsyncIterator[dict]:
-        """The reply's events with a number above `after`, then its end. KeyError for an unknown message."""
+        """The reply's events with a number above `after`, then its end. KeyError for an unknown message.
+        Without an end the reply could not be saved as ended yet: ask again."""
         if self._reply and self._reply.id == message_id:
             return self._events(self._reply, after)
-        return self._only_end(self._message(message_id), after)
+        return self._only_end(self._settled(message_id), after)
 
     async def _events(self, reply: _Reply, after: int) -> AsyncIterator[dict]:
         after = max(after, 0)
@@ -202,21 +217,25 @@ class Engine:
             if len(reply.events) > after:       # more came while the reader was busy with those
                 continue
             if reply.over:
-                if reply.end:                   # there is none when its chat was deleted
+                if reply.end:                   # none when its chat was deleted, or the end could not be saved
                     yield reply.end
                 return
             await changed.wait()
 
     async def _only_end(self, message: dict, after: int) -> AsyncIterator[dict]:
-        yield {"seq": max(after, AFTER_ANY_EVENT) + 1, "kind": "end", "data": message}
+        if message["state"] in FINISHED:
+            yield {"seq": max(after, AFTER_ANY_EVENT) + 1, "kind": "end", "data": message}
 
     async def status(self) -> dict:
         """What the model bar shows. Never raises: a server that is down is part of the answer."""
         gpu = await self._read_gpu()
         ready, error = None, self._last_error
         try:
-            ready = await self.server.loaded()
+            async with asyncio.timeout(SERVER_WAIT_S):
+                ready = await self.server.loaded()
             down = False
+        except TimeoutError:
+            down, error = True, _problem(ServerError("server_down"))
         except Exception as exc:
             down, error = True, _problem(exc)
         # No await from here on, so the parts belong together.
@@ -227,7 +246,9 @@ class Engine:
             loading, since = self._reply.model.id, self._reply.loading_since
         if down or loading == ready:        # a load of the model that is already there has nothing to do
             loading = since = None
-        last_used = self.store.last_used()
+        last_used = {}
+        with _logged():
+            last_used = self.store.last_used()
         models = sorted(self.catalog.models.values(),
                         key=lambda m: (m.id != self.chat.default_model, m.chat.label.casefold(), m.id))
         return {
@@ -278,9 +299,22 @@ class Engine:
     def _message(self, message_id: str) -> dict:
         return self._path_to(message_id)[-1]
 
+    def _settled(self, message_id: str) -> dict:
+        """The message, ended if nothing writes it any more: saving its end failed, for example on a full disk.
+        It is still running in the answer when that fails again."""
+        message = self._message(message_id)
+        if message["state"] in RUNNING and not (self._reply and self._reply.id == message_id):
+            with _logged():
+                return self.store.finish(message_id, "interrupted")
+        return message
+
+    def _refuse_if_closing(self) -> None:
+        if self._closing:
+            raise _refusal("closing")
+
     def _refuse_if_answering(self) -> None:
         if self._reply:
-            chat = self.store.get_chat(self._reply.chat_id)
+            chat = self.store.chat_row(self._reply.chat_id)
             raise _refusal("answering", label=self._reply.model.chat.label,
                            title=chat["title"] if chat else "a deleted chat")
 
@@ -307,7 +341,9 @@ class Engine:
 
     def _estimate(self, model: ChatModel) -> float | None:
         """Seconds a load of this model usually takes."""
-        measured = self.store.load_estimate(model.id)
+        measured = None
+        with _logged():
+            measured = self.store.load_estimate(model.id)
         return model.chat.load_s if measured is None else measured
 
     # -- loading -----------------------------------------------------------------
@@ -324,7 +360,6 @@ class Engine:
         seconds = await self.server.ensure(model.id)
         if seconds > 0:                     # a load that failed or was given up never gets here
             self.store.add_load(model.id, seconds)
-        self._last_error = None
         return seconds
 
     async def _load_for(self, reply: _Reply) -> None:
@@ -342,6 +377,8 @@ class Engine:
                 waited = time.perf_counter() - reply.loading_since
         reply.load_s = waited + await self._ensure(reply.model)
         reply.loading_since = None
+        # The server may unload the idle model between that check and our request. Nothing to guard against:
+        # llama-swap then loads the same model again by itself, and the reply only starts later.
 
     async def _unload(self) -> None:
         await self._wait_for_ending()
@@ -364,6 +401,7 @@ class Engine:
     # -- a reply -----------------------------------------------------------------
 
     def _start_reply(self, stored: dict, path: list[dict], model: ChatModel, think: bool) -> None:
+        self._last_error = None
         reply = self._reply = _Reply(stored["id"], stored["chat_id"], model, think)
         reply.task = self._start_task(self._run_reply(reply, path))
         # Whatever ends the task, even before its first step, the message must not stay "running".

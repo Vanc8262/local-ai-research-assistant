@@ -65,6 +65,15 @@ def test_turn_is_saved_whole_or_not_at_all(store, bad, error):
     turn(store, chat["id"], request_id="r1")            # the store still works and the id is free
 
 
+def test_chat_row_is_the_chat_without_its_messages(store):
+    chat = store.create_chat()
+    store.add_turn(chat["id"], None, "hello", {"model": "m"}, "r1")
+    whole = store.get_chat(chat["id"])
+    del whole["messages"]
+    assert store.chat_row(chat["id"]) == whole and whole["title"] == "hello"
+    assert store.chat_row("nothing") is None
+
+
 def test_a_request_id_is_used_once(store):
     chat = store.create_chat()
     _, reply = turn(store, chat["id"], request_id="r1")

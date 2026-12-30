@@ -87,7 +87,7 @@ class Store:
         chat_id, now = uuid.uuid4().hex, self._now()
         self._db.execute("INSERT INTO chats (id, title, privacy, created_at, updated_at)"
                          " VALUES (?, ?, ?, ?, ?)", (chat_id, NEW_TITLE, "private", now, now))
-        return self._chat(chat_id)
+        return self.chat_row(chat_id)
 
     def list_chats(self) -> list[dict]:
         marks = ", ".join("?" * len(RUNNING))
@@ -96,8 +96,15 @@ class Store:
             f" AND m.state IN ({marks})) AS running FROM chats c ORDER BY updated_at DESC", RUNNING)
         return [{**dict(row), "running": bool(row["running"])} for row in rows]
 
+    def chat_row(self, chat_id: str) -> dict | None:
+        """The chat without its messages, which can be long."""
+        row = self._db.execute("SELECT * FROM chats WHERE id = ?", (chat_id,)).fetchone()
+        if row is None:
+            return None
+        return {**dict(row), "privacy": "public" if row["privacy"] == "public" else "private"}
+
     def get_chat(self, chat_id: str) -> dict | None:
-        chat = self._chat(chat_id)
+        chat = self.chat_row(chat_id)
         if chat is None:
             return None
         rows = self._db.execute("SELECT * FROM messages WHERE chat_id = ? ORDER BY rowid", (chat_id,))
@@ -125,7 +132,7 @@ class Store:
     def add_turn(self, chat_id: str, parent_id: str | None, text: str, reply: dict,
                  request_id: str) -> tuple[dict, dict]:
         self._check_new_reply(reply, request_id)
-        chat = self._chat(chat_id)
+        chat = self.chat_row(chat_id)
         if chat is None:
             raise ValueError("there is no such chat")
         if parent_id is not None:
@@ -278,12 +285,6 @@ class Store:
         """UTC, and always later than the last one: Windows clocks tick too slowly to order by."""
         self._last_stamp = max(datetime.now(timezone.utc), self._last_stamp + timedelta(microseconds=1))
         return self._last_stamp.isoformat(timespec="microseconds")
-
-    def _chat(self, chat_id: str) -> dict | None:
-        row = self._db.execute("SELECT * FROM chats WHERE id = ?", (chat_id,)).fetchone()
-        if row is None:
-            return None
-        return {**dict(row), "privacy": "public" if row["privacy"] == "public" else "private"}
 
     def _find(self, message_id: str) -> dict | None:
         row = self._db.execute("SELECT * FROM messages WHERE id = ?", (message_id,)).fetchone()

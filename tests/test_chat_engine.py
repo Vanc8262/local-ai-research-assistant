@@ -3,6 +3,7 @@ import asyncio
 import gc
 import logging
 import socket
+import sqlite3
 import sys
 import time
 from contextlib import aclosing
@@ -111,12 +112,15 @@ class FakeServer:
         self.hold = asyncio.Event()     # a load ends once this is set
         self.unload_hold = asyncio.Event()
         self.unload_hold.set()
+        self.silent = False             # as when it takes a question and never answers
         self.loads = []
         self.steps = []
 
     async def loaded(self):
         if self.down:
             raise ServerError("server_down")
+        if self.silent:
+            await asyncio.Event().wait()
         return self.model
 
     async def ensure(self, model_id):
@@ -209,7 +213,8 @@ async def sent_body(engine):
 def refused(code, message, call, *args, **kwargs):
     with pytest.raises(Refused) as caught:
         call(*args, **kwargs)
-    assert (caught.value.code, caught.value.message, str(caught.value)) == (code, message, message)
+    assert (caught.value.code, caught.value.message) == (code, message)
+    assert str(caught.value) == code        # a title is the start of a prompt, so not in an exception's text
 
 
 # -- a reply ------------------------------------------------------------------------
@@ -279,6 +284,20 @@ async def test_second_reply_is_refused(double, store):
     refused("busy", message, double.load, QWEN)
     assert store.get_chat(other)["messages"] == []
     assert len(store.get_chat(first["user"]["chat_id"])["messages"]) == 2
+
+
+async def test_sending_below_the_running_reply_says_what_runs(double, store):
+    first = send(double, "What is a mutex?")
+    message = 'Gemma 4 E4B is still answering in "What is a mutex?". Wait for it, or stop it.'
+    refused("busy", message, send, double, "and?", chat=first["user"]["chat_id"], parent=first["reply"]["id"])
+    assert len(store.get_chat(first["user"]["chat_id"])["messages"]) == 2
+
+
+async def test_checking_a_chat_does_not_read_its_messages(double, store, monkeypatch):
+    chat = store.create_chat()["id"]
+    monkeypatch.setattr(store, "get_chat", lambda chat_id: pytest.fail("reads every message"))
+    send(double, "hi", chat=chat)
+    refused("busy", 'Gemma 4 E4B is still answering in "hi". Wait for it, or stop it.', double.load, GEMMA)
 
 
 async def test_other_refusals_store_nothing(double, store):
@@ -394,9 +413,9 @@ async def test_length_counts_from_the_last_measured_reply(double, store):
     store.add_event(old["id"], "text", {"text": "fine"})
     store.finish(old["id"], "done", prompt_tokens=20_000, completion_tokens=672)
     room = (32768 - 4096 - 20_672) * 3
-    with pytest.raises(Refused, match="too long"):
+    with pytest.raises(Refused, match="too_long"):
         send(double, "y" * (room + 1), chat=chat, parent=old["id"])
-    with pytest.raises(Refused, match="too long"):
+    with pytest.raises(Refused, match="too_long"):
         double.retry(old["id"], GEMMA, False, "again")        # its own count is not on the branch it is sent
     await double.stop(send(double, "y" * room, chat=chat, parent=old["id"])["reply"]["id"])
 
@@ -551,6 +570,74 @@ async def test_close_keeps_the_text_as_interrupted(start):
     assert await engine.server.loaded() == GEMMA        # the caller stops the server
 
 
+async def test_close_while_loading(double, store):
+    double.load(GEMMA)
+    await until(lambda: double.server.loads)
+    reply = send(double)["reply"]
+    await until(lambda: state_of(double, reply["id"]) == "loading")
+    reader = asyncio.create_task(events_of(double, reply["id"]))
+    await asyncio.sleep(0)
+    with anyio.fail_after(1):
+        await double.close()
+    assert (await reader)[-1]["data"]["state"] == state_of(double, reply["id"]) == "interrupted"
+    assert double.server.steps == [f"load {GEMMA}", "gave up"] and double.server.model is None
+    assert (double._load, double._reply, double._ending) == (None, None, set())
+    assert rows(store, "SELECT * FROM loads") == []
+
+
+async def test_nothing_starts_once_closing(double, store):
+    double.server.unload_hold.clear()       # giving up the load takes a while, so close() has to wait
+    reply = send(double, request="first")["reply"]
+    await until(lambda: double.server.loads)
+    closing = asyncio.create_task(double.close())
+    await asyncio.sleep(0)
+    for _ in range(2):                      # while it closes, and after
+        refused("closing", "The app is closing.", send, double, chat=reply["chat_id"])
+        refused("closing", "The app is closing.", double.retry, reply["id"], GEMMA, False, "r")
+        refused("closing", "The app is closing.", double.load, GEMMA)
+        with pytest.raises(Refused, match="closing"):
+            await double.free()
+        assert not closing.done() or double.server.steps[-1] == "gave up"
+        double.server.unload_hold.set()
+        await closing
+    assert len(store.get_chat(reply["chat_id"])["messages"]) == 2
+
+
+@pytest.fixture
+def full_disk(store, monkeypatch):
+    """Ends of replies cannot be saved until this is called."""
+    finish = store.finish
+
+    def fail(*args, **fields):
+        raise sqlite3.OperationalError("database or disk is full")
+
+    monkeypatch.setattr(store, "finish", fail)
+    return lambda: monkeypatch.setattr(store, "finish", finish)
+
+
+@pytest.mark.parametrize("later", ["stop", "follow"])
+async def test_an_end_that_could_not_be_saved_is_saved_later(double, store, full_disk, later):
+    reply = send(double)["reply"]
+    await until(lambda: state_of(double, reply["id"]) == "loading")
+    store.add_event(reply["id"], "text", {"text": "so far"})
+    reader = asyncio.create_task(events_of(double, reply["id"]))
+    await asyncio.sleep(0)
+    assert (await double.stop(reply["id"]))["state"] == "loading"       # the truth: no end is saved
+    assert "end" not in [e["kind"] for e in await reader]
+    assert await events_of(double, reply["id"]) == []
+    assert (await double.status())["running"] is None                   # and the engine is free
+
+    full_disk()
+    if later == "stop":
+        message = await double.stop(reply["id"])
+    else:
+        [event] = await events_of(double, reply["id"])
+        assert event["kind"] == "end"
+        message = event["data"]
+    assert (message["state"], message["content"]) == ("interrupted", "so far")
+    assert store.path_to(reply["id"])[-1] == message
+
+
 async def test_cancelled_from_outside_still_finishes_the_message(double):
     reply = send(double)["reply"]
     await until(lambda: state_of(double, reply["id"]) == "loading")
@@ -636,11 +723,32 @@ async def test_failed_load_is_the_last_error_until_one_works(double, store):
     assert (await double.status())["last_error"] is None
 
 
+async def test_the_last_error_goes_when_new_work_starts(double):
+    async def fail():
+        double.server.error = ServerError("bench_busy")
+        double.server.hold.set()
+        double.load(GEMMA)
+        await until(lambda: double._load is None)
+        assert (await double.status())["last_error"]["code"] == "bench_busy"
+        double.server.hold.clear()
+
+    await fail()
+    double.load(GEMMA)
+    status = await double.status()
+    assert (status["last_error"], status["loading"]) == (None, GEMMA)
+    await double.free()
+    await fail()
+    reply = send(double)["reply"]
+    assert (await double.status())["last_error"] is None
+    await double.stop(reply["id"])
+
+
 async def test_free_refused_during_a_reply(double):
     send(double, "hi")
-    with pytest.raises(Refused, match="still answering") as caught:
+    with pytest.raises(Refused) as caught:
         await double.free()
-    assert caught.value.code == "busy" and "unload" not in double.server.steps
+    assert caught.value.code == "busy" and "still answering" in caught.value.message
+    assert "unload" not in double.server.steps
 
 
 async def test_free_ends_a_load_first(double, store):
@@ -651,6 +759,27 @@ async def test_free_ends_a_load_first(double, store):
     status = await double.status()
     assert (status["loading"], status["last_error"]) == (None, None)
     assert rows(store, "SELECT * FROM loads") == []
+
+
+@pytest.mark.parametrize("passes", [0, 1, 3])
+async def test_a_second_free_joins_the_first(double, passes):
+    double.server.model = GEMMA
+    double.server.unload_hold.clear()
+    first = asyncio.create_task(double.free())
+    for _ in range(passes):                 # 0: both start in the same pass of the event loop
+        await asyncio.sleep(0)
+    second = asyncio.create_task(double.free())
+    await asyncio.sleep(0.01)
+    double.server.unload_hold.set()
+    with anyio.fail_after(1):
+        await asyncio.gather(first, second)
+    assert double.server.steps == ["unload"]
+    double.server.hold.set()
+    double.load(GEMMA)
+    await until(lambda: double.server.model == GEMMA)
+    await until(lambda: double._load is None)
+    await double.free()                     # a later one unloads again
+    assert double.server.steps == ["unload", f"load {GEMMA}", "unload"]
 
 
 async def test_load_after_free_waits_for_the_unload(double):
@@ -715,6 +844,27 @@ async def test_status_when_the_server_is_down(double):
     status = await double.status()
     assert status["last_error"] == {"code": "server_down", "message": str(ServerError("server_down"))}
     assert {m["state"] for m in status["models"]} == {"off"} and status["loading"] is None
+
+
+async def test_status_when_the_server_does_not_answer(double, monkeypatch):
+    monkeypatch.setattr(chat_engine, "SERVER_WAIT_S", 0.05)
+    double.server.silent = True
+    with anyio.fail_after(1):
+        status = await double.status()
+    assert status["last_error"] == {"code": "server_down", "message": str(ServerError("server_down"))}
+    assert {m["state"] for m in status["models"]} == {"off"}
+
+
+async def test_status_when_the_store_cannot_be_read(double, store, monkeypatch, caplog):
+    def fail(*args):
+        raise sqlite3.OperationalError("the secret prompt")
+
+    double.server.model = GEMMA
+    monkeypatch.setattr(store, "last_used", fail)
+    monkeypatch.setattr(store, "load_estimate", fail)
+    [gemma, _] = (await double.status())["models"]
+    assert (gemma["state"], gemma["estimate_s"], gemma["last_used"]) == ("ready", 13.6, None)
+    assert "OperationalError" in caplog.text and "secret" not in caplog.text
 
 
 async def test_gpu_is_asked_at_most_every_few_seconds(double, monkeypatch):
