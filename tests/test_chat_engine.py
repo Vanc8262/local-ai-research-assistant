@@ -1,0 +1,733 @@
+"""The chat engine: one load or reply at a time, which goes on whether or not a page is watching."""
+import asyncio
+import gc
+import logging
+import socket
+import sys
+import time
+from contextlib import aclosing
+from pathlib import Path
+
+import anyio
+import httpx
+import psutil
+import pytest
+
+from assistant.cards import load_cards
+from assistant.chat import engine as chat_engine
+from assistant.chat.engine import Engine, Refused
+from assistant.chat.models import find_models
+from assistant.chat.server import ModelServer, ServerError
+from assistant.chat.store import Store
+from assistant.config import ChatSettings
+
+ROOT = Path(__file__).resolve().parents[1]
+FAKE = [sys._base_executable, str(Path(__file__).with_name("fake_llama_swap.py"))]     # see test_chat_server.py
+GEMMA, QWEN = "gemma-4-e4b", "qwen3.5-9b"
+PROMPT = (ROOT / "assistant" / "chat" / "prompt.md").read_text(encoding="utf-8")
+
+pytestmark = pytest.mark.anyio
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.fixture(autouse=True)
+def no_real_machine(monkeypatch):
+    """No graphics card is asked, and the bench's server is off."""
+    monkeypatch.setattr(chat_engine, "gpu_snapshot", lambda: None)
+    connections = psutil.net_connections
+    monkeypatch.setattr(psutil, "net_connections",
+                        lambda kind: [c for c in connections(kind) if not c.laddr or c.laddr.port != 1234])
+
+
+@pytest.fixture(autouse=True)
+async def nothing_unretrieved(anyio_backend):
+    """asyncio reports a lost exception, or a task thrown away while it runs, only through this handler."""
+    problems = []
+    asyncio.get_running_loop().set_exception_handler(lambda loop, context: problems.append(context))
+    yield
+    gc.collect()
+    await asyncio.sleep(0)
+    assert problems == []
+
+
+@pytest.fixture
+def store(tmp_path):
+    opened = Store(tmp_path / "chat.db")
+    yield opened
+    opened.close()
+
+
+@pytest.fixture
+def catalog(tmp_path):
+    cards = load_cards(ROOT / "model_cards")
+    folder = tmp_path / "models"
+    folder.mkdir()
+    for card in cards.values():
+        (folder / card.file).write_bytes(b"x")
+    return find_models(cards, tmp_path / "vault", {}, folder)
+
+
+@pytest.fixture
+def settings(tmp_path):
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return ChatSettings(server_port=sock.getsockname()[1], data_dir=tmp_path / "data")
+
+
+@pytest.fixture
+async def start(store, catalog, settings, monkeypatch):
+    """Starts an engine on the stand-in server, and ends both."""
+    running = []
+
+    async def build(load_s=0.05, fails=False):
+        monkeypatch.setenv("FAKE_LOAD_S", str(load_s))
+        monkeypatch.setenv("FAKE_LOAD_FAILS", "1" if fails else "0")
+        server = ModelServer(catalog.models, settings, command=FAKE)
+        engine = Engine(store, server, catalog, settings)
+        running.append((engine, server))
+        await server.start()
+        return engine
+
+    yield build
+    for engine, server in running:
+        await engine.close()
+        await server.unload()       # an orphaned model process can take seconds to be reaped in a container
+        await server.stop()
+
+
+class FakeServer:
+    """A ModelServer in this process whose loads end when the test says so."""
+    key = "key"
+    base_url = "http://127.0.0.1:9/v1"      # nothing answers there
+
+    def __init__(self):
+        self.model = None
+        self.error = None
+        self.down = False
+        self.hold = asyncio.Event()     # a load ends once this is set
+        self.unload_hold = asyncio.Event()
+        self.unload_hold.set()
+        self.loads = []
+        self.steps = []
+
+    async def loaded(self):
+        if self.down:
+            raise ServerError("server_down")
+        return self.model
+
+    async def ensure(self, model_id):
+        if self.model == model_id:
+            return 0.0
+        self.loads.append(model_id)
+        self.steps.append(f"load {model_id}")
+        try:
+            await self.hold.wait()
+        except asyncio.CancelledError:
+            await asyncio.wait({asyncio.ensure_future(self.unload_hold.wait())}, timeout=1.0)
+            self.steps.append("gave up")
+            raise
+        if self.error:
+            raise self.error
+        self.model = model_id
+        return 5.0
+
+    async def unload(self):
+        await self.unload_hold.wait()
+        self.steps.append("unload")
+        self.model = None
+
+
+@pytest.fixture
+async def double(store, catalog, settings, anyio_backend):
+    engine = Engine(store, FakeServer(), catalog, settings)
+    yield engine
+    engine.server.unload_hold.set()
+    await engine.close()
+
+
+counter = iter(range(10**6))
+
+
+def send(engine, text="hello there", *, chat=None, parent=None, model=GEMMA, think=False, request=None):
+    chat = chat or engine.store.create_chat()["id"]
+    return engine.send(chat, parent, text, model, think, request or f"r{next(counter)}")
+
+
+async def events_of(engine, message_id, after=0):
+    with anyio.fail_after(10):
+        return [event async for event in engine.follow(message_id, after)]
+
+
+async def answer(engine, *args, **kwargs):
+    """Sends, and waits for the finished reply."""
+    return await end_of(engine, send(engine, *args, **kwargs)["reply"])
+
+
+async def end_of(engine, reply):
+    return (await events_of(engine, reply["id"]))[-1]["data"]
+
+
+async def until(condition):
+    with anyio.fail_after(10):
+        while not condition():
+            await asyncio.sleep(0.005)
+
+
+async def until_text(engine, message_id, text):
+    with anyio.fail_after(10):
+        async with aclosing(engine.follow(message_id, 0)) as events:
+            seen = ""
+            async for event in events:
+                seen += event["data"].get("text", "") if event["kind"] == "text" else ""
+                if text in seen:
+                    return
+
+
+def state_of(engine, message_id):
+    return engine.store.path_to(message_id)[-1]["state"]
+
+
+def joined(events, kind="text"):
+    return "".join(e["data"]["text"] for e in events if e["kind"] == kind)
+
+
+def rows(store, sql):
+    return [tuple(row) for row in store._db.execute(sql)]
+
+
+async def sent_body(engine):
+    async with httpx.AsyncClient(trust_env=False) as client:
+        root = engine.server.base_url.removesuffix("/v1")
+        reply = await client.post(f"{root}/fake/last", headers={"Authorization": f"Bearer {engine.server.key}"})
+        return reply.json()
+
+
+def refused(code, message, call, *args, **kwargs):
+    with pytest.raises(Refused) as caught:
+        call(*args, **kwargs)
+    assert (caught.value.code, caught.value.message, str(caught.value)) == (code, message, message)
+
+
+# -- a reply ------------------------------------------------------------------------
+
+
+async def test_reply_reaches_the_end(start, store):
+    engine = await start()
+    sent = send(engine, "think about it", think=True)
+    assert (sent["user"]["content"], sent["reply"]["state"]) == ("think about it", "waiting")
+    events = await events_of(engine, sent["reply"]["id"])
+    assert [e["seq"] for e in events] == list(range(1, len(events) + 1))
+    assert [e["data"]["state"] for e in events if e["kind"] in ("state", "end")] == [
+        "loading", "reading", "writing", "done"]
+    assert events[0]["data"] == {"state": "loading", "model": GEMMA, "estimate_s": 13.6}
+    message = events[-1]["data"]
+    assert events[-1]["kind"] == "end" and message == store.path_to(sent["reply"]["id"])[-1]
+    assert (message["content"], message["reasoning"]) == (f"{GEMMA}: think about it", "Let me think.")
+    assert (joined(events), joined(events, "reasoning")) == (message["content"], message["reasoning"])
+    assert (message["source_label"], message["mark"], message["thinking"]) == ("memory", "local", True)
+    assert (message["prompt_tokens"], message["completion_tokens"], message["finish_reason"]) == (12, 4, "stop")
+    assert message["load_s"] >= 0.05 and message["read_s"] >= 0 and message["error"] is None
+    assert message["total_s"] >= message["load_s"] + message["read_s"] - 0.01
+    assert rows(store, "SELECT model FROM loads") == [(GEMMA,)]
+    assert rows(store, "SELECT message_id, model, destination, outcome FROM calls") == [
+        (message["id"], GEMMA, "this PC", "ok")]
+
+
+async def test_a_loaded_model_is_not_loaded_again(start, store):
+    engine = await start()
+    await answer(engine)
+    events = await events_of(engine, send(engine)["reply"]["id"])
+    assert [e["data"]["state"] for e in events if e["kind"] == "state"] == ["reading", "writing"]
+    assert events[-1]["data"]["load_s"] == 0.0
+    assert len(rows(store, "SELECT * FROM loads")) == 1
+
+
+async def test_question_is_saved_before_loading(start, store):
+    engine = await start(fails=True)
+    sent = send(engine, "keep me")
+    message = await end_of(engine, sent["reply"])
+    assert message["state"] == "error"
+    assert message["error"] == "Gemma 4 E4B did not load. Details are in llama-swap.log."
+    assert store.path_to(message["id"])[0]["content"] == "keep me"
+    assert rows(store, "SELECT * FROM loads") == []
+    assert (await engine.status())["running"] is None
+
+
+async def test_same_request_id_makes_one_reply(start, store):
+    engine = await start()
+    first = send(engine, "slow one", request="same")
+    chat = first["user"]["chat_id"]
+    again = send(engine, "slow one", chat=chat, request="same")       # while the first one runs
+    assert (again["user"], again["reply"]["id"]) == (first["user"], first["reply"]["id"])
+    done = await end_of(engine, first["reply"])
+    assert send(engine, "slow one", chat=chat, request="same") == {"user": first["user"], "reply": done}
+    assert engine.retry(done["id"], GEMMA, False, "same") == done
+    assert len(store.get_chat(chat)["messages"]) == 2
+
+
+async def test_second_reply_is_refused(double, store):
+    first = send(double, "What is a mutex?")
+    other = store.create_chat()["id"]
+    message = 'Gemma 4 E4B is still answering in "What is a mutex?". Wait for it, or stop it.'
+    refused("busy", message, send, double, "me too", chat=other, model=QWEN)
+    refused("busy", message, double.retry, first["reply"]["id"], GEMMA, False, "again")
+    refused("busy", message, double.load, GEMMA)
+    refused("busy", message, double.load, QWEN)
+    assert store.get_chat(other)["messages"] == []
+    assert len(store.get_chat(first["user"]["chat_id"])["messages"]) == 2
+
+
+async def test_other_refusals_store_nothing(double, store):
+    chat = store.create_chat()["id"]
+    refused("empty", "Write a message first.", send, double, " \n", chat=chat, model="nope")
+    refused("unknown_model", "That model is not installed.", send, double, chat=chat, model="nope")
+    refused("unknown_model", "That model is not installed.", double.load, "nope")
+    for call in (lambda: send(double, chat="nope"), lambda: send(double, chat=chat, parent="nope"),
+                 lambda: double.retry("nope", GEMMA, False, "r"), lambda: double.follow("nope", 0)):
+        with pytest.raises(KeyError):
+            call()
+    with pytest.raises(KeyError):
+        await double.stop("nope")
+    assert store.get_chat(chat)["messages"] == []
+
+    sent = send(double, chat=chat)
+    await double.stop(sent["reply"]["id"])
+    for parent in (sent["user"]["id"], sent["reply"]["id"]):
+        refused("needs_retry", "Retry the last answer first.", send, double, chat=chat, parent=parent)
+    with pytest.raises(KeyError):       # a parent from another chat
+        send(double, parent=sent["user"]["id"])
+    with pytest.raises(KeyError):       # only an answer can be retried
+        double.retry(sent["user"]["id"], GEMMA, False, "r")
+    assert len(store.get_chat(chat)["messages"]) == 2
+
+
+async def test_unexpected_error_shows_and_logs_no_detail(double, caplog):
+    double.server.error = RuntimeError("the secret prompt")
+    double.server.hold.set()
+    with caplog.at_level(logging.DEBUG):
+        message = await answer(double)
+    assert (message["state"], message["error"]) == ("error", "Something went wrong in the app.")
+    assert "RuntimeError" in caplog.text and "secret" not in caplog.text
+
+
+async def test_reply_without_text_is_an_error(start):
+    engine = await start()
+    message = await answer(engine, "silent please")
+    assert (message["state"], message["error"]) == ("error", "The model gave no answer.")
+    assert (message["content"], message["reasoning"]) == ("", "Let me think.")
+
+
+async def test_reply_cut_at_the_limit_says_so(start):
+    engine = await start()
+    message = await answer(engine, "cut this short")
+    assert (message["state"], message["finish_reason"]) == ("done", "length")
+
+
+async def test_server_dies_mid_reply(start):
+    engine = await start()
+    message = await answer(engine, "die now please")
+    assert message["state"] == "error"
+    assert message["error"].startswith("The model stopped answering (") and message["error"].endswith(").")
+    assert message["content"] == f"{GEMMA}: die "
+    assert (await answer(engine))["state"] == "done"
+
+
+async def test_text_is_grouped_and_a_pause_does_not_hold_it_back(start, store):
+    engine = await start()
+    sent = send(engine, "slow and steady")["reply"]
+    await until_text(engine, sent["id"], "gemma")       # the next word is 0.2 s away
+    assert store.path_to(sent["id"])[-1]["content"] == f"{GEMMA}: "
+    assert (await end_of(engine, sent))["state"] == "done"
+    fast = await events_of(engine, send(engine, " ".join(["word"] * 300))["reply"]["id"])
+    assert fast[-1]["data"]["content"] == joined(fast) and joined(fast).count("word") == 300
+    assert sum(e["kind"] == "text" for e in fast) < 100
+
+
+# -- what is sent -------------------------------------------------------------------
+
+
+async def test_history_is_the_branch_only(start):
+    engine = await start()
+    first = await answer(engine, "think one", think=True)
+    chat = first["chat_id"]
+    await answer(engine, "a sibling", chat=chat, parent=first["id"])
+    await answer(engine, "two", chat=chat, parent=first["id"], think=True)
+    body = await sent_body(engine)
+    assert body["messages"] == [{"role": "system", "content": PROMPT},
+                                {"role": "user", "content": "think one"},
+                                {"role": "assistant", "content": f"{GEMMA}: think one"},
+                                {"role": "user", "content": "two"}]
+    assert (body["model"], body["max_tokens"]) == (GEMMA, 8192)
+    assert body["chat_template_kwargs"] == {"enable_thinking": True}
+    assert "seed" not in body
+
+
+async def test_stopped_text_is_part_of_the_history(start):
+    engine = await start()
+    sent = send(engine, "slow one two three")
+    await until_text(engine, sent["reply"]["id"], "slow")
+    stopped = await engine.stop(sent["reply"]["id"])
+    await answer(engine, "go on", chat=stopped["chat_id"], parent=stopped["id"])
+    body = await sent_body(engine)
+    assert body["messages"][2] == {"role": "assistant", "content": stopped["content"]}
+    assert (body["max_tokens"], body["temperature"]) == (4096, 1.0)
+
+
+async def test_too_long_is_refused_before_loading(double, store):
+    chat = store.create_chat()["id"]
+    room = (32768 - 4096) * 3 - len(PROMPT)
+    message = "This chat is too long for Gemma 4 E4B. Start a new chat, or edit an earlier message."
+    refused("too_long", message, send, double, "x" * (room + 1), chat=chat)
+    refused("too_long", message, send, double, "x" * room, chat=chat, think=True)     # a longer reply limit
+    assert store.get_chat(chat)["messages"] == [] and double.server.loads == []
+    await double.stop(send(double, "x" * room, chat=chat)["reply"]["id"])
+
+
+async def test_length_counts_from_the_last_measured_reply(double, store):
+    chat = store.create_chat()["id"]
+    reply = {"model": GEMMA}
+    _, old = store.add_turn(chat, None, "x" * 300_000, reply, "old")       # too long by its characters alone
+    store.add_event(old["id"], "text", {"text": "fine"})
+    store.finish(old["id"], "done", prompt_tokens=20_000, completion_tokens=672)
+    room = (32768 - 4096 - 20_672) * 3
+    with pytest.raises(Refused, match="too long"):
+        send(double, "y" * (room + 1), chat=chat, parent=old["id"])
+    with pytest.raises(Refused, match="too long"):
+        double.retry(old["id"], GEMMA, False, "again")        # its own count is not on the branch it is sent
+    await double.stop(send(double, "y" * room, chat=chat, parent=old["id"])["reply"]["id"])
+
+
+async def test_retry_on_another_model_keeps_both(start, store):
+    engine = await start()
+    first = await answer(engine, "compare")
+    retried = engine.retry(first["id"], QWEN, False, "retry")
+    assert (retried["parent_id"], retried["model"], retried["state"]) == (first["parent_id"], QWEN, "waiting")
+    second = await end_of(engine, retried)
+    assert second["content"] == f"{QWEN}: compare"
+    assert [m["content"] for m in store.get_chat(first["chat_id"])["messages"]] == [
+        "compare", f"{GEMMA}: compare", f"{QWEN}: compare"]
+    assert [m["role"] for m in (await sent_body(engine))["messages"]] == ["system", "user"]
+
+
+# -- readers ------------------------------------------------------------------------
+
+
+async def test_two_readers_get_the_same_events(start):
+    engine = await start()
+    reply = send(engine, "slow a b")["reply"]
+    first, second = await asyncio.gather(events_of(engine, reply["id"]), events_of(engine, reply["id"]))
+    assert first == second and first[-1]["kind"] == "end"
+    assert joined(first) == f"{GEMMA}: slow a b"
+
+
+async def test_follow_resumes_after_a_number(start):
+    engine = await start()
+    reply = send(engine, "slow a b c d")["reply"]
+    whole = asyncio.create_task(events_of(engine, reply["id"]))
+    pieces, after = [], 0
+    with anyio.fail_after(10):
+        while not pieces or pieces[-1]["kind"] != "end":
+            async with aclosing(engine.follow(reply["id"], after)) as events:     # a page that reconnects each time
+                async for event in events:
+                    pieces.append(event)
+                    after = event["seq"]
+                    break
+    assert pieces == await whole
+    assert [e["seq"] for e in pieces] == list(range(1, len(pieces) + 1))
+
+
+async def test_slow_reader_loses_nothing(start):
+    engine = await start()
+    reply = send(engine, "one two")["reply"]
+    async with aclosing(engine.follow(reply["id"], 0)) as events:
+        seen = [await anext(events)]
+        await until(lambda: state_of(engine, reply["id"]) == "done")
+        seen += [event async for event in events]
+    assert joined(seen) == f"{GEMMA}: one two" and seen[-1]["kind"] == "end"
+
+
+async def test_following_a_finished_message_gives_only_the_end(start):
+    engine = await start()
+    message = await answer(engine)
+    for after in (0, 3, 10**12):
+        [event] = await events_of(engine, message["id"], after)
+        assert (event["kind"], event["data"]) == ("end", message)
+        assert event["seq"] > max(after, 1000)
+
+
+async def test_leaving_does_not_stop_the_reply(start, store):
+    engine = await start()
+    reply = send(engine, "slow a b")["reply"]
+    async with aclosing(engine.follow(reply["id"], 0)) as events:
+        await anext(events)
+    waiting = asyncio.create_task(events_of(engine, reply["id"], 1))
+    await asyncio.sleep(0.05)
+    waiting.cancel()
+    await until(lambda: state_of(engine, reply["id"]) == "done")
+    assert store.path_to(reply["id"])[-1]["content"] == f"{GEMMA}: slow a b"
+
+
+# -- stopping ----------------------------------------------------------------------
+
+
+async def test_stop_before_first_token(start, store):
+    engine = await start()
+    reply = send(engine, "hang")["reply"]
+    await until(lambda: state_of(engine, reply["id"]) == "reading")
+    reader = asyncio.create_task(events_of(engine, reply["id"]))
+    await asyncio.sleep(0.05)
+    started = time.perf_counter()
+    message = await engine.stop(reply["id"])
+    assert time.perf_counter() - started < 1
+    assert (message["state"], message["error"], message["content"]) == ("stopped", None, "")
+    assert (await reader)[-1]["data"] == message
+    assert await engine.stop(reply["id"]) == message
+    assert (await answer(engine))["state"] == "done"
+    assert rows(store, "SELECT outcome FROM calls ORDER BY rowid") == [("stopped",), ("ok",)]
+
+
+async def test_stop_keeps_the_partial_text(start):
+    engine = await start()
+    reply = send(engine, "slow one two three four")["reply"]
+    await until_text(engine, reply["id"], "slow")
+    message = await engine.stop(reply["id"])
+    assert message["state"] == "stopped" and message["content"].startswith(f"{GEMMA}: slow ")
+    assert "four" not in message["content"] and message["total_s"] > 0
+
+
+async def test_stop_at_once_and_while_loading(double, store):
+    at_once = send(double)["reply"]
+    assert (await double.stop(at_once["id"]))["state"] == "stopped"     # before its task ran at all
+    double.server.unload_hold.clear()                                   # the unload hangs
+    loading = send(double)["reply"]
+    await until(lambda: state_of(double, loading["id"]) == "loading")
+    started = time.perf_counter()
+    assert (await double.stop(loading["id"]))["state"] == "stopped"
+    assert time.perf_counter() - started < 0.5
+    assert (await double.status())["running"] is None
+
+    double.load(QWEN)                   # accepted, and starts only once the old load was given up
+    await asyncio.sleep(0.05)
+    assert double.server.loads == [GEMMA]
+    double.server.unload_hold.set()
+    double.server.hold.set()
+    await until(lambda: double.server.model == QWEN)
+    assert double.server.steps == [f"load {GEMMA}", "gave up", f"load {QWEN}"]
+    await until(lambda: rows(store, "SELECT model, seconds FROM loads") == [(QWEN, 5.0)])
+
+
+async def test_stop_ends_a_real_load(start, store):
+    engine = await start(load_s=20)
+    reply = send(engine)["reply"]
+    root = engine.server.base_url.removesuffix("/v1")
+    async with httpx.AsyncClient(trust_env=False, headers={"Authorization": f"Bearer {engine.server.key}"}) as http:
+        async def held():
+            return (await http.get(f"{root}/running")).json()["running"]
+
+        with anyio.fail_after(5):
+            while not await held():
+                await asyncio.sleep(0.01)
+        started = time.perf_counter()
+        assert (await engine.stop(reply["id"]))["state"] == "stopped"
+        with anyio.fail_after(2):
+            while await held():
+                await asyncio.sleep(0.01)
+    assert time.perf_counter() - started < 2 and rows(store, "SELECT * FROM loads") == []
+
+
+async def test_close_keeps_the_text_as_interrupted(start):
+    engine = await start()
+    reply = send(engine, "slow one two three four")["reply"]
+    await until_text(engine, reply["id"], "slow")
+    reader = asyncio.create_task(events_of(engine, reply["id"]))
+    await asyncio.sleep(0)
+    await engine.close()
+    message = (await reader)[-1]["data"]
+    assert message["state"] == "interrupted" and message["content"].startswith(f"{GEMMA}: slow ")
+    assert await engine.server.loaded() == GEMMA        # the caller stops the server
+
+
+async def test_cancelled_from_outside_still_finishes_the_message(double):
+    reply = send(double)["reply"]
+    await until(lambda: state_of(double, reply["id"]) == "loading")
+    double._reply.task.cancel()         # as when the event loop shuts down
+    assert (await end_of(double, reply))["state"] == "interrupted"
+    assert (await double.status())["running"] is None
+
+
+async def test_deleting_the_chat_ends_its_reply(start, store, caplog):
+    engine = await start()
+    reply = send(engine, "slow one two three four")["reply"]
+    await until_text(engine, reply["id"], "slow")
+    reader = asyncio.create_task(events_of(engine, reply["id"]))
+    await asyncio.sleep(0)
+    store.delete_chat(reply["chat_id"])
+    assert "end" not in [e["kind"] for e in await reader]
+    assert (await answer(engine))["state"] == "done"
+    assert "slow" not in caplog.text
+
+
+# -- loading and freeing -------------------------------------------------------------
+
+
+async def test_send_while_that_model_loads_waits(double, store, start):
+    double.load(GEMMA)
+    await until(lambda: double.server.loads)
+    double.load(GEMMA)                  # picked twice: still one load
+    reply = send(double)["reply"]
+    await until(lambda: state_of(double, reply["id"]) == "loading")
+    double.server.hold.set()
+    message = await end_of(double, reply)
+    assert double.server.loads == [GEMMA]
+    assert rows(store, "SELECT model, seconds FROM loads") == [(GEMMA, 5.0)]    # once, with its full time
+    assert 0 < message["load_s"] < 5                                            # its own wait only
+
+    engine = await start(load_s=0.3)    # and with a real server
+    engine.load(QWEN)
+    assert (await answer(engine, model=QWEN))["state"] == "done"
+    assert [model for model, in rows(store, "SELECT model FROM loads")] == [GEMMA, QWEN]
+
+
+async def test_stopping_a_reply_keeps_the_load_it_waited_for(double):
+    double.load(GEMMA)
+    reply = send(double)["reply"]
+    await until(lambda: state_of(double, reply["id"]) == "loading")
+    await double.stop(reply["id"])
+    assert (await double.status())["loading"] == GEMMA
+    double.server.hold.set()
+    await until(lambda: double.server.model == GEMMA)
+    assert double.server.loads == [GEMMA]
+
+
+async def test_reply_waiting_for_a_load_that_fails(double):
+    double.server.error = ServerError("load_failed", label="Gemma 4 E4B")
+    double.load(GEMMA)
+    reply = send(double)["reply"]
+    await until(lambda: state_of(double, reply["id"]) == "loading")
+    double.server.hold.set()
+    message = await end_of(double, reply)
+    assert (message["state"], message["error"]) == ("error", str(double.server.error))
+    assert double.server.loads == [GEMMA]
+
+
+async def test_other_model_refused_while_loading(double, store):
+    chat = store.create_chat()["id"]
+    double.load(GEMMA)
+    refused("busy", "Gemma 4 E4B is still loading.", double.load, QWEN)
+    refused("busy", "Gemma 4 E4B is still loading.", send, double, chat=chat, model=QWEN)
+    assert store.get_chat(chat)["messages"] == []
+
+
+async def test_failed_load_is_the_last_error_until_one_works(double, store):
+    double.server.error = ServerError("bench_busy")
+    double.server.hold.set()
+    double.load(GEMMA)
+    await until(lambda: double._load is None)
+    status = await double.status()
+    assert status["last_error"] == {"code": "bench_busy", "message": str(double.server.error)}
+    assert status["loading"] is None and rows(store, "SELECT * FROM loads") == []
+    double.server.error = None
+    double.load(GEMMA)
+    await until(lambda: double._load is None)
+    assert (await double.status())["last_error"] is None
+
+
+async def test_free_refused_during_a_reply(double):
+    send(double, "hi")
+    with pytest.raises(Refused, match="still answering") as caught:
+        await double.free()
+    assert caught.value.code == "busy" and "unload" not in double.server.steps
+
+
+async def test_free_ends_a_load_first(double, store):
+    double.load(GEMMA)
+    await until(lambda: double.server.loads)
+    await double.free()
+    assert double.server.steps == [f"load {GEMMA}", "gave up", "unload"]
+    status = await double.status()
+    assert (status["loading"], status["last_error"]) == (None, None)
+    assert rows(store, "SELECT * FROM loads") == []
+
+
+async def test_load_after_free_waits_for_the_unload(double):
+    double.server.model = GEMMA
+    double.server.unload_hold.clear()
+    double.server.hold.set()
+    freeing = asyncio.create_task(double.free())
+    await asyncio.sleep(0.01)
+    double.load(GEMMA)
+    await asyncio.sleep(0.01)
+    double.server.unload_hold.set()
+    await freeing
+    await until(lambda: double.server.model == GEMMA)
+    assert double.server.steps == ["unload", f"load {GEMMA}"]
+
+
+# -- status ------------------------------------------------------------------------
+
+
+async def test_estimate_starts_from_the_card(double, store):
+    async def estimate():
+        return {m["id"]: m["estimate_s"] for m in (await double.status())["models"]}[QWEN]
+
+    assert await estimate() == 16.6
+    for seconds in (4.0, 9.0, 5.0):
+        store.add_load(QWEN, seconds)
+    assert await estimate() == 5.0
+
+
+async def test_status_shows_what_runs(double, store, catalog):
+    del catalog.models[QWEN]
+    catalog.missing[QWEN] = "model file not found"
+    status = await double.status()
+    assert status == {
+        "models": [{"id": GEMMA, "label": "Gemma 4 E4B", "leans": ["Quick chat", "Coordinator"],
+                    "basis": "measured", "note": catalog.models[GEMMA].chat.note, "can_think": True,
+                    "context": 32768, "state": "off", "estimate_s": 13.6, "last_used": None}],
+        "missing": [{"id": QWEN, "label": "Qwen3.5 9B", "reason": "model file not found"}],
+        "default_model": GEMMA, "running": None, "loading": None, "loading_for_s": None, "last_error": None,
+        "gpu": None, "idle_s": 900}
+    reply = send(double)["reply"]
+    await until(lambda: state_of(double, reply["id"]) == "loading")
+    status = await double.status()
+    assert status["running"] == {"message_id": reply["id"], "chat_id": reply["chat_id"]}
+    assert status["loading"] == GEMMA and 0 <= status["loading_for_s"] < 5
+    assert status["models"][0]["state"] == "loading"
+    assert status["models"][0]["last_used"] == reply["created_at"]
+    await double.stop(reply["id"])
+    double.server.model = GEMMA
+    status = await double.status()
+    assert (status["models"][0]["state"], status["loading"]) == ("ready", None)
+
+
+async def test_default_model_comes_first(double, settings):
+    settings.default_model = QWEN
+    assert [m["id"] for m in (await double.status())["models"]] == [QWEN, GEMMA]
+
+
+async def test_status_when_the_server_is_down(double):
+    double.load(GEMMA)
+    double.server.down = True
+    status = await double.status()
+    assert status["last_error"] == {"code": "server_down", "message": str(ServerError("server_down"))}
+    assert {m["state"] for m in status["models"]} == {"off"} and status["loading"] is None
+
+
+async def test_gpu_is_asked_at_most_every_few_seconds(double, monkeypatch):
+    asked = []
+
+    def snapshot():
+        asked.append(1)
+        return {"gpu": "RTX", "vram_total_mb": 12288, "vram_used_mb": 7800}
+
+    monkeypatch.setattr(chat_engine, "gpu_snapshot", snapshot)
+    for status in await asyncio.gather(double.status(), double.status()):
+        assert status["gpu"] == {"used_mb": 7800, "total_mb": 12288}
+    assert len(asked) == 1
+    monkeypatch.setattr(chat_engine, "GPU_S", 0.0)
+    await double.status()
+    assert len(asked) == 2

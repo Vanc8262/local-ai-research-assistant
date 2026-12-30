@@ -7,6 +7,8 @@ would be, so a test can see whether stopping the server leaves one behind.
 The first word of the last user message steers the reply:
   slow   sends one word every 0.2 s
   think  sends reasoning first
+  silent sends reasoning and no answer
+  cut    ends as if the reply limit was reached
   die    drops the connection after two words
   hang   never sends anything
 Any other message is echoed after the model's id. POST /fake/last returns the last chat request's body.
@@ -136,10 +138,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Transfer-Encoding", "chunked")
         self.end_headers()
         self._event(delta={"role": "assistant", "content": None})
-        if how == "think":
+        if how in ("think", "silent"):
             for word in ("Let ", "me ", "think."):
                 self._event(delta={"reasoning_content": word})
-        words = re.findall(r"\S+\s*", f"{model}: {text}")
+        words = [] if how == "silent" else re.findall(r"\S+\s*", f"{model}: {text}")
         for count, word in enumerate(words):
             if how == "die" and count == 2:
                 self.close_connection = True        # no last chunk: the client sees a broken reply
@@ -147,7 +149,7 @@ class Handler(BaseHTTPRequestHandler):
             self._event(delta={"content": word})
             if how == "slow":
                 time.sleep(SLOW_S)
-        self._event(delta={}, finish="stop")
+        self._event(delta={}, finish="length" if how == "cut" else "stop")
         self._data({"choices": [], "usage": {"prompt_tokens": 12, "completion_tokens": len(words)},
                     "timings": {"prompt_n": 12, "prompt_ms": 10.0, "predicted_n": len(words),
                                 "predicted_ms": 20.0}})

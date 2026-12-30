@@ -6,7 +6,7 @@ Think on or off does not reload the model.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .. import vault
@@ -40,6 +40,7 @@ class ChatModel:
 class Catalog:
     models: dict[str, ChatModel]
     missing: dict[str, str]     # card id -> reason
+    labels: dict[str, str] = field(default_factory=dict)    # card id -> label, the missing ones too
 
 
 def find_models(cards: dict[str, ModelCard], vault_dir: Path, manifest: dict, models_dir: Path) -> Catalog:
@@ -59,6 +60,7 @@ def find_models(cards: dict[str, ModelCard], vault_dir: Path, manifest: dict, mo
     catalog = Catalog({}, {})
     for card_id, card in sorted(cards.items()):
         chat = card.chat or _default_chat(card)
+        catalog.labels[card_id] = chat.label
         draft = chat.draft or card.draft
         lookup = replace(card, draft=draft)
         path = locate(lookup, card.file, "file")
