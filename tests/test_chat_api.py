@@ -522,6 +522,18 @@ async def test_a_stale_follow_up_is_refused_and_an_edit_is_not(chat, browser):
     assert (await ask(browser, chat_id, "edited", request="r3"))["user"]["parent_id"] is None
 
 
+async def test_a_step_from_an_old_page_does_not_hide_what_came_after(chat, browser):
+    chat_id = await new_chat(browser)
+    first = (await ask(browser, chat_id, follow=True))["reply"]["id"]
+    await events_of(browser, first)
+    second = (await ask(browser, chat_id, "more", request="r2", parent_id=first, follow=True))["reply"]["id"]
+    await events_of(browser, second)
+    shown = (await browser.change("PATCH", f"/api/chats/{chat_id}", {"active_leaf": first})).json()
+    assert (shown["active_leaf"], len(shown["messages"])) == (second, 4)
+    third = await ask(browser, chat_id, "and more", request="r3", parent_id=shown["active_leaf"], follow=True)
+    assert third["user"]["parent_id"] == second
+
+
 async def test_errors_are_logged_without_their_text(chat, browser, monkeypatch, caplog, capfd):
     def fail(*args):
         raise RuntimeError(SECRET)

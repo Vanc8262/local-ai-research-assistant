@@ -2,8 +2,9 @@ import { useCallback, useState } from "react";
 
 const START = ""; // the start screen, where no chat is open
 
-/** A request that has no answer yet. Tried again it keeps its id, so the app can never do it twice. */
-export type Tried = { what: string; text: string | null; id: string }; // no text for a retry
+/** What was asked and has no answer yet. Each request tried again keeps its id, so the app can never do it twice.
+ * The same text on another setting is another request, and any of them may have arrived. No text for a retry. */
+export type Tried = { text: string | null; ids: Record<string, string> };
 
 /** The place of an edit or a retry. The box of a chat has the chat's id. */
 export const placeOf = (chatId: string, messageId: string) => `${chatId} ${messageId}`;

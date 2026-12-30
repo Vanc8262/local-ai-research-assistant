@@ -119,6 +119,24 @@ def test_editing_makes_a_branch(store):
     assert store.get_chat(chat["id"])["active_leaf"] == reply2["id"]
 
 
+def test_the_shown_leaf_is_never_a_message_that_was_continued(path, store):
+    chat = store.create_chat()["id"]
+    user, first = turn(store, chat, "one")
+    _, old = turn(store, chat, "two", parent=first["id"])
+    _, newest = turn(store, chat, "two, edited", parent=first["id"])
+    other = store.add_retry(first["id"], reply_of(), "r-other")
+    for asked, shown in ((first, newest), (user, other), (old, old), (other, other)):
+        store.set_leaf(chat, asked["id"])
+        assert store.chat_row(chat)["active_leaf"] == store.get_chat(chat)["active_leaf"] == shown["id"]
+    store.close()
+    with sqlite3.connect(path) as db:           # as an earlier version could leave it
+        db.execute("UPDATE chats SET active_leaf = ?", (first["id"],))
+    db.close()
+    again = Store(path)
+    assert again.get_chat(chat)["active_leaf"] == newest["id"]
+    again.close()
+
+
 def test_parent_must_be_in_the_same_chat(store):
     chat, other = store.create_chat(), store.create_chat()
     _, theirs = turn(store, other["id"])

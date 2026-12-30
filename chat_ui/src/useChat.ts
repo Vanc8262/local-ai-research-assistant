@@ -34,6 +34,8 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
   const [ended, setEnded] = useState<Message | null>(null); // the last reply that ended while this was open
   const newest = useRef<OpenChat | null>(null); // the same as `chat`, for work that waited
   const version = useRef(0);
+  const readAt = useRef<number | null | undefined>(null); // the revision the chat was last asked for at; null: ask again
+  const readFailed = useRef(false);
   const mounted = useRef(true);
   const passes = useRef(new Map<Say, Passing>()); // where it says now something that will pass
   const outside = useRef(calls);
@@ -61,16 +63,31 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
 
   /** Requests whose answer got lost, but which the app did get. */
   const settle = useCallback(({ messages }: OpenChat) => {
-    for (const [place, { id, text }] of tried) {
-      if (!messages.some((message) => message.request_id === id)) continue;
+    for (const [place, { ids, text }] of tried) {
+      const asked = Object.values(ids);
+      if (!messages.some(({ request_id }) => request_id !== null && asked.includes(request_id))) continue;
       tried.delete(place);
       passed("lost");
       if (text !== null) outside.current.onArrived(place, text);
     }
   }, [tried, passed]);
 
+  /** Shows the chat as the app has it. */
+  const take = useCallback((found: OpenChat) => {
+    version.current += 1;
+    const live = newest.current?.messages.filter(isRunning).at(-1)?.id;
+    const end = found.messages.find((message) => message.id === live && !isRunning(message));
+    if (end) setEnded(end); // its own stream had not said so yet
+    newest.current = found;
+    setChat(found);
+    setLoadProblem(null);
+    settle(found);
+  }, [settle]);
+
   const reload = useCallback(async () => {
     if (chatId === null) return;
+    const again = readFailed.current;
+    readFailed.current = false;
     try {
       let found: OpenChat;
       let before: number;
@@ -78,28 +95,25 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
         before = version.current;
         found = await getChat(chatId);
       } while (before !== version.current && mounted.current);
-      if (!mounted.current) return;
-      version.current += 1;
-      const live = newest.current?.messages.filter(isRunning).at(-1)?.id;
-      const end = found.messages.find((message) => message.id === live && !isRunning(message));
-      if (end) setEnded(end); // its own stream had not said so yet
-      newest.current = found;
-      setChat(found);
-      setLoadProblem(null);
-      settle(found);
+      if (mounted.current) take(found);
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       if (!mounted.current) return;
       if (error.status === 404) return outside.current.onGone(newest.current ? DELETED : error.message);
+      readFailed.current = true;
       setLoadProblem(error.message);
-      if (isConnection(error)) outside.current.onChanged();
+      if (isConnection(error) && !again) outside.current.onChanged(); // each new status tries again: no rapid loop
     }
-  }, [chatId, settle]);
+  }, [chatId, take]);
 
   useEffect(() => { if (!offline) passed("lost"); }, [offline, passed]); // an outage that the header told about is over
   useEffect(() => { if (status && isIdle(status)) passed("busy"); }, [status, passed]);
-  const revision = status?.revision; // another window may have changed this chat
-  useEffect(() => { if (!offline) reload(); }, [offline, revision, reload]);
+  useEffect(() => { readAt.current = null; }, [offline, reload]);
+  useEffect(() => { // another window may have changed this chat
+    if (offline || (readAt.current === status?.revision && !readFailed.current)) return;
+    readAt.current = status?.revision;
+    reload();
+  }, [offline, status, reload]);
 
   function finish(message: Message) {
     change((old) => ({ ...old, messages: old.messages.map((other) => (other.id === message.id ? message : other)) }));
@@ -121,7 +135,7 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
       return await work();
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      if (error.code === "moved_on" || error.status === 404) await reload();
+      if (error.status === 404) await reload();
       say(error.message);
       const why = passing(error);
       if (why) {
@@ -132,14 +146,24 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
     }
   }
 
-  /** Asks for a reply. The same request tried again keeps its id, so it can never make two. */
+  /** Asks for a reply. The same request tried again keeps its id, so it can never make two. Null if the chat turns
+   * out to hold the answer to an earlier try, which is then shown. */
   async function ask(place: string, request: unknown[], text: string | null,
-    post: (id: string) => Promise<Message[]>): Promise<Message> {
+    post: (id: string) => Promise<Message[]>): Promise<Message | null> {
     const what = JSON.stringify(request);
     const before = tried.get(place);
-    const now = before?.what === what ? before : { what, text, id: crypto.randomUUID() };
+    const id = before?.ids[what] ?? crypto.randomUUID();
+    const now: Tried = { text, ids: { ...(text !== null && before?.text === text ? before.ids : {}), [what]: id } };
     tried.set(place, now);
-    const added = await post(now.id);
+    let added: Message[];
+    try {
+      added = await post(id);
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.code !== "moved_on") throw error;
+      await reload();
+      if (tried.get(place) !== now) return null; // settled: what came after is this very question
+      throw error;
+    }
     const reply = added[added.length - 1];
     if (tried.get(place) === now) tried.delete(place);
     setEnded(null);
@@ -175,8 +199,10 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
     if (!newest.current) return false;
     const leaf = newestLeaf(newest.current.messages, messageId);
     if (leaf === newest.current.active_leaf) return true;
-    const { active_leaf } = await updateChat(newest.current.id, { active_leaf: leaf });
-    change((old) => ({ ...old, active_leaf }));
+    const before = version.current;
+    const found = await updateChat(newest.current.id, { active_leaf: leaf });
+    if (before === version.current) take(found); // whole: it can have messages that this page did not know
+    else await reload();
     return true;
   });
 

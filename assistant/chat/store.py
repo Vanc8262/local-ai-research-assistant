@@ -115,6 +115,7 @@ class Store:
         if chat is None:
             return None
         rows = self._db.execute("SELECT * FROM messages WHERE chat_id = ? ORDER BY rowid", (chat_id,))
+        chat["active_leaf"] = self._newest_leaf(chat_id, chat["active_leaf"])     # older versions could leave another
         return {**chat, "messages": [self._message(row) for row in rows.fetchall()]}
 
     def rename_chat(self, chat_id: str, title: str) -> None:
@@ -122,7 +123,9 @@ class Store:
         self.revision += 1
 
     def set_leaf(self, chat_id: str, message_id: str) -> None:
+        """Shows the message's branch to its end: a page that is out of date may not know what came after."""
         self._check_in_chat(chat_id, message_id)
+        message_id = self._newest_leaf(chat_id, message_id)
         self._db.execute("UPDATE chats SET active_leaf = ? WHERE id = ?", (message_id, chat_id))
         self.revision += 1
 
@@ -330,6 +333,16 @@ class Store:
             for column, kind in (("content", "text"), ("reasoning", "reasoning")):
                 message[column] = "".join(e["data"]["text"] for e in events if e["kind"] == kind)
         return message
+
+    def _newest_leaf(self, chat_id: str, message_id: str | None) -> str | None:
+        """The newest message under this one, or itself. The same rule as newestLeaf in the page's tree.ts."""
+        below, newest = {message_id}, message_id
+        for row in self._db.execute("SELECT id, parent_id FROM messages WHERE chat_id = ? AND parent_id IS NOT NULL"
+                                    " ORDER BY rowid", (chat_id,)):    # a parent always comes before what is under it
+            if row["parent_id"] in below:
+                below.add(row["id"])
+                newest = row["id"]
+        return newest
 
     def _check_in_chat(self, chat_id: str, message_id: str) -> None:
         if not self._db.execute("SELECT 1 FROM messages WHERE id = ? AND chat_id = ?",

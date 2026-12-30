@@ -216,6 +216,7 @@ test("a comparison runs, shows both, and goes on from the chosen one", async () 
   within(screen.getByRole("region", { name: "Qwen3.5 9B" })).getByText("Text of a2");
   await send(2, "end", message("r1", "q2", { model: "gemma", content: "Gemma says" }));
   screen.getByText("Gemma says");
+  stored = openChat([...talk, message("r1", "q2", { model: "gemma", content: "Gemma says" })]);
   screen.getByText("Pick which answer to continue from.");
   const side = within(screen.getByRole("region", { name: "Qwen3.5 9B" }));
   fireEvent.click(side.getByRole("button", { name: "Continue from this one" }));
@@ -321,6 +322,54 @@ test("a new revision brings the chat again, once, and leaves a live answer alone
   await wait(20_000);
   expect(api.getChat).toHaveBeenCalledTimes(asked);
   expect(FakeStream.all).toHaveLength(streams);
+});
+
+test("a branch arrow in a window that is out of date shows what came after, and the next send works", async () => {
+  const other = message("b1", "q1");
+  stored = openChat([talk[0], talk[1], other]);
+  await open();
+  stored = openChat([talk[0], talk[1], other, talk[2], talk[3]]); // asked after a1 in the other window
+  vi.mocked(api.updateChat).mockImplementation(async () => stored); // the app goes on from a1 to a2
+  await press("Previous answer");
+  expect(vi.mocked(api.updateChat).mock.calls).toEqual([["1", { active_leaf: "a1" }]]);
+  screen.getByText("Text of a2");
+  await ask("Why?");
+  expect(sent().map(({ parent_id }) => parent_id)).toEqual(["a2"]);
+});
+
+test("a branch step that is answered after a newer change here does not undo that change", async () => {
+  stored = openChat([talk[0], talk[1], waiting("b1", "q1")]);
+  await open();
+  let arrive = (_: OpenChat) => {};
+  vi.mocked(api.updateChat).mockImplementation(() => new Promise((resolve) => { arrive = resolve; }));
+  await press("Previous answer");
+  const old = { ...stored, active_leaf: "a1" };
+  stored = openChat([talk[0], talk[1], message("b1", "q1")], "a1");
+  await send(1, "end", message("b1", "q1"));
+  arrive(old);
+  await wait();
+  screen.getByText("Answer 1 of 2");
+  button("Send"); // not Stop: b1 is still over
+});
+
+test("a chat read that failed after a new revision is tried again at the next status, not faster", async () => {
+  await open();
+  const reads = () => vi.mocked(api.getChat).mock.calls.length;
+  const before = reads();
+  vi.mocked(api.getChat).mockRejectedValue(offline());
+  stored = openChat([...talk, question("x", "a2", "From the other tab"), message("y", "x")]);
+  now = status({ revision: 2 });
+  await wait(10_000);
+  expect(reads() - before).toBeLessThanOrEqual(2); // only the first failure asks for the status at once
+  const seen: number[] = [];
+  for (let i = 0; i < 3; i += 1) { await wait(10_000); seen.push(reads() - before); }
+  expect(seen).toEqual([3, 4, 5]); // one for each status
+  vi.mocked(api.getChat).mockImplementation(async () => stored);
+  await wait(10_000);
+  screen.getByText("From the other tab");
+  const done = reads();
+  await wait(30_000);
+  expect(reads()).toBe(done);
 });
 
 test("an answer whose end is first seen in the chat itself is announced too", async () => {
@@ -687,6 +736,25 @@ test("text that had arrived after all is gone when its chat is opened again", as
   expect(box().value).toBe("");
 });
 
+test("a lost send that had arrived, sent again on another setting, is shown and not asked twice", async () => {
+  now = status({ models: [gemma, { ...qwen, can_think: true }] });
+  await open();
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(offline());
+  await ask("Why?");
+  const [request_id] = requestIds();
+  stored = openChat([...talk, question("q3", "a2", "Why?"), message("a3", "q3", { request_id })]);
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(refusal("moved_on", "This chat has moved on."));
+  await press("Think");
+  await press("Send");
+  expect(sent().map(({ think }) => think)).toEqual([false, true]);
+  expect(new Set(requestIds()).size).toBe(2);
+  screen.getByText("Text of a3");
+  expect(box().value).toBe("");
+  expect(screen.queryByRole("alert")).toBeNull();
+  await press("Send");
+  expect(api.sendMessage).toHaveBeenCalledTimes(2);
+});
+
 test("text changed after a lost send stays when that send had arrived", async () => {
   twoChats();
   await open();
@@ -742,6 +810,7 @@ test("Retry works again after one whose answer got lost had arrived", async () =
   now = status({ running: { message_id: "r0", chat_id: "1" }, revision: 2 });
   await wait(10_000);
   await send(1, "end", message("r0", "q2", { request_id }));
+  stored = openChat([...talk, message("r0", "q2", { request_id })]);
   now = status({ revision: 2 });
   await press("Previous answer");
   await retry();
