@@ -139,3 +139,82 @@ def test_stops_before_loading_when_the_bench_has_a_model(run):
         bench.shutdown()
     assert code == 1 and "benchmark's server has a model loaded" in table
     assert "Server start" not in table
+
+
+def rows(table, number):
+    return [line for line in table.splitlines() if line.startswith(f"| {number} |")]
+
+
+def test_an_open_door_fails_checks_2_and_3(run, monkeypatch):
+    monkeypatch.setenv("FAKE_OPEN", "1")
+    code, table = run("2,3")
+    assert code == 1
+    for number in (2, 3):
+        assert len(rows(table, number)) == 1 and "| FAIL |" in rows(table, number)[0], table
+
+
+def test_a_relayed_origin_header_fails_check_4(run, monkeypatch):
+    monkeypatch.setenv("FAKE_RELAYS_ORIGIN", "1")
+    code, table = run("4")
+    row, = rows(table, 4)
+    assert code == 1 and "| FAIL |" in row, table
+    assert f"POST /v1/chat/completions allows {check.FOREIGN}" in row
+    assert f"GET /upstream/gemma-4-e4b/props allows {check.FOREIGN}" in row
+    assert "GET /v1/models allows" not in row and "did not get its header" not in row
+
+
+def test_a_logged_marker_word_fails_check_9(run, monkeypatch):
+    monkeypatch.setenv("FAKE_LOG_PROMPTS", "1")
+    code, table = run("9")
+    row, = rows(table, 9)
+    assert code == 1 and "| FAIL | the marker word in llama-swap.log" in row, table
+
+
+def test_a_model_that_does_not_load_shows_the_logs_and_gives_check_9_one_line(run, monkeypatch, capsys):
+    monkeypatch.setenv("FAKE_LOAD_FAILS", "1")
+    code, table = run("9")
+    row, = rows(table, 9)
+    assert code == 1 and "| FAIL |" in row and "did not load" in row, table
+    printed = capsys.readouterr().out
+    assert "--- llama-swap.log, last 20 lines ---" in printed
+    assert "the model's own output, <key>" in printed
+
+
+def test_a_shown_log_is_cut_and_hides_its_secrets(capsys):
+    text = "\n".join(map(str, range(30))) + "\nk3y and m4rk"
+    check.print_tail("a.log", text, {"k3y": "<key>", "m4rk": "<m>"})
+    printed = capsys.readouterr().out
+    assert "<key> and <m>" in printed and "k3y" not in printed
+    assert "    11\n" in printed and "    10\n" not in printed
+
+
+@pytest.mark.parametrize("read_s, status", [("0.3", "INFO"), ("1.2", "PASS")])
+def test_check_7_passes_only_when_a_full_read_takes_clearly_longer(run, monkeypatch, read_s, status):
+    monkeypatch.setattr(check, "CANCEL_AFTER_S", 0.1)
+    monkeypatch.setattr(check, "NEXT_REPLY_S", 0.4)
+    monkeypatch.setenv("FAKE_READ_S", read_s)
+    _, table = run("7")
+    assert f"| {status} |" in rows(table, 7)[0], table
+
+
+def test_one_wrong_temperature_fails_check_6_though_the_other_is_not_visible(run, monkeypatch):
+    seen = iter([[0.5]])
+
+    async def slot_temperatures(self, port):
+        return next(seen, [])
+
+    monkeypatch.setattr(check.Check, "slot_temperatures", slot_temperatures)
+    code, table = run("6")
+    assert code == 1 and "| FAIL | sent 0.37, saw 0.50; sent 0.83, saw nothing |" in rows(table, 6)[0], table
+
+
+def test_an_interrupted_run_says_so_in_the_table(run, monkeypatch, tmp_path):
+    async def interrupted(self):
+        self.results.add(0, "Node.js", check.INFO, "x")
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(check.Check, "run", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        run("0")
+    table = (tmp_path / "out.md").read_text(encoding="utf-8")
+    assert "| The run | FAIL | interrupted before it finished" in table

@@ -45,6 +45,8 @@ THINKING_TAGS = ("<think", "</think", "<|channel", "<channel|")     # reasoning 
 LONG_TOKENS = 16_000
 CANCEL_AFTER_S = 1.5
 NEXT_REPLY_S = 3.0
+CLEARLY = 1.5               # how much longer a full read must take than check 7 allows the cancelled one
+TAIL_LINES = 20             # of a log, shown when a model does not load
 GONE_S = 15.0
 GPU_SLACK_MB = 500
 HOLD_READY_S = 360.0        # a server start and a model load in the second process
@@ -112,7 +114,9 @@ class Check:
         self.args, self.settings, self.folder, self.results = args, settings, folder, results
         self.only: set[int] = args.only
         self.marker = f"marker{secrets.token_hex(4)}"
-        self.marker_sent = False
+        self.marker_sent = False        # true once a prompt holding it was answered
+        self.marker_error = ""
+        self.logged: set[str] = set()   # models whose failed load has been shown
         self.catalog = Catalog({}, {})
         self.server: ModelServer | None = None
         self.keys: list[str] = []
@@ -134,8 +138,8 @@ class Check:
             return
         first, last = self.models[0], self.models[-1]       # one after the other, so each loads once here
         phase = [(2, "No key on the server's port", self.no_key),
-                 (4, "Foreign origin", self.foreign_origin),
                  (3, "No key on the model's port", lambda: self.no_key_on_model(first)),
+                 (4, "Foreign origin", lambda: self.foreign_origin(first)),
                  (5, f"Think on and off, {first.chat.label}", lambda: self.think(first)),
                  (6, "Settings per message", lambda: self.temperature(first))]
         if last is not first:
@@ -259,9 +263,29 @@ class Check:
         return self.server.base_url.removesuffix("/v1")
 
     async def load(self, model: ChatModel) -> None:
-        took = await self.server.ensure(model.id)
+        try:
+            took = await self.server.ensure(model.id)
+        except ServerError as error:
+            if error.code in ("load_failed", "server_down") and model.id not in self.logged:
+                self.logged.add(model.id)
+                await self.show_logs()
+            raise
         if took:
             self.results.add("-", f"Load {model.chat.label}", INFO, f"{took:.1f} s")
+
+    async def show_logs(self) -> None:
+        """Printed now, because the folder is removed. llama-server's own output, which says why a model did
+        not load, is not in the file: llama-swap only holds it in memory."""
+        hidden = {**dict.fromkeys(self.keys, "<key>"), self.marker: "<marker>"}
+        print_tail("llama-swap.log", read_log(self.server.chat.data_dir), hidden)
+        text = ""
+        with suppress(httpx.HTTPError):     # the stream stays open, so it is read until it falls quiet
+            async with self.client(self.root) as client, \
+                    client.stream("GET", "/logs/stream/upstream", timeout=2.0) as response:
+                if response.status_code == 200:
+                    async for part in response.aiter_text():
+                        text += part
+        print_tail("the model server's output", text, hidden)
 
     async def ask(self, model: ChatModel, text: str, *, think: bool = False, max_tokens: int = 48,
                   on_first: Callable[[], Awaitable[None]] | None = None, **sampling: float) -> Reply:
@@ -269,7 +293,6 @@ class Check:
         body = {"model": model.id, "messages": [{"role": "user", "content": text}], "stream": True,
                 "stream_options": {"include_usage": True}, "max_tokens": max_tokens,
                 **model.body(think), **sampling}
-        self.marker_sent |= self.marker in text
         reply = Reply()
         async with self.client(self.root) as client, \
                 client.stream("POST", "/v1/chat/completions", json=body) as response:
@@ -295,6 +318,7 @@ class Check:
                     (chunk.get("__verbose") or {}).get("generation_settings") or reply.settings
         if reply.first_at is None:
             raise Problem("the reply was empty")
+        self.marker_sent |= self.marker in text
         return reply
 
     def model_process(self) -> tuple[psutil.Process, int]:
@@ -338,23 +362,43 @@ class Check:
         return PASS if ok else FAIL, ", ".join(f"{path} {code}" for path, code in said.items()) + \
             f"; with the key {open_with_key} {with_key}"
 
-    async def foreign_origin(self) -> Outcome:
-        """The header is what would let another site's page read the answer."""
-        header, allowed = "access-control-allow-origin", {}
+    async def foreign_origin(self, model: ChatModel) -> Outcome:
+        """The header is what would let another site's page read an answer. llama-server allows every origin
+        by itself, so this asks once a model is loaded, also for replies that come from llama-server."""
+        await self.load(model)
+        _, port = self.model_process()
+        header = "access-control-allow-origin"
         own = f"http://127.0.0.1:{self.settings.chat.port}"
         preflight = {"Access-Control-Request-Method": "POST",
-                     "Access-Control-Request-Headers": "authorization"}
-        async with self.client(self.root) as with_key, self.client(self.root, key=False) as without:
-            for name, client, method, extra in (("GET", with_key, "GET", {}),
-                                                ("GET without key", without, "GET", {}),
-                                                ("preflight", without, "OPTIONS", preflight)):
-                response = await client.request(method, "/v1/models", headers={"Origin": FOREIGN, **extra})
-                allowed[name] = response.headers.get(header)
-            ours = (await with_key.get("/v1/models", headers={"Origin": own})).headers.get(header)
-        leaks = [f"{name}: {value}" for name, value in allowed.items() if value is not None]
-        return FAIL if leaks else PASS, (f"allowed for {FOREIGN}: {', '.join(leaks)}" if leaks else
-                                         f"no header for {FOREIGN} on {', '.join(allowed)}") + \
-            f"; the app's own origin gets {ours or 'none'}"
+                     "Access-Control-Request-Headers": "authorization, content-type"}
+        body = {"model": model.id, "messages": [{"role": "user", "content": "Say hello."}], "stream": True,
+                "max_tokens": 8, **model.body(False)}
+        chat, props = "/v1/chat/completions", f"/upstream/{model.id}/props"
+        asks = [("GET", "/v1/models", {200}, {}, None), ("OPTIONS", chat, {200, 204}, preflight, None),
+                ("POST", chat, {200}, {}, body), ("GET", props, {200}, {}, None)]
+        said, problems = [], []
+        async with self.client(self.root) as client:
+            for method, path, expected, extra, sent in asks:
+                response = await client.request(method, path, json=sent, headers={"Origin": FOREIGN, **extra})
+                name, value = f"{method} {path}", response.headers.get(header)
+                said.append(f"{name} {response.status_code}")
+                if response.status_code not in expected:
+                    problems.append(f"{name} was answered with HTTP {response.status_code}")
+                if value is not None:
+                    problems.append(f"{name} allows {value}")
+            ours = (await client.get("/v1/models", headers={"Origin": own})).headers.get(header)
+        if ours != own:
+            problems.append("the app's own origin did not get its header")
+        async with self.client(f"http://127.0.0.1:{port}", key=False) as client:
+            direct = await client.get("/props", headers={"Origin": FOREIGN})
+        if direct.status_code != 401:
+            problems.append("llama-server's port answered without the key")
+        value = (f"asked as {FOREIGN}: {', '.join(said)}; the app's own origin gets {ours or 'none'}; "
+                 f"llama-server's port {port} without the key: {direct.status_code}, "
+                 f"allow-origin {direct.headers.get(header) or 'none'}")
+        if problems:
+            return FAIL, f"{', '.join(problems)}; {value}"
+        return PASS, f"no allow-origin header for the foreign origin; {value}"
 
     async def think(self, model: ChatModel) -> Outcome:
         await self.load(model)
@@ -412,10 +456,11 @@ class Check:
                 values.append(reply.settings["temperature"])
         value = "; ".join(f"sent {sent}, saw {', '.join(f'{v:.2f}' for v in values) or 'nothing'}"
                           for sent, values in seen.items())
+        if any(not math.isclose(v, sent, abs_tol=0.005) for sent, values in seen.items() for v in values):
+            return FAIL, value              # one wrong value counts, whatever else could not be seen
         if not all(seen.values()):
             return INFO, f"not visible ({value})"
-        ok = all(math.isclose(v, sent, abs_tol=0.005) for sent, values in seen.items() for v in values)
-        return PASS if ok else FAIL, value
+        return PASS, value
 
     async def slot_temperatures(self, port: int) -> list[float]:
         async with self.client(f"http://127.0.0.1:{port}") as client:
@@ -427,7 +472,7 @@ class Check:
     async def cancel_reading(self, model: ChatModel) -> Outcome:
         await self.load(model)
         _, port = self.model_process()
-        prompt, size = await self.long_prompt(port)
+        prompt, size = await self.long_prompt(port, "cancelled")
         answered = asyncio.Event()
 
         async def on_first() -> None:
@@ -445,11 +490,20 @@ class Check:
         value = f"{size}, cancelled after {CANCEL_AFTER_S} s, the next reply began {took:.2f} s later"
         if answered.is_set():
             return INFO, f"inconclusive, the answer had begun before the cancel; {value}"
-        return PASS if took <= NEXT_REPLY_S else FAIL, value
+        if took > NEXT_REPLY_S:
+            return FAIL, value
+        # A quick next reply only shows the cancel worked if reading to the end would have held it up.
+        prompt, _ = await self.long_prompt(port, "uncancelled")
+        started = time.perf_counter()
+        full = (await self.ask(model, prompt, max_tokens=16)).first_at - started
+        value += f"; a similar prompt left to finish took {full:.2f} s"
+        if full < CLEARLY * (CANCEL_AFTER_S + NEXT_REPLY_S):
+            return INFO, f"inconclusive, reading takes too little time to tell; {value}"
+        return PASS, value
 
-    async def long_prompt(self, port: int) -> tuple[str, str]:
+    async def long_prompt(self, port: int, which: str) -> tuple[str, str]:
         """About LONG_TOKENS of varied words, cut to size by the model's own count where it gives one."""
-        rng = random.Random(self.marker)
+        rng = random.Random(f"{self.marker} {which}")     # other words, so nothing is cached
         words = [rng.choice(WORDS) for _ in range(LONG_TOKENS)]
         async with self.client(f"http://127.0.0.1:{port}") as client:
             response = await client.post("/tokenize", json={"content": " ".join(words)})
@@ -481,14 +535,18 @@ class Check:
     async def send_marker(self, model: ChatModel) -> Outcome:
         """Only when no other check has sent it. The line comes from search_files."""
         if not self.marker_sent:
-            await self.load(model)
-            await self.ask(model, f"Repeat this word: {self.marker}", max_tokens=16)
+            try:
+                await self.load(model)
+                await self.ask(model, f"Repeat this word: {self.marker}", max_tokens=16)
+            except Exception as error:
+                self.marker_error = describe(error)
         return None
 
     async def search_files(self) -> Outcome:
         """After the servers have stopped, so their logs are complete."""
         if not self.marker_sent:
-            raise Problem("no prompt with the marker word was sent")
+            why = f" ({self.marker_error})" if self.marker_error else ""
+            raise Problem(f"no prompt with the marker word was answered{why}")
         files = [path for path in sorted(self.folder.rglob("*")) if path.is_file()]
         logs = [path for path in files if path.name == "llama-swap.log"]
         if not logs:
@@ -499,9 +557,11 @@ class Check:
             found += [f"{what} in {path.name}" for what, words in (("the marker word", [self.marker]),
                                                                     ("the key", self.keys))
                       if any(word.encode() in data for word in words)]
-        size = sum(path.stat().st_size for path in logs)
+        sizes = [path.stat().st_size for path in logs]
+        if not all(sizes):
+            found.append("a llama-swap.log is empty")
         return FAIL if found else PASS, (", ".join(found) or "neither the marker word nor the key found") + \
-            f"; searched {len(files)} files, the logs hold {size} bytes"
+            f"; searched {len(files)} files, the logs hold {sum(sizes)} bytes"
 
     async def kill_the_app(self) -> Outcome:
         """A second Python process stands in for the app, and is ended with no chance to clean up."""
@@ -521,6 +581,8 @@ class Check:
                     family += family[0].children(recursive=True)
             word, _, rest = said.strip().partition(" ")
             if word != "ready":
+                with suppress(asyncio.TimeoutError):
+                    print(await asyncio.wait_for(asyncio.to_thread(app.stdout.read), 30), end="", flush=True)
                 raise Problem(f"the second process did not load the model: {rest or 'it said nothing'}")
             # In a venv on Windows, sys.executable only starts the real Python, so it says its own id.
             python = next(process for process in family if process.pid == int(rest))
@@ -591,6 +653,23 @@ async def wait_until(condition: Callable[[], bool], limit_s: float) -> bool:
     return True
 
 
+def read_log(data_dir: Path) -> str:
+    try:
+        return (data_dir / "llama-swap.log").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def print_tail(name: str, text: str, hidden: dict[str, str]) -> None:
+    """The last lines of a log, with the words that must not be shown replaced."""
+    for word, shown in hidden.items():
+        text = text.replace(word, shown)
+    print(f"--- {name}, last {TAIL_LINES} lines ---")
+    for line in text.splitlines()[-TAIL_LINES:]:
+        print(f"    {line}")
+    print("---", flush=True)
+
+
 def installed_models(settings: Settings) -> Catalog:
     return find_models(load_cards(ROOT / "model_cards"), settings.vault_dir,
                        vault.read_manifest(settings.vault_dir), settings.chat.models_dir)
@@ -613,6 +692,7 @@ async def hold(args: argparse.Namespace, settings: Settings) -> None:
         await asyncio.to_thread(sys.stdin.read)
     except Exception as error:
         print(f"failed {describe(error)}", flush=True)
+        print_tail("llama-swap.log", read_log(args.hold), {server.key: "<key>"})
     finally:
         await server.stop()
 
@@ -668,6 +748,9 @@ def main(argv: list[str] | None = None) -> int:
             asyncio.run(Check(args, settings, folder, results).run())
         except Exception as error:
             results.add("-", "The script itself", FAIL, describe(error))
+        except BaseException:       # Ctrl+C: what is missing from the table must not pass for checked
+            results.add("-", "The run", FAIL, "interrupted before it finished; checks not listed did not run")
+            raise
     finally:
         if not remove(folder):
             results.add("-", "Temporary folder", FAIL, f"could not be removed: {folder}")
