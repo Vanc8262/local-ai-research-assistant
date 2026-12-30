@@ -11,6 +11,16 @@ context = 32768
 draft = ""
 extra_flags = ""
 
+# How the chat shows it. Role label and load time: docs/superpowers/specs/2026-12-30-local-model-chat-design.md.
+[chat]
+label = "Gemma 4 E4B"
+leans = ["Quick chat", "Coordinator"]
+basis = "measured"
+note = "Faster loader, about 73 tokens a second, 34 of 36 quick decisions right"
+plain = "general"
+think = "think-general"
+load_s = 13.6
+
 [modes.general]
 thinking = false
 temperature = 1.0

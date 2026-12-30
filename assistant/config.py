@@ -125,6 +125,22 @@ class SearchSettings:
 
 
 @dataclass
+class ChatSettings:
+    """The chat app, from [chat] in assistant.toml. Its ports stay clear of the bench's 1234 and 10001."""
+    port: int = 8770                     # the page
+    server_port: int = 1235              # the chat's own llama-swap
+    first_model_port: int = 10101
+    idle_s: int = 900                    # seconds unused before a model is unloaded
+    default_model: str = "gemma-4-e4b"   # a model card id
+    models_dir: Path = Path("D:/models")             # searched for model files the vault does not hold
+    data_dir: Path = Path("~/.local-ai-assistant")   # chats and the server's config and log
+
+    def __post_init__(self) -> None:
+        self.models_dir = Path(self.models_dir).expanduser()
+        self.data_dir = Path(self.data_dir).expanduser()
+
+
+@dataclass
 class Settings:
     default_tier: str = "local"
     backup_tier: str = ""                # a label only: `tiers` marks it, and you pick it with -t.
@@ -138,6 +154,7 @@ class Settings:
     tiers: dict[str, Tier] = field(default_factory=dict)
     research: ResearchSettings = field(default_factory=ResearchSettings)
     search: SearchSettings = field(default_factory=SearchSettings)
+    chat: ChatSettings = field(default_factory=ChatSettings)
     seed: int | None = None              # [run] seed: sent on every local call; None sends none
 
     def tier(self, name: str) -> Tier:
@@ -164,6 +181,7 @@ def load_settings(path: str | Path = "assistant.toml") -> Settings:
         raise ValueError(f"model_server must be one of {MODEL_SERVERS}, not {settings.model_server!r}")
     settings.research = ResearchSettings(**raw.get("research", {}))
     settings.search = SearchSettings(**raw.get("search", {}))
+    settings.chat = ChatSettings(**raw.get("chat", {}))
     seed = raw.get("run", {}).get("seed")
     settings.seed = None if seed is None else int(seed)
     for name, entry in raw.get("tiers", {}).items():

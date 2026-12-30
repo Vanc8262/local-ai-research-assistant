@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from assistant import vault
-from assistant.cards import CardError, draft_card, load_cards, served_id
+from assistant.cards import CardError, ChatCard, draft_card, load_cards, served_id
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -175,3 +175,70 @@ def test_draft_card_never_writes_a_card_that_would_not_load(monkeypatch, card_id
     fake_metadata(monkeypatch, {})
     with pytest.raises(CardError):
         draft_card(card_id, "pub/foo", file)
+
+
+CHAT = """[chat]
+label = "Foo"
+basis = "untested"
+plain = "general"
+"""
+
+
+def test_card_without_chat_table_has_none(tmp_path):
+    assert load_one(tmp_path, GOOD)["foo"].chat is None
+
+
+def test_chat_table_needs_only_label_plain_and_basis(tmp_path):
+    assert load_one(tmp_path, GOOD + CHAT)["foo"].chat == ChatCard("Foo", (), "untested", "", "general", "", "", None)
+
+
+def test_starter_cards_have_chat_tables():
+    cards = load_cards(REPO / "model_cards")
+    gemma, qwen = cards["gemma-4-e4b"].chat, cards["qwen3.5-9b"].chat
+    assert (gemma.label, gemma.leans, gemma.basis) == ("Gemma 4 E4B", ("Quick chat", "Coordinator"), "measured")
+    assert (gemma.plain, gemma.think, gemma.draft, gemma.load_s) == ("general", "think-general", "", 13.6)
+    assert (qwen.label, qwen.leans, qwen.basis) == ("Qwen3.5 9B", ("Research", "Coding"), "measured")
+    assert (qwen.plain, qwen.think, qwen.load_s) == ("general", "think-general", 16.6)
+    assert qwen.draft == "Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf"
+
+
+def test_chat_mode_must_exist(tmp_path):
+    for old, new in (('plain = "general"', 'plain = "nope"'), ('basis = "untested"', 'basis = "untested"\nthink = "nope"')):
+        with pytest.raises(CardError, match="foo.toml.*nope"):
+            load_one(tmp_path, GOOD + CHAT.replace(old, new))
+
+
+def test_chat_basis_is_checked(tmp_path):
+    with pytest.raises(CardError, match="foo.toml.*proven"):
+        load_one(tmp_path, GOOD + CHAT.replace('"untested"', '"proven"'))
+
+
+@pytest.mark.parametrize("name", ["../x.gguf", 'a".gguf'])
+def test_chat_draft_is_a_bare_gguf_name(tmp_path, name):
+    with pytest.raises(CardError, match="foo.toml.*draft"):
+        load_one(tmp_path, GOOD + CHAT + f"draft = '{name}'\n")
+
+
+@pytest.mark.parametrize("old, new", [
+    ('label = "Foo"\n', ""),
+    ('label = "Foo"', 'label = ""'),
+    ('basis = "untested"\n', ""),
+    ('plain = "general"\n', ""),
+    ('plain = "general"', "plain = 1"),
+    ('label = "Foo"', 'label = "Foo"\ncolour = "red"'),
+    ('label = "Foo"', 'label = "Foo"\nleans = "Coding"'),
+    ('label = "Foo"', 'label = "Foo"\nleans = [1]'),
+    ('label = "Foo"', 'label = "Foo"\nnote = 3'),
+    ('label = "Foo"', 'label = "Foo"\nload_s = "slow"'),
+    ('label = "Foo"', 'label = "Foo"\nload_s = -1'),
+    ('label = "Foo"', 'label = "Foo"\nload_s = nan'),
+])
+def test_rejects_bad_chat_values(tmp_path, old, new):
+    assert old in CHAT
+    with pytest.raises(CardError, match="foo.toml"):
+        load_one(tmp_path, GOOD + CHAT.replace(old, new))
+
+
+def test_chat_must_be_a_table(tmp_path):
+    with pytest.raises(CardError, match="foo.toml.*chat"):
+        load_one(tmp_path, GOOD.replace("context = 8192", "context = 8192\nchat = 'yes'"))
