@@ -48,6 +48,13 @@ Still to prove on Windows with the real llama-server: Task 3.
 | Models come from the vault | The vault first, then the exact file name under `D:\models` | Works today without Van importing files first. Adds nothing to `vault.toml` |
 | Saved questions grow with the phases | They start in phase 2 | Phase 1 changes no prompt that answers from files, so there is nothing to score yet |
 
+## Prepared for phone and laptop (phase 1b)
+
+Van chose Tailscale for phone and laptop access on 2026-12-30. That is a separate plan and pull request after this one: **phase 1 opens no new door** and does not call Tailscale. Two things here make it a small step later, and make the installed desktop app work now:
+
+- The page is installable: manifest and icons (Task 8).
+- A signed-in browser is a row in a `devices` table with its own token, which can be removed (Tasks 4 and 7). An installed app therefore opens again after a restart without a new link.
+
 ## Review Focus
 
 1. **Van double-clicks Send or presses Enter twice:** one message, one reply (Task 6, `test_same_request_id_makes_one_reply`).
@@ -278,9 +285,13 @@ class Store:
     def add_load(self, model, seconds) -> None
     def load_estimate(self, model) -> float | None       # median of the last 5
     def log_call(self, **fields) -> None
+    def add_device(self, name: str) -> str               # returns the token once; only its SHA-256 is stored
+    def device_for(self, token: str) -> dict | None      # also updates last_seen
+    def list_devices(self) -> list[dict]                 # never holds a token or hash
+    def remove_device(self, device_id) -> None
 ```
 
-Tables: `chats(id, title, project_id, privacy, role, active_leaf, created_at, updated_at)`; `messages(id, chat_id, parent_id, role, preset, content, reasoning, state, source_label, mark, model, thinking, settings, prompt_tokens, completion_tokens, load_s, read_s, total_s, finish_reason, error, request_id UNIQUE, created_at)`; `events(message_id, seq, kind, data)`; `loads(model, seconds, at)`; `calls(at, message_id, model, destination, outcome, prompt_tokens, completion_tokens, seconds)`; `PRAGMA user_version = 1`. `project_id`, `preset`, `privacy` and `mark` exist now so later phases need no change to saved chats.
+Tables: `chats(id, title, project_id, privacy, role, active_leaf, created_at, updated_at)`; `messages(id, chat_id, parent_id, role, preset, content, reasoning, state, source_label, mark, model, thinking, settings, prompt_tokens, completion_tokens, load_s, read_s, total_s, finish_reason, error, request_id UNIQUE, created_at)`; `events(message_id, seq, kind, data)`; `loads(model, seconds, at)`; `calls(at, message_id, model, destination, outcome, prompt_tokens, completion_tokens, seconds)`; `devices(id, name, token_hash UNIQUE, created_at, last_seen)`; `PRAGMA user_version = 1`. `project_id`, `preset`, `privacy` and `mark` exist now so later phases need no change to saved chats.
 
 Message states: `waiting`, `loading`, `reading`, `writing`, then one of `done`, `stopped`, `error`, `interrupted`. An assistant message with its state in the last four is finished.
 
@@ -298,6 +309,7 @@ def test_restart_marks_running_replies_interrupted()  # reopen the file: state "
 def test_missing_mark_reads_as_local()                # mark NULL or "x" in the table -> "local"
 def test_delete_removes_the_text_from_the_file()      # marker word absent from chat.db, chat.db-wal and chat.db-shm bytes
 def test_calls_table_has_no_text_column()
+def test_device_token_is_stored_hashed()              # token absent from the file's bytes; device_for finds it; removed -> None
 def test_newer_database_is_refused()                  # user_version = 99 -> StoreError, file unchanged
 ```
 
@@ -425,7 +437,7 @@ If you are not sure of a fact, say so. Never invent a source, link or quote.
 
 **Interfaces:**
 - Consumes: `Engine`, `Store`.
-- Produces: `create_app(engine, store, locks, page_dir: Path) -> FastAPI`; `Locks(port)` with `new_link() -> str`; `cmd_app(settings, args) -> int`.
+- Produces: `create_app(engine, store, locks, page_dir: Path) -> FastAPI`; `Locks(store, hosts: frozenset[str], origins: frozenset[str])`, given only `127.0.0.1:8770` and `http://127.0.0.1:8770` in this phase, with `new_link() -> str`; `cmd_app(settings, args) -> int`.
 
 | Route | Body | Reply |
 | --- | --- | --- |
@@ -439,6 +451,7 @@ If you are not sure of a fact, say so. Never invent a source, link or quote.
 | `POST /api/messages/{id}/stop` | | the message |
 | `GET /api/messages/{id}/events` | header `Last-Event-ID` | server-sent events: `id` = seq, `event` = kind |
 | `POST /api/models/{id}/load`, `POST /api/models/free` | | 202 |
+| `GET /api/devices`, `DELETE /api/devices/{id}` | | list with `this_device` marked, or 204 |
 
 `Refused` and `ServerError` become `{"code", "message"}` with status 409; an unknown chat or message is 404; other errors are 500 with a fixed message.
 
@@ -446,8 +459,11 @@ If you are not sure of a fact, say so. Never invent a source, link or quote.
 
 ```python
 def test_link_works_once()                        # 303 and cookie, then 403
-def test_cookie_flags()                           # HttpOnly, SameSite=Strict, no Max-Age
-def test_no_cookie_no_answer()                    # every /api route and /: 401; the test walks app.routes
+def test_cookie_flags()                           # HttpOnly, SameSite=Strict, Path=/, Max-Age 34560000 (400 days)
+def test_cookie_works_after_a_restart()           # new app on the same store: 200
+def test_removed_device_is_refused()              # 401 on its next request
+def test_no_cookie_no_answer()                    # every /api route, / and the manifest: 401; the test walks app.routes.
+                                                  # / answers with a plain page: Start the chat on your PC to sign in here.
 def test_wrong_host_is_refused()                  # "localhost:8770", "evil.test", "127.0.0.1:9999": 403 even with the cookie
 def test_wrong_or_missing_origin_cannot_change()  # POST, PATCH, DELETE without Origin http://127.0.0.1:8770: 403
 def test_change_needs_json()                      # text/plain: 415
@@ -467,7 +483,7 @@ def test_stale_app_json_is_replaced()
 - [ ] **Step 2:** Run `pytest tests/test_chat_api.py tests/test_cli.py -q`. Expected: the new tests fail.
 - [ ] **Step 3: Implement.**
   - The check is one ASGI middleware around everything, so a new route is locked by default. Only `/start` and `/local/link` skip the cookie. Compare secrets with `hmac.compare_digest`.
-  - CSP: `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+  - CSP: `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
   - uvicorn: `host="127.0.0.1"`, `access_log=False`, because the link holds a token. FastAPI: `docs_url`, `redoc_url` and `openapi_url` are `None`.
   - `app.json` holds the address, process id and a control token used only for `/local/link`. It is written at start and removed at exit.
   - `cmd_app` checks fastapi, starts the server, prints `Chat is running. Press Ctrl+C to stop it.`, opens the browser, and always stops the model server on the way out.
@@ -480,7 +496,7 @@ def test_stale_app_json_is_replaced()
 
 ### Task 8: The page frame and model bar
 
-**Files:** Create `chat_ui/` with `package.json`, `package-lock.json`, `.npmrc`, `index.html`, `tsconfig.json`, `vite.config.ts`, `src/main.tsx`, `src/App.tsx`, `src/api.ts`, `src/types.ts`, `src/theme.css`, `src/ModelBar.tsx`, `src/ChatList.tsx`. Test `src/ModelBar.test.tsx`, `src/ChatList.test.tsx`.
+**Files:** Create `chat_ui/` with `package.json`, `package-lock.json`, `.npmrc`, `index.html`, `tsconfig.json`, `vite.config.ts`, `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`, `src/main.tsx`, `src/App.tsx`, `src/api.ts`, `src/types.ts`, `src/theme.css`, `src/ModelBar.tsx`, `src/ChatList.tsx`. Test `src/ModelBar.test.tsx`, `src/ChatList.test.tsx`.
 
 **Interfaces:**
 - Consumes: Task 7's routes.
@@ -500,9 +516,9 @@ IBM Plex Sans 400 and 600 come from the package. Body text is 15 px, replies 16 
 
 Model bar text by state: `Loaded and ready` (amber); `Loading, usually about 17 seconds` with a bar that fills over the estimate and holds at 95%; `About 14 seconds to switch` (sky); `Loads when you send`, when no model is loaded. Under the name: `Leans research, coding`, plus `(untested)` for that basis; the note is the button's description. Over three models: the loaded one and the two most recently used, then **More models**. A missing model is listed under More models with its reason. The memory block shows `Graphics memory: 7.8 of 12 GB`, `Unloads after 15 idle minutes` and **Free the graphics card**; without GPU numbers it says `Graphics memory: not available`.
 
-- [ ] **Step 1: Write the failing tests:** each state's exact text; picking calls `onPick` once; other models are disabled during a reply; four models show three and **More models**; `gpu: null` renders; deleting asks `Delete this chat? This can't be undone.` in the page, not with `window.confirm`; a title of `<b>x</b>` shows as text.
+- [ ] **Step 1: Write the failing tests:** each state's exact text; picking calls `onPick` once; other models are disabled during a reply; four models show three and **More models**; `gpu: null` renders; deleting asks `Delete this chat? This can't be undone.` in the page, not with `window.confirm`; a title of `<b>x</b>` shows as text; the manifest has `name` "Local chat", `id` and `start_url` `/`, `display` `standalone`, `background_color` and `theme_color` `#1C2440`, and both icons at their stated size.
 - [ ] **Step 2:** Run `npm test` in `chat_ui`. Expected: FAIL.
-- [ ] **Step 3: Implement.** No inline `<style>` or `<script>` in `index.html`, because the CSP blocks them. Below 900 px the side panels fold under the chat.
+- [ ] **Step 3: Implement.** No inline `<style>` or `<script>` in `index.html`, because the CSP blocks them. The manifest link has `crossorigin="use-credentials"`, because it is behind the cookie. No service worker, so no chat is kept in the browser. Below 900 px the side panels fold under the chat.
 - [ ] **Step 4:** Run `npm test` and `npm run build`. Expected: PASS, and no `http` address in the built CSS.
 - [ ] **Step 5: Commit** `add the chat page frame and model bar`
 
@@ -550,10 +566,10 @@ HowMade:   a missing number shows "not measured", never 0 or NaN
 
 **Files:** Modify only what the checks show. Output `/mnt/project-files/research/chat-phase-1-check-<date>.md` and screenshots.
 
-- [ ] **Step 1: Browser check here** with the real app, the built page and the fake server, driven by the preinstalled Chromium. Each must hold: open by link; send; refresh in the middle and see the same reply finish; switch mid-chat; stop during a load; edit, retry, compare; delete a chat; a second tab; no browser console error, no CSP report, and no request to any address but 127.0.0.1:8770. Take screenshots at 1440 and 390 px and compare them with the approved drawing.
+- [ ] **Step 1: Browser check here** with the real app, the built page and the fake server, driven by the preinstalled Chromium. Each must hold: open by link; send; refresh in the middle and see the same reply finish; switch mid-chat; stop during a load; edit, retry, compare; delete a chat; a second tab; sign-in kept after an app restart; Chromium reports the page as installable; no browser console error, no CSP report, and no request to any address but 127.0.0.1:8770. Take screenshots at 1440 and 390 px and compare them with the approved drawing.
 - [ ] **Step 2: Full suites.** `python -m pytest` with and without the `app` packages, and `npm test`. Expected: all pass.
 - [ ] **Step 3: Whole-branch review** by a fresh reviewer, using the Review Focus list and the phase 1 rows of the design's security table. Fix what it finds and rerun only the affected tests.
-- [ ] **Step 4: Try it on Van-Desktop** with real models, in the Task 3 worktree: a chat on Gemma, switch to Qwen, compare, refresh during a load, Ctrl+C. Record load times against the 13.6 s and 16.6 s measured on December 30, lowest free RAM, and that the marker word is nowhere outside `chat.db`.
+- [ ] **Step 4: Try it on Van-Desktop** with real models, in the Task 3 worktree: a chat on Gemma, switch to Qwen, compare, refresh during a load, Ctrl+C, and installing the page as an app in Edge. Record load times against the 13.6 s and 16.6 s measured on December 30, lowest free RAM, and that the marker word is nowhere outside `chat.db`.
 - [ ] **Step 5: Open the pull request** with the check results, and what was not tested. Van merges it.
 
 **Phase 1 is done when** switching shows progress and never loses a message, a refresh keeps the reply, and the locks on the PC pass their tests.

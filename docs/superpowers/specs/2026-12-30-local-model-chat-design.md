@@ -1,4 +1,4 @@
-<!-- Copy of the design Van approved on 2026-12-30. The living version: https://claude.ai/artifact/Gvkp8fhJPL77BQmV21QNRf -->
+<!-- Copy of the design Van approved on 2026-12-30, with the Tailscale step Van chose the same day. The living version: https://claude.ai/artifact/Gvkp8fhJPL77BQmV21QNRf -->
 
 # Local model chat design
 
@@ -17,7 +17,7 @@ This is a daily chat that Van owns and can grow, and a portfolio piece that show
 - something is saved to a project’s notes without Van’s approval
 - one project’s files, chats or notes show up in another
 
-**Not in the first version:** automatic choice of model, several models working as a team, running code or shell commands from the chat, voice, sharing, plugins and phone access.
+**Not in the first version:** automatic choice of model, several models working as a team, running code or shell commands from the chat, voice, sharing and plugins. Phone and laptop access comes right after phase 1.
 
 ## The screen
 
@@ -180,7 +180,7 @@ Privacy is enforced in code, because no prompt can reliably stop a model from be
 **On the PC**
 
 - The app listens on 127.0.0.1 only, checks the Host and Origin of each request, and accepts changes only from its own page.
-- It opens the browser with a one-time link, which becomes a cookie that page scripts can’t read.
+- It opens the browser with a one-time link, which signs that browser in with a cookie that page scripts can’t read. Each signed-in device is listed and can be removed.
 - Cloud keys come from environment variables and never reach the page, the database or a log.
 
 **The proof is an automated test.** It plants a secret string in a private project, runs hostile prompts and files against every route out, and fails if the string reaches the network.
@@ -220,6 +220,20 @@ The December 30 review compared this design with the existing code and the OWASP
 
 **What this does not protect against:** malware already running under Van’s Windows account, or someone using the unlocked PC. Windows updates matter here. Windows 10 now gets them only through Microsoft’s extended program, [reported to run to October 2027](https://bleepingcomputer.com/news/microsoft/microsoft-quietly-extends-free-windows-10-esu-support-to-october-2027), so the PC should be enrolled.
 
+## Phone and laptop
+
+Van chose Tailscale on December 30. The desktop still runs the models and keeps the chats. The phone and laptop open the same page over Van’s private Tailscale network, at home or away, and install it as an app.
+
+- **How it connects.** [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) runs on the desktop and passes requests to the app. The app itself still listens on 127.0.0.1 only. Tailscale Funnel, which would make the page public, is never used.
+- **Off until Van turns it on**, from the desktop only. Turning it off takes effect at once.
+- **Two locks.** A device must be signed in to Van’s Tailscale account, and must also be paired once with a short code shown on the desktop. A code works once and expires after five minutes, and repeated wrong codes stop pairing.
+- **Lost phone.** A device list on the desktop removes any device at once.
+- **What stays on the desktop.** Pairing, removing devices and making a project public can only be done there. The phone and laptop keep no copy of the chats.
+- **Private still means private.** A private chat can be read on Van’s own paired devices, and the traffic is [encrypted from device to device](https://tailscale.com/docs/concepts/tailscale-encryption). It still never goes to a cloud model or a web search.
+- **Being reachable.** The desktop must be on and awake. This phase adds starting the app at sign-in and keeping the PC awake while access is on.
+
+The Tailscale account becomes a key to the chats, so it needs two-step sign-in. The desktop’s Tailscale name may appear in public certificate records, so it should not contain anything personal.
+
 ## Build order
 
 Each phase ends in something usable and gets its own pull request.
@@ -227,6 +241,7 @@ Each phase ends in something usable and gets its own pull request.
 | Phase | What Van can do at the end | Done when |
 | --- | --- | --- |
 | 1. Chat and switching | Chat with any installed model, switch mid-chat, branch and retry | Switching shows progress and never loses a message, a refresh keeps the reply, and the locks on the PC pass their tests |
+| 1b. Phone and laptop | Open the chat as an app on the phone and laptop, at home or away | An unpaired device, a removed device and a device outside Van’s Tailscale network are all refused, and a reply survives a dropped connection |
 | 2. Projects | Create projects, ask about files, approve notes, use Gemini in public ones | The planted-secret test passes, no project sees another’s data, and nothing saves without approval |
 | 3. Research | Ask with citations and start full reports | Every quote is checked in code, private research makes no outside request, and going private cancels a running report |
 | 4. Coding help | Ask about the repo, get diffs, open a coding session | Answers name the right files on Van’s own questions |
