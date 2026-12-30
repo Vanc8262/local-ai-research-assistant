@@ -30,8 +30,10 @@ KEY = os.environ.get("LLAMA_API_KEY", "")
 LOAD_S = float(os.environ.get("FAKE_LOAD_S", "0.05"))
 LOAD_FAILS = os.environ.get("FAKE_LOAD_FAILS") == "1"
 SLOW_S = 0.2
+# In a venv on Windows, sys.executable only starts the real Python as a second process. This is the real one.
+PYTHON = sys._base_executable
 # Ends by itself after a minute, so a test that kills this server outright leaves nothing for long.
-MODEL_PROCESS = [sys.executable, "-S", "-c", "import time; time.sleep(60)"]
+MODEL_PROCESS = [PYTHON, "-S", "-c", "import time; time.sleep(60)"]
 
 
 class Models:

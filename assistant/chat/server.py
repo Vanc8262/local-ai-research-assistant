@@ -28,6 +28,7 @@ LLAMA_CPP = Path.home() / "tools" / "llama.cpp"     # where scripts/install_llam
 SECRET_ENDINGS = ("_API_KEY", "_TOKEN", "_KEY")     # environment names the model server has no use for
 # llama-server reads these as flags. Set for another use, they could write prompts to a log or add tools.
 FLAG_PREFIXES = ("LLAMA_ARG_", "LLAMA_LOG_")
+LOCAL_ADDRESSES = ("127.0.0.1", "0.0.0.0", "::1", "::")     # where a listener can be reached from this PC
 START_S = 30.0          # for llama-swap itself; it loads no model at start
 LOAD_S = 300.0          # as healthCheckTimeout in its config
 STOP_S = 10.0
@@ -221,12 +222,14 @@ class ModelServer:
 
     async def _refuse_if_bench_is_busy(self) -> None:
         """Two models do not fit the graphics card, and a benchmark run must not be disturbed."""
+        if await asyncio.to_thread(_listens, httpx.URL(self._bench_url).port) is False:
+            return                          # the bench's server is off
         async with httpx.AsyncClient(base_url=self._bench_url, trust_env=False, timeout=10.0,
                                      transport=self._transport) as client:      # without our key
             try:
                 rows = await _running(client)
             except httpx.ConnectError:
-                return                      # nothing listens there: the bench's server is off
+                return                      # refused: the bench's server is off after all
             except (httpx.HTTPError, ValueError):
                 raise ServerError("bench_unknown") from None
         if rows:
@@ -248,7 +251,19 @@ async def _running(client: httpx.AsyncClient) -> list[dict]:
     return rows
 
 
+def _listens(port: int) -> bool | None:
+    """Whether a program on this PC listens on the port, found without connecting: Windows takes 2 seconds to
+    refuse a connection. None when the system does not say. Can take some milliseconds."""
+    try:
+        return any(c.status == psutil.CONN_LISTEN and c.laddr.port == port and c.laddr.ip in LOCAL_ADDRESSES
+                   for c in psutil.net_connections(kind="tcp"))
+    except Exception:       # AccessDenied, or whatever else psutil meets: the caller then connects instead
+        return None
+
+
 def _port_answers(port: int) -> bool:
+    if _listens(port) is False:
+        return False
     try:
         socket.create_connection(("127.0.0.1", port), timeout=5).close()
     except OSError:

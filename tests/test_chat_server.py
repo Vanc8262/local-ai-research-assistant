@@ -7,7 +7,9 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import suppress
 from pathlib import Path
+from types import SimpleNamespace
 
 import anyio
 import httpx
@@ -21,7 +23,10 @@ from assistant.chat.server import ModelServer, ServerError
 from assistant.config import ChatSettings
 
 ROOT = Path(__file__).resolve().parents[1]
-FAKE = [sys.executable, str(Path(__file__).with_name("fake_llama_swap.py"))]
+# The real Python. In a venv on Windows, sys.executable only starts that one as a second process, which would
+# be counted, asked for its environment and killed in its place. What runs here needs no installed package.
+PYTHON = sys._base_executable
+FAKE = [PYTHON, str(Path(__file__).with_name("fake_llama_swap.py"))]
 BENCH = "http://127.0.0.1:1234"
 GEMMA, QWEN = "gemma-4-e4b", "qwen3.5-9b"
 
@@ -61,8 +66,16 @@ class Network(httpx.AsyncBaseTransport):
         await self.real.aclose()
 
 
+def listener(port, ip="127.0.0.1", status=psutil.CONN_LISTEN):
+    """A row of psutil.net_connections()."""
+    return SimpleNamespace(laddr=SimpleNamespace(ip=ip, port=port), status=status)
+
+
 @pytest.fixture
-def network():
+def network(monkeypatch):
+    """Something seems to listen on the bench's port, so that `bench` gets asked."""
+    connections = psutil.net_connections
+    monkeypatch.setattr(psutil, "net_connections", lambda kind: [*connections(kind), listener(1234)])
     return Network()
 
 
@@ -93,11 +106,17 @@ async def make(tmp_path, models, network):
 
 
 def my_children():
-    return psutil.Process().children(recursive=True)
+    """Without conhost.exe, which Windows adds for each hidden console."""
+    children = []
+    for child in psutil.Process().children(recursive=True):
+        with suppress(psutil.NoSuchProcess):
+            if child.name().lower() != "conhost.exe":
+                children.append(child)
+    return children
 
 
 async def until(condition):
-    with anyio.fail_after(5):
+    with anyio.fail_after(10):
         while not condition():
             await asyncio.sleep(0.01)
 
@@ -223,6 +242,66 @@ async def test_unreadable_bench_answer_refuses(make, network, bench):
     assert await server.loaded() is None
 
 
+async def test_nothing_is_connected_to_when_nothing_listens(make, network, monkeypatch):
+    """Windows takes 2 seconds to refuse a connection."""
+    threads, rows = [], [listener(1234, ip="192.168.1.5"), listener(1234, status=psutil.CONN_ESTABLISHED)]
+
+    def net_connections(kind):
+        threads.append(threading.current_thread())
+        return rows
+
+    def connect(*args, **kwargs):
+        raise AssertionError("connected")
+
+    monkeypatch.setattr(psutil, "net_connections", net_connections)
+    monkeypatch.setattr(chat_server.socket, "create_connection", connect)
+    server = make()
+    await server.start()
+    assert await server.ensure(GEMMA) > 0
+    assert not network.bench_requests
+    assert len(threads) == 2 and threading.main_thread() not in threads     # the page stays responsive
+
+
+@pytest.mark.parametrize("error", [psutil.AccessDenied(), OSError("no table"), RuntimeError("odd")])
+async def test_connects_when_the_listeners_cannot_be_listed(make, network, monkeypatch, error):
+    def net_connections(kind):
+        raise error
+
+    monkeypatch.setattr(psutil, "net_connections", net_connections)
+    server = make()
+    with socket.create_server(("127.0.0.1", server.chat.server_port)):
+        with pytest.raises(ServerError) as taken:
+            await server.start()
+    assert taken.value.code == "port_taken"
+    server = make()
+    await server.start()
+    network.bench = answers(500)
+    with pytest.raises(ServerError) as refused:
+        await server.ensure(GEMMA)
+    assert refused.value.code == "bench_unknown"
+    network.bench = network.bench_off
+    assert await server.ensure(GEMMA) > 0
+
+
+@pytest.mark.parametrize("ip", ["127.0.0.1", "0.0.0.0", "::1", "::"])
+def test_finds_a_listener_on_every_local_address(monkeypatch, ip):
+    monkeypatch.setattr(psutil, "net_connections", lambda kind: [listener(80), listener(1234, ip=ip)])
+    assert chat_server._listens(1234) is True and chat_server._listens(1235) is False
+
+
+async def test_real_listener_that_does_not_speak_http_refuses(make):
+    async def hang_up(reader, writer):
+        writer.close()
+
+    async with await asyncio.start_server(hang_up, "127.0.0.1", 0) as bench:
+        server = make(transport=None, bench_url=f"http://127.0.0.1:{bench.sockets[0].getsockname()[1]}")
+        await server.start()
+        with pytest.raises(ServerError) as refused:
+            await server.ensure(GEMMA)
+    assert refused.value.code == "bench_unknown"
+    assert await server.loaded() is None
+
+
 async def test_failed_load_names_the_model(make, monkeypatch):
     monkeypatch.setenv("FAKE_LOAD_FAILS", "1")
     server = make()
@@ -237,7 +316,7 @@ async def test_failed_load_names_the_model(make, monkeypatch):
 def make_loading(make, monkeypatch):
     """A server whose loads take a while. It has connections of its own, as in the app: closing one client
     of the shared `network` would cut off a load under way in another."""
-    monkeypatch.setenv("FAKE_LOAD_S", "0.4")
+    monkeypatch.setenv("FAKE_LOAD_S", "0.6")
     return lambda: make(transport=None, bench_url=f"http://127.0.0.1:{free_port()}")
 
 
@@ -255,7 +334,7 @@ async def test_cancelled_load_is_given_up(make_loading):
     with pytest.raises(asyncio.CancelledError):
         await load
     assert len(my_children()) == 1
-    await asyncio.sleep(0.5)                            # longer than the load would have taken
+    await asyncio.sleep(0.7)                            # longer than the load would have taken
     assert await server.loaded() is None
     assert await server.ensure(QWEN) > 0
     assert await server.loaded() == QWEN
@@ -271,8 +350,16 @@ async def test_next_load_waits_until_the_last_one_is_given_up(make_loading, monk
         await unload()
 
     monkeypatch.setattr(server, "unload", slow_unload)
-    with anyio.move_on_after(0.2) as scope:             # cancels again at every await, so ensure() cannot wait
+    scope = anyio.CancelScope()                         # cancels again at every await, so ensure() cannot wait
+
+    async def cancel_the_load():
+        await until(lambda: len(my_children()) == 2)
+        scope.cancel()
+
+    cancelling = asyncio.create_task(cancel_the_load())
+    with scope:
         await server.ensure(GEMMA)
+    await cancelling
     assert scope.cancelled_caught
     assert await server.ensure(QWEN) > 0
     await asyncio.sleep(0.3)
@@ -309,7 +396,7 @@ async def test_load_that_takes_too_long_is_given_up(make_loading, monkeypatch):
     with pytest.raises(ServerError) as failed:
         await server.ensure(GEMMA)
     assert failed.value.code == "load_failed" and len(my_children()) == 1
-    await asyncio.sleep(0.3)
+    await asyncio.sleep(0.5)                            # with LOAD_S, longer than the load would have taken
     assert await server.loaded() is None
     monkeypatch.setattr(chat_server, "LOAD_S", 5)
     assert await server.ensure(GEMMA) > 0
@@ -393,7 +480,7 @@ async def test_a_second_start_is_refused(make):
 
 
 async def test_server_that_exits_at_once_is_reported(make):
-    server = make(command=[sys.executable, "-c", "print('bad config'); raise SystemExit(1)"])
+    server = make(command=[PYTHON, "-c", "print('bad config'); raise SystemExit(1)"])
     with pytest.raises(ServerError) as failed:
         await server.start()
     assert failed.value.code == "server_down"
@@ -402,14 +489,14 @@ async def test_server_that_exits_at_once_is_reported(make):
 
 async def test_server_that_never_answers_is_stopped(make, monkeypatch):
     monkeypatch.setattr(chat_server, "START_S", 0.3)
-    server = make(command=[sys.executable, "-c", "import time; time.sleep(60)"])
+    server = make(command=[PYTHON, "-c", "import time; time.sleep(60)"])
     with pytest.raises(ServerError) as failed:
         await server.start()
     assert failed.value.code == "server_down" and not my_children()
 
 
 async def test_stop_while_the_server_comes_up(make):
-    server = make(command=[sys.executable, "-c", "import time; time.sleep(60)"])
+    server = make(command=[PYTHON, "-c", "import time; time.sleep(60)"])
     start = asyncio.create_task(server.start())
     await until(my_children)
     await server.stop()
@@ -491,7 +578,7 @@ async def test_failed_cleanup_does_not_hide_why_start_failed(make, monkeypatch):
 
     with monkeypatch.context() as patch, pytest.raises(ServerError) as failed:
         patch.setattr(chat_server, "_stop_tree", stop_then_fail)
-        await make(command=[sys.executable, "-c", "raise SystemExit(1)"]).start()
+        await make(command=[PYTHON, "-c", "raise SystemExit(1)"]).start()
     assert failed.value.code == "server_down"
 
 
@@ -594,7 +681,7 @@ async def test_child_that_cannot_join_the_job_is_stopped(make, monkeypatch):
 @pytest.mark.parametrize("job, job_ends_it", [(7, True), (7, False), (None, False)])
 def test_stopping_copes_with_a_child_that_may_not_be_terminated(monkeypatch, job, job_ends_it):
     """Windows denies terminate() on a process that is already ending."""
-    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    child = subprocess.Popen([PYTHON, "-c", "import time; time.sleep(60)"])
     closed, asked = [], []
 
     def close_job(handle):
@@ -621,6 +708,6 @@ def test_job_limits_have_the_size_windows_expects():
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Job Objects are Windows only")
 def test_closing_the_job_ends_the_child():
-    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    child = subprocess.Popen([PYTHON, "-c", "import time; time.sleep(60)"])
     chat_server._close_job(chat_server._end_with_this_process(child))
     child.wait(5)

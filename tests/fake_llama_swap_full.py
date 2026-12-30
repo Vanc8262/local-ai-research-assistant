@@ -51,7 +51,7 @@ class Models(fake.Models):
     def load(self, model: str) -> bool:
         self.used = time.monotonic()
         command = self.commands[self.ids.index(model)].replace("${PORT}", str(self.port(model)))
-        fake.MODEL_PROCESS = [sys.executable, __file__, "model", *shlex.split(command)[1:]]
+        fake.MODEL_PROCESS = [fake.PYTHON, __file__, "model", *shlex.split(command)[1:]]
         loaded = super().load(model)
         while loaded:
             with suppress(OSError):
