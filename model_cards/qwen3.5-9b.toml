@@ -12,8 +12,9 @@ id = "qwen3.5-9b"
 vault = "lmstudio-community/Qwen3.5-9B-GGUF"
 file = "Qwen3.5-9B-Q4_K_M.gguf"
 context = 32768
-# No draft model: the MTP draft (Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf) is stored under a different
-# vault name, and draft only takes a file in the same vault folder.
+# No draft model for the vault entries, which is all this key is about: the MTP draft
+# (Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf) is stored under a different vault name, and this key only takes a
+# file in the same vault folder. The chat has its own draft key under [chat].
 draft = ""
 extra_flags = ""
 

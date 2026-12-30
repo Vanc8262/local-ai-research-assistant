@@ -127,6 +127,9 @@ def test_accepts_a_draft_file_and_extra_flags(tmp_path):
     "--tools all", "--agent", "--mcp-servers-config x.json", "--connect",
     "--rpc 10.0.0.2:50052", "--reasoning on", "--reasoning=off", "--gpt-oss-20b-default",
     "--fim-qwen-7b-default", "--vision-gemma-4b-default", "--embd_gemma_default",
+    "--api-key x", "--api-key=x", "--api_key x", "--api-key-file k.txt", "--log-file a.log", "--log_file=a.log",
+    "--verbose", "-v", "--log-verbose", "-lv 4", "--verbosity 4", "--log-verbosity=4",
+    "--log-prompts-dir d", "--log_prompts_dir=d",
 ])
 def test_rejects_extra_flags_that_undo_ours(tmp_path, flags):
     text = GOOD.replace("context = 8192", f'context = 8192\nextra_flags = "{flags}"')
@@ -242,3 +245,21 @@ def test_rejects_bad_chat_values(tmp_path, old, new):
 def test_chat_must_be_a_table(tmp_path):
     with pytest.raises(CardError, match="foo.toml.*chat"):
         load_one(tmp_path, GOOD.replace("context = 8192", "context = 8192\nchat = 'yes'"))
+
+
+THINKING = "[modes.deep]\nthinking = true\n"
+
+
+def test_chat_think_names_a_thinking_mode(tmp_path):
+    chat = CHAT.replace('plain = "general"', 'plain = "general"\nthink = "deep"')
+    assert load_one(tmp_path, GOOD + THINKING + chat)["foo"].chat.think == "deep"
+    with pytest.raises(CardError, match="foo.toml.*chat.think.*'general'"):
+        load_one(tmp_path, GOOD + THINKING + chat.replace('"deep"', '"general"'))
+
+
+def test_chat_plain_is_a_non_thinking_mode_when_there_is_one(tmp_path):
+    chat = CHAT.replace('plain = "general"', 'plain = "deep"')
+    with pytest.raises(CardError, match="foo.toml.*chat.plain.*'deep'"):
+        load_one(tmp_path, GOOD + THINKING + chat)
+    only_thinking = GOOD.replace("[modes.general]\nthinking = false", "[modes.deep]\nthinking = true")
+    assert load_one(tmp_path, only_thinking + chat)["foo"].chat.plain == "deep"

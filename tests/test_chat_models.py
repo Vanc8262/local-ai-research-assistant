@@ -1,4 +1,5 @@
 """Which models the chat can run, and the llama-swap config it runs them with."""
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -85,6 +86,33 @@ def test_draft_is_found_in_the_vault_entry_or_models_dir(dirs):
     assert catalog_of(dirs, manifest=manifest).models[QWEN.id].draft == in_vault
     in_models = put(dirs[1] / "drafts", DRAFT)
     assert catalog_of(dirs).models[QWEN.id].draft == in_models
+
+
+def test_card_draft_is_used_when_the_chat_table_names_none(dirs):
+    put(dirs[1], QWEN.file)
+    draft = put(dirs[1], "own-draft.gguf")
+    card = replace(QWEN, draft=draft.name, chat=replace(QWEN.chat, draft=""))
+    assert catalog_of(dirs, cards={QWEN.id: card}).models[QWEN.id].draft == draft
+
+
+needs_odd_names = pytest.mark.skipif(sys.platform == "win32", reason="Windows allows no double quote in a name")
+
+
+@pytest.mark.parametrize("folder", ["a$b", pytest.param('a"b', marks=needs_odd_names)])
+def test_unusable_path_is_listed_and_the_others_still_run(dirs, folder):
+    put(dirs[1], GEMMA.file)
+    put(dirs[1] / folder, QWEN.file)
+    catalog = catalog_of(dirs)
+    assert list(catalog.models) == [GEMMA.id]
+    assert "cannot hold a double quote, '$'" in catalog.missing[QWEN.id]
+    server_config(catalog.models, ChatSettings())
+
+
+def test_unusable_draft_path_runs_without_the_draft(dirs):
+    put(dirs[1], QWEN.file)
+    put(dirs[1] / "a$b", DRAFT)
+    catalog = catalog_of(dirs)
+    assert catalog.models[QWEN.id].draft is None and QWEN.id not in catalog.missing
 
 
 def test_card_without_chat_table_is_untested(dirs):

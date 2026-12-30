@@ -65,8 +65,13 @@ def find_models(cards: dict[str, ModelCard], vault_dir: Path, manifest: dict, mo
         if path is None:
             catalog.missing[card_id] = "model file not found"
             continue
-        catalog.models[card_id] = ChatModel(card_id, card, chat, path,
-                                            locate(lookup, draft, "draft") if draft else None)
+        try:
+            _quoted(path)
+        except ValueError as exc:       # one odd folder name must not stop the other models
+            catalog.missing[card_id] = str(exc)
+            continue
+        draft_path = locate(lookup, draft, "draft") if draft else None
+        catalog.models[card_id] = ChatModel(card_id, card, chat, path, _usable(draft_path))
     return catalog
 
 
@@ -118,6 +123,14 @@ def _command(model: ChatModel) -> str:
     if model.card.extra_flags:
         parts.append(model.card.extra_flags)
     return " ".join(parts)
+
+
+def _usable(draft: Path | None) -> Path | None:
+    """The draft, or None when its path cannot go in a command: like a missing draft, it only costs speed."""
+    try:
+        return draft if draft and _quoted(draft) else None
+    except ValueError:
+        return None
 
 
 def _quoted(path: Path) -> str:

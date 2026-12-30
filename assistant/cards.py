@@ -35,6 +35,9 @@ REFUSED_FLAGS = {
     **dict.fromkeys(("-c", "--ctx-size"), "use the card's context key"),
     **dict.fromkeys(("--tools", "-ag", "--agent", "--mcp-servers-config", "--mcp-servers-json",
                      "--ui-mcp-proxy", "--webui-mcp-proxy"), "tools come from the agent profile"),
+    **dict.fromkeys(("--api-key", "--api-key-file"), "the server's key comes from its environment"),
+    **dict.fromkeys(("--log-file", "--log-prompts-dir", "-v", "--verbose", "--log-verbose", "-lv", "--verbosity",
+                     "--log-verbosity"), "prompts must not reach a log"),
     "--rpc": "the model runs on this PC only",
     "--reasoning": "use the mode's thinking key",
 }
@@ -173,6 +176,9 @@ def _parse_chat(table: object, modes: dict[str, Mode], require: Callable[[bool, 
     require(plain in modes, f"chat.plain names no mode of this card: {plain!r}")
     require(think == "" or (isinstance(think, str) and think in modes),
             f"chat.think names no mode of this card: {think!r}")
+    require(think == "" or modes[think].thinking, f"chat.think must name a mode with thinking = true, not {think!r}")
+    require(not modes[plain].thinking or all(mode.thinking for mode in modes.values()),
+            f"chat.plain must name a mode with thinking = false, not {plain!r}")
     require(isinstance(leans, list) and all(isinstance(job, str) for job in leans),
             "chat.leans must be a list of text")
     require(isinstance(note, str), "chat.note must be text")
