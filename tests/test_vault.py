@@ -1,9 +1,11 @@
 import hashlib
 import io
 import json
+import os
 import pickle
 import stat
 import struct
+from pathlib import Path
 
 import httpx
 import pytest
@@ -457,3 +459,50 @@ def test_a_pick_is_taken_back_only_from_the_file_it_was_added_to(tmp_path):
     path.write_bytes(after + b"# more\n")
     assert not vault.take_back_pick(path, before, after) and path.read_bytes() == after + b"# more\n"
     assert [p.name for p in tmp_path.iterdir()] == ["vault.toml"]
+
+
+ODD = ["CON.json", "NUL.txt", "sub/aux", "com1.md", "nul .txt", "x?.txt", "a<b.json", "a.txt.", "sub /a.txt", "sub./a.txt",
+       'a"b.txt', "a|b.txt", "a*.txt"]
+
+
+@pytest.mark.parametrize("name", ODD)
+def test_names_windows_cannot_store_are_not_downloaded(tmp_path, name):
+    seen = []
+    name = name if "." in name.rpartition("/")[2].strip(".") else name + ".json"
+    result = vault.add(tmp_path / "v", "a/b", RunLog(tmp_path / "runs"),
+                       transport=hub({"m.gguf": gguf(), "console.txt": b"ok", name: b"{}"}, seen=seen))
+    assert result.ok and {c.path: c.outcome for c in result.files} == {
+        "m.gguf": "downloaded", "console.txt": "downloaded", name: "not_allowed"}
+    assert len(seen) == 3
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows cannot hold these files")
+@pytest.mark.parametrize("name", ["CON.json", "x?.txt", "a\\b.txt", "sub./a.txt"])
+def test_names_windows_cannot_store_are_not_imported(tmp_path, name):
+    source = tmp_path / "from"
+    (source / name).parent.mkdir(parents=True)
+    (source / name).write_bytes(b"{}")
+    (source / "m.gguf").write_bytes(gguf())
+    result = vault.import_local(tmp_path / "v", source, "a/b", RunLog(tmp_path / "runs"))
+    assert result.ok and {c.path: c.outcome for c in result.files} == {"m.gguf": "imported", name: "not_allowed"}
+
+
+def test_a_refused_rename_or_delete_is_tried_again(tmp_path, monkeypatch):
+    """As Windows does while a virus scanner holds the file."""
+    refusals = {"replace": 2, "unlink": 2}
+    monkeypatch.setattr(vault, "RETRY_S", (0, 0, 0))
+    for name in refusals:
+        def held(path, *args, _name=name, _real=getattr(Path, name), **kwargs):
+            if refusals[_name]:
+                refusals[_name] -= 1
+                raise PermissionError(13, "held")
+            return _real(path, *args, **kwargs)
+        monkeypatch.setattr(Path, name, held)
+    assert vault.add(tmp_path / "v", "a/b", RunLog(tmp_path / "runs"), transport=hub({"m.gguf": gguf()})).ok
+    assert refusals["replace"] == 0
+    refusals["unlink"] = 2
+    vault.remove_file(tmp_path / "v" / "a" / "b" / "m.gguf")
+    assert [p.name for p in (tmp_path / "v").rglob("*") if p.is_file()] == ["manifest.json"]
+    refusals["replace"] = 100
+    with pytest.raises(PermissionError):
+        vault.write_manifest(tmp_path / "v", {"models": {}})

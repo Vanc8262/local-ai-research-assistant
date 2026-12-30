@@ -20,7 +20,7 @@ from assistant.chat import engine as chat_engine
 from assistant.chat.add_model import Adder, Places
 from assistant.chat.engine import Engine, Refused
 from assistant.chat.models import find_models
-from assistant.chat.server import ServerError
+from assistant.chat.server import ModelsNotChanged, ServerError
 from assistant.chat.store import Store
 from assistant.config import ChatSettings
 from test_vault import COMMIT, EVIL_TEMPLATE, SAFE_TEMPLATE, gguf, hub
@@ -62,6 +62,14 @@ def with_keys(*pairs, template=SAFE_TEMPLATE):
     body = b"".join(text(key) + (struct.pack("<I", 8) + text(value) if isinstance(value, str)
                                  else struct.pack("<II", 4, value)) for key, value in keys)
     return b"GGUF" + struct.pack("<IQQ", 3, 0, len(keys)) + body
+
+
+def short(by):
+    """A GGUF with one 64-byte tensor of type Q4_0 after some padding, `by` bytes shorter than it says."""
+    head = with_keys()
+    head = head[:8] + struct.pack("<Q", 1) + head[16:]
+    head += struct.pack("<Q", 1) + b"t" + struct.pack("<IQQIQ", 2, 32, 4, 2, 32)
+    return (head + b"\0" * (-len(head) % 32 + 32 + 4 * 18))[:-by or None]
 
 
 class FakeServer:
@@ -232,7 +240,8 @@ async def test_parts_of_models_are_left_out(world, name, data):
     ("foo.gguf", gguf(EVIL_TEMPLATE), "run code"),
     ("foo.gguf", with_keys(("tokenizer.chat_template", 5)), "damaged"),
     ("foo.gguf", b"GGUF\x03\x00", "damaged"),
-    ("foo.gguf", b"not one", "damaged"),
+    ("foo.gguf", b"not one", "damaged"), ("foo.gguf", short(1), "The file is not complete."), ("foo.gguf", short(0), ""),
+    ("nul.gguf", None, "cannot be used"), ("x?.gguf", None, "cannot be used"),
     ("foo.gguf", b"GGUF" + struct.pack("<IQQ", 3, 0, 1) + struct.pack("<Q", 1) + b"a"
      + struct.pack("<IIQ", 9, 8, 2**60), "damaged"),       # a list said to be endless
     ("foo.gguf", b"GGUF" + struct.pack("<IQQ", 3, 0, 1) + struct.pack("<Q", 1) + b"a"
@@ -357,7 +366,8 @@ async def test_add_from_this_pc(world):
     done = await ended(world)
     total = source.stat().st_size + 2
     assert done == {"label": "Foo 7B", "state": "done", "done_bytes": total, "total_bytes": total,
-                    "message": "Foo 7B is ready to choose.", "model_id": "foo-7b"}
+                    "message": "Foo 7B is ready to choose.", "model_id": "foo-7b", "can_cancel": False,
+                    "stored": True}
     places = world.places
     entry = vault.read_manifest(places.vault_dir)["models"][REPO]
     assert set(entry["files"]) == {FOO, "README.md"} and entry["license"] == "mit"
@@ -533,6 +543,7 @@ async def test_stopping_leaves_nothing(world, monkeypatch, add, step, how):
     assert await asyncio.to_thread(begun.wait, 5)
     status = world.adder.status()
     assert status["state"] == step and 0 < status["done_bytes"] <= status["total_bytes"]
+    assert status["can_cancel"] and not status["stored"]
     assert list(world.places.vault_dir.rglob("*.part"))
     began = time.monotonic()
     if how == "close":
@@ -543,7 +554,8 @@ async def test_stopping_leaves_nothing(world, monkeypatch, add, step, how):
         world.adder.cancel()        # twice does no harm
     status = await ended(world)
     assert time.monotonic() - began < 1
-    assert (status["state"], status["message"], status["model_id"]) == ("cancelled", "Nothing was added.", None)
+    assert (status["state"], status["message"], status["model_id"]) == ("cancelled", "Adding Foo was cancelled.", None)
+    assert not status["can_cancel"] and not status["stored"]
     assert_untouched(world)
     assert world.server.starts == []
 
@@ -600,7 +612,8 @@ async def test_stopping_while_a_load_runs(world, how):
     world.engine.load("old")
     await add_pc(world)
     await until(lambda: world.adder.status()["message"].startswith("Waiting for"))
-    assert world.adder.status()["state"] == "starting" and world.server.starts == []
+    status = world.adder.status()
+    assert status["state"] == "starting" and status["can_cancel"] and status["stored"] and world.server.starts == []
     assert len(vault.load_picks(world.places.picks)) == 1
     if how == "close":
         await world.adder.close()
@@ -608,7 +621,8 @@ async def test_stopping_while_a_load_runs(world, how):
         assert len(vault.load_picks(world.places.picks)) == 1 and len(load_cards(world.places.cards_dir)) == 2
     else:
         world.adder.cancel()
-        assert (await ended(world))["state"] == "cancelled"
+        status = await ended(world)
+        assert status["state"] == "cancelled" and not status["stored"]
         assert_untouched(world)
     assert world.server.starts == [] and world.engine.busy
 
@@ -623,6 +637,8 @@ async def test_the_restart_waits_for_a_load_and_refuses_new_work(world):
     world.server.hold.set()
     await until(lambda: world.server.starts)
     assert world.server.model == "old"          # the load went on to its end
+    status = world.adder.status()
+    assert (status["state"], status["can_cancel"], status["stored"]) == ("starting", False, True)
     for work in (partial_send(world), lambda: world.engine.load("old")):
         with pytest.raises(Refused) as caught:
             work()
@@ -655,13 +671,17 @@ async def test_closing_during_the_restart_is_prompt(world):
     assert len(vault.load_picks(world.places.picks)) == 1       # the next start has it
 
 
-@pytest.mark.parametrize("up, words", [(True, "Your other models still work."), (False, "Start the app again.")])
-async def test_a_restart_that_fails_keeps_the_old_models(world, up, words):
+@pytest.mark.parametrize("why, works, log, words", [
+    ("server_down", True, "llama-swap-failed.log", "Details are in llama-swap-failed.log. Your other models still work."),
+    ("server_down", False, "llama-swap-failed.log", "Details are in llama-swap-failed.log. Start the app again."),
+    ("not_installed", True, "", "llama-swap or llama.cpp was not found.")])
+async def test_a_restart_that_fails_keeps_the_old_models(world, why, works, log, words):
     put(world, FOO)
-    world.server.error, world.server.up = ServerError("server_down"), up
+    world.server.error = ModelsNotChanged(ServerError(why), works, log)
     await add_pc(world)
     status = await ended(world)
     assert status["state"] == "failed" and status["model_id"] is None
+    assert status["stored"] and not status["can_cancel"] and "llama-swap.log" not in status["message"]
     assert "Foo is in your vault, but the model server did not start" in status["message"]
     assert words in status["message"]
     assert list(world.engine.catalog.models) == ["old"]
@@ -691,6 +711,7 @@ async def test_a_failed_download_leaves_nothing(world, failure, words):
     await world.adder.add_from_hub(REPO, COMMIT, FOO, "Foo", "w")
     status = await ended(world)
     assert status["state"] == "failed" and words in status["message"], status["message"]
+    assert status["message"].startswith("Foo was not added. ") and not status["stored"]
     assert_untouched(world)
     world.adder._transport = hub(world.files)
     if failure not in ("template", "embedding"):
@@ -767,7 +788,8 @@ async def test_killed_after_the_files_were_stored(world, add):
     world.engine.catalog = world.adder._read_catalog()
     world.adder._read_catalog, good = (lambda: 1 / 0), world.adder._read_catalog
     await add(world)
-    assert (await ended(world))["state"] == "failed"
+    status = await ended(world)
+    assert status["state"] == "failed" and status["stored"] and "still in your vault" in status["message"]
     assert (world.places.vault_dir / REPO / FOO).exists()       # what was stored before is not this add's to remove
     world.adder._read_catalog = good
     await add(world)
@@ -787,6 +809,7 @@ async def test_a_file_someone_put_in_the_vault_folder_is_not_replaced(world, add
     await add(world)
     status = await ended(world)
     assert status["state"] == "failed" and "is there already with other content" in status["message"]
+    assert status["message"].count(str(mine)) == 1
     assert mine.read_bytes() == content and world.places.picks.read_bytes() == PICKS.encode()
 
 
@@ -799,3 +822,123 @@ async def test_status_goes_on_while_a_file_is_copied(world, monkeypatch):
     for _ in range(20):
         await world.engine.status()
     assert time.monotonic() - began < 0.5 and not world.adder._job.over
+
+
+# -- what is there already -----------------------------------------------------------------------
+
+
+def everything(world):
+    """Every file an add could touch, with its bytes."""
+    places = world.places
+    return {path: path.read_bytes() for root in (places.vault_dir, places.cards_dir, places.picks.parent)
+            for path in root.rglob("*") if path.is_file() and not path.is_relative_to(places.runs_dir)
+            and path.name != "chat.db" and not path.name.startswith("chat.db-")}
+
+
+@pytest.mark.parametrize("add", [add_pc, add_hub])
+@pytest.mark.parametrize("error", [vault.Stopped, lambda: OSError(errno.EIO, "Input/output error")])
+async def test_a_stop_at_any_moment_leaves_every_earlier_file_as_it_was(world, monkeypatch, add, error):
+    put(world, "first.gguf")
+    await add_pc(world, "first.gguf", "First")
+    assert (await ended(world))["state"] == "done"
+    folder = world.places.vault_dir / REPO          # Van's own, and one a killed run left
+    folder.mkdir(parents=True)
+    (folder / "notes.txt").write_text("mine")
+    (folder / "LICENSE").write_bytes(world.files["LICENSE"])
+    put(world, f"{REPO}/{FOO}", world.files[FOO])
+    put(world, f"{REPO}/LICENSE", world.files["LICENSE"])
+    before, watch = everything(world), add_model._Job.watch
+    for stop_at in range(1, 100):
+        calls = 0
+
+        def count(job, step, size):
+            nonlocal calls
+            calls += 1
+            if calls == stop_at:
+                raise error()
+            watch(job, step, size)
+        monkeypatch.setattr(add_model._Job, "watch", count)
+        await add(world)
+        state = (await ended(world))["state"]
+        if state == "done":
+            break
+        assert everything(world) == before, stop_at
+    assert state == "done" and stop_at > 5
+
+
+@pytest.mark.parametrize("theirs", [b"Mine!!", b"Mine"])
+async def test_a_side_file_without_a_checksum_is_not_replaced(world, theirs):
+    mine = world.places.vault_dir / REPO / "LICENSE"        # Hugging Face gives no hash for it; here 6 bytes too
+    mine.parent.mkdir(parents=True)
+    mine.write_bytes(theirs)
+    await add_hub(world)
+    status = await ended(world)
+    assert status["state"] == "failed" and f"{mine} is there already with other content" in status["message"]
+    assert mine.read_bytes() == theirs and [path.name for path in mine.parent.iterdir()] == ["LICENSE"]
+    assert vault.read_manifest(world.places.vault_dir)["models"] == {}
+    mine.write_bytes(world.files["LICENSE"])
+    await add_hub(world)
+    assert (await ended(world))["state"] == "done"
+
+
+@pytest.mark.parametrize("add", [add_pc, add_hub])
+async def test_a_stored_model_with_a_card_but_no_pick_can_be_added_again(world, add):
+    """What a kill between the card and the pick leaves."""
+    put(world, f"{REPO}/{FOO}", world.files[FOO])
+    put(world, f"{REPO}/LICENSE", b"Apache")
+    await add(world)
+    assert (await ended(world))["state"] == "done"
+    world.places.picks.write_bytes(PICKS.encode())
+    before = everything(world)
+    assert (await listed(world))[FOO]["problem"] == ""
+    await add(world, label="Other name")
+    done = await ended(world)
+    assert (done["state"], done["model_id"], done["label"]) == ("done", "foo-7b", "Foo")
+    (pick,) = vault.load_picks(world.places.picks)
+    assert pick.name == REPO
+    after = everything(world)
+    assert {path for path in after if after[path] != before.get(path)} == {world.places.picks}
+    assert FOO not in await listed(world)
+
+
+async def test_a_cancel_names_the_file_a_killed_run_left(world, monkeypatch):
+    source = put(world, f"{REPO}/{FOO}")
+    left = world.places.vault_dir / REPO / FOO
+    left.parent.mkdir(parents=True)
+    left.write_bytes(source.read_bytes())
+    begun = slow(monkeypatch, "checking")
+    await add_pc(world)
+    await asyncio.to_thread(begun.wait, 5)
+    world.adder.cancel()
+    message = (await ended(world))["message"]
+    assert message.startswith("Adding Foo was cancelled. ") and str(left) in message and "Delete it by hand" in message
+    assert left.exists()
+
+
+async def test_an_import_takes_only_the_files_it_was_checked_with(world, monkeypatch):
+    put(world, f"{REPO}/{FOO}")
+    plan = add_model.Adder._plan
+
+    def and_then_a_file_appears(*args):
+        made = plan(*args)
+        put(world, f"{REPO}/late.txt", b"late")
+        return made
+    monkeypatch.setattr(add_model.Adder, "_plan", and_then_a_file_appears)
+    await add_pc(world)
+    assert (await ended(world))["state"] == "done"
+    assert list(vault.read_manifest(world.places.vault_dir)["models"][REPO]["files"]) == [FOO]
+
+
+async def test_a_download_that_is_not_complete_is_refused(world):
+    world.files[FOO] = short(1)
+    await add_hub(world)
+    status = await ended(world)
+    assert status["message"] == "Foo was not added. The file is not complete."
+    assert_untouched(world)
+
+
+async def test_sizes_are_in_the_page_s_gigabytes(world, monkeypatch):
+    put(world, FOO)
+    monkeypatch.setattr(add_model.shutil, "disk_usage", lambda folder: SimpleNamespace(free=3 * 2**30))
+    await refused("disk_full", "has 3.0 GB free. This model needs under 1 MB, and 5.0 GB should stay free",
+                  add_pc(world))

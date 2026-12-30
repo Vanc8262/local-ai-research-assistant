@@ -280,3 +280,36 @@ def test_chat_plain_is_a_non_thinking_mode_when_there_is_one(tmp_path):
         load_one(tmp_path, GOOD + THINKING + chat)
     only_thinking = GOOD.replace("[modes.general]\nthinking = false", "[modes.deep]\nthinking = true")
     assert load_one(tmp_path, only_thinking + chat)["foo"].chat.plain == "deep"
+
+
+def test_broken_cards_can_be_set_aside(tmp_path):
+    (tmp_path / "empty.toml").write_text("")
+    (tmp_path / "broken.toml").write_text("id = ")
+    (tmp_path / "bytes.toml").write_bytes(b"\xff\xfe\x00")
+    good = (REPO / "model_cards" / "gemma-4-e4b.toml").read_bytes()
+    (tmp_path / "gemma-4-e4b.toml").write_bytes(good)
+    broken = {}
+    assert list(load_cards(tmp_path, broken)) == ["gemma-4-e4b"]
+    assert set(broken) == {"empty", "broken", "bytes"} and "not valid TOML" in broken["broken"]
+    with pytest.raises(CardError):
+        load_cards(tmp_path)
+
+
+def test_a_card_is_written_whole_or_not_at_all(tmp_path, monkeypatch):
+    from assistant import cards, vault
+    from test_vault import gguf
+    folder, root = tmp_path / "cards", tmp_path / "v"
+    (root / "a" / "b").mkdir(parents=True)
+    (root / "a" / "b" / "m.gguf").write_bytes(gguf())
+    vault.write_manifest(root, {"models": {"a/b": {"files": {"m.gguf": {"bytes": 1, "sha256": ""}}}}})
+
+    def killed(path, target):
+        assert load_cards(folder) == {}         # a start at this moment finds no card, not half of one
+        assert path.read_text(encoding="utf-8").endswith("temperature = 0.7\n")
+        raise OSError(5, "stop here")
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "replace", killed)
+        assert not cards.write_draft(folder, root, "a/b").served
+    assert list(folder.iterdir()) == []
+    assert cards.write_draft(folder, root, "a/b").served
+    assert [path.name for path in folder.iterdir()] == ["b.toml"]

@@ -7,6 +7,7 @@ line, so a typo should stop here with the card's name, not show up as odd model 
 from __future__ import annotations
 
 import json
+import os
 import re
 import struct
 import sys
@@ -91,18 +92,27 @@ def served_id(card_id: str, mode: str) -> str:
     return f"vault/{card_id}@{mode}"
 
 
-def load_cards(folder: Path) -> dict[str, ModelCard]:
-    """Every card in `folder`, by id. One bad card raises CardError naming it."""
+def load_cards(folder: Path, broken: dict[str, str] | None = None) -> dict[str, ModelCard]:
+    """Every card in `folder`, by id. One bad card raises CardError naming it, or goes into `broken`, when that
+    is given, with what is wrong under its file's name."""
     cards = {}
     for path in sorted(Path(folder).glob("*.toml")):
         try:
-            # utf-8-sig: some Windows editors add a byte-order mark, which tomllib rejects.
-            raw = tomllib.loads(path.read_text(encoding="utf-8-sig"))
-        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
-            raise CardError(f"{path.name}: not valid TOML ({exc})") from None
-        card = _parse(raw, path)
-        cards[card.id] = card
+            cards[path.stem] = _load(path)
+        except (CardError, OSError) as exc:
+            if broken is None:
+                raise
+            broken[path.stem] = str(exc)
     return cards
+
+
+def _load(path: Path) -> ModelCard:
+    try:
+        # utf-8-sig: some Windows editors add a byte-order mark, which tomllib rejects.
+        raw = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+        raise CardError(f"{path.name}: not valid TOML ({exc})") from None
+    return _parse(raw, path)            # which checks that the id is the file's name
 
 
 def _parse(raw: dict, path: Path) -> ModelCard:
@@ -314,14 +324,15 @@ def write_draft(folder: Path, vault_dir: Path, name: str, *, file: str = "", car
     try:
         text = draft_card(card_id, name, vault.model_dir(vault_dir, name) / gguf, label)
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("x", encoding="utf-8") as handle:
-            try:
+        part = path.with_name(path.name + ".part")      # half a card is of no use
+        try:
+            with part.open("w", encoding="utf-8") as handle:
                 handle.write(text)
                 handle.flush()
-            except OSError:
-                handle.close()
-                path.unlink()       # half a card would keep the app from starting
-                raise
+                os.fsync(handle.fileno())
+            vault.patiently(lambda: part.replace(path))
+        finally:
+            vault.remove_file(part)
     except (ValueError, OSError, struct.error) as exc:
         return Drafted(f"No model card written for {name}: {vault.printable(exc)}")
     return Drafted(f"Draft model card: {path} (check it against the vendor's model page)", path, text, True)

@@ -2405,7 +2405,7 @@ def main(argv: list[str] | None = None) -> int:
         settings = load_settings(args.config)
     except Exception as exc:
         if getattr(args, "from_shortcut", False):
-            chat_run._message_box(f"The chat could not read {args.config} ({type(exc).__name__}).")
+            chat_run.message_box(f"The chat could not read {args.config} ({type(exc).__name__}).")
         raise
     handler = {"tiers": cmd_tiers, "ask": cmd_ask, "search": cmd_search, "show": cmd_show,
                "proxy": cmd_proxy, "codex": cmd_codex,

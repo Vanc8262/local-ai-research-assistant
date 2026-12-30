@@ -772,6 +772,41 @@ async def test_change_models_that_fails_goes_back_to_the_ones_before(make, model
     await server.ensure(GEMMA)
 
 
+@pytest.mark.parametrize("works", [True, False])
+async def test_a_change_that_fails_keeps_its_log(make, models, monkeypatch, works):
+    server = make()
+    await server.start()
+    good, launch = server._command, server._launch
+
+    def bad_with_the_new_ones():
+        text = "old models" if server.models is models else "bad model"
+        bad = [PYTHON, "-c", f"print('{text}'); raise SystemExit(1)"]
+        server._command = good if works and server.models is models else bad
+        return launch()
+    monkeypatch.setattr(server, "_launch", bad_with_the_new_ones)
+    with pytest.raises(chat_server.ModelsNotChanged) as error:
+        await server.change_models({})
+    assert (error.value.code, error.value.works, error.value.log) == ("server_down", works, "llama-swap-failed.log")
+    folder = server.chat.data_dir
+    assert "bad model" in (folder / "llama-swap-failed.log").read_text()
+    assert "bad model" not in (folder / "llama-swap.log").read_text()
+
+
+async def test_a_change_that_fails_before_the_server_ran_names_no_log(make, models, monkeypatch):
+    server = make()
+    await server.start()
+    launch = server._launch
+
+    def fail():
+        if server.models is not models:
+            raise ServerError("not_installed")
+        return launch()
+    monkeypatch.setattr(server, "_launch", fail)
+    with pytest.raises(chat_server.ModelsNotChanged) as error:
+        await server.change_models({})
+    assert (error.value.code, error.value.works, error.value.log) == ("not_installed", True, "")
+
+
 async def test_change_models_can_be_cancelled(make, models, monkeypatch):
     server = make()
     await server.start()

@@ -419,7 +419,9 @@ The page turns off the browser's spell checker and writing suggestions, because 
 
 - The app contacts Hugging Face only when you look a model up or add one from there, and sends the model's name, never chat text. Everything else stays on this PC.
 - One model at a time, in one file: split models, embedding models, vision parts and draft models are left out or refused. The vault keeps one version of each model.
-- It needs the file's size plus 5 GB free on the vault's disk. The restart waits for an answer or a load to finish, and takes the loaded model off the graphics card.
+- It needs the file's size plus 5 GB free on the vault's disk. The restart waits for an answer or a load to finish, and takes the loaded model off the graphics card. If you close the app while an add only waits for that, the model is in the vault already and stays: the next start offers it.
+- Do not add a model during a benchmark. Copying, hashing and downloading take disk, processor and memory that the bench measures.
+- If the model server does not start with the new model, the old models come back and the reason is in `llama-swap-failed.log` in `~\.local-ai-assistant`.
 
 **Your chats** are in `chat.db` in `~\.local-ai-assistant`, and nowhere else. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
 

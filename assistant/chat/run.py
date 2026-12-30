@@ -38,6 +38,7 @@ PACKAGES = ("fastapi", "uvicorn")
 CLOSE_S = 5         # how long open connections get to end
 STARTING_S = 10     # how long a second start waits for the first one's answer
 PORT_WAIT_S = 10    # for a taken port: how long a first start gets to write app.json, or an ending app to free it
+STILL_STARTING = "The chat is still starting. Its page opens by itself when it is ready."
 NO_BROWSER = "Your browser did not open. To sign in, run the same command again in another window."
 
 log = logging.getLogger(__name__)
@@ -49,20 +50,24 @@ def cmd_app(settings, args) -> int:
         problem = _start_and_run(settings, from_shortcut)
     except Exception as exc:
         if from_shortcut:       # the type only: the text can quote a chat
-            _message_box(f"The chat stopped with an unexpected error ({type(exc).__name__}).")
+            message_box(f"The chat stopped with an unexpected error ({type(exc).__name__}).")
         raise
     if problem is None:
         return 0
     print(problem)
     if from_shortcut:           # its window closes at once, taking the text with it
-        _message_box(problem)
+        text = problem.removeprefix("app: ")
+        if re.match(r"[a-z]+ ", text):      # a sentence, not a file's name
+            text = text[0].upper() + text[1:]
+        message_box(text, information=problem == STILL_STARTING)
     return 1
 
 
-def _message_box(text: str) -> None:
+def message_box(text: str, information: bool = False) -> None:
     """Returns once the box is closed. Nothing outside Windows."""
     if sys.platform == "win32":
-        flags = 0x10 | 0x10000          # MB_ICONERROR | MB_SETFOREGROUND: our own window is minimised
+        icon = 0x40 if information else 0x10        # MB_ICONINFORMATION or MB_ICONERROR
+        flags = icon | 0x10000                      # MB_SETFOREGROUND: our own window is minimised
         ctypes.windll.user32.MessageBoxW(None, text, "Local chat", flags)
 
 
@@ -83,7 +88,7 @@ def _start_and_run(settings, from_shortcut: bool) -> str | None:
         with taken as sock:
             asyncio.run(_run(chat, _catalog(settings), sock, partial(_adder, settings)))
     except _StillStarting:
-        return "The chat is still starting. Its page opens by itself when it is ready."
+        return STILL_STARTING
     except (ServerError, StoreError, _BadModels) as exc:
         return f"app: {exc}"
     except sqlite3.Error as exc:            # SQLite's own words, such as "file is not a database"
@@ -110,7 +115,7 @@ def _browser_opens(link: str) -> bool:
 
 
 class _BadModels(Exception):
-    """A model card or the vault's manifest cannot be read."""
+    """The vault's manifest or the model cards' folder cannot be read."""
 
 
 class _StillStarting(Exception):
@@ -118,11 +123,17 @@ class _StillStarting(Exception):
 
 
 def _catalog(settings) -> Catalog:
+    broken: dict[str, str] = {}
     try:
-        return find_models(load_cards(REPO_ROOT / "model_cards"), settings.vault_dir,
-                           vault.read_manifest(settings.vault_dir), settings.chat.models_dir)
+        catalog = find_models(load_cards(REPO_ROOT / "model_cards", broken), settings.vault_dir,
+                              vault.read_manifest(settings.vault_dir), settings.chat.models_dir)
     except (OSError, ValueError, KeyError) as exc:
         raise _BadModels(vault.printable(exc)) from None
+    for name, problem in broken.items():        # one broken card must not stop the other models
+        name = vault.printable(name)
+        catalog.missing[name] = f"its card cannot be used: {vault.printable(problem)}"
+        catalog.labels[name] = name
+    return catalog
 
 
 def _adder(settings, engine: Engine) -> Adder:

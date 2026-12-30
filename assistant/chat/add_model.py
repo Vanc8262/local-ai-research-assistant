@@ -1,4 +1,5 @@
-"""Adds a model to the vault from the page: finds or looks up its files, stores one, and offers it in the chat.
+"""Adds a model to the vault from the page: stores one of the files that model_files.py lists, and offers it in
+the chat.
 
 The page never names a path. A file on this PC goes by an id from the last list, and a download by a repo, a
 commit and a file that were looked up first. All slow work is on threads of its own, which look every block, or
@@ -11,8 +12,6 @@ import asyncio
 import errno
 import glob
 import logging
-import os
-import re
 import secrets
 import shutil
 import struct
@@ -24,54 +23,22 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path, PurePosixPath
-from urllib.parse import urlsplit
 
 from .. import vault
-from ..cards import (ID_RE, MAX_LABEL, QUANT_RE, VAULT_RE, CardError, cards_for, is_gguf_name, is_side_model,
-                     load_cards, suggest_label, write_draft)
+from ..cards import ID_RE, MAX_LABEL, CardError, cards_for, load_cards, write_draft
 from ..runlog import RunLog
 from .engine import WENT_WRONG, Engine, Refused
+from .model_files import (MAX_LICENSE, NO_CHAT, Found, Headers, Places, Shelf, clean, find_files, fits, free_label,
+                          hub_problem, is_inside, is_offered, other_files, read_inside, repo_name, shown)
 from .models import Catalog
-from .server import ServerError
+from .server import ModelsNotChanged
 
-SPARE = 5 * 10**9           # bytes left free on the vault's disk
-MAX_WHY, MAX_LICENSE = 300, 100
+SPARE = 5 * 2**30           # bytes left free on the vault's disk
+MAX_WHY = 300
 CLOSE_S = 5.0               # how long a closing app waits for an add to take its files away
 LOOKED = 20                 # how many looked-up repos are remembered
-SPLIT_RE = re.compile(r"-(\d{5})-of-\d{5}\.gguf$", re.IGNORECASE)
-WINDOWS_NAMES = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", re.IGNORECASE)      # devices, not files
-# What a GGUF or a repo says it is when it does not write text.
-NO_CHAT_KINDS = {"bert", "nomic-bert", "nomic-bert-moe", "jina-bert-v2", "jina-bert-v3", "modern-bert", "neo-bert",
-                 "eurobert", "gemma-embedding", "t5encoder", "wavtokenizer-dec"}
-NO_CHAT_TASKS = {"feature-extraction", "sentence-similarity", "text-ranking", "text-classification",
-                 "automatic-speech-recognition", "text-to-speech", "text-to-image", "image-to-image",
-                 "text-to-video"}
-NO_CHAT = "It is not a chat model: it compares, scores or converts, and does not answer."
-SPLIT = "It is split into parts, and the chat takes models in one file."
-DAMAGED = "It is damaged, or not a whole GGUF file."
-BAD_NAME = "Its file name has a character that cannot be used. Letters, digits, dots, dashes and spaces work."
-BAD_REPO = "Type a model name such as publisher/model, or paste its huggingface.co address."
 
 log = logging.getLogger(__name__)
-
-
-@dataclass(frozen=True)
-class Places:
-    vault_dir: Path
-    picks: Path             # vault.toml
-    cards_dir: Path
-    models_dir: Path        # searched for files that are on this PC already
-    runs_dir: Path          # for the vault's own log
-
-
-@dataclass(frozen=True)
-class _Found:
-    """A GGUF under models_dir."""
-    path: Path
-    name: str               # what the vault would file it under
-    bytes: int
-    license: str
-    problem: str
 
 
 @dataclass(frozen=True)
@@ -99,6 +66,7 @@ class _Job:
     task: asyncio.Task | None = None
     waiting: asyncio.Future | None = None       # for a reply or load to end
     restarting: bool = False                    # too late to cancel
+    stored: bool = False                        # the vault has the model, from now or before
 
     def watch(self, step: str, count: int) -> None:
         if self.stop.is_set():
@@ -125,18 +93,23 @@ class _Undo:
         self.places = places
         self.name = ""
         self.files: list[Path] = []
+        self.unrecorded: list[Path] = []            # what a killed run can have left there
         self.entry = False                          # in the manifest
         self.card: tuple[Path, str] | None = None
         self.pick: tuple[bytes, bytes] | None = None        # vault.toml before and after
 
+    def look(self, name: str, file: str) -> None:
+        """Notes a model file, or half of one, that is there but not in the vault's records."""
+        path = vault.model_dir(self.places.vault_dir, name) / file
+        self.unrecorded = [p for p in (path, path.with_name(path.name + ".part")) if p.exists()]
+
     def expect(self, name: str, files: list[tuple[str, int]]) -> None:
         """The files that are about to be written. One that is there already is not ours to delete."""
         folder = vault.model_dir(self.places.vault_dir, name)
-        self.name = name
         self.files = [folder / rel for rel, _ in files if not (folder / rel).exists()]
 
-    def run(self) -> str:
-        """Returns what is left, as text to add to a message."""
+    def run(self, message: str) -> str:
+        """Returns the message, with what is left added to it."""
         left = []
 
         def step(work: Callable[[], object], otherwise: str) -> None:
@@ -160,19 +133,22 @@ class _Undo:
                 while folder != self.places.vault_dir:
                     folder.rmdir()
                     folder = folder.parent
-        return "".join(f" {sentence}" for sentence in left)
+        left += [f"This file was there before, and is not in the vault's records: {path}. Delete it by hand if you "
+                 "do not need it." for path in self.unrecorded if path.exists() and str(path) not in message]
+        return " ".join([message, *left])
 
     def _remove_card(self) -> bool:
         path, text = self.card
         if path.exists() and path.read_text(encoding="utf-8") != text:
             return False
-        path.unlink(missing_ok=True)
+        vault.remove_file(path)
         return True
 
     def _remove_entry(self) -> None:
         manifest = vault.read_manifest(self.places.vault_dir)
         if manifest["models"].pop(self.name, None):
             vault.write_manifest(self.places.vault_dir, manifest)
+        self.entry = False
 
 
 class Adder:
@@ -185,9 +161,9 @@ class Adder:
         self._read_catalog = read_catalog
         self._transport = transport             # in place of the network, for tests
         self._ids: dict[Path, str] = {}         # kept, so a list open in another tab still works
-        self._found: dict[str, _Found] = {}     # the last list
+        self._found: dict[str, Found] = {}     # the last list
         self._looked: dict[tuple[str, str], vault.Preview] = {}     # repo and commit
-        self._insides: dict[tuple[Path, int, int], tuple[str, str]] = {}    # reading a header takes a while
+        self._headers = Headers()
         self._job: _Job | None = None
         self._planning = False
         self._closing = False
@@ -199,19 +175,19 @@ class Adder:
         """The model files under models_dir that the chat does not use yet."""
         self._refuse_if_closing()
         memory = await self._card_bytes()
-        found = await self._ask(self._find)
+        found = await self._ask(self._find_files)
         self._found = {self._ids.setdefault(file.path, secrets.token_urlsafe(12)): file for file in found}
         root, taken = self._models_root(), self._labels()
-        files = [{"id": key, "file": file.path.name, "folder": _shown(file.path.parent.relative_to(root)),
-                  "bytes": file.bytes, "label": _free_label(file.path.name, taken), "license": file.license,
-                  "fits": _fits(file.bytes, memory), "problem": file.problem} for key, file in self._found.items()]
+        files = [{"id": key, "file": file.path.name, "folder": shown(file.path.parent.relative_to(root)),
+                  "bytes": file.bytes, "label": free_label(file.path.name, taken), "license": file.license,
+                  "fits": fits(file.bytes, memory), "problem": file.problem} for key, file in self._found.items()]
         return {"models_dir": str(self.places.models_dir),
                 "files": sorted(files, key=lambda file: (file["label"].casefold(), file["file"]))}
 
     async def look(self, text: str) -> dict:
         """The GGUF files of a repo on Hugging Face. Sends its name, and nothing else."""
         self._refuse_if_closing()
-        repo = _repo_name(text)
+        repo = repo_name(text)
         memory = await self._card_bytes()
         preview = await self._ask(partial(self._preview, repo))
         shelf = await self._ask(self._shelf)
@@ -220,39 +196,16 @@ class Adder:
         while len(self._looked) > LOOKED:
             del self._looked[next(iter(self._looked))]
         taken = self._labels()
-        files = [{"file": file, "bytes": size, "label": _free_label(PurePosixPath(file).name, taken),
-                  "fits": _fits(size, memory), "problem": _hub_problem(preview, repo, file, size, shelf)}
-                 for file, size in preview.files if _is_offered(file)]
+        files = [{"file": file, "bytes": size, "label": free_label(PurePosixPath(file).name, taken),
+                  "fits": fits(size, memory),
+                  "problem": hub_problem(preview, repo, file, size) or shelf.problem(repo, file, size)}
+                 for file, size in preview.files if is_offered(file)]
         if not files:
             raise Refused("no_gguf", f"{repo} has no GGUF model files. Look for a repo whose name ends in -GGUF.")
-        return {"repo": repo, "revision": preview.revision, "license": _clean(preview.license), "files": files}
+        return {"repo": repo, "revision": preview.revision, "license": clean(preview.license), "files": files}
 
-    def _find(self) -> list[_Found]:
-        root, vault_root, shelf = self._models_root(), self.places.vault_dir.resolve(), self._shelf()
-        used = {_like(path) for model in self.engine.catalog.models.values()
-                for path in (model.path, model.draft) if path and path.is_file()}
-        found = []
-        for folder, _, names in os.walk(root):
-            for name in filter(_is_offered, names):
-                path = Path(folder) / name
-                with suppress(OSError):         # it went away, or may not be read
-                    if not _is_inside(path, root) or _is_inside(path, vault_root) or _like(path) in used:
-                        continue
-                    license_, problem = self._inside(path)
-                    if problem is None:         # a vision part under another name
-                        continue
-                    size, target = path.stat().st_size, _local_name(path.relative_to(root))
-                    problem = _name_problem(name, target) or problem or shelf.problem(target, name, size)
-                    found.append(_Found(path, target, size, license_, problem))
-        return found
-
-    def _inside(self, path: Path) -> tuple[str, str | None]:
-        """The license a GGUF states and why it cannot be used, or None when it is only a part."""
-        about = path.stat()
-        key = (path, about.st_size, about.st_mtime_ns)
-        if key not in self._insides:
-            self._insides[key] = _read_inside(path)
-        return self._insides[key]
+    def _find_files(self) -> list[Found]:
+        return find_files(self.places, self.engine.catalog.models.values(), self._shelf(), self._headers)
 
     def _preview(self, repo: str) -> vault.Preview:
         try:
@@ -260,11 +213,11 @@ class Adder:
         except (vault.VaultError, ValueError, KeyError, TypeError, AttributeError) as exc:
             raise Refused("hub", _reason(exc, repo)) from None
 
-    def _shelf(self) -> _Shelf:
+    def _shelf(self) -> Shelf:
         try:
-            return _Shelf.read(self.places)
+            return Shelf.read(self.places)
         except (OSError, ValueError, KeyError, TypeError) as exc:       # ValueError: also TOML, JSON and VaultError
-            raise Refused("vault", f"The vault's records could not be read: {_clean(exc, 200)}.") from None
+            raise Refused("vault", f"The vault's records could not be read: {clean(exc, 200)}.") from None
 
     # -- adding --------------------------------------------------------------------
 
@@ -306,7 +259,8 @@ class Adder:
     def status(self) -> dict | None:
         job = self._job
         return job and {"label": job.label, "state": job.state, "done_bytes": job.done, "total_bytes": job.total,
-                        "message": job.message, "model_id": job.model_id}
+                        "message": job.message, "model_id": job.model_id,
+                        "can_cancel": not (job.over or job.restarting), "stored": job.stored}
 
     async def close(self) -> None:
         """Ends an add and takes no more. Before the engine and the model server end, which it may be using."""
@@ -337,10 +291,10 @@ class Adder:
 
     # -- checks before an add --------------------------------------------------------
 
-    def _plan_pc(self, found: _Found | None, label: str, why: str, license_: str) -> _Plan:
+    def _plan_pc(self, found: Found | None, label: str, why: str, license_: str) -> _Plan:
         root = self._models_root()
         try:
-            if found is None or not _is_inside(found.path, root) or found.path.stat().st_size != found.bytes:
+            if found is None or not is_inside(found.path, root) or found.path.stat().st_size != found.bytes:
                 raise FileNotFoundError
         except OSError:
             raise Refused("gone", "That file is not there any more, or has changed. Open the list again.") from None
@@ -354,17 +308,17 @@ class Adder:
         except (vault.VaultError, OSError) as exc:
             raise Refused("cannot_add", _reason(exc, found.name)) from None
         for rel, _ in files:
-            if not _is_inside(folder / rel, root):
-                _refuse(f"{_clean(rel)}, next to the model, is a link that leads out of {self.places.models_dir}. "
+            if not is_inside(folder / rel, root):
+                _refuse(f"{clean(rel)}, next to the model, is a link that leads out of {self.places.models_dir}. "
                         "Move it away first.")
         return self._plan(pick, found.path.name, files, {}, label)
 
     def _plan_hub(self, repo: str, revision: str, file: str, label: str, why: str) -> _Plan:
         preview = self._looked.get((repo, revision))
         sizes = dict(preview.files) if preview else {}
-        if file not in sizes or not _is_offered(file):
+        if file not in sizes or not is_offered(file):
             raise Refused("look_again", "Look the model up again, then choose the file.")
-        _refuse(_hub_problem(preview, repo, file, sizes[file], self._shelf()))
+        _refuse(hub_problem(preview, repo, file, sizes[file]))
         pick = vault.Pick(repo, _typed(why, "reason", MAX_WHY), revision=revision, include=[glob.escape(file)])
         files = [(name, size) for name, size in preview.files if name == file or vault.classify(name) != "weight"]
         return self._plan(pick, file, files, preview.hashes, label)
@@ -394,7 +348,7 @@ class Adder:
     def _free_id(self, name: str) -> str:
         """A card id that no file has, so an existing card is never in the way."""
         slug = vault.card_slug(name)[:44]
-        if not ID_RE.fullmatch(slug) or WINDOWS_NAMES.fullmatch(slug):
+        if not ID_RE.fullmatch(slug) or vault.windows_problem(slug):
             slug = "model"
         tries = (slug if n == 1 else f"{slug}-{n}" for n in range(1, 1000))
         return next(i for i in tries if not (self.places.cards_dir / f"{i}.toml").exists())
@@ -412,8 +366,8 @@ class Adder:
             raise Refused("no_vault", f"The vault's folder, {self.places.vault_dir}, cannot be reached.") from None
         needed = sum(size for _, size in files)
         if needed + SPARE > free:
-            raise Refused("disk_full", f"The vault's disk has {free / 1e9:.1f} GB free. This model needs "
-                                       f"{needed / 1e9:.1f} GB, and {SPARE / 1e9:.0f} GB should stay free.")
+            raise Refused("disk_full", f"The vault's disk has {_size(free)} free. This model needs {_size(needed)}, "
+                                       f"and {_size(SPARE)} should stay free.")
 
     # -- the add itself ----------------------------------------------------------------
 
@@ -421,7 +375,13 @@ class Adder:
         undo = _Undo(self.places)
 
         async def take_back(state: str, message: str) -> None:
-            job.end(state, message + await self._on_thread(undo.run))
+            ours = undo.entry
+            message = await self._on_thread(partial(undo.run, message))
+            if ours:
+                job.stored = undo.entry
+            elif job.stored:
+                message += " Its files are still in your vault, as before."
+            job.end(state, message)
 
         try:
             model_id = await self._on_thread(partial(self._store, job, plan, undo))
@@ -436,18 +396,22 @@ class Adder:
                     return job.end("done", "")
                 raise vault.Stopped
         except vault.Stopped:
-            return await take_back("cancelled", "Nothing was added.")
+            return await take_back("cancelled", f"Adding {job.label} was cancelled.")
         except Exception as exc:
-            return await take_back("failed", _reason(exc, plan.pick.name))
+            return await take_back("failed", f"{job.label} was not added. {_reason(exc, plan.pick.name)}")
         job.restarting = True
         job.message = "Starting the model server with the new model."
         try:
             await self.engine.change_models(catalog)
-        except Exception as exc:
-            if not isinstance(exc, ServerError):
-                _log(exc)
+        except ModelsNotChanged as exc:
+            why = f"Details are in {exc.log}." if exc.log else str(exc)
+            then = ("Your other models still work. Start the app again to use the new one." if exc.works else
+                    "Start the app again.")
             return job.end("failed", f"{job.label} is in your vault, but the model server did not start with it. "
-                                     f"Details are in llama-swap.log. {await self._what_works()}")
+                                     f"{why} {then}")
+        except Exception as exc:        # or the add would never end
+            _log(exc)
+            return job.end("failed", f"{job.label} is in your vault. {WENT_WRONG} Start it again.")
         job.model_id = model_id
         job.end("done", f"{job.label} is ready to choose.")
 
@@ -460,13 +424,6 @@ class Adder:
             job.waiting = None
         return not job.stop.is_set()
 
-    async def _what_works(self) -> str:
-        try:
-            await self.engine.server.loaded()
-        except ServerError:
-            return "Start the app again."
-        return "Your other models still work. Start the app again to use the new one."
-
     def _store(self, job: _Job, plan: _Plan, undo: _Undo) -> str:
         """The files, the card, then the pick. Returns the card's id. On the add's own thread."""
         places, pick, watch = self.places, plan.pick, job.watch
@@ -474,23 +431,23 @@ class Adder:
         def hash_of(rel: str) -> str:
             return vault.sha256_of(Path(pick.path) / rel, watch) if pick.path else plan.hashes.get(rel, "")
 
-        vault.check_not_picked(places.picks, pick.name)
         try:
             pick, stored = vault.settle_pick(places.vault_dir, pick, plan.files, hash_of)
         except vault.VaultError:
-            raise _Failed(_other_files(pick.name)) from None
+            raise _Failed(other_files(pick.name)) from None
+        job.stored, undo.name = stored, pick.name
         if not stored:
+            undo.look(pick.name, plan.file)
             self._refuse_other_content(pick.name, plan.files, hash_of, watch)
             undo.expect(pick.name, plan.files)
             job.counts.clear()
-            self._store_files(pick, watch)
-            undo.entry = True
+            self._store_files(pick, plan.files, watch)
+            job.stored = undo.entry = True
             vault.record_why(places.vault_dir, pick)
-        undo.name = pick.name
         files = vault.read_manifest(places.vault_dir)["models"][pick.name]["files"]
         file = vault.spelled(plan.file, files)
         # Only now can a download be opened: its name and its repo said nothing against it.
-        _, problem = _read_inside(vault.model_dir(places.vault_dir, pick.name) / file)
+        _, problem = read_inside(vault.model_dir(places.vault_dir, pick.name) / file)
         if problem != "":
             raise _Failed(problem or NO_CHAT)
         watch(job.state, 0)
@@ -499,25 +456,32 @@ class Adder:
         if drafted.text:
             undo.card = (drafted.path, drafted.text)
         if not drafted.served:
-            raise _Failed(_clean(drafted.message, 400))
+            raise _Failed(clean(drafted.message, 400))
         watch(job.state, 0)
         undo.pick = vault.append_pick(places.picks, pick)
         return drafted.path.stem
 
-    def _store_files(self, pick: vault.Pick, watch: vault.Watch) -> None:
+    def _store_files(self, pick: vault.Pick, files: list[tuple[str, int]], watch: vault.Watch) -> None:
         run_log = RunLog(self.places.runs_dir, task=f"vault add into {self.places.vault_dir}")
         if pick.source == "import":
             result = vault.import_local(self.places.vault_dir, pick.path, pick.name, run_log, license_=pick.license,
-                                        include=pick.include, watch=watch)
+                                        files=[rel for rel, _ in files], watch=watch)
         else:
             result = vault.add(self.places.vault_dir, pick.name, run_log, revision=pick.revision,
-                               include=pick.include, transport=self._transport, watch=watch)
+                               include=pick.include, transport=self._transport, watch=watch, overwrite=False)
+        if taken := next((check.path for check in result.files if check.outcome == "in_the_way"), None):
+            raise _Failed(self._in_the_way(pick.name, taken))
         if not result.ok:
             raise _Failed(_why_not_stored(result))
 
+    def _in_the_way(self, name: str, rel: str) -> str:
+        return (f"{vault.model_dir(self.places.vault_dir, name) / rel} is there already with other content, and the "
+                "vault did not put it there. Move it away first.")
+
     def _refuse_other_content(self, name: str, files: list[tuple[str, int]], hash_of: Callable[[str], str],
                               watch: vault.Watch) -> None:
-        """A file the manifest does not know may be Van's own. The same content is what a killed run left."""
+        """A file the manifest does not know may be Van's own. The same content is what a killed run left. Without
+        a hash only the size is compared here, and the content after the download."""
         folder = vault.model_dir(self.places.vault_dir, name)
         for rel, size in files:
             path = folder / rel
@@ -527,8 +491,7 @@ class Adder:
             if same and (wanted := hash_of(rel)):
                 same = vault.sha256_of(path, watch) == wanted
             if not same:
-                raise _Failed(f"{path} is there already with other content, and the vault did not put it there. "
-                              "Move it away first.")
+                raise _Failed(self._in_the_way(name, rel))
 
     # -- small things ------------------------------------------------------------------
 
@@ -578,153 +541,11 @@ class Adder:
         return future
 
 
-@dataclass(frozen=True)
-class _Shelf:
-    """What the vault, vault.toml and the cards hold at one moment."""
-    models: dict
-    picked: set[str]
-    places: Places
-
-    @classmethod
-    def read(cls, places: Places) -> _Shelf:
-        return cls(vault.read_manifest(places.vault_dir)["models"],
-                   {pick.name.casefold() for pick in vault.load_picks(places.picks)}, places)
-
-    def problem(self, name: str, file: str, size: int) -> str:
-        """Why this file cannot be added under this name, or "". The vault keeps one entry per repo."""
-        cards = cards_for(self.places.cards_dir, name)
-        other = next(((path, named) for path, named in cards if named.casefold() != file.casefold()), None)
-        if key := vault.spelled(name, self.models):
-            files = self.models[key]["files"]
-            record = files.get(vault.spelled(file, files))
-            if record is None or record["bytes"] != size:
-                return _other_files(key)
-            if cards and not other:
-                return "It is in your vault already."
-        if other:
-            return (f"The card {other[0].name} in {self.places.cards_dir} already describes {name} with another "
-                    f"file, {_clean(other[1]) or 'none'}. The vault keeps one file per model.")
-        if name.casefold() in self.picked:
-            return f"{name} is in {self.places.picks.name} already. Run: python -m assistant vault sync"
-        return ""
-
-
-def _other_files(name: str) -> str:
-    return f"The vault already holds another version of {name}, and keeps one per model."
-
-
-def _read_inside(path: Path) -> tuple[str, str | None]:
-    """The license a GGUF states and why it is no chat model. None: it is only a part of one. The file is
-    untrusted, so nothing in it is taken as it is."""
-    try:
-        meta = vault.gguf_metadata(path, ("general.architecture", "general.license", "tokenizer.chat_template",
-                                          "split.count", "*.pooling_type"))
-    except (vault.VaultError, OSError, struct.error):
-        return "", DAMAGED
-    kind, template = meta.get("general.architecture"), meta.get("tokenizer.chat_template", "")
-    stated = meta.get("general.license")
-    license_ = _clean(stated, MAX_LICENSE) if isinstance(stated, str) else ""
-    if not isinstance(kind, str) or not isinstance(template, str):
-        return license_, DAMAGED
-    if kind == "clip":
-        return license_, None
-    if _number(meta.get("split.count")) > 1:
-        return license_, SPLIT
-    if kind in NO_CHAT_KINDS or any(key.endswith(".pooling_type") and _number(value) for key, value in meta.items()):
-        return license_, NO_CHAT
-    if vault.template_flags(template):
-        return license_, "Its chat template reaches for Python internals, which can run code. The vault refuses it."
-    return license_, ""
-
-
-def _number(raw: object) -> int:
-    return int.from_bytes(raw, "little") if isinstance(raw, bytes) else 0
-
-
-def _is_offered(file: str) -> bool:
-    """A GGUF that is a model: no vision part or draft head, and of a split one only the first part."""
-    name = PurePosixPath(file).name
-    part = SPLIT_RE.search(name)
-    return (name.lower().endswith(".gguf") and not is_side_model(name) and "mmproj" not in name.lower()
-            and not name.lower().startswith("mtp-") and (part is None or int(part[1]) == 1))
-
-
-def _name_problem(file: str, vault_name: str) -> str:
-    if SPLIT_RE.search(file):
-        return SPLIT
-    # A card takes no other name, and Windows reads some characters as a folder, a stream or a pattern.
-    if not is_gguf_name(file) or set(file) & set('<>:|?*') or not vault_name:
-        return BAD_NAME if file.endswith(".gguf") else "Its name has to end in .gguf, in small letters."
-    return ""
-
-
-def _hub_problem(preview: vault.Preview, repo: str, file: str, size: int, shelf: _Shelf) -> str:
-    if "/" in file and not SPLIT_RE.search(file):
-        return "It is in a subfolder of the repo, and the chat takes only files at the top."
-    if problem := _name_problem(PurePosixPath(file).name, repo):
-        return problem
-    if preview.task in NO_CHAT_TASKS:
-        return NO_CHAT
-    if file not in preview.hashes or not size:
-        return "Hugging Face gives no checksum or size for it, so it could not be checked."
-    return shelf.problem(repo, file, size)
-
-
-def _repo_name(text: str) -> str:
-    """publisher/repo from what was typed: that name, or an address on huggingface.co."""
-    text = text.strip()
-    if re.match(r"(https?://)?(www\.)?huggingface\.co/", text, re.IGNORECASE):
-        try:
-            path = urlsplit(text if "://" in text else f"https://{text}").path
-        except ValueError:
-            path = ""
-        text = "/".join(path.strip("/").split("/")[:2])
-        if text.split("/")[0] in ("datasets", "spaces", "collections", "docs", "papers"):
-            raise Refused("bad_repo", "That address is not a model's. " + BAD_REPO)
-    if not _is_vault_name(text):
-        raise Refused("bad_repo", BAD_REPO)
-    return text
-
-
-def _is_vault_name(name: str) -> bool:
-    """Narrower than VAULT_RE: each part must also be a folder name that means itself on Windows."""
-    return bool(VAULT_RE.fullmatch(name)) and all(
-        len(part) <= 96 and part.strip(".") == part and not WINDOWS_NAMES.fullmatch(part) for part in name.split("/"))
-
-
-def _local_name(rel: Path) -> str:
-    """What the vault files a found GGUF under: its <publisher>/<repo> folders, or "local/" and its own name."""
-    if len(rel.parts) == 3 and _is_vault_name("/".join(rel.parts[:2])):
-        return "/".join(rel.parts[:2])
-    name = "local/" + re.sub(r"[^A-Za-z0-9._-]+", "-", rel.stem)[:96].strip(".-")
-    return name if _is_vault_name(name) else ""
-
-
-def _is_inside(path: Path, root: Path) -> bool:
-    return path.resolve().is_relative_to(root)
-
-
-def _like(path: Path) -> tuple[str, int]:
-    """A copy of a file has the same. Comparing content would read 10 GB for each."""
-    return path.name.casefold(), path.stat().st_size
-
-
-def _shown(folder: Path) -> str:
-    return "" if folder == Path(".") else _clean(folder.as_posix(), 300)
-
-
-def _free_label(file: str, taken: set[str]) -> str:
-    label = suggest_label(file)
-    quant = QUANT_RE.search(file[:-len(".gguf")])
-    return f"{label[:MAX_LABEL - 12]} {quant[1]}"[:MAX_LABEL] if label.casefold() in taken and quant else label
-
-
-def _fits(size: int, memory: int | None) -> bool | None:
-    return None if memory is None else size <= memory
-
-
-def _clean(text: object, limit: int = 100) -> str:
-    return vault.printable(" ".join(str(text).split()))[:limit].strip()
+def _size(count: int) -> str:
+    """As the page shows sizes: 1 GB is 1024^3 bytes."""
+    if count < 2**20:
+        return "under 1 MB"
+    return f"{count / 2**30:.1f} GB" if count >= 2**30 else f"{count / 2**20:.0f} MB"
 
 
 def _typed(text: str, what: str, limit: int, needed: bool = True) -> str:
@@ -753,14 +574,14 @@ def _why_not_stored(result: vault.AddResult) -> str:
                 if check.outcome not in ("downloaded", "present", "imported", "skipped", "not_allowed")), None)
     if bad is None:
         return "There was no model file to store."
-    file = _clean(bad.path)
+    file = clean(bad.path)
     if bad.outcome in ("hash_mismatch", "size_mismatch"):
         return f"{file} did not arrive as Hugging Face describes it, so it was thrown away. Try again."
     if bad.outcome == "error":
         return "The connection to Hugging Face broke off. Try again."
     if bad.outcome.startswith("http_"):
         return f"Hugging Face did not give {file} (HTTP {bad.outcome.removeprefix('http_')})."
-    return f"The vault refused {file}: {_clean(bad.detail, 200)}."
+    return f"The vault refused {file}: {clean(bad.detail, 200)}."
 
 
 def _reason(exc: Exception, name: str) -> str:
@@ -775,12 +596,12 @@ def _reason(exc: Exception, name: str) -> str:
             return f"Hugging Face has a problem now (HTTP {exc.status}). Try again later."
         return "Hugging Face could not be reached. Check the internet connection."
     if isinstance(exc, (vault.VaultError, CardError)):
-        return _clean(exc, 300).rstrip(".") + "."
+        return clean(exc, 300).rstrip(".") + "."
     if isinstance(exc, OSError):
         if exc.errno == errno.ENOSPC:
             return "The disk is full."
-        where = f" ({_clean(exc.filename, 200)})" if exc.filename else ""
-        return f"A file could not be read or written{where}: {_clean(exc.strerror or 'no reason given')}."
+        where = f" ({clean(exc.filename, 200)})" if exc.filename else ""
+        return f"A file could not be read or written{where}: {clean(exc.strerror or 'no reason given')}."
     if isinstance(exc, (struct.error, ValueError, KeyError, TypeError, AttributeError)):
         _log(exc)
         return "The answer or the file could not be read."

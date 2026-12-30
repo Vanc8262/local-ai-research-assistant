@@ -28,7 +28,7 @@
 - `POST /api/models/look` `{"repo"}` (a name `publisher/repo` or a huggingface.co address) -> `{"repo", "revision", "license", "files": [{"file", "bytes", "label", "fits", "problem"}]}`, GGUF weights only.
 - `POST /api/models/add` `{"source": "pc", "id", "label", "why", "license"}` or `{"source": "hub", "repo", "revision", "file", "label", "why"}` -> 202. One at a time: a second is 409 `adding`.
 - `POST /api/models/add/cancel` -> 202. `POST /api/models/add/dismiss` -> 204, clears a finished or failed one.
-- `GET /api/status` gains `"adding": null | {"label", "state", "done_bytes", "total_bytes", "message", "model_id"}`, with `state` one of `copying`, `downloading`, `checking`, `starting`, `done`, `failed`, `cancelled`. `model_id` is set when `done`.
+- `GET /api/status` gains `"adding": null | {"label", "state", "done_bytes", "total_bytes", "message", "model_id", "can_cancel", "stored"}`, with `state` one of `copying`, `downloading`, `checking`, `starting`, `done`, `failed`, `cancelled`. `model_id` is set when `done`. `can_cancel` is true until the restart begins, also while the add waits for a reply (`starting`). `stored` says whether the model is in the vault, whatever the state. A failed or cancelled add's `message` names the model and stands alone.
 - Refusals are 409 `{"code", "message"}` with a sentence Van can act on.
 
 ### Task 1 and 3: the page (`chat_ui/`), one builder
@@ -44,7 +44,7 @@
 2. An import stores only the chosen GGUF and the side files next to it, not other quants in the folder: `import_local`, `preview_folder` and `Pick` accept `include` for imports too. A file split in parts is refused with a reason.
 3. The work runs off the event loop, with real byte progress, and can be cancelled. The pick goes into `vault.toml` only after the files are stored; a failed or cancelled add leaves no partial files, no pick and no card. Check free disk space first (`shutil.disk_usage`), with 5 GB to spare.
 4. When stored: read the catalog again and restart the model server with it, only while no load or reply runs (wait for them), without losing chats. Loading and sending meanwhile are refused with a plain sentence.
-5. Nothing typed in the dialog goes to a log beyond what the vault's own run log records today. A closing app cancels an add and exits promptly.
+5. Nothing typed in the dialog goes to a log beyond what the vault's own run log records today. A closing app cancels an add and exits promptly. An add that only waits for a reply or a load to end is stored by then: closing keeps the model, and the next start offers it.
 6. README and `vault.py`/`vault.toml` wording: the new rule on picks, and that Hugging Face is contacted for this only.
 
 ### Task 4: the shortcut
