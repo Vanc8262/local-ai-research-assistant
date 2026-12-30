@@ -146,7 +146,8 @@ def test_config_one_entry_per_model(dirs):
     config = server_config(catalog.models, ChatSettings())
     assert config.count("cmd: |") == 2
     for line in ('captureBuffer: 0', 'startPort: 10101', '- "${env.LLAMA_API_KEY}"',
-                 '- "http://127.0.0.1:8770"'):
+                 '- "http://127.0.0.1:8770"',
+                 'logToStdout: "proxy,upstream"'):
         assert line in config
     assert "--reasoning" not in config and "--temp" not in config   # sent with each message
     assert "-ngl 99 -lm none -cram 0 -np 1 -kvu -fa auto -t 4 --no-mmproj" in config   # the timed flags

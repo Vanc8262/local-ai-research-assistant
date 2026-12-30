@@ -254,6 +254,79 @@ def test_delete_removes_the_text_from_the_file(path):
     assert b"kept-question" in file_bytes(path)
 
 
+def test_delete_says_when_the_text_could_not_be_cleared(store, path):
+    chat = store.create_chat()
+    turn(store, chat["id"])
+    store._db.execute("PRAGMA busy_timeout = 0")
+    reader = sqlite3.connect(path, isolation_level=None)       # holds an old view of the file
+    reader.execute("BEGIN")
+    reader.execute("SELECT * FROM messages").fetchall()
+    with pytest.raises(StoreError):
+        store.delete_chat(chat["id"])
+    reader.close()
+
+
+class NoVacuum:
+    """The store's connection, on a disk too full to rebuild the file."""
+
+    def __init__(self, db):
+        self.db = db
+
+    def execute(self, sql, *args):
+        if sql == "VACUUM":
+            raise sqlite3.OperationalError("database or disk is full")
+        return self.db.execute(sql, *args)
+
+    def __getattr__(self, name):
+        return getattr(self.db, name)
+
+
+@pytest.mark.parametrize("log_is_busy", [False, True])
+def test_a_failed_vacuum_keeps_its_own_error(store, path, log_is_busy):
+    chat = store.create_chat()
+    turn(store, chat["id"])
+    store._db.execute("PRAGMA busy_timeout = 0")
+    reader = sqlite3.connect(path, isolation_level=None)
+    if log_is_busy:                        # the checkpoint fails too, and says so on top
+        reader.execute("BEGIN")
+        reader.execute("SELECT * FROM messages").fetchall()
+    store._db = NoVacuum(store._db)
+    with pytest.raises(StoreError if log_is_busy else sqlite3.OperationalError) as failure:
+        store.delete_chat(chat["id"])
+    reader.close()
+    error = failure.value.__context__ if log_is_busy else failure.value
+    assert str(error) == "database or disk is full"
+
+
+def test_opening_empties_the_log_left_behind(path):
+    first = Store(path)
+    turn(first, first.create_chat()["id"])
+    log = path.parent / (path.name + "-wal")
+    assert log.stat().st_size > 0
+    second = Store(path)                    # the first never closed, as after a crash
+    assert log.stat().st_size == 0
+    second.close()
+    first.close()
+
+
+def test_a_failed_write_keeps_its_own_error(store):
+    with pytest.raises(KeyError):
+        with store._transaction():
+            store._db.execute("ROLLBACK")   # as SQLite itself does on some errors, such as a full disk
+            raise KeyError("the real error")
+
+
+@pytest.mark.parametrize("mark", ["cloud", "x", None])
+def test_every_reply_is_marked_local(store, mark):
+    chat = store.create_chat()
+    with pytest.raises(ValueError):
+        turn(store, chat["id"], mark=mark)
+    _, reply = turn(store, chat["id"])
+    with pytest.raises(ValueError):
+        store.add_retry(reply["id"], reply_of(mark=mark), "r2")
+    assert reply["mark"] == "local" and len(store.get_chat(chat["id"])["messages"]) == 2
+
+
 def test_last_used_is_the_newest_answer_of_each_model(store):
     assert store.last_used() == {}
     chat = store.create_chat()

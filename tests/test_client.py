@@ -1,9 +1,12 @@
+import asyncio
 import json
 
+import anyio
 import httpx
+import pytest
 
 import fake_model
-from assistant.client import ChatClient, assistant_message
+from assistant.client import AsyncChatClient, ChatClient, ChatResult, Delta, assistant_message
 
 
 def client_for(handler):
@@ -183,3 +186,181 @@ def test_draft_counts_stay_none_without_timings():
     result = client_for(lambda r: httpx.Response(200, content=fake_model.sse({"content": "x"}))).chat("m", [])
     assert result.draft_n is None and result.draft_n_accepted is None
     assert result.timing()["draft_n"] is None
+
+
+@pytest.mark.parametrize("payload", ["7", "null", '"text"', "[1]"])
+def test_chat_raises_on_a_chunk_that_is_not_an_object(payload):
+    with pytest.raises(AttributeError):                 # frozen: the benchmark runs on this behaviour
+        client_for(stream(payload, "[DONE]")).chat("m", [])
+
+
+def test_chat_request_keys_keep_their_order():
+    seen = []
+
+    def handler(request):
+        seen.append(list(json.loads(request.content)))
+        return httpx.Response(200, content=fake_model.sse({"content": "ok"}))
+
+    client_for(handler).chat("m", [], seed=1, tools=[{"type": "function"}], extra_body={"top_k": 1})
+    assert seen == [["model", "messages", "temperature", "max_tokens", "stream", "stream_options",
+                     "seed", "tools", "top_k"]]
+
+
+# -- AsyncChatClient --------------------------------------------------------------
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+async def streamed(handler, extra_body=None):
+    client = AsyncChatClient("http://test/v1", "key", transport=httpx.MockTransport(handler))
+    result = ChatResult()
+    deltas = [d async for d in client.stream("m", [{"role": "user", "content": "hi"}], max_tokens=50,
+                                             extra_body=extra_body or {}, result=result)]
+    await client.close()
+    return deltas, result
+
+
+def joined(deltas):
+    return "".join(d.text for d in deltas), "".join(d.reasoning for d in deltas)
+
+
+@pytest.mark.anyio
+async def test_stream_sends_only_what_it_is_given():
+    seen = []
+
+    def handler(request):
+        seen.append((json.loads(request.content), request.headers["authorization"]))
+        return httpx.Response(200, content=fake_model.sse({"content": "ok"}))
+
+    await streamed(handler)
+    await streamed(handler, {"temperature": 1.0, "top_k": 20})
+    (plain, auth), (extra, _) = seen
+    assert set(plain) == {"model", "messages", "max_tokens", "stream", "stream_options"}
+    assert plain["stream"] is True and plain["stream_options"] == {"include_usage": True} and auth == "Bearer key"
+    assert (extra["temperature"], extra["top_k"]) == (1.0, 20)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("size", [1, 2, 3, 5, 100])
+async def test_inline_think_tags_go_to_reasoning(size):
+    raw = "<think>a < b</thin></think>\n\nif x<3: <thing></th"
+    pieces = [raw[i:i + size] for i in range(0, len(raw), size)]
+    deltas, result = await streamed(stream(*[delta(content=p) for p in pieces], "[DONE]"))
+    assert joined(deltas) == ("if x<3: <thing></th", "a < b</thin>")
+    assert (result.content, result.reasoning) == ("if x<3: <thing></th", "a < b</thin>")
+
+
+@pytest.mark.anyio
+async def test_only_a_possible_tag_start_is_held_back():
+    deltas, _ = await streamed(stream(delta(content="<thi"), delta(content="s> two <"), "[DONE]"))
+    assert deltas == [Delta("<this> two <")]
+    deltas, _ = await streamed(stream(delta(content="<think>a </thi"), delta(content="s> b"), "[DONE]"))
+    assert deltas == [Delta(reasoning="a "), Delta(reasoning="</this> b")]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("size", [1, 2, 3, 7, 100])
+@pytest.mark.parametrize("lead, thought", [("", ""), ("<think>hm</think>\n\n", "hm")])
+async def test_a_tag_the_answer_talks_about_stays_in_the_answer(size, lead, thought):
+    said = "The `<think>` tag marks reasoning."
+    raw = lead + said
+    pieces = [raw[i:i + size] for i in range(0, len(raw), size)]
+    deltas, result = await streamed(stream(*[delta(content=p) for p in pieces], "[DONE]"))
+    assert joined(deltas) == (said, thought)
+    assert (result.content, result.reasoning) == (said, thought)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("bad", [{"choices": ["x"]}, {"choices": 5}, {"choices": [{"delta": "x"}]},
+                                 {"choices": [{"delta": {"content": 5}}]}, {"usage": "x"}])
+async def test_unreadable_chunk_keeps_the_text_so_far(bad):
+    deltas, result = await streamed(stream(delta(content="so far <"), bad, delta(content="no"), "[DONE]"))
+    assert result.content == joined(deltas)[0] == "so far <"
+    assert result.error == "the model server sent something unreadable"
+
+
+class Pieces(httpx.AsyncByteStream):
+    def __init__(self, data, size):
+        self.data, self.size = data, size
+
+    async def __aiter__(self):
+        for i in range(0, len(self.data), self.size):
+            yield self.data[i:i + self.size]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("size", [1, 3, 1000])
+@pytest.mark.parametrize("end", ["\n", "\r\n"])
+async def test_lines_are_split_on_newlines_only(size, end):
+    said = "a\u2028b\u2029c\x85d é 🙂"
+    events = [json.dumps(delta(content=said), ensure_ascii=False), "[DONE]"]
+    body = "".join(f"data: {e}{end}{end}" for e in events).encode()
+    deltas, result = await streamed(lambda r: httpx.Response(200, stream=Pieces(body, size)))
+    assert result.content == joined(deltas)[0] == said and result.error is None
+
+
+@pytest.mark.anyio
+async def test_reply_cut_off_while_thinking_is_all_reasoning():
+    deltas, result = await streamed(stream(delta(content="<think>half a thou</thi"), "[DONE]"))
+    assert joined(deltas) == ("", "half a thou</thi") and result.content == ""
+
+
+@pytest.mark.anyio
+async def test_stream_that_ends_early_is_an_error():
+    deltas, result = await streamed(stream(delta(content="half")))
+    assert joined(deltas)[0] == "half" and result.error == "the connection closed early"
+    finished = {"choices": [{"index": 0, "delta": {"content": "x"}, "finish_reason": "stop"}]}
+    assert (await streamed(stream(finished)))[1].error is None
+    assert (await streamed(stream(delta(content="x"), "[DONE]")))[1].error is None
+
+
+@pytest.mark.anyio
+async def test_stream_errors_carry_no_server_text():
+    _, result = await streamed(lambda r: httpx.Response(500, text="secret prompt"))
+    assert result.error == "HTTP 500" and result.completion_tokens is None
+
+    def refuse(request):
+        raise httpx.ConnectError("secret")
+    assert (await streamed(refuse))[1].error == "ConnectError"
+
+    deltas, result = await streamed(stream("not json", "7", delta(content="a"),
+                                           {"error": {"message": "secret"}}, delta(content="b"), "[DONE]"))
+    assert joined(deltas)[0] == "a" and result.content == "a"
+    assert result.error == "the model server reported an error"
+
+
+class Stalled(httpx.AsyncByteStream):
+    """One piece of an answer, then silence, as from a model that is still writing."""
+
+    closed = False
+
+    async def __aiter__(self):
+        yield f"data: {json.dumps(delta(content='first'))}\n\n".encode()
+        await anyio.sleep_forever()
+
+    async def aclose(self):
+        self.closed = True
+
+
+@pytest.mark.anyio
+async def test_cancelling_the_stream_closes_the_response():
+    body, got = Stalled(), asyncio.Event()
+    client = AsyncChatClient("http://test/v1", transport=httpx.MockTransport(
+        lambda r: httpx.Response(200, stream=body)))
+    result = ChatResult()
+
+    async def read():
+        async for _ in client.stream("m", [], max_tokens=5, extra_body={}, result=result):
+            got.set()
+
+    task = asyncio.create_task(read())
+    with anyio.fail_after(2):
+        await got.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    assert body.closed and result.content == "first" and result.total_s > 0
+    await client.close()

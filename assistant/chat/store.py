@@ -55,7 +55,7 @@ COMMIT;
 
 
 class StoreError(RuntimeError):
-    """The database cannot be used by this version of the app."""
+    """The database cannot do what was asked of it."""
 
 
 class Store:
@@ -76,6 +76,7 @@ class Store:
         if version == 0:
             self._db.executescript(SCHEMA)
         self._recover()
+        self._checkpoint()          # a delete cut short may have left text in the log; busy here can wait
 
     def close(self) -> None:
         self._db.close()
@@ -112,8 +113,12 @@ class Store:
     def delete_chat(self, chat_id: str) -> None:
         self._db.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
         # The write-ahead log still holds the text: rebuild the file, then empty the log.
-        self._db.execute("VACUUM")
-        self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+        try:
+            self._db.execute("VACUUM")
+        finally:
+            if not self._checkpoint():
+                raise StoreError("The chat is deleted, but its text could not yet be cleared from disk"
+                                 " because the database is in use. Restart the app to finish.")
 
     # Messages
 
@@ -247,6 +252,10 @@ class Store:
 
     # Inside
 
+    def _checkpoint(self) -> bool:
+        """Copy the write-ahead log into the file and empty it. False if another connection is in the way."""
+        return not self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
+
     def _recover(self) -> None:
         """A reply still running when the file was last closed will never finish: keep what it said."""
         marks = ", ".join("?" * len(RUNNING))
@@ -261,7 +270,8 @@ class Store:
             yield
             self._db.execute("COMMIT")
         except BaseException:
-            self._db.execute("ROLLBACK")
+            if self._db.in_transaction:     # SQLite may have rolled back already; keep the first error
+                self._db.execute("ROLLBACK")
             raise
 
     def _now(self) -> str:
@@ -296,11 +306,13 @@ class Store:
     def _check_new_reply(self, reply: dict, request_id: str) -> None:
         if unknown := set(reply) - REPLY_COLUMNS:
             raise ValueError(f"a reply cannot set {sorted(unknown)}")
+        if reply.get("mark", "local") != "local":
+            raise ValueError("every message is marked local for now")
         if self._db.execute("SELECT 1 FROM messages WHERE request_id = ?", (request_id,)).fetchone():
             raise ValueError("this request was already saved")
 
     def _insert_reply(self, chat_id: str, parent_id: str, reply: dict, request_id: str) -> str:
-        columns = {"mark": "local", **reply, "thinking": bool(reply.get("thinking")),
+        columns = {**reply, "mark": "local", "thinking": bool(reply.get("thinking")),
                    "settings": json.dumps(reply.get("settings") or {})}
         return self._insert_message(chat_id, parent_id, "assistant", state="waiting", request_id=request_id,
                                     **columns)

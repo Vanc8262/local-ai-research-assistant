@@ -97,6 +97,8 @@ def server_config(models: dict[str, ChatModel], chat: ChatSettings) -> str:
         "healthCheckTimeout: 300",
         f"startPort: {chat.first_model_port}",
         "captureBuffer: 0",             # llama-swap otherwise keeps recent prompts and replies in memory
+        # A failed load's reason comes from llama-server's own output, so its log has to be kept.
+        'logToStdout: "proxy,upstream"',
         "apiKeys:",
         '  - "${env.LLAMA_API_KEY}"',
         "security:",
