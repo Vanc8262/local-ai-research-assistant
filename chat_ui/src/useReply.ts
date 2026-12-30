@@ -53,3 +53,19 @@ export function useReply(id: string | null, handlers: Handlers): Live | null {
 
   return live?.id === id ? live : null;
 }
+
+/** Waits for the end of older replies that the chat still calls unfinished. The app runs one reply at a time, so
+ * nothing writes these any more: their end could not be saved, and asking for it makes the app try again.
+ */
+export function useOldEnds(ids: string[], onEnd: (message: Message) => void) {
+  const latest = useRef(onEnd);
+  useEffect(() => { latest.current = onEnd; });
+  const joined = ids.join(" ");
+  useEffect(() => {
+    const leaving = new AbortController();
+    for (const id of joined.split(" ").filter(Boolean)) {
+      followMessage(id, ({ kind, data }) => { if (kind === "end") latest.current(JSON.parse(data)); }, leaving.signal);
+    }
+    return () => leaving.abort();
+  }, [joined]);
+}

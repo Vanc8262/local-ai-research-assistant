@@ -128,6 +128,8 @@ class Engine:
             if parent["chat_id"] != chat_id:
                 raise KeyError(parent_id)
             if parent["state"] in RUNNING:
+                parent = path[-1] = self._settled(parent_id)
+            if parent["state"] in RUNNING:
                 self._refuse_if_answering()         # it says what to wait for
             answered = parent["role"] == "assistant" and parent["state"] in FINISHED
             if not answered or not parent["content"].strip():
@@ -148,6 +150,8 @@ class Engine:
         *path, old = self._path_to(message_id)
         if old["role"] != "assistant":
             raise KeyError(message_id)
+        if old["state"] in RUNNING:
+            self._settled(message_id)
         self._refuse_if_busy(model)
         self._refuse_if_too_long(path, model, think)
         reply = self.store.add_retry(message_id, _reply_columns(model, think), request_id)

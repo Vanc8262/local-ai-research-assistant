@@ -32,16 +32,21 @@ type Props = {
 
 /** Two answers to one question, beside each other, or below each other in a narrow window. */
 export function SideBySide({ answers, labelOf, estimate, busy, onContinue, onRetry }: Props) {
-  const second = useRef<HTMLElement>(null);
-  const secondId = answers[1].id;
+  const sides = useRef<HTMLDivElement>(null);
+  const before = useRef<string[]>([]);
+  const ids = answers.map(({ id }) => id);
   useEffect(() => { // the pressed button is gone, and in a narrow window the new answer is further down
-    second.current?.focus({ preventScroll: true });
-    second.current?.scrollIntoView?.({ block: "start" });
-  }, [secondId]);
+    const added = ids.filter((id) => !before.current.includes(id)).at(-1); // of two, the one compared with
+    before.current = ids;
+    if (added === undefined) return;
+    const side = sides.current?.children[ids.indexOf(added)] as HTMLElement | undefined;
+    side?.focus({ preventScroll: true });
+    side?.scrollIntoView?.({ block: "start" });
+  }, [ids.join(" ")]);
   return (
-    <div className="side-by-side">
-      {answers.map((message, index) => (
-        <section key={message.id} ref={index === 1 ? second : undefined} tabIndex={-1} className="side"
+    <div className="side-by-side" ref={sides}>
+      {answers.map((message) => (
+        <section key={message.id} tabIndex={-1} className="side"
           aria-label={labelOf(message.model)}>
           <h2 className="side-heading">{labelOf(message.model)}</h2>
           <Reply message={message} label={labelOf(message.model)} estimate={estimate}>

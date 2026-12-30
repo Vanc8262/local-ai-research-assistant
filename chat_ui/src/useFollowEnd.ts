@@ -9,6 +9,7 @@ const NEAR = 40;
  */
 export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject<HTMLElement | null>) {
   const following = useRef(true);
+  const goToEnd = useRef(() => {});
 
   useEffect(() => {
     const outer = area.current;
@@ -40,6 +41,7 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
       if ((event.target as Element).closest("summary")) following.current = false;
     }
 
+    goToEnd.current = follow;
     const sizes = new ResizeObserver(follow);
     sizes.observe(outer);
     sizes.observe(inner);
@@ -52,5 +54,8 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
     };
   }, [area, box]);
 
-  return useCallback((on: boolean) => { following.current = on; }, []);
+  return useCallback((on: boolean) => {
+    following.current = on;
+    if (on) goToEnd.current();
+  }, []);
 }

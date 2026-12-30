@@ -1,17 +1,19 @@
+import { isRunning } from "./states";
 import type { Message } from "./types";
 
 const MISSING = "not measured";
 
 /** Where an answer came from and what it took. */
 export function HowMade({ message, label }: { message: Message; label: string }) {
+  const measured = (text: string) => (isRunning(message) ? "Not finished yet" : text);
   const rows: [string, string][] = [
     ["Model", label],
     ["Ran on", "This PC"],
     ["Thinking", message.thinking ? "On" : "Off"],
-    ["Loading time", message.load_s === 0 ? "Already loaded" : seconds(message.load_s)],
-    ["Reading time", seconds(message.read_s)],
-    ["Total time", seconds(message.total_s)],
-    ["Tokens", tokens(message.prompt_tokens, message.completion_tokens)],
+    ["Loading time", measured(message.load_s === 0 ? "Already loaded" : seconds(message.load_s))],
+    ["Reading time", measured(seconds(message.read_s))],
+    ["Total time", measured(seconds(message.total_s))],
+    ["Tokens", measured(tokens(message.prompt_tokens, message.completion_tokens))],
     ["Requests sent out", "0"],
   ];
   return (

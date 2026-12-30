@@ -1,8 +1,7 @@
 import { type KeyboardEvent, useRef, useState } from "react";
 
-/** A text box that sends: Enter sends, Shift+Enter makes a new line, and a failed send keeps the text. */
-export function useDraft(start: string, canSend: boolean, onSend: (text: string) => Promise<boolean>) {
-  const [draft, setDraft] = useState(start);
+/** Sends what a text box holds: Enter sends, Shift+Enter makes a new line. Whoever keeps the text clears it. */
+export function useDraft(draft: string, canSend: boolean, onSend: (text: string) => Promise<unknown>) {
   const [sending, setSending] = useState(false);
   const busy = useRef(false); // set at once, so a second Enter in the same moment finds it
   const ready = canSend && draft.trim() !== "";
@@ -12,7 +11,7 @@ export function useDraft(start: string, canSend: boolean, onSend: (text: string)
     busy.current = true;
     setSending(true);
     try {
-      if (await onSend(draft)) setDraft("");
+      await onSend(draft);
     } finally {
       busy.current = false;
       setSending(false);
@@ -26,5 +25,6 @@ export function useDraft(start: string, canSend: boolean, onSend: (text: string)
     submit();
   }
 
-  return { draft, setDraft, sending, ready: ready && !sending, submit, onKeyDown };
+  // Ready also while it sends: a button that is switched off loses the keyboard's place.
+  return { sending, ready, submit, onKeyDown };
 }

@@ -3,10 +3,12 @@ import { ApiError, createChat, deleteChat, freeModel, loadModel, updateChat } fr
 import { ChatList } from "./ChatList";
 import { Conversation } from "./Conversation";
 import { ModelBar } from "./ModelBar";
-import type { Status } from "./types";
+import type { OpenChat, Status } from "./types";
 import { useChatList } from "./useChatList";
 import { useNarrow } from "./useNarrow";
+import { useOpenChat } from "./useOpenChat";
 import { useStatus } from "./useStatus";
+import { useUnsent } from "./useUnsent";
 
 export function App() {
   const { status, problem, refresh } = useStatus();
@@ -15,10 +17,12 @@ export function App() {
   const [note, setNote] = useState<{ text: string; failed: boolean } | null>(null); // about the last thing done here
   const [selected, setSelected] = useState<string | null>(null);
   const [think, setThink] = useState(false);
-  const [openId, setOpenId] = useOpenChat();
-  const starting = useRef(false);
+  const { id: openId, view, made, ...place } = useOpenChat();
+  const unsent = useUnsent();
+  const making = useRef<Promise<OpenChat> | null>(null);
   const main = useRef<HTMLElement>(null);
-  const toChat = useRef(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const toFocus = useRef<typeof main | typeof box | null>(null);
   const narrow = useNarrow();
 
   if (status && status !== known) setKnown(status);
@@ -47,35 +51,48 @@ export function App() {
   }
 
   function show(id: string) {
-    toChat.current = true;
+    toFocus.current = main;
     if (id === openId) goToChat();
-    else setOpenId(id);
+    else place.open(id);
   }
 
   function goToChat() {
-    if (toChat.current) main.current?.focus(); // in a narrow window the list is below the chat, so this also scrolls
-    toChat.current = false;
+    toFocus.current?.current?.focus(); // in a narrow window the list is below the chat, so this also scrolls
+    toFocus.current = null;
   }
-  useEffect(goToChat, [openId]); // once the new chat has taken the old one's place
+  useEffect(goToChat, [view]); // once the new chat has taken the old one's place
 
-  async function startChat() {
-    if (starting.current) return; // a double click makes one chat
-    starting.current = true;
-    try {
-      await attempt(async () => {
-        const chat = await createChat();
-        reloadChats();
-        show(chat.id);
-      });
-    } finally {
-      starting.current = false;
-    }
+  /** The start screen becomes the new chat. While one is being made, whoever asks gets that same one. */
+  function makeChat(): Promise<OpenChat> {
+    making.current ??= createChat().then((chat) => {
+      unsent.move(null, chat.id);
+      place.adopt(chat);
+      reloadChats();
+      return chat;
+    }).finally(() => { making.current = null; });
+    return making.current;
+  }
+
+  function startChat() {
+    toFocus.current = box; // so what is typed from now on goes into the new chat
+    if (openId === null) goToChat();
+    else place.leave();
+    return attempt(async () => {
+      try {
+        await makeChat();
+      } catch (error) {
+        if (box.current?.value) place.open(null); // stay with what was typed
+        else place.back();
+        throw error;
+      }
+    });
   }
 
   function remove(id: string) {
     attempt(async () => {
       const answer = await deleteChat(id);
-      if (id === openId) setOpenId(null);
+      unsent.forget(id);
+      if (id === openId) place.open(null);
       if (answer?.message) setNote({ text: answer.message, failed: false });
       await reloadChats();
     });
@@ -88,7 +105,8 @@ export function App() {
   }
 
   function gone(message: string) {
-    setOpenId(null);
+    unsent.move(openId, null);
+    place.open(null);
     setNote({ text: message, failed: true });
     reloadChats();
   }
@@ -119,9 +137,10 @@ export function App() {
       </header>
       <div className="app-columns">
         {!narrow && list}
-        <Conversation key={openId ?? "none"} chatId={openId} title={chats?.find((chat) => chat.id === openId)?.title}
-          status={known} offline={problem !== null} model={selected} think={think} main={main} onThink={setThink}
-          onNew={startChat} onChanged={changed} onOpen={setOpenId} onGone={gone} />
+        <Conversation key={view} chatId={openId} made={made} title={chats?.find((chat) => chat.id === openId)?.title}
+          status={known} offline={problem !== null} model={selected} think={think} main={main} box={box}
+          draft={unsent.of(openId)} onDraft={(text) => unsent.write(openId, text)} onSent={unsent.forget}
+          onThink={setThink} onNew={startChat} onMake={makeChat} onChanged={changed} onGone={gone} />
         {narrow && list}
       </div>
     </div>
@@ -134,20 +153,3 @@ function firstModel({ models, default_model }: Status): string | null {
     ?? models.find((model) => model.id === default_model) ?? models[0];
   return first?.id ?? null;
 }
-
-/** The open chat's id, kept in the address (#/chat/<id>) so a refresh comes back to it. */
-function useOpenChat(): [string | null, (id: string | null) => void] {
-  const [id, setId] = useState(chatInAddress);
-  useEffect(() => {
-    const follow = () => setId(chatInAddress());
-    window.addEventListener("hashchange", follow);
-    return () => window.removeEventListener("hashchange", follow);
-  }, []);
-  return [id, (next) => {
-    if (next) location.hash = `#/chat/${next}`;
-    else history.replaceState(null, "", location.pathname);
-    setId(next);
-  }];
-}
-
-const chatInAddress = () => /^#\/chat\/([\w-]+)$/.exec(location.hash)?.[1] ?? null;

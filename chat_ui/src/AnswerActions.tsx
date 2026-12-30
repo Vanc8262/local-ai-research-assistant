@@ -27,6 +27,7 @@ export function AnswerActions({ message, others, at, of, busy, hasAnswerFrom, on
     setPicking(null);
     setAsking(null);
   }
+  const retryButton = useRef<HTMLButtonElement>(null); // on another model
   const compareButton = useRef<HTMLButtonElement>(null);
   const whole = message.state === "done";
   const [only] = others;
@@ -39,9 +40,15 @@ export function AnswerActions({ message, others, at, of, busy, hasAnswerFrom, on
 
   function choose(what: "retry" | "compare", model: Model) {
     setPicking(null);
+    (what === "retry" ? retryButton : compareButton).current?.focus(); // the pressed one goes away, and it can be refused
     if (what === "retry") onRetry(model);
     else if (hasAnswerFrom(model)) onCompare(model);
     else setAsking(model);
+  }
+
+  function closeConfirm() {
+    setAsking(null);
+    compareButton.current?.focus();
   }
 
   const onOther = (what: "retry" | "compare") => (several ? toggle(what) : choose(what, only));
@@ -53,7 +60,8 @@ export function AnswerActions({ message, others, at, of, busy, hasAnswerFrom, on
         {message.content && <CopyButton key={message.id} text={message.content} />}
         <button type="button" className="button" disabled={busy} onClick={() => onRetry()}>Retry</button>
         {only && (
-          <button type="button" className="button" disabled={busy} {...listProps("retry")} onClick={() => onOther("retry")}>
+          <button type="button" className="button" ref={retryButton} disabled={busy} {...listProps("retry")}
+            onClick={() => onOther("retry")}>
             Retry on {several ? "another model" : only.label}
           </button>
         )}
@@ -72,8 +80,7 @@ export function AnswerActions({ message, others, at, of, busy, hasAnswerFrom, on
         </div>
       )}
       {asking && !busy && (
-        <CompareConfirm model={asking} onRun={() => { setAsking(null); onCompare(asking); }}
-          onCancel={() => { setAsking(null); compareButton.current?.focus(); }} />
+        <CompareConfirm model={asking} onRun={() => { closeConfirm(); onCompare(asking); }} onCancel={closeConfirm} />
       )}
     </>
   );

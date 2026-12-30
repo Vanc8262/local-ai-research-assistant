@@ -639,6 +639,33 @@ async def test_an_end_that_could_not_be_saved_is_saved_later(double, store, full
     assert store.path_to(reply["id"])[-1] == message
 
 
+async def left_unsaved(engine, store, text=""):
+    """An answer that ended, but is still unfinished in the store."""
+    reply = send(engine)["reply"]
+    await until(lambda: state_of(engine, reply["id"]) == "loading")
+    if text:
+        store.add_event(reply["id"], "text", {"text": text})
+    assert (await engine.stop(reply["id"]))["state"] == "loading"
+    return reply
+
+
+async def test_sending_below_an_answer_without_a_saved_end_saves_it_first(double, store, full_disk):
+    whole, empty = await left_unsaved(double, store, "so far"), await left_unsaved(double, store)
+    full_disk()
+    refused("needs_retry", "Retry the last answer first.", send, double, chat=empty["chat_id"], parent=empty["id"])
+    assert state_of(double, empty["id"]) == "interrupted"       # so the page offers Retry
+    sent = send(double, "and?", chat=whole["chat_id"], parent=whole["id"])
+    path = store.path_to(sent["reply"]["id"])
+    assert [(m["state"], m["content"]) for m in path[1:3]] == [("interrupted", "so far"), ("done", "and?")]
+
+
+async def test_retrying_an_answer_without_a_saved_end_saves_it_first(double, store, full_disk):
+    old = await left_unsaved(double, store, "so far")
+    full_disk()
+    reply = double.retry(old["id"], GEMMA, False, "again")
+    assert (state_of(double, old["id"]), reply["state"]) == ("interrupted", "waiting")
+
+
 async def test_cancelled_from_outside_still_finishes_the_message(double):
     reply = send(double)["reply"]
     await until(lambda: state_of(double, reply["id"]) == "loading")

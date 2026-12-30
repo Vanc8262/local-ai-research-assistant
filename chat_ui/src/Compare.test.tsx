@@ -70,6 +70,15 @@ test("an answer that ended early offers Retry, but no comparison", () => {
   expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
 });
 
+test("a side that is tried again takes the keyboard, also the first one", () => {
+  const props = { labelOf: (id: string | null) => `Model ${id}`, estimate: null, busy: false, onContinue: vi.fn(), onRetry: vi.fn() };
+  const b = message("b", "q", { model: "gemma" });
+  const { rerender } = render(<SideBySide answers={[message("a", "q"), b]} {...props} />);
+  expect(document.activeElement).toBe(screen.getByRole("region", { name: "Model gemma" }));
+  rerender(<SideBySide answers={[message("c", "q"), b]} {...props} />);
+  expect(document.activeElement).toBe(screen.getByRole("region", { name: "Model qwen" }));
+});
+
 test("each side can be continued, and one that failed can be tried again", () => {
   const answers = [message("a", "q"), message("b", "q", { model: "gemma", state: "error", error: "It broke.", content: "" })];
   const onContinue = vi.fn();

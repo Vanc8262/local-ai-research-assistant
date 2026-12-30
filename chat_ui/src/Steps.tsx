@@ -4,13 +4,13 @@ type Props = { kind: "Answer" | "Question"; at: number; of: number; onStep: (to:
 export function Steps({ kind, at, of, onStep }: Props) {
   if (of < 2) return null;
   const name = kind.toLowerCase();
+  // Not `disabled` at the first and last one: the button just pressed would lose the keyboard's place.
+  const step = (to: number) => ({ "aria-disabled": to < 0 || to >= of, onClick: () => { if (to >= 0 && to < of) onStep(to); } });
   return (
     <div className="steps">
-      <button type="button" className="button steps-button" aria-label={`Previous ${name}`} disabled={at === 0}
-        onClick={() => onStep(at - 1)}><Arrow path="M10 3 5 8l5 5" /></button>
+      <button type="button" className="button steps-button" aria-label={`Previous ${name}`} {...step(at - 1)}><Arrow path="M10 3 5 8l5 5" /></button>
       <span>{kind} {at + 1} of {of}</span>
-      <button type="button" className="button steps-button" aria-label={`Next ${name}`} disabled={at === of - 1}
-        onClick={() => onStep(at + 1)}><Arrow path="m6 3 5 5-5 5" /></button>
+      <button type="button" className="button steps-button" aria-label={`Next ${name}`} {...step(at + 1)}><Arrow path="m6 3 5 5-5 5" /></button>
     </div>
   );
 }

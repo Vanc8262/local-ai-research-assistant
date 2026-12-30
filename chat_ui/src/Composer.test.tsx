@@ -1,5 +1,5 @@
 import { act, cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
-import { type ComponentProps } from "react";
+import { type ComponentProps, useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Composer } from "./Composer";
 
@@ -8,11 +8,20 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function composer(changes: Partial<ComponentProps<typeof Composer>> = {}) {
+type Props = ComponentProps<typeof Composer>;
+
+/** Keeps the text, as the page does, which also clears it once it is sent. */
+function Kept(props: Omit<Props, "draft" | "onDraft">) {
+  const [draft, setDraft] = useState("");
+  return <Composer {...props} draft={draft} onDraft={setDraft}
+    onSend={async (text) => { if (await props.onSend(text)) setDraft(""); }} />;
+}
+
+function composer(changes: Partial<Props> = {}) {
   const calls = { onThink: vi.fn(), onSend: vi.fn(async (_text: string) => true), onStop: vi.fn() };
   const props = { label: "Qwen3.5 9B", think: false, answering: false, problem: null, ...calls, ...changes };
-  const { rerender } = render(<Composer {...props} />);
-  return { ...calls, again: (more: typeof changes) => rerender(<Composer {...props} {...more} />) };
+  const { rerender } = render(<Kept {...props} />);
+  return { ...calls, again: (more: typeof changes) => rerender(<Kept {...props} {...more} />) };
 }
 const box = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Ask Qwen3.5 9B" });
 const type = (value: string) => fireEvent.change(box(), { target: { value } });
@@ -84,6 +93,17 @@ test("a double click on Send does not stop the answer it started", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Stop" }));
   expect(onStop).not.toHaveBeenCalled();
   now.mockReturnValue(1_600);
+  fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+  expect(onStop).toHaveBeenCalledTimes(1);
+});
+
+test("Stop works at once after Enter, and after a second click has had its time", async () => {
+  const { onStop, again } = composer();
+  vi.spyOn(performance, "now").mockReturnValue(1_000);
+  type("Hello");
+  enter();
+  await settle();
+  again({ answering: true });
   fireEvent.click(screen.getByRole("button", { name: "Stop" }));
   expect(onStop).toHaveBeenCalledTimes(1);
 });

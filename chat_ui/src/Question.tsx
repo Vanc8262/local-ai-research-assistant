@@ -1,29 +1,33 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Steps } from "./Steps";
 import { useDraft } from "./useDraft";
+
+/** `say` gets why it was refused, or null. */
+type SendEdit = (text: string, say: (problem: string | null) => void) => Promise<boolean>;
 
 type Props = {
   text: string;
   at: number;
   of: number;
   busy: boolean;
+  blocked: string | null; // why no question can be sent, also when nothing is running
   onStep: (to: number) => void;
-  onEdit: (text: string) => Promise<boolean>;
+  onEdit: SendEdit;
 };
 
 /** One question. An edit asks it again beside this one, so nothing is overwritten. */
-export function Question({ text, at, of, busy, onStep, onEdit }: Props) {
+export function Question({ text, at, of, busy, blocked, onStep, onEdit }: Props) {
   const [editing, setEditing] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
 
-  function close() {
+  function cancel() {
     setEditing(false);
     requestAnimationFrame(() => editButton.current?.focus());
   }
 
-  if (editing) return <EditBox text={text} busy={busy} onCancel={close} onSend={async (changed) => {
-    const sent = await onEdit(changed);
-    if (sent) close();
+  if (editing) return <EditBox text={text} busy={busy} blocked={blocked} onCancel={cancel} onSend={async (changed, say) => {
+    const sent = await onEdit(changed, say);
+    if (sent) setEditing(false); // the new answer takes the keyboard's place
     return sent;
   }} />;
   return (
@@ -37,15 +41,21 @@ export function Question({ text, at, of, busy, onStep, onEdit }: Props) {
   );
 }
 
-type EditProps = { text: string; busy: boolean; onCancel: () => void; onSend: (text: string) => Promise<boolean> };
+type EditProps = { text: string; busy: boolean; blocked: string | null; onCancel: () => void; onSend: SendEdit };
 
-function EditBox({ text, busy, onCancel, onSend }: EditProps) {
-  const { draft, setDraft, sending, ready, submit, onKeyDown } = useDraft(text, !busy, onSend);
+function EditBox({ text, busy, blocked, onCancel, onSend }: EditProps) {
+  const [draft, setDraft] = useState(text);
+  const [problem, setProblem] = useState<string | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => field.current?.setSelectionRange(text.length, text.length), []); // a browser starts at the front
+  const { sending, ready, submit, onKeyDown } = useDraft(draft, !busy && blocked === null, (changed) => onSend(changed, setProblem));
   return (
     <div className="question" role="group" aria-label="Edit your question"
       onKeyDown={(event) => { if (event.key === "Escape" && !event.nativeEvent.isComposing) onCancel(); }}>
-      <textarea className="field box" aria-label="Your question" value={draft} readOnly={sending} autoFocus
-        onChange={(event) => setDraft(event.target.value)} onKeyDown={onKeyDown} />
+      <textarea className="field box" aria-label="Your question" ref={field} value={draft} readOnly={sending} autoFocus
+        onChange={(event) => { setDraft(event.target.value); setProblem(null); }} onKeyDown={onKeyDown} />
+      {problem && <p className="problem" role="alert">{problem}</p>}
+      {blocked && <p className="muted">{blocked}</p>}
       <div className="actions">
         <button type="button" className="button is-main" disabled={!ready} onClick={submit}>Send</button>
         <button type="button" className="button" onClick={onCancel}>Cancel</button>

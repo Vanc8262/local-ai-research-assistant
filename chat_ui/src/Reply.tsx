@@ -11,7 +11,7 @@ export function Reply({ message, label, estimate, children }: Props) {
   const note = running ? null : endNote(message);
   const text = usePaced(message.content, running);
   return (
-    <article className="reply" aria-label={`Answer from ${label}`}>
+    <article className="reply" id={`answer-${message.id}`} tabIndex={-1} aria-label={`Answer from ${label}`}>
       {message.reasoning && (
         <details className="thinking">
           <summary>Thinking</summary>

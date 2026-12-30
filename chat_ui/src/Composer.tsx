@@ -1,9 +1,11 @@
-import { type RefObject, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import { useDraft } from "./useDraft";
 
+export const NO_MODEL = "No model to ask";
 const DOUBLE_CLICK_MS = 500;
 
 type Props = {
+  draft: string;
   label: string | null; // the model that will answer, or null when there is none
   think: boolean | null; // null for a model that cannot
   answering: boolean;
@@ -11,26 +13,30 @@ type Props = {
   problem: string | null;
   focusFirst?: boolean;
   frame?: RefObject<HTMLDivElement | null>;
+  box?: RefObject<HTMLTextAreaElement | null>;
+  onDraft: (text: string) => void;
   onThink: (on: boolean) => void;
-  onSend: (text: string) => Promise<boolean>;
+  onSend: (text: string) => Promise<unknown>;
   onStop: () => void;
-  onTyping?: () => void;
 };
 
 /** The box at the bottom. While an answer is under way, Stop takes the place of Send. */
-export function Composer({ label, think, answering, waitingFor = null, problem, focusFirst, frame, onThink, onSend, onStop,
-  onTyping }: Props) {
-  const sentAt = useRef(-Infinity);
+export function Composer({ draft, label, think, answering, waitingFor = null, problem, focusFirst, frame, box, onDraft, onThink,
+  onSend, onStop }: Props) {
+  const clickedAt = useRef(-Infinity); // on Send
   const canSend = label !== null && !answering && waitingFor === null;
-  const { draft, setDraft, sending, ready, submit, onKeyDown } = useDraft("", canSend, async (text) => {
-    const sent = await onSend(text);
-    sentAt.current = performance.now();
-    return sent;
-  });
+  const { sending, ready, submit, onKeyDown } = useDraft(draft, canSend, onSend);
 
-  function stop() {
-    // The second click of a double click on Send lands on Stop.
-    if (performance.now() - sentAt.current > DOUBLE_CLICK_MS) onStop();
+  useEffect(() => { // a browser starts at the front of text that was kept
+    if (draft) box?.current?.setSelectionRange(draft.length, draft.length);
+  }, []);
+
+  function click() {
+    const now = performance.now();
+    if (!answering) {
+      clickedAt.current = now;
+      submit();
+    } else if (now - clickedAt.current > DOUBLE_CLICK_MS) onStop(); // else the second click of a double click on Send
   }
 
   return (
@@ -38,18 +44,18 @@ export function Composer({ label, think, answering, waitingFor = null, problem, 
       {problem && <p className="problem" role="alert">{problem}</p>}
       {waitingFor && <p className="sky">{waitingFor}</p>}
       <div className="composer-line">
-        <label className="muted" htmlFor="question-box">{label ? `Ask ${label}` : "No model to ask"}</label>
+        <label className="muted" htmlFor="question-box">{label ? `Ask ${label}` : NO_MODEL}</label>
         <span className="private"><Lock /> Private, stays on this PC</span>
       </div>
-      <textarea id="question-box" className="field box" value={draft} readOnly={sending} autoFocus={focusFirst}
-        onChange={(event) => { setDraft(event.target.value); onTyping?.(); }} onKeyDown={onKeyDown} />
+      <textarea id="question-box" className="field box" ref={box} value={draft} readOnly={sending} autoFocus={focusFirst}
+        onChange={(event) => onDraft(event.target.value)} onKeyDown={onKeyDown} />
       <div className="composer-line">
         {think !== null && (
           <button type="button" className="button" aria-pressed={think} onClick={() => onThink(!think)}>Think</button>
         )}
         {/* One button, so the keyboard keeps its place. */}
         <button type="button" className={answering ? "button composer-send" : "button is-main composer-send"}
-          disabled={!answering && !ready} onClick={answering ? stop : submit}>{answering ? "Stop" : "Send"}</button>
+          disabled={!answering && !ready} onClick={click}>{answering ? "Stop" : "Send"}</button>
       </div>
     </div>
   );

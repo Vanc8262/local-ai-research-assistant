@@ -139,7 +139,7 @@ test("with no chat open, sending makes one first, and only one when it is tried 
   await open();
   await ask("Hello");
   expect(box().value).toBe("Hello");
-  expect(location.hash).toBe("");
+  expect(location.hash).toBe("#/chat/1");
   stored = openChat([question("q3", null, "Hello"), waiting("a3", "q3")]);
   await press("Send");
   expect(api.createChat).toHaveBeenCalledTimes(1);
@@ -286,4 +286,261 @@ test("new text does not parse the earlier answers again", async () => {
   await send(2, "text", { text: " two" });
   screen.getByText("One two");
   expect(screen.getByText("Text of a1")).toBe(before);
+});
+
+// -- while two answers are compared
+
+const pair = () => [talk[0], message("a1", "q1"), message("g1", "q1", { model: "gemma" }), question("q2", "a1"), message("a2", "q2"),
+  message("g2", "q2", { model: "gemma", content: "Gemma says" })];
+const comparing = () => screen.queryByRole("region", { name: "Gemma 4 E4B" }) !== null;
+async function openPair() {
+  stored = openChat(pair(), "a2");
+  await open();
+  fireEvent.click(screen.getAllByRole("button", { name: "Compare both answers" })[1]);
+  await wait();
+  expect(comparing()).toBe(true);
+}
+async function edit(at: number, text: string) {
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[at]);
+  const field = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Your question" });
+  fireEvent.change(field, { target: { value: text } });
+  fireEvent.keyDown(field, { key: "Enter" });
+  await wait();
+  return field;
+}
+
+test("an edit during a comparison closes it and shows the new question", async () => {
+  await openPair();
+  await edit(1, "Better");
+  expect(comparing()).toBe(false);
+  screen.getByText("Better");
+});
+
+test("a refused edit during a comparison leaves it open", async () => {
+  await openPair();
+  vi.mocked(api.sendMessage).mockRejectedValue(refusal("busy", "Busy."));
+  await edit(1, "Better");
+  expect(comparing()).toBe(true);
+});
+
+test("a retry above a comparison closes it and shows the new answer", async () => {
+  await openPair();
+  fireEvent.click(screen.getAllByRole("button", { name: "Retry" })[0]);
+  await wait();
+  expect(comparing()).toBe(false);
+  screen.getByText("Answer 3 of 3");
+});
+
+test("a branch arrow above a comparison closes it and shows that branch", async () => {
+  await openPair();
+  await press("Next answer");
+  expect(comparing()).toBe(false);
+  screen.getByText("Text of g1");
+});
+
+test("a side that failed is tried again inside the comparison", async () => {
+  stored = openChat([talk[0], message("a1", "q1", { finish_reason: "length" }), message("g1", "q1", { model: "gemma" })], "a1");
+  await open();
+  await press("Compare both answers");
+  await press("Retry");
+  expect(comparing()).toBe(true);
+  expect(document.activeElement).toBe(screen.getByRole("region", { name: "Qwen3.5 9B" }));
+});
+
+// -- where the keyboard and the view are after something is done
+
+test("after Retry and after a sent edit the keyboard is at the new answer", async () => {
+  await open();
+  screen.getAllByRole("button", { name: "Retry" })[1].focus();
+  fireEvent.click(screen.getAllByRole("button", { name: "Retry" })[1]);
+  await wait();
+  expect(document.activeElement?.id).toBe("answer-r1");
+  await send(1, "end", message("r1", "q2"));
+  await edit(1, "Better");
+  await wait(100);
+  expect(document.activeElement?.id).toBe("answer-a3");
+});
+
+test("a refused retry on a picked model leaves the keyboard at its button", async () => {
+  now = status({ models: [gemma, qwen, { ...gemma, id: "phi", label: "Phi 5" }] });
+  await open();
+  vi.mocked(api.retryMessage).mockRejectedValue(refusal("busy", "Busy."));
+  fireEvent.click(screen.getAllByRole("button", { name: "Retry on another model" })[1]);
+  const choice = button("Phi 5");
+  choice.focus();
+  fireEvent.click(choice);
+  await wait();
+  expect(document.activeElement).toBe(screen.getAllByRole("button", { name: "Retry on another model" })[1]);
+});
+
+test("the first branch arrow keeps the keyboard when there is nothing before it", async () => {
+  stored = openChat([talk[0], message("a1", "q1"), message("b1", "q1")]);
+  await open();
+  button("Previous answer").focus();
+  await press("Previous answer");
+  expect(button("Previous answer").disabled).toBe(false); // a disabled button loses the focus in a browser
+  await press("Previous answer");
+  expect(api.updateChat).toHaveBeenCalledTimes(1);
+});
+
+test("after the first question the keyboard is still at the box", async () => {
+  history.replaceState(null, "", "/");
+  stored = openChat([question("q3", null, "Hello"), waiting("a3", "q3")]); // as the app has it once it was asked
+  vi.mocked(api.createChat).mockResolvedValue(openChat([]));
+  await open();
+  box().focus();
+  await ask("Hello");
+  screen.getByText("Hello");
+  expect(document.activeElement).toBe(box());
+});
+
+test("the view goes to the end only once an edit or a retry has worked", async () => {
+  let resized = () => {};
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback: () => void) { resized = callback; }
+    observe() {}
+    disconnect() {}
+  });
+  await open();
+  const log = document.querySelector<HTMLElement>(".log")!;
+  log.style.overflowY = "auto";
+  Object.defineProperties(log, { scrollHeight: { value: 5_000 }, clientHeight: { value: 500 }, scrollTop: { value: 1_000, writable: true } });
+  fireEvent.scroll(log);
+  log.scrollTop = 100; // up to an earlier question
+  fireEvent.scroll(log);
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(refusal("too_long", "Too long."));
+  vi.mocked(api.retryMessage).mockRejectedValueOnce(refusal("busy", "Busy."));
+  const field = await edit(0, "Better");
+  resized();
+  expect(log.scrollTop).toBe(100);
+  fireEvent.click(screen.getAllByRole("button", { name: "Retry" })[0]);
+  await wait();
+  resized();
+  expect(log.scrollTop).toBe(100);
+  fireEvent.keyDown(field, { key: "Enter" });
+  await wait();
+  resized();
+  expect(log.scrollTop).toBe(5_000);
+});
+
+test("why an edit was refused stands beside it, not at the box", async () => {
+  await open();
+  vi.mocked(api.sendMessage).mockRejectedValue(refusal("too_long", "This chat is too long."));
+  const field = await edit(0, "Better");
+  const group = screen.getByRole("group", { name: "Edit your question" });
+  expect(within(group).getByRole("alert").textContent).toBe("This chat is too long.");
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
+  expect(field.value).toBe("Better");
+});
+
+// -- text that is not sent yet
+
+test("text stays with its chat while another one is open, and only in memory", async () => {
+  vi.mocked(api.listChats).mockImplementation(async () => [chat("1", "First"), chat("2", "Second")]);
+  await open();
+  fireEvent.change(box(), { target: { value: "Half a thought" } });
+  await press("Second");
+  expect(box().value).toBe("");
+  await press("First");
+  expect(box().value).toBe("Half a thought");
+  expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain("Half");
+});
+
+test("text on the start screen moves into the new chat", async () => {
+  history.replaceState(null, "", "/");
+  vi.mocked(api.createChat).mockResolvedValue(openChat([]));
+  await open();
+  fireEvent.change(box(), { target: { value: "Half a thought" } });
+  fireEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "New chat" }));
+  await wait();
+  expect(location.hash).toBe("#/chat/1");
+  expect(box().value).toBe("Half a thought");
+  expect(document.activeElement).toBe(box());
+});
+
+test.each(["/", "/#/chat/9"])("a question sent before the new chat is there goes into that chat, from %s", async (address) => {
+  history.replaceState(null, "", address);
+  let made = (_chat: OpenChat) => {};
+  vi.mocked(api.createChat).mockImplementation(() => new Promise((resolve) => { made = resolve; }));
+  await open();
+  if (address !== "/") fireEvent.change(box(), { target: { value: "For chat 9" } });
+  fireEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: "New chat" }));
+  await wait();
+  expect(document.activeElement).toBe(box());
+  await ask("Hello");
+  expect(api.sendMessage).not.toHaveBeenCalled();
+  stored = openChat([]);
+  await act(async () => made(stored));
+  await wait();
+  expect(api.createChat).toHaveBeenCalledTimes(1);
+  expect(vi.mocked(api.sendMessage).mock.calls.map(([id, { text }]) => [id, text])).toEqual([["1", "Hello"]]);
+  expect(location.hash).toBe("#/chat/1");
+  screen.getByText("Hello");
+  expect(box().value).toBe("");
+});
+
+test("a new chat that could not be made gives back the old one and its text", async () => {
+  await open();
+  fireEvent.change(box(), { target: { value: "Half a thought" } });
+  vi.mocked(api.createChat).mockRejectedValue(refusal("failed", "No room.", 500));
+  fireEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: "New chat" }));
+  await wait();
+  screen.getByText("No room.");
+  screen.getByText("Text of a2");
+  expect(box().value).toBe("Half a thought");
+});
+
+// -- lost connections and old ends
+
+test("a lost connection is said once, and not any more when the app is back", async () => {
+  await open();
+  const offline = refusal("offline", "The app is not running.", 0);
+  vi.mocked(api.sendMessage).mockRejectedValue(offline);
+  vi.mocked(api.getStatus).mockRejectedValueOnce(offline);
+  await ask("Why?");
+  expect(screen.getAllByText("The app is not running.")).toHaveLength(1);
+  await wait(10_000);
+  expect(screen.queryByText("The app is not running.")).toBeNull();
+  expect(box().value).toBe("Why?");
+});
+
+test("Retry works again after one whose answer got lost had arrived", async () => {
+  await open();
+  vi.mocked(api.retryMessage).mockRejectedValueOnce(refusal("offline", "The app is not running.", 0));
+  const retry = async () => { fireEvent.click(screen.getAllByRole("button", { name: "Retry" })[1]); await wait(); };
+  await retry();
+  const { request_id } = vi.mocked(api.retryMessage).mock.calls[0][1];
+  stored = openChat([...talk, waiting("r0", "q2", { request_id })]);
+  now = status({ running: { message_id: "r0", chat_id: "1" } });
+  await wait(10_000);
+  await send(1, "end", message("r0", "q2", { request_id }));
+  now = status();
+  await press("Previous answer");
+  await retry();
+  expect(vi.mocked(api.retryMessage).mock.calls[1][0]).toBe("a2");
+  expect(vi.mocked(api.retryMessage).mock.calls[1][1].request_id).not.toBe(request_id);
+  screen.getByText("Answer 3 of 3");
+});
+
+test("an old answer without a saved end gets it, also while a newer one runs", async () => {
+  stored = openChat([talk[0], waiting("a1", "q1", { state: "writing", content: "Half" }), question("q2", "a1"), waiting("a2", "q2")]);
+  await open();
+  const [old, live] = ["a1", "a2"].map((id) => FakeStream.all.filter(({ url, closed }) => url.includes(`/${id}/`) && !closed));
+  expect([old.length, live.length]).toEqual([1, 1]);
+  live[0].send(1, "text", { text: "New text" });
+  old[0].send(1_000, "end", message("a1", "q1", { state: "interrupted", content: "Half" }));
+  await wait();
+  await wait(200);
+  screen.getByText("Interrupted when the app closed");
+  screen.getByText("New text");
+  button("Stop");
+});
+
+test("with no model, an edit cannot be sent, and says why", async () => {
+  now = status({ models: [] });
+  await open();
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+  const group = within(screen.getByRole("group", { name: "Edit your question" }));
+  expect(group.getByRole<HTMLButtonElement>("button", { name: "Send" }).disabled).toBe(true);
+  group.getByText("No model to ask");
 });

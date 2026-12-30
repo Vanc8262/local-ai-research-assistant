@@ -25,6 +25,11 @@ test("a missing number says so, never 0 or NaN", () => {
   expect(rows({ completion_tokens: null }).Tokens).toBe("1,204 read, written not measured");
 });
 
+test("a running answer is not finished yet, which is not the same as not measured", () => {
+  const found = rows({ state: "writing", load_s: null, read_s: null, total_s: null, prompt_tokens: null, completion_tokens: null });
+  for (const name of ["Loading time", "Reading time", "Total time", "Tokens"]) expect(found[name]).toBe("Not finished yet");
+});
+
 test("no load and a very short read are not shown as 0", () => {
   expect(rows({ load_s: 0, read_s: 0.004 })).toMatchObject(
     { "Loading time": "Already loaded", "Reading time": "under 0.1 seconds" });
