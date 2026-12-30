@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { chat, FakeSource, gemma, message, openChat, question, qwen, status } from "./fixtures";
+import { chat, FakeStream, gemma, message, openChat, question, qwen, status } from "./fixtures";
 import type { Message, OpenChat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
@@ -21,8 +21,8 @@ const waiting = (id: string, parent: string, changes: Partial<Message> = {}) =>
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubGlobal("EventSource", FakeSource);
-  FakeSource.all = [];
+  vi.stubGlobal("fetch", FakeStream.fetch);
+  FakeStream.reset();
   history.replaceState(null, "", "/#/chat/1");
   now = status();
   stored = openChat(talk);
@@ -52,14 +52,14 @@ async function ask(text: string) {
   fireEvent.keyDown(box(), { key: "Enter" });
   await wait();
 }
-const send = async (seq: number, kind: string, data: unknown) => { act(() => FakeSource.last.send(seq, kind, data)); await wait(200); };
+const send = async (seq: number, kind: string, data: unknown) => { FakeStream.last.send(seq, kind, data); await wait(); await wait(200); };
 const answer = (name: RegExp | string, at = 0) => within(screen.getAllByRole("article", { name })[at]);
 const sent = () => vi.mocked(api.sendMessage).mock.calls.map(([, { request_id, ...rest }]) => rest);
 const requestIds = () => vi.mocked(api.sendMessage).mock.calls.map(([, { request_id }]) => request_id);
 
 test("a question is sent after the shown branch, followed to its end, and the list is asked for again", async () => {
   await open();
-  expect(FakeSource.all).toHaveLength(0);
+  expect(FakeStream.all).toHaveLength(0);
   await ask("Why?");
   expect(sent()).toEqual([{ text: "Why?", parent_id: "a2", model: "qwen", think: false }]);
   expect(box().value).toBe("");
@@ -243,15 +243,16 @@ test("Stop ends the answer and keeps its text", async () => {
   expect(vi.mocked(api.stopMessage).mock.calls).toEqual([["a3"]]);
   answer(/Qwen/, 2).getByText("Stopped");
   answer(/Qwen/, 2).getByText("Bec");
-  expect(FakeSource.last.readyState).toBe(2);
+  expect(FakeStream.last.closed).toBe(true);
 });
 
 test("a stream that is refused says why, from the chat itself", async () => {
   await open();
   await ask("Why?");
   vi.mocked(api.getChat).mockRejectedValue(refusal("not_found", "That is not here any more.", 404));
-  act(() => FakeSource.last.fail(true));
-  await wait();
+  FakeStream.status = 404;
+  FakeStream.last.drop();
+  await wait(500);
   screen.getByText("That is not here any more.");
   screen.getByText("Pick a chat, or start a new one.");
 });

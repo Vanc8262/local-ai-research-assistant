@@ -1,14 +1,19 @@
 """Who may talk to the chat app: this PC's own page, in a browser that signed in with a one-time link.
 
 A web page open in the same browser can send requests to 127.0.0.1 too, so the address alone proves nothing.
+Nor does the cookie: browsers do not separate cookies by port, so every other web server on 127.0.0.1 gets it.
+The API therefore also asks for the page key, which the page keeps in storage that belongs to its own port.
 Lock stands around every route: a new one is closed until it is named here.
 """
 from __future__ import annotations
 
+import asyncio
 import hmac
 import logging
 import secrets
 import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.requests import ClientDisconnect, HTTPConnection
@@ -20,12 +25,14 @@ from .store import Store
 COOKIE = "local_chat"
 COOKIE_S = 400 * 24 * 3600      # the longest a browser keeps one
 LINK_S = 600
+PAGE_KEY = "x-local-chat-page"  # the header with the page key
 MAX_BODY = 2_000_000            # bytes
 START_PATH = "/start"           # needs an unused link instead of the cookie
 LINK_PATH = "/local/link"       # needs the control token instead: for a second `python -m assistant app`
 SIGN_IN = "Start the chat on your PC to sign in here."
 TOO_LONG = "That message is too long to send."
 WENT_WRONG = "Something went wrong in the app."
+CLOSING = "The app is closing."
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
        "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
@@ -53,6 +60,8 @@ class Locks:
         self.origins = origins
         self.control = secrets.token_urlsafe(32)
         self._links: dict[str, float] = {}      # unused link token -> when it was made
+        self._uploads: set[asyncio.Timeout] = set()     # requests whose body is still arriving
+        self._closing = False
 
     def new_link(self) -> str:
         """An address that signs one browser on this PC in, once. Never print or log it."""
@@ -80,6 +89,10 @@ class Locks:
         ours = len(origins) == 1 and origins[0] in self.origins
         if not ours and (origins or _changes(method)):
             return refused
+        # A request that a person or another program starts, such as opening the link, has the site "none".
+        api = path == "/api" or path.startswith("/api/")
+        if not set(headers.getlist("sec-fetch-site")) <= ({"same-origin"} if api else {"same-origin", "none"}):
+            return refused
         if path == START_PATH:
             return None
         token = HTTPConnection(scope).cookies.get(COOKIE)
@@ -87,10 +100,28 @@ class Locks:
         if device is None:
             return (plain_page(401, SIGN_IN) if path == "/" and method == "GET"
                     else problem(401, "signed_out", SIGN_IN))
+        if (api or _changes(method)) and not self.store.is_page_key(device["id"], headers.get(PAGE_KEY, "")):
+            return problem(401, "signed_out", SIGN_IN)
         scope.setdefault("state", {})["device"] = device
         if _changes(method) and _media_type(headers) != "application/json":     # a form cannot send that
             return problem(415, "not_json", "The app only takes JSON.")
         return None
+
+    @asynccontextmanager
+    async def while_open(self) -> AsyncIterator[None]:
+        """Around reading a body: TimeoutError when the app closes before all of it has arrived."""
+        async with asyncio.timeout(0 if self._closing else None) as limit:
+            self._uploads.add(limit)
+            try:
+                yield
+            finally:
+                self._uploads.discard(limit)
+
+    def end_uploads(self) -> None:
+        """The app closes, and an upload that never ends must not hold it up."""
+        self._closing = True
+        for limit in self._uploads:
+            limit.reschedule(0)
 
 
 class Lock:
@@ -116,17 +147,23 @@ class Lock:
                 headers["Content-Security-Policy"] = CSP
                 headers["X-Content-Type-Options"] = "nosniff"
                 headers["Referrer-Policy"] = "no-referrer"
+                headers["Cross-Origin-Resource-Policy"] = "same-origin"
                 headers.setdefault("Cache-Control", "no-store")
             await send(message)
 
         try:
             answer: ASGIApp = self.locks.refusal(scope) or self.app
             if answer is self.app and _changes(scope["method"]):
-                body = await _read_body(receive)
-                if body is None:
-                    answer = problem(413, "too_large", TOO_LONG)
+                try:
+                    async with self.locks.while_open():
+                        body = await _read_body(receive)
+                except TimeoutError:
+                    answer = problem(503, "closing", CLOSING)
                 else:
-                    receive = _replay(body, receive)
+                    if body is None:
+                        answer = problem(413, "too_large", TOO_LONG)
+                    else:
+                        receive = _replay(body, receive)
             await answer(scope, receive, send_guarded)
         except ClientDisconnect:
             pass

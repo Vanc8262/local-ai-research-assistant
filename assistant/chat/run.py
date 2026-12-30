@@ -4,17 +4,21 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
+import logging
 import os
 import re
 import signal
 import socket
 import sqlite3
+import threading
+import time
 import webbrowser
 from collections.abc import Coroutine, Iterator
 from contextlib import AsyncExitStack, contextmanager, suppress
 from pathlib import Path
 
 import httpx
+import psutil
 
 from .. import vault
 from ..cards import load_cards
@@ -28,6 +32,11 @@ from .store import Store, StoreError
 PAGE_DIR = REPO_ROOT / "chat_ui" / "dist"
 PACKAGES = ("fastapi", "uvicorn")
 CLOSE_S = 5         # how long open connections get to end
+STARTING_S = 10     # how long a second start waits for the first one's answer
+APP_FILE_S = 3      # how long the first may take between holding the port and writing app.json
+NO_BROWSER = "Your browser did not open. To sign in, run the same command again in another window."
+
+log = logging.getLogger(__name__)
 
 
 def cmd_app(settings, args) -> int:
@@ -35,24 +44,55 @@ def cmd_app(settings, args) -> int:
         print('app: two packages are missing. Run: pip install -e ".[app]"')
         return 1
     chat = settings.chat
-    if link := _link_from_running_app(_app_file(chat)):
-        print("Chat is already running. Opening it in your browser.")
-        webbrowser.open(link)
-        return 0
     try:
-        with _listen(chat.port) as sock:        # before the store: opening that ends another app's replies
+        if link := _link_from_running_app(_app_file(chat)):
+            return _open_running_app(link)
+        try:
+            sock = _listen(chat.port)       # before the store: opening that ends another app's replies
+        except ServerError:
+            if link := _link_from_starting_app(_app_file(chat)):
+                return _open_running_app(link)
+            raise
+        with sock:
             asyncio.run(_run(chat, _catalog(settings), sock))
+    except _StillStarting:
+        print("The chat is still starting. Its page opens by itself when it is ready.")
+        return 1
     except (ServerError, StoreError, _BadModels) as exc:
         print(f"app: {exc}")
         return 1
-    except sqlite3.Error as exc:
-        print(f"app: the chats in {chat.data_dir} could not be opened ({type(exc).__name__}).")
+    except sqlite3.Error as exc:            # SQLite's own words, such as "file is not a database"
+        print(f"app: the chats in {chat.data_dir} could not be opened: {exc}.")
+        return 1
+    except OSError as exc:
+        reason = exc.strerror or "the system gave no reason"
+        print(f"app: {exc.filename or chat.data_dir} could not be opened or written: {reason}. "
+              "If it is on an encrypted drive, open that drive first.")
         return 1
     return 0
 
 
+def _open_running_app(link: str) -> int:
+    print("Chat is already running. Opening it in your browser.")
+    if not _browser_opens(link):
+        print(NO_BROWSER)
+    return 0
+
+
+def _browser_opens(link: str) -> bool:
+    """May take as long as the browser runs, depending on the system."""
+    try:
+        return webbrowser.open(link)
+    except (webbrowser.Error, OSError):
+        return False
+
+
 class _BadModels(Exception):
     """A model card or the vault's manifest cannot be read."""
+
+
+class _StillStarting(Exception):
+    """Another start of this app holds the port and does not answer yet."""
 
 
 def _catalog(settings) -> Catalog:
@@ -71,11 +111,10 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket) -> Non
     address = f"127.0.0.1:{chat.port}"
     app_file = _app_file(chat)
     stop = asyncio.Event()
-    with _set_on_signal(stop):
+    with _set_on_signal(stop), _errors_without_text(stop):
         async with AsyncExitStack() as ending:      # runs what it holds from the last to the first, whatever fails
             store = Store(chat.data_dir / "chat.db")
             ending.callback(store.close)
-            ending.callback(app_file.unlink, missing_ok=True)
             server = ModelServer(catalog.models, chat)
             engine = Engine(store, server, catalog, chat)
             locks = Locks(store, frozenset({address}), frozenset({f"http://{address}"}))
@@ -89,8 +128,13 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket) -> Non
             ending.push_async_callback(web_ended)
             ending.push_async_callback(server.stop)
             ending.push_async_callback(engine.close)    # ends the replies, and with them the open streams
+            ending.callback(locks.end_uploads)
             ending.callback(setattr, web, "should_exit", True)
 
+            # Before the slow part, so a second start finds this one. It waits at the port, which is open already.
+            # Removed first at the end: once the port is free, the file can be the next app's.
+            ending.callback(app_file.unlink, missing_ok=True)
+            _write_app_file(app_file, f"http://{address}", locks.control)
             await _unless(stop, server.start())
             if stop.is_set():
                 return
@@ -98,15 +142,31 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket) -> Non
             while not web.started and not serving.done():
                 await asyncio.sleep(0.02)
             if not serving.done():
-                _write_app_file(app_file, f"http://{address}", locks.control)
                 print(f"Chat is running. Press Ctrl+C to stop it.\nhttp://{address}", flush=True)
                 if not (PAGE_DIR / "index.html").is_file():
                     print(f"The page is not built yet. Run this, then start the app again:\n{BUILD}", flush=True)
-                with suppress(webbrowser.Error):
-                    await asyncio.to_thread(webbrowser.open, locks.new_link())     # never printed: terminals are logged
+                # The link is never printed: terminals are logged.
+                opening = asyncio.create_task(_open_browser(locks.new_link()))
+                ending.callback(opening.cancel)
                 await _unless(stop, asyncio.wait({serving}))
             if serving.done():
                 serving.result()
+
+
+async def _open_browser(link: str) -> None:
+    """On a daemon thread, which can block without holding up the end of the app."""
+    loop, opened = asyncio.get_running_loop(), asyncio.Event()
+    result = []
+
+    def work() -> None:
+        result.append(_browser_opens(link))
+        with suppress(RuntimeError):        # the app has ended meanwhile
+            loop.call_soon_threadsafe(opened.set)
+
+    threading.Thread(target=work, daemon=True).start()
+    await opened.wait()
+    if not result[0]:
+        print(NO_BROWSER, flush=True)
 
 
 def _web_server(app):
@@ -122,6 +182,31 @@ def _web_server(app):
         app, access_log=False,          # it would hold the link's token
         log_config=None, log_level="warning", lifespan="off", ws="none", http="h11", workers=1,
         proxy_headers=False, server_header=False, timeout_graceful_shutdown=CLOSE_S))
+
+
+@contextmanager
+def _errors_without_text(stop: asyncio.Event) -> Iterator[None]:
+    """What uvicorn and asyncio report goes to the terminal as the error's name only: its text can quote a
+    prompt. uvicorn's warnings are dropped, because any website can cause them with a WebSocket or a malformed
+    request, and so is all it says about connections it cuts at the end."""
+    def report(exc: BaseException | None) -> None:
+        if not isinstance(exc, (ConnectionError, asyncio.CancelledError)):      # a browser left, or we are closing
+            log.error("%s in the app", type(exc).__name__ if exc else "An error")
+
+    def from_uvicorn(record: logging.LogRecord) -> bool:
+        if record.levelno >= logging.ERROR and not stop.is_set():
+            report(record.exc_info[1] if record.exc_info else None)
+        return False
+
+    loop, logger = asyncio.get_running_loop(), logging.getLogger("uvicorn.error")
+    before = loop.get_exception_handler()
+    loop.set_exception_handler(lambda _, context: report(context.get("exception")))
+    logger.addFilter(from_uvicorn)
+    try:
+        yield
+    finally:
+        logger.removeFilter(from_uvicorn)
+        loop.set_exception_handler(before)
 
 
 @contextmanager
@@ -155,8 +240,9 @@ def _listen(port: int) -> socket.socket:
     """Takes the port now, so two starts at the same moment cannot both go on."""
     sock = socket.socket()
     try:
-        if os.name == "posix":          # on Windows this option would let two programs share the port
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # On Windows SO_REUSEADDR lets another program take the port over, and this option forbids that.
+        exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR if exclusive is None else exclusive, 1)
         sock.bind(("127.0.0.1", port))
         sock.listen()
     except OSError:
@@ -181,15 +267,36 @@ def _write_app_file(path: Path, url: str, control: str) -> None:
 
 
 def _link_from_running_app(path: Path) -> str | None:
-    """A fresh link from the app that wrote app.json, or None when it is gone."""
+    """A fresh link from the app that wrote app.json, or None when it is gone. An app that is still starting
+    answers once it is up: until then the request waits at its port. _StillStarting when that takes long."""
+    pid = None
     try:
         found = json.loads(path.read_text(encoding="utf-8"))
-        url, control = found["url"], found["control"]
+        url, control, pid = found["url"], found["control"], found.get("pid")
         if not re.fullmatch(r"http://127\.0\.0\.1:\d{1,5}", url):
             return None
-        reply = httpx.post(f"{url}/local/link", headers={"X-Local-Control": control}, timeout=5.0,
-                           trust_env=False)
+        reply = httpx.post(f"{url}/local/link", headers={"X-Local-Control": control},
+                           timeout=httpx.Timeout(STARTING_S, connect=5.0), trust_env=False)
         link = reply.json()["url"] if reply.status_code == 200 else ""
         return link if link.startswith(f"{url}/start?t=") else None
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, httpx.HTTPError, httpx.InvalidURL):
-        return None         # no file, a damaged one, or another program at that address
+    except httpx.ReadTimeout:
+        if _is_running(pid):
+            raise _StillStarting from None
+        return None
+    except Exception:       # no file, a damaged one in whatever way, or another program at that address
+        return None
+
+
+def _is_running(pid: object) -> bool:
+    try:
+        return psutil.pid_exists(pid)
+    except Exception:       # not a process number
+        return False
+
+
+def _link_from_starting_app(path: Path) -> str | None:
+    """For a port that is taken: perhaps by a first start that has not written app.json yet."""
+    deadline = time.monotonic() + APP_FILE_S
+    while not (link := _link_from_running_app(path)) and time.monotonic() < deadline:
+        time.sleep(0.1)
+    return link

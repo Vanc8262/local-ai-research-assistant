@@ -7,6 +7,7 @@ One connection, short calls, used from the app's event loop.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import secrets
 import sqlite3
@@ -48,7 +49,7 @@ CREATE TABLE calls (
     prompt_tokens INTEGER, completion_tokens INTEGER, seconds REAL);
 CREATE TABLE devices (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
-    created_at TEXT NOT NULL, last_seen TEXT);
+    page_hash TEXT NOT NULL, created_at TEXT NOT NULL, last_seen TEXT);
 PRAGMA user_version = {VERSION};
 COMMIT;
 """
@@ -237,11 +238,23 @@ class Store:
 
     # Signed-in browsers
 
-    def add_device(self, name: str) -> str:
-        token = secrets.token_urlsafe(32)
-        self._db.execute("INSERT INTO devices (id, name, token_hash, created_at) VALUES (?, ?, ?, ?)",
-                         (uuid.uuid4().hex, name, _hash(token), self._now()))
-        return token
+    def add_device(self, name: str) -> tuple[str, str]:
+        """The new browser's cookie token and page key. Only their hashes are kept."""
+        token, page_key = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+        self._db.execute("INSERT INTO devices (id, name, token_hash, page_hash, created_at)"
+                         " VALUES (?, ?, ?, ?, ?)",
+                         (uuid.uuid4().hex, name, _hash(token), _hash(page_key), self._now()))
+        return token, page_key
+
+    def new_page_key(self, device_id: str) -> str:
+        """Replaces the device's page key: the old one stops working."""
+        page_key = secrets.token_urlsafe(32)
+        self._db.execute("UPDATE devices SET page_hash = ? WHERE id = ?", (_hash(page_key), device_id))
+        return page_key
+
+    def is_page_key(self, device_id: str, page_key: str) -> bool:
+        row = self._db.execute("SELECT page_hash FROM devices WHERE id = ?", (device_id,)).fetchone()
+        return row is not None and hmac.compare_digest(row["page_hash"], _hash(page_key))
 
     def device_for(self, token: str) -> dict | None:
         hashed = _hash(token)

@@ -370,9 +370,9 @@ def test_calls_table_has_no_text_column(store, path):
 
 
 def test_device_token_is_stored_hashed(store, path):
-    token = store.add_device("laptop")
-    assert len(token) >= 43 and token != store.add_device("phone")
-    assert token.encode() not in file_bytes(path)
+    token, page_key = store.add_device("laptop")
+    assert len(token) >= 43 and len(page_key) >= 43 and len({token, page_key, *store.add_device("phone")}) == 4
+    assert token.encode() not in file_bytes(path) and page_key.encode() not in file_bytes(path)
     device = store.device_for(token)
     assert device["name"] == "laptop" and device["last_seen"]
     assert store.device_for("wrong") is None
@@ -381,7 +381,18 @@ def test_device_token_is_stored_hashed(store, path):
     assert all(set(d) == {"id", "name", "created_at", "last_seen"} for d in listed + [device])
     store.remove_device(device["id"])
     assert store.device_for(token) is None
+    assert not store.is_page_key(device["id"], page_key)
     assert [d["name"] for d in store.list_devices()] == ["phone"]
+
+
+def test_a_page_key_belongs_to_one_device_and_is_replaced(store):
+    (laptop, first), (phone, other) = store.add_device("laptop"), store.add_device("phone")
+    laptop, phone = store.device_for(laptop)["id"], store.device_for(phone)["id"]
+    assert store.is_page_key(laptop, first) and store.is_page_key(phone, other)
+    assert not store.is_page_key(laptop, other) and not store.is_page_key(laptop, "")
+    second = store.new_page_key(laptop)
+    assert store.is_page_key(laptop, second) and not store.is_page_key(laptop, first)
+    assert store.is_page_key(phone, other)
 
 
 def test_newer_database_is_refused(path):

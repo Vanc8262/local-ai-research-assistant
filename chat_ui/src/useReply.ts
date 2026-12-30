@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { followMessage } from "./api";
+import { otherKeyThan, pageKey } from "./pageKey";
+import type { StreamEvent } from "./stream";
 import type { Message, MessageState } from "./types";
-
-const AGAIN_MS = 3_000;
-const CLOSED = 2; // EventSource.CLOSED
 
 /** The parts of a running message that change, and how long its model usually takes to load. */
 export type Live = { id: string; state: MessageState; content: string; reasoning: string; estimate: number | null };
 
 type Handlers = {
   onEnd: (message: Message) => void;
-  /** The stream was refused, and EventSource cannot say why. Followed again later unless this clears the id. */
+  /** The app refused the stream: this browser is signed out, or the message is gone. */
   onLost: () => Promise<void>;
 };
 
@@ -22,47 +21,34 @@ export function useReply(id: string | null, handlers: Handlers): Live | null {
 
   useEffect(() => {
     if (id === null) return;
-    let current = true;
-    let timer = 0;
-    let source: EventSource;
+    const leaving = new AbortController();
+    const { signal } = leaving;
+    const change = (next: (live: Live) => Partial<Live>) => setLive((old) => old && { ...old, ...next(old) });
 
-    function open(messageId: string) {
-      let seen = 0;
-      source = followMessage(messageId);
-      setLive({ id: messageId, state: "waiting", content: "", reasoning: "", estimate: null });
-
-      /** After a dropped connection the browser asks for what is missing; anything sent twice is skipped. */
-      function on<T>(kind: string, take: (data: T) => void) {
-        source.addEventListener(kind, (event: MessageEvent<string>) => {
-          const seq = Number(event.lastEventId);
-          if (!current || seq <= seen) return;
-          seen = seq;
-          take(JSON.parse(event.data) as T);
-        });
-      }
-      const change = (next: (live: Live) => Partial<Live>) => setLive((old) => old && { ...old, ...next(old) });
-
-      on<{ state: MessageState; estimate_s?: number | null }>("state", ({ state, estimate_s }) =>
-        change((old) => ({ state, estimate: estimate_s ?? old.estimate })));
-      on<{ text: string }>("reasoning", ({ text }) => change((old) => ({ reasoning: old.reasoning + text })));
-      on<{ text: string }>("text", ({ text }) => change((old) => ({ content: old.content + text })));
-      on<Message>("end", (message) => {
-        source.close();
-        latest.current.onEnd(message);
-      });
-      source.addEventListener("error", async () => {
-        if (!current || source.readyState !== CLOSED) return; // otherwise the browser connects again by itself
-        await latest.current.onLost();
-        if (current) timer = window.setTimeout(open, AGAIN_MS, messageId);
-      });
+    function take({ kind, data }: StreamEvent) {
+      const sent = JSON.parse(data);
+      if (kind === "state") {
+        const { state, estimate_s } = sent as { state: MessageState; estimate_s?: number | null };
+        change((old) => ({ state, estimate: estimate_s ?? old.estimate }));
+      } else if (kind === "reasoning") change((old) => ({ reasoning: old.reasoning + sent.text }));
+      else if (kind === "text") change((old) => ({ content: old.content + sent.text }));
+      else if (kind === "end") latest.current.onEnd(sent as Message);
     }
 
-    open(id);
-    return () => {
-      current = false;
-      window.clearTimeout(timer);
-      source.close();
-    };
+    async function follow(messageId: string) {
+      while (!signal.aborted) {
+        const key = pageKey();
+        setLive({ id: messageId, state: "waiting", content: "", reasoning: "", estimate: null });
+        const ending = await followMessage(messageId, take, signal);
+        if (ending === "end" || ending === "left") return;
+        await latest.current.onLost();
+        if (ending === "gone") return;
+        await otherKeyThan(key, signal); // asking again with the same key would be refused again
+      }
+    }
+
+    follow(id);
+    return () => leaving.abort();
   }, [id]);
 
   return live?.id === id ? live : null;

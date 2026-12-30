@@ -39,30 +39,51 @@ export function openChat(messages: Message[], active_leaf = messages.at(-1)?.id 
   return { ...chat("1", "First"), project_id: null, privacy: "private", role: null, active_leaf, messages };
 }
 
-/** Stands in for the browser's EventSource; a test sends the events. */
-export class FakeSource {
-  static all: FakeSource[] = [];
-  static get last(): FakeSource {
-    return FakeSource.all[FakeSource.all.length - 1];
+/** Stands in for `fetch` of a reply's events; a test sends them. */
+export class FakeStream {
+  static all: FakeStream[] = [];
+  static status = 200; // of the next answers
+  static get last(): FakeStream {
+    return FakeStream.all[FakeStream.all.length - 1];
   }
-  readyState = 1;
-  private heard: Record<string, ((event: unknown) => void)[]> = {};
+  static reset() {
+    FakeStream.all = [];
+    FakeStream.status = 200;
+  }
+  static fetch = async (url: string, options: RequestInit = {}): Promise<Response> => {
+    const stream = new FakeStream(url, options);
+    FakeStream.all.push(stream);
+    return stream.response;
+  };
 
-  constructor(readonly url: string) {
-    FakeSource.all.push(this);
+  closed = false; // by the page
+  readonly headers: Headers;
+  readonly response: Response;
+  private body!: ReadableStreamDefaultController<Uint8Array>;
+
+  constructor(readonly url: string, { signal, headers }: RequestInit) {
+    this.headers = new Headers(headers);
+    this.response = new Response(new ReadableStream<Uint8Array>({
+      start: (body) => { this.body = body; },
+      cancel: () => { this.closed = true; },
+    }), { status: FakeStream.status });
+    signal?.addEventListener("abort", () => {
+      if (!this.closed) this.body.error(signal.reason);
+      this.closed = true;
+    });
   }
-  addEventListener(kind: string, listener: (event: unknown) => void) {
-    (this.heard[kind] ??= []).push(listener);
+  send(id: number, kind: string, data: unknown) {
+    this.write(`id: ${id}\nevent: ${kind}\ndata: ${JSON.stringify(data)}\n\n`);
   }
-  close() {
-    this.readyState = 2;
+  write(text: string | Uint8Array) {
+    this.body.enqueue(typeof text === "string" ? new TextEncoder().encode(text) : text);
   }
-  send(seq: number, kind: string, data: unknown) {
-    for (const listener of this.heard[kind] ?? []) listener({ lastEventId: String(seq), data: JSON.stringify(data) });
+  /** The connection breaks. */
+  drop() {
+    this.body.error(new TypeError("network error"));
   }
-  /** A drop the browser mends itself, or with `closed` one it gives up on, such as a 401 or 404. */
-  fail(closed: boolean) {
-    this.readyState = closed ? 2 : 0;
-    for (const listener of this.heard.error ?? []) listener({});
+  /** The app closes the stream. */
+  finish() {
+    this.body.close();
   }
 }

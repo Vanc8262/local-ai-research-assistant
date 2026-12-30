@@ -9,6 +9,7 @@ import sqlite3
 import stat
 import subprocess
 import sys
+import threading
 import time
 from contextlib import asynccontextmanager
 from functools import partial
@@ -40,6 +41,7 @@ GEMMA = "gemma-4-e4b"
 HOST = "127.0.0.1:8770"
 HOME = f"http://{HOST}"
 CHANGE = {"Origin": HOME, "Content-Type": "application/json"}
+PAGE = "X-Local-Chat-Page"
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
        "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 SIGN_IN = "Start the chat on your PC to sign in here."
@@ -90,6 +92,14 @@ def page(tmp_path):
     return folder
 
 
+async def sign_in(client, link):
+    """What a browser and the page do with the link: keep the cookie, and send the page key from then on."""
+    reply = await client.get(link)
+    assert reply.status_code == 303 and reply.headers["location"].startswith("/#key=")
+    client.headers[PAGE] = reply.headers["location"].removeprefix("/#key=")
+    return reply
+
+
 class LoadedServer:
     """A model server in this process that has its model ready."""
     key = "the-server-key"
@@ -134,7 +144,7 @@ async def chat(store, catalog, page, anyio_backend):
         client = httpx.AsyncClient(transport=httpx.ASGITransport(built.app), base_url=HOME)
         clients.append(client)
         if signed_in:
-            assert (await client.get(built.locks.new_link())).status_code == 303
+            await sign_in(client, built.locks.new_link())
         return client
 
     built = build()
@@ -217,7 +227,9 @@ async def test_link_works_once(chat):
     link = chat.locks.new_link()
     assert link.startswith(f"{HOME}/start?t=")
     reply = await browser.get(link)
-    assert (reply.status_code, reply.headers["location"]) == (303, "/") and "local_chat" in browser.cookies
+    assert reply.status_code == 303 and "local_chat" in browser.cookies
+    path, _, key = reply.headers["location"].partition("#key=")
+    assert path == "/" and len(key) >= 43 and key not in str(browser.cookies)
     assert (await browser.get("/")).status_code == 200
     assert problem(await browser.get(link)) == (403, "refused")
     other = await chat.open(signed_in=False)
@@ -244,14 +256,16 @@ async def test_cookie_flags(chat):
 async def test_cookie_works_after_a_restart(chat):
     browser = await chat.open()
     after = await chat.open(chat.build(), signed_in=False)
-    after.cookies = browser.cookies
+    after.cookies, after.headers[PAGE] = browser.cookies, browser.headers[PAGE]
     assert (await after.get("/api/chats")).status_code == 200
 
 
 async def test_a_signed_in_browser_stays_one_device(chat, browser):
-    before = browser.cookies["local_chat"]
-    assert (await browser.get(chat.locks.new_link())).status_code == 303
-    assert browser.cookies["local_chat"] == before
+    before, old_key = browser.cookies["local_chat"], browser.headers[PAGE]
+    await sign_in(browser, chat.locks.new_link())
+    assert browser.cookies["local_chat"] == before and browser.headers[PAGE] != old_key
+    assert (await browser.get("/api/chats")).status_code == 200
+    assert problem(await browser.get("/api/chats", headers={PAGE: old_key})) == (401, "signed_out")
     assert [device["name"] for device in chat.store.list_devices()] == ["Browser on this PC"]
 
 
@@ -259,7 +273,7 @@ async def test_removed_device_is_refused(chat, browser):
     other = await chat.open()
     devices = (await browser.get("/api/devices")).json()
     assert [device["this_device"] for device in devices] == [True, False]
-    assert "token" not in json.dumps(devices)
+    assert all(set(device) == {"id", "name", "created_at", "last_seen", "this_device"} for device in devices)
     assert (await browser.change("DELETE", f"/api/devices/{devices[1]['id']}")).status_code == 204
     assert problem(await other.get("/api/chats")) == (401, "signed_out")
     assert (await browser.get("/api/chats")).status_code == 200
@@ -292,6 +306,33 @@ async def test_no_cookie_no_answer(chat):
     page = await client.get("/")
     assert page.status_code == 401 and page.headers["content-type"].startswith("text/html")
     assert SIGN_IN in page.text and "<script" not in page.text
+
+
+async def test_the_cookie_alone_does_not_open_the_api(chat, browser):
+    """Every other web server on 127.0.0.1 is sent the cookie too: browsers do not separate cookies by port."""
+    other, key = await chat.open(), browser.headers.pop(PAGE)
+    for headers in ({}, {PAGE: ""}, {PAGE: "wrong"}, {PAGE: "\u00e9".encode("latin-1")}, {PAGE: other.headers[PAGE]}):
+        for method, path in all_routes(chat.app):
+            if path not in ("/start", "/local/link", "/x"):
+                reply = await browser.request(method, path, headers=[*CHANGE.items(), *headers.items()])
+                assert problem(reply) == (401, "signed_out") and reply.json()["message"] == SIGN_IN, path
+    for path in ("/", "/manifest.webmanifest", "/assets/index-abc.js"):     # the page can only send it once it is there
+        assert (await browser.get(path)).status_code == 200
+    stranger = await chat.open(signed_in=False)
+    assert problem(await stranger.get("/api/chats", headers={PAGE: key})) == (401, "signed_out")
+    assert (await browser.get("/api/chats", headers={PAGE: key})).status_code == 200
+
+
+@pytest.mark.parametrize("site, files, routes", [
+    (None, 200, 200), ("same-origin", 200, 200), ("none", 200, 403), ("same-site", 403, 403), ("cross-site", 403, 403),
+    ("", 403, 403)])
+async def test_other_sites_are_refused(chat, browser, site, files, routes):
+    """Another port on 127.0.0.1 is "same-site". "none" is an address a person or another program opened."""
+    headers = {} if site is None else {"Sec-Fetch-Site": site}
+    assert [(await browser.get(path, headers=headers)).status_code
+            for path in ("/", "/assets/index-abc.js", "/api/chats", "/api/nothing")] == [
+                files, files, routes, 404 if routes == 200 else 403]
+    assert (await browser.get(chat.locks.new_link(), headers=headers)).status_code == (303 if files == 200 else 403)
 
 
 @pytest.mark.parametrize("host", ["localhost:8770", "evil.test", "127.0.0.1:9999", "127.0.0.1", ""])
@@ -348,6 +389,7 @@ async def test_headers_on_every_reply(chat, browser, monkeypatch):
         assert reply.headers["content-security-policy"] == CSP
         assert reply.headers["x-content-type-options"] == "nosniff"
         assert reply.headers["referrer-policy"] == "no-referrer"
+        assert reply.headers["cross-origin-resource-policy"] == "same-origin"
     assert [r.headers["cache-control"] for r in replies] == [
         "no-cache", "private, max-age=31536000, immutable", *["no-store"] * 9]
 
@@ -358,26 +400,49 @@ async def test_no_api_docs(browser):
 
 
 async def test_no_telemetry(chat, monkeypatch):
-    """FastAPI would otherwise send each request, with the link's token, where the environment says."""
+    """FastAPI would otherwise hand each request, with the link's token, to whatever tracer is registered."""
+    trace = pytest.importorskip("opentelemetry.trace")
+    traced = []
+
+    class Tracer(trace.NoOpTracer):
+        def start_span(self, name, *args, **kwargs):
+            traced.append(name)
+            return super().start_span(name, *args, **kwargs)
+
+    class Provider(trace.TracerProvider):
+        def get_tracer(self, *args, **kwargs):
+            return Tracer()
+    monkeypatch.setattr(trace, "_TRACER_PROVIDER", Provider())      # the setter works only once in a process
     monkeypatch.setenv("FASTAPI_OTEL_AUTO_CONFIGURE", "true")
-    telemetry = chat.build().app._native_telemetry
-    assert not telemetry.enabled()
-    assert not any(telemetry.config[name] for name in ("tracing", "metrics", "logs", "auto_configure"))
+    plain = api.FastAPI()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(plain), base_url=HOME) as client:
+        await client.get("/")
+    assert traced                   # so the tracer does see an app that leaves telemetry on
+    traced.clear()
+    built = chat.build()
+    await (await chat.open(built)).get("/api/chats")
+    assert traced == [] and not built.app._native_telemetry.config["auto_configure"]
 
 
-async def test_key_never_leaves(chat, browser):
+async def test_key_never_leaves(chat, browser, caplog, capfd):
+    caplog.set_level(logging.DEBUG)
     link = chat.locks.new_link()
+    page_keys = [browser.headers[PAGE]]
     stranger = await chat.open(signed_in=False)
     chat_id = await new_chat(browser)
     reply_id = (await ask(browser, chat_id))["reply"]["id"]
-    replies = [await stranger.get(link), await stranger.get(link)]
+    page_keys.append((await sign_in(stranger, link)).headers["location"].partition("#key=")[2])
+    replies = [await stranger.get(link), await stranger.get("/"), await stranger.get("/api/devices")]
     replies += [await browser.get(f"/api/messages/{reply_id}/events")]
     replies += [await browser.request(method, path.replace("/x", f"/{chat_id}", 1), headers=CHANGE)
                 for method, path in all_routes(chat.app) if path not in ("/start", "/local/link")]
     for reply in replies:
         seen = reply.text + str(reply.headers.raw)
-        for secret in (chat.engine.server.key, link.partition("t=")[2], chat.locks.control):
+        for secret in (chat.engine.server.key, link.partition("t=")[2], chat.locks.control, *page_keys):
             assert secret not in seen
+    logged = "".join(capfd.readouterr()) + "".join(record.getMessage() for record in caplog.records
+                                                   if record.name != "httpx")      # the test's own client
+    assert not any(secret in logged for secret in (*page_keys, link.partition("t=")[2]))
 
 
 # -- errors ----------------------------------------------------------------------------
@@ -624,7 +689,7 @@ async def test_ctrl_c_ends_an_open_stream_and_everything_else(started, capfd):
         assert set(json.loads(app.app_file.read_text(encoding="utf-8"))) == {"url", "pid", "control"}
         home = f"http://127.0.0.1:{app.settings.port}"
         app.client.headers["Origin"] = home
-        assert (await app.client.get(app.link)).status_code == 303
+        await sign_in(app.client, app.link)
         chat_id = (await app.client.post("/api/chats", json={})).json()["id"]
         sent = await app.client.post(f"/api/chats/{chat_id}/messages", json=question("slow " + "word " * 100))
         text, arrived = "", []
@@ -651,7 +716,7 @@ async def test_ctrl_c_ends_an_open_stream_and_everything_else(started, capfd):
 async def test_leaving_a_stream_is_quiet_and_a_too_long_body_is_answered(started, capfd):
     async with started() as app:
         app.client.headers["Origin"] = f"http://127.0.0.1:{app.settings.port}"
-        await app.client.get(app.link)
+        await sign_in(app.client, app.link)
         chat_id = (await app.client.post("/api/chats", json={})).json()["id"]
         sent = await app.client.post(f"/api/chats/{chat_id}/messages", json=question("slow one"))
         path = f"/api/messages/{sent.json()['reply']['id']}/events"
@@ -676,6 +741,7 @@ async def test_second_start_opens_the_page_of_the_first(started, tmp_path, monke
         first, second = app.opened
         assert second.startswith(f"http://127.0.0.1:{app.settings.port}/start?t=") and second != first
         assert (await app.client.get(second)).status_code == 303
+        monkeypatch.setattr(run, "APP_FILE_S", 0.1)
         app.app_file.unlink()       # with no way to find the first, the second still keeps off its chats
         assert await asyncio.to_thread(run.cmd_app, settings, None) == 1
         out = capsys.readouterr().out
@@ -715,3 +781,141 @@ async def test_ctrl_c_while_the_model_server_starts(tmp_path, catalog, page, mon
         signal.raise_signal(signal.SIGINT)
         await asyncio.wait_for(task, 5)
     assert ended == ["stopped"] and signal.getsignal(signal.SIGINT) is signal.default_int_handler
+
+
+async def test_strangers_print_nothing_and_our_errors_print_their_name(started, caplog):
+    """Any website can open a WebSocket, or an https address on this port, which arrives as noise."""
+    async with started() as app:
+        port = app.settings.port
+        for data in (f"GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: Upgrade\r\n"
+                     "Upgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: eA==\r\n\r\n",
+                     "\x16\x03\x01\x02\x00", "nonsense\r\n\r\n", "GET /" + "x" * 70_000,
+                     f"POST /start HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nOrigin: http://127.0.0.1:{port}\r\n"
+                     "Transfer-Encoding: chunked\r\n\r\nnonsense\r\n"):
+            reader, writer = await asyncio.open_connection("127.0.0.1", port)
+            writer.write(data.encode("latin-1"))
+            writer.write_eof()
+            await asyncio.wait_for(reader.read(), 5)
+            writer.close()
+        assert caplog.messages == []
+        logging.getLogger("uvicorn.error").error("Exception: %s", SECRET, exc_info=RuntimeError(SECRET))
+        asyncio.get_running_loop().call_soon(lambda: [][1])
+        await asyncio.sleep(0.01)
+        assert caplog.messages == ["RuntimeError in the app", "IndexError in the app"]
+        assert not any(record.exc_info for record in caplog.records)
+
+
+async def test_ctrl_c_does_not_wait_for_an_unfinished_upload_or_the_browser(started, caplog, monkeypatch):
+    never, asked = threading.Event(), threading.Event()
+    async with started() as app:
+        await sign_in(app.client, app.link)
+        monkeypatch.setattr(run.webbrowser, "open", lambda url: asked.set() or never.wait(30))
+        opening = asyncio.create_task(run._open_browser("the link"))
+        assert await asyncio.to_thread(asked.wait, 5)
+        given = asyncio.Event()
+
+        async def endless():
+            yield b"{"
+            given.set()
+            await asyncio.sleep(60)
+        headers = {**CHANGE, "Origin": f"http://127.0.0.1:{app.settings.port}"}
+        upload = asyncio.create_task(app.client.post("/api/chats", content=endless(), headers=headers))
+        await given.wait()
+        await asyncio.sleep(0.05)
+        began = time.monotonic()
+        app.stop()
+        await asyncio.wait_for(app.task, 10)
+        assert time.monotonic() - began < 3
+        for task in (upload, opening):
+            task.cancel()
+        await asyncio.wait({upload, opening})
+        never.set()
+    assert caplog.messages == []
+
+
+async def test_ctrl_c_while_the_browser_opener_blocks(tmp_path, catalog, page):
+    """In a process of its own: a thread that blocks must not hold up its end either."""
+    code = f"""
+import sys, time
+sys.path[:0] = [{str(ROOT)!r}]
+from types import SimpleNamespace
+from functools import partial
+from pathlib import Path
+from assistant.chat import run
+from assistant.chat.models import Catalog
+from assistant.chat.server import ModelServer
+from assistant.config import ChatSettings
+run.ModelServer = partial(ModelServer, command={FAKE!r})
+run._catalog = lambda settings: Catalog({{}}, {{}}, {{}})
+run.webbrowser.open = lambda url: print("opening", flush=True) or time.sleep(60)
+chat = ChatSettings(port={free_port()}, server_port={free_port()}, data_dir=Path({str(tmp_path / "data")!r}))
+sys.exit(run.cmd_app(SimpleNamespace(chat=chat), None))
+"""
+    child = await asyncio.create_subprocess_exec(sys.executable, "-c", code, stdout=subprocess.PIPE,
+                                                 stderr=subprocess.PIPE)
+    try:
+        async with asyncio.timeout(20):
+            while b"opening" not in await child.stdout.readline():
+                assert child.returncode is None
+            child.send_signal(signal.SIGINT)
+            began = time.monotonic()
+            _, err = await child.communicate()
+        assert (child.returncode, err) == (0, b"") and time.monotonic() - began < 4
+    finally:
+        if child.returncode is None:
+            child.kill()
+
+
+@pytest.mark.parametrize("answer", [False, run.webbrowser.Error("no browser")])
+async def test_a_browser_that_does_not_open_says_what_to_do(started, monkeypatch, capsys, answer):
+    async with started() as app:
+        def fail(url):
+            app.opened.append(url)
+            if answer:
+                raise answer
+            return False
+        monkeypatch.setattr(run.webbrowser, "open", fail)
+        capsys.readouterr()
+        await run._open_browser("the link")
+        assert await asyncio.to_thread(run.cmd_app, SimpleNamespace(chat=app.settings), None) == 0
+        out = capsys.readouterr().out
+        assert out.count("Your browser did not open. To sign in, run the same command again") == 2
+        assert app.opened[1] == "the link" and "the link" not in out and "/start" not in out
+
+
+@pytest.mark.parametrize("patience", [10, 0.3])
+async def test_second_start_while_the_first_is_starting(tmp_path, catalog, page, monkeypatch, capsys, patience):
+    begun, go_on, opened = asyncio.Event(), asyncio.Event(), []
+
+    class SlowServer(LoadedServer):
+        def __init__(self, models, chat):
+            super().__init__()
+
+        async def start(self):
+            begun.set()
+            await go_on.wait()
+
+        async def stop(self):
+            pass
+    monkeypatch.setattr(run, "ModelServer", SlowServer)
+    monkeypatch.setattr(run, "PAGE_DIR", page)
+    monkeypatch.setattr(run, "STARTING_S", patience)
+    monkeypatch.setattr(run.webbrowser, "open", lambda url: opened.append(url) or True)
+    settings = ChatSettings(port=free_port(), data_dir=tmp_path / "data")
+    with run._listen(settings.port) as sock:
+        first = asyncio.create_task(run._run(settings, catalog, sock))
+        await begun.wait()
+        second = asyncio.create_task(asyncio.to_thread(run.cmd_app, SimpleNamespace(chat=settings), None))
+        await asyncio.sleep(0.2)
+        assert not second.done()
+        if patience > 1:
+            go_on.set()
+            assert await second == 0
+            await until(lambda: len(set(opened)) == 2)
+        else:
+            assert await second == 1 and opened == []
+        signal.raise_signal(signal.SIGINT)
+        await asyncio.wait_for(first, 5)
+    out = capsys.readouterr().out
+    assert ("already running" if patience > 1 else "The chat is still starting.") in out
+    assert "Another program" not in out

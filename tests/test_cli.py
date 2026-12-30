@@ -1,6 +1,7 @@
 """Exit codes of the command line, run through `assistant.__main__.main` with mock servers."""
 import re
 import json
+import os
 import socket
 import sqlite3
 import sys
@@ -917,6 +918,8 @@ def app(project, tmp_path, monkeypatch):
 
     async def start(chat, catalog, sock):
         seen.started.append((chat.port, sock.getsockname()[1], sorted(catalog.missing)))
+    real = run._run
+    seen.really_run = lambda: monkeypatch.setattr(run, "_run", real)
     monkeypatch.setattr(run, "_run", start)
     monkeypatch.setattr(run, "REPO_ROOT", project.root)
     monkeypatch.setattr(run.webbrowser, "open", lambda url: seen.opened.append(url) or True)
@@ -968,7 +971,7 @@ def test_stale_app_json_is_replaced(app, monkeypatch, answer):
     assert json.loads(app.file.read_text(encoding="utf-8"))["control"] == "new"
 
 
-@pytest.mark.parametrize("text", ["", "{", "[]", "{}", '{"url": 5, "control": "c"}',
+@pytest.mark.parametrize("text", ["", "{", "[]", "{}", "[" * 200_000, "9" * 5_000, '{"url": "http://127.0.0.1:9"}', '{"url": 5, "control": "c"}',
                                   '{"url": "http://evil.test:80", "control": "c"}',
                                   '{"url": "http://127.0.0.1:80@evil.test", "control": "c"}'])
 def test_app_never_asks_an_odd_address(app, monkeypatch, text):
@@ -980,7 +983,8 @@ def test_app_never_asks_an_odd_address(app, monkeypatch, text):
 @pytest.mark.parametrize("error, message", [
     (ServerError("not_installed"), "llama-swap or llama.cpp was not found"),
     (StoreError("made by a newer version"), "made by a newer version"),
-    (sqlite3.DatabaseError("file is not a database"), "could not be opened (DatabaseError)")])
+    (sqlite3.DatabaseError("file is not a database"), "could not be opened: file is not a database."),
+    (PermissionError(13, "Permission denied", "/x/app.json"), "/x/app.json could not be opened or written: Permission denied.")])
 def test_app_says_why_it_cannot_start(app, monkeypatch, capsys, error, message):
     async def fail(*args):
         raise error
@@ -988,11 +992,62 @@ def test_app_says_why_it_cannot_start(app, monkeypatch, capsys, error, message):
     assert app.run() == 1 and message in capsys.readouterr().out
 
 
-def test_app_with_a_broken_card_or_a_taken_port(app, project, capsys):
+@pytest.mark.parametrize("where", ["file/data", "file"])
+def test_app_without_its_data_folder(app, project, tmp_path, capsys, where):
+    """Such as a folder on an encrypted drive that is not open. The real start, up to the store."""
+    (tmp_path / "file").write_text("", encoding="utf-8")
+    config = tmp_path / "assistant.toml"
+    config.write_text(config.read_text(encoding="utf-8").replace(app.file.parent.as_posix(), (tmp_path / where).as_posix()),
+                      encoding="utf-8")
+    pytest.importorskip("fastapi")
+    pytest.importorskip("uvicorn")
+    app.really_run()
+    assert app.run() == 1
+    out = capsys.readouterr().out
+    assert str(tmp_path / "file") in out and "encrypted drive" in out and "Error" not in out
+
+
+@pytest.mark.parametrize("exclusive", [None, 77])
+def test_the_port_is_not_shared(app, monkeypatch, exclusive):
+    """77 stands for Windows' SO_EXCLUSIVEADDRUSE, which this system may not have."""
+    options = []
+
+    class Socket:
+        setsockopt = lambda self, *option: options.append(option)
+        bind = listen = lambda self, *address: None
+    monkeypatch.setattr(app.module.socket, "socket", Socket)
+    monkeypatch.setattr(app.module.socket, "SO_EXCLUSIVEADDRUSE", exclusive, raising=False)
+    app.module._listen(1)
+    assert options == [(socket.SOL_SOCKET, exclusive or socket.SO_REUSEADDR, 1)]
+
+
+def test_app_waits_for_a_first_start_that_has_the_port_but_no_file_yet(app, monkeypatch, capsys):
+    links = iter([None, None, "http://127.0.0.1:1/start?t=x"])
+    monkeypatch.setattr(app.module, "_link_from_running_app", lambda path: next(links))
+    with socket.socket() as first:
+        first.bind(("127.0.0.1", app.port))
+        first.listen()
+        assert app.run() == 0
+    assert app.opened == ["http://127.0.0.1:1/start?t=x"] and app.started == []
+
+
+@pytest.mark.parametrize("pid, code", [(os.getpid(), 1), (2**22 + 1, 0), ("x", 0), (10**30, 0)])
+def test_app_that_does_not_answer_is_starting_only_if_it_runs(app, monkeypatch, capsys, pid, code):
+    app.file.write_text(json.dumps({"url": "http://127.0.0.1:9", "pid": pid, "control": "c"}), encoding="utf-8")
+
+    def post(address, **options):
+        raise httpx.ReadTimeout("")
+    monkeypatch.setattr(app.module.httpx, "post", post)
+    assert app.run() == code and len(app.started) == 1 - code
+    assert ("still starting" in capsys.readouterr().out) == bool(code)
+
+
+def test_app_with_a_broken_card_or_a_taken_port(app, project, monkeypatch, capsys):
     (project.root / "model_cards" / "small.toml").write_text("not = = toml", encoding="utf-8")
     assert app.run() == 1 and capsys.readouterr().out.startswith("app: ")
     with socket.socket() as other:
         other.bind(("127.0.0.1", app.port))
         other.listen()
+        monkeypatch.setattr(app.module, "APP_FILE_S", 0.1)
         assert app.run() == 1
     assert f"Another program is using port {app.port}" in capsys.readouterr().out and app.started == []

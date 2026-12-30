@@ -415,7 +415,8 @@ class Engine:
             self._finish(reply, "error", _problem(exc)["message"])
             return
         if reply.result.error:
-            self._finish(reply, "error", f"The model stopped answering ({reply.result.error}).")
+            log.error("A reply ended early: %s", reply.result.error)       # AsyncChatClient keeps text out of it
+            self._finish(reply, "error", "The model stopped answering.")
         elif not reply.result.content.strip():
             self._finish(reply, "error", "The model gave no answer.")
         else:

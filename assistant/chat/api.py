@@ -80,9 +80,12 @@ def create_app(engine: Engine, store: Store, locks: Locks, page_dir: Path) -> Fa
         if not locks.use_link(t):
             return problem(403, "refused", "This link was used or is too old. Start the chat on your PC again.")
         token = request.cookies.get(COOKIE, "")
-        if store.device_for(token) is None:
-            token = store.add_device(DEVICE_NAME)
-        reply = RedirectResponse("/", 303)
+        if device := store.device_for(token):
+            page_key = store.new_page_key(device["id"])
+        else:
+            token, page_key = store.add_device(DEVICE_NAME)
+        # After "#", because a browser sends that part to no server. The page takes it out of the address.
+        reply = RedirectResponse(f"/#key={page_key}", 303)
         reply.set_cookie(COOKIE, token, max_age=COOKIE_S, path="/", httponly=True, samesite="strict")
         return reply
 

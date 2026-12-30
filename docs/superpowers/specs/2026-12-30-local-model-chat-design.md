@@ -180,7 +180,7 @@ Privacy is enforced in code, because no prompt can reliably stop a model from be
 **On the PC**
 
 - The app listens on 127.0.0.1 only, checks the Host and Origin of each request, and accepts changes only from its own page.
-- It opens the browser with a one-time link, which signs that browser in with a cookie that page scripts can’t read. Each signed-in device is listed and can be removed.
+- It opens the browser with a one-time link, which signs that browser in with a cookie that page scripts can’t read. Browsers send that cookie to every other server on 127.0.0.1 too, so the page also gets a second key, kept in storage only it can read, and the API needs both. Each signed-in device is listed and can be removed.
 - Cloud keys come from environment variables and never reach the page, the database or a log.
 
 **The proof is an automated test.** It plants a secret string in a private project, runs hostile prompts and files against every route out, and fails if the string reaches the network.

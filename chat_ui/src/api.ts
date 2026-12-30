@@ -1,4 +1,6 @@
 /* One function per API route. Every failure is an ApiError whose message can be shown as it is. */
+import { pageKey } from "./pageKey";
+import { type Ending, followStream, type StreamEvent } from "./stream";
 import type { Chat, Device, Message, OpenChat, Status } from "./types";
 
 export class ApiError extends Error {
@@ -7,10 +9,17 @@ export class ApiError extends Error {
   }
 }
 
+/** Sent with every request: the app answers only a page that holds the key of its own browser. */
+function keyHeader(): Record<string, string> {
+  const key = pageKey();
+  return key ? { "X-Local-Chat-Page": key } : {};
+}
+
 async function request<T>(method: string, path: string, body?: object, signal?: AbortSignal): Promise<T> {
-  const options: RequestInit = { method };
+  const headers = keyHeader();
+  if (method !== "GET") headers["Content-Type"] = "application/json"; // the API refuses changes without it
+  const options: RequestInit = { method, headers };
   if (signal) options.signal = signal;
-  if (method !== "GET") options.headers = { "Content-Type": "application/json" }; // the API refuses changes without it
   if (body) options.body = JSON.stringify(body);
   let response: Response;
   let text: string;
@@ -60,8 +69,13 @@ export const sendMessage = (chatId: string, ask: Ask & { text: string; parent_id
   request<{ user: Message; reply: Message }>("POST", `${chatPath(chatId)}/messages`, ask);
 export const retryMessage = (id: string, ask: Ask) => request<Message>("POST", `${messagePath(id)}/retry`, ask);
 export const stopMessage = (id: string) => request<Message>("POST", `${messagePath(id)}/stop`);
-/** The browser reconnects by itself and names the last event it saw. */
-export const followMessage = (id: string) => new EventSource(`${messagePath(id)}/events`);
+/** Gives `take` the reply's events from the first one on, also across lost connections, until its end. */
+export const followMessage = (id: string, take: (event: StreamEvent) => void, signal: AbortSignal): Promise<Ending> =>
+  followStream((last) => {
+    const headers = keyHeader();
+    if (last !== null) headers["Last-Event-ID"] = String(last);
+    return fetch(`${messagePath(id)}/events`, { headers, signal });
+  }, take, signal);
 
 export const loadModel = (id: string) => request<unknown>("POST", `/api/models/${encodeURIComponent(id)}/load`);
 export const freeModel = () => request<unknown>("POST", "/api/models/free");

@@ -346,11 +346,12 @@ async def test_reply_cut_at_the_limit_says_so(start):
     assert (message["state"], message["finish_reason"]) == ("done", "length")
 
 
-async def test_server_dies_mid_reply(start):
+async def test_server_dies_mid_reply(start, caplog):
     engine = await start()
     message = await answer(engine, "die now please")
     assert message["state"] == "error"
-    assert message["error"].startswith("The model stopped answering (") and message["error"].endswith(").")
+    assert message["error"] == "The model stopped answering."       # the error's class goes to the log only
+    assert "RemoteProtocolError" in caplog.text
     assert message["content"] == f"{GEMMA}: die "
     assert (await answer(engine))["state"] == "done"
 
