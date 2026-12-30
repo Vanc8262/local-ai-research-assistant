@@ -1031,6 +1031,22 @@ def test_app_waits_for_a_first_start_that_has_the_port_but_no_file_yet(app, monk
     assert app.opened == ["http://127.0.0.1:1/start?t=x"] and app.started == []
 
 
+def test_app_takes_the_port_that_comes_free_while_it_waits(app, monkeypatch):
+    """The first app is ending: app.json is gone already, and its port is not free yet."""
+    with socket.socket() as first:
+        first.bind(("127.0.0.1", app.port))
+        first.listen()
+        asked = []
+
+        def link(path):
+            asked.append(path)
+            if len(asked) == 3:         # the first look, before the port, and two while waiting
+                first.close()
+        monkeypatch.setattr(app.module, "_link_from_running_app", link)
+        assert app.run() == 0
+    assert app.started == [(app.port, app.port, ["absent", "small"])] and app.opened == []
+
+
 @pytest.mark.parametrize("pid, code", [(os.getpid(), 1), (2**22 + 1, 0), ("x", 0), (10**30, 0)])
 def test_app_that_does_not_answer_is_starting_only_if_it_runs(app, monkeypatch, capsys, pid, code):
     app.file.write_text(json.dumps({"url": "http://127.0.0.1:9", "pid": pid, "control": "c"}), encoding="utf-8")
@@ -1048,6 +1064,6 @@ def test_app_with_a_broken_card_or_a_taken_port(app, project, monkeypatch, capsy
     with socket.socket() as other:
         other.bind(("127.0.0.1", app.port))
         other.listen()
-        monkeypatch.setattr(app.module, "APP_FILE_S", 0.1)
+        monkeypatch.setattr(app.module, "PORT_WAIT_S", 0.1)
         assert app.run() == 1
     assert f"Another program is using port {app.port}" in capsys.readouterr().out and app.started == []

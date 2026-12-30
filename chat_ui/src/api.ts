@@ -1,5 +1,5 @@
 /* One function per API route. Every failure is an ApiError whose message can be shown as it is. */
-import { pageKey } from "./pageKey";
+import { keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
 import type { Chat, Device, Message, OpenChat, Status } from "./types";
 
@@ -9,22 +9,31 @@ export class ApiError extends Error {
   }
 }
 
-/** Sent with every request: the app answers only a page that holds the key of its own browser. */
-function keyHeader(): Record<string, string> {
-  const key = pageKey();
-  return key ? { "X-Local-Chat-Page": key } : {};
+/** Every request carries the page key: the app answers only a page that holds the key of its own browser. A
+    refused request has done nothing, so it can be sent again with the key that took the refused one's place. */
+async function withKey(path: string, options: RequestInit & { headers: Record<string, string> }): Promise<Response> {
+  const send = (key: string | null) =>
+    fetch(path, key ? { ...options, headers: { ...options.headers, "X-Local-Chat-Page": key } } : options);
+  let key = pageKey();
+  let response = await send(key);
+  if (response.status === 401 && keyRefused(key)) {
+    key = pageKey();
+    response = await send(key);
+  }
+  if (response.ok) keyAccepted(key);
+  return response;
 }
 
 async function request<T>(method: string, path: string, body?: object, signal?: AbortSignal): Promise<T> {
-  const headers = keyHeader();
+  const headers: Record<string, string> = {};
   if (method !== "GET") headers["Content-Type"] = "application/json"; // the API refuses changes without it
-  const options: RequestInit = { method, headers };
+  const options: RequestInit & { headers: Record<string, string> } = { method, headers };
   if (signal) options.signal = signal;
   if (body) options.body = JSON.stringify(body);
   let response: Response;
   let text: string;
   try {
-    response = await fetch(path, options);
+    response = await withKey(path, options);
     text = await response.text();
   } catch {
     throw new ApiError("offline", "The app is not running. Start it on your PC, then reload this page.", 0);
@@ -72,9 +81,9 @@ export const stopMessage = (id: string) => request<Message>("POST", `${messagePa
 /** Gives `take` the reply's events from the first one on, also across lost connections, until its end. */
 export const followMessage = (id: string, take: (event: StreamEvent) => void, signal: AbortSignal): Promise<Ending> =>
   followStream((last) => {
-    const headers = keyHeader();
+    const headers: Record<string, string> = {};
     if (last !== null) headers["Last-Event-ID"] = String(last);
-    return fetch(`${messagePath(id)}/events`, { headers, signal });
+    return withKey(`${messagePath(id)}/events`, { headers, signal });
   }, take, signal);
 
 export const loadModel = (id: string) => request<unknown>("POST", `/api/models/${encodeURIComponent(id)}/load`);

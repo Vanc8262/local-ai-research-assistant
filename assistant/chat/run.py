@@ -33,7 +33,7 @@ PAGE_DIR = REPO_ROOT / "chat_ui" / "dist"
 PACKAGES = ("fastapi", "uvicorn")
 CLOSE_S = 5         # how long open connections get to end
 STARTING_S = 10     # how long a second start waits for the first one's answer
-APP_FILE_S = 3      # how long the first may take between holding the port and writing app.json
+PORT_WAIT_S = 10    # for a taken port: how long a first start gets to write app.json, or an ending app to free it
 NO_BROWSER = "Your browser did not open. To sign in, run the same command again in another window."
 
 log = logging.getLogger(__name__)
@@ -47,13 +47,10 @@ def cmd_app(settings, args) -> int:
     try:
         if link := _link_from_running_app(_app_file(chat)):
             return _open_running_app(link)
-        try:
-            sock = _listen(chat.port)       # before the store: opening that ends another app's replies
-        except ServerError:
-            if link := _link_from_starting_app(_app_file(chat)):
-                return _open_running_app(link)
-            raise
-        with sock:
+        taken = _take_port(chat)            # before the store: opening that ends another app's replies
+        if isinstance(taken, str):
+            return _open_running_app(taken)
+        with taken as sock:
             asyncio.run(_run(chat, _catalog(settings), sock))
     except _StillStarting:
         print("The chat is still starting. Its page opens by itself when it is ready.")
@@ -251,6 +248,21 @@ def _listen(port: int) -> socket.socket:
     return sock
 
 
+def _take_port(chat: ChatSettings) -> socket.socket | str:
+    """The port's socket, or a link from the app that holds it. A port that is taken is waited for: its app may
+    be about to write app.json, or be ending and about to free it."""
+    deadline = time.monotonic() + PORT_WAIT_S
+    while True:
+        try:
+            return _listen(chat.port)
+        except ServerError:
+            if link := _link_from_running_app(_app_file(chat)):
+                return link
+            if time.monotonic() >= deadline:
+                raise
+        time.sleep(0.1)
+
+
 # -- app.json: how a second start finds the first ------------------------------------
 
 
@@ -292,11 +304,3 @@ def _is_running(pid: object) -> bool:
         return psutil.pid_exists(pid)
     except Exception:       # not a process number
         return False
-
-
-def _link_from_starting_app(path: Path) -> str | None:
-    """For a port that is taken: perhaps by a first start that has not written app.json yet."""
-    deadline = time.monotonic() + APP_FILE_S
-    while not (link := _link_from_running_app(path)) and time.monotonic() < deadline:
-        time.sleep(0.1)
-    return link

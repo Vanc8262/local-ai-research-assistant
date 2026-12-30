@@ -45,11 +45,16 @@ MESSAGES = {
 }
 
 
+# For the model server's own port, whose likely holder is ours: only Windows ends it with a killed app.
+LEFT_BEHIND = ("The model server's port {port} is in use, perhaps by a llama-swap left from the last run. "
+               "End llama-swap, then start the chat again.")
+
+
 class ServerError(RuntimeError):
     """Something the page tells the user. `code` is a key of MESSAGES."""
 
-    def __init__(self, code: str, **names: object) -> None:
-        super().__init__(MESSAGES[code].format(**names))
+    def __init__(self, code: str, text: str | None = None, **names: object) -> None:
+        super().__init__((text or MESSAGES[code]).format(**names))
         self.code = code
 
 
@@ -85,7 +90,7 @@ class ModelServer:
             if self._child:
                 raise RuntimeError("the model server was already started")
             if await asyncio.to_thread(_port_answers, self.chat.server_port):
-                raise ServerError("port_taken", port=self.chat.server_port)
+                raise ServerError("port_taken", LEFT_BEHIND, port=self.chat.server_port)
             try:
                 child = self._child = self._launch()
             except OSError as error:

@@ -741,7 +741,7 @@ async def test_second_start_opens_the_page_of_the_first(started, tmp_path, monke
         first, second = app.opened
         assert second.startswith(f"http://127.0.0.1:{app.settings.port}/start?t=") and second != first
         assert (await app.client.get(second)).status_code == 303
-        monkeypatch.setattr(run, "APP_FILE_S", 0.1)
+        monkeypatch.setattr(run, "PORT_WAIT_S", 0.1)
         app.app_file.unlink()       # with no way to find the first, the second still keeps off its chats
         assert await asyncio.to_thread(run.cmd_app, settings, None) == 1
         out = capsys.readouterr().out
@@ -757,6 +757,18 @@ async def test_failed_start_leaves_nothing(started, tmp_path, monkeypatch):
         async with started():
             pass
     assert not (tmp_path / "data" / "app.json").exists()
+
+
+async def test_a_model_server_left_behind_is_named_at_start(tmp_path, catalog):
+    with socket.socket() as left:
+        left.bind(("127.0.0.1", 0))
+        left.listen()
+        taken = left.getsockname()[1]
+        settings = ChatSettings(port=free_port(), server_port=taken, data_dir=tmp_path / "data")
+        with run._listen(settings.port) as sock, pytest.raises(ServerError) as refused:
+            await run._run(settings, catalog, sock)
+    assert f"port {taken}" in str(refused.value)
+    assert "End llama-swap, then start the chat again." in str(refused.value)
 
 
 async def test_ctrl_c_while_the_model_server_starts(tmp_path, catalog, page, monkeypatch):
