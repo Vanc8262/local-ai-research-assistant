@@ -12,6 +12,7 @@ dependencies = [
 
 [project.optional-dependencies]
 agents = ["mcp>=2.4,<3"]   # the tool servers: python -m assistant tools serve
+app = ["fastapi>=0.170,<1", "uvicorn>=0.58,<1"]   # the local chat page: python -m assistant app
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -21,6 +22,7 @@ build-backend = "setuptools.build_meta"
 include = ["bench*", "assistant*"]
 
 [tool.setuptools.package-data]
+"assistant.chat" = ["prompt.md"]
 bench = ["data/*.json", "data/code_tasks/*/*"]
 
 [tool.pytest.ini_options]

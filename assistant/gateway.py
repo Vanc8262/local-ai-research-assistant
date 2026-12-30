@@ -1,4 +1,6 @@
-"""One interface to every model tier, with every call written to the run log.
+"""One interface to every model tier, with every call logged.
+
+Gateway.ask writes the whole exchange to the run log. stream() is for the chat app and logs no text.
 
 Privacy is default-deny: a request counts as private unless the caller says
 otherwise, and a private request is never sent to a cloud tier. Stage 4 will
@@ -6,7 +8,11 @@ replace the caller's flag with a check of where the content came from.
 """
 from __future__ import annotations
 
-from .client import ChatClient, ChatResult
+from collections.abc import AsyncIterator, Callable
+from contextlib import aclosing
+from urllib.parse import urlparse
+
+from .client import AsyncChatClient, ChatClient, ChatResult, Delta
 
 from .config import Settings, Tier
 from .runlog import RunLog
@@ -81,3 +87,33 @@ class Gateway:
                       **result.timing(), overall_tps=overall_tps, error=result.error,
                       sent=sent, prompt=messages, answer=result.content)
         return result
+
+
+async def stream(client: AsyncChatClient, tier: Tier, messages: list[dict], *, marks: list[str],
+                 max_tokens: int, extra_body: dict, result: ChatResult,
+                 log_call: Callable[..., None]) -> AsyncIterator[Delta]:
+    """Stream one reply from a tier and log the call, never its text.
+
+    `marks` says where the content in `messages` may go. A tier that leaves this PC needs all of them
+    to be "cloud"; anything else, including none, counts as private.
+    """
+    outcome = "stopped"           # what stays if the caller closes or cancels before the end
+    try:
+        if tier.kind != "local" and not (marks and all(mark == "cloud" for mark in marks)):
+            outcome = "blocked"
+            raise PrivacyError(f"tier {tier.name!r} leaves this PC; only content marked cloud may go there")
+        try:
+            # aclosing: closing this generator must close the response now, not when it is collected.
+            async with aclosing(client.stream(tier.model, messages, max_tokens=max_tokens,
+                                              extra_body=extra_body, result=result)) as deltas:
+                async for delta in deltas:
+                    yield delta
+        except Exception:
+            outcome = "error"
+            raise
+        outcome = "error" if result.error else "ok"
+    finally:
+        destination = "this PC" if tier.kind == "local" else urlparse(tier.base_url).hostname
+        log_call(model=tier.model, destination=destination,
+                 outcome=outcome, prompt_tokens=result.prompt_tokens,
+                 completion_tokens=result.completion_tokens, seconds=result.total_s)

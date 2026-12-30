@@ -12,10 +12,23 @@ id = "qwen3.5-9b"
 vault = "lmstudio-community/Qwen3.5-9B-GGUF"
 file = "Qwen3.5-9B-Q4_K_M.gguf"
 context = 32768
-# No draft model: the MTP draft (Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf) is stored under a different
-# vault name, and draft only takes a file in the same vault folder.
+# No draft model for the vault entries, which is all this key is about: the MTP draft
+# (Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf) is stored under a different vault name, and this key only takes a
+# file in the same vault folder. The chat has its own draft key under [chat].
 draft = ""
 extra_flags = ""
+
+# How the chat shows it. Role label and load time: docs/superpowers/specs/2026-12-30-local-model-chat-design.md.
+# The chat looks for its draft in the card's vault folder, then under [chat] models_dir.
+[chat]
+label = "Qwen3.5 9B"
+leans = ["Research", "Coding"]
+basis = "measured"
+note = "Weak evidence: 56.9% of research facts right against Gemma's 49.2%, within the noise. Coding is a starting guess"
+plain = "general"
+think = "think-general"
+draft = "Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf"
+load_s = 16.6
 
 [modes.general]
 thinking = false

@@ -1,0 +1,51 @@
+import { afterEach, expect, test, vi } from "vitest";
+import * as api from "./api";
+
+afterEach(() => vi.unstubAllGlobals());
+
+function answer(status: number, body?: unknown) {
+  const fetch = vi.fn(async (_path: string, _options?: RequestInit) =>
+    new Response(body === undefined ? null : JSON.stringify(body), { status }));
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+
+test("a refusal keeps its code and message", async () => {
+  answer(409, { code: "busy", message: "Qwen3.5 9B is still loading." });
+  await expect(api.loadModel("gemma")).rejects.toMatchObject(
+    { code: "busy", message: "Qwen3.5 9B is still loading.", status: 409 });
+});
+
+test("no connection says the app is not running", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+  await expect(api.getStatus()).rejects.toMatchObject({ code: "offline", status: 0,
+    message: "The app is not running. Start it on your PC, then reload this page." });
+});
+
+test("a signed-out browser says how to sign in", async () => {
+  answer(401, { code: "x", message: "y" });
+  await expect(api.listChats()).rejects.toMatchObject(
+    { code: "signed_out", message: "Start the chat on your PC to sign in here.", status: 401 });
+});
+
+test("an error without a readable body still has a message", async () => {
+  answer(500, { detail: [] });
+  await expect(api.listChats()).rejects.toMatchObject({ code: "failed", status: 500,
+    message: "Something went wrong in the app. Try again." });
+});
+
+test("changes are sent as JSON, and empty replies are fine", async () => {
+  const fetch = answer(202);
+  await api.loadModel("a/b");
+  expect(fetch.mock.calls[0][0]).toBe("/api/models/a%2Fb/load");
+  expect(fetch.mock.calls[0][1]).toMatchObject({ method: "POST", headers: { "Content-Type": "application/json" } });
+  await api.updateChat("1", { title: "New" });
+  expect(fetch.mock.calls[1][1]).toMatchObject({ method: "PATCH", body: '{"title":"New"}' });
+});
+
+test("a status request can be given a time limit", async () => {
+  const fetch = answer(200, {});
+  const { signal } = new AbortController();
+  await api.getStatus(signal);
+  expect(fetch.mock.calls[0][1]?.signal).toBe(signal);
+});

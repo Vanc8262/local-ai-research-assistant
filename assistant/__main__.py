@@ -63,6 +63,8 @@
     python -m assistant chat <profile>                      open an agent's chat in the browser
     python -m assistant chat sync                           send the chat profiles to Open WebUI
                                                             (needs OPENWEBUI_API_KEY)
+    python -m assistant app                                 the local chat page, with its own model server;
+                                                            needs pip install -e .[app]
     python -m assistant tools serve codex|offline-docs|web-search
                                                             an agent's tool server (MCP) on 127.0.0.1;
                                                             needs pip install -e .[agents]
@@ -92,6 +94,7 @@ from .agent_session import SessionError, continue_session, find_opencode, launch
 from .agent_tools import not_ready
 from .codex import CatalogError, build_index, fetch, load_catalog, read_manifest
 from .cards import VAULT_RE, CardError, draft_card, load_cards
+from .chat.run import cmd_app
 from .config import load_settings
 from .decide import METHODS, Decider, noul
 from . import decide_check
@@ -2439,6 +2442,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("up", help="start llama-swap, the chat page and the tool servers")
     chat = sub.add_parser("chat", help="open an agent's chat, or send the chat profiles to Open WebUI")
     chat.add_argument("target", metavar="profile|sync", help="a chat profile such as researcher, or sync")
+    sub.add_parser("app", help="open the local chat page, with a model server of its own")
     tools = sub.add_parser("tools", help="run a tool server that agents connect to")
     tools.add_argument("action", choices=("serve",))
     tools.add_argument("name", choices=list(TOOL_PORTS))
@@ -2454,7 +2458,7 @@ def main(argv: list[str] | None = None) -> int:
                "eval": cmd_eval, "rescore": cmd_rescore, "referee": cmd_referee, "scorecard": cmd_scorecard, "claims": cmd_claims, "decide": cmd_decide, "vault": cmd_vault, "matcher": cmd_matcher,
                "code": cmd_code, "tools": cmd_tools,
                "models": _runner(cmd_models), "serve": _runner(cmd_serve), "up": _runner(cmd_up),
-               "chat": _runner(cmd_chat)}[args.command]
+               "chat": _runner(cmd_chat), "app": cmd_app}[args.command]
     return handler(settings, args)
 
 

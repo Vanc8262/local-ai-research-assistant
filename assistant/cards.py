@@ -10,6 +10,7 @@ import json
 import re
 import sys
 import tomllib
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,7 +20,9 @@ ID_RE = re.compile(r"[a-z0-9][a-z0-9.\-]{0,47}")
 MODE_RE = re.compile(r"[a-z][a-z-]{0,23}")
 VAULT_RE = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 SAMPLING_KEYS = ("temperature", "top_p", "top_k", "min_p", "presence_penalty", "repeat_penalty", "repeat_last_n")
-CARD_KEYS = ("id", "vault", "file", "context", "draft", "extra_flags", "modes")
+CARD_KEYS = ("id", "vault", "file", "context", "draft", "extra_flags", "modes", "chat")
+CHAT_KEYS = ("label", "leans", "basis", "note", "plain", "think", "draft", "load_s")
+BASES = ("measured", "maker", "untested")   # what a role label rests on
 MIN_CONTEXT, MAX_CONTEXT = 2048, 262144
 # llama-server flags a card may not pass in extra_flags: the last one given wins, so each would undo what
 # the generated command or the card's checked keys set. Names from llama.cpp's common/arg.cpp.
@@ -32,6 +35,9 @@ REFUSED_FLAGS = {
     **dict.fromkeys(("-c", "--ctx-size"), "use the card's context key"),
     **dict.fromkeys(("--tools", "-ag", "--agent", "--mcp-servers-config", "--mcp-servers-json",
                      "--ui-mcp-proxy", "--webui-mcp-proxy"), "tools come from the agent profile"),
+    **dict.fromkeys(("--api-key", "--api-key-file"), "the server's key comes from its environment"),
+    **dict.fromkeys(("--log-file", "--log-prompts-dir", "-v", "--verbose", "--log-verbose", "-lv", "--verbosity",
+                     "--log-verbosity"), "prompts must not reach a log"),
     "--rpc": "the model runs on this PC only",
     "--reasoning": "use the mode's thinking key",
 }
@@ -52,6 +58,19 @@ class Mode:
 
 
 @dataclass(frozen=True)
+class ChatCard:
+    """How the chat shows and runs a model: the [chat] table. A role label is advice; it picks nothing."""
+    label: str
+    leans: tuple[str, ...]      # jobs the model leans toward
+    basis: str                  # one of BASES
+    note: str
+    plain: str                  # mode name for an ordinary reply
+    think: str                  # mode name with thinking on; "" when there is none
+    draft: str                  # draft GGUF name, in the card's vault folder or the models folder
+    load_s: float | None        # load time to show before one has been measured here
+
+
+@dataclass(frozen=True)
 class ModelCard:
     id: str
     vault: str                  # <publisher>/<repo> in the model vault
@@ -61,6 +80,7 @@ class ModelCard:
     extra_flags: str
     modes: dict[str, Mode]
     path: Path                  # the card file itself
+    chat: ChatCard | None = None
 
 
 def served_id(card_id: str, mode: str) -> str:
@@ -139,7 +159,34 @@ def _parse(raw: dict, path: Path) -> ModelCard:
         require(isinstance(thinking, bool), f"mode {mode_name!r}: thinking must be true or false")
         modes[mode_name] = Mode(mode_name, thinking, sampling)
 
-    return ModelCard(card_id, name, file, context, draft, extra_flags, modes, path)
+    chat = _parse_chat(raw["chat"], modes, require) if "chat" in raw else None
+    return ModelCard(card_id, name, file, context, draft, extra_flags, modes, path, chat)
+
+
+def _parse_chat(table: object, modes: dict[str, Mode], require: Callable[[bool, str], None]) -> ChatCard:
+    require(isinstance(table, dict), "chat must be a table")
+    unknown = sorted(set(table) - set(CHAT_KEYS))
+    require(not unknown, f"chat has unknown key(s) {', '.join(unknown)}")
+    for key in ("label", "basis", "plain"):
+        require(isinstance(table.get(key), str) and bool(table[key]), f"chat.{key} must be given as text")
+    basis, plain = table["basis"], table["plain"]
+    note, think, draft = table.get("note", ""), table.get("think", ""), table.get("draft", "")
+    leans, load_s = table.get("leans", []), table.get("load_s")
+    require(basis in BASES, f"chat.basis must be one of {', '.join(BASES)}, not {basis!r}")
+    require(plain in modes, f"chat.plain names no mode of this card: {plain!r}")
+    require(think == "" or (isinstance(think, str) and think in modes),
+            f"chat.think names no mode of this card: {think!r}")
+    require(think == "" or modes[think].thinking, f"chat.think must name a mode with thinking = true, not {think!r}")
+    require(not modes[plain].thinking or all(mode.thinking for mode in modes.values()),
+            f"chat.plain must name a mode with thinking = false, not {plain!r}")
+    require(isinstance(leans, list) and all(isinstance(job, str) for job in leans),
+            "chat.leans must be a list of text")
+    require(isinstance(note, str), "chat.note must be text")
+    require(draft == "" or (isinstance(draft, str) and _is_gguf_name(draft)),
+            f"chat.draft must be empty or a .gguf file name with no folder, quote or '$', not {draft!r}")
+    require(load_s is None or (type(load_s) in (int, float) and 0 < load_s <= sys.float_info.max),
+            f"chat.load_s must be a number of seconds above 0, not {load_s!r}")
+    return ChatCard(table["label"], tuple(leans), basis, note, plain, think, draft, load_s)
 
 
 def _is_gguf_name(name: str) -> bool:

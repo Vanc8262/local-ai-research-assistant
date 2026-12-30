@@ -1,0 +1,79 @@
+import { useEffect, useRef, useState } from "react";
+import { Steps } from "./Steps";
+import type { Say } from "./useChat";
+import { useDraft } from "./useDraft";
+
+type SendEdit = (text: string, say: Say) => Promise<void>;
+
+type Props = {
+  text: string;
+  at: number;
+  of: number;
+  busy: boolean;
+  blocked: string | null; // why no question can be sent, also when nothing is running
+  draft: string | undefined; // the edit under way
+  onStep: (to: number) => void;
+  onDraft: (text: string) => void;
+  onCancel: () => void;
+  onEdit: SendEdit;
+};
+
+/** One question. An edit asks it again beside this one, so nothing is overwritten. */
+export function Question({ text, at, of, busy, blocked, draft, onStep, onDraft, onCancel, onEdit }: Props) {
+  const pressed = useRef(false); // an edit kept from before does not take the keyboard
+  const editButton = useRef<HTMLButtonElement>(null);
+
+  function cancel() {
+    onCancel();
+    requestAnimationFrame(() => editButton.current?.focus());
+  }
+
+  function edit() {
+    pressed.current = true;
+    onDraft(text);
+  }
+
+  if (draft !== undefined) {
+    return <EditBox draft={draft} busy={busy} blocked={blocked} takesKeyboard={pressed.current} onDraft={onDraft}
+      onCancel={cancel} onSend={onEdit} />;
+  }
+  return (
+    <article className="question" aria-label="Your question">
+      <div className="question-line">
+        <p className="question-text">{text}</p>
+        <button type="button" className="button" ref={editButton} disabled={busy} onClick={edit}>Edit</button>
+      </div>
+      <Steps kind="Question" at={at} of={of} onStep={onStep} />
+    </article>
+  );
+}
+
+type EditProps = {
+  draft: string;
+  busy: boolean;
+  blocked: string | null;
+  takesKeyboard: boolean;
+  onDraft: (text: string) => void;
+  onCancel: () => void;
+  onSend: SendEdit;
+};
+
+function EditBox({ draft, busy, blocked, takesKeyboard, onDraft, onCancel, onSend }: EditProps) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => field.current?.setSelectionRange(draft.length, draft.length), []); // a browser starts at the front
+  const { sending, ready, submit, onKeyDown } = useDraft(draft, !busy && blocked === null, (changed) => onSend(changed, setProblem));
+  return (
+    <div className="question" role="group" aria-label="Edit your question"
+      onKeyDown={(event) => { if (event.key === "Escape" && !event.nativeEvent.isComposing) onCancel(); }}>
+      <textarea className="field box" aria-label="Your question" ref={field} value={draft} readOnly={sending} autoFocus={takesKeyboard}
+        onChange={(event) => { onDraft(event.target.value); setProblem(null); }} onKeyDown={onKeyDown} />
+      {problem && <p className="problem" role="alert">{problem}</p>}
+      {blocked && <p className="muted">{blocked}</p>}
+      <div className="actions">
+        <button type="button" className="button is-main" disabled={!ready} onClick={submit}>Send</button>
+        <button type="button" className="button" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  );
+}

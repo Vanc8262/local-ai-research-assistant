@@ -1,0 +1,250 @@
+:root {
+  --bg: #1C2440;
+  --panel: #2A3558;
+  --field: #141A30;
+  --text: #EDF0FA;
+  --muted: #B4BEDB;
+  --amber: #FFC15E;
+  --sky: #8FCBFF;
+  --line: #46527A;
+  color-scheme: dark;
+  scrollbar-color: var(--line) transparent;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, pre, blockquote { margin: 0; }
+strong, h1, h2, h3, h4, h5, h6, th { font-weight: 600; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+.muted { color: var(--muted); }
+.amber { color: var(--amber); }
+.sky { color: var(--sky); }
+
+.button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+}
+.button:hover:enabled:not([aria-disabled="true"]), .button[aria-expanded="true"] { background: var(--panel); }
+.button[aria-pressed="true"] { border-color: var(--amber); background: var(--panel); color: var(--amber); }
+.button.is-main { padding: 0 26px; border-color: var(--amber); background: var(--amber); color: var(--bg); font-weight: 600; }
+.button.is-main:hover:enabled { background: #FFD08A; }
+.button:disabled, .button.is-main:disabled, .button[aria-disabled="true"] { border-color: var(--line); border-style: dashed; background: transparent;
+  color: var(--muted); }
+
+::selection { background: var(--sky); color: var(--bg); }
+
+.problem { padding-left: 12px; border-left: 3px solid var(--amber); overflow-wrap: anywhere; }
+.plain { white-space: pre-wrap; overflow-wrap: anywhere; }
+.for-screen-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--text);
+}
+
+.meter { height: 12px; overflow: hidden; border-radius: 2px; background: var(--panel); }
+.meter-fill { height: 100%; border-radius: 2px; background: var(--amber); }
+
+/* The page: models across the top, then chats, the conversation and how it was made. */
+.app { display: flex; flex-direction: column; height: 100dvh; min-height: 640px; }
+.app-header { padding: 9px 24px; border-bottom: 1px solid var(--line); }
+.app-header > * + .problem { margin-top: 14px; }
+.app-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.app-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 280px; }
+.app-columns > * { min-width: 0; overflow-y: auto; }
+.app-columns > .app-main { display: flex; flex-direction: column; overflow: hidden; }
+.app-main:focus-visible { outline-offset: -3px; }
+.app-title { padding: 18px 28px 6px; font-size: 20px; overflow-wrap: anywhere; }
+.app-side { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; border-left: 1px solid var(--line); }
+.app-side-heading { font-size: 16px; }
+
+/* Model bar */
+.model-bar { display: flex; flex-wrap: wrap; gap: 12px; }
+.model-card { position: relative; flex: 1 1 220px; display: flex; }
+.model-card-button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.model-card-button:hover:enabled { border-color: var(--muted); }
+.model-card-button[aria-pressed="true"], .model-card-button[aria-pressed="true"]:hover {
+  border-color: var(--amber);
+  box-shadow: inset 0 0 0 1px var(--amber); /* a 2px edge that does not move the text */
+  background: var(--panel);
+}
+.model-card-meter { position: absolute; inset: auto 16px 4px; height: 6px; background: var(--field); pointer-events: none; }
+.model-card-meter .meter-fill { transition: width 1s linear; }
+.model-card-name { font-size: 17px; }
+.model-bar-empty { flex: 3 1 220px; align-self: center; }
+.model-bar-more { align-self: center; }
+.more-models {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.missing-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px dashed var(--line);
+  border-radius: 6px; overflow-wrap: anywhere; }
+.memory { flex: 1 1 220px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 8px; }
+.memory-line { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.memory-line .button { flex: none; }
+
+/* Chat list */
+.chat-list { display: flex; flex-direction: column; gap: 8px; padding: 18px 12px; border-right: 1px solid var(--line); }
+.chat-list-heading { margin: 0 12px; font-size: 15px; }
+.chat-list-new { text-align: left; }
+.chat-list-empty { margin: 0 12px; }
+.chat-list-rows { display: flex; flex-direction: column; gap: 2px; padding: 0; list-style: none; }
+.chat-row { border-radius: 4px; }
+.chat-row.is-current { background: var(--panel); }
+.chat-row-line { display: flex; }
+.chat-row-open, .chat-row-options { min-height: 44px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); }
+.chat-row-open:hover, .chat-row-options:hover { color: var(--text); }
+.chat-row-open { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 4px 0 4px 12px;
+  text-align: left; }
+.chat-row.is-current .chat-row-open { color: var(--text); }
+.chat-row-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-row-options { flex: none; width: 44px; display: grid; place-items: center; }
+.chat-row-panel { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 12px 12px; }
+.chat-row-panel .button { flex: 1; }
+.chat-row-label, .chat-row-question { flex: 1 0 100%; }
+.chat-row-label { display: flex; flex-direction: column; gap: 6px; }
+
+/* Conversation */
+.log { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.log-inside { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 14px 28px 24px; }
+.log-inside > * { max-width: 704px; }
+.log-new { align-self: flex-start; }
+.question { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 14px; }
+.question-line { display: flex; align-items: flex-start; gap: 16px; }
+.question-line p { flex: 1; min-width: 0; }
+.question-line .button { flex: none; margin: -9px 0; } /* 44 px to touch, in a line as high as its text */
+.question-text { color: var(--sky); font-size: 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.steps { display: flex; align-items: center; gap: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.steps-button { display: grid; place-items: center; width: 44px; padding: 0; }
+.reply { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.reply:focus { outline: none; }
+.reply-state { color: var(--amber); }
+.reply-note { align-self: flex-start; padding-left: 12px; border-left: 3px solid var(--amber); overflow-wrap: anywhere; }
+.thinking summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; }
+.thinking p { padding-left: 14px; border-left: 1px solid var(--line); }
+.confirm { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); }
+
+/* What a model wrote. Wide tables and long code lines scroll inside their own frame, deep lists and quotes in the answer. */
+.answer { overflow-x: auto; display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
+.answer > * { max-width: 100%; }
+.answer h3 { font-size: 19px; }
+.answer h4 { font-size: 17px; }
+.answer h5, .answer h6 { font-size: 16px; }
+.answer ul, .answer ol { padding-left: 24px; }
+.answer li, .answer blockquote { min-width: 160px; } /* so the deepest text is not one letter wide */
+.answer li + li, .answer li > * + * { margin-top: 6px; }
+.answer li > p + p { margin-top: 10px; }
+.answer blockquote { display: flex; flex-direction: column; gap: 10px; padding-left: 14px; border-left: 3px solid var(--line);
+  color: var(--muted); }
+.answer code { padding: 1px 5px; border-radius: 3px; background: var(--field); font: 14px/1.5 ui-monospace, Consolas, Menlo, monospace; }
+.answer pre { overflow-x: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--field);
+  font-size: 14px; line-height: 1.5; }
+.answer pre code { padding: 0; background: none; overflow-wrap: normal; }
+/* What scrolls sideways fades out on the side where there is more. Without scroll timelines only its scrollbar shows. */
+@property --before { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --after { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes more-beside {
+  0% { --before: 0px; --after: 48px; }
+  15% { --before: 48px; }
+  85% { --after: 48px; }
+  100% { --before: 48px; --after: 0px; }
+}
+.answer pre, .table-frame {
+  outline-offset: -3px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent);
+  animation: more-beside linear;
+  animation-timeline: scroll(self inline);
+}
+.answer hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
+.table-frame { overflow-x: auto; }
+.answer table { border-collapse: collapse; font-size: 15px; overflow-wrap: normal; }
+.answer th, .answer td { padding: 8px 14px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.answer th { background: var(--panel); }
+
+/* Two answers beside each other */
+.log-inside > .side-by-side { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 24px; }
+.side { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.side:focus { outline: none; }
+.side-heading { font-size: 17px; }
+
+/* The box */
+.composer { flex: none; display: flex; flex-direction: column; gap: 8px; max-width: 760px; padding: 12px 28px 24px; }
+.composer-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.private { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; color: var(--amber); }
+.composer-send { min-width: 96px; margin-left: auto; }
+.box { display: block; min-height: 50px; max-height: 40dvh; padding: 12px 14px; font-size: 16px; resize: none; field-sizing: content; }
+
+/* How it was made */
+.how-made { display: flex; flex-direction: column; gap: 6px; }
+.how-made + .how-made { padding-top: 14px; border-top: 1px solid var(--line); }
+.how-made div { display: flex; justify-content: space-between; gap: 12px; }
+.how-made dd { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Narrow window or phone: the page scrolls, with the side panels under the conversation
+   (App.tsx puts them in that order) and the box at the bottom of the window. */
+@media (max-width: 899px) {
+  .app { height: auto; min-height: 100dvh; }
+  .app-header { padding: 12px 16px; }
+  .model-bar { gap: 10px; }
+  .model-card { flex-basis: 150px; } /* two side by side on a phone, so the chat starts higher */
+  .model-card-button { padding: 10px 12px; }
+  .model-card-meter { inset: auto 12px 3px; }
+  .app-columns { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .app-columns > * { overflow-y: visible; }
+  .app-columns > .app-main { overflow: visible; }
+  .app-title { padding: 18px 16px 6px; }
+  .log { overflow: visible; }
+  .log-inside { padding: 14px 16px 20px; }
+  .side { scroll-margin-top: 8px; }
+  .composer { position: sticky; bottom: 0; max-width: none; padding: 10px 16px 14px; border-top: 1px solid var(--line);
+    background: var(--bg); }
+  .chat-list { border-right: 0; border-top: 1px solid var(--line); padding: 18px 4px; }
+  .app-side { border-left: 0; border-top: 1px solid var(--line); padding: 20px 16px; }
+}
+
+/* A phone on its side: the box would cover most of the window. */
+@media (max-width: 899px) and (max-height: 520px) {
+  .composer { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

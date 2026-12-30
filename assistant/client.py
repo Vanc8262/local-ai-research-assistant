@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 
 import httpx
@@ -291,3 +292,151 @@ class ChatClient:
         stats = {"tokens_per_second": timing["gen_tps"], "time_to_first_token": timing["ttft_s"],
                  "total_output_tokens": timing["completion_tokens"], "reasoning_chars": timing["reasoning_chars"]}
         return {"wall_s": timing["total_s"], "stats": stats, "answer": result.content.strip()}
+
+
+# -- Streaming for the chat app ------------------------------------------------
+
+
+@dataclass
+class Delta:
+    """A new piece of a streamed reply."""
+    text: str = ""
+    reasoning: str = ""
+
+
+_DONE = object()
+
+
+def _event(line: str) -> object:
+    """A streamed line's chunk, _DONE for the closing marker, or None for a line to skip."""
+    if not line.startswith("data:"):
+        return None
+    payload = line[5:].strip()
+    if payload == "[DONE]":
+        return _DONE
+    try:
+        chunk = json.loads(payload)
+    except json.JSONDecodeError:
+        return None
+    return chunk if isinstance(chunk, dict) else None
+
+
+async def _lines(resp: httpx.Response) -> AsyncIterator[str]:
+    """Lines split on newlines only: aiter_lines also splits on U+2028, which JSON may hold unescaped."""
+    resp.encoding = "utf-8"
+    held = ""
+    async for text in resp.aiter_text():
+        *lines, held = (held + text).split("\n")
+        for line in lines:
+            yield line.removesuffix("\r")
+    if held:
+        yield held.removesuffix("\r")
+
+
+class _ThinkSplitter:
+    """Sends inline <think>...</think> text to reasoning as it arrives, even when a tag is cut between chunks."""
+
+    def __init__(self) -> None:
+        self.inside = False
+        self.answered = False   # answer text has been shown: a later <think> is the answer talking about it
+        self.held = ""          # the end of the last chunk, which may be the start of a tag
+
+    def feed(self, text: str) -> tuple[str, str]:
+        """(answer, reasoning) that can be shown now."""
+        parts = ["", ""]
+        rest = self.held + text
+        while True:
+            tag = "</think>" if self.inside else "<think>"
+            before, found, after = rest.partition(tag)
+            if not found or (not self.inside and (self.answered or before.strip())):
+                break
+            parts[self.inside] += before
+            self.inside, rest = not self.inside, after
+        keep = next((n for n in range(len(tag) - 1, 0, -1) if rest.endswith(tag[:n])), 0)
+        shown = rest[:len(rest) - keep]
+        if not self.inside and (self.answered or shown.strip()):
+            self.answered, keep, shown = True, 0, rest
+        parts[self.inside] += shown
+        self.held = rest[len(rest) - keep:] if keep else ""
+        return parts[0], parts[1]
+
+    def flush(self) -> tuple[str, str]:
+        """What was held back, once no more text can complete a tag."""
+        held, self.held = self.held, ""
+        return ("", held) if self.inside else (held, "")
+
+
+class AsyncChatClient:
+    """Streams a reply piece by piece. Closing or cancelling the stream hangs up, which stops the model."""
+
+    def __init__(self, base_url: str, api_key: str = "", timeout_s: float = 900.0,
+                 transport: httpx.AsyncBaseTransport | None = None) -> None:
+        self.base_url = base_url.rstrip("/")
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        timeout = httpx.Timeout(timeout_s, connect=10.0)
+        # trust_env off: a proxy set in the environment must never see a prompt.
+        self.http = httpx.AsyncClient(headers=headers, timeout=timeout, transport=transport, trust_env=False)
+
+    async def close(self) -> None:
+        await self.http.aclose()
+
+    async def stream(self, model: str, messages: list[dict], *, max_tokens: int, extra_body: dict,
+                     result: ChatResult) -> AsyncIterator[Delta]:
+        """Yield the reply as it arrives and fill `result`. Errors go to result.error, without server text."""
+        body = {"model": model, "messages": messages, "max_tokens": max_tokens,
+                "stream": True, "stream_options": {"include_usage": True}, **extra_body}
+        think = _ThinkSplitter()
+
+        def take(answer: str, reasoning: str) -> Delta:
+            if not result.content:
+                answer = answer.lstrip()
+            result.content += answer
+            result.reasoning += reasoning
+            return Delta(answer, reasoning)
+
+        started = time.perf_counter()
+        done = False
+        try:
+            try:
+                async with self.http.stream("POST", f"{self.base_url}/chat/completions", json=body) as resp:
+                    if resp.status_code >= 300:
+                        result.error = f"HTTP {resp.status_code}"      # never the body: it can quote the prompt
+                    else:
+                        async for line in _lines(resp):
+                            chunk = _event(line)
+                            if chunk is _DONE:
+                                done = True
+                                break
+                            if chunk is None:
+                                continue
+                            # _absorb appends to the result; take back the new text so it can be split first.
+                            content, reasoning = result.content, result.reasoning
+                            result.content = result.reasoning = ""
+                            try:
+                                ChatClient._absorb(chunk, result, {}, started)
+                            except (AttributeError, TypeError):      # not the shape the protocol says
+                                result.content, result.reasoning = content, reasoning
+                                result.error = "the model server sent something unreadable"
+                                break
+                            answer, inline = think.feed(result.content)
+                            thought = result.reasoning + inline
+                            result.content, result.reasoning = content, reasoning
+                            delta = take(answer, thought)
+                            if delta.text or delta.reasoning:
+                                yield delta
+                            if result.error:
+                                result.error = "the model server reported an error"
+                                break
+                        if not (done or result.finish_reason or result.error):
+                            result.error = "the connection closed early"
+            except httpx.HTTPError as exc:
+                result.error = type(exc).__name__
+            delta = take(*think.flush())
+            if delta.text or delta.reasoning:
+                yield delta
+        finally:
+            result.total_s = time.perf_counter() - started
+            result.content = result.content.strip()
+            if result.completion_tokens is None and not result.error:     # no usage: about 4 characters a token
+                result.completion_tokens = max(1, len(result.content + result.reasoning) // 4)
+                result.tokens_estimated = True

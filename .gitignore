@@ -39,3 +39,7 @@ services/llama-swap/config.generated.yaml
 .DS_Store
 Thumbs.db
 .superpowers/
+
+# The chat page's packages and build
+chat_ui/node_modules/
+chat_ui/dist/

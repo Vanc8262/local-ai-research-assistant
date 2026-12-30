@@ -1,0 +1,565 @@
+"""Runs one model load or one reply at a time, as tasks of the server.
+
+A page only watches: it can leave, come back or be two tabs, and the reply goes on. Everything is used from
+the app's event loop. What must not interleave (check, store, start) therefore has no await in it.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import math
+import time
+from collections.abc import AsyncIterator, Coroutine
+from contextlib import aclosing, contextmanager
+from dataclasses import dataclass, field
+from functools import partial
+from pathlib import Path
+
+from ..client import AsyncChatClient, ChatResult
+from ..config import ChatSettings, Tier
+from ..gateway import stream
+from ..sysmon import gpu_snapshot
+from .models import Catalog, ChatModel
+from .server import LOAD_S, ModelServer, ServerError
+from .store import FINISHED, RUNNING, Store
+
+PROMPT = Path(__file__).with_name("prompt.md")
+REPLY_TOKENS = 4096
+THINK_TOKENS = 8192         # with Think, whose reasoning counts too
+CHARS_PER_TOKEN = 3         # low on purpose: better refused early than cut by the server
+GROUP_S = 0.05              # text that arrives within this time is saved and shown together
+GPU_S = 5.0                 # how long a reading of the graphics card is shown
+GPU_WAIT_S = 1.0            # how long status() waits for a new one
+SERVER_WAIT_S = 2.0         # how long status() waits for the model server
+AFTER_ANY_EVENT = 10**9     # more events than a reply can have
+WENT_WRONG = "Something went wrong in the app."
+REFUSALS = {
+    "answering": '{label} is still answering in "{title}". Wait for it, or stop it.',
+    "loading": "{label} is still loading.",
+    "too_long": "This chat is too long for {label}. Start a new chat, or edit an earlier message.",
+    "moved_on": "This chat has moved on in another window. It is up to date now, and your text is still in the box.",
+    "needs_retry": "Retry the last answer first.",
+    "empty": "Write a message first.",
+    "unknown_model": "That model is not installed.",
+    "closing": "The app is closing.",
+}
+
+log = logging.getLogger(__name__)
+
+
+class Refused(RuntimeError):
+    """The request cannot be taken now, and nothing was stored. `message` is for the page only: it can hold
+    a chat's title, which is the start of a prompt, so the exception's own text is just the code."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(code)
+        self.code = code
+        self.message = message
+
+
+@dataclass(eq=False)
+class _Reply:
+    """A reply that runs. Readers keep this object, so they get the last events after it has ended too."""
+    id: str
+    chat_id: str
+    model: ChatModel
+    think: bool
+    result: ChatResult = field(default_factory=ChatResult)
+    started: float = field(default_factory=time.perf_counter)
+    task: asyncio.Task | None = None
+    loading_since: float | None = None      # while its model loads
+    load_s: float | None = None
+    read_s: float | None = None
+    events: list[dict] = field(default_factory=list)        # as stored: number n is at n - 1
+    end: dict | None = None                 # the last event, which is not stored
+    over: bool = False
+    group: tuple[str, str] = ("", "")       # kind and text not yet saved
+    timer: asyncio.TimerHandle | None = None        # saves the group
+    changed: asyncio.Event = field(default_factory=asyncio.Event)
+
+    def wake_readers(self) -> None:
+        # A new event each time: a reader that takes `changed` before it waits cannot miss a change.
+        changed, self.changed = self.changed, asyncio.Event()
+        changed.set()
+
+
+@dataclass(eq=False)
+class _Load:
+    """A load that was asked for by itself."""
+    model: ChatModel
+    started: float = field(default_factory=time.perf_counter)
+    task: asyncio.Task | None = None
+    error: Exception | None = None
+
+
+class Engine:
+    def __init__(self, store: Store, server: ModelServer, catalog: Catalog, chat: ChatSettings) -> None:
+        self.store = store
+        self.server = server
+        self.catalog = catalog
+        self.chat = chat
+        self._prompt = PROMPT.read_text(encoding="utf-8")
+        self._client = AsyncChatClient(server.base_url, server.key)
+        self._reply: _Reply | None = None
+        self._load: _Load | None = None
+        self._ending: set[asyncio.Task] = set()     # cancelled work and unloads: the next load waits for them
+        self._unloading: asyncio.Task | None = None
+        self._closing = False
+        self._last_error: dict | None = None
+        self._gpu: dict | None = None
+        self._gpu_task: asyncio.Task | None = None
+        self._gpu_asked = 0.0
+
+    # -- asking ------------------------------------------------------------------
+
+    def send(self, chat_id: str, parent_id: str | None, text: str, model_id: str, think: bool,
+             request_id: str, follow: bool = False) -> dict:
+        """Stores the question and starts its answer. KeyError for a chat or parent that does not exist.
+        With `follow`, only if nothing comes after the parent yet: a page that is out of date must not fork."""
+        self._refuse_if_closing()
+        if stored := self.store.by_request(request_id):
+            return {"user": self._message(stored["parent_id"]), "reply": stored}
+        if not text.strip():
+            raise _refusal("empty")
+        model = self._model(model_id)
+        if self.store.chat_row(chat_id) is None:
+            raise KeyError(chat_id)
+        path = self._path_to(parent_id) if parent_id is not None else []
+        if path and path[-1]["chat_id"] != chat_id:
+            raise KeyError(parent_id)
+        if follow and self.store.has_child(chat_id, parent_id):
+            raise _refusal("moved_on")
+        if path:
+            parent = path[-1]
+            if parent["state"] in RUNNING:
+                parent = path[-1] = self._settled(parent_id)
+            if parent["state"] in RUNNING:
+                self._refuse_if_answering()         # it says what to wait for
+            answered = parent["role"] == "assistant" and parent["state"] in FINISHED
+            if not answered or not parent["content"].strip():
+                raise _refusal("needs_retry")
+        self._refuse_if_busy(model)
+        path.append({"role": "user", "content": text, "mark": "local"})
+        self._refuse_if_too_long(path, model, think)
+        user, reply = self.store.add_turn(chat_id, parent_id, text, _reply_columns(model, think), request_id)
+        self._start_reply(reply, path, model, think)
+        return {"user": user, "reply": reply}
+
+    def retry(self, message_id: str, model_id: str, think: bool, request_id: str) -> dict:
+        """Starts another answer to the same question, beside the first. KeyError if that is no answer."""
+        self._refuse_if_closing()
+        if stored := self.store.by_request(request_id):
+            return stored
+        model = self._model(model_id)
+        *path, old = self._path_to(message_id)
+        if old["role"] != "assistant":
+            raise KeyError(message_id)
+        if old["state"] in RUNNING:
+            self._settled(message_id)
+        self._refuse_if_busy(model)
+        self._refuse_if_too_long(path, model, think)
+        reply = self.store.add_retry(message_id, _reply_columns(model, think), request_id)
+        self._start_reply(reply, path, model, think)
+        return reply
+
+    def load(self, model_id: str) -> None:
+        """Returns at once. A failure shows in status()."""
+        self._refuse_if_closing()
+        model = self._model(model_id)
+        self._refuse_if_answering()
+        self._refuse_if_busy(model)
+        if self._load:
+            return
+        self._last_error = None
+        load = self._load = _Load(model)
+        load.task = self._start_task(self._run_load(load))
+        load.task.add_done_callback(lambda task: self._forget_load(load))
+
+    async def stop(self, message_id: str) -> dict:
+        """Ends the reply at once, keeping its text. Harmless when it has already ended."""
+        if self._reply and self._reply.id == message_id:
+            self._abandon(self._reply, "stopped")
+        return self._settled(message_id)
+
+    async def free(self) -> None:
+        """Takes the model off the graphics card. A load under way is given up."""
+        self._refuse_if_closing()
+        self._refuse_if_answering()
+        self._give_up_load()
+        if self._unloading is None or self._unloading.done():   # one at a time: two would wait for each other
+            self._unloading = self._start_task(self._unload())
+            self._ending.add(self._unloading)
+        await asyncio.shield(self._unloading)       # it goes on if the page that asked leaves
+
+    async def close(self) -> None:
+        """Ends all work and takes no more. The caller then stops the model server and closes the store."""
+        self._closing = True
+        if self._reply:
+            self._abandon(self._reply, "interrupted")
+        self._give_up_load()
+        if self._gpu_task:
+            self._gpu_task.cancel()
+        ending = set(self._ending)
+        for task in ending:                 # also an unload that hangs: the server is stopped next
+            task.cancel()
+        if ending:
+            await asyncio.wait(ending)
+        await self._client.close()
+
+    # -- watching ----------------------------------------------------------------
+
+    def follow(self, message_id: str, after: int) -> AsyncIterator[dict]:
+        """The reply's events with a number above `after`, then its end. KeyError for an unknown message.
+        Without an end the reply could not be saved as ended yet: ask again."""
+        if self._reply and self._reply.id == message_id:
+            return self._events(self._reply, after)
+        return self._only_end(self._settled(message_id), after)
+
+    async def _events(self, reply: _Reply, after: int) -> AsyncIterator[dict]:
+        after = max(after, 0)
+        while True:
+            changed = reply.changed
+            for event in reply.events[after:]:
+                after = event["seq"]
+                yield event
+            if len(reply.events) > after:       # more came while the reader was busy with those
+                continue
+            if reply.over:
+                if reply.end:                   # none when its chat was deleted, or the end could not be saved
+                    yield reply.end
+                return
+            await changed.wait()
+
+    async def _only_end(self, message: dict, after: int) -> AsyncIterator[dict]:
+        if message["state"] in FINISHED:
+            yield {"seq": max(after, AFTER_ANY_EVENT) + 1, "kind": "end", "data": message}
+
+    async def status(self) -> dict:
+        """What the model bar shows. Never raises: a server that is down is part of the answer."""
+        gpu = await self._read_gpu()
+        ready, error = None, self._last_error
+        try:
+            async with asyncio.timeout(SERVER_WAIT_S):
+                ready = await self.server.loaded()
+            down = False
+        except TimeoutError:
+            down, error = True, _problem(ServerError("server_down"))
+        except Exception as exc:
+            down, error = True, _problem(exc)
+        # No await from here on, so the parts belong together.
+        loading, since = None, None
+        if self._load:
+            loading, since = self._load.model.id, self._load.started
+        elif self._reply and self._reply.loading_since is not None:
+            loading, since = self._reply.model.id, self._reply.loading_since
+        if down or loading == ready:        # a load of the model that is already there has nothing to do
+            loading = since = None
+        last_used = {}
+        with _logged():
+            last_used = self.store.last_used()
+        models = sorted(self.catalog.models.values(),
+                        key=lambda m: (m.id != self.chat.default_model, m.chat.label.casefold(), m.id))
+        return {
+            "models": [{"id": m.id, "label": m.chat.label, "leans": list(m.chat.leans), "basis": m.chat.basis,
+                        "note": m.chat.note, "can_think": bool(m.chat.think), "context": m.card.context,
+                        "state": "ready" if m.id == ready else "loading" if m.id == loading else "off",
+                        "estimate_s": self._estimate(m), "last_used": last_used.get(m.id)} for m in models],
+            "missing": [{"id": card_id, "label": self.catalog.labels.get(card_id, card_id), "reason": reason}
+                        for card_id, reason in self.catalog.missing.items()],
+            "default_model": self.chat.default_model,
+            "running": {"message_id": self._reply.id, "chat_id": self._reply.chat_id} if self._reply else None,
+            "loading": loading,
+            "loading_for_s": round(time.perf_counter() - since, 3) if since is not None else None,
+            "last_error": error,
+            "gpu": gpu,
+            "idle_s": self.chat.idle_s,
+            "revision": self.store.revision,
+        }
+
+    async def _read_gpu(self) -> dict | None:
+        """The last reading, renewed when it is old. A driver that hangs only makes it older."""
+        async def read() -> None:
+            try:
+                found = await asyncio.to_thread(gpu_snapshot)
+            except Exception as exc:
+                _log(exc)
+                found = None
+            self._gpu = found and {"used_mb": found["vram_used_mb"], "total_mb": found["vram_total_mb"]}
+
+        if self._gpu_task is None or (self._gpu_task.done() and time.monotonic() - self._gpu_asked >= GPU_S):
+            self._gpu_asked = time.monotonic()
+            self._gpu_task = asyncio.create_task(read())
+        await asyncio.wait({self._gpu_task}, timeout=GPU_WAIT_S)
+        return self._gpu
+
+    # -- checks ------------------------------------------------------------------
+
+    def _model(self, model_id: str) -> ChatModel:
+        if model_id not in self.catalog.models:
+            raise _refusal("unknown_model")
+        return self.catalog.models[model_id]
+
+    def _path_to(self, message_id: str) -> list[dict]:
+        try:
+            return self.store.path_to(message_id)
+        except ValueError:
+            raise KeyError(message_id) from None
+
+    def _message(self, message_id: str) -> dict:
+        return self._path_to(message_id)[-1]
+
+    def _settled(self, message_id: str) -> dict:
+        """The message, ended if nothing writes it any more: saving its end failed, for example on a full disk.
+        It is still running in the answer when that fails again."""
+        message = self._message(message_id)
+        if message["state"] in RUNNING and not (self._reply and self._reply.id == message_id):
+            with _logged():
+                return self.store.finish(message_id, "interrupted")
+        return message
+
+    def _refuse_if_closing(self) -> None:
+        if self._closing:
+            raise _refusal("closing")
+
+    def _refuse_if_answering(self) -> None:
+        if self._reply:
+            chat = self.store.chat_row(self._reply.chat_id)
+            raise _refusal("answering", label=self._reply.model.chat.label,
+                           title=chat["title"] if chat else "a deleted chat")
+
+    def _refuse_if_busy(self, model: ChatModel) -> None:
+        """A load of this same model is no obstacle: the reply waits for it."""
+        self._refuse_if_answering()
+        if self._load and self._load.model.id != model.id:
+            raise _refusal("loading", label=self._load.model.chat.label)
+
+    def _refuse_if_too_long(self, path: list[dict], model: ChatModel, think: bool) -> None:
+        if self._tokens(path) + _limit(model, think) > model.card.context:
+            raise _refusal("too_long", label=model.chat.label)
+
+    def _tokens(self, path: list[dict]) -> int:
+        """An estimate: what the server counted for the last measured reply, plus the text after it. The
+        reply's own count includes its reasoning, which is not sent back."""
+        chars = 0
+        for message in reversed(path):
+            if message["role"] == "assistant" and None not in (message["prompt_tokens"],
+                                                               message["completion_tokens"]):
+                answer = min(message["completion_tokens"], math.ceil(len(message["content"]) / CHARS_PER_TOKEN))
+                return message["prompt_tokens"] + answer + math.ceil(chars / CHARS_PER_TOKEN)
+            chars += len(message["content"])
+        return math.ceil((chars + len(self._prompt)) / CHARS_PER_TOKEN)
+
+    def _estimate(self, model: ChatModel) -> float | None:
+        """Seconds a load of this model usually takes."""
+        measured = None
+        with _logged():
+            measured = self.store.load_estimate(model.id)
+        return model.chat.load_s if measured is None else measured
+
+    # -- loading -----------------------------------------------------------------
+
+    async def _run_load(self, load: _Load) -> None:
+        try:
+            await self._wait_for_ending()
+            await self._ensure(load.model)
+        except Exception as exc:
+            load.error = exc
+            self._last_error = _problem(exc)
+
+    async def _ensure(self, model: ChatModel) -> float:
+        seconds = await self.server.ensure(model.id)
+        # A load that failed or was given up never gets here. One above the limit: the PC slept meanwhile.
+        if 0 < seconds <= LOAD_S:
+            self.store.add_load(model.id, seconds)
+        return seconds
+
+    async def _load_for(self, reply: _Reply) -> None:
+        """Returns when the reply's model is ready, waiting for a load of it that is under way."""
+        await self._wait_for_ending()
+        waited = 0.0
+        if await self.server.loaded() != reply.model.id:
+            reply.loading_since = time.perf_counter()
+            self._add_event(reply, "state", {"state": "loading", "model": reply.model.id,
+                                             "estimate_s": self._estimate(reply.model)})
+            if load := self._load:
+                await asyncio.wait({load.task})     # not the task itself: a stopped reply leaves the load alone
+                if load.error:
+                    raise load.error
+                waited = time.perf_counter() - reply.loading_since
+        reply.load_s = waited + await self._ensure(reply.model)
+        reply.loading_since = None
+        # The server may unload the idle model between that check and our request. Nothing to guard against:
+        # llama-swap then loads the same model again by itself, and the reply only starts later.
+
+    async def _unload(self) -> None:
+        await self._wait_for_ending()
+        await self.server.unload()
+
+    async def _wait_for_ending(self) -> None:
+        """An unload still under way would take away the model that is loaded next."""
+        if ending := self._ending - {asyncio.current_task()}:
+            await asyncio.wait(ending)
+
+    def _give_up_load(self) -> None:
+        if load := self._load:
+            self._load = None
+            self._cancel(load.task)
+
+    def _forget_load(self, load: _Load) -> None:
+        if self._load is load:
+            self._load = None
+
+    # -- a reply -----------------------------------------------------------------
+
+    def _start_reply(self, stored: dict, path: list[dict], model: ChatModel, think: bool) -> None:
+        self._last_error = None
+        reply = self._reply = _Reply(stored["id"], stored["chat_id"], model, think)
+        reply.task = self._start_task(self._run_reply(reply, path))
+        # Whatever ends the task, even before its first step, the message must not stay "running".
+        reply.task.add_done_callback(lambda task: self._finish(reply, "interrupted"))
+
+    async def _run_reply(self, reply: _Reply, path: list[dict]) -> None:
+        try:
+            await self._load_for(reply)
+            await self._stream(reply, path)
+        except Exception as exc:
+            self._finish(reply, "error", _problem(exc)["message"])
+            return
+        if reply.result.error:
+            log.error("A reply ended early: %s", reply.result.error)       # AsyncChatClient keeps text out of it
+            too_long = reply.result.error == "HTTP 400"     # our estimate was too low
+            self._finish(reply, "error", REFUSALS["too_long"].format(label=reply.model.chat.label) if too_long
+                         else "The model stopped answering.")
+        elif not reply.result.content.strip():
+            self._finish(reply, "error", "The model gave no answer.")
+        else:
+            self._finish(reply, "done")
+
+    async def _stream(self, reply: _Reply, path: list[dict]) -> None:
+        history = [m for m in path if m["role"] == "user" or m["content"].strip()]
+        messages = [{"role": "system", "content": self._prompt},
+                    *({"role": m["role"], "content": m["content"]} for m in history)]      # never the reasoning
+        tier = Tier("chat", "local", self.server.base_url, reply.model.id)
+        ready = time.perf_counter()
+        self._add_event(reply, "state", {"state": "reading", "model": reply.model.id})
+        async with aclosing(stream(self._client, tier, messages, marks=[m["mark"] for m in history],
+                                   max_tokens=_limit(reply.model, reply.think),
+                                   extra_body=reply.model.body(reply.think), result=reply.result,
+                                   log_call=partial(self.store.log_call, message_id=reply.id))) as deltas:
+            async for delta in deltas:
+                if reply.read_s is None:
+                    reply.read_s = time.perf_counter() - ready
+                    self._add_event(reply, "state", {"state": "writing", "model": reply.model.id})
+                self._add_text(reply, "reasoning", delta.reasoning)
+                self._add_text(reply, "text", delta.text)
+
+    def _add_text(self, reply: _Reply, kind: str, text: str) -> None:
+        """Holds text back for up to GROUP_S, so a fast model does not write the database for every token."""
+        if not text:
+            return
+        if reply.group[0] != kind:
+            self._save_group(reply)
+        reply.group = (kind, reply.group[1] + text)
+        if reply.timer is None:
+            reply.timer = asyncio.get_running_loop().call_later(GROUP_S, self._save_group_late, reply)
+
+    def _save_group(self, reply: _Reply) -> None:
+        if reply.timer:
+            reply.timer.cancel()
+            reply.timer = None
+        (kind, text), reply.group = reply.group, ("", "")
+        if text:
+            self._add_event(reply, kind, {"text": text})
+
+    def _save_group_late(self, reply: _Reply) -> None:
+        """From the timer, where no caller would see an error."""
+        try:
+            self._save_group(reply)
+        except Exception as exc:            # the chat was deleted, or the disk is full
+            self._abandon(reply, "error", _problem(exc)["message"])
+
+    def _add_event(self, reply: _Reply, kind: str, data: dict) -> None:
+        """Saved first, then shown."""
+        seq = self.store.add_event(reply.id, kind, data)
+        reply.events.append({"seq": seq, "kind": kind, "data": data})
+        reply.wake_readers()
+
+    def _abandon(self, reply: _Reply, state: str, error: str | None = None) -> None:
+        """Ends the reply now. Its task winds down by itself, and the next load waits for that."""
+        self._finish(reply, state, error)
+        self._cancel(reply.task)
+
+    def _finish(self, reply: _Reply, state: str, error: str | None = None) -> None:
+        """Only the first call counts. Never raises: a full disk must not keep the engine busy for good."""
+        if reply.over:
+            return
+        result = reply.result
+        with _logged():
+            self._save_group(reply)
+        with _logged():
+            message = self.store.finish(
+                reply.id, state, error=error, finish_reason=result.finish_reason,
+                prompt_tokens=result.prompt_tokens, completion_tokens=result.completion_tokens,
+                load_s=_round(reply.load_s), read_s=_round(reply.read_s),
+                total_s=_round(time.perf_counter() - reply.started))
+            reply.end = {"seq": len(reply.events) + 1, "kind": "end", "data": message}
+        reply.over = True
+        if self._reply is reply:
+            self._reply = None
+        reply.wake_readers()
+
+    # -- tasks -------------------------------------------------------------------
+
+    def _start_task(self, work: Coroutine) -> asyncio.Task:
+        def ended(task: asyncio.Task) -> None:
+            self._ending.discard(task)
+            if not task.cancelled():
+                task.exception()            # taken, so asyncio does not report it as lost
+
+        task = asyncio.create_task(work)
+        task.add_done_callback(ended)
+        return task
+
+    def _cancel(self, task: asyncio.Task) -> None:
+        if not task.done():
+            self._ending.add(task)
+            task.cancel()
+
+
+def _refusal(reason: str, **names: str) -> Refused:
+    code = "busy" if reason in ("answering", "loading") else reason
+    return Refused(code, REFUSALS[reason].format(**names))
+
+
+def _reply_columns(model: ChatModel, think: bool) -> dict:
+    """What the message remembers about how it was asked for."""
+    return {"model": model.id, "thinking": model.mode(think).thinking, "source_label": "memory",
+            "settings": {**model.body(think), "max_tokens": _limit(model, think)}}
+
+
+def _limit(model: ChatModel, think: bool) -> int:
+    return THINK_TOKENS if model.mode(think).thinking else REPLY_TOKENS
+
+
+def _problem(exc: Exception) -> dict:
+    """An error as the page shows it. Only a ServerError's text is known to hold nothing private."""
+    if isinstance(exc, ServerError):
+        return {"code": exc.code, "message": str(exc)}
+    _log(exc)
+    return {"code": "app_error", "message": WENT_WRONG}
+
+
+def _log(exc: Exception) -> None:
+    log.error("%s in the chat engine", type(exc).__name__)      # never its text: that can quote a prompt
+
+
+@contextmanager
+def _logged():
+    try:
+        yield
+    except Exception as exc:
+        _log(exc)
+
+
+def _round(seconds: float | None) -> float | None:
+    return None if seconds is None else round(seconds, 3)

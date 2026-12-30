@@ -59,6 +59,16 @@ hf_papers = 1
 github = 1
 hackernews = 1
 
+# The chat app (python -m assistant app). It runs its own llama-swap, apart from the bench's on 1234.
+[chat]
+port = 8770                              # the page, on 127.0.0.1
+server_port = 1235                       # the chat's llama-swap
+first_model_port = 10101
+idle_s = 900                             # seconds unused before a model is unloaded
+default_model = "gemma-4-e4b"            # a model card id
+models_dir = "D:/models"                 # searched for model files the vault does not hold
+data_dir = "~/.local-ai-assistant"       # chat.db, llama-swap.yaml and llama-swap.log
+
 # The sampling settings of a model in both assistant.toml and bench.toml must match;
 # tests/test_assistant.py checks it.
 # Local tiers: llama-swap (or LM Studio) on this PC, same port and model names. Chosen in Stage 0 (see README, "Stage 0 results").

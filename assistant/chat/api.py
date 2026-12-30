@@ -1,0 +1,276 @@
+"""The chat app's routes. What they do is in engine.py and store.py; who may call them is in locks.py.
+
+Every route is async, also those that never wait: the store belongs to the event loop's thread, and
+FastAPI runs a plain function on another one.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import sqlite3
+from collections.abc import AsyncIterator, Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from starlette.exceptions import HTTPException
+
+from .engine import WENT_WRONG, Engine, Refused
+from .locks import COOKIE, COOKIE_S, LINK_PATH, START_PATH, TOO_LONG, Lock, Locks, plain_page, problem
+from .server import ServerError
+from .store import RUNNING, Store, StoreError
+
+MAX_TEXT = 400_000          # characters in one message
+BEAT_S = 15.0               # a quiet stream says something this often, so a dead connection is noticed
+DEVICE_NAME = "Browser on this PC"
+BUILD = r"powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1"
+NOT_BUILT = (f"The page is not built yet. In the project folder, run <code>{BUILD}</code>, then start the "
+             "app again.")
+CLEARED_LATER = "Deleted. The old text will be cleared from disk the next time the app starts."
+# Named here because Windows takes them from the registry, where other programs change them.
+MEDIA_TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
+               ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml",
+               ".woff2": "font/woff2", ".woff": "font/woff"}
+
+
+class _Body(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    @field_validator("*")
+    @classmethod
+    def can_be_saved(cls, value: object) -> object:
+        """JSON can hold half a character, which SQLite refuses. UnicodeEncodeError is a ValueError, so a 422."""
+        if isinstance(value, str):
+            value.encode()
+        return value
+
+
+class Changes(_Body):
+    title: str | None = Field(None, max_length=200, pattern=r"\S")
+    active_leaf: str | None = None
+
+
+class Ask(_Body):
+    model: str
+    think: bool
+    request_id: str = Field(min_length=1, max_length=200)
+
+
+class Question(Ask):
+    text: str
+    parent_id: str | None
+    follow: bool = False        # the page means the end of the chat; an edit does not
+
+
+def create_app(engine: Engine, store: Store, locks: Locks, page_dir: Path) -> FastAPI:
+    # FastAPI can send request details, the link's token among them, to a server named in the environment.
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
+                  telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False})
+    app.add_middleware(Lock, locks=locks)
+    _add_error_replies(app)
+    page = _page_files(page_dir)
+
+    # Signing in
+
+    @app.get(START_PATH)
+    async def start(request: Request, t: str = "") -> Response:
+        if not locks.use_link(t):
+            return problem(403, "refused", "This link was used or is too old. Start the chat on your PC again.")
+        token = request.cookies.get(COOKIE, "")
+        if device := store.device_for(token):
+            page_key = store.new_page_key(device["id"])
+        else:
+            token, page_key = store.add_device(DEVICE_NAME)
+        # After "#", because a browser sends that part to no server. The page takes it out of the address.
+        reply = RedirectResponse(f"/#key={page_key}", 303)
+        reply.set_cookie(COOKIE, token, max_age=COOKIE_S, path="/", httponly=True, samesite="strict")
+        return reply
+
+    @app.post(LINK_PATH)
+    async def link() -> Response:
+        return JSONResponse({"url": locks.new_link()})
+
+    @app.get("/api/devices")
+    async def devices(request: Request) -> Response:
+        this = request.state.device["id"]
+        return JSONResponse([{**device, "this_device": device["id"] == this} for device in store.list_devices()])
+
+    @app.delete("/api/devices/{device_id}")
+    async def remove_device(device_id: str) -> Response:
+        if device_id not in [device["id"] for device in store.list_devices()]:
+            raise HTTPException(404)
+        store.remove_device(device_id)
+        return Response(status_code=204)
+
+    # Models
+
+    @app.get("/api/status")
+    async def status() -> Response:
+        return JSONResponse(await engine.status())
+
+    @app.post("/api/models/free")
+    async def free_model() -> Response:
+        await engine.free()
+        return Response(status_code=202)
+
+    @app.post("/api/models/{model_id}/load")
+    async def load_model(model_id: str) -> Response:
+        engine.load(model_id)
+        return Response(status_code=202)
+
+    # Chats
+
+    def open_chat(chat_id: str) -> dict:
+        chat = store.get_chat(chat_id)
+        if chat is None:
+            raise HTTPException(404)
+        return chat
+
+    @app.get("/api/chats")
+    async def list_chats() -> Response:
+        return JSONResponse(store.list_chats())
+
+    @app.post("/api/chats")
+    async def create_chat() -> Response:
+        return JSONResponse(open_chat(store.create_chat()["id"]), 201)
+
+    @app.get("/api/chats/{chat_id}")
+    async def get_chat(chat_id: str) -> Response:
+        return JSONResponse(open_chat(chat_id))
+
+    @app.patch("/api/chats/{chat_id}")
+    async def change_chat(chat_id: str, changes: Changes) -> Response:
+        open_chat(chat_id)
+        if changes.active_leaf is not None:     # first, because it can fail and a new title cannot
+            with _missing_is_404(ValueError):
+                store.set_leaf(chat_id, changes.active_leaf)
+        if changes.title is not None:
+            store.rename_chat(chat_id, changes.title.strip())
+        return JSONResponse(open_chat(chat_id))
+
+    @app.delete("/api/chats/{chat_id}")
+    async def delete_chat(chat_id: str) -> Response:
+        for message in open_chat(chat_id)["messages"]:
+            if message["state"] in RUNNING:
+                await engine.stop(message["id"])
+        try:
+            store.delete_chat(chat_id)
+        except (StoreError, sqlite3.Error):
+            if store.get_chat(chat_id) is not None:
+                raise
+            return JSONResponse({"message": CLEARED_LATER})
+        return Response(status_code=204)
+
+    # Messages
+
+    @app.post("/api/chats/{chat_id}/messages")
+    async def send(chat_id: str, ask: Question) -> Response:
+        if len(ask.text) > MAX_TEXT:
+            return problem(413, "too_large", TOO_LONG)
+        with _missing_is_404(KeyError):
+            return JSONResponse(engine.send(chat_id, ask.parent_id, ask.text, ask.model, ask.think,
+                                            ask.request_id, ask.follow))
+
+    @app.post("/api/messages/{message_id}/retry")
+    async def retry(message_id: str, ask: Ask) -> Response:
+        with _missing_is_404(KeyError):
+            return JSONResponse(engine.retry(message_id, ask.model, ask.think, ask.request_id))
+
+    @app.post("/api/messages/{message_id}/stop")
+    async def stop(message_id: str) -> Response:
+        with _missing_is_404(KeyError):
+            return JSONResponse(await engine.stop(message_id))
+
+    @app.get("/api/messages/{message_id}/events")
+    async def events(message_id: str, request: Request) -> Response:
+        seen = request.headers.get("last-event-id", "")
+        after = int(seen) if seen.isascii() and seen.isdigit() and len(seen) < 19 else 0
+        with _missing_is_404(KeyError):
+            return StreamingResponse(_event_lines(engine.follow(message_id, after)),
+                                     media_type="text/event-stream")
+
+    # The page. Last, because it takes every other path.
+
+    @app.get("/{path:path}")
+    async def page_file(request: Request) -> Response:
+        path = request.scope["path"]
+        file = page.get(path)
+        if file is None:
+            if path == "/":
+                return plain_page(503, NOT_BUILT)
+            raise HTTPException(404)
+        # Vite puts a hash in the names under /assets, so what such a name holds never changes.
+        cache = "private, max-age=31536000, immutable" if path.startswith("/assets/") else "no-cache"
+        return FileResponse(file, media_type=MEDIA_TYPES.get(file.suffix, "application/octet-stream"),
+                            headers={"Cache-Control": cache})
+
+    return app
+
+
+def _add_error_replies(app: FastAPI) -> None:
+    """In our shape, and never with the input, which FastAPI's own reply to a bad body quotes."""
+
+    @app.exception_handler(HTTPException)
+    async def refused_by_the_framework(request: Request, exc: HTTPException) -> Response:
+        if exc.status_code == 404:
+            return problem(404, "not_found", "That is not here any more.")
+        if exc.status_code >= 500:
+            return problem(exc.status_code, "failed", WENT_WRONG)
+        return problem(exc.status_code, "bad_request", "The app could not read that request.")
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_request(request: Request, exc: RequestValidationError) -> Response:
+        return problem(422, "bad_request", "The app could not read that request.")
+
+    @app.exception_handler(Refused)
+    async def refused(request: Request, exc: Refused) -> Response:
+        return problem(409, exc.code, exc.message)
+
+    @app.exception_handler(ServerError)
+    async def model_server(request: Request, exc: ServerError) -> Response:
+        return problem(409, exc.code, str(exc))
+
+
+@contextmanager
+def _missing_is_404(error: type[Exception]) -> Iterator[None]:
+    try:
+        yield
+    except error:
+        raise HTTPException(404) from None
+
+
+async def _event_lines(events: AsyncIterator[dict]) -> AsyncIterator[str]:
+    """Server-sent events, ending after the reply's end."""
+    async def next_event() -> dict | None:
+        return await anext(events, None)
+
+    waiting = None
+    try:
+        while True:
+            # A task, because cutting the wait short directly would end `events` with it.
+            waiting = waiting or asyncio.create_task(next_event())
+            done, _ = await asyncio.wait({waiting}, timeout=BEAT_S)
+            if not done:
+                yield ": still here\n\n"
+                continue
+            event, waiting = waiting.result(), None
+            if event is None:
+                return
+            yield f"id: {event['seq']}\nevent: {event['kind']}\ndata: {json.dumps(event['data'])}\n\n"
+            if event["kind"] == "end":
+                return
+    finally:
+        if waiting:
+            waiting.cancel()
+
+
+def _page_files(folder: Path) -> dict[str, Path]:
+    """Address to file, listed once: no request can name a file that is not here."""
+    files = {f"/{file.relative_to(folder).as_posix()}": file
+             for file in folder.rglob("*") if file.is_file() and not file.is_symlink()}
+    if index := files.pop("/index.html", None):
+        files["/"] = index
+    return files

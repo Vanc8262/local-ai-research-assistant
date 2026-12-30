@@ -1,0 +1,89 @@
+/* Example data for the tests. */
+import type { Chat, Message, Model, OpenChat, Status } from "./types";
+
+export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
+  return {
+    id, label, leans: ["Research", "Coding"], basis: "measured", note: `About ${label}`, can_think: true,
+    context: 32768, state: "off", estimate_s: 16.6, last_used: null, ...changes,
+  };
+}
+
+export const qwen = model("qwen", "Qwen3.5 9B", { state: "ready" });
+export const gemma = model("gemma", "Gemma 4 E4B", { leans: ["Quick chat", "Coordinator"], estimate_s: 13.6 });
+
+export function status(changes: Partial<Status> = {}): Status {
+  return {
+    models: [gemma, qwen], missing: [], default_model: "gemma", running: null, loading: null,
+    loading_for_s: null, last_error: null, gpu: { used_mb: 7987, total_mb: 12288 }, idle_s: 900, revision: 1, ...changes,
+  };
+}
+
+export function chat(id: string, title: string, changes: Partial<Chat> = {}): Chat {
+  return { id, title, created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00",
+    running: false, ...changes };
+}
+
+export function message(id: string, parent_id: string | null, changes: Partial<Message> = {}): Message {
+  return {
+    id, parent_id, chat_id: "1", role: "assistant", preset: null, content: `Text of ${id}`, reasoning: "", state: "done",
+    source_label: "memory", mark: "local", model: "qwen", thinking: false, settings: {}, prompt_tokens: 1204,
+    completion_tokens: 356, load_s: 16.6, read_s: 0.31, total_s: 24.25, finish_reason: "stop", error: null,
+    request_id: null, created_at: "2026-12-30T10:00:00+00:00", ...changes,
+  };
+}
+
+export const question = (id: string, parent_id: string | null, content = `Text of ${id}`): Message =>
+  message(id, parent_id, { role: "user", content, model: null });
+
+export function openChat(messages: Message[], active_leaf = messages.at(-1)?.id ?? null): OpenChat {
+  return { ...chat("1", "First"), project_id: null, privacy: "private", role: null, active_leaf, messages };
+}
+
+/** Stands in for `fetch` of a reply's events; a test sends them. */
+export class FakeStream {
+  static all: FakeStream[] = [];
+  static status = 200; // of the next answers
+  static get last(): FakeStream {
+    return FakeStream.all[FakeStream.all.length - 1];
+  }
+  static reset() {
+    FakeStream.all = [];
+    FakeStream.status = 200;
+  }
+  static fetch = async (url: string, options: RequestInit = {}): Promise<Response> => {
+    const stream = new FakeStream(url, options);
+    FakeStream.all.push(stream);
+    return stream.response;
+  };
+
+  closed = false; // by the page
+  readonly headers: Headers;
+  readonly response: Response;
+  private body!: ReadableStreamDefaultController<Uint8Array>;
+
+  constructor(readonly url: string, { signal, headers }: RequestInit) {
+    this.headers = new Headers(headers);
+    this.response = new Response(new ReadableStream<Uint8Array>({
+      start: (body) => { this.body = body; },
+      cancel: () => { this.closed = true; },
+    }), { status: FakeStream.status });
+    signal?.addEventListener("abort", () => {
+      if (!this.closed) this.body.error(signal.reason);
+      this.closed = true;
+    });
+  }
+  send(id: number, kind: string, data: unknown) {
+    this.write(`id: ${id}\nevent: ${kind}\ndata: ${JSON.stringify(data)}\n\n`);
+  }
+  write(text: string | Uint8Array) {
+    this.body.enqueue(typeof text === "string" ? new TextEncoder().encode(text) : text);
+  }
+  /** The connection breaks. */
+  drop() {
+    this.body.error(new TypeError("network error"));
+  }
+  /** The app closes the stream. */
+  finish() {
+    this.body.close();
+  }
+}

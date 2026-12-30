@@ -1,0 +1,380 @@
+"""chat.db: the only place prompts and answers are kept.
+
+Messages form a tree (a retry or an edit adds a sibling), so nothing said is overwritten. While a
+reply runs, its text is in `events`; finish() joins it into the message and drops the events.
+One connection, short calls, used from the app's event loop.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import secrets
+import sqlite3
+import statistics
+import time
+import uuid
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+VERSION = 1
+NEW_TITLE = "New chat"
+TITLE_LENGTH = 60
+SEEN_S = 60         # how old `last_seen` gets before it is written again
+
+RUNNING = ("waiting", "loading", "reading", "writing")
+FINISHED = ("done", "stopped", "error", "interrupted")
+REPLY_COLUMNS = {"model", "thinking", "settings", "preset", "source_label", "mark"}
+FINISH_COLUMNS = {"prompt_tokens", "completion_tokens", "load_s", "read_s", "total_s", "finish_reason",
+                  "error", "source_label"}
+
+SCHEMA = f"""
+BEGIN;
+CREATE TABLE chats (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, project_id TEXT, privacy TEXT, role TEXT,
+    active_leaf TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE messages (
+    id TEXT PRIMARY KEY, chat_id TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+    parent_id TEXT, role TEXT NOT NULL, preset TEXT, content TEXT NOT NULL DEFAULT '',
+    reasoning TEXT NOT NULL DEFAULT '', state TEXT NOT NULL, source_label TEXT, mark TEXT, model TEXT,
+    thinking INTEGER NOT NULL DEFAULT 0, settings TEXT NOT NULL DEFAULT '{{}}', prompt_tokens INTEGER,
+    completion_tokens INTEGER, load_s REAL, read_s REAL, total_s REAL, finish_reason TEXT, error TEXT,
+    request_id TEXT UNIQUE, created_at TEXT NOT NULL);
+CREATE INDEX messages_by_chat ON messages(chat_id);
+CREATE TABLE events (
+    message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE, seq INTEGER NOT NULL,
+    kind TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (message_id, seq));
+CREATE TABLE loads (model TEXT NOT NULL, seconds REAL NOT NULL, at TEXT NOT NULL);
+CREATE TABLE calls (
+    at TEXT NOT NULL, message_id TEXT, model TEXT, destination TEXT, outcome TEXT,
+    prompt_tokens INTEGER, completion_tokens INTEGER, seconds REAL);
+CREATE TABLE devices (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+    page_hash TEXT NOT NULL, created_at TEXT NOT NULL, last_seen TEXT);
+PRAGMA user_version = {VERSION};
+COMMIT;
+"""
+
+
+class StoreError(RuntimeError):
+    """The database cannot do what was asked of it."""
+
+
+class Store:
+    def __init__(self, path: Path):
+        path = Path(path)
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self._last_stamp = datetime.min.replace(tzinfo=timezone.utc)
+        # Another number after each change to a chat or a message, but not for each piece of a reply's text. It
+        # starts at the time, so a page that was open across a restart sees another number too.
+        self.revision = time.time_ns() // 1_000_000
+        # Still one caller at a time; the check is off because test clients run the loop on another thread.
+        self._db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
+        self._db.row_factory = sqlite3.Row
+        version = self._db.execute("PRAGMA user_version").fetchone()[0]
+        if version > VERSION:           # checked before any write, so the newer app finds it as it left it
+            self._db.close()
+            raise StoreError(f"{path} was made by a newer version of the app. Update the app to open it.")
+        for pragma in ("journal_mode = WAL", "foreign_keys = ON", "secure_delete = ON",
+                       "temp_store = MEMORY"):     # VACUUM must not copy chats into a temporary file
+            self._db.execute(f"PRAGMA {pragma}")
+        if version == 0:
+            self._db.executescript(SCHEMA)
+        self._recover()
+        self._checkpoint()          # a delete cut short may have left text in the log; busy here can wait
+
+    def close(self) -> None:
+        self._db.close()
+
+    # Chats
+
+    def create_chat(self) -> dict:
+        chat_id, now = uuid.uuid4().hex, self._now()
+        self._db.execute("INSERT INTO chats (id, title, privacy, created_at, updated_at)"
+                         " VALUES (?, ?, ?, ?, ?)", (chat_id, NEW_TITLE, "private", now, now))
+        self.revision += 1
+        return self.chat_row(chat_id)
+
+    def list_chats(self) -> list[dict]:
+        marks = ", ".join("?" * len(RUNNING))
+        rows = self._db.execute(
+            "SELECT id, title, created_at, updated_at, EXISTS (SELECT 1 FROM messages m WHERE m.chat_id = c.id"
+            f" AND m.state IN ({marks})) AS running FROM chats c ORDER BY updated_at DESC", RUNNING)
+        return [{**dict(row), "running": bool(row["running"])} for row in rows]
+
+    def chat_row(self, chat_id: str) -> dict | None:
+        """The chat without its messages, which can be long."""
+        row = self._db.execute("SELECT * FROM chats WHERE id = ?", (chat_id,)).fetchone()
+        if row is None:
+            return None
+        return {**dict(row), "privacy": "public" if row["privacy"] == "public" else "private"}
+
+    def get_chat(self, chat_id: str) -> dict | None:
+        chat = self.chat_row(chat_id)
+        if chat is None:
+            return None
+        rows = self._db.execute("SELECT * FROM messages WHERE chat_id = ? ORDER BY rowid", (chat_id,))
+        chat["active_leaf"] = self._newest_leaf(chat_id, chat["active_leaf"])     # older versions could leave another
+        return {**chat, "messages": [self._message(row) for row in rows.fetchall()]}
+
+    def rename_chat(self, chat_id: str, title: str) -> None:
+        self._db.execute("UPDATE chats SET title = ? WHERE id = ?", (title, chat_id))
+        self.revision += 1
+
+    def set_leaf(self, chat_id: str, message_id: str) -> None:
+        """Shows the message's branch to its end: a page that is out of date may not know what came after."""
+        self._check_in_chat(chat_id, message_id)
+        message_id = self._newest_leaf(chat_id, message_id)
+        self._db.execute("UPDATE chats SET active_leaf = ? WHERE id = ?", (message_id, chat_id))
+        self.revision += 1
+
+    def delete_chat(self, chat_id: str) -> None:
+        self._db.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
+        self.revision += 1
+        # The write-ahead log still holds the text: rebuild the file, then empty the log.
+        try:
+            self._db.execute("VACUUM")
+        finally:
+            if not self._checkpoint():
+                raise StoreError("The chat is deleted, but its text could not yet be cleared from disk"
+                                 " because the database is in use. Restart the app to finish.")
+
+    # Messages
+
+    def add_turn(self, chat_id: str, parent_id: str | None, text: str, reply: dict,
+                 request_id: str) -> tuple[dict, dict]:
+        self._check_new_reply(reply, request_id)
+        chat = self.chat_row(chat_id)
+        if chat is None:
+            raise ValueError("there is no such chat")
+        if parent_id is not None:
+            self._check_in_chat(chat_id, parent_id)
+        with self._transaction():
+            first = not self._db.execute("SELECT 1 FROM messages WHERE chat_id = ?", (chat_id,)).fetchone()
+            title = " ".join(text.split())[:TITLE_LENGTH]
+            if first and title and chat["title"] == NEW_TITLE:
+                self.rename_chat(chat_id, title)
+            user_id = self._insert_message(chat_id, parent_id, "user", content=text, state="done")
+            reply_id = self._insert_reply(chat_id, user_id, reply, request_id)
+        return self._find(user_id), self._find(reply_id)
+
+    def add_retry(self, message_id: str, reply: dict, request_id: str) -> dict:
+        self._check_new_reply(reply, request_id)
+        old = self._find(message_id)
+        if old is None or old["role"] != "assistant":
+            raise ValueError("only an answer can be retried")
+        with self._transaction():
+            reply_id = self._insert_reply(old["chat_id"], old["parent_id"], reply, request_id)
+        return self._find(reply_id)
+
+    def has_child(self, chat_id: str, message_id: str | None) -> bool:
+        """Whether a question or answer comes after the message, or for None whether the chat has any."""
+        return self._db.execute("SELECT 1 FROM messages WHERE chat_id = ? AND parent_id IS ?",
+                                (chat_id, message_id)).fetchone() is not None
+
+    def by_request(self, request_id: str) -> dict | None:
+        row = self._db.execute("SELECT * FROM messages WHERE request_id = ?", (request_id,)).fetchone()
+        return self._message(row) if row else None
+
+    def path_to(self, message_id: str) -> list[dict]:
+        path = []
+        while message_id is not None:
+            message = self._find(message_id)
+            if message is None:
+                raise ValueError("there is no such message")
+            path.append(message)
+            message_id = message["parent_id"]
+        return path[::-1]
+
+    def last_used(self) -> dict[str, str]:
+        """Model id to when it was last asked for an answer."""
+        rows = self._db.execute("SELECT model, MAX(created_at) FROM messages"
+                                " WHERE role = 'assistant' AND model IS NOT NULL GROUP BY model")
+        return {model: at for model, at in rows}
+
+    # A running reply
+
+    def add_event(self, message_id: str, kind: str, data: dict) -> int:
+        # Only the state is read: joining the text so far on every event would slow a long reply.
+        row = self._db.execute("SELECT state FROM messages WHERE id = ?", (message_id,)).fetchone()
+        if row is None or row["state"] not in RUNNING:
+            raise ValueError("only a running reply takes events")
+        if kind == "state" and data["state"] not in RUNNING:
+            raise ValueError("a reply is ended with finish(), which keeps its text")
+        with self._transaction():
+            seq = self._db.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM events WHERE message_id = ?",
+                                   (message_id,)).fetchone()[0]
+            self._db.execute("INSERT INTO events (message_id, seq, kind, data) VALUES (?, ?, ?, ?)",
+                             (message_id, seq, kind, json.dumps(data)))
+            if kind == "state":
+                self._db.execute("UPDATE messages SET state = ? WHERE id = ?", (data["state"], message_id))
+                self.revision += 1
+        return seq
+
+    def events_after(self, message_id: str, seq: int) -> list[dict]:
+        rows = self._db.execute("SELECT seq, kind, data FROM events"
+                                " WHERE message_id = ? AND seq > ? ORDER BY seq", (message_id, seq))
+        return [{"seq": row["seq"], "kind": row["kind"], "data": json.loads(row["data"])} for row in rows]
+
+    def finish(self, message_id: str, state: str, **fields) -> dict:
+        if state not in FINISHED:
+            raise ValueError(f"not a finished state: {state!r}")
+        if unknown := set(fields) - FINISH_COLUMNS:
+            raise ValueError(f"finish cannot set {sorted(unknown)}")
+        message = self._find(message_id)
+        if message is None:
+            raise ValueError("there is no such message")
+        if message["state"] in FINISHED:
+            return message
+        values = {"state": state, "content": message["content"], "reasoning": message["reasoning"], **fields}
+        sets = ", ".join(f"{column} = ?" for column in values)      # names from the checked set above
+        with self._transaction():
+            self._db.execute(f"UPDATE messages SET {sets} WHERE id = ?", (*values.values(), message_id))
+            self._db.execute("DELETE FROM events WHERE message_id = ?", (message_id,))
+        self.revision += 1
+        return self._find(message_id)
+
+    # Timings and the call log
+
+    def add_load(self, model: str, seconds: float) -> None:
+        self._db.execute("INSERT INTO loads (model, seconds, at) VALUES (?, ?, ?)",
+                         (model, seconds, self._now()))
+
+    def load_estimate(self, model: str) -> float | None:
+        rows = self._db.execute("SELECT seconds FROM loads WHERE model = ? ORDER BY rowid DESC LIMIT 5",
+                                (model,))
+        seconds = [row["seconds"] for row in rows]
+        return statistics.median(seconds) if seconds else None
+
+    def log_call(self, *, message_id: str | None = None, model: str | None = None,
+                 destination: str | None = None, outcome: str | None = None, prompt_tokens: int | None = None,
+                 completion_tokens: int | None = None, seconds: float | None = None) -> None:
+        """One model call, without its text: there is no argument or column that could hold it."""
+        self._db.execute("INSERT INTO calls VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                         (self._now(), message_id, model, destination, outcome, prompt_tokens,
+                          completion_tokens, seconds))
+
+    # Signed-in browsers
+
+    def add_device(self, name: str) -> tuple[str, str]:
+        """The new browser's cookie token and page key. Only their hashes are kept."""
+        token, page_key = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+        self._db.execute("INSERT INTO devices (id, name, token_hash, page_hash, created_at)"
+                         " VALUES (?, ?, ?, ?, ?)",
+                         (uuid.uuid4().hex, name, _hash(token), _hash(page_key), self._now()))
+        return token, page_key
+
+    def new_page_key(self, device_id: str) -> str:
+        """Replaces the device's page key: the old one stops working."""
+        page_key = secrets.token_urlsafe(32)
+        self._db.execute("UPDATE devices SET page_hash = ? WHERE id = ?", (_hash(page_key), device_id))
+        return page_key
+
+    def is_page_key(self, device_id: str, page_key: str) -> bool:
+        row = self._db.execute("SELECT page_hash FROM devices WHERE id = ?", (device_id,)).fetchone()
+        return row is not None and hmac.compare_digest(row["page_hash"], _hash(page_key))
+
+    def device_for(self, token: str) -> dict | None:
+        hashed = _hash(token)
+        now = self._now()
+        before = (datetime.fromisoformat(now) - timedelta(seconds=SEEN_S)).isoformat(timespec="microseconds")
+        self._db.execute("UPDATE devices SET last_seen = ? WHERE token_hash = ?"
+                         " AND (last_seen IS NULL OR last_seen < ?)", (now, hashed, before))
+        row = self._db.execute("SELECT id, name, created_at, last_seen FROM devices WHERE token_hash = ?",
+                               (hashed,)).fetchone()
+        return dict(row) if row else None
+
+    def list_devices(self) -> list[dict]:
+        rows = self._db.execute("SELECT id, name, created_at, last_seen FROM devices ORDER BY rowid")
+        return [dict(row) for row in rows]
+
+    def remove_device(self, device_id: str) -> None:
+        self._db.execute("DELETE FROM devices WHERE id = ?", (device_id,))
+
+    # Inside
+
+    def _checkpoint(self) -> bool:
+        """Copy the write-ahead log into the file and empty it. False if another connection is in the way."""
+        return not self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
+
+    def _recover(self) -> None:
+        """A reply still running when the file was last closed will never finish: keep what it said."""
+        marks = ", ".join("?" * len(RUNNING))
+        rows = self._db.execute(f"SELECT id FROM messages WHERE state IN ({marks})", RUNNING).fetchall()
+        for row in rows:
+            self.finish(row["id"], "interrupted")
+
+    @contextmanager
+    def _transaction(self):
+        self._db.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+            self._db.execute("COMMIT")
+        except BaseException:
+            if self._db.in_transaction:     # SQLite may have rolled back already; keep the first error
+                self._db.execute("ROLLBACK")
+            raise
+
+    def _now(self) -> str:
+        """UTC, and always later than the last one: Windows clocks tick too slowly to order by."""
+        self._last_stamp = max(datetime.now(timezone.utc), self._last_stamp + timedelta(microseconds=1))
+        return self._last_stamp.isoformat(timespec="microseconds")
+
+    def _find(self, message_id: str) -> dict | None:
+        row = self._db.execute("SELECT * FROM messages WHERE id = ?", (message_id,)).fetchone()
+        return self._message(row) if row else None
+
+    def _message(self, row: sqlite3.Row) -> dict:
+        message = {**dict(row), "thinking": bool(row["thinking"]), "settings": json.loads(row["settings"]),
+                   "mark": "cloud" if row["mark"] == "cloud" else "local"}
+        if row["state"] in RUNNING:         # so a page that opens mid-reply shows the text so far
+            events = self.events_after(row["id"], 0)
+            for column, kind in (("content", "text"), ("reasoning", "reasoning")):
+                message[column] = "".join(e["data"]["text"] for e in events if e["kind"] == kind)
+        return message
+
+    def _newest_leaf(self, chat_id: str, message_id: str | None) -> str | None:
+        """The newest message under this one, or itself. The same rule as newestLeaf in the page's tree.ts."""
+        below, newest = {message_id}, message_id
+        for row in self._db.execute("SELECT id, parent_id FROM messages WHERE chat_id = ? AND parent_id IS NOT NULL"
+                                    " ORDER BY rowid", (chat_id,)):    # a parent always comes before what is under it
+            if row["parent_id"] in below:
+                below.add(row["id"])
+                newest = row["id"]
+        return newest
+
+    def _check_in_chat(self, chat_id: str, message_id: str) -> None:
+        if not self._db.execute("SELECT 1 FROM messages WHERE id = ? AND chat_id = ?",
+                                (message_id, chat_id)).fetchone():
+            raise ValueError("that message is not part of this chat")
+
+    def _check_new_reply(self, reply: dict, request_id: str) -> None:
+        if unknown := set(reply) - REPLY_COLUMNS:
+            raise ValueError(f"a reply cannot set {sorted(unknown)}")
+        if reply.get("mark", "local") != "local":
+            raise ValueError("every message is marked local for now")
+        if self._db.execute("SELECT 1 FROM messages WHERE request_id = ?", (request_id,)).fetchone():
+            raise ValueError("this request was already saved")
+
+    def _insert_reply(self, chat_id: str, parent_id: str, reply: dict, request_id: str) -> str:
+        columns = {**reply, "mark": "local", "thinking": bool(reply.get("thinking")),
+                   "settings": json.dumps(reply.get("settings") or {})}
+        return self._insert_message(chat_id, parent_id, "assistant", state="waiting", request_id=request_id,
+                                    **columns)
+
+    def _insert_message(self, chat_id: str, parent_id: str | None, role: str, **columns) -> str:
+        """Insert, make it the chat's shown leaf and count it as activity."""
+        message_id, now = uuid.uuid4().hex, self._now()
+        row = {"id": message_id, "chat_id": chat_id, "parent_id": parent_id, "role": role,
+               "mark": "local", "created_at": now, **columns}
+        marks = ", ".join("?" * len(row))
+        self._db.execute(f"INSERT INTO messages ({', '.join(row)}) VALUES ({marks})", tuple(row.values()))
+        self._db.execute("UPDATE chats SET active_leaf = ?, updated_at = ? WHERE id = ?",
+                         (message_id, now, chat_id))
+        self.revision += 1
+        return message_id
+
+
+def _hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
