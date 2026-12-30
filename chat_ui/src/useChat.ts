@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, getChat, isConnection, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
-import { isIdle, isRunning, type Passing, passing } from "./states";
+import { isAdding, isIdle, isRunning, type Passing, passing } from "./states";
 import { newestLeaf } from "./tree";
 import type { Message, OpenChat, Status } from "./types";
 import { useOldEnds, useReply } from "./useReply";
@@ -108,6 +108,7 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
 
   useEffect(() => { if (!offline) passed("lost"); }, [offline, passed]); // an outage that the header told about is over
   useEffect(() => { if (status && isIdle(status)) passed("busy"); }, [status, passed]);
+  useEffect(() => { if (status && !isAdding(status.adding)) passed("adding"); }, [status, passed]);
   useEffect(() => { readAt.current = null; }, [offline, reload]);
   useEffect(() => { // another window may have changed this chat
     if (offline || (readAt.current === status?.revision && !readFailed.current)) return;

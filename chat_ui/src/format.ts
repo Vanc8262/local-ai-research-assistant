@@ -7,6 +7,9 @@ export function count(amount: number, unit: string): string {
   return `${whole} ${unit}${whole === 1 ? "" : "s"}`;
 }
 
+/** "7.3", "12": sizes of files and memory alike, as Windows counts them. */
+export const gigabytes = (bytes: number) => String(Number((bytes / 1024 ** 3).toFixed(1)) || "under 0.1");
+
 /** The name of a model, also of one that has been removed since. */
 export function labelOf(id: string | null, status: Status | null): string {
   const known = [...(status?.models ?? []), ...(status?.missing ?? [])].find((model) => model.id === id);

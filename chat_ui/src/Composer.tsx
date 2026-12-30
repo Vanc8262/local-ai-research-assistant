@@ -1,12 +1,12 @@
 import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
 import { useDraft } from "./useDraft";
 
-export const NO_MODEL = "No model to ask";
 const DOUBLE_CLICK_MS = 500;
 
 type Props = {
   draft: string;
   label: string | null; // the model that will answer, or null when there is none
+  blocked: string | null; // why there is none
   think: boolean | null; // null for a model that cannot
   answering: boolean;
   waitingFor?: string | null; // why nothing can be sent now
@@ -21,7 +21,7 @@ type Props = {
 };
 
 /** The box at the bottom. While an answer is under way, Stop takes the place of Send. */
-export function Composer({ draft, label, think, answering, waitingFor = null, problem, focusFirst, frame, box, onDraft, onThink,
+export function Composer({ draft, label, blocked, think, answering, waitingFor = null, problem, focusFirst, frame, box, onDraft, onThink,
   onSend, onStop }: Props) {
   const clickedAt = useRef(-Infinity); // on Send
   const canSend = label !== null && !answering && waitingFor === null;
@@ -48,7 +48,7 @@ export function Composer({ draft, label, think, answering, waitingFor = null, pr
       {problem && <p className="problem" role="alert">{problem}</p>}
       {waitingFor && <p className="sky">{waitingFor}</p>}
       <div className="composer-line">
-        <label className="muted" htmlFor="question-box">{label ? `Ask ${label}` : NO_MODEL}</label>
+        <label className={blocked ? "sky" : "muted"} htmlFor="question-box">{blocked ?? `Ask ${label}`}</label>
         <span className="private"><Lock /> Private, stays on this PC</span>
       </div>
       <textarea id="question-box" className="field box" ref={box} value={draft} readOnly={sending} autoFocus={focusFirst}

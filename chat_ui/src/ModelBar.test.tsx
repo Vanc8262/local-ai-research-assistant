@@ -1,143 +1,163 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { gemma, model, qwen, status } from "./fixtures";
+import { adding, choose, gemma, qwen, status } from "./fixtures";
 import { ModelBar } from "./ModelBar";
 import type { Status } from "./types";
 
 afterEach(cleanup);
 
 function show(changes: Partial<Status> = {}, selected: string | null = "qwen") {
-  const onPick = vi.fn();
-  const onFree = vi.fn();
-  render(<ModelBar status={status(changes)} selected={selected} onPick={onPick} onFree={onFree} />);
-  return { onPick, onFree };
+  const calls = { onPick: vi.fn(), onFree: vi.fn(), onAdd: vi.fn(), onCancelAdding: vi.fn(), onDismissAdding: vi.fn() };
+  const bar = (more: Partial<Status>) => (
+    <ModelBar status={status(more)} selected={selected} addButton={createRef()} {...calls} />
+  );
+  const { rerender } = render(bar(changes));
+  return { ...calls, again: (more: Partial<Status>) => rerender(bar(more)) };
 }
 
-const card = (label: string) => screen.getByRole<HTMLButtonElement>("button", { name: new RegExp(`^${label}`) });
-const description = (element: HTMLElement) =>
-  document.getElementById(element.getAttribute("aria-describedby")!)!.textContent;
-
-test("a loaded model and the time to switch to another", () => {
-  show();
-  within(card("Qwen3.5 9B")).getByText("Loaded and ready");
-  within(card("Qwen3.5 9B")).getByText("Leans research, coding");
-  within(card("Gemma 4 E4B")).getByText("About 14 seconds to switch");
-  expect(card("Qwen3.5 9B").getAttribute("aria-pressed")).toBe("true");
-  expect(card("Gemma 4 E4B").getAttribute("aria-pressed")).toBe("false");
-});
-
-test("nothing loaded", () => {
-  show({ models: [gemma, { ...qwen, state: "off" }] });
-  within(card("Qwen3.5 9B")).getByText("Loads when you send");
-  within(card("Gemma 4 E4B")).getByText("Loads when you send");
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Free the graphics card" }).disabled).toBe(true);
-});
-
+const select = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" });
+const about = () => document.getElementById(select().getAttribute("aria-describedby")!)!.textContent;
+const off = { models: [gemma, { ...qwen, state: "off" as const }] };
 const loading = (seconds: number | null, estimate_s: number | null = 16.6): Partial<Status> => ({
   models: [gemma, { ...qwen, state: "loading", estimate_s }], loading: "qwen", loading_for_s: seconds });
+const running = { message_id: "m", chat_id: "c" };
 
-test("a loading model fills its bar over the estimate", () => {
-  show(loading(8.3));
-  within(card("Qwen3.5 9B")).getByText("Loading, usually about 17 seconds");
-  expect(screen.getByRole("progressbar", { name: "Loading Qwen3.5 9B" }).getAttribute("aria-valuenow")).toBe("50");
+test("the dropdown lists the installed models by name, after an empty first choice", () => {
+  const { onPick } = show(off, null);
+  expect([...select().options].map(({ text, value }) => [text, value])).toEqual(
+    [["Choose a model", ""], ["Gemma 4 E4B", "gemma"], ["Qwen3.5 9B", "qwen"]]);
+  expect(select().value).toBe("");
+  expect(about()).toBe("No model loads until you choose one.");
+  choose("gemma");
+  expect(onPick.mock.calls).toEqual([["gemma"]]);
 });
 
-test("the loading bar holds at 95%", () => {
-  show(loading(60));
-  expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("95");
+test("a missing model is listed, but off and with its reason", () => {
+  show({ missing: [{ id: "x", label: "Phi 5", reason: "model file not found" }] });
+  const option = screen.getByRole<HTMLOptionElement>("option", { name: "Phi 5 (not available: model file not found)" });
+  expect(option.disabled).toBe(true);
+});
+
+test("the chosen model's role, state and note", () => {
+  show();
+  screen.getByText("Leans research, coding");
+  screen.getByText("Loaded and ready");
+  screen.getByText("About Qwen3.5 9B");
+});
+
+test("an untested role says so", () => {
+  show({ models: [gemma, { ...qwen, leans: [], basis: "untested" }] });
+  screen.getByText("No role yet (untested)");
+});
+
+test("a chosen model that is not loaded", () => {
+  show(off);
+  screen.getByText("Loads when you send");
+  cleanup();
+  show({}, "gemma"); // another window loaded Qwen
+  screen.getByText("Qwen3.5 9B is loaded. Switching takes about 14 seconds");
+  cleanup();
+  show({ models: [{ ...gemma, estimate_s: null }, qwen] }, "gemma");
+  screen.getByText("Qwen3.5 9B is loaded. Switching is not timed yet");
+});
+
+test("a loading model fills its bar over the estimate, and holds at 95%", () => {
+  const { again } = show(loading(8.3));
+  screen.getByText("Loading, usually about 17 seconds");
+  const bar = screen.getByRole("progressbar", { name: "Loading Qwen3.5 9B" });
+  expect(bar.getAttribute("aria-valuenow")).toBe("50");
+  again(loading(60));
+  expect(bar.getAttribute("aria-valuenow")).toBe("95");
 });
 
 test("a model that was never timed shows no made-up number", () => {
   show(loading(5, null));
-  within(card("Qwen3.5 9B")).getByText("Loading, not timed yet");
+  screen.getByText("Loading, not timed yet");
+  expect(screen.queryByRole("progressbar")).toBeNull();
+});
+
+test.each<[string, Partial<Status>, string | null, string]>([
+  ["its own load", loading(5), "qwen", "Loading, usually about 17 seconds"],
+  ["another load", loading(5), "gemma", "Off until Qwen3.5 9B has loaded"],
+  ["its own answer", { running }, "qwen", "Answering. You can switch when it ends"],
+  ["another model's answer", { running }, "gemma", "Qwen3.5 9B is answering. You can switch when it ends"],
+  ["an answer that is still loading", { ...loading(5), running }, "qwen", "Loading, usually about 17 seconds"],
+  ["an answer that has not begun", { ...off, running }, "qwen", "Answering. You can switch when it ends"],
+  ["a new model being put in the list", { ...off, adding: adding({ state: "starting" }) }, null,
+    "Off until Gemma 3 12B is in the list"],
+])("the dropdown is off during %s, still shows the choice, and says why", (_name, changes, selected, why) => {
+  show(changes, selected);
+  expect(select().disabled).toBe(true);
+  expect(select().value).toBe(selected ?? "");
+  screen.getByText(why);
+});
+
+test("the dropdown is on while a model downloads", () => {
+  show({ adding: adding() });
+  expect(select().disabled).toBe(false);
+});
+
+test("the keyboard is back at the dropdown after the load it started", () => {
+  const { again } = show(off);
+  select().focus();
+  choose("qwen");
+  again(loading(1));
+  select().blur(); // as a browser does when it is switched off
+  again({});
+  expect(document.activeElement).toBe(select());
+  again(loading(1));
+  select().blur();
+  again({}); // a load that was not started there
+  expect(document.activeElement).toBe(document.body);
+});
+
+test("no models at all", () => {
+  show({ models: [] }, null);
+  screen.getByText("No models are installed. Add one to start.");
+});
+
+// -- adding
+
+test("Add model opens the dialog", () => {
+  const { onAdd } = show();
+  fireEvent.click(screen.getByRole("button", { name: "Add model" }));
+  expect(onAdd).toHaveBeenCalledTimes(1);
+});
+
+test("a download shows how far it is, with Cancel", () => {
+  const { onCancelAdding } = show({ adding: adding() });
+  expect(screen.getByRole("status").textContent).toBe("Downloading Gemma 3 12B"); // no numbers, which would be read out each second
+  screen.getByText("3.2 of 7.3 GB");
+  expect(screen.getByRole("progressbar", { name: "Downloading Gemma 3 12B" }).getAttribute("aria-valuenow")).toBe("43");
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(onCancelAdding).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  [{ state: "copying" }, "Copying Gemma 3 12B"],
+  [{ state: "checking" }, "Checking Gemma 3 12B"],
+  [{ state: "starting" }, "Putting Gemma 3 12B in the list"],
+  [{ state: "done", model_id: "g" }, "Gemma 3 12B is ready to choose."],
+  [{ state: "failed", message: "The download stopped early. Try again." }, "Gemma 3 12B was not added. The download stopped early. Try again."],
+  [{ state: "cancelled" }, "Gemma 3 12B was not added. You cancelled it."],
+] as const)("the state of an add: %o", (changes, text) => {
+  show({ adding: adding(changes) });
+  expect(screen.getByRole("status").textContent).toBe(text);
+});
+
+test("an add of unknown size has no made-up bar, and one that has ended can be dismissed", () => {
+  const { onDismissAdding } = show({ adding: adding({ total_bytes: 0, done_bytes: 0 }) });
   expect(screen.queryByRole("progressbar")).toBeNull();
   cleanup();
-  show({ models: [{ ...gemma, estimate_s: null }, qwen] });
-  within(card("Gemma 4 E4B")).getByText("Switch not timed yet");
+  const { onDismissAdding: dismissed } = show({ adding: adding({ state: "failed", message: "No." }) });
+  expect(screen.queryByRole("progressbar")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(dismissed).toHaveBeenCalledTimes(1);
+  expect(onDismissAdding).not.toHaveBeenCalled();
 });
 
-test("other models wait for a load, and say why", () => {
-  const { onPick } = show(loading(5));
-  within(card("Gemma 4 E4B")).getByText("Off until Qwen3.5 9B has loaded");
-  fireEvent.click(card("Gemma 4 E4B"));
-  expect(onPick).not.toHaveBeenCalled();
-});
-
-test("picking calls onPick once", () => {
-  const { onPick } = show();
-  fireEvent.click(card("Gemma 4 E4B"));
-  expect(onPick.mock.calls).toEqual([["gemma"]]);
-});
-
-test("other models are off during a reply, and say why", () => {
-  const { onPick } = show({ running: { message_id: "m", chat_id: "c" } });
-  expect(card("Gemma 4 E4B").disabled).toBe(true);
-  expect(card("Qwen3.5 9B").disabled).toBe(false);
-  within(card("Gemma 4 E4B")).getByText("Off until this answer ends");
-  fireEvent.click(card("Gemma 4 E4B"));
-  expect(onPick).not.toHaveBeenCalled();
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Free the graphics card" }).disabled).toBe(true);
-});
-
-test("during a reply the model at work keeps its own state, whatever is selected here", () => {
-  const running = { message_id: "m", chat_id: "c" };
-  show({ running }, "gemma"); // another tab asked Qwen
-  within(card("Qwen3.5 9B")).getByText("Loaded and ready");
-  within(card("Gemma 4 E4B")).getByText("Off until this answer ends");
-  cleanup();
-  show({ ...loading(5), running }, "gemma");
-  within(card("Qwen3.5 9B")).getByText("Loading, usually about 17 seconds");
-  within(card("Gemma 4 E4B")).getByText("Off until this answer ends");
-  expect(screen.queryByText(/to switch$/)).toBeNull();
-});
-
-test("an untested role says so, and the note describes the button", () => {
-  show({ models: [{ ...gemma, basis: "untested" }, { ...qwen, leans: [], basis: "untested" }] });
-  within(card("Gemma 4 E4B")).getByText("Leans quick chat, coordinator (untested)");
-  within(card("Qwen3.5 9B")).getByText("No role yet (untested)");
-  expect(description(card("Gemma 4 E4B"))).toBe("About Gemma 4 E4B");
-});
-
-const four = [
-  model("a", "Model A", { last_used: "2026-12-01T10:00:00+00:00" }),
-  model("b", "Model B"),
-  model("c", "Model C", { last_used: "2026-12-30T10:00:00+00:00" }),
-  model("d", "Model D", { state: "ready" }),
-];
-
-test("four models show three and More models", () => {
-  const { onPick } = show({ models: four }, "d");
-  for (const label of ["Model A", "Model C", "Model D"]) card(label);
-  expect(screen.queryByText("Model B")).toBeNull();
-  const more = screen.getByRole("button", { name: "More models" });
-  expect(more.getAttribute("aria-expanded")).toBe("false");
-  fireEvent.click(more);
-  expect(more.getAttribute("aria-expanded")).toBe("true");
-  expect(more.nextElementSibling!.id).toBe(more.getAttribute("aria-controls")); // right after its button
-  expect(more.parentElement!.lastElementChild).toBe(more.nextElementSibling);
-  fireEvent.click(card("Model B"));
-  expect(onPick.mock.calls).toEqual([["b"]]);
-  expect(more.getAttribute("aria-expanded")).toBe("false");
-});
-
-test("the selected model is always in the bar", () => {
-  show({ models: four }, "b");
-  for (const label of ["Model B", "Model C", "Model D"]) card(label);
-  expect(screen.queryByText("Model A")).toBeNull();
-});
-
-test("a missing model is listed under More models with its reason", () => {
-  show({ missing: [{ id: "x", label: "Phi 5", reason: "model file not found" }] });
-  expect(screen.queryByText("Phi 5")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "More models" }));
-  screen.getByText("Phi 5");
-  screen.getByText("Not available: model file not found");
-});
-
-test("two models and none missing need no More models", () => {
-  show();
-  expect(screen.queryByRole("button", { name: "More models" })).toBeNull();
-});
+// -- memory
 
 test("the memory block", () => {
   const { onFree } = show();
@@ -148,13 +168,17 @@ test("the memory block", () => {
   expect(onFree).toHaveBeenCalledTimes(1);
 });
 
+test("nothing to free while nothing is loaded or an answer runs", () => {
+  const free = () => screen.getByRole<HTMLButtonElement>("button", { name: "Free the graphics card" });
+  show(off);
+  expect(free().disabled).toBe(true);
+  cleanup();
+  show({ running });
+  expect(free().disabled).toBe(true);
+});
+
 test("no GPU numbers", () => {
   show({ gpu: null });
   screen.getByText("Graphics memory: not available");
   expect(screen.queryByRole("img")).toBeNull();
-});
-
-test("no models at all", () => {
-  show({ models: [] }, null);
-  screen.getByText("No models are installed.");
 });

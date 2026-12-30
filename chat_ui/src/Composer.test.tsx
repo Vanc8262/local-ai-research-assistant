@@ -20,7 +20,7 @@ function Kept(props: Omit<Props, "draft" | "onDraft">) {
 
 function composer(changes: Partial<Props> = {}) {
   const calls = { onThink: vi.fn(), onSend: vi.fn(async (_text: string) => true), onStop: vi.fn() };
-  const props = { label: "Qwen3.5 9B", think: false, answering: false, problem: null, ...calls, ...changes };
+  const props = { label: "Qwen3.5 9B", blocked: null, think: false, answering: false, problem: null, ...calls, ...changes };
   const { rerender } = render(<Kept {...props} />);
   return { ...calls, again: (more: typeof changes) => rerender(<Kept {...props} {...more} />) };
 }
@@ -126,4 +126,15 @@ test("Think is a switch, and hidden for a model without it", () => {
   again({ think: null });
   expect(screen.queryByRole("button", { name: "Think" })).toBeNull();
   screen.getByText("Private, stays on this PC");
+});
+
+test("with nothing to ask it says why, keeps what is typed and sends nothing", async () => {
+  const { onSend } = composer({ label: null, blocked: "Choose a model first." });
+  const field = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Choose a model first." });
+  fireEvent.change(field, { target: { value: "Hello" } });
+  fireEvent.keyDown(field, { key: "Enter" });
+  await settle();
+  expect(onSend).not.toHaveBeenCalled();
+  expect(field.value).toBe("Hello");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Send" }).disabled).toBe(true);
 });

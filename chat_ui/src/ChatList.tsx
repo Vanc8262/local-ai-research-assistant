@@ -14,8 +14,14 @@ export function ChatList({ chats, current, onOpen, onNew, onRename, onDelete }: 
   const newButton = useRef<HTMLButtonElement>(null);
   return (
     <nav className="chat-list" aria-label="Chats">
-      <h2 className="chat-list-heading">Chats</h2>
-      <button type="button" className="button chat-list-new" ref={newButton} onClick={onNew}>New chat</button>
+      <div className="chat-list-head">
+        <h2 className="chat-list-heading">Chats</h2>
+        <button type="button" className="button chat-list-new" ref={newButton} aria-label="New chat" title="New chat" onClick={onNew}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M8 2.5v11M2.5 8h11" />
+          </svg>
+        </button>
+      </div>
       {chats?.length === 0 && <p className="chat-list-empty muted">No chats yet.</p>}
       <ul className="chat-list-rows">
         {chats?.map((chat) => (

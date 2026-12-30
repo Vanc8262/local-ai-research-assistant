@@ -25,7 +25,10 @@ test("opens a chat and marks the open one", () => {
 test("starts a new chat", () => {
   const { onNew } = show([]);
   screen.getByText("No chats yet.");
-  press("New chat");
+  const plus = screen.getByRole("button", { name: "New chat" });
+  expect(plus.title).toBe("New chat");
+  expect(plus.previousElementSibling).toBe(screen.getByRole("heading", { name: "Chats" }));
+  fireEvent.click(plus);
   expect(onNew).toHaveBeenCalledTimes(1);
 });
 

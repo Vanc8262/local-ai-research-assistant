@@ -12,6 +12,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -22,7 +23,7 @@ body {
 
 h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, pre, blockquote { margin: 0; }
 strong, h1, h2, h3, h4, h5, h6, th { font-weight: 600; }
-button, input, textarea { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
@@ -63,6 +64,8 @@ button:disabled { cursor: not-allowed; }
 }
 
 .meter { height: 12px; overflow: hidden; border-radius: 2px; background: var(--panel); }
+.meter.is-thin { height: 6px; }
+.meter.is-thin .meter-fill { transition: width 1s linear; }
 .meter-fill { height: 100%; border-radius: 2px; background: var(--amber); }
 
 /* The page: models across the top, then chats, the conversation and how it was made. */
@@ -78,50 +81,29 @@ button:disabled { cursor: not-allowed; }
 .app-side { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; border-left: 1px solid var(--line); }
 .app-side-heading { font-size: 16px; }
 
-/* Model bar */
-.model-bar { display: flex; flex-wrap: wrap; gap: 12px; }
-.model-card { position: relative; flex: 1 1 220px; display: flex; }
-.model-card-button {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text);
-  text-align: left;
-}
-.model-card-button:hover:enabled { border-color: var(--muted); }
-.model-card-button[aria-pressed="true"], .model-card-button[aria-pressed="true"]:hover {
-  border-color: var(--amber);
-  box-shadow: inset 0 0 0 1px var(--amber); /* a 2px edge that does not move the text */
-  background: var(--panel);
-}
-.model-card-meter { position: absolute; inset: auto 16px 4px; height: 6px; background: var(--field); pointer-events: none; }
-.model-card-meter .meter-fill { transition: width 1s linear; }
-.model-card-name { font-size: 17px; }
-.model-bar-empty { flex: 3 1 220px; align-self: center; }
-.model-bar-more { align-self: center; }
-.more-models {
-  flex: 1 0 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 12px;
-}
-.missing-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px dashed var(--line);
-  border-radius: 6px; overflow-wrap: anywhere; }
-.memory { flex: 1 1 220px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 8px; }
+/* Model bar: below each other on a phone, then with the memory at the right, then in three columns (see the end) */
+.model-bar { display: grid; gap: 8px 24px; align-items: center; }
+.model-picker { display: flex; align-items: center; gap: 10px; }
+.model-picker .button { flex: none; }
+.model-select { flex: 1; min-width: 0; padding: 0 8px; border-color: var(--amber); background-color: var(--panel); font-weight: 600;
+  text-overflow: ellipsis; }
+.model-select:has(option[value=""]:checked) { border-color: var(--muted); background-color: var(--field); font-weight: 400; }
+.model-select:disabled { border-color: var(--line); border-style: dashed; background-color: transparent; opacity: 1; cursor: not-allowed; }
+.model-about { min-width: 0; overflow-wrap: anywhere; }
+.model-about .meter { max-width: 360px; margin: 2px 0; }
+.adding { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.adding-about { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.adding-size { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.adding .button { flex: none; }
+.memory { display: flex; flex-direction: column; gap: 6px; }
 .memory-line { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .memory-line .button { flex: none; }
 
 /* Chat list */
 .chat-list { display: flex; flex-direction: column; gap: 8px; padding: 18px 12px; border-right: 1px solid var(--line); }
-.chat-list-heading { margin: 0 12px; font-size: 15px; }
-.chat-list-new { text-align: left; }
+.chat-list-head { display: flex; align-items: center; justify-content: space-between; padding-left: 12px; }
+.chat-list-heading { font-size: 15px; }
+.chat-list-new { display: grid; place-items: center; width: 44px; padding: 0; }
 .chat-list-empty { margin: 0 12px; }
 .chat-list-rows { display: flex; flex-direction: column; gap: 2px; padding: 0; list-style: none; }
 .chat-row { border-radius: 4px; }
@@ -143,7 +125,6 @@ button:disabled { cursor: not-allowed; }
 .log { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .log-inside { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 14px 28px 24px; }
 .log-inside > * { max-width: 704px; }
-.log-new { align-self: flex-start; }
 .question { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 14px; }
 .question-line { display: flex; align-items: flex-start; gap: 16px; }
 .question-line p { flex: 1; min-width: 0; }
@@ -213,20 +194,41 @@ button:disabled { cursor: not-allowed; }
 .box { display: block; min-height: 50px; max-height: 40dvh; padding: 12px 14px; font-size: 16px; resize: none; field-sizing: content; }
 
 /* How it was made */
-.how-made { display: flex; flex-direction: column; gap: 6px; }
+.how-made, .facts { display: flex; flex-direction: column; gap: 6px; }
 .how-made + .how-made { padding-top: 14px; border-top: 1px solid var(--line); }
-.how-made div { display: flex; justify-content: space-between; gap: 12px; }
-.how-made dd { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.how-made div, .facts div { display: flex; justify-content: space-between; gap: 12px; }
+.how-made dd, .facts dd { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Adding a model */
+html:has(.dialog[open]) { overflow: hidden; }
+.dialog { width: min(600px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--bg); color: var(--text); overflow: hidden; }
+.dialog::backdrop { background: rgb(10 13 26 / 0.72); }
+.dialog-inside { display: flex; flex-direction: column; max-height: calc(100dvh - 26px); }
+.dialog-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px;
+  border-bottom: 1px solid var(--line); }
+.dialog-heading { font-size: 20px; overflow-wrap: anywhere; }
+.dialog-heading:focus { outline: none; }
+.dialog-body { min-height: 0; overflow-y: auto; padding: 16px 20px 20px; }
+.dialog-step { display: flex; flex-direction: column; gap: 14px; }
+.file-list { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
+.file { width: 100%; min-height: 44px; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 1px solid var(--line);
+  border-radius: 6px; background: transparent; color: var(--text); text-align: left; overflow-wrap: anywhere; }
+button.file:hover { border-color: var(--muted); background: var(--panel); }
+.file.is-off { border-style: dashed; color: var(--muted); }
+.file-line { display: flex; justify-content: space-between; gap: 16px; }
+.file-size { flex: none; font-variant-numeric: tabular-nums; }
+.look { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.look-name { flex: 1; min-width: 0; }
+.look-name, .details-field { display: flex; flex-direction: column; gap: 6px; }
+.look-hint { flex: 1 0 100%; }
+.summary { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 6px; background: var(--panel); }
 
 /* Narrow window or phone: the page scrolls, with the side panels under the conversation
    (App.tsx puts them in that order) and the box at the bottom of the window. */
 @media (max-width: 899px) {
   .app { height: auto; min-height: 100dvh; }
   .app-header { padding: 12px 16px; }
-  .model-bar { gap: 10px; }
-  .model-card { flex-basis: 150px; } /* two side by side on a phone, so the chat starts higher */
-  .model-card-button { padding: 10px 12px; }
-  .model-card-meter { inset: auto 12px 3px; }
   .app-columns { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .app-columns > * { overflow-y: visible; }
   .app-columns > .app-main { overflow: visible; }
@@ -238,6 +240,19 @@ button:disabled { cursor: not-allowed; }
     background: var(--bg); }
   .chat-list { border-right: 0; border-top: 1px solid var(--line); padding: 18px 4px; }
   .app-side { border-left: 0; border-top: 1px solid var(--line); padding: 20px 16px; }
+}
+
+@media (min-width: 900px) {
+  .model-bar { grid-template-columns: minmax(0, 1fr) 310px; }
+  .memory { grid-area: 1 / 2 / span 3; }
+}
+@media (min-width: 1200px) {
+  .model-bar { grid-template-columns: 480px minmax(0, 1fr) 310px; }
+  .model-picker, .model-about, .memory { grid-row: 1 / span 2; }
+  .model-about { grid-column: 2; }
+  .memory { grid-column: 3; }
+  .is-adding .model-picker { grid-row: 1; }
+  .adding { grid-area: 2 / 1; }
 }
 
 /* A phone on its side: the box would cover most of the window. */

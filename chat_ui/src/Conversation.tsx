@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { AnswerActions } from "./AnswerActions";
 import { SideBySide } from "./Compare";
-import { Composer, NO_MODEL } from "./Composer";
+import { Composer } from "./Composer";
 import { labelOf } from "./format";
 import { HowMade } from "./HowMade";
 import { Question } from "./Question";
@@ -26,14 +26,13 @@ type Props = {
   box: RefObject<HTMLTextAreaElement | null>;
   unsent: Unsent;
   onThink: (on: boolean) => void;
-  onNew: () => void;
   onChanged: () => void;
   onMake: () => Promise<OpenChat>;
   onGone: (message: string) => void;
 };
 
 /** The open chat: the shown branch, the box under it, and how the last answer was made. */
-export function Conversation({ chatId, title, status, offline, model, think, main, box, unsent, onThink, onNew,
+export function Conversation({ chatId, title, status, offline, model, think, main, box, unsent, onThink,
   ...outside }: Props) {
   const open = useChat(chatId, {
     status, offline, tried: unsent.tried, ...outside,
@@ -64,6 +63,7 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
 
   const models = status?.models ?? [];
   const picked = models.find(({ id }) => id === model);
+  const blocked = picked ? null : status?.models.length === 0 ? "Add a model first." : "Choose a model first.";
   const label = (id: string | null) => labelOf(id, status);
   const pair = compared?.map((id) => messages.find((message) => message.id === id)).filter((found) => found !== undefined);
   const comparing = pair?.length === 2 ? pair : null;
@@ -137,11 +137,10 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
     <>
       <main className="app-main" ref={main} tabIndex={-1}>
         <h1 className="app-title">
-          {chatId === null ? "Pick a chat, or start a new one." : title ?? chat?.title ?? "Opening the chat"}
+          {chatId === null ? "Ask something, or pick a chat." : title ?? chat?.title ?? "Opening the chat"}
         </h1>
         <div className="log" ref={log}>
           <div className="log-inside">
-            {chatId === null && <button type="button" className="button log-new" onClick={onNew}>New chat</button>}
             {!chat && !offline && open.loadProblem && (
               <div className="confirm">
                 <p role="alert">{open.loadProblem}</p>
@@ -152,7 +151,7 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
             {branch.map((message) => (message.role === "user" ? (
               // The key is the place in the tree, so moving to another version keeps the keyboard's place.
               <Question key={`${message.parent_id} question`} text={message.content} busy={busy} {...place(message)}
-                blocked={picked ? null : NO_MODEL} draft={unsent.of(placeOf(message.chat_id, message.id))}
+                blocked={blocked} draft={unsent.of(placeOf(message.chat_id, message.id))}
                 onDraft={(text) => unsent.write(placeOf(message.chat_id, message.id), text)}
                 onCancel={() => unsent.drop(placeOf(message.chat_id, message.id))}
                 onEdit={(text, say) => edit(message, text, say)} />
@@ -175,7 +174,7 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
           </div>
         </div>
         {(chat || chatId === null) && (
-          <Composer frame={frame} box={box} draft={unsent.of(chatId) ?? ""} label={picked?.label ?? null}
+          <Composer frame={frame} box={box} draft={unsent.of(chatId) ?? ""} label={picked?.label ?? null} blocked={blocked}
             think={picked?.can_think ? think : null} answering={busy} problem={open.problem}
             waitingFor={comparing && !busy ? "Pick which answer to continue from." : null}
             focusFirst={chat?.messages.length === 0} onThink={onThink} onSend={send} onStop={open.stop}

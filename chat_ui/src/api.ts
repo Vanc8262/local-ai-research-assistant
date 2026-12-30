@@ -1,7 +1,7 @@
 /* One function per API route. Every failure is an ApiError whose message can be shown as it is. */
 import { keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { Chat, Message, OpenChat, Status } from "./types";
+import type { Chat, Found, Looked, Message, OpenChat, Status } from "./types";
 
 export class ApiError extends Error {
   constructor(readonly code: string, message: string, readonly status: number) {
@@ -92,3 +92,14 @@ export const followMessage = (id: string, take: (event: StreamEvent) => void, si
 
 export const loadModel = (id: string) => request<unknown>("POST", `/api/models/${encodeURIComponent(id)}/load`);
 export const freeModel = () => request<unknown>("POST", "/api/models/free");
+
+export type AddRequest =
+  | { source: "pc"; id: string; label: string; why: string; license: string }
+  | { source: "hub"; repo: string; revision: string; file: string; label: string; why: string };
+
+export const findModels = () => request<Found>("GET", "/api/models/found");
+/** The app then asks huggingface.co about this name. */
+export const lookForModels = (repo: string) => request<Looked>("POST", "/api/models/look", { repo });
+export const addModel = (what: AddRequest) => request<unknown>("POST", "/api/models/add", what);
+export const cancelAdding = () => request<unknown>("POST", "/api/models/add/cancel");
+export const dismissAdding = () => request<unknown>("POST", "/api/models/add/dismiss");

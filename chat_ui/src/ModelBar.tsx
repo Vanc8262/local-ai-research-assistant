@@ -1,88 +1,76 @@
-import { useId, useRef, useState } from "react";
-import { count } from "./format";
-import type { MissingModel, Model, Status } from "./types";
-
-const IN_BAR = 3;
+import { type RefObject, useId, useLayoutEffect, useRef } from "react";
+import { AddingNotice } from "./AddingNotice";
+import { count, gigabytes } from "./format";
+import { Meter } from "./Meter";
+import type { Model, Status } from "./types";
 
 type Props = {
   status: Status;
   selected: string | null;
+  addButton: RefObject<HTMLButtonElement | null>;
   onPick: (id: string) => void;
   onFree: () => void;
+  onAdd: () => void;
+  onCancelAdding: () => void;
+  onDismissAdding: () => void;
 };
 
-/** The model picker: what each model is good for, whether it is loaded and how long a switch takes. */
-export function ModelBar({ status, selected, onPick, onFree }: Props) {
-  const [open, setOpen] = useState(false);
-  const moreButton = useRef<HTMLButtonElement>(null);
-  const moreId = useId();
-  const inBar = mostUseful(status.models, selected);
-  const rest = status.models.filter((model) => !inBar.includes(model));
+/** The header: which model answers, what is known about it, a model that is being added, and the graphics memory. */
+export function ModelBar({ status, selected, addButton, onPick, onFree, onAdd, onCancelAdding, onDismissAdding }: Props) {
+  const { models, missing, adding } = status;
+  const model = models.find(({ id }) => id === selected);
+  const aboutId = useId();
+  const off = whyOff(status, model) !== null;
+  const select = useRef<HTMLSelectElement>(null);
+  const choseHere = useRef(false);
+  useLayoutEffect(() => { // switching it off took the keyboard's place away
+    if (off) return;
+    if (choseHere.current && document.activeElement === document.body) select.current?.focus();
+    choseHere.current = false;
+  }, [off]);
 
-  const card = (model: Model, pick = onPick) => (
-    <ModelCard key={model.id} model={model} status={status} pressed={model.id === selected} onPick={pick} />
-  );
-
-  function pickFromMore(id: string) {
-    setOpen(false);
-    moreButton.current?.focus(); // the pressed card moves into the bar, which would drop the keyboard's place
+  function pick(id: string) {
+    choseHere.current = true;
     onPick(id);
   }
 
   return (
-    <div className="model-bar">
-      {inBar.map((model) => card(model))}
-      {status.models.length === 0 && <p className="model-bar-empty">No models are installed.</p>}
+    <div className={adding ? "model-bar is-adding" : "model-bar"}>
+      <div className="model-picker">
+        <label htmlFor="model-select">Model</label>
+        <select id="model-select" className="field model-select" ref={select} value={model?.id ?? ""} disabled={off}
+          aria-describedby={aboutId} onChange={(event) => pick(event.target.value)}>
+          <option value="" disabled>Choose a model</option>
+          {models.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          {missing.map(({ id, label, reason }) => (
+            <option key={id} value={id} disabled>{label} (not available: {reason})</option>
+          ))}
+        </select>
+        <button type="button" className="button" ref={addButton} aria-haspopup="dialog" onClick={onAdd}>Add model</button>
+      </div>
+      <About id={aboutId} model={model} status={status} />
+      {adding && <AddingNotice adding={adding} onCancel={onCancelAdding} onDismiss={onDismissAdding} />}
       <Memory status={status} onFree={onFree} />
-      {(rest.length > 0 || status.missing.length > 0) && (
-        <button type="button" className="button model-bar-more" ref={moreButton} aria-expanded={open}
-          aria-controls={open ? moreId : undefined} onClick={() => setOpen(!open)}>
-          More models
-        </button>
-      )}
-      {open && (
-        <div id={moreId} className="more-models">
-          {rest.map((model) => card(model, pickFromMore))}
-          {status.missing.map((model) => <MissingCard key={model.id} model={model} />)}
-        </div>
-      )}
     </div>
   );
 }
 
-/** The loaded model, the selected one, then the most recently used, kept in the order the app lists them. */
-function mostUseful(models: Model[], selected: string | null): Model[] {
-  const rank = (model: Model) => (model.state !== "off" ? 2 : model.id === selected ? 1 : 0);
-  const recent = (a: Model, b: Model) => (b.last_used ?? "").localeCompare(a.last_used ?? "");
-  const chosen = [...models].sort((a, b) => rank(b) - rank(a) || recent(a, b)).slice(0, IN_BAR);
-  return models.filter((model) => chosen.includes(model));
-}
-
-type CardProps = { model: Model; status: Status; pressed: boolean; onPick: (id: string) => void };
-
-function ModelCard({ model, status, pressed, onPick }: CardProps) {
-  const noteId = useId();
-  const off = whyOff(model, status);
-  const loading = model.state === "loading";
-  const filled = loading && model.estimate_s
+function About({ id, model, status }: { id: string; model: Model | undefined; status: Status }) {
+  const off = whyOff(status, model);
+  if (!model) {
+    const nothing = status.models.length > 0 ? "No model loads until you choose one." : "No models are installed. Add one to start.";
+    return <div id={id} className="model-about"><p className="muted">{off ?? nothing}</p></div>;
+  }
+  const filled = model.state === "loading" && model.estimate_s
     ? Math.min(95, Math.round((100 * (status.loading_for_s ?? 0)) / model.estimate_s)) : null;
-  const tone = off ? "muted" : model.state === "off" ? "sky" : "amber";
   return (
-    <div className="model-card">
-      <button type="button" className="model-card-button"
-        aria-pressed={pressed} aria-describedby={model.note ? noteId : undefined} title={model.note || undefined}
-        disabled={off !== null} onClick={() => onPick(model.id)}>
-        <strong className="model-card-name">{model.label}</strong>{" "}
-        <span className="muted">{role(model)}</span>{" "}
-        <span className={tone}>{off ?? stateText(model, status)}</span>
-      </button>
-      {model.note && <span id={noteId} hidden>{model.note}</span>}
-      {filled !== null && (
-        <div className="meter model-card-meter" role="progressbar" aria-label={`Loading ${model.label}`}
-          aria-valuemin={0} aria-valuemax={100} aria-valuenow={filled}>
-          <div className="meter-fill" style={{ width: `${filled}%` }} />
-        </div>
-      )}
+    <div className="model-about">
+      <div id={id}>
+        <p className="muted">{role(model)}</p>
+        <p className={model.state === "off" ? "sky" : "amber"}>{off ?? stateText(model, status)}</p>
+      </div>
+      {filled !== null && <Meter label={`Loading ${model.label}`} percent={filled} />}
+      {model.note && <p className="muted">{model.note}</p>}
     </div>
   );
 }
@@ -93,39 +81,36 @@ function role(model: Model): string {
   return (jobs ? `Leans ${jobs}` : "No role yet") + untested;
 }
 
+/** The app does one load or reply at a time, so a choice that would be refused cannot be made. */
+function whyOff(status: Status, model: Model | undefined): string | null {
+  const atWork = status.models.find(({ state }) => state !== "off");
+  if (status.loading || atWork?.state === "loading") {
+    if (model && model.state === "loading") {
+      return model.estimate_s === null ? "Loading, not timed yet" : `Loading, usually about ${count(model.estimate_s, "second")}`;
+    }
+    return `Off until ${atWork?.label ?? "the other model"} has loaded`;
+  }
+  if (status.running) {
+    return `${atWork && atWork !== model ? `${atWork.label} is answering` : "Answering"}. You can switch when it ends`;
+  }
+  return status.adding?.state === "starting" ? `Off until ${status.adding.label} is in the list` : null;
+}
+
 function stateText(model: Model, status: Status): string {
-  const seconds = model.estimate_s === null ? null : count(model.estimate_s, "second");
   if (model.state === "ready") return "Loaded and ready";
-  if (model.state === "loading") return seconds ? `Loading, usually about ${seconds}` : "Loading, not timed yet";
-  if (!isLoaded(status)) return "Loads when you send";
-  return seconds ? `About ${seconds} to switch` : "Switch not timed yet";
-}
-
-/** The app does one load or reply at a time, so a pick that would be refused is off and says why. */
-function whyOff(model: Model, status: Status): string | null {
-  if (model.state !== "off") return null;
-  if (status.running) return "Off until this answer ends";
-  if (!status.loading) return null;
-  const loading = status.models.find((other) => other.id === status.loading);
-  return `Off until ${loading?.label ?? "the other model"} has loaded`;
-}
-
-function MissingCard({ model }: { model: MissingModel }) {
-  return (
-    <div className="missing-card">
-      <strong className="model-card-name">{model.label}</strong>
-      <span className="muted">Not available: {model.reason}</span>
-    </div>
-  );
+  const loaded = status.models.find(({ state }) => state !== "off");
+  if (!loaded) return "Loads when you send";
+  return `${loaded.label} is loaded. Switching ${model.estimate_s === null ? "is not timed yet"
+    : `takes about ${count(model.estimate_s, "second")}`}`;
 }
 
 function Memory({ status, onFree }: { status: Status; onFree: () => void }) {
   const { gpu } = status;
   const percent = gpu ? Math.round((100 * gpu.used_mb) / gpu.total_mb) : 0;
-  const canFree = !status.running && !status.loading && isLoaded(status);
+  const canFree = !status.running && !status.loading && status.models.some(({ state }) => state !== "off");
   return (
     <div className="memory">
-      <span>Graphics memory: {gpu ? `${gigabytes(gpu.used_mb)} of ${gigabytes(gpu.total_mb)} GB` : "not available"}</span>
+      <span>Graphics memory: {gpu ? `${gigabytes(gpu.used_mb * MB)} of ${gigabytes(gpu.total_mb * MB)} GB` : "not available"}</span>
       {gpu && (
         <div className="meter" role="img" aria-label={`${percent} percent used`}>
           <div className="meter-fill" style={{ width: `${percent}%` }} />
@@ -139,5 +124,4 @@ function Memory({ status, onFree }: { status: Status; onFree: () => void }) {
   );
 }
 
-const isLoaded = (status: Status) => status.models.some((model) => model.state !== "off");
-const gigabytes = (mb: number) => String(Number((mb / 1024).toFixed(1)));
+const MB = 1024 ** 2;
