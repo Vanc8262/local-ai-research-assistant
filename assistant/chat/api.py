@@ -11,6 +11,7 @@ import sqlite3
 from collections.abc import AsyncIterator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -18,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.exceptions import HTTPException
 
+from .add_model import Adder
 from .engine import WENT_WRONG, Engine, Refused
 from .locks import COOKIE, COOKIE_S, LINK_PATH, START_PATH, TOO_LONG, Lock, Locks, plain_page, problem
 from .server import ServerError
@@ -65,7 +67,28 @@ class Question(Ask):
     follow: bool = False        # the page means the end of the chat; an edit does not
 
 
-def create_app(engine: Engine, store: Store, locks: Locks, page_dir: Path) -> FastAPI:
+class Look(_Body):
+    repo: str
+
+
+class FromPc(_Body):
+    source: Literal["pc"]
+    id: str
+    label: str
+    why: str
+    license: str
+
+
+class FromHub(_Body):
+    source: Literal["hub"]
+    repo: str
+    revision: str
+    file: str
+    label: str
+    why: str
+
+
+def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, page_dir: Path) -> FastAPI:
     # FastAPI can send request details, the link's token among them, to a server named in the environment.
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
                   telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False})
@@ -109,7 +132,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, page_dir: Path) -> Fa
 
     @app.get("/api/status")
     async def status() -> Response:
-        return JSONResponse(await engine.status())
+        return JSONResponse({**await engine.status(), "adding": adder.status()})
 
     @app.post("/api/models/free")
     async def free_model() -> Response:
@@ -120,6 +143,32 @@ def create_app(engine: Engine, store: Store, locks: Locks, page_dir: Path) -> Fa
     async def load_model(model_id: str) -> Response:
         engine.load(model_id)
         return Response(status_code=202)
+
+    @app.get("/api/models/found")
+    async def models_on_this_pc() -> Response:
+        return JSONResponse(await adder.found())
+
+    @app.post("/api/models/look")
+    async def look_up_model(look: Look) -> Response:
+        return JSONResponse(await adder.look(look.repo))
+
+    @app.post("/api/models/add")
+    async def add_model(ask: Annotated[FromPc | FromHub, Field(discriminator="source")]) -> Response:
+        if isinstance(ask, FromPc):
+            await adder.add_from_pc(ask.id, ask.label, ask.why, ask.license)
+        else:
+            await adder.add_from_hub(ask.repo, ask.revision, ask.file, ask.label, ask.why)
+        return Response(status_code=202)
+
+    @app.post("/api/models/add/cancel")
+    async def cancel_add() -> Response:
+        adder.cancel()
+        return Response(status_code=202)
+
+    @app.post("/api/models/add/dismiss")
+    async def dismiss_add() -> Response:
+        adder.dismiss()
+        return Response(status_code=204)
 
     # Chats
 

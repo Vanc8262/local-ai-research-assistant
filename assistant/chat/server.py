@@ -115,6 +115,21 @@ class ModelServer:
         During start(), that one then fails."""
         await self._stop()
 
+    async def change_models(self, models: dict[str, ChatModel]) -> None:
+        """Starts again with other models, which takes the loaded one off the graphics card. When that fails, it
+        starts again with the ones before, and raises the ServerError of the first try."""
+        before = self.models
+        await self.stop()
+        self.models = models
+        try:
+            await self.start()
+        except BaseException as error:
+            self.models = before
+            if isinstance(error, Exception):        # not when the app closes
+                with suppress(ServerError):
+                    await self.start()
+            raise
+
     async def _stop(self, only: subprocess.Popen | None = None) -> None:
         """Ends the child, or nothing if it is no longer `only`. Cancelling this does not stop the work, and
         the next call waits for it."""

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from assistant import vault
-from assistant.cards import CardError, ChatCard, draft_card, load_cards, served_id
+from assistant.cards import CardError, ChatCard, draft_card, load_cards, served_id, suggest_label
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -178,6 +178,23 @@ def test_draft_card_never_writes_a_card_that_would_not_load(monkeypatch, card_id
     fake_metadata(monkeypatch, {})
     with pytest.raises(CardError):
         draft_card(card_id, "pub/foo", file)
+
+
+def test_draft_card_has_a_chat_table(monkeypatch, tmp_path):
+    fake_metadata(monkeypatch, {"tokenizer.chat_template": "{% if enable_thinking %}"})
+    card = load_one(tmp_path, draft_card("foo", "pub/foo-7b-it-GGUF", "foo.gguf"))["foo"]
+    assert card.chat == ChatCard("Foo 7B it", (), "untested", "", "general", "think-general", "", None)
+    assert [mode.thinking for mode in card.modes.values()] == [False, True]
+    fake_metadata(monkeypatch, {"tokenizer.chat_template": b"enable_thinking"})      # not text
+    card = load_one(tmp_path, draft_card("foo", "pub/foo", "foo.gguf", 'My "own"\\ name'))["foo"]
+    assert (card.chat.label, card.chat.think, list(card.modes)) == ('My "own"\\ name', "", ["general"])
+
+
+@pytest.mark.parametrize("name, label", [
+    ("gemma-3-12b-it-Q4_K_M.gguf", "Gemma 3 12B it"), ("Qwen3.5-9B-GGUF", "Qwen3.5 9B"), ("x-UD-Q4_K_XL.gguf", "x"),
+    ("Foo.i1-IQ3_XS.gguf", "Foo"), (".gguf", "New model"), ("a\x1b" + "b" * 99, "A" + "b" * 59)])
+def test_suggest_label(name, label):
+    assert suggest_label(name) == label
 
 
 CHAT = """[chat]

@@ -916,7 +916,7 @@ def app(project, tmp_path, monkeypatch):
     seen = SimpleNamespace(run=lambda: project.run("app"), file=data / "app.json", port=port, module=run,
                            opened=[], started=[])
 
-    async def start(chat, catalog, sock):
+    async def start(chat, catalog, sock, make_adder):
         seen.started.append((chat.port, sock.getsockname()[1], sorted(catalog.missing)))
     real = run._run
     seen.really_run = lambda: monkeypatch.setattr(run, "_run", real)

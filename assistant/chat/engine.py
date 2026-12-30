@@ -42,6 +42,7 @@ REFUSALS = {
     "empty": "Write a message first.",
     "unknown_model": "That model is not installed.",
     "closing": "The app is closing.",
+    "restarting": "The model server is starting again with the new model. Try again in a few seconds.",
 }
 
 log = logging.getLogger(__name__)
@@ -105,6 +106,7 @@ class Engine:
         self._ending: set[asyncio.Task] = set()     # cancelled work and unloads: the next load waits for them
         self._unloading: asyncio.Task | None = None
         self._closing = False
+        self._restarting = False
         self._last_error: dict | None = None
         self._gpu: dict | None = None
         self._gpu_task: asyncio.Task | None = None
@@ -116,7 +118,7 @@ class Engine:
              request_id: str, follow: bool = False) -> dict:
         """Stores the question and starts its answer. KeyError for a chat or parent that does not exist.
         With `follow`, only if nothing comes after the parent yet: a page that is out of date must not fork."""
-        self._refuse_if_closing()
+        self._refuse_if_unavailable()
         if stored := self.store.by_request(request_id):
             return {"user": self._message(stored["parent_id"]), "reply": stored}
         if not text.strip():
@@ -147,7 +149,7 @@ class Engine:
 
     def retry(self, message_id: str, model_id: str, think: bool, request_id: str) -> dict:
         """Starts another answer to the same question, beside the first. KeyError if that is no answer."""
-        self._refuse_if_closing()
+        self._refuse_if_unavailable()
         if stored := self.store.by_request(request_id):
             return stored
         model = self._model(model_id)
@@ -164,7 +166,7 @@ class Engine:
 
     def load(self, model_id: str) -> None:
         """Returns at once. A failure shows in status()."""
-        self._refuse_if_closing()
+        self._refuse_if_unavailable()
         model = self._model(model_id)
         self._refuse_if_answering()
         self._refuse_if_busy(model)
@@ -183,13 +185,35 @@ class Engine:
 
     async def free(self) -> None:
         """Takes the model off the graphics card. A load under way is given up."""
-        self._refuse_if_closing()
+        self._refuse_if_unavailable()
         self._refuse_if_answering()
         self._give_up_load()
         if self._unloading is None or self._unloading.done():   # one at a time: two would wait for each other
             self._unloading = self._start_task(self._unload())
             self._ending.add(self._unloading)
         await asyncio.shield(self._unloading)       # it goes on if the page that asked leaves
+
+    async def idle(self) -> None:
+        """Returns once no load, reply or unload is under way. Look at `busy` again then: a new one can start
+        before the caller goes on."""
+        while busy := self.busy:
+            await asyncio.wait(busy)
+            await asyncio.sleep(0)          # for what still has to run after a task that has just ended
+
+    @property
+    def busy(self) -> set[asyncio.Task]:
+        """The loads, replies and unloads under way."""
+        return {work.task for work in (self._reply, self._load) if work} | self._ending
+
+    async def change_models(self, catalog: Catalog) -> None:
+        """Starts the model server again with these models. Call it when idle: it takes no load or question
+        meanwhile. ServerError when it does not start; the models before are then offered again."""
+        self._restarting = True
+        try:
+            await self.server.change_models(catalog.models)
+            self.catalog = catalog
+        finally:
+            self._restarting = False
 
     async def close(self) -> None:
         """Ends all work and takes no more. The caller then stops the model server and closes the store."""
@@ -236,7 +260,7 @@ class Engine:
 
     async def status(self) -> dict:
         """What the model bar shows. Never raises: a server that is down is part of the answer."""
-        gpu = await self._read_gpu()
+        gpu = await self.read_gpu()
         ready, error = None, self._last_error
         try:
             async with asyncio.timeout(SERVER_WAIT_S):
@@ -246,6 +270,8 @@ class Engine:
             down, error = True, _problem(ServerError("server_down"))
         except Exception as exc:
             down, error = True, _problem(exc)
+        if self._restarting:                # it is down on purpose
+            down, error = False, self._last_error
         # No await from here on, so the parts belong together.
         loading, since = None, None
         if self._load:
@@ -276,7 +302,7 @@ class Engine:
             "revision": self.store.revision,
         }
 
-    async def _read_gpu(self) -> dict | None:
+    async def read_gpu(self) -> dict | None:
         """The last reading, renewed when it is old. A driver that hangs only makes it older."""
         async def read() -> None:
             try:
@@ -317,9 +343,11 @@ class Engine:
                 return self.store.finish(message_id, "interrupted")
         return message
 
-    def _refuse_if_closing(self) -> None:
+    def _refuse_if_unavailable(self) -> None:
         if self._closing:
             raise _refusal("closing")
+        if self._restarting:
+            raise _refusal("restarting")
 
     def _refuse_if_answering(self) -> None:
         if self._reply:

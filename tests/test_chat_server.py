@@ -737,3 +737,52 @@ def test_closing_the_job_ends_the_child():
     child = subprocess.Popen([PYTHON, "-c", "import time; time.sleep(60)"])
     chat_server._close_job(chat_server._end_with_this_process(child))
     child.wait(5)
+
+
+# -- other models -----------------------------------------------------------------------
+
+
+async def test_change_models_starts_again_with_the_same_key(make, models):
+    server = make()
+    server.models = {GEMMA: models[GEMMA]}
+    await server.start()
+    await server.ensure(GEMMA)
+    key, before = server.key, my_children()
+    await server.change_models(models)
+    assert server.key == key and await server.loaded() is None
+    assert not {child.pid for child in before} & {child.pid for child in my_children()}
+    other = next(model_id for model_id in models if model_id != GEMMA)
+    await server.ensure(other)
+    assert await server.loaded() == other
+
+
+async def test_change_models_that_fails_goes_back_to_the_ones_before(make, models, monkeypatch):
+    server = make()
+    await server.start()
+    launch = server._launch
+
+    def fail_with_the_new_ones():
+        if server.models is not models:
+            raise OSError("no")
+        return launch()
+    monkeypatch.setattr(server, "_launch", fail_with_the_new_ones)
+    with pytest.raises(ServerError) as error:
+        await server.change_models({})
+    assert error.value.code == "server_down" and server.models is models
+    await server.ensure(GEMMA)
+
+
+async def test_change_models_can_be_cancelled(make, models, monkeypatch):
+    server = make()
+    await server.start()
+    waiting = asyncio.Event()
+
+    async def never(child):
+        waiting.set()
+        await asyncio.sleep(60)
+    monkeypatch.setattr(server, "_wait_until_up", never)
+    changing = asyncio.create_task(server.change_models({}))
+    await waiting.wait()
+    changing.cancel()
+    await asyncio.wait({changing}, timeout=5)
+    assert changing.cancelled() and server.models is models and my_children() == []

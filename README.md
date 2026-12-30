@@ -388,7 +388,7 @@ Since 2026-12-23 the chat models and referees start with `-lm none` instead of `
 
 ## Local chat
 
-A chat page for the models on this PC. It runs a llama-swap of its own on `127.0.0.1:1235`, apart from the bench's, and nothing you type leaves the PC. It uses the models that have a card in [`model_cards/`](model_cards/) and a file in the vault or under `D:\models`.
+A chat page for the models on this PC. It runs a llama-swap of its own on `127.0.0.1:1235`, apart from the bench's, and no chat text leaves the PC. It uses the models that have a card in [`model_cards/`](model_cards/) and a file in the vault or under `D:\models`.
 
 **Once:** set up the [model server](#model-server), then install the two packages and build the page (needs [Node](https://nodejs.org) 22.22.2 or newer, or 24.15 or newer):
 
@@ -403,9 +403,23 @@ powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1     # again a
 python -m assistant app                                # opens the page; Ctrl+C stops it and frees the graphics card
 ```
 
+**Or from a shortcut:** this puts `Local chat` on the desktop and in the Start menu. Run it after the page is built; running it again replaces both.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\make_shortcut.ps1
+```
+
+The shortcut starts the chat in a minimised window, and a start that fails says why in a message box. To stop the chat, close that window or press Ctrl+C in it. Either frees the graphics card: Windows ends the model server with the app, even if it closes the window before the app has finished.
+
 The page is at http://127.0.0.1:8770, but only for a browser that this command opened once: the link it opens signs that browser in for 400 days. Signing in gives the browser a cookie and gives the page a second key, kept in the page's own storage. The chats open only with both, because browsers send the cookie to every other web page served from 127.0.0.1 too, such as Open WebUI. Running the command again while the chat is open signs in the browser it opens. Only one model fits on the graphics card, so the chat does not load one while the bench's server has a model loaded. Before a benchmark, press "Free the graphics card" or stop the app, and do not chat during the run.
 
 The page turns off the browser's spell checker and writing suggestions, because those can send typed text to Microsoft or Google; browser extensions that read pages are outside its control.
+
+**Add a model:** press "Add model" and choose a GGUF that is already under `D:\models`, or paste a model's name or address from [huggingface.co](https://huggingface.co). The page shows the file, its size and its license first, and "Add to vault" is your yes. It then stores the file in the [vault](#model-vault) with the vault's own checks, writes a card in `model_cards/` and the pick in `vault.toml`, and starts the model server again with the new model. A copy leaves the original where it is. An add that you cancel or that fails is taken back. The new name, "untested" label and sampling are a starting point: edit the card to change them, then start the chat again.
+
+- The app contacts Hugging Face only when you look a model up or add one from there, and sends the model's name, never chat text. Everything else stays on this PC.
+- One model at a time, in one file: split models, embedding models, vision parts and draft models are left out or refused. The vault keeps one version of each model.
+- It needs the file's size plus 5 GB free on the vault's disk. The restart waits for an answer or a load to finish, and takes the loaded model off the graphics card.
 
 **Your chats** are in `chat.db` in `~\.local-ai-assistant`, and nowhere else. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
 
@@ -511,7 +525,7 @@ A referee pass means the referee accepted the report, not that every sentence is
 
 The vault keeps permanent local copies of the open-weight models chosen to keep, so they never depend on a hosted service. It lives outside the repo at `vault_dir` (`D:/model-vault`, the 2 TB disk), in the same `<publisher>/<repo>` layout as `D:\models`, with `manifest.json` recording each model's source, exact commit, license, the reason it was picked, and every file's size and SHA-256. Research notes: [Owning open model weights locally](https://claude.ai/artifact/4rQnYU23cB5b3ZVQFGCY8P).
 
-**Only picked models go in.** Picking is its own decision step after benchmarking: once a model's bench results are in, Van decides whether it is kept, and only then is it added to [`vault.toml`](vault.toml) with the bench run that justified it. `vault plan` shows what the picks would change and `vault sync` stores exactly those. Nothing is added automatically, and nothing is deleted: a model dropped from `vault.toml` shows as "not picked" until it is removed by hand. The file ships with no picks.
+**Only picked models go in.** Picking is its own decision step after benchmarking: once a model's bench results are in, Van decides whether it is kept, and only then is it added to [`vault.toml`](vault.toml) with the bench run that justified it. `vault plan` shows what the picks would change and `vault sync` stores exactly those. "Add model" in the [local chat](#local-chat) is another way in: pressing "Add to vault" there is the pick, and it writes the entry, the files and a draft card together. Nothing is added automatically, and nothing is deleted: a model dropped from `vault.toml` shows as "not picked" until it is removed by hand. The file ships with no picks.
 
 What the vault enforces:
 

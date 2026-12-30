@@ -82,7 +82,6 @@ import struct
 import subprocess
 import sys
 import time
-import tomllib
 import webbrowser
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -93,7 +92,8 @@ import httpx
 from .agent_session import SessionError, continue_session, find_opencode, launch_opencode, start_session
 from .agent_tools import not_ready
 from .codex import CatalogError, build_index, fetch, load_catalog, read_manifest
-from .cards import VAULT_RE, CardError, draft_card, load_cards
+from .cards import VAULT_RE, CardError, load_cards, write_draft
+from .chat import run as chat_run
 from .chat.run import cmd_app
 from .config import load_settings
 from .decide import METHODS, Decider, noul
@@ -1753,20 +1753,16 @@ def _hand_pick(args, root: Path) -> tuple[vault.Pick, str]:
     if adding:
         found = vault.preview_repo(name, args.revision or "", args.include)
         files, license_, origin = found.files, found.license, f"commit {found.revision}"
-        stored = vault.stored_as(root, name, files, revision=found.revision,
-                                 hash_of=lambda path: found.hashes.get(path, ""))
-        name = stored or name       # the vault's spelling, so sync sees it as stored
         pick = vault.Pick(name=name, why=args.why, revision=found.revision, include=args.include or [])
+        pick, stored = vault.settle_pick(root, pick, files, lambda path: found.hashes.get(path, ""))
     else:
         source = Path(args.names[0]).resolve()
         files = vault.preview_folder(source)
-        stored = vault.stored_as(root, name, files, hash_of=lambda path: vault.sha256_of(source / path))
-        name = stored or name
         pick = vault.Pick(name=name, why=args.why, source="import", path=source.as_posix(),
                           license=args.license or "")
+        pick, stored = vault.settle_pick(root, pick, files, lambda path: vault.sha256_of(source / path))
         license_, origin = pick.license, f"from {source.as_posix()}"
-    vault.pick_block(pick)      # refuses control characters
-    lines = [f"{name}, {origin}"]
+    lines = [f"{pick.name}, {origin}"]
     lines += [f"  {size / 1e9:>7.2f} GB  {vault.printable(path)}" for path, size in files]
     lines += [f"{len(files)} files, {sum(size for _, size in files) / 1e9:.2f} GB in all",
               f"license: {vault.printable(license_)}", f"why: {pick.why}"]
@@ -1776,56 +1772,8 @@ def _hand_pick(args, root: Path) -> tuple[vault.Pick, str]:
     return pick, "\n".join(lines)
 
 
-def _read_card(path: Path) -> dict:
-    """A card's keys, or {} if it cannot be read, so one broken card stops nothing."""
-    try:
-        return tomllib.loads(path.read_text(encoding="utf-8-sig"))
-    except (ValueError, OSError):
-        return {}
-
-
 def _write_card(root: Path, name: str) -> None:
-    """A draft model card for a stored model, unless a card already names it. An existing
-    card is never touched."""
-    stored = vault.read_manifest(root)["models"].get(name, {}).get("files", {})
-    # By the model a card names, not its file name: a hand-written card can have any id.
-    naming = []
-    for path in sorted((REPO_ROOT / "model_cards").glob("*.toml")):
-        card = _read_card(path)
-        if str(card.get("vault", "")).casefold() == name.casefold():
-            naming.append((path, str(card.get("file", ""))))
-    if naming:
-        path, file = next((c for c in naming if vault.spelled(c[1], stored)), naming[0])
-        print(f"{path} is already the card for {name}, so no new card was written.")
-        if not vault.spelled(file, stored):
-            print(f"Its file, {vault.printable(file) or '(none)'}, is not among the stored files, so the model "
-                  "is not served until the card names a stored one.")
-        return
-    gguf = next((f for f in sorted(stored) if f.endswith(".gguf") and "/" not in f
-                 and not f.lower().startswith("mmproj") and "mtp-only" not in f.lower()), None)
-    card_id = vault.card_slug(name)
-    if not gguf or not card_id:
-        why = "no GGUF file at the top of the model folder" if not gguf else "no card id can be made from its name"
-        print(f"No model card written for {name}: {why}.")
-        return
-    path = REPO_ROOT / "model_cards" / f"{card_id}.toml"
-    if path.exists():
-        other = str(_read_card(path).get("vault", ""))
-        if other:
-            print(f"{path} is the card for {vault.printable(other)}, so it was left as is. {name} has no model "
-                  "card yet; write one under another file name.")
-        else:
-            print(f"{path} already exists, so it was left as is.")
-        return
-    try:
-        text = draft_card(card_id, name, vault.model_dir(root, name) / gguf)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("x", encoding="utf-8") as handle:
-            handle.write(text)
-    except (ValueError, OSError, struct.error) as exc:
-        print(f"No model card written for {name}: {vault.printable(exc)}")
-        return
-    print(f"Draft model card: {path} (check it against the vendor's model page)")
+    print(write_draft(REPO_ROOT / "model_cards", root, name).message)
 
 
 def _vault_by_hand(settings, args) -> int:
@@ -2442,7 +2390,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("up", help="start llama-swap, the chat page and the tool servers")
     chat = sub.add_parser("chat", help="open an agent's chat, or send the chat profiles to Open WebUI")
     chat.add_argument("target", metavar="profile|sync", help="a chat profile such as researcher, or sync")
-    sub.add_parser("app", help="open the local chat page, with a model server of its own")
+    app = sub.add_parser("app", help="open the local chat page, with a model server of its own")
+    app.add_argument("--from-shortcut", action="store_true",
+                     help="started by the desktop shortcut: a start that fails shows a message box")
     tools = sub.add_parser("tools", help="run a tool server that agents connect to")
     tools.add_argument("action", choices=("serve",))
     tools.add_argument("name", choices=list(TOOL_PORTS))
@@ -2451,7 +2401,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "vault" and args.action == "sync":
         args.names = args.only or []
 
-    settings = load_settings(args.config)
+    try:
+        settings = load_settings(args.config)
+    except Exception as exc:
+        if getattr(args, "from_shortcut", False):
+            chat_run._message_box(f"The chat could not read {args.config} ({type(exc).__name__}).")
+        raise
     handler = {"tiers": cmd_tiers, "ask": cmd_ask, "search": cmd_search, "show": cmd_show,
                "proxy": cmd_proxy, "codex": cmd_codex,
                "research": cmd_research, "verify": cmd_verify, "repair": cmd_repair,
