@@ -4,6 +4,7 @@ import type { Status } from "./types";
 
 const BUSY_MS = 1_000;
 const IDLE_MS = 10_000;
+const TIMEOUT_MS = 10_000; // an app that hangs must not leave an old status on the page
 
 type Latest = { status: Status | null; problem: ApiError | null };
 
@@ -19,7 +20,7 @@ export function useStatus(): Latest & { refresh: () => void } {
     async function ask() {
       let next: Latest;
       try {
-        next = { status: await getStatus(), problem: null };
+        next = { status: await getStatus(AbortSignal.timeout(TIMEOUT_MS)), problem: null };
       } catch (error) {
         next = { status: null, problem: error as ApiError }; // an old status would show a model that may be gone
       }

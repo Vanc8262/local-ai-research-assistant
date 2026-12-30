@@ -79,6 +79,18 @@ test("other models are off during a reply, and say why", () => {
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Free the graphics card" }).disabled).toBe(true);
 });
 
+test("during a reply the model at work keeps its own state, whatever is selected here", () => {
+  const running = { message_id: "m", chat_id: "c" };
+  show({ running }, "gemma"); // another tab asked Qwen
+  within(card("Qwen3.5 9B")).getByText("Loaded and ready");
+  within(card("Gemma 4 E4B")).getByText("Off until this answer ends");
+  cleanup();
+  show({ ...loading(5), running }, "gemma");
+  within(card("Qwen3.5 9B")).getByText("Loading, usually about 17 seconds");
+  within(card("Gemma 4 E4B")).getByText("Off until this answer ends");
+  expect(screen.queryByText(/to switch$/)).toBeNull();
+});
+
 test("an untested role says so, and the note describes the button", () => {
   show({ models: [{ ...gemma, basis: "untested" }, { ...qwen, leans: [], basis: "untested" }] });
   within(card("Gemma 4 E4B")).getByText("Leans quick chat, coordinator (untested)");
@@ -101,6 +113,8 @@ test("four models show three and More models", () => {
   expect(more.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(more);
   expect(more.getAttribute("aria-expanded")).toBe("true");
+  expect(more.nextElementSibling!.id).toBe(more.getAttribute("aria-controls")); // right after its button
+  expect(more.parentElement!.lastElementChild).toBe(more.nextElementSibling);
   fireEvent.click(card("Model B"));
   expect(onPick.mock.calls).toEqual([["b"]]);
   expect(more.getAttribute("aria-expanded")).toBe("false");

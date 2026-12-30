@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { count } from "./format";
 import type { MissingModel, Model, Status } from "./types";
 
 const IN_BAR = 3;
@@ -32,6 +33,7 @@ export function ModelBar({ status, selected, onPick, onFree }: Props) {
     <div className="model-bar">
       {inBar.map((model) => card(model))}
       {status.models.length === 0 && <p className="model-bar-empty">No models are installed.</p>}
+      <Memory status={status} onFree={onFree} />
       {(rest.length > 0 || status.missing.length > 0) && (
         <button type="button" className="button model-bar-more" ref={moreButton} aria-expanded={open}
           aria-controls={open ? moreId : undefined} onClick={() => setOpen(!open)}>
@@ -44,7 +46,6 @@ export function ModelBar({ status, selected, onPick, onFree }: Props) {
           {status.missing.map((model) => <MissingCard key={model.id} model={model} />)}
         </div>
       )}
-      <Memory status={status} onFree={onFree} />
     </div>
   );
 }
@@ -61,7 +62,7 @@ type CardProps = { model: Model; status: Status; pressed: boolean; onPick: (id: 
 
 function ModelCard({ model, status, pressed, onPick }: CardProps) {
   const noteId = useId();
-  const off = whyOff(model, status, pressed);
+  const off = whyOff(model, status);
   const loading = model.state === "loading";
   const filled = loading && model.estimate_s
     ? Math.min(95, Math.round((100 * (status.loading_for_s ?? 0)) / model.estimate_s)) : null;
@@ -101,9 +102,10 @@ function stateText(model: Model, status: Status): string {
 }
 
 /** The app does one load or reply at a time, so a pick that would be refused is off and says why. */
-function whyOff(model: Model, status: Status, pressed: boolean): string | null {
-  if (status.running) return pressed ? null : "Off until this answer ends";
-  if (!status.loading || status.loading === model.id) return null;
+function whyOff(model: Model, status: Status): string | null {
+  if (model.state !== "off") return null;
+  if (status.running) return "Off until this answer ends";
+  if (!status.loading) return null;
   const loading = status.models.find((other) => other.id === status.loading);
   return `Off until ${loading?.label ?? "the other model"} has loaded`;
 }
@@ -137,9 +139,3 @@ function Memory({ status, onFree }: { status: Status; onFree: () => void }) {
 
 const isLoaded = (status: Status) => status.models.some((model) => model.state !== "off");
 const gigabytes = (mb: number) => String(Number((mb / 1024).toFixed(1)));
-
-/** "1 second", "17 seconds": rounded, and never 0. */
-function count(amount: number, unit: string): string {
-  const whole = Math.max(1, Math.round(amount));
-  return `${whole} ${unit}${whole === 1 ? "" : "s"}`;
-}

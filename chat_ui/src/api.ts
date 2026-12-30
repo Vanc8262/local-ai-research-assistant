@@ -7,8 +7,9 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: object): Promise<T> {
+async function request<T>(method: string, path: string, body?: object, signal?: AbortSignal): Promise<T> {
   const options: RequestInit = { method };
+  if (signal) options.signal = signal;
   if (method !== "GET") options.headers = { "Content-Type": "application/json" }; // the API refuses changes without it
   if (body) options.body = JSON.stringify(body);
   let response: Response;
@@ -42,14 +43,15 @@ function parsed(text: string): unknown {
 const chatPath = (id: string) => `/api/chats/${encodeURIComponent(id)}`;
 const messagePath = (id: string) => `/api/messages/${encodeURIComponent(id)}`;
 
-export const getStatus = () => request<Status>("GET", "/api/status");
+export const getStatus = (signal?: AbortSignal) => request<Status>("GET", "/api/status", undefined, signal);
 
 export const listChats = () => request<Chat[]>("GET", "/api/chats");
 export const createChat = () => request<OpenChat>("POST", "/api/chats");
 export const getChat = (id: string) => request<OpenChat>("GET", chatPath(id));
 export const updateChat = (id: string, changes: { title?: string; active_leaf?: string }) =>
   request<OpenChat>("PATCH", chatPath(id), changes);
-export const deleteChat = (id: string) => request<unknown>("DELETE", chatPath(id));
+/** Says something only when the deleted text is not off the disk yet. */
+export const deleteChat = (id: string) => request<{ message: string } | null>("DELETE", chatPath(id));
 
 /** `request_id` is made once per press, so the same send tried twice makes one reply. */
 export type Ask = { model: string; think: boolean; request_id: string };

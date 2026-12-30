@@ -1,19 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, createChat, deleteChat, freeModel, listChats, loadModel, updateChat } from "./api";
+import { ApiError, createChat, deleteChat, freeModel, loadModel, updateChat } from "./api";
 import { ChatList } from "./ChatList";
+import { Conversation } from "./Conversation";
 import { ModelBar } from "./ModelBar";
-import type { Chat, Status } from "./types";
+import type { Status } from "./types";
+import { useChatList } from "./useChatList";
+import { useNarrow } from "./useNarrow";
 import { useStatus } from "./useStatus";
 
 export function App() {
   const { status, problem, refresh } = useStatus();
-  const [chats, setChats] = useState<Chat[] | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  const { chats, problem: listProblem, reload: reloadChats } = useChatList(status);
+  const [known, setKnown] = useState<Status | null>(null);
+  const [note, setNote] = useState<{ text: string; failed: boolean } | null>(null); // about the last thing done here
   const [selected, setSelected] = useState<string | null>(null);
+  const [think, setThink] = useState(false);
   const [openId, setOpenId] = useOpenChat();
   const starting = useRef(false);
   const main = useRef<HTMLElement>(null);
+  const toChat = useRef(false);
+  const narrow = useNarrow();
 
+  if (status && status !== known) setKnown(status);
   if (status && !status.models.some((model) => model.id === selected)) {
     const first = firstModel(status);
     if (first !== selected) setSelected(first);
@@ -21,25 +29,16 @@ export function App() {
 
   /** Run one request and show what went wrong, if anything did. */
   const attempt = useCallback(async (work: () => Promise<void>) => {
-    setFailure(null);
+    setNote(null);
     try {
       await work();
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       // The status call reports these two itself, and takes the message away again when they are over.
       if (error.code === "offline" || error.code === "signed_out") refresh();
-      else setFailure(error.message);
+      else setNote({ text: error.message, failed: true });
     }
   }, [refresh]);
-
-  const online = status !== null;
-  const running = status?.running?.message_id;
-  useEffect(() => {
-    if (!online) return;
-    listChats().then(setChats, (error: ApiError) => setFailure(error.message));
-  }, [online, running]); // a reply that starts or ends changes the list's order and marks
-
-  const reloadChats = async () => setChats(await listChats());
 
   function pick(id: string) {
     setSelected(id);
@@ -48,32 +47,60 @@ export function App() {
   }
 
   function show(id: string) {
-    setOpenId(id);
-    main.current?.focus(); // on a phone the list is below the chat, so this also scrolls up to it
+    toChat.current = true;
+    if (id === openId) goToChat();
+    else setOpenId(id);
   }
+
+  function goToChat() {
+    if (toChat.current) main.current?.focus(); // in a narrow window the list is below the chat, so this also scrolls
+    toChat.current = false;
+  }
+  useEffect(goToChat, [openId]); // once the new chat has taken the old one's place
 
   async function startChat() {
     if (starting.current) return; // a double click makes one chat
     starting.current = true;
-    await attempt(async () => {
-      const chat = await createChat();
-      await reloadChats();
-      show(chat.id);
-    });
-    starting.current = false;
+    try {
+      await attempt(async () => {
+        const chat = await createChat();
+        reloadChats();
+        show(chat.id);
+      });
+    } finally {
+      starting.current = false;
+    }
   }
 
   function remove(id: string) {
     attempt(async () => {
-      await deleteChat(id);
+      const answer = await deleteChat(id);
       if (id === openId) setOpenId(null);
+      if (answer?.message) setNote({ text: answer.message, failed: false });
       await reloadChats();
     });
   }
 
-  const openChat = chats?.find((chat) => chat.id === openId);
-  const message = problem?.message ?? failure ?? status?.last_error?.message;
+  function changed() {
+    setNote(null);
+    refresh();
+    reloadChats();
+  }
 
+  function gone(message: string) {
+    setOpenId(null);
+    setNote({ text: message, failed: true });
+    reloadChats();
+  }
+
+  // The status call already says it when the app cannot be reached, which is why the others failed too.
+  const problems = problem ? [problem.message]
+    : [...new Set([listProblem, status?.last_error?.message])].filter((text) => text !== null && text !== undefined);
+
+  const list = (
+    <ChatList key="chats" chats={chats} current={openId} onOpen={show} onNew={startChat} onDelete={remove}
+      onRename={(id, title) => attempt(async () => { await updateChat(id, { title }); await reloadChats(); })} />
+  );
   return (
     <div className="app">
       <header className="app-header">
@@ -82,28 +109,20 @@ export function App() {
             onFree={() => attempt(async () => { await freeModel(); refresh(); })} />
         )}
         {!status && !problem && <p className="app-waiting muted">Checking which models are ready.</p>}
-        {message && <p className="app-problem" role="alert">{message}</p>}
+        {problems.map((text) => <p key={text} className="problem" role="alert">{text}</p>)}
+        {note && (
+          <div className="problem app-note">
+            <p role={note.failed ? "alert" : "status"}>{note.text}</p>
+            <button type="button" className="button" onClick={() => setNote(null)}>Dismiss</button>
+          </div>
+        )}
       </header>
       <div className="app-columns">
-        <ChatList chats={chats} current={openId} onOpen={show} onNew={startChat} onDelete={remove}
-          onRename={(id, title) => attempt(async () => { await updateChat(id, { title }); await reloadChats(); })} />
-        <main className="app-main" ref={main} tabIndex={-1}>
-          {openChat ? (
-            <>
-              <h1 className="app-title">{openChat.title}</h1>
-              <p className="muted">Nothing to show yet.</p>
-            </>
-          ) : (openId === null || chats) && (
-            <>
-              <h1 className="app-title">Pick a chat, or start a new one.</h1>
-              <button type="button" className="button" onClick={startChat}>New chat</button>
-            </>
-          )}
-        </main>
-        <aside className="app-side" aria-labelledby="how-made">
-          <h2 id="how-made" className="app-side-heading">How this answer was made</h2>
-          <p className="muted">Nothing to show yet.</p>
-        </aside>
+        {!narrow && list}
+        <Conversation key={openId ?? "none"} chatId={openId} title={chats?.find((chat) => chat.id === openId)?.title}
+          status={known} offline={problem !== null} model={selected} think={think} main={main} onThink={setThink}
+          onNew={startChat} onChanged={changed} onOpen={setOpenId} onGone={gone} />
+        {narrow && list}
       </div>
     </div>
   );

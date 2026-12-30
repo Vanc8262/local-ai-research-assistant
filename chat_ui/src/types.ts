@@ -71,6 +71,9 @@ export type Message = {
 export type OpenChat = {
   id: string;
   title: string;
+  project_id: string | null;
+  privacy: "private" | "public";
+  role: string | null;
   active_leaf: string | null;
   created_at: string;
   updated_at: string;

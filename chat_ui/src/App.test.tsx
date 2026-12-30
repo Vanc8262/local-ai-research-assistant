@@ -2,12 +2,12 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { chat, gemma, qwen, status } from "./fixtures";
-import type { OpenChat, Status } from "./types";
+import { chat, gemma, openChat, qwen, status } from "./fixtures";
+import type { Chat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const real = await original<typeof api>();
-  return { ApiError: real.ApiError, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(),
+  return { ApiError: real.ApiError, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(),
     updateChat: vi.fn(), deleteChat: vi.fn(), loadModel: vi.fn(), freeModel: vi.fn() };
 });
 
@@ -17,9 +17,10 @@ beforeEach(() => {
   vi.useFakeTimers();
   history.replaceState(null, "", "/");
   now = status();
-  vi.mocked(api.getStatus).mockImplementation(async () => now);
+  vi.mocked(api.getStatus).mockImplementation(async () => ({ ...now })); // a new object each time, as from the API
   vi.mocked(api.listChats).mockResolvedValue([chat("1", "First"), chat("2", "Second")]);
-  vi.mocked(api.createChat).mockResolvedValue({ id: "3" } as OpenChat);
+  vi.mocked(api.createChat).mockResolvedValue({ ...openChat([]), id: "3" });
+  vi.mocked(api.getChat).mockImplementation(async (id) => ({ ...openChat([]), id }));
 });
 
 afterEach(() => {
@@ -114,9 +115,11 @@ test("the open chat is in the address and comes back after a refresh", async () 
   screen.getByRole("heading", { name: "Second" });
 });
 
-test("a chat that is gone shows the empty page", async () => {
+test("a chat that is gone says so on the empty page", async () => {
   location.hash = "#/chat/gone";
+  vi.mocked(api.getChat).mockRejectedValue(new api.ApiError("not_found", "That is not here any more.", 404));
   await open();
+  screen.getByText("That is not here any more.");
   screen.getByText("Pick a chat, or start a new one.");
 });
 
@@ -138,4 +141,90 @@ test("deleting the open chat closes it", async () => {
   expect(vi.mocked(api.deleteChat).mock.calls).toEqual([["2"]]);
   expect(location.hash).toBe("");
   screen.getByText("Pick a chat, or start a new one.");
+});
+
+const refused = () => new api.ApiError("busy", "Qwen3.5 9B is still loading.", 409);
+
+test("a refusal goes away with Dismiss or the next thing that works, and never hides a failed load", async () => {
+  now = status({ last_error: { code: "load", message: "Gemma did not start." } });
+  await open();
+  vi.mocked(api.loadModel).mockRejectedValueOnce(refused());
+  await press(/^Gemma/);
+  expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual(
+    ["Gemma did not start.", "Qwen3.5 9B is still loading."]);
+  await press("Dismiss");
+  expect(screen.queryByText("Qwen3.5 9B is still loading.")).toBeNull();
+  screen.getByText("Gemma did not start.");
+  vi.mocked(api.loadModel).mockRejectedValueOnce(refused());
+  await press(/^Gemma/);
+  screen.getByText("Qwen3.5 9B is still loading.");
+  await press(/^Gemma/);
+  expect(screen.queryByText("Qwen3.5 9B is still loading.")).toBeNull();
+});
+
+test("a chat list that failed is asked for again, and its message goes away", async () => {
+  vi.mocked(api.listChats).mockRejectedValueOnce(new api.ApiError("failed", "Something went wrong in the app. Try again.", 500));
+  await open();
+  screen.getByText("Something went wrong in the app. Try again.");
+  await wait(10_000);
+  screen.getByRole("button", { name: "Second" });
+  expect(screen.queryByText("Something went wrong in the app. Try again.")).toBeNull();
+  const asked = vi.mocked(api.listChats).mock.calls.length;
+  await wait(30_000);
+  expect(api.listChats).toHaveBeenCalledTimes(asked);
+});
+
+test("an older list does not replace a newer one", async () => {
+  await open();
+  let late = (_chats: Chat[]) => {};
+  vi.mocked(api.listChats).mockReturnValueOnce(new Promise((resolve) => { late = resolve; }));
+  now = status({ running: { message_id: "m", chat_id: "1" } });
+  await wait(10_000);
+  vi.mocked(api.listChats).mockResolvedValue([chat("1", "Newer")]);
+  now = status();
+  await wait(1_000);
+  screen.getByRole("button", { name: "Newer" });
+  await act(async () => late([chat("1", "Older")]));
+  screen.getByRole("button", { name: "Newer" });
+});
+
+test("New chat works again after it failed", async () => {
+  await open();
+  vi.mocked(api.createChat).mockRejectedValueOnce(refused());
+  await press("New chat", screen.getByRole("main"));
+  await press("New chat", screen.getByRole("main"));
+  expect(api.createChat).toHaveBeenCalledTimes(2);
+  expect(location.hash).toBe("#/chat/3");
+});
+
+test("a delete that could not clear the disk says so until it is dismissed", async () => {
+  await open();
+  vi.mocked(api.deleteChat).mockResolvedValue({ message: "The old text will be cleared later." });
+  await press("Options for Second");
+  await press("Delete");
+  await press("Delete");
+  expect(screen.getAllByText("The old text will be cleared later.")).toHaveLength(1);
+  await press("Dismiss");
+  expect(screen.queryByText("The old text will be cleared later.")).toBeNull();
+});
+
+test("in a narrow window the chat list comes after the conversation, for the keyboard too", async () => {
+  const order = () => {
+    const list = screen.getByRole("navigation", { name: "Chats" });
+    return list.compareDocumentPosition(screen.getByRole("main")) & Node.DOCUMENT_POSITION_PRECEDING ? "after" : "before";
+  };
+  await open();
+  expect(order()).toBe("before");
+  cleanup();
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  await open();
+  expect(order()).toBe("after");
+  vi.unstubAllGlobals();
+});
+
+test("opening a chat from the list moves the keyboard to it", async () => {
+  await open();
+  vi.mocked(api.getChat).mockReturnValue(new Promise(() => {}));
+  await press("Second");
+  expect(document.activeElement).toBe(screen.getByRole("main"));
 });

@@ -42,3 +42,10 @@ test("changes are sent as JSON, and empty replies are fine", async () => {
   await api.updateChat("1", { title: "New" });
   expect(fetch.mock.calls[1][1]).toMatchObject({ method: "PATCH", body: '{"title":"New"}' });
 });
+
+test("a status request can be given a time limit", async () => {
+  const fetch = answer(200, {});
+  const { signal } = new AbortController();
+  await api.getStatus(signal);
+  expect(fetch.mock.calls[0][1]?.signal).toBe(signal);
+});
