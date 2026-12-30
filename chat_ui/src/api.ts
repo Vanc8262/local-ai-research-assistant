@@ -74,6 +74,9 @@ export const updateChat = (id: string, changes: { title?: string; active_leaf?: 
 /** Says something only when the deleted text is not off the disk yet. */
 export const deleteChat = (id: string) => request<{ message: string } | null>("DELETE", chatPath(id));
 
+/** Refused as "not_empty" when a question has come into it, also from another window. */
+export const deleteEmptyChat = (id: string) => request<{ message: string } | null>("DELETE", `${chatPath(id)}?if_empty=1`);
+
 /** `request_id` is made once per press, so the same send tried twice makes one reply. */
 export type Ask = { model: string; think: boolean; request_id: string };
 

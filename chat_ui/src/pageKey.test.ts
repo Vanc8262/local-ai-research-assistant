@@ -131,7 +131,7 @@ test("every request carries the key that is stored at that moment", async () => 
   expect(sent()).toBeNull();
   for (const key of ["one", "two"]) {
     localStorage.setItem(NAME, key);
-    for (const call of [api.getStatus, api.createChat, () => api.deleteChat("1"),
+    for (const call of [api.getStatus, api.createChat, () => api.deleteChat("1"), () => api.deleteEmptyChat("1"),
       () => api.followMessage("1", () => {}, new AbortController().signal)]) {
       await call().catch(() => {});
       expect(sent()).toBe(key);

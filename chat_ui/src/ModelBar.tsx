@@ -38,7 +38,8 @@ export function ModelBar({ status, selected, addButton, onPick, onFree, onAdd, o
     <div className={adding ? "model-bar is-adding" : "model-bar"}>
       <div className="model-picker">
         <label htmlFor="model-select">Model</label>
-        <select id="model-select" className="field model-select" ref={select} value={model?.id ?? ""} disabled={off}
+        {/* A new one when it goes off: a list that is open would stay open, and nothing else closes it. */}
+        <select key={off ? "off" : "on"} id="model-select" className="field model-select" ref={select} value={model?.id ?? ""} disabled={off}
           aria-describedby={aboutId} onKeyDown={openList} onChange={(event) => pick(event.target.value)}>
           <option value="" disabled>Choose a model</option>
           {models.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}

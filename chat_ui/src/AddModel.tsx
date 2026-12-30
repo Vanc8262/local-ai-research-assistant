@@ -167,7 +167,7 @@ function FileRow({ file, place, onPick }: RowProps) {
     <li>
       <button type="button" className="file" onClick={onPick}>
         {about}
-        {file.fits === false && <>{" "}<span className="amber">Larger than your graphics card's memory</span></>}
+        {file.fits === false && <>{" "}<span className="amber">May need more than your graphics card's memory</span></>}
       </button>
     </li>
   );

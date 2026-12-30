@@ -20,6 +20,7 @@ from .engine import Refused
 from .models import ChatModel
 
 MAX_LICENSE = 100
+CONTEXT_ROOM = 3 * 2**29       # 1.5 GB. In the README's table a 5.35 GB file, Granite 4.2 8B, takes 6.8 GB at 8K context
 SPLIT_RE = re.compile(r"-(\d{5})-of-\d{5}\.gguf$", re.IGNORECASE)
 # What a GGUF or a repo says it is when it does not write text.
 NO_CHAT_KINDS = {"bert", "nomic-bert", "nomic-bert-moe", "jina-bert-v2", "jina-bert-v3", "modern-bert", "neo-bert",
@@ -84,8 +85,8 @@ class Shelf:
             if cards and not other and name.casefold() in self.picked:
                 return "It is in your vault already."
         if other:
-            return (f"The card {other[0].name} in {self.places.cards_dir} already describes {name} with another "
-                    f"file, {clean(other[1]) or 'none'}. The vault keeps one file per model.")
+            return (f"The card {other[0].name} already describes {name} with another file, "
+                    f"{clean(other[1]) or 'none'}. The vault keeps one file per model.")
         if name.casefold() in self.picked:
             return f"{name} is in {self.places.picks.name} already. Run: python -m assistant vault sync"
         return ""
@@ -241,7 +242,8 @@ def free_label(file: str, taken: set[str]) -> str:
 
 
 def fits(size: int, memory: int | None) -> bool | None:
-    return None if memory is None else size <= memory
+    """Whether the graphics card holds a file of this size and its context."""
+    return None if memory is None else size + CONTEXT_ROOM <= memory
 
 
 def clean(text: object, limit: int = 100) -> str:

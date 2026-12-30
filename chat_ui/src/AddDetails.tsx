@@ -75,7 +75,7 @@ export function AddDetails({ picked, status, typed, onType, onAdd, onBack }: Pro
           : "Downloaded into your vault from huggingface.co."}</p>
       </div>
       {file.fits === false && (
-        <p className="problem">This file is larger than your graphics card's memory{memory}. It may run slowly, or not load at all.</p>
+        <p className="problem">This model may need more than your graphics card's memory{memory}. It may run slowly, or not load at all.</p>
       )}
       {file.fits === null && <p className="muted">Your graphics card's memory is not known, so this may not fit.</p>}
       {other && <p className="sky">{other} is being added. You can add another one after that.</p>}

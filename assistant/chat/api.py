@@ -201,8 +201,11 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, page_di
         return JSONResponse(open_chat(chat_id))
 
     @app.delete("/api/chats/{chat_id}")
-    async def delete_chat(chat_id: str) -> Response:
-        for message in open_chat(chat_id)["messages"]:
+    async def delete_chat(chat_id: str, if_empty: bool = False) -> Response:
+        messages = open_chat(chat_id)["messages"]
+        if if_empty and messages:       # with none, nothing below lets another request in before the chat is gone
+            return problem(409, "not_empty", "This chat has a question in it, so it was kept.")
+        for message in messages:
             if message["state"] in RUNNING:
                 await engine.stop(message["id"])
         try:

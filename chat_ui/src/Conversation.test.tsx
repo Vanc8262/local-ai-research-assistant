@@ -9,7 +9,7 @@ import type { Message, OpenChat, Status } from "./types";
 vi.mock("./api", async (original) => {
   const real = await original<typeof api>();
   return { ApiError: real.ApiError, isConnection: real.isConnection, followMessage: real.followMessage, getStatus: vi.fn(), listChats: vi.fn(),
-    createChat: vi.fn(), deleteChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), sendMessage: vi.fn(), retryMessage: vi.fn(), stopMessage: vi.fn(),
+    createChat: vi.fn(), deleteChat: vi.fn(), deleteEmptyChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), sendMessage: vi.fn(), retryMessage: vi.fn(), stopMessage: vi.fn(),
     loadModel: vi.fn() };
 });
 
@@ -141,7 +141,7 @@ test("with no chat open, sending makes one first, and only one when it is tried 
   await open();
   await ask("Hello");
   expect(box().value).toBe("Hello");
-  expect(api.deleteChat).not.toHaveBeenCalled();
+  expect(api.deleteEmptyChat).not.toHaveBeenCalled();
   expect(location.hash).toBe("#/chat/1");
   stored = openChat([question("q3", null, "Hello"), waiting("a3", "q3")]);
   await press("Send");
@@ -159,7 +159,7 @@ test("a refused first question leaves no empty chat, and stays at the box with w
   await open();
   box().focus();
   await ask("Hello");
-  expect(vi.mocked(api.deleteChat).mock.calls).toEqual([["1"]]);
+  expect(vi.mocked(api.deleteEmptyChat).mock.calls).toEqual([["1"]]);
   expect(location.hash).toBe("");
   screen.getByText("Ask something, or pick a chat.");
   expect(within(screen.getByRole("main")).getByRole("alert").textContent).toBe("This is too long for Qwen3.5 9B.");
@@ -173,16 +173,16 @@ test("a refused first question leaves no empty chat, and stays at the box with w
 });
 
 test.each([
-  ["got a question elsewhere", async () => openChat([question("q9", null, "Other")])],
-  ["cannot be read", async () => { throw refusal("failed", "Something went wrong.", 500); }],
-])("a new chat that %s is kept when its first question is refused", async (_name, found) => {
+  ["got a question elsewhere", refusal("not_empty", "This chat has a question in it.")],
+  ["cannot be deleted", refusal("failed", "Something went wrong.", 500)],
+])("a new chat that %s is kept when its first question is refused", async (_name, why) => {
   history.replaceState(null, "", "/");
   vi.mocked(api.createChat).mockResolvedValue(openChat([]));
-  vi.mocked(api.getChat).mockImplementation(found);
+  vi.mocked(api.deleteEmptyChat).mockRejectedValue(why);
   vi.mocked(api.sendMessage).mockRejectedValueOnce(refusal("busy", "Busy."));
   await open();
   await ask("Hello");
-  expect(api.deleteChat).not.toHaveBeenCalled();
+  expect(api.deleteChat).not.toHaveBeenCalled(); // that one would take the other question along
   expect(location.hash).toBe("#/chat/1");
   expect(box().value).toBe("Hello");
 });

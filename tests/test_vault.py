@@ -407,7 +407,8 @@ def model_folder(tmp_path):
 def test_import_with_include_takes_one_model_and_the_side_files_next_to_it(tmp_path):
     source, root = model_folder(tmp_path), tmp_path / "v"
     wanted = ["README.md", "foo-Q4_K_M.gguf"]
-    assert [name for name, _ in vault.preview_folder(source, ["*Q4_K_M.gguf"])] == wanted
+    # sorted, because Windows orders paths without regard to case
+    assert sorted(name for name, _ in vault.preview_folder(source, ["*Q4_K_M.gguf"])) == wanted
     assert len(vault.preview_folder(source)) == 5
     pick = vault.Pick("acme/Foo-GGUF", "w", "import", include=["*Q4_K_M.gguf"], path=source.as_posix(), license="mit")
     (result,) = vault.sync(root, [pick], RunLog(tmp_path / "runs"))
@@ -452,7 +453,8 @@ def test_names_that_windows_reads_as_another_place_are_not_downloaded(tmp_path, 
 
 
 def test_a_pick_is_taken_back_only_from_the_file_it_was_added_to(tmp_path):
-    path = write_picks(tmp_path, "# mine\n")
+    path = tmp_path / "vault.toml"
+    path.write_bytes(b"# mine\n")      # as bytes, because Windows writes text with its own line ends
     before, after = vault.append_pick(path, vault.Pick("a/b", "w", revision=COMMIT))
     assert vault.take_back_pick(path, before, after) and path.read_bytes() == b"# mine\n"
     before, after = vault.append_pick(path, vault.Pick("a/b", "w", revision=COMMIT))

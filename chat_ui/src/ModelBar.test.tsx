@@ -93,6 +93,16 @@ test.each<[string, Partial<Status>, string | null, string]>([
   screen.getByText(why);
 });
 
+test("a list that is open closes when the dropdown goes off, and stays open until then", () => {
+  const { again } = show(off, null);
+  const before = select();
+  again({ ...off, revision: 9 });
+  expect(select()).toBe(before);
+  again(loading(1)); // from another window. No browser can be told to close the list: only a new dropdown has it closed
+  expect(before.isConnected).toBe(false);
+  expect(select().disabled).toBe(true);
+});
+
 test("the dropdown is on while a model downloads", () => {
   show({ adding: adding() });
   expect(select().disabled).toBe(false);

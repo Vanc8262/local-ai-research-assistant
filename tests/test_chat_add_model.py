@@ -8,6 +8,7 @@ import stat
 import struct
 import threading
 import time
+from pathlib import PurePath
 from types import SimpleNamespace
 
 import httpx
@@ -15,7 +16,7 @@ import pytest
 
 from assistant import vault
 from assistant.cards import load_cards
-from assistant.chat import add_model
+from assistant.chat import add_model, model_files
 from assistant.chat import engine as chat_engine
 from assistant.chat.add_model import Adder, Places
 from assistant.chat.engine import Engine, Refused
@@ -26,6 +27,7 @@ from assistant.config import ChatSettings
 from test_vault import COMMIT, EVIL_TEMPLATE, SAFE_TEMPLATE, gguf, hub
 
 pytestmark = pytest.mark.anyio
+NOT_ON_WINDOWS = pytest.mark.skipif(os.name == "nt", reason="Windows cannot hold this file")
 PICKS = "# keep me\r\n"
 THINKING = SAFE_TEMPLATE + "{% if enable_thinking %}<think>{% endif %}"
 REPO = "acme/Foo-7B-GGUF"
@@ -50,7 +52,7 @@ def anyio_backend():
 
 @pytest.fixture(autouse=True)
 def graphics_card(monkeypatch):
-    monkeypatch.setattr(chat_engine, "gpu_snapshot", lambda: {"vram_used_mb": 1, "vram_total_mb": 1})
+    monkeypatch.setattr(chat_engine, "gpu_snapshot", lambda: {"vram_used_mb": 1, "vram_total_mb": 1537})
 
 
 def with_keys(*pairs, template=SAFE_TEMPLATE):
@@ -241,7 +243,8 @@ async def test_parts_of_models_are_left_out(world, name, data):
     ("foo.gguf", with_keys(("tokenizer.chat_template", 5)), "damaged"),
     ("foo.gguf", b"GGUF\x03\x00", "damaged"),
     ("foo.gguf", b"not one", "damaged"), ("foo.gguf", short(1), "The file is not complete."), ("foo.gguf", short(0), ""),
-    ("nul.gguf", None, "cannot be used"), ("x?.gguf", None, "cannot be used"),
+    pytest.param("nul.gguf", None, "cannot be used", marks=NOT_ON_WINDOWS),
+    pytest.param("x?.gguf", None, "cannot be used", marks=NOT_ON_WINDOWS),
     ("foo.gguf", b"GGUF" + struct.pack("<IQQ", 3, 0, 1) + struct.pack("<Q", 1) + b"a"
      + struct.pack("<IIQ", 9, 8, 2**60), "damaged"),       # a list said to be endless
     ("foo.gguf", b"GGUF" + struct.pack("<IQQ", 3, 0, 1) + struct.pack("<Q", 1) + b"a"
@@ -254,6 +257,25 @@ async def test_unusable_files_say_why_and_are_refused(world, name, data, problem
     if problem:
         await refused("cannot_add", file["problem"], add_pc(world, name))
         assert_untouched(world)
+
+
+@pytest.mark.parametrize("name, problem", [
+    ("nul.gguf", model_files.BAD_NAME), ("Con .gguf", model_files.BAD_NAME), ("x?.gguf", model_files.BAD_NAME),
+    ("console.gguf", ""), ("a b.gguf", "")])
+def test_names_windows_cannot_hold_are_a_problem_everywhere(name, problem):
+    assert model_files._name_problem(name, "local/x") == problem
+
+
+def test_a_folder_windows_cannot_hold_gives_no_vault_name():
+    assert model_files._local_name(PurePath("a/nul/x.gguf")) == "local/x"
+    assert model_files._local_name(PurePath("a/null/x.gguf")) == "a/null"
+
+
+@pytest.mark.parametrize("size, memory, answer", [
+    (int(10.5 * 2**30), 12 * 2**30, True), (int(10.5 * 2**30) + 1, 12 * 2**30, False),
+    (int(11.9 * 2**30), 12 * 2**30, False), (1, None, None)])
+def test_a_model_needs_room_for_its_context_too(size, memory, answer):
+    assert model_files.fits(size, memory) is answer
 
 
 @pytest.mark.skipif(os.name == "nt", reason="links need a right on Windows")
@@ -408,7 +430,8 @@ async def test_add_from_hugging_face(world):
 
 @pytest.mark.parametrize("where, name, card", [
     ("My  model (v2).gguf", "local/My-model-v2", "my-model-v2"), ("a/b c/x.gguf", "local/x", "x"),
-    ("x.gguf", "local/x", "x"), ("a/b/c/x[1].gguf", "local/x-1", "x-1"), ("a/nul/x.gguf", "local/x", "x"),
+    ("x.gguf", "local/x", "x"), ("a/b/c/x[1].gguf", "local/x-1", "x-1"),
+    pytest.param("a/nul/x.gguf", "local/x", "x", marks=NOT_ON_WINDOWS),
     ("me/Old2-GGUF/old2.gguf", "me/Old2-GGUF", "old2")])
 async def test_what_a_file_is_filed_under(world, where, name, card):
     path = put(world, where)
@@ -432,7 +455,8 @@ async def test_a_model_that_has_its_card_already_keeps_it(world):
     world.files.clear()
     world.files.update({"old.gguf": gguf(), "old-Q8_0.gguf": gguf()})
     looked = await world.adder.look("acme/Old")
-    assert ["another file, old.gguf" in file["problem"] for file in looked["files"]] == [False, True]
+    assert [file["problem"] for file in looked["files"]] == [
+        "", "The card old.toml already describes acme/Old with another file, old.gguf. The vault keeps one file per model."]
     await add_hub(world, "old.gguf", label="New name", repo="acme/Old")
     done = await ended(world)
     assert (done["model_id"], done["label"], done["state"]) == ("old", "Old one", "done")
@@ -486,7 +510,8 @@ async def test_a_picked_or_stored_model_is_refused(world):
 @pytest.mark.parametrize("break_it, code, words", [
     (lambda places: places.picks.write_text("not = = toml"), "vault", "could not be read"),
     (lambda places: places.picks.unlink(), "vault", "could not be read"),
-    (lambda places: (places.cards_dir / "bad.toml").write_text("id = 1"), "cannot_add", "bad.toml")])
+    (lambda places: (places.cards_dir / "bad.toml").write_text("id = 1"), "cannot_add",
+     "The card bad.toml has to be fixed or removed before a model can be added: id must be given as text.")])
 async def test_records_that_cannot_be_read_stop_an_add(world, break_it, code, words):
     put(world, FOO)
     key = (await listed(world))[FOO]["id"]
@@ -674,6 +699,8 @@ async def test_closing_during_the_restart_is_prompt(world):
 @pytest.mark.parametrize("why, works, log, words", [
     ("server_down", True, "llama-swap-failed.log", "Details are in llama-swap-failed.log. Your other models still work."),
     ("server_down", False, "llama-swap-failed.log", "Details are in llama-swap-failed.log. Start the app again."),
+    ("server_down", True, "", "Its log could not be kept, so the reason is not known. Your other models still work."),
+    ("server_down", False, "", "Its log could not be kept, so the reason is not known. Start the app again."),
     ("not_installed", True, "", "llama-swap or llama.cpp was not found.")])
 async def test_a_restart_that_fails_keeps_the_old_models(world, why, works, log, words):
     put(world, FOO)
@@ -683,7 +710,7 @@ async def test_a_restart_that_fails_keeps_the_old_models(world, why, works, log,
     assert status["state"] == "failed" and status["model_id"] is None
     assert status["stored"] and not status["can_cancel"] and "llama-swap.log" not in status["message"]
     assert "Foo is in your vault, but the model server did not start" in status["message"]
-    assert words in status["message"]
+    assert words in status["message"] and status["message"].count("Start the app again") == 1
     assert list(world.engine.catalog.models) == ["old"]
     world.engine.load("old")
     await until(lambda: not world.engine.busy)

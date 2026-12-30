@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, deleteChat, getChat, isConnection, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
+import { ApiError, deleteEmptyChat, getChat, isConnection, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
 import { isAdding, isIdle, isRunning, type Passing, passing } from "./states";
 import { newestLeaf } from "./tree";
 import type { Message, OpenChat, Status } from "./types";
@@ -199,8 +199,7 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
   async function takenBack(id: string, error: unknown): Promise<boolean> {
     if (!(error instanceof ApiError) || isConnection(error)) return false; // the question may have arrived
     try {
-      if ((await getChat(id)).messages.length > 0) return false;
-      await deleteChat(id);
+      await deleteEmptyChat(id);
     } catch (failure) {
       if (!(failure instanceof ApiError)) throw failure;
       if (failure.status !== 404) return false;

@@ -116,7 +116,7 @@ test("a file that is too big is warned about, and can still be added", async () 
   vi.mocked(api.findModels).mockResolvedValue({ models_dir: "D:\\models", files: [onPc("big", "Big", { fits: false, bytes: 40 * GB, license: "mit" })] });
   const { onAdd } = await show();
   await press(/^Big/);
-  screen.getByText("This file is larger than your graphics card's memory (12 GB). It may run slowly, or not load at all.");
+  screen.getByText("This model may need more than your graphics card's memory (12 GB). It may run slowly, or not load at all.");
   await press("Add to vault");
   expect(onAdd).toHaveBeenCalledTimes(1);
 });

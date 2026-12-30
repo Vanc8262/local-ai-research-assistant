@@ -331,7 +331,11 @@ class Adder:
         try:
             vault.pick_block(pick)      # a folder's name can hold what vault.toml cannot
             cards = load_cards(self.places.cards_dir)
-        except (vault.VaultError, CardError, OSError) as exc:
+        except CardError as exc:
+            card, _, why = str(exc).partition(": ")
+            raise Refused("cannot_add", f"The card {clean(card)} has to be fixed or removed before a model can be "
+                                        f"added: {clean(why, 300).rstrip('.')}.") from None
+        except (vault.VaultError, OSError) as exc:
             raise Refused("cannot_add", _reason(exc, pick.name)) from None
         if known := cards_for(self.places.cards_dir, pick.name):        # of the same file: the shelf has checked
             card_id = known[0][0].stem
@@ -404,7 +408,10 @@ class Adder:
         try:
             await self.engine.change_models(catalog)
         except ModelsNotChanged as exc:
-            why = f"Details are in {exc.log}." if exc.log else str(exc)
+            why = str(exc)
+            if exc.code == "server_down":       # its own text names the log that the next start has emptied
+                why = (f"Details are in {exc.log}." if exc.log else
+                       "Its log could not be kept, so the reason is not known.")
             then = ("Your other models still work. Start the app again to use the new one." if exc.works else
                     "Start the app again.")
             return job.end("failed", f"{job.label} is in your vault, but the model server did not start with it. "

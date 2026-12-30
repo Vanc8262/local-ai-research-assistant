@@ -584,6 +584,18 @@ async def test_a_chat_from_start_to_end(chat, browser):
     assert (gone.status_code, gone.text) == (204, "") and chat.store.list_chats() == []
 
 
+async def test_delete_if_empty_keeps_a_chat_with_a_question(chat, browser):
+    chat.hold.clear()
+    empty, used = await new_chat(browser), await new_chat(browser)
+    reply = (await ask(browser, used))["reply"]
+    kept = await browser.change("DELETE", f"/api/chats/{used}?if_empty=1")
+    assert problem(kept) == (409, "not_empty")
+    assert (await chat.engine.status())["running"]["message_id"] == reply["id"]      # nor is its answer stopped
+    assert (await browser.change("DELETE", f"/api/chats/{empty}?if_empty=1")).status_code == 204
+    assert [row["id"] for row in chat.store.list_chats()] == [used]
+    assert problem(await browser.change("DELETE", f"/api/chats/{empty}?if_empty=1")) == (404, "not_found")
+
+
 async def test_events_resume_with_last_event_id(chat, browser):
     chat.hold.clear()
     reply = (await ask(browser, await new_chat(browser)))["reply"]
