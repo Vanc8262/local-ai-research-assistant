@@ -1,0 +1,24 @@
+# Gemma 4 E4B QAT. Where the values come from:
+#   vault, file  Google's QAT q4_0 GGUF, the default tier (README, "Stage 0 results")
+#   context      32768, as the bench serves it on this PC
+#   sampling     the bench-measured values in assistant.toml, the same with thinking on or off.
+#                Google's function-calling page gives no sampling values.
+# https://ai.google.dev/gemma/docs/capabilities/text/function-calling-gemma4
+id = "gemma-4-e4b"
+vault = "google/gemma-4-E4B-it-qat-q4_0-gguf"
+file = "gemma-4-E4B_q4_0-it.gguf"
+context = 32768
+draft = ""
+extra_flags = ""
+
+[modes.general]
+thinking = false
+temperature = 1.0
+top_p = 0.95
+top_k = 64
+
+[modes.think-general]
+thinking = true
+temperature = 1.0
+top_p = 0.95
+top_k = 64

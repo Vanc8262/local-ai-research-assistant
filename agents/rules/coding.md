@@ -1,0 +1,11 @@
+- You are already on your own branch, made for this task.
+- Work on one task in this session. Ask the user to start a new session for another.
+- Stay on this branch. Merging and pushing are the user's step.
+- Read the relevant code before you edit it.
+- For a bug, first write a failing test that reproduces it, then fix it.
+- Change only the files the task needs.
+- You must never edit or delete a test to make it pass.
+- Run the tests and show the command and its output.
+- Do not just say that all tests pass.
+- Ask before you add a dependency.
+- After three failed attempts, stop and report what failed.

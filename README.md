@@ -120,7 +120,7 @@ local-ai-research-assistant/
 ├── <a href="bench/">bench/</a>              ← Stage 0 model harness (tools, code, research, vision, speed, headroom)
 ├── <a href="evals/">evals/</a>              ← research questions and the frozen bench specs (bench_v1.toml, bench_v2.toml)
 ├── <a href="services/">services/</a>           ← llama-swap model config and SearXNG settings
-├── <a href="compose.yaml">compose.yaml</a>        ← SearXNG and Kiwix in Docker
+├── <a href="compose.yaml">compose.yaml</a>        ← SearXNG, Kiwix and the chat page in Docker
 ├── <a href="codex/">codex/</a>              ← catalog of free papers, docs and books for the knowledge codex
 ├── <a href="scripts/">scripts/</a>            ← PowerShell setup (llama.cpp, models, Kiwix) and one-off probes
 ├── <a href="results/">results/</a>            ← every eval, bench and probe write-up, with manifests
@@ -275,6 +275,57 @@ $env:KIWIX_DIR = "D:\kiwix"; docker compose up -d kiwix                         
 `repair` handles each claim that failed `verify`. If another likely source supports the claim as written, the claim cites that source instead. Otherwise a cited claim may be shortened to the part its sources support, and a claim that cannot be saved is removed. The report is then checked again, and whatever still fails is removed. A rewrite may only delete words, because a source can be the one that is wrong: an old page counting five AWS pillars must not turn a correct "six" into a wrong "five" that passes the check. The original is kept as `report.original.md`, and `repair.md` lists every change. If the model cannot answer, the repair reloads it and tries once more, then stops and puts the report back. Removing claims always raises the citation scores, so `eval` also records the claims removed and the expected facts before and after. Since the 2026-11-14 eval review, a report fails the gate if it has any unchecked claim or fewer than 6 claims, if under 80% of its claims were supported before repair, if repair removed or rewrote more than 15% of its claims or more than 5 of them, or if its body (not the title or the Sources list) has fewer than 75% of the question's expected facts, matched as whole words. Each eval also writes `manifest.json`: the git commit, the tiers and settings, the search cache version, and the hashes of the question file and the GGUF files. `runs/` is git-ignored, so copy the manifest into `results/` with the write-up. Passing shows that the checker accepts what is left, not that every sentence is true: its model is sometimes generous, and a hand review of the changes is still worthwhile.
 
 `verify` also asks the decider (`assistant/decide.py`, the same local model) whether the passages support each claim the model passed. A pass it doubts (its probability that the claim is supported is below 0.8; see [the threshold review](results/decider_threshold_2026-11-12.md)) drops to partial, and `verification.md` counts these. In a hand test it caught 3 of 5 known weak passes and kept both good ones. `eval` runs every question twice, and also in codex mode for the questions marked `codex = true`. Only questions marked `public = true` run in hybrid mode or may use the Tavily fallback; a question without it counts as private. It writes free RAM and the top processes every 15 seconds to `ram.csv`, with the lowest point in `summary.md`.
+
+## Chat and code by hand
+
+Run any model in the [vault](#model-vault) yourself, through an agent profile in [`agents/`](agents/): `chat` and `researcher` chat in a web page (Open WebUI), `coder` and `reviewer` work in OpenCode. A model card in [`model_cards/`](model_cards/) says how each model runs. All commands are for PowerShell in the repo folder, with the venv active.
+
+**Once**
+
+1. Set up the [model server](#model-server) if it is not there yet: llama.cpp, llama-swap and the model files in `D:\models`.
+2. Install the tool servers and OpenCode: `pip install -e ".[agents]"` and `npm i -g opencode-ai`.
+3. Add the models the starter profiles use, unless the vault has them (`python -m assistant models` shows that). Each command shows what it will download and asks first:
+
+```powershell
+python -m assistant vault add google/gemma-4-E4B-it-qat-q4_0-gguf --include "*q4_0-it.gguf" --why "chat by hand"
+python -m assistant vault add lmstudio-community/Qwen3.5-9B-GGUF --include "*Q4_K_M.gguf" --why "coding by hand"
+```
+
+A model that is already in `D:\models` can be copied into the vault instead of downloaded again. `--name` must be the `vault` name in the model's card, here `model_cards/gemma-4-e4b.toml`:
+
+```powershell
+python -m assistant vault import D:\models\google\gemma-4-E4B-it-qat-q4_0-gguf --name google/gemma-4-E4B-it-qat-q4_0-gguf --license apache-2.0 --why "chat by hand"
+```
+
+The vault keeps one entry per repo, so another quant of the same repo cannot be added beside it.
+
+**Each time**
+
+1. Close the bench's llama-swap window, if one is open, and open Docker Desktop.
+2. `python -m assistant up`. It starts llama-swap with the vault models (`assistant serve` alone does only this), the chat page and the tool servers, each server in its own window. It asks first if a bench model is loaded.
+
+The first `up` downloads the chat page's Docker image, which is several GB, so give it time. It also says that the codex server did not start if there is no codex index yet. Building the index needs llama-swap, so leave its window open, run `python -m assistant codex index` once, then `up` again.
+
+**First time in the chat page**
+
+1. Open http://127.0.0.1:3000. The first account you make there is the admin account.
+2. Create an API key under Settings > Account > API keys. Save it as the user environment variable `OPENWEBUI_API_KEY` (Windows search: "Edit environment variables for your account"), never in a file. Typing it into a PowerShell command would leave it in the history file.
+3. Open a new terminal and run `python -m assistant chat sync`. It makes one preset per chat profile, and `up` does the same from now on. Run it again after changing a profile.
+
+Open WebUI's own tools are off, because one of them runs code the model writes. Leave "Builtin Tools" off when you edit a model there. Files you attach to a chat work, but knowledge collections attached to a preset don't. It stores most settings from `compose.yaml` in its database at the first start (the tool servers, the embedding model for attached files, the default for its own tools), so a later change to those in `compose.yaml` does nothing: change them in its admin settings.
+
+**Chat and code**
+
+```powershell
+python -m assistant chat researcher                             # opens the chat in your browser
+python -m assistant code coder D:\repos\myproject --task fix-dates   # OpenCode on branch agent/coder/fix-dates
+```
+
+A coding session works only on its own branch. Reviewing and merging it is your step. To go on with a task later, run the same command with `--continue`. Do not reopen it with plain `opencode`: that has none of the profile's rules. The offline docs need the [offline copies](#web-search-without-a-search-api).
+
+**Privacy and web search.** The starter profiles are private and use only the codex and the offline copies. The chat page has no web search. A public OpenCode profile that lists `web-search` searches the web the same way [daily research](#search) does, and spends Tavily credits when a public search comes back thin.
+
+**Stop everything:** close the llama-swap and tool server windows, then `docker compose --profile chat down` (this also stops SearXNG and Kiwix). Your chats are kept. Do this before a bench run: the chat page and the small embedding model (`vault/tools-embed`) take RAM that the bench measures. Then start what the bench needs again: `docker compose up -d` and `scripts\start_llama_swap.ps1`.
 
 ## Stage 0 results
 

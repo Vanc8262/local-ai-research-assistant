@@ -46,27 +46,52 @@
                                                             score the decider on evals/decide_cases.toml
     python -m assistant matcher rescore runs/eval-<id>... --out DIR | audit --out FILE
                                                             matcher v2 against finished evals; one-spelling audit
+    python -m assistant vault add <repo> --why W [--include GLOB] [--revision COMMIT]
+                                                            pick a Hugging Face model yourself and download it
+    python -m assistant vault import <folder> --name N --license L --why W
+                                                            the same for a model folder already on this PC
     python -m assistant vault plan                          what the picks in vault.toml would add
-    python -m assistant vault sync [--only NAME ...]        store the picked models, nothing else
+    python -m assistant vault sync [--only NAME ...]        store the picked models, nothing else; draft their cards
     python -m assistant vault list|verify [NAME ...]        the stored models, and a re-hash of their files
     python -m assistant vault scan <file>                   check one weight file before loading it
+    python -m assistant code <profile> <repo> --task SLUG [--main main] [--continue]
+                                                            a coding session in OpenCode on a new branch;
+                                                            --continue: on the task's branch, as you left it
+    python -m assistant models                              model cards, what the vault holds, who uses them
+    python -m assistant serve                               llama-swap with the vault models added
+    python -m assistant up                                  serve, the chat page and the tool servers
+    python -m assistant chat <profile>                      open an agent's chat in the browser
+    python -m assistant chat sync                           send the chat profiles to Open WebUI
+                                                            (needs OPENWEBUI_API_KEY)
+    python -m assistant tools serve codex|offline-docs|web-search
+                                                            an agent's tool server (MCP) on 127.0.0.1;
+                                                            needs pip install -e .[agents]
 
 Without --public a prompt counts as private and is refused by cloud tiers.
 """
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
+import socket
+import struct
 import subprocess
 import sys
+import time
+import tomllib
+import webbrowser
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 import httpx
 
+from .agent_session import SessionError, continue_session, find_opencode, launch_opencode, start_session
+from .agent_tools import not_ready
 from .codex import CatalogError, build_index, fetch, load_catalog, read_manifest
+from .cards import VAULT_RE, CardError, draft_card, load_cards
 from .config import load_settings
 from .decide import METHODS, Decider, noul
 from . import decide_check
@@ -74,8 +99,9 @@ from . import calibration, claim_sample, referee_audit, scorecard
 from .evaluate import MODES, RUNS, EvalAborted, load_questions, reload_model, rescore, run_eval
 from .fit import fetch_llama_swap_log, parse_offload
 from .gateway import Gateway, PrivacyError, TierNotReady
+from .profiles import TOOL_PORTS, ProfileError, load_profiles
 from .proxy import Proxy, make_server
-from .research import SEARCH_TOOLS, run_research
+from .research import SEARCH_TOOLS, run_research, tier_key_names
 from .runlog import RunLog, new_run_id, read_run
 from .search import SearchError, search
 from .repair import RepairError, repair_run
@@ -93,6 +119,7 @@ from .verify import CAVEAT, failures, verify_run
 from . import vault
 from . import preflight
 from .preflight import BenchRefused
+from . import swapgen, webui
 
 
 def cmd_tiers(settings, args) -> int:
@@ -1693,15 +1720,161 @@ def _probe(settings, gateway, log, tiers) -> int:
     return 0
 
 
+def _print_results(results) -> None:
+    for result in results:
+        state = "stored" if result.ok else "NOT stored (fix the problems below and rerun)"
+        print(f"{result.name}@{result.revision[:12] or 'import'} license={vault.printable(result.license)}: {state}")
+        for check in result.files:
+            print(f"    {check.outcome:<14} {vault.printable(check.path)}  {vault.printable(check.detail)}")
+
+
+def _hand_pick(args, root: Path) -> tuple[vault.Pick, str]:
+    """The pick `vault add` or `vault import` asks about, and the summary shown before the yes.
+    Everything that can be refused is refused here, so nobody is asked about a pick that cannot work."""
+    adding = args.action == "add"
+    wrong = [flag for flag, value in (("--name", args.name), ("--license", args.license)) if adding and value]
+    wrong += [flag for flag, value in (("--include", args.include), ("--revision", args.revision))
+              if not adding and value]
+    if wrong:
+        raise vault.VaultError(f"vault {args.action} does not take {', '.join(wrong)}")
+    if len(args.names) != 1:
+        raise vault.VaultError("vault add needs one repo" if adding else "vault import needs one folder")
+    name = args.names[0] if adding else args.name or ""
+    if not VAULT_RE.fullmatch(name):
+        raise vault.VaultError(f"model name must be <publisher>/<repo> in letters, digits, '.', '_' and '-', "
+                               f"not {name!r}" + ("" if adding else " (--name)"))
+    vault.model_dir(Path("."), name)
+    vault.check_not_picked(args.picks, name)
+    if not (args.why or "").strip():
+        raise vault.VaultError(f"{name}: say why you picked it (--why \"...\")")
+    if adding:
+        found = vault.preview_repo(name, args.revision or "", args.include)
+        files, license_, origin = found.files, found.license, f"commit {found.revision}"
+        stored = vault.stored_as(root, name, files, revision=found.revision,
+                                 hash_of=lambda path: found.hashes.get(path, ""))
+        name = stored or name       # the vault's spelling, so sync sees it as stored
+        pick = vault.Pick(name=name, why=args.why, revision=found.revision, include=args.include or [])
+    else:
+        source = Path(args.names[0]).resolve()
+        files = vault.preview_folder(source)
+        stored = vault.stored_as(root, name, files, hash_of=lambda path: vault.sha256_of(source / path))
+        name = stored or name
+        pick = vault.Pick(name=name, why=args.why, source="import", path=source.as_posix(),
+                          license=args.license or "")
+        license_, origin = pick.license, f"from {source.as_posix()}"
+    vault.pick_block(pick)      # refuses control characters
+    lines = [f"{name}, {origin}"]
+    lines += [f"  {size / 1e9:>7.2f} GB  {vault.printable(path)}" for path, size in files]
+    lines += [f"{len(files)} files, {sum(size for _, size in files) / 1e9:.2f} GB in all",
+              f"license: {vault.printable(license_)}", f"why: {pick.why}"]
+    if stored:
+        lines.append("These files are already stored in the vault, so nothing is downloaded; "
+                     "only the pick is recorded.")
+    return pick, "\n".join(lines)
+
+
+def _read_card(path: Path) -> dict:
+    """A card's keys, or {} if it cannot be read, so one broken card stops nothing."""
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError):
+        return {}
+
+
+def _write_card(root: Path, name: str) -> None:
+    """A draft model card for a stored model, unless a card already names it. An existing
+    card is never touched."""
+    stored = vault.read_manifest(root)["models"].get(name, {}).get("files", {})
+    # By the model a card names, not its file name: a hand-written card can have any id.
+    naming = []
+    for path in sorted((REPO_ROOT / "model_cards").glob("*.toml")):
+        card = _read_card(path)
+        if str(card.get("vault", "")).casefold() == name.casefold():
+            naming.append((path, str(card.get("file", ""))))
+    if naming:
+        path, file = next((c for c in naming if vault.spelled(c[1], stored)), naming[0])
+        print(f"{path} is already the card for {name}, so no new card was written.")
+        if not vault.spelled(file, stored):
+            print(f"Its file, {vault.printable(file) or '(none)'}, is not among the stored files, so the model "
+                  "is not served until the card names a stored one.")
+        return
+    gguf = next((f for f in sorted(stored) if f.endswith(".gguf") and "/" not in f
+                 and not f.lower().startswith("mmproj") and "mtp-only" not in f.lower()), None)
+    card_id = vault.card_slug(name)
+    if not gguf or not card_id:
+        why = "no GGUF file at the top of the model folder" if not gguf else "no card id can be made from its name"
+        print(f"No model card written for {name}: {why}.")
+        return
+    path = REPO_ROOT / "model_cards" / f"{card_id}.toml"
+    if path.exists():
+        other = str(_read_card(path).get("vault", ""))
+        if other:
+            print(f"{path} is the card for {vault.printable(other)}, so it was left as is. {name} has no model "
+                  "card yet; write one under another file name.")
+        else:
+            print(f"{path} already exists, so it was left as is.")
+        return
+    try:
+        text = draft_card(card_id, name, vault.model_dir(root, name) / gguf)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x", encoding="utf-8") as handle:
+            handle.write(text)
+    except (ValueError, OSError, struct.error) as exc:
+        print(f"No model card written for {name}: {vault.printable(exc)}")
+        return
+    print(f"Draft model card: {path} (check it against the vendor's model page)")
+
+
+def _vault_by_hand(settings, args) -> int:
+    """`vault add` and `vault import`: ask, write the pick, store it, draft its card."""
+    root = settings.vault_dir
+    pick, summary = _hand_pick(args, root)
+    if not vault.confirm_pick(summary):
+        print("Nothing was added.")
+        return 1
+    vault.append_pick(Path(args.picks), pick)
+    print(f"Added {pick.name} to {args.picks}.")
+    rerun = (f"The pick stays in {args.picks}. No model card was written. To try the download again, which also "
+             f"writes the card: python -m assistant vault sync --only {pick.name}")
+
+    def after_failure() -> str:
+        if pick.name not in vault.read_manifest(root)["models"]:
+            return rerun
+        # sync skips a stored model, so a rerun would not write the card.
+        return (f"The files are stored and the pick is in {args.picks}. If model_cards has no card for "
+                f"{pick.name}, write one by hand: vault sync will not.")
+
+    log = RunLog(settings.runs_dir, task=f"vault {args.action} into {root}")
+    try:
+        results = vault.sync(root, vault.load_picks(args.picks), log, only=[pick.name])
+        _print_results(results)
+        if not all(r.ok for r in results):
+            print(rerun)
+            return 1
+        if not results:
+            print("Already in the vault, so nothing was downloaded.")
+        _write_card(root, pick.name)
+    except (vault.VaultError, OSError, struct.error) as exc:     # struct.error: a truncated GGUF
+        print(f"vault: {vault.printable(exc)}\n{after_failure()}")
+        return 1
+    except KeyboardInterrupt:
+        print(f"\nvault: stopped.\n{after_failure()}")
+        return 1
+    return 0
+
+
 def cmd_vault(settings, args) -> int:
     root = settings.vault_dir
     try:
+        if args.action in ("add", "import"):
+            return _vault_by_hand(settings, args)
         if args.action == "list":
             models = vault.read_manifest(root)["models"]
             for name, entry in sorted(models.items()):
                 size = sum(f["bytes"] for f in entry["files"].values()) / 1e9
                 where = entry.get("revision", "")[:12] or "import"
-                print(f"{name:<52} {size:>7.2f} GB  {entry['license']:<14} {where}  {entry.get('why', '')}")
+                license_ = vault.printable(entry["license"])
+                print(f"{name:<52} {size:>7.2f} GB  {license_:<14} {where}  {entry.get('why', '')}")
             print(f"\n{len(models)} models in {root}")
             return 0
         if args.action == "scan":
@@ -1735,20 +1908,332 @@ def cmd_vault(settings, args) -> int:
                 print("\n'not picked' models stay until you delete them; the vault never deletes.")
             return 0
         log = RunLog(settings.runs_dir, task=f"vault sync into {root}")
-        results = vault.sync(root, picks, log, only=args.names or None)
+        results = vault.sync(root, picks, log, only=args.names or None,
+                             on_stored=lambda name: _write_card(root, name))
     except vault.VaultError as exc:
-        print(f"vault: {exc}")
+        print(f"vault: {vault.printable(exc)}")
         return 1
-    for result in results:
-        state = "stored" if result.ok else "NOT stored (fix the problems below and rerun)"
-        print(f"{result.name}@{result.revision[:12] or 'import'} license={result.license}: {state}")
-        for check in result.files:
-            print(f"    {check.outcome:<14} {check.path}  {check.detail}")
+    _print_results(results)
     if not results:
         print("Every pick is already stored.")
     else:
         print(f"Run log: {log.path}")
     return 0 if all(r.ok for r in results) else 1
+
+
+def _check_served(profile) -> None:
+    """SessionError unless llama-swap serves the profile's model. Loads nothing."""
+    served = _llama_list("/v1/models", "data", "id")
+    if served is None:
+        raise SessionError(f"llama-swap does not answer on 127.0.0.1:{LLAMA_PORT}, so {profile.served_model} "
+                           "cannot run; start it with: python -m assistant up")
+    if profile.served_model not in served:
+        raise SessionError(f"llama-swap does not serve {profile.served_model}. If python -m assistant models "
+                           "shows its card in the vault, close the llama-swap window and run: "
+                           "python -m assistant up")
+
+
+def cmd_code(settings, args) -> int:
+    try:
+        cards = load_cards(REPO_ROOT / "model_cards")
+        profiles = load_profiles(REPO_ROOT / "agents", cards)
+    except (CardError, ProfileError) as exc:
+        print(f"not started: {exc}")
+        return 1
+    profile = profiles.get(args.profile)
+    if profile is None or profile.front_end != "opencode":
+        usable = ", ".join(name for name, p in profiles.items() if p.front_end == "opencode") or "none"
+        problem = "no such profile" if profile is None else f"its front_end is {profile.front_end!r}"
+        print(f"not started: {args.profile}: {problem}. Profiles for coding sessions: {usable}")
+        return 1
+    try:
+        # Before the branch is made, so a missing install or model leaves the repo alone.
+        find_opencode()
+        _check_served(profile)
+        for tool in profile.tools:
+            if tool in TOOL_PORTS and not port_answers(TOOL_PORTS[tool]):
+                print(f"note: the {tool} tool server does not answer on port {TOOL_PORTS[tool]}, so the agent "
+                      "cannot use it. python -m assistant up starts it.")
+        # A relative runs_dir is taken from this project, not from the folder the command runs in.
+        where = (Path(args.repo), profile, args.task, REPO_ROOT / settings.runs_dir)
+        options = {"context": cards[profile.model].context, "key_names": tier_key_names(settings)}
+        session = (continue_session(*where, **options) if args.resume
+                   else start_session(*where, main=args.main, **options))
+        print(f"Branch: {session.branch} (in {session.repo})\nConfig: {session.config_path}\n"
+              "The work stays on this branch. Merging is your step.", flush=True)
+        return launch_opencode(session)
+    except SessionError as exc:
+        print(f"not started: {exc}")
+        return 1
+
+
+def cmd_tools(settings, args) -> int:
+    problem = not_ready(args.name, settings)
+    if problem:
+        print(f"not started: {problem}")
+        return 1
+    try:
+        from . import mcp_servers   # imports mcp, which only the agents extra installs
+    except ImportError as exc:
+        if (exc.name or "").split(".")[0] != "mcp":
+            raise
+        print("not started: the tool servers need the mcp package: pip install -e .[agents]")
+        return 1
+    mcp_servers.serve(args.name, settings)
+    return 0
+
+
+# The model runner: llama-swap with the vault models, the Open WebUI chat page, the tool servers.
+
+LLAMA_PORT = 1234
+LLAMA_URL = f"http://127.0.0.1:{LLAMA_PORT}"
+WEBUI_URL = "http://127.0.0.1:3000"
+SERVE_WAIT_S = 60
+WEBUI_WAIT_S = 180          # the first start sets up its database before it answers
+
+
+class RunnerError(RuntimeError):
+    """Something the runner cannot start, in words for the user."""
+
+
+def port_answers(port: int) -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def has_mcp() -> bool:
+    return importlib.util.find_spec("mcp") is not None
+
+
+def start_in_new_window(command: list[str]) -> subprocess.Popen:
+    """A long-running child in its own console window on Windows, so closing the window stops it."""
+    return subprocess.Popen(command, cwd=REPO_ROOT, creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+
+
+def _own_command(args, *words: str) -> list[str]:
+    return [sys.executable, "-m", "assistant", "--config", str(Path(args.config).resolve()), *words]
+
+
+def _agents() -> tuple[dict, dict]:
+    try:
+        cards = load_cards(REPO_ROOT / "model_cards")
+        return cards, load_profiles(REPO_ROOT / "agents", cards)
+    except (CardError, ProfileError, OSError) as exc:
+        raise RunnerError(str(exc)) from None
+
+
+def _vault_config(settings) -> swapgen.Generated:
+    """The llama-swap config for the vault models; RunnerError when it would serve none."""
+    try:
+        cards = load_cards(REPO_ROOT / "model_cards")     # not the profiles: a bad one must not stop serve
+        bench = (REPO_ROOT / "services" / "llama-swap" / "config.yaml").read_bytes().decode("utf-8")
+        made = swapgen.generate(bench, cards, settings.vault_dir, vault.read_manifest(settings.vault_dir))
+    except (OSError, ValueError, KeyError) as exc:      # CardError is a ValueError
+        raise RunnerError(f"no llama-swap config: {vault.printable(exc)}") from None
+    if not made.served:
+        for card_id, reason in made.skipped:
+            print(f"skipped  {card_id}: {reason}")
+        raise RunnerError("no vault model can be served. Add one with: python -m assistant vault add "
+                          '<repo> --why "..." (python -m assistant models shows what the cards need)')
+    return made
+
+
+def cmd_models(settings, args) -> int:
+    cards, profiles = _agents()
+    try:
+        stored = vault.read_manifest(settings.vault_dir)["models"]
+    except (OSError, ValueError, KeyError) as exc:
+        raise RunnerError(f"the vault's manifest.json could not be read: {vault.printable(exc)}") from None
+    print(f"{'card':<20} {'modes':<44} {'vault':<6} {'size':>9}  profiles")
+    for card_id, card in sorted(cards.items()):
+        found = swapgen.find_stored(card, stored)
+        files = found.files
+        size = f"{sum(f['bytes'] for f in files.values()) / 1e9:.2f} GB" if files else "-"
+        users = ", ".join(name for name, p in profiles.items() if p.model == card_id) or "-"
+        print(f"{card_id:<20} {', '.join(card.modes):<44} {'no' if found.missing else 'yes':<6} {size:>9}  {users}")
+    return 0
+
+
+def cmd_serve(settings, args) -> int:
+    made = _vault_config(settings)
+    target = REPO_ROOT / swapgen.GENERATED_PATH
+    target.write_bytes(made.text.encode("utf-8"))    # bytes: the bench lines keep their line endings
+    for model in made.served:
+        print(f"serving  {model}")
+    for card_id, reason in made.skipped:
+        print(f"skipped  {card_id}: {reason}")
+    if port_answers(LLAMA_PORT):
+        raise RunnerError(f"something already answers on 127.0.0.1:{LLAMA_PORT}, probably llama-swap (the "
+                          "bench's, or an earlier serve). Close its window, then run this again.")
+    command = ["powershell", "-ExecutionPolicy", "Bypass", "-File",
+               str(REPO_ROOT / "scripts" / "start_llama_swap.ps1"), "-Config", str(target)]
+    try:
+        return subprocess.run(command, cwd=REPO_ROOT).returncode
+    except FileNotFoundError:
+        raise RunnerError("PowerShell was not found; serve starts llama-swap on Windows") from None
+    except KeyboardInterrupt:
+        return 0
+
+
+def _llama_list(path: str, key: str, field: str) -> list[str] | None:
+    """The `field` of each row under `key` in llama-swap's answer; None when it cannot be told."""
+    try:
+        response = httpx.get(f"{LLAMA_URL}{path}", timeout=10, trust_env=False)
+        if response.status_code != 200:
+            return None
+        rows = response.json()[key]
+        if not isinstance(rows, list) or not all(isinstance(row[field], str) for row in rows):
+            return None
+        return [row[field] for row in rows]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _check_running_llama_swap() -> None:
+    """Ask before going on past a loaded bench model, and refuse the bench config. Loads nothing."""
+    running = _llama_list("/running", "running", "model")
+    loaded = None if running is None else webui.bench_model_loaded(running)
+    if running is None or loaded:
+        print("Could not tell which model llama-swap has loaded." if running is None else
+              f"Warning: llama-swap has {loaded} loaded, which is not a vault model.")
+        print("A bench or research run may be using it, and chatting would unload it.")
+        try:
+            answer = input("Go on? [y/N] ")
+        except EOFError:
+            answer = ""
+        if answer.strip().lower() not in ("y", "yes"):
+            raise RunnerError("stopped; nothing was changed")
+    served = _llama_list("/v1/models", "data", "id")
+    if served is None:
+        raise RunnerError(f"what answers on 127.0.0.1:{LLAMA_PORT} did not list its models; close it, then "
+                          "run python -m assistant up again")
+    if not any(model.startswith("vault/") for model in served):
+        raise RunnerError("llama-swap is running the bench config, without vault models. Close its window "
+                          "and restart it with: python -m assistant serve")
+
+
+def _start_serve(settings, args) -> None:
+    _vault_config(settings)     # here, so a problem shows in this window and not in one that closes
+    print("Starting llama-swap in its own window...")
+    child = start_in_new_window(_own_command(args, "serve"))
+    deadline = time.monotonic() + SERVE_WAIT_S     # a refused connection alone can take seconds on Windows
+    while time.monotonic() < deadline:
+        if port_answers(LLAMA_PORT):
+            return
+        if child.poll() is not None:
+            break
+        time.sleep(1)
+    raise RunnerError(f"llama-swap did not start within {SERVE_WAIT_S} s. Run python -m assistant serve "
+                      "here to see why.")
+
+
+def _start_chat_page() -> None:
+    try:
+        done = subprocess.run(["docker", "compose", "--profile", "chat", "up", "-d"], cwd=REPO_ROOT)
+    except FileNotFoundError:
+        raise RunnerError("docker was not found; install Docker Desktop, then open a new terminal") from None
+    if done.returncode:
+        raise RunnerError("Docker could not start the chat page. Is Docker Desktop open and ready?")
+
+
+def _start_tool_servers(settings, args, profiles: dict) -> bool:
+    """Each in its own window; False when one could not be started."""
+    names = ["codex", "offline-docs"]
+    # Only OpenCode agents can use web search; the chat page is never connected to it.
+    if any(p.privacy == "public" and p.front_end == "opencode" and "web-search" in p.tools
+           for p in profiles.values()):
+        names.append("web-search")
+    ok = True
+    for name in names:
+        if port_answers(TOOL_PORTS[name]):
+            print(f"{name}: already running")
+            continue
+        problem = not_ready(name, settings) if has_mcp() else 'run: pip install -e ".[agents]"'
+        if problem:
+            print(f"{name}: not started: {problem}")
+            ok = False
+            continue
+        start_in_new_window(_own_command(args, "tools", "serve", name))
+        print(f"{name}: started in its own window")
+    return ok
+
+
+def _sync_chat(profiles: dict, key: str) -> None:
+    listed = list(profiles.values())
+    try:
+        with httpx.Client(trust_env=False) as client:   # no proxy between us and 127.0.0.1
+            for line in webui.sync_presets(WEBUI_URL, key, listed, client):
+                print(line)
+    except webui.WebUIError as exc:
+        raise RunnerError(str(exc)) from None
+    note = webui.web_search_note(listed)
+    if note:
+        print(note)
+
+
+def _wait_for_webui() -> None:
+    print("Waiting for the chat page...")
+    deadline = time.monotonic() + WEBUI_WAIT_S
+    while time.monotonic() < deadline:
+        try:
+            if httpx.get(f"{WEBUI_URL}/health", timeout=5, trust_env=False).status_code == 200:
+                return
+        except httpx.HTTPError:
+            pass
+        time.sleep(1)
+    raise RunnerError(f"the chat page did not answer within {WEBUI_WAIT_S} s; see: docker logs open-webui. "
+                      "Then run python -m assistant chat sync")
+
+
+def cmd_up(settings, args) -> int:
+    print("Open Docker Desktop first, and wait until it says it is running.")
+    _, profiles = _agents()
+    if port_answers(LLAMA_PORT):
+        _check_running_llama_swap()
+    else:
+        _start_serve(settings, args)
+    _start_chat_page()
+    ok = _start_tool_servers(settings, args, profiles)
+    key = os.environ.get("OPENWEBUI_API_KEY", "").strip()
+    if key:
+        _wait_for_webui()
+        _sync_chat(profiles, key)
+    else:
+        print("Chat profiles not sent: OPENWEBUI_API_KEY is not set (README, \"Chat and code by hand\").")
+    print(f"Chat page: {WEBUI_URL}")
+    return 0 if ok else 1
+
+
+def cmd_chat(settings, args) -> int:
+    _, profiles = _agents()
+    if args.target == "sync":
+        key = os.environ.get("OPENWEBUI_API_KEY", "").strip()
+        if not key:
+            raise RunnerError("OPENWEBUI_API_KEY is not set (README, \"Chat and code by hand\")")
+        _sync_chat(profiles, key)
+        return 0
+    profile = profiles.get(args.target)
+    if profile is None or profile.front_end != "chat":
+        usable = ", ".join(name for name, p in profiles.items() if p.front_end == "chat") or "none"
+        raise RunnerError(f"{args.target} is not a chat profile. Chat profiles: {usable}")
+    url = f"{WEBUI_URL}/?model={webui.preset_id(profile.name)}"
+    print(url)
+    webbrowser.open(url)
+    return 0
+
+
+def _runner(command):
+    """A runner command whose RunnerError is printed, not raised."""
+    def run(settings, args) -> int:
+        try:
+            return command(settings, args)
+        except RunnerError as exc:
+            print(f"{args.command}: {exc}")
+            return 1
+    return run
 
 
 def _fmt(value, pattern: str) -> str:
@@ -1925,8 +2410,15 @@ def main(argv: list[str] | None = None) -> int:
     dec.add_argument("--debias", action="store_true",
                      help="also ask with the options reversed and average, against first-option bias")
     store = sub.add_parser("vault", help="the model vault: verified local copies of the models you picked")
-    store.add_argument("action", choices=("plan", "sync", "list", "verify", "scan"))
-    store.add_argument("names", nargs="*", help="verify: model names; scan: one file")
+    store.add_argument("action", choices=("add", "import", "plan", "sync", "list", "verify", "scan"))
+    store.add_argument("names", nargs="*",
+                       help="add: one repo; import: one folder; verify: model names; scan: one file")
+    store.add_argument("--why", help="add, import: why you picked this model")
+    store.add_argument("--include", action="append", metavar="GLOB",
+                       help="add: weight files to keep, e.g. *Q4_K_M.gguf; repeat for more")
+    store.add_argument("--revision", help="add: the commit to pin (default: the repo's current one)")
+    store.add_argument("--name", help="import: the name to file it under, <publisher>/<repo>")
+    store.add_argument("--license", help="import: the base model's license")
     store.add_argument("--picks", default="vault.toml", help="the models chosen for the vault")
     store.add_argument("--only", nargs="+", metavar="NAME", help="sync: just these picks")
     mat = sub.add_parser("matcher", help="matcher v2 against finished evals (no model calls): rescore, or audit the questions")
@@ -1935,6 +2427,21 @@ def main(argv: list[str] | None = None) -> int:
     mat.add_argument("--out", help="rescore: output folder; audit: output file")
     mat.add_argument("--questions-dir", default="evals", help="the folder holding the *questions*.toml files")
     mat.add_argument("--trace", help="rescore: facts_trace_groups.csv to join as trace_category_v1")
+    code = sub.add_parser("code", help="a coding session in OpenCode, on a new branch of your repo")
+    code.add_argument("profile", help="an agent profile with front_end = \"opencode\", such as coder")
+    code.add_argument("repo", help="the git repository to work in")
+    code.add_argument("--task", required=True, help="a short name for the branch, such as fix-dates")
+    code.add_argument("--main", default="main", help="the branch to start from (default: main)")
+    code.add_argument("--continue", dest="resume", action="store_true",
+                      help="go on with the task's branch, which must be checked out; unfinished work may be there")
+    sub.add_parser("models", help="the model cards, whether the vault holds them and which agents use them")
+    sub.add_parser("serve", help="start llama-swap with the vault models added to the bench config")
+    sub.add_parser("up", help="start llama-swap, the chat page and the tool servers")
+    chat = sub.add_parser("chat", help="open an agent's chat, or send the chat profiles to Open WebUI")
+    chat.add_argument("target", metavar="profile|sync", help="a chat profile such as researcher, or sync")
+    tools = sub.add_parser("tools", help="run a tool server that agents connect to")
+    tools.add_argument("action", choices=("serve",))
+    tools.add_argument("name", choices=list(TOOL_PORTS))
     args = parser.parse_args(argv)
     args.argv = list(sys.argv[1:] if argv is None else argv)
     if args.command == "vault" and args.action == "sync":
@@ -1944,7 +2451,10 @@ def main(argv: list[str] | None = None) -> int:
     handler = {"tiers": cmd_tiers, "ask": cmd_ask, "search": cmd_search, "show": cmd_show,
                "proxy": cmd_proxy, "codex": cmd_codex,
                "research": cmd_research, "verify": cmd_verify, "repair": cmd_repair,
-               "eval": cmd_eval, "rescore": cmd_rescore, "referee": cmd_referee, "scorecard": cmd_scorecard, "claims": cmd_claims, "decide": cmd_decide, "vault": cmd_vault, "matcher": cmd_matcher}[args.command]
+               "eval": cmd_eval, "rescore": cmd_rescore, "referee": cmd_referee, "scorecard": cmd_scorecard, "claims": cmd_claims, "decide": cmd_decide, "vault": cmd_vault, "matcher": cmd_matcher,
+               "code": cmd_code, "tools": cmd_tools,
+               "models": _runner(cmd_models), "serve": _runner(cmd_serve), "up": _runner(cmd_up),
+               "chat": _runner(cmd_chat)}[args.command]
     return handler(settings, args)
 
 

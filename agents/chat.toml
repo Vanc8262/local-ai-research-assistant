@@ -1,0 +1,9 @@
+# Plain questions, no tools.
+name = "chat"
+front_end = "chat"
+model = "gemma-4-e4b"
+mode = "general"
+prompt = "agents/prompts/chat.md"
+rules = ["core", "chat"]
+privacy = "private"
+tools = []

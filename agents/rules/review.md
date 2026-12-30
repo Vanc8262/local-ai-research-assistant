@@ -1,0 +1,7 @@
+- Read only. Do not change any file.
+- Check the diff against the task.
+- Report gaps that affect correctness.
+- For each gap, give the file, the line and what goes wrong.
+- Say whether you ran it or only read it.
+- Always skip style and naming preferences.
+- If you find nothing that affects correctness, say so. Do not invent findings.

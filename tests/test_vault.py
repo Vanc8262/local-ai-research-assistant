@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 import pickle
 import stat
@@ -266,3 +267,124 @@ def test_shipped_vault_toml_is_valid():
     from pathlib import Path
     picks = vault.load_picks(Path(__file__).resolve().parent.parent / "vault.toml")
     assert isinstance(picks, list)
+
+
+# ---------- picks added by hand ----------
+
+HEADER = "# Van's picks. Keep this comment.\n"
+
+
+def hand_pick(**changes):
+    fields = dict(name="google/gemma-4-E4B-it-GGUF", why="default tier", revision=COMMIT, include=["*Q4_K_M.gguf"])
+    return vault.Pick(**{**fields, **changes})
+
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
+def test_append_pick_roundtrip(tmp_path, newline):
+    path = tmp_path / "vault.toml"
+    before = (HEADER + PICKS).encode().replace(b"\n", newline)
+    path.write_bytes(before)
+    why = 'bench "run" \\ é 模型'
+    vault.append_pick(path, hand_pick(why=why))
+    after = path.read_bytes()
+    assert after.startswith(before) and b"# added by hand " in after
+    if newline == b"\r\n":
+        assert after.count(b"\n") == after.count(b"\r\n")
+    first, second = vault.load_picks(path)
+    assert first.name == "lmstudio-community/Qwen3.5-9B-GGUF"
+    assert second == hand_pick(why=why)
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_append_pick_keeps_windows_path_and_missing_final_newline(tmp_path):
+    path = tmp_path / "vault.toml"
+    path.write_bytes(HEADER.encode().rstrip())
+    pick = vault.Pick(name="a/b", why="x", source="import", path="C:\\Users\\van c\\models\\new", license="mit")
+    vault.append_pick(path, pick)
+    assert path.read_bytes().startswith(HEADER.encode().rstrip() + b"\n")
+    assert vault.load_picks(path) == [pick]
+
+
+@pytest.mark.parametrize("name", ["lmstudio-community/Qwen3.5-9B-GGUF", "LMStudio-Community/qwen3.5-9b-gguf"])
+def test_append_pick_refuses_duplicate(tmp_path, name):
+    path = write_picks(tmp_path, PICKS)
+    before = path.read_bytes()
+    with pytest.raises(vault.VaultError, match="already picked"):
+        vault.append_pick(path, hand_pick(name=name))
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("existing, changes, message", [
+    ("model = []\n", {}, "would not load"),
+    ("not toml [", {}, "cannot be read"),
+    ("", {"why": "one\ntwo"}, "control character"),
+    ("", {"include": ["a\x1b*"]}, "control character"),
+])
+def test_append_pick_leaves_the_file_alone_when_it_refuses(tmp_path, existing, changes, message):
+    path = write_picks(tmp_path, existing)
+    before = path.read_bytes()
+    with pytest.raises(vault.VaultError, match=message):
+        vault.append_pick(path, hand_pick(**changes))
+    assert path.read_bytes() == before and list(tmp_path.iterdir()) == [path]
+
+
+class Stdin:
+    def __init__(self, tty):
+        self.tty = tty
+
+    def isatty(self):
+        return self.tty
+
+
+class Screen(io.StringIO):
+    def __init__(self, tty=True):
+        super().__init__()
+        self.tty = tty
+
+    def isatty(self):
+        return self.tty
+
+
+def test_confirm_pick_refuses_without_tty(capsys):
+    def ask(prompt):
+        raise AssertionError("asked without a keyboard")
+    assert vault.confirm_pick("summary", stdin=Stdin(False), ask=ask) is False
+    assert "vault add needs you at the keyboard" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("answer, expected", [("y", True), (" YES ", True), ("", False), ("n", False)])
+def test_confirm_pick_yes_and_no(answer, expected):
+    prompts, screen = [], Screen()
+
+    def ask(prompt):
+        prompts.append(prompt)
+        return answer
+    assert vault.confirm_pick("summary", stdin=Stdin(True), ask=ask, stdout=screen) is expected
+    assert prompts == ["Add this pick to vault.toml and download it? [y/N] "]
+    assert "summary" in screen.getvalue()
+
+
+@pytest.mark.parametrize("screen", [Screen(tty=False), None])
+def test_confirm_pick_refuses_when_the_question_would_not_be_seen(screen, monkeypatch, capsys):
+    def ask(prompt):
+        raise AssertionError("asked a question nobody can see")
+    monkeypatch.setattr("sys.stdout", screen)
+    assert vault.confirm_pick("summary", stdin=Stdin(True), ask=ask) is False
+    monkeypatch.undo()
+    assert "needs you at the keyboard" in capsys.readouterr().err
+
+
+def test_confirm_pick_end_of_input_is_no():
+    def ask(prompt):
+        raise EOFError
+    assert vault.confirm_pick("summary", stdin=Stdin(True), ask=ask, stdout=Screen()) is False
+
+
+@pytest.mark.parametrize("repo, slug", [
+    ("lmstudio-community/Qwen3.5-9B-GGUF", "qwen3.5-9b"),
+    ("a/_My_Model (v2)-gguf", "my-model--v2-"),
+    ("a/" + "x" * 80, "x" * 48),
+    ("a/___", ""),
+])
+def test_card_slug(repo, slug):
+    assert vault.card_slug(repo) == slug

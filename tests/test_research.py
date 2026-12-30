@@ -284,3 +284,20 @@ def test_the_gaps_rules_keep_the_first_two_sentences():
         "\"## Not found in the sources\", one full sentence per line, each starting with \"The sources do not "
         "say\" and with no source number. Put nothing else in that section, and leave it out when nothing is "
         "missing.")
+
+
+def test_research_searches_through_page_searcher(tmp_path, monkeypatch):
+    """Daily research and the tool servers share one search wiring; only a public question gets the key."""
+    import assistant.research
+    seen = []
+
+    def page_searcher(settings, *, public, offline, transport=None):
+        seen.append((public, offline))
+        return lambda text, status: []
+    monkeypatch.setattr(assistant.research, "page_searcher", page_searcher)
+    settings = settings_for(tmp_path)
+    for options in ({}, {"public": True}, {"public_search": True}, {"search": "offline"}):
+        settings.search.kiwix_books = ["wikipedia_en"]
+        run_research(settings, "q", RunLog(settings.runs_dir), runner=fake_runner(tmp_path),
+                     transport=upstream([]), **options)
+    assert seen == [(False, False), (True, False), (True, False), (False, True)]

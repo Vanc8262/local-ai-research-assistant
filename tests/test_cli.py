@@ -1,6 +1,7 @@
 """Exit codes of the command line, run through `assistant.__main__.main` with mock servers."""
 import re
 import json
+import sys
 from types import SimpleNamespace
 
 import httpx
@@ -8,8 +9,11 @@ import pytest
 
 import fake_model
 from assistant import __main__ as cli
+from assistant import vault
+from assistant.cards import load_cards
 from assistant.gateway import Gateway
 from assistant.verify import CAVEAT, failures
+from test_vault import COMMIT, gguf, hub
 
 CONFIG = """
 [assistant]
@@ -278,3 +282,613 @@ def test_cli_calibrate_run_bad_label_exits_1(run, monkeypatch, tmp_path, capsys)
     assert run(SUPPORTED, "referee", "calibrate", "run", str(csv_path), "--bench", str(bench), "--tier", "local") == 1
     out = capsys.readouterr().out
     assert "p007" in out and "labels must be one of" in out and "holdout" not in out
+
+
+# ---------- vault add and vault import by hand ----------
+
+EXISTING = "# keep me\r\n"
+
+
+@pytest.fixture
+def by_hand(tmp_path, monkeypatch):
+    """A temp config, vault.toml and model_cards folder, and a fake Hugging Face."""
+    config = tmp_path / "assistant.toml"
+    config.write_text(CONFIG.format(runs=(tmp_path / "runs").as_posix()).replace(
+        "[assistant]", f'[assistant]\nvault_dir = "{(tmp_path / "v").as_posix()}"'), encoding="utf-8")
+    picks = tmp_path / "vault.toml"
+    picks.write_bytes(EXISTING.encode())
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
+    files = {"Model-Q4_K_M.gguf": gguf(), "Model-Q8_0.gguf": gguf(), "mmproj-Q4_K_M.gguf": gguf(),
+             "LICENSE": b"Apache", "evil\x1b[2J.txt": b"x"}
+    client = vault._client
+    monkeypatch.setattr(vault, "_client", lambda transport=None: client(hub(files, license_="apa\x1bche")))
+
+    def go(*argv):
+        return cli.main(["--config", str(config), "vault", *argv, "--picks", str(picks)])
+    go.picks, go.root, go.cards, go.files = picks, tmp_path / "v", tmp_path / "model_cards", files
+    return go
+
+
+def answer(monkeypatch, value, seen=None):
+    def confirm(summary):
+        if seen is not None:
+            seen.append(summary)
+        return value
+    monkeypatch.setattr(vault, "confirm_pick", confirm)
+
+
+ADD = ("add", "acme/My_Model-GGUF", "--why", "bench 1", "--include", "*Q4_K_M.gguf")
+
+
+def test_cli_vault_add_declined_changes_nothing(by_hand, monkeypatch, capsys):
+    monkeypatch.setattr(vault, "_repo_info", lambda client, repo, revision: {
+        "sha": COMMIT, "siblings": [{"rfilename": "m.gguf", "size": 2_000_000_000}]})
+    monkeypatch.setattr(vault, "sync", lambda *a, **k: pytest.fail("sync was called"))
+    answer(monkeypatch, False)
+    assert by_hand("add", "acme/m", "--why", "w") == 1
+    assert by_hand.picks.read_bytes() == EXISTING.encode()
+    assert not by_hand.root.exists() and not by_hand.cards.exists()
+    assert "Nothing was added" in capsys.readouterr().out
+
+
+def test_cli_vault_add_without_keyboard_changes_nothing(by_hand, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    assert by_hand(*ADD) == 1
+    assert by_hand.picks.read_bytes() == EXISTING.encode() and not by_hand.root.exists()
+    assert "needs you at the keyboard" in capsys.readouterr().out
+
+
+def test_cli_vault_add_shows_what_it_stores_then_writes_a_card(by_hand, monkeypatch, capsys):
+    seen = []
+    answer(monkeypatch, True, seen)
+    assert by_hand(*ADD) == 0
+    (summary,) = seen
+    stored = vault.read_manifest(by_hand.root)["models"]["acme/My_Model-GGUF"]["files"]
+    assert set(stored) == {"Model-Q4_K_M.gguf", "mmproj-Q4_K_M.gguf", "LICENSE"}   # not the evil name
+    for name in stored:
+        assert name in summary
+    assert "evil" not in summary
+    assert "Model-Q8_0" not in summary and "apache" in summary and COMMIT in summary
+    assert f"{sum(f['bytes'] for f in stored.values()) / 1e9:.2f} GB in all" in summary
+    assert "\x1b" not in summary + capsys.readouterr().out
+
+    (pick,) = vault.load_picks(by_hand.picks)
+    assert (pick.name, pick.why, pick.include) == ("acme/My_Model-GGUF", "bench 1", ["*Q4_K_M.gguf"])
+    assert pick.revision == COMMIT
+    assert by_hand.picks.read_bytes().startswith(EXISTING.encode())
+    card = load_cards(by_hand.cards)["my-model"]
+    assert (card.vault, card.file) == ("acme/My_Model-GGUF", "Model-Q4_K_M.gguf")
+
+    before = by_hand.picks.read_bytes()
+    assert by_hand(*ADD) == 1
+    assert "already picked" in capsys.readouterr().out and len(seen) == 1
+    assert by_hand.picks.read_bytes() == before
+
+
+def test_cli_vault_add_never_overwrites_a_card(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    by_hand.cards.mkdir()
+    (by_hand.cards / "my-model.toml").write_bytes(b"# mine\n")
+    assert by_hand(*ADD) == 0
+    assert (by_hand.cards / "my-model.toml").read_bytes() == b"# mine\n"
+    assert "already exists" in capsys.readouterr().out
+
+
+def test_cli_vault_add_without_a_top_level_gguf_writes_no_card(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    by_hand.files.clear()
+    by_hand.files.update({"sub/m.gguf": gguf(), "mmproj-x.gguf": gguf()})
+    assert by_hand("add", "acme/m", "--why", "w") == 0
+    assert not by_hand.cards.exists() and "No model card" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("argv, message", [
+    (("add", "acme/m", "--why", "w", "--include", "*nope*"), "check include"),
+    (("add", "acme/m"), "say why"),
+    (("add", "acme/m", "--why", "a\nb"), "control character"),
+    (("add", "acme/m?x", "--why", "w"), "letters, digits"),
+    (("add", "--why", "w"), "one repo"),
+    (("add", "acme/m", "--why", "w", "--license", "mit"), "--license"),
+])
+def test_cli_vault_add_refuses_before_asking(by_hand, monkeypatch, capsys, argv, message):
+    monkeypatch.setattr(vault, "confirm_pick", lambda summary: pytest.fail("asked"))
+    assert by_hand(*argv) == 1
+    assert message in capsys.readouterr().out
+    assert by_hand.picks.read_bytes() == EXISTING.encode()
+
+
+def test_cli_vault_add_failed_download_keeps_the_pick(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+
+    def fail(*args, **kwargs):
+        raise vault.VaultError("cannot reach Hugging Face")
+    monkeypatch.setattr(vault, "sync", fail)
+    assert by_hand(*ADD) == 1
+    assert [p.name for p in vault.load_picks(by_hand.picks)] == ["acme/My_Model-GGUF"]
+    out = capsys.readouterr().out
+    assert "cannot reach" in out and "vault sync --only acme/My_Model-GGUF" in out
+
+
+def test_cli_vault_import(by_hand, monkeypatch, tmp_path, capsys):
+    seen = []
+    answer(monkeypatch, True, seen)
+    source = tmp_path / "lm studio" / "gemma"
+    source.mkdir(parents=True)
+    (source / "gemma.gguf").write_bytes(gguf())
+    (source / "stray.pt").write_bytes(b"x")
+    argv = ("import", str(source), "--name", "google/gemma-GGUF", "--license", "apache-2.0", "--why", "w")
+    assert by_hand(*argv) == 0
+    assert "gemma.gguf" in seen[0] and "stray.pt" not in seen[0] and "apache-2.0" in seen[0]
+    (pick,) = vault.load_picks(by_hand.picks)
+    assert (pick.source, pick.path, pick.license) == ("import", source.resolve().as_posix(), "apache-2.0")
+    assert load_cards(by_hand.cards)["gemma"].file == "gemma.gguf"
+
+
+def test_cli_vault_import_refuses_a_folder_without_weights(by_hand, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(vault, "confirm_pick", lambda summary: pytest.fail("asked"))
+    argv = ("--name", "a/b", "--license", "mit", "--why", "w")
+    assert by_hand("import", str(tmp_path / "nowhere"), *argv) == 1
+    assert by_hand("import", str(tmp_path), *argv) == 1
+    assert by_hand.picks.read_bytes() == EXISTING.encode()
+    out = capsys.readouterr().out
+    assert "not a folder" in out
+
+
+# ---------- a repo that is already in the vault ----------
+
+def stored_then_unpicked(by_hand, monkeypatch, capsys, argv=ADD):
+    """Add a model, then take its pick out of vault.toml again; the files stay in the vault."""
+    answer(monkeypatch, True)
+    assert by_hand(*argv) == 0
+    by_hand.picks.write_bytes(EXISTING.encode())
+    capsys.readouterr()
+    return (by_hand.root / "manifest.json").read_bytes()
+
+
+def refused_as_stored(by_hand, monkeypatch, capsys, manifest, argv):
+    monkeypatch.setattr(vault, "confirm_pick", lambda summary: pytest.fail("asked"))
+    assert by_hand(*argv) == 1
+    out = capsys.readouterr().out
+    assert "one entry per repo" in out
+    assert by_hand.picks.read_bytes() == EXISTING.encode()
+    assert (by_hand.root / "manifest.json").read_bytes() == manifest
+    return out
+
+
+@pytest.mark.parametrize("name", ["acme/My_Model-GGUF", "ACME/my_model-gguf"])
+def test_cli_vault_add_refuses_other_files_of_a_stored_repo(by_hand, monkeypatch, capsys, name):
+    manifest = stored_then_unpicked(by_hand, monkeypatch, capsys)
+    out = refused_as_stored(by_hand, monkeypatch, capsys, manifest,
+                            ("add", name, "--why", "w", "--include", "*Q8_0.gguf"))
+    assert "acme/My_Model-GGUF" in out and "Model-Q4_K_M.gguf" in out and COMMIT in out
+
+
+def test_cli_vault_add_refuses_a_stored_repo_at_another_commit(by_hand, monkeypatch, capsys):
+    stored_then_unpicked(by_hand, monkeypatch, capsys)
+    manifest = vault.read_manifest(by_hand.root)
+    manifest["models"]["acme/My_Model-GGUF"]["revision"] = "b" * 40
+    vault.write_manifest(by_hand.root, manifest)
+    out = refused_as_stored(by_hand, monkeypatch, capsys, (by_hand.root / "manifest.json").read_bytes(), ADD)
+    assert "b" * 40 in out
+
+
+def test_cli_vault_add_refuses_a_stored_file_with_another_hash(by_hand, monkeypatch, capsys):
+    manifest = stored_then_unpicked(by_hand, monkeypatch, capsys)
+    old = by_hand.files["Model-Q4_K_M.gguf"]
+    by_hand.files["Model-Q4_K_M.gguf"] = old[:-1] + b"X"     # same name and size
+    refused_as_stored(by_hand, monkeypatch, capsys, manifest, ADD)
+
+
+@pytest.mark.parametrize("name", ["acme/My_Model-GGUF", "ACME/my_model-gguf"])
+def test_cli_vault_add_of_what_is_stored_records_only_the_pick(by_hand, monkeypatch, capsys, name):
+    manifest = stored_then_unpicked(by_hand, monkeypatch, capsys)
+    seen = []
+    answer(monkeypatch, True, seen)
+    assert by_hand("add", name, "--why", "again", "--include", "*Q4_K_M.gguf") == 0
+    assert "already stored" in seen[0] and "only the pick is recorded" in seen[0]
+    (pick,) = vault.load_picks(by_hand.picks)
+    assert pick.name == "acme/My_Model-GGUF"     # the vault's spelling, so sync sees it as stored
+    assert (by_hand.root / "manifest.json").read_bytes() == manifest
+    assert "nothing was downloaded" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("change, code", [(None, 0), ("content", 1), ("extra", 1)])
+def test_cli_vault_import_of_a_stored_name(by_hand, monkeypatch, tmp_path, capsys, change, code):
+    source = tmp_path / "gemma"
+    source.mkdir()
+    (source / "gemma.gguf").write_bytes(gguf())
+    argv = ("import", str(source), "--name", "google/gemma-GGUF", "--license", "apache-2.0", "--why", "w")
+    manifest = stored_then_unpicked(by_hand, monkeypatch, capsys, argv)
+    if change == "content":
+        (source / "gemma.gguf").write_bytes(gguf()[:-1] + b"X")
+    if change == "extra":
+        (source / "other.gguf").write_bytes(gguf())
+    if code:
+        refused_as_stored(by_hand, monkeypatch, capsys, manifest, argv)
+        return
+    seen = []
+    answer(monkeypatch, True, seen)
+    assert by_hand(*argv) == 0
+    assert "already stored" in seen[0]
+    assert (by_hand.root / "manifest.json").read_bytes() == manifest
+
+
+# ---------- model cards from sync, and failures after the pick is written ----------
+
+def test_cli_vault_sync_writes_the_card_after_a_failed_download(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    good = vault._client
+    monkeypatch.setattr(vault, "_client", lambda transport=None: httpx.Client(
+        transport=hub(by_hand.files, tamper="Model-Q4_K_M.gguf")))
+    assert by_hand(*ADD) == 1
+    assert not by_hand.cards.exists()
+    monkeypatch.setattr(vault, "_client", good)
+    assert by_hand("sync") == 0
+    assert load_cards(by_hand.cards)["my-model"].file == "Model-Q4_K_M.gguf"
+
+    (by_hand.cards / "my-model.toml").write_bytes(b"# mine\n")
+    assert by_hand("sync") == 0                   # nothing to store, so no card is touched
+    assert (by_hand.cards / "my-model.toml").read_bytes() == b"# mine\n"
+
+
+def test_cli_vault_sync_cards_what_it_stored_before_a_later_pick_fails(by_hand, capsys):
+    by_hand.picks.write_text(
+        f'[[model]]\nname = "acme/first"\nrevision = "{COMMIT}"\nwhy = "w"\n\n'
+        f'[[model]]\nname = "acme/second"\nrevision = "{COMMIT}"\ninclude = ["*nope*"]\nwhy = "w"\n',
+        encoding="utf-8")
+    assert by_hand("sync") == 1
+    assert list(load_cards(by_hand.cards)) == ["first"]
+
+
+@pytest.mark.parametrize("files, expected", [
+    ({"Aaa-mtp-ONLY-Q4.gguf": gguf(), "Model.gguf": gguf()}, "Model.gguf"),
+    ({"Aaa-MTP-ONLY-Q4.gguf": gguf()}, None),
+])
+def test_cli_vault_add_never_cards_a_draft_head(by_hand, monkeypatch, capsys, files, expected):
+    answer(monkeypatch, True)
+    by_hand.files.clear()
+    by_hand.files.update(files)
+    assert by_hand("add", "acme/m", "--why", "w") == 0
+    if expected:
+        assert load_cards(by_hand.cards)["m"].file == expected
+    else:
+        assert not by_hand.cards.exists() and "No model card" in capsys.readouterr().out
+
+
+def test_cli_vault_add_says_when_a_card_id_belongs_to_another_model(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    assert by_hand(*ADD) == 0
+    before = (by_hand.cards / "my-model.toml").read_bytes()
+    capsys.readouterr()
+    assert by_hand("add", "other/My_Model-GGUF", "--why", "w", "--include", "*Q4_K_M.gguf") == 0
+    out = capsys.readouterr().out
+    assert "card for acme/My_Model-GGUF" in out and "other/My_Model-GGUF has no model card yet" in out
+    assert (by_hand.cards / "my-model.toml").read_bytes() == before
+
+
+def check_rerun_message(by_hand, capsys):
+    assert [p.name for p in vault.load_picks(by_hand.picks)] == ["acme/My_Model-GGUF"]
+    assert "vault sync --only acme/My_Model-GGUF" in capsys.readouterr().out
+
+
+def test_cli_vault_add_truncated_gguf_prints_the_rerun_message(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    by_hand.files["Model-Q4_K_M.gguf"] = b"GGUF\x03\x00"
+    assert by_hand(*ADD) == 1
+    check_rerun_message(by_hand, capsys)
+
+
+def test_cli_vault_add_ctrl_c_prints_the_rerun_message(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+
+    def stop(*args, **kwargs):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(vault, "sync", stop)
+    assert by_hand(*ADD) == 1
+    check_rerun_message(by_hand, capsys)
+
+
+def test_cli_vault_list_strips_the_license(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    assert by_hand(*ADD) == 0                     # the fake hub's license holds an ESC
+    capsys.readouterr()
+    assert by_hand("list") == 0
+    out = capsys.readouterr().out
+    assert "apache" in out and "\x1b" not in out
+
+
+# ---------- a card that already names the model ----------
+
+def existing_card(by_hand, card_id, name, file):
+    by_hand.cards.mkdir(exist_ok=True)
+    (by_hand.cards / f"{card_id}.toml").write_text(f'vault = "{name}"\nfile = "{file}"\n', encoding="utf-8")
+
+
+def test_cli_vault_add_writes_no_second_card_for_a_model(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    existing_card(by_hand, "starter", "ACME/my_model-gguf", "model-q4_k_m.gguf")
+    (by_hand.cards / "aaa.toml").write_bytes(b"not = = toml")     # broken cards are skipped, not fatal
+    (by_hand.cards / "bbb.toml").write_bytes(b"\xff\xfe")
+    assert by_hand(*ADD) == 0
+    out = capsys.readouterr().out
+    assert "starter.toml" in out and "not served" not in out
+    assert not (by_hand.cards / "my-model.toml").exists()
+
+
+def test_cli_vault_add_says_when_the_models_card_names_a_file_not_stored(by_hand, monkeypatch, capsys):
+    answer(monkeypatch, True)
+    existing_card(by_hand, "starter", "acme/My_Model-GGUF", "Model-Q8_0.gguf")
+    assert by_hand(*ADD) == 0
+    out = capsys.readouterr().out
+    assert "starter.toml" in out and "Model-Q8_0.gguf" in out and "not served" in out
+    assert not (by_hand.cards / "my-model.toml").exists()
+
+
+def test_cli_vault_sync_goes_on_after_an_import_without_weights(by_hand, tmp_path, capsys):
+    source = tmp_path / "empty"
+    source.mkdir()
+    (source / "LICENSE").write_bytes(b"x")
+    by_hand.picks.write_text(
+        f'[[model]]\nname = "acme/empty"\nsource = "import"\npath = "{source.as_posix()}"\n'
+        f'license = "mit"\nwhy = "w"\n\n[[model]]\nname = "acme/second"\nrevision = "{COMMIT}"\nwhy = "w"\n',
+        encoding="utf-8")
+    assert by_hand("sync") == 1
+    assert list(vault.read_manifest(by_hand.root)["models"]) == ["acme/second"]
+    assert "no safetensors or GGUF weights" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("where", ["after sync", "at the card"])
+def test_cli_vault_add_ctrl_c_after_storing_does_not_say_rerun(by_hand, monkeypatch, capsys, where):
+    answer(monkeypatch, True)
+    real = vault.sync
+
+    def stop(*args, **kwargs):
+        if where == "after sync":
+            real(*args, **kwargs)
+        raise KeyboardInterrupt
+    monkeypatch.setattr(*((vault, "sync") if where == "after sync" else (cli, "_write_card")), stop)
+    assert by_hand(*ADD) == 1
+    out = capsys.readouterr().out
+    assert "are stored" in out and "by hand" in out
+    assert "vault sync --only" not in out and "No model card was written" not in out
+
+
+# models, serve, up and chat. Every process, port and server is faked: nothing is started.
+
+LLAMA_UP = 1234
+
+
+class Machine:
+    """What `up`, `serve` and `chat` see of the PC."""
+
+    def __init__(self, monkeypatch, *, ports=(), running=(), served=("vault/gemma-4-e4b@general",), answer="n"):
+        self.ports, self.running, self.served = set(ports), running, served
+        self.windows, self.commands, self.asked, self.opened = [], [], [], []
+        monkeypatch.setattr(cli, "port_answers", lambda port: port in self.ports)
+        monkeypatch.setattr(cli.httpx, "get", self.get)
+        monkeypatch.setattr("builtins.input", lambda prompt="": self.asked.append(prompt) or answer)
+        monkeypatch.setattr(cli.subprocess, "run", self.run)
+        monkeypatch.setattr(cli, "start_in_new_window", self.window)
+        monkeypatch.setattr(cli.webbrowser, "open", lambda url: self.opened.append(url) or True)
+        monkeypatch.setattr(cli, "not_ready", lambda name, settings: "")
+        monkeypatch.setattr(cli, "has_mcp", lambda: True)
+        monkeypatch.setattr(cli.time, "sleep", lambda s: None)
+        monkeypatch.delenv("OPENWEBUI_API_KEY", raising=False)
+
+    def get(self, url, **kwargs):
+        if url.endswith("/running"):
+            if self.running is None:
+                return httpx.Response(200, text="?")
+            return httpx.Response(200, json={"running": [{"model": m, "state": "ready"} for m in self.running]})
+        if url.endswith("/v1/models"):
+            return httpx.Response(200, json={"data": [{"id": m} for m in self.served]})
+        return httpx.Response(200, json={"status": True})
+
+    def run(self, command, **kwargs):
+        self.commands.append(command)
+        return SimpleNamespace(returncode=0)
+
+    def window(self, command):
+        self.windows.append(command)
+        if command[-1] == "serve":
+            self.ports.add(LLAMA_UP)
+        return SimpleNamespace(poll=lambda: None)
+
+    def started(self):
+        return [" ".join(c[c.index("assistant") + 3:]) for c in self.windows]   # after -m assistant --config X
+
+
+@pytest.fixture
+def project(tmp_path, monkeypatch):
+    """A small project folder: one card stored in the vault, one not, and three agents."""
+    root = tmp_path / "project"
+    for folder in ("model_cards", "agents/prompts", "agents/rules", "services/llama-swap", "scripts"):
+        (root / folder).mkdir(parents=True)
+    for card_id in ("small", "absent"):
+        (root / "model_cards" / f"{card_id}.toml").write_text(
+            f'id = "{card_id}"\nvault = "me/{card_id}"\nfile = "m.gguf"\ncontext = 4096\n'
+            "[modes.general]\nthinking = false\n", encoding="utf-8")
+    (root / "agents" / "rules" / "core.md").write_text("Rules.", encoding="utf-8")
+    (root / "agents" / "prompts" / "p.md").write_text("Prompt.", encoding="utf-8")
+    for name, front_end in (("chat", "chat"), ("coder", "opencode")):
+        (root / "agents" / f"{name}.toml").write_text(
+            f'name = "{name}"\nfront_end = "{front_end}"\nmodel = "small"\nmode = "general"\n'
+            'prompt = "agents/prompts/p.md"\ntools = ["codex"]\n', encoding="utf-8")
+    (root / "services" / "llama-swap" / "config.yaml").write_bytes(b"models:\r\n\r\ngroups:\r\n")
+    vault_dir = tmp_path / "vault"
+    vault_dir.mkdir()
+    vault.write_manifest(vault_dir, {"models": {"me/small": {"files": {"m.gguf": {"bytes": 2_500_000_000}}}}})
+    config = tmp_path / "assistant.toml"
+    config.write_text(CONFIG.format(runs=(tmp_path / "runs").as_posix()).replace(
+        "[assistant]", f'[assistant]\nvault_dir = "{vault_dir.as_posix()}"'), encoding="utf-8")
+    monkeypatch.setattr(cli, "REPO_ROOT", root)
+    return SimpleNamespace(root=root, vault=vault_dir, run=lambda *a: cli.main(["--config", str(config), *a]))
+
+
+def test_models_lists_each_card(project, capsys):
+    assert project.run("models") == 0
+    lines = capsys.readouterr().out.splitlines()
+    small = next(line for line in lines if line.startswith("small"))
+    assert all(part in small for part in ("general", "yes", "2.50 GB", "chat, coder"))
+    assert " no " in next(line for line in lines if line.startswith("absent"))
+
+
+def test_models_and_serve_agree_on_a_file_stored_in_another_case(project, monkeypatch, capsys):
+    vault.write_manifest(project.vault, {"models": {"Me/Small": {"files": {"M.gguf": {"bytes": 2_500_000_000}}}}})
+    assert project.run("models") == 0
+    small = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("small"))
+    assert " yes " in small and "2.50 GB" in small
+    Machine(monkeypatch)
+    assert project.run("serve") == 0
+    generated = project.root / "services" / "llama-swap" / "config.generated.yaml"
+    assert "/Me/Small/M.gguf" in generated.read_text(encoding="utf-8")
+
+
+def test_models_shows_the_size_of_an_entry_that_lacks_the_cards_file(project, capsys):
+    vault.write_manifest(project.vault, {"models": {"me/small": {"files": {"other.gguf": {"bytes": 1_000_000_000}}}}})
+    assert project.run("models") == 0
+    small = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("small"))
+    assert " no " in small and "1.00 GB" in small
+
+
+def test_serve_writes_the_config_and_runs_the_start_script(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch)
+    assert project.run("serve") == 0
+    generated = project.root / "services" / "llama-swap" / "config.generated.yaml"
+    assert generated.read_bytes().startswith(b"models:\r\n\r\n")          # the bench part, byte for byte
+    [command] = pc.commands
+    assert command[:4] == ["powershell", "-ExecutionPolicy", "Bypass", "-File"]
+    assert command[-2:] == ["-Config", str(generated)]
+    out = capsys.readouterr().out
+    assert "vault/small@general" in out and "absent" in out and "not in the vault" in out
+
+
+def test_serve_stops_when_port_1234_already_answers(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+    assert project.run("serve") == 1
+    assert not pc.commands and "already answers" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", ["serve", "up"])
+def test_nothing_is_started_when_no_vault_model_can_be_served(project, monkeypatch, capsys, command):
+    pc = Machine(monkeypatch)
+    vault.write_manifest(project.vault, {"models": {}})
+    assert project.run(command) == 1
+    assert not pc.commands and not pc.windows
+    assert "assistant vault add" in capsys.readouterr().out
+
+
+def test_serve_without_powershell_says_so(project, monkeypatch, capsys):
+    Machine(monkeypatch)
+
+    def missing(*args, **kwargs):
+        raise FileNotFoundError("powershell")
+    monkeypatch.setattr(cli.subprocess, "run", missing)
+    assert project.run("serve") == 1
+    assert "PowerShell" in capsys.readouterr().out
+
+
+def test_up_asks_when_bench_model_loaded(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP], running=["gemma-4-e4b-qat"], answer="n")
+    assert project.run("up") != 0
+    assert len(pc.asked) == 1 and "[y/N]" in pc.asked[0]
+    assert not pc.commands and not pc.windows
+    assert "gemma-4-e4b-qat" in capsys.readouterr().out
+
+
+def test_up_asks_when_it_cannot_tell_what_is_loaded(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP], running=None, answer="")
+    assert project.run("up") == 1
+    assert len(pc.asked) == 1 and not pc.commands
+    assert "Could not tell" in capsys.readouterr().out
+
+
+def test_up_says_restart_when_the_bench_config_is_running(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP], served=["gemma-4-e4b-qat"])
+    assert project.run("up") == 1
+    assert not pc.asked and not pc.commands
+    assert "bench config" in capsys.readouterr().out
+
+
+def test_up_goes_on_after_a_yes(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP], running=["qwen3.5-9b"], answer="y")
+    assert project.run("up") == 0
+    assert pc.commands == [["docker", "compose", "--profile", "chat", "up", "-d"]]
+    assert pc.started() == ["tools serve codex", "tools serve offline-docs"]
+    out = capsys.readouterr().out
+    assert "Open Docker Desktop first" in out and "OPENWEBUI_API_KEY" in out
+
+
+def test_up_starts_serve_and_skips_tool_servers_that_answer(project, monkeypatch):
+    pc = Machine(monkeypatch, ports=[8771])
+    assert project.run("up") == 0
+    assert pc.started() == ["serve", "tools serve offline-docs"]
+    assert pc.windows[0][:3] == [sys.executable, "-m", "assistant"]
+
+
+def test_up_starts_web_search_only_for_a_public_opencode_profile(project, monkeypatch):
+    def add(name, front_end):
+        (project.root / "agents" / f"{name}.toml").write_text(
+            f'name = "{name}"\nfront_end = "{front_end}"\nmodel = "small"\nmode = "general"\n'
+            'prompt = "agents/prompts/p.md"\nprivacy = "public"\ntools = ["web-search"]\n', encoding="utf-8")
+    add("webchat", "chat")
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+    assert project.run("up") == 0 and "tools serve web-search" not in pc.started()
+    add("webcoder", "opencode")
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+    assert project.run("up") == 0 and "tools serve web-search" in pc.started()
+
+
+def test_up_stops_when_docker_is_missing_or_not_started(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+
+    def missing(*args, **kwargs):
+        raise FileNotFoundError("docker")
+    monkeypatch.setattr(cli.subprocess, "run", missing)
+    assert project.run("up") == 1
+    monkeypatch.setattr(cli.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1))
+    assert project.run("up") == 1
+    out = capsys.readouterr().out
+    assert "docker was not found" in out and "Is Docker Desktop open" in out and not pc.windows
+
+
+def test_up_stops_when_the_serve_window_closes(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch)
+    monkeypatch.setattr(cli, "start_in_new_window", lambda command: SimpleNamespace(poll=lambda: 1))
+    assert project.run("up") == 1
+    assert not pc.commands and "python -m assistant serve" in capsys.readouterr().out
+
+
+def test_up_names_a_tool_server_that_cannot_start(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch, ports=[LLAMA_UP])
+    monkeypatch.setattr(cli, "not_ready", lambda name, settings: "no index yet" if name == "codex" else "")
+    assert project.run("up") == 1
+    assert pc.started() == ["tools serve offline-docs"] and "no index yet" in capsys.readouterr().out
+
+
+def test_up_syncs_the_presets_when_the_key_is_set(project, monkeypatch, capsys):
+    Machine(monkeypatch, ports=[LLAMA_UP])
+    seen = []
+    monkeypatch.setenv("OPENWEBUI_API_KEY", "sk-test")
+    monkeypatch.setattr(cli.webui, "sync_presets",
+                        lambda url, key, profiles, client: seen.append((url, key)) or ["created agent-chat"])
+    assert project.run("up") == 0
+    assert seen == [("http://127.0.0.1:3000", "sk-test")]
+    out = capsys.readouterr().out
+    assert "created agent-chat" in out and "sk-test" not in out
+
+
+def test_chat_opens_the_preset_and_sync_needs_the_key(project, monkeypatch, capsys):
+    pc = Machine(monkeypatch)
+    assert project.run("chat", "chat") == 0
+    assert pc.opened == ["http://127.0.0.1:3000/?model=agent-chat"]
+    assert project.run("chat", "coder") == 1 and project.run("chat", "sync") == 1
+    assert len(pc.opened) == 1 and "OPENWEBUI_API_KEY" in capsys.readouterr().out
+
+
+def test_new_window_uses_an_argument_list_in_the_repo(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(cli.subprocess, "Popen", lambda args, **kwargs: seen.update(args=args, **kwargs))
+    cli.start_in_new_window(["x", "y"])
+    assert seen["args"] == ["x", "y"] and seen["cwd"] == cli.REPO_ROOT and "shell" not in seen
+    assert seen["creationflags"] == getattr(cli.subprocess, "CREATE_NEW_CONSOLE", 0)

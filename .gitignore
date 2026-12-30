@@ -30,6 +30,9 @@ data/raw/
 # Written by scripts/start_llama_swap.ps1 (holds a local path)
 services/llama-swap/qwen_draft_args.json
 
+# Written by assistant/swapgen.py (holds the local vault path)
+services/llama-swap/config.generated.yaml
+
 # Editors and OS
 .idea/
 .vscode/

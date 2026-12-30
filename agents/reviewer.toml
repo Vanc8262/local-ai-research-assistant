@@ -1,0 +1,13 @@
+# Reads code and runs tests. Cannot edit.
+name = "reviewer"
+front_end = "opencode"
+model = "qwen3.5-9b"
+mode = "coding"
+prompt = "agents/prompts/reviewer.md"
+rules = ["core", "review"]
+privacy = "private"
+tools = ["files", "git", "shell"]
+[permissions]
+edit = "deny"
+web = "deny"
+bash = { "*" = "ask", "git status" = "allow", "git diff" = "allow", "git diff --stat" = "allow", "git diff --cached" = "allow", "git log --oneline -20" = "allow", "python -m pytest*" = "ask" }

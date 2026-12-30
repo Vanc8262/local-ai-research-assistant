@@ -31,3 +31,49 @@ services:
       - ${KIWIX_DIR:-D:/kiwix}:/data:ro
     mem_limit: 512m
     restart: unless-stopped
+
+  # The chat page (README, "Chat and code by hand"). Its own profile, so a plain `docker compose up -d`,
+  # as the bench uses it, leaves it out: python -m assistant up
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.14.3
+    container_name: open-webui
+    profiles: ["chat"]
+    ports:
+      - "127.0.0.1:3000:8080"
+    environment:
+      OPENAI_API_BASE_URL: http://host.docker.internal:1234/v1
+      OPENAI_API_KEY: none
+      ENABLE_OLLAMA_API: "false"
+      ANONYMIZED_TELEMETRY: "false"
+      DO_NOT_TRACK: "true"
+      SCARF_NO_ANALYTICS: "true"
+      ENABLE_VERSION_UPDATE_CHECK: "false"
+      ENABLE_COMMUNITY_SHARING: "false"
+      ENABLE_API_KEYS: "true"            # `assistant chat sync` uses one, from OPENWEBUI_API_KEY
+      CORS_ALLOW_ORIGIN: http://127.0.0.1:3000
+      # Open WebUI's own tools, tool and function plugins and automations can run model-written code on the
+      # server, so all are off. Not ENABLE_PLUGINS: that would turn the tool servers below off too.
+      # file_context puts an attached document's text in the prompt; without it the model never sees it.
+      DEFAULT_MODEL_METADATA: '{"capabilities":{"builtin_tools":false,"file_context":true}}'
+      ENABLE_TOOLS: "false"
+      ENABLE_FUNCTIONS: "false"
+      ENABLE_AUTOMATIONS: "false"
+      # Attached files are embedded by llama-swap. Open WebUI's own embedder would be downloaded and loaded
+      # here, under the 1 GB limit. The model name is swapgen.EMBED_ID.
+      # These names win over the RAG_ ones, which the image may set.
+      EMBEDDING_ENGINE: openai
+      EMBEDDING_MODEL: vault/tools-embed
+      # WEBUI_SECRET_KEY is left unset on purpose: the image makes a random one. A fixed default in this
+      # file would let anyone who read it forge a login.
+      # The codex and offline-docs tool servers. Never web-search: a connection here is open to every
+      # chat, private ones too. Open WebUI reads this on its first start and keeps it in its database.
+      TOOL_SERVER_CONNECTIONS: '[{"type":"mcp","url":"http://host.docker.internal:8771/mcp","path":"","auth_type":"none","key":"","config":{"enable":true,"access_grants":[{"principal_type":"user","principal_id":"*","permission":"read"}]},"info":{"id":"codex","name":"Codex","description":"Papers and books on this PC"}},{"type":"mcp","url":"http://host.docker.internal:8772/mcp","path":"","auth_type":"none","key":"","config":{"enable":true,"access_grants":[{"principal_type":"user","principal_id":"*","permission":"read"}]},"info":{"id":"offline-docs","name":"Offline docs","description":"Wikipedia and manuals on this PC"}}]'
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - open-webui:/app/backend/data
+    mem_limit: 1g
+    restart: "no"
+
+volumes:
+  open-webui: {}

@@ -1,0 +1,52 @@
+# Qwen3.5 9B. Where the values come from:
+#   vault, file    the Q4_K_M the bench runs (README, "Stage 0 results")
+#   context        32768, as the bench serves it on this PC. Qwen advises 128K or more; that does not fit here.
+#   general        Qwen model card (non-thinking); the mode the bench found reliable (assistant.toml)
+#   coding         the same measured non-thinking values: at 32K Qwen's thinking can loop
+#   think-general  Qwen model card (thinking, general)
+#   think-coding   Qwen model card (thinking, coding)
+#   repeat_last_n  assistant.toml, for the non-thinking modes
+#   min_p          0.0 in every mode, as assistant.toml sends it: llama-server's own default is not 0
+# https://huggingface.co/Qwen/Qwen3.5-9B
+id = "qwen3.5-9b"
+vault = "lmstudio-community/Qwen3.5-9B-GGUF"
+file = "Qwen3.5-9B-Q4_K_M.gguf"
+context = 32768
+# No draft model: the MTP draft (Qwen3.5-9B-MTP-ONLY-Q4_K_M.gguf) is stored under a different
+# vault name, and draft only takes a file in the same vault folder.
+draft = ""
+extra_flags = ""
+
+[modes.general]
+thinking = false
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+min_p = 0.0
+presence_penalty = 1.5
+repeat_last_n = 1024
+
+[modes.coding]
+thinking = false
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+min_p = 0.0
+presence_penalty = 1.5
+repeat_last_n = 1024
+
+[modes.think-general]
+thinking = true
+temperature = 1.0
+top_p = 0.95
+top_k = 20
+min_p = 0.0
+presence_penalty = 1.5
+
+[modes.think-coding]
+thinking = true
+temperature = 0.6
+top_p = 0.95
+top_k = 20
+min_p = 0.0
+presence_penalty = 0.0

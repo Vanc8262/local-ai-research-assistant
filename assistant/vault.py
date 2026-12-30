@@ -8,6 +8,7 @@ exact commit, or a local import), its license, and every file's size and SHA-256
 Only the models picked in vault.toml go in. Picking is a decision made after
 benchmarking, so the vault never adds a model on its own: `vault plan` shows what
 the picks would change and `vault sync` stores exactly those picks, nothing else.
+`vault add` and `vault import` write a pick only after a typed yes at the keyboard.
 
 Rules the vault enforces:
 - Weights are safetensors or GGUF only. Pickle-based formats (.bin, .pt, .pth,
@@ -31,7 +32,11 @@ import re
 import shutil
 import stat
 import struct
+import sys
+import tempfile
 import tomllib
+import unicodedata
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -55,6 +60,10 @@ TEMPLATE_RED_FLAGS = re.compile(
 
 class VaultError(ValueError):
     """Something the vault refuses to store or cannot do."""
+
+
+class NoWeights(VaultError):
+    """A folder to import that yields no weight file."""
 
 
 @dataclass
@@ -233,35 +242,15 @@ def add(vault_dir: str | Path, repo: str, log: RunLog, *, revision: str = "main"
     """
     vault_dir = Path(vault_dir)
     target = model_dir(vault_dir, repo)
-    headers = {"User-Agent": USER_AGENT}
-    if os.environ.get("HF_TOKEN"):
-        headers["Authorization"] = f"Bearer {os.environ['HF_TOKEN']}"   # gated repos only
-    client = httpx.Client(headers=headers, follow_redirects=True, transport=transport,
-                          timeout=httpx.Timeout(300.0, connect=20.0))
+    client = _client(transport)
     try:
         info = _repo_info(client, repo, revision)
         commit = info["sha"]
         if COMMIT_RE.match(revision) and commit != revision:
             raise VaultError(f"{repo}: asked for commit {revision[:12]}, Hugging Face returned {commit[:12]}")
         license_ = _license_of(info)
-        result = AddResult(name=repo, revision=commit, license=license_)
-        files = []
-        for sibling in info.get("siblings", []):
-            name = sibling["rfilename"]
-            kind = classify(name)
-            if kind == "refused":
-                result.files.append(FileCheck(name, "not_allowed", "pickle, code or unknown file type; not downloaded"))
-                continue
-            if include and kind == "weight" and not any(fnmatch.fnmatch(name, g) for g in include):
-                result.files.append(FileCheck(name, "skipped"))
-                continue
-            if PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts:
-                result.files.append(FileCheck(name, "refused", "path escapes the model folder"))
-                continue
-            files.append(sibling)
-        if not any(classify(s["rfilename"]) == "weight" for s in files):
-            raise VaultError(f"{repo}@{commit[:12]}: no safetensors or GGUF weights to download"
-                             + (" (check include)" if include else ""))
+        files, left_out = _select_files(info, repo, commit, include)
+        result = AddResult(name=repo, revision=commit, license=license_, files=left_out)
         manifest = read_manifest(vault_dir)
         entry = {"source": "huggingface", "repo": repo, "revision": commit, "license": license_,
                  "added_at": _now(), "files": {}}
@@ -279,6 +268,130 @@ def add(vault_dir: str | Path, repo: str, log: RunLog, *, revision: str = "main"
         return result
     finally:
         client.close()
+
+
+def _client(transport=None) -> httpx.Client:
+    headers = {"User-Agent": USER_AGENT}
+    if os.environ.get("HF_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['HF_TOKEN']}"   # gated repos only
+    return httpx.Client(headers=headers, follow_redirects=True, transport=transport,
+                        timeout=httpx.Timeout(300.0, connect=20.0))
+
+
+def _select_files(info: dict, repo: str, commit: str, include: list[str] | None) -> tuple[list[dict], list[FileCheck]]:
+    """(the files of a repo that `add` downloads, what it leaves out and why)."""
+    files, left_out = [], []
+    for sibling in info.get("siblings", []):
+        name = sibling["rfilename"]
+        kind = classify(name)
+        if kind == "refused":
+            left_out.append(FileCheck(name, "not_allowed", "pickle, code or unknown file type; not downloaded"))
+        elif not name.isprintable():
+            left_out.append(FileCheck(name, "not_allowed", "control character in the file name; not downloaded"))
+        elif include and kind == "weight" and not any(fnmatch.fnmatch(name, g) for g in include):
+            left_out.append(FileCheck(name, "skipped"))
+        elif PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts:
+            left_out.append(FileCheck(name, "refused", "path escapes the model folder"))
+        else:
+            files.append(sibling)
+    if not any(classify(s["rfilename"]) == "weight" for s in files):
+        raise VaultError(f"{repo}@{commit[:12]}: no safetensors or GGUF weights to download"
+                         + (" (check include)" if include else ""))
+    return files, left_out
+
+
+@dataclass
+class Preview:
+    """What a pick would store, shown before the yes."""
+    revision: str
+    license: str
+    files: list[tuple[str, int]]        # (path, bytes)
+    hashes: dict[str, str]              # path -> SHA-256, where Hugging Face publishes one
+
+
+def preview_repo(repo: str, revision: str = "", include: list[str] | None = None, *, transport=None) -> Preview:
+    """The commit, license and files `add` would store. Downloads nothing."""
+    client = _client(transport)
+    try:
+        info = _repo_info(client, repo, revision or "main")
+    finally:
+        client.close()
+    commit = str(info.get("sha", ""))
+    if not COMMIT_RE.fullmatch(commit):
+        raise VaultError(f"{repo}: Hugging Face did not return a commit hash")
+    if COMMIT_RE.match(revision) and commit != revision:
+        raise VaultError(f"{repo}: asked for commit {revision[:12]}, Hugging Face returned {commit[:12]}")
+    files, _ = _select_files(info, repo, commit, include)
+    return Preview(commit, _license_of(info),
+                   [(s["rfilename"], s.get("size") or (s.get("lfs") or {}).get("size") or 0) for s in files],
+                   {s["rfilename"]: s["lfs"]["sha256"] for s in files if (s.get("lfs") or {}).get("sha256")})
+
+
+def preview_folder(source: str | Path) -> list[tuple[str, int]]:
+    """(path, bytes) of the files `import_local` would take from a folder."""
+    source = Path(source)
+    if not source.is_dir():
+        raise VaultError(f"{source} is not a folder")
+    return [(rel, path.stat().st_size) for rel, path in _select_folder(source)[0]]
+
+
+def _select_folder(source: Path) -> tuple[list[tuple[str, Path]], list[FileCheck]]:
+    """((name, path) of the files `import_local` takes from a folder, what it leaves there and why)."""
+    files, left_out = [], []
+    for path in sorted(p for p in source.rglob("*") if p.is_file()):
+        rel = path.relative_to(source).as_posix()
+        if classify(rel) == "refused":
+            left_out.append(FileCheck(rel, "not_allowed", "pickle, code or unknown file type; left where it is"))
+        else:
+            files.append((rel, path))
+    if not any(classify(rel) == "weight" for rel, _ in files):
+        raise NoWeights(f"{source}: no safetensors or GGUF weights to import")
+    return files, left_out
+
+
+def spelled(name: str, names: Iterable[str]) -> str:
+    """`name` as `names` spells it, or "" if it is not there. Case does not matter, as on Windows, but
+    an exact match comes first."""
+    names = sorted(names)
+    return name if name in names else next((n for n in names if n.casefold() == name.casefold()), "")
+
+
+def stored_as(vault_dir: str | Path, name: str, files: list[tuple[str, int]], *, revision: str = "",
+              hash_of: Callable[[str], str] = lambda path: "") -> str:
+    """The name the vault already stores exactly these files under, or "" if it has no such model.
+
+    `sync` skips a stored model, so a pick that differs from it would be recorded and never
+    downloaded. That is a VaultError here. `revision` is "" for an import, which has no commit;
+    a size of 0 or an empty hash means it is not known.
+    """
+    models = read_manifest(vault_dir)["models"]
+    key = spelled(name, models)
+    if not key:
+        return ""
+    entry = models[key]
+    stored = {path.casefold(): record for path, record in entry["files"].items()}
+    new = {path.casefold(): (path, size) for path, size in files}
+    same = set(stored) == set(new) and (not revision or entry.get("revision") == revision)
+    for folded, (path, size) in new.items() if same else ():
+        record = stored[folded]
+        if size and size != record["bytes"]:
+            same = False
+            break
+        digest = hash_of(path)
+        if digest and digest != record["sha256"]:
+            same = False
+            break
+    if same:
+        return key
+    now = [f"commit {entry['revision']}" if entry.get("revision") else "imported from a folder"]
+    now += [f"  {record['bytes'] / 1e9:>7.2f} GB  {path}" for path, record in sorted(entry["files"].items())]
+    raise VaultError("\n".join([f"{key} is already in the vault with other files or another commit, and the vault "
+                                "keeps one entry per repo. Stored now:", *now]))
+
+
+def printable(text: object) -> str:
+    """Text from a model repo or folder, safe to show on a terminal."""
+    return "".join(c for c in str(text) if c.isprintable())
 
 
 def _repo_info(client: httpx.Client, repo: str, revision: str) -> dict:
@@ -349,14 +462,11 @@ def import_local(vault_dir: str | Path, source: str | Path, name: str, log: RunL
     if not source.is_dir():
         raise VaultError(f"{source} is not a folder")
     target = model_dir(vault_dir, name)
-    result = AddResult(name=name, license=license_)
+    files, left_out = _select_folder(source)
+    result = AddResult(name=name, license=license_, files=left_out)
     entry = {"source": "import", "origin": origin or str(source), "license": license_,
              "added_at": _now(), "files": {}}
-    for path in sorted(p for p in source.rglob("*") if p.is_file()):
-        rel = path.relative_to(source).as_posix()
-        if classify(rel) == "refused":
-            result.files.append(FileCheck(rel, "not_allowed", "pickle, code or unknown file type; left where it is"))
-            continue
+    for rel, path in files:
         problem = scan_file(path)
         if problem:
             result.files.append(FileCheck(rel, "refused", problem))
@@ -373,7 +483,7 @@ def import_local(vault_dir: str | Path, source: str | Path, name: str, log: RunL
         log.step("vault", action="import", model=name, file=rel, outcome="imported",
                  bytes=dest.stat().st_size, sha256=digest)
     if not any(classify(f.path) == "weight" and f.outcome == "imported" for f in result.files):
-        raise VaultError(f"{source}: no safetensors or GGUF weights to import")
+        raise NoWeights(f"{source}: no safetensors or GGUF weights to import")
     if result.ok:
         manifest = read_manifest(vault_dir)
         manifest["models"][name] = entry
@@ -456,6 +566,92 @@ def load_picks(path: str | Path) -> list[Pick]:
     return picks
 
 
+def check_not_picked(picks_path: str | Path, name: str) -> None:
+    """VaultError if `name` is already picked, or the picks file cannot be read."""
+    try:
+        picks = load_picks(picks_path)
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError, TypeError) as exc:
+        raise VaultError(f"{picks_path} cannot be read ({exc})") from None
+    # Case is ignored because Windows would put both spellings in the same folder.
+    if name.casefold() in {p.name.casefold() for p in picks}:
+        raise VaultError(f"{name} is already picked in {picks_path}")
+
+
+def pick_block(pick: Pick) -> str:
+    """The [[model]] lines for a pick added by hand. VaultError for control characters."""
+    def string(value: str) -> str:
+        if any(unicodedata.category(c) in ("Cc", "Cs", "Zl", "Zp") for c in value):
+            raise VaultError(f"a value holds a control character or line break: {value!r}")
+        # A JSON string is then a valid TOML basic string.
+        return json.dumps(value, ensure_ascii=False)
+
+    lines = [f"# added by hand {datetime.now(timezone.utc):%Y-%m-%d}", "[[model]]", f"name = {string(pick.name)}"]
+    if pick.source != "huggingface":
+        lines.append(f"source = {string(pick.source)}")
+    if pick.revision:
+        lines.append(f"revision = {string(pick.revision)}")
+    if pick.include:
+        lines.append(f"include = [{', '.join(map(string, pick.include))}]")
+    if pick.path:
+        lines.append(f"path = {string(pick.path)}")
+    if pick.license:
+        lines.append(f"license = {string(pick.license)}")
+    lines.append(f"why = {string(pick.why)}")
+    return "\n".join(lines) + "\n"
+
+
+def append_pick(picks_path: Path, pick: Pick) -> None:
+    """Add a pick to vault.toml, keeping every byte already there. The new file replaces
+    the old one in one step, and only after it loads."""
+    picks_path = Path(picks_path).resolve()
+    check_not_picked(picks_path, pick.name)
+    before = picks_path.read_bytes()
+    newline = "\r\n" if b"\r\n" in before else "\n"
+    gap = ""
+    if before:
+        gap = newline if before.endswith(b"\n") else newline * 2
+    after = before + (gap + pick_block(pick).replace("\n", newline)).encode("utf-8")
+    handle, temp_name = tempfile.mkstemp(dir=picks_path.parent, prefix=picks_path.name, suffix=".part")
+    temp = Path(temp_name)
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(after)
+        try:
+            loaded = load_picks(temp)
+        except (ValueError, TypeError) as exc:      # TOMLDecodeError is a ValueError
+            raise VaultError(f"{picks_path} would not load with this pick, so it was not changed ({exc})") from None
+        if loaded[-1] != pick:
+            raise VaultError(f"{picks_path} would not load this pick as given, so it was not changed")
+        shutil.copymode(picks_path, temp)
+        temp.replace(picks_path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def confirm_pick(summary: str, *, stdin=sys.stdin, ask=input, stdout=None) -> bool:
+    """Show what would be added and take a typed yes. Only a person at the keyboard can pick,
+    and only one who can see the question."""
+    stdout = sys.stdout if stdout is None else stdout
+    print(summary, file=stdout)
+    if stdin is None or not stdin.isatty():
+        print("vault add needs you at the keyboard", file=stdout)
+        return False
+    if stdout is None or not stdout.isatty():
+        # On stderr, because stdout goes somewhere the person is not looking.
+        print("vault add needs you at the keyboard, with its output on the screen", file=sys.stderr)
+        return False
+    try:
+        return ask("Add this pick to vault.toml and download it? [y/N] ").strip().lower() in {"y", "yes"}
+    except EOFError:
+        return False
+
+
+def card_slug(repo: str) -> str:
+    """A model card id from <publisher>/<repo>, or "" if the repo part has nothing usable."""
+    name = repo.partition("/")[2].lower().removesuffix("-gguf")
+    return re.sub(r"[^a-z0-9.\-]", "-", name).lstrip(".-")[:48]
+
+
 def plan(vault_dir: str | Path, picks: list[Pick]) -> list[tuple[str, str]]:
     """(name, state) for every pick and every stored model.
 
@@ -479,8 +675,10 @@ def plan(vault_dir: str | Path, picks: list[Pick]) -> list[tuple[str, str]]:
 
 
 def sync(vault_dir: str | Path, picks: list[Pick], log: RunLog, *, only: list[str] | None = None,
-         transport=None) -> list[AddResult]:
-    """Store each pick that is not in the vault yet. Never removes anything."""
+         transport=None, on_stored: Callable[[str], None] | None = None) -> list[AddResult]:
+    """Store each pick that is not in the vault yet. Never removes anything.
+
+    `on_stored` gets each name as soon as it is stored, so a later pick that fails does not skip it."""
     unknown = set(only or ()) - {p.name for p in picks}
     if unknown:
         raise VaultError(f"not picked in vault.toml: {', '.join(sorted(unknown))}")
@@ -493,10 +691,17 @@ def sync(vault_dir: str | Path, picks: list[Pick], log: RunLog, *, only: list[st
             result = add(vault_dir, pick.name, log, revision=pick.revision, include=pick.include or None,
                          transport=transport)
         else:
-            result = import_local(vault_dir, pick.path, pick.name, log, license_=pick.license)
+            try:
+                result = import_local(vault_dir, pick.path, pick.name, log, license_=pick.license)
+            except NoWeights as exc:     # a failed pick, so the ones after it are still stored
+                log.step("vault", action="import", model=pick.name, outcome="refused", detail=str(exc))
+                result = AddResult(name=pick.name, license=pick.license,
+                                   files=[FileCheck(pick.path, "refused", str(exc))])
         if result.ok:
             manifest = read_manifest(vault_dir)
             manifest["models"][pick.name]["why"] = pick.why
             write_manifest(vault_dir, manifest)
+            if on_stored:
+                on_stored(pick.name)
         results.append(result)
     return results
