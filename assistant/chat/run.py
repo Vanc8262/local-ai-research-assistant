@@ -208,7 +208,9 @@ def _errors_without_text(stop: asyncio.Event) -> Iterator[None]:
 
 @contextmanager
 def _set_on_signal(stop: asyncio.Event) -> Iterator[None]:
-    """Ctrl+C only asks to stop, also when pressed again, so the model never stays on the graphics card."""
+    """Ctrl+C only asks to stop, also when pressed again, so the model never stays on the graphics card. So does
+    Ctrl+Break (SIGBREAK). Closing the console window raises SIGBREAK too, but Windows can end us before we are
+    done: then the job in server.py ends the model server, and the next start tidies the rest."""
     loop = asyncio.get_running_loop()
     names = [name for name in ("SIGINT", "SIGTERM", "SIGBREAK") if hasattr(signal, name)]
     before = {name: signal.signal(getattr(signal, name), lambda *_: loop.call_soon_threadsafe(stop.set))

@@ -1,7 +1,7 @@
 /* One function per API route. Every failure is an ApiError whose message can be shown as it is. */
 import { keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { Chat, Device, Message, OpenChat, Status } from "./types";
+import type { Chat, Message, OpenChat, Status } from "./types";
 
 export class ApiError extends Error {
   constructor(readonly code: string, message: string, readonly status: number) {
@@ -77,7 +77,8 @@ export const deleteChat = (id: string) => request<{ message: string } | null>("D
 /** `request_id` is made once per press, so the same send tried twice makes one reply. */
 export type Ask = { model: string; think: boolean; request_id: string };
 
-export const sendMessage = (chatId: string, ask: Ask & { text: string; parent_id: string | null }) =>
+/** With `follow` the app refuses it when something comes after the parent already: this page is out of date. */
+export const sendMessage = (chatId: string, ask: Ask & { text: string; parent_id: string | null; follow: boolean }) =>
   request<{ user: Message; reply: Message }>("POST", `${chatPath(chatId)}/messages`, ask);
 export const retryMessage = (id: string, ask: Ask) => request<Message>("POST", `${messagePath(id)}/retry`, ask);
 export const stopMessage = (id: string) => request<Message>("POST", `${messagePath(id)}/stop`);
@@ -91,6 +92,3 @@ export const followMessage = (id: string, take: (event: StreamEvent) => void, si
 
 export const loadModel = (id: string) => request<unknown>("POST", `/api/models/${encodeURIComponent(id)}/load`);
 export const freeModel = () => request<unknown>("POST", "/api/models/free");
-
-export const listDevices = () => request<Device[]>("GET", "/api/devices");
-export const removeDevice = (id: string) => request<unknown>("DELETE", `/api/devices/${encodeURIComponent(id)}`);

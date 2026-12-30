@@ -39,11 +39,11 @@ export function Question({ text, at, of, busy, blocked, draft, onStep, onDraft, 
   }
   return (
     <article className="question" aria-label="Your question">
-      <p className="question-text">{text}</p>
-      <div className="actions">
+      <div className="question-line">
+        <p className="question-text">{text}</p>
         <button type="button" className="button" ref={editButton} disabled={busy} onClick={edit}>Edit</button>
-        <Steps kind="Question" at={at} of={of} onStep={onStep} />
       </div>
+      <Steps kind="Question" at={at} of={of} onStep={onStep} />
     </article>
   );
 }

@@ -12,6 +12,7 @@ import json
 import secrets
 import sqlite3
 import statistics
+import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -20,6 +21,7 @@ from pathlib import Path
 VERSION = 1
 NEW_TITLE = "New chat"
 TITLE_LENGTH = 60
+SEEN_S = 60         # how old `last_seen` gets before it is written again
 
 RUNNING = ("waiting", "loading", "reading", "writing")
 FINISHED = ("done", "stopped", "error", "interrupted")
@@ -64,6 +66,9 @@ class Store:
         path = Path(path)
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         self._last_stamp = datetime.min.replace(tzinfo=timezone.utc)
+        # Another number after each change to a chat or a message, but not for each piece of a reply's text. It
+        # starts at the time, so a page that was open across a restart sees another number too.
+        self.revision = time.time_ns() // 1_000_000
         # Still one caller at a time; the check is off because test clients run the loop on another thread.
         self._db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
@@ -88,6 +93,7 @@ class Store:
         chat_id, now = uuid.uuid4().hex, self._now()
         self._db.execute("INSERT INTO chats (id, title, privacy, created_at, updated_at)"
                          " VALUES (?, ?, ?, ?, ?)", (chat_id, NEW_TITLE, "private", now, now))
+        self.revision += 1
         return self.chat_row(chat_id)
 
     def list_chats(self) -> list[dict]:
@@ -113,13 +119,16 @@ class Store:
 
     def rename_chat(self, chat_id: str, title: str) -> None:
         self._db.execute("UPDATE chats SET title = ? WHERE id = ?", (title, chat_id))
+        self.revision += 1
 
     def set_leaf(self, chat_id: str, message_id: str) -> None:
         self._check_in_chat(chat_id, message_id)
         self._db.execute("UPDATE chats SET active_leaf = ? WHERE id = ?", (message_id, chat_id))
+        self.revision += 1
 
     def delete_chat(self, chat_id: str) -> None:
         self._db.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
+        self.revision += 1
         # The write-ahead log still holds the text: rebuild the file, then empty the log.
         try:
             self._db.execute("VACUUM")
@@ -155,6 +164,11 @@ class Store:
         with self._transaction():
             reply_id = self._insert_reply(old["chat_id"], old["parent_id"], reply, request_id)
         return self._find(reply_id)
+
+    def has_child(self, chat_id: str, message_id: str | None) -> bool:
+        """Whether a question or answer comes after the message, or for None whether the chat has any."""
+        return self._db.execute("SELECT 1 FROM messages WHERE chat_id = ? AND parent_id IS ?",
+                                (chat_id, message_id)).fetchone() is not None
 
     def by_request(self, request_id: str) -> dict | None:
         row = self._db.execute("SELECT * FROM messages WHERE request_id = ?", (request_id,)).fetchone()
@@ -192,6 +206,7 @@ class Store:
                              (message_id, seq, kind, json.dumps(data)))
             if kind == "state":
                 self._db.execute("UPDATE messages SET state = ? WHERE id = ?", (data["state"], message_id))
+                self.revision += 1
         return seq
 
     def events_after(self, message_id: str, seq: int) -> list[dict]:
@@ -214,6 +229,7 @@ class Store:
         with self._transaction():
             self._db.execute(f"UPDATE messages SET {sets} WHERE id = ?", (*values.values(), message_id))
             self._db.execute("DELETE FROM events WHERE message_id = ?", (message_id,))
+        self.revision += 1
         return self._find(message_id)
 
     # Timings and the call log
@@ -258,7 +274,10 @@ class Store:
 
     def device_for(self, token: str) -> dict | None:
         hashed = _hash(token)
-        self._db.execute("UPDATE devices SET last_seen = ? WHERE token_hash = ?", (self._now(), hashed))
+        now = self._now()
+        before = (datetime.fromisoformat(now) - timedelta(seconds=SEEN_S)).isoformat(timespec="microseconds")
+        self._db.execute("UPDATE devices SET last_seen = ? WHERE token_hash = ?"
+                         " AND (last_seen IS NULL OR last_seen < ?)", (now, hashed, before))
         row = self._db.execute("SELECT id, name, created_at, last_seen FROM devices WHERE token_hash = ?",
                                (hashed,)).fetchone()
         return dict(row) if row else None
@@ -340,6 +359,7 @@ class Store:
         self._db.execute(f"INSERT INTO messages ({', '.join(row)}) VALUES ({marks})", tuple(row.values()))
         self._db.execute("UPDATE chats SET active_leaf = ?, updated_at = ? WHERE id = ?",
                          (message_id, now, chat_id))
+        self.revision += 1
         return message_id
 
 

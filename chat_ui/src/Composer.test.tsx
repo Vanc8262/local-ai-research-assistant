@@ -1,5 +1,5 @@
 import { act, cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, useRef, useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Composer } from "./Composer";
 
@@ -13,7 +13,8 @@ type Props = ComponentProps<typeof Composer>;
 /** Keeps the text, as the page does, which also clears it once it is sent. */
 function Kept(props: Omit<Props, "draft" | "onDraft">) {
   const [draft, setDraft] = useState("");
-  return <Composer {...props} draft={draft} onDraft={setDraft}
+  const field = useRef<HTMLTextAreaElement>(null);
+  return <Composer {...props} box={field} draft={draft} onDraft={setDraft}
     onSend={async (text) => { if (await props.onSend(text)) setDraft(""); }} />;
 }
 
@@ -106,6 +107,16 @@ test("Stop works at once after Enter, and after a second click has had its time"
   again({ answering: true });
   fireEvent.click(screen.getByRole("button", { name: "Stop" }));
   expect(onStop).toHaveBeenCalledTimes(1);
+});
+
+test("Stop pressed with the keyboard moves it to the box, a click or a tap does not", () => {
+  composer({ answering: true });
+  const stop = screen.getByRole("button", { name: "Stop" });
+  stop.focus();
+  fireEvent.click(stop, { detail: 1 });
+  expect(document.activeElement).toBe(stop);
+  fireEvent.click(stop, { detail: 0 }); // as from Enter or Space
+  expect(document.activeElement).toBe(box());
 });
 
 test("Think is a switch, and hidden for a model without it", () => {

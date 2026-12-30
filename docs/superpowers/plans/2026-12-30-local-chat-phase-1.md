@@ -417,7 +417,7 @@ async def test_estimate_starts_from_the_card()     # 16.6 with no loads, then th
 ```
 
 - [ ] **Step 2:** Run `pytest tests/test_chat_engine.py -q`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Each reply is one `asyncio` task. Text is saved and announced in groups of up to 50 ms, saved first. Stop cancels the task, which closes the connection. The reply limit is 4,096 tokens, or 8,192 with Think. Token estimate: the last finished reply's `prompt_tokens + completion_tokens` when it is on this branch, plus new characters / 3; otherwise all characters / 3. Loads that fail or are stopped are not recorded. `prompt.md` is exactly:
+- [ ] **Step 3: Implement.** Each reply is one `asyncio` task. Text is saved and announced in groups of up to 50 ms, saved first. Stop cancels the task, which closes the connection. The reply limit is 4,096 tokens, or 8,192 with Think. Token estimate: the last finished reply's `prompt_tokens + min(completion_tokens, its characters / 3)` when it is on this branch (its reasoning is counted in `completion_tokens` but never sent back), plus new characters / 3; otherwise all characters / 3. Loads that fail or are stopped are not recorded. `prompt.md` is exactly:
 
 ```
 You are a helpful assistant running on the user's own PC.

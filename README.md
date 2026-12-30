@@ -126,7 +126,7 @@ local-ai-research-assistant/
 ├── <a href="scripts/">scripts/</a>            ← PowerShell setup (llama.cpp, models, Kiwix) and one-off probes
 ├── <a href="results/">results/</a>            ← every eval, bench and probe write-up, with manifests
 ├── <a href="docs/">docs/</a>               ← designs and plans (superpowers/), referee rounds, diagrams, images
-├── <a href="tests/">tests/</a>              ← pytest suite, no model or GPU needed
+├── <a href="tests/">tests/</a>              ← pytest suite, no model or GPU needed (the chat page has its own: `npm test` in chat_ui)
 └── <a href="vault.toml">vault.toml</a>          ← the models Van picks to keep (none yet)
 </pre>
 
@@ -403,9 +403,13 @@ powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1     # again a
 python -m assistant app                                # opens the page; Ctrl+C stops it and frees the graphics card
 ```
 
-The page is at http://127.0.0.1:8770, but only for a browser that this command opened once: the link it opens signs that browser in for 400 days. Signing in gives the browser a cookie and gives the page a second key, kept in the page's own storage. The chats open only with both, because browsers send the cookie to every other web page served from 127.0.0.1 too, such as Open WebUI. Running the command again while the chat is open signs in the browser it opens. Only one model fits on the graphics card, so the chat does not load one while the bench's server has a model loaded.
+The page is at http://127.0.0.1:8770, but only for a browser that this command opened once: the link it opens signs that browser in for 400 days. Signing in gives the browser a cookie and gives the page a second key, kept in the page's own storage. The chats open only with both, because browsers send the cookie to every other web page served from 127.0.0.1 too, such as Open WebUI. Running the command again while the chat is open signs in the browser it opens. Only one model fits on the graphics card, so the chat does not load one while the bench's server has a model loaded. Before a benchmark, press "Free the graphics card" or stop the app, and do not chat during the run.
+
+The page turns off the browser's spell checker and writing suggestions, because those can send typed text to Microsoft or Google; browser extensions that read pages are outside its control.
 
 **Your chats** are in `chat.db` in `~\.local-ai-assistant`, and nowhere else. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
+
+**Checks:** `npm test` in `chat_ui` tests the page (after `build_chat_ui.ps1` has installed its packages), and `pytest` tests the rest.
 
 ## Local decisions (option scoring)
 

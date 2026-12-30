@@ -27,6 +27,7 @@ export type Status = {
   last_error: Problem | null;
   gpu: { used_mb: number; total_mb: number } | null;
   idle_s: number;
+  revision: number; // another one after each change to a chat, in whatever window
 };
 
 /** A row of the chat list. */
@@ -78,12 +79,4 @@ export type OpenChat = {
   created_at: string;
   updated_at: string;
   messages: Message[];
-};
-
-export type Device = {
-  id: string;
-  name: string;
-  created_at: string;
-  last_seen: string | null;
-  this_device: boolean;
 };

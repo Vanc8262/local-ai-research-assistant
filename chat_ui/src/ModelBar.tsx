@@ -69,7 +69,7 @@ function ModelCard({ model, status, pressed, onPick }: CardProps) {
   const tone = off ? "muted" : model.state === "off" ? "sky" : "amber";
   return (
     <div className="model-card">
-      <button type="button" className={filled === null ? "model-card-button" : "model-card-button is-filling"}
+      <button type="button" className="model-card-button"
         aria-pressed={pressed} aria-describedby={model.note ? noteId : undefined} title={model.note || undefined}
         disabled={off !== null} onClick={() => onPick(model.id)}>
         <strong className="model-card-name">{model.label}</strong>{" "}
@@ -131,8 +131,10 @@ function Memory({ status, onFree }: { status: Status; onFree: () => void }) {
           <div className="meter-fill" style={{ width: `${percent}%` }} />
         </div>
       )}
-      <span className="muted">Unloads after {count(status.idle_s / 60, "idle minute")}</span>
-      <button type="button" className="button" disabled={!canFree} onClick={onFree}>Free the graphics card</button>
+      <div className="memory-line">
+        <span className="muted">Unloads after {count(status.idle_s / 60, "idle minute")}</span>
+        <button type="button" className="button" disabled={!canFree} onClick={onFree}>Free the graphics card</button>
+      </div>
     </div>
   );
 }

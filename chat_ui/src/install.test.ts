@@ -21,6 +21,16 @@ test("the manifest makes the page installable", () => {
   expect(icons.map((icon: string[]) => icon[1])).toEqual(["192x192", "512x512"]);
 });
 
+test("the browser's own writing tools, which can send text away, are off and no field turns them on", () => {
+  const html = new DOMParser().parseFromString(page, "text/html").documentElement;
+  expect(["spellcheck", "writingsuggestions", "translate"].map((name) => html.getAttribute(name))).toEqual(["false", "false", "no"]);
+  const parts = Object.values(import.meta.glob<string>("./*.tsx", { query: "?raw", import: "default", eager: true }));
+  expect(parts.length).toBeGreaterThan(10);
+  for (const part of parts.filter((text) => !text.includes("vitest"))) {
+    expect(part).not.toMatch(/spellcheck|writingsuggestions|translate=|contenteditable/i);
+  }
+});
+
 test("the page has nothing its security policy blocks", () => {
   const html = new DOMParser().parseFromString(page, "text/html");
   expect(html.querySelectorAll("style, [style], script:not([src])")).toHaveLength(0);

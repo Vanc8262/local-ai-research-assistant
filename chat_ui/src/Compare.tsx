@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import { count } from "./format";
 import { Reply } from "./Reply";
 import { endNote, isRunning } from "./states";
@@ -21,17 +21,20 @@ export function CompareConfirm({ model, onRun, onCancel }: ConfirmProps) {
   );
 }
 
+const START_PX = 120; // of an answer: its model's name and the first lines
+
 type Props = {
   answers: Message[]; // the first one, and the one it is compared with
   labelOf: (model: string | null) => string;
   estimate: number | null;
   busy: boolean;
+  below: RefObject<HTMLElement | null>; // the box, which can cover the end of the page
   onContinue: (message: Message) => void;
   onRetry: (message: Message) => void;
 };
 
 /** Two answers to one question, beside each other, or below each other in a narrow window. */
-export function SideBySide({ answers, labelOf, estimate, busy, onContinue, onRetry }: Props) {
+export function SideBySide({ answers, labelOf, estimate, busy, below, onContinue, onRetry }: Props) {
   const sides = useRef<HTMLDivElement>(null);
   const before = useRef<string[]>([]);
   const ids = answers.map(({ id }) => id);
@@ -41,7 +44,11 @@ export function SideBySide({ answers, labelOf, estimate, busy, onContinue, onRet
     if (added === undefined) return;
     const side = sides.current?.children[ids.indexOf(added)] as HTMLElement | undefined;
     side?.focus({ preventScroll: true });
-    side?.scrollIntoView?.({ block: "start" });
+    // From the question on, if the start of both answers then fits.
+    sides.current?.previousElementSibling?.scrollIntoView?.({ block: "start" });
+    const end = Math.min(window.innerHeight, below.current?.getBoundingClientRect().top ?? Infinity);
+    const lowest = Math.max(...[...sides.current?.children ?? []].map((other) => other.getBoundingClientRect().top));
+    if (lowest + START_PX > end) side?.scrollIntoView?.({ block: "start" });
   }, [ids.join(" ")]);
   return (
     <div className="side-by-side" ref={sides}>

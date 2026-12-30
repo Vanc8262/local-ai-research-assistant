@@ -20,6 +20,7 @@ from starlette.requests import ClientDisconnect, HTTPConnection
 from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from .engine import WENT_WRONG
 from .store import Store
 
 COOKIE = "local_chat"
@@ -31,7 +32,6 @@ START_PATH = "/start"           # needs an unused link instead of the cookie
 LINK_PATH = "/local/link"       # needs the control token instead: for a second `python -m assistant app`
 SIGN_IN = "Start the chat on your PC to sign in here."
 TOO_LONG = "That message is too long to send."
-WENT_WRONG = "Something went wrong in the app."
 CLOSING = "The app is closing."
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
        "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")

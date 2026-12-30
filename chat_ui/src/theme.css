@@ -67,14 +67,14 @@ button:disabled { cursor: not-allowed; }
 
 /* The page: models across the top, then chats, the conversation and how it was made. */
 .app { display: flex; flex-direction: column; height: 100dvh; min-height: 640px; }
-.app-header { padding: 18px 24px; border-bottom: 1px solid var(--line); }
+.app-header { padding: 9px 24px; border-bottom: 1px solid var(--line); }
 .app-header > * + .problem { margin-top: 14px; }
 .app-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .app-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 280px; }
 .app-columns > * { min-width: 0; overflow-y: auto; }
 .app-columns > .app-main { display: flex; flex-direction: column; overflow: hidden; }
 .app-main:focus-visible { outline-offset: -3px; }
-.app-title { padding: 20px 28px 12px; font-size: 20px; overflow-wrap: anywhere; }
+.app-title { padding: 18px 28px 6px; font-size: 20px; overflow-wrap: anywhere; }
 .app-side { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; border-left: 1px solid var(--line); }
 .app-side-heading { font-size: 16px; }
 
@@ -95,14 +95,13 @@ button:disabled { cursor: not-allowed; }
   color: var(--text);
   text-align: left;
 }
-.model-card-button:hover:enabled { background: var(--panel); }
-.model-card-button[aria-pressed="true"] {
+.model-card-button:hover:enabled { border-color: var(--muted); }
+.model-card-button[aria-pressed="true"], .model-card-button[aria-pressed="true"]:hover {
   border-color: var(--amber);
   box-shadow: inset 0 0 0 1px var(--amber); /* a 2px edge that does not move the text */
   background: var(--panel);
 }
-.model-card-button.is-filling { padding-bottom: 26px; }
-.model-card-meter { position: absolute; inset: auto 16px 12px; height: 6px; background: var(--field); pointer-events: none; }
+.model-card-meter { position: absolute; inset: auto 16px 4px; height: 6px; background: var(--field); pointer-events: none; }
 .model-card-meter .meter-fill { transition: width 1s linear; }
 .model-card-name { font-size: 17px; }
 .model-bar-empty { flex: 3 1 220px; align-self: center; }
@@ -116,7 +115,8 @@ button:disabled { cursor: not-allowed; }
 .missing-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px dashed var(--line);
   border-radius: 6px; overflow-wrap: anywhere; }
 .memory { flex: 1 1 220px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 8px; }
-.memory .button { align-self: flex-start; }
+.memory-line { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.memory-line .button { flex: none; }
 
 /* Chat list */
 .chat-list { display: flex; flex-direction: column; gap: 8px; padding: 18px 12px; border-right: 1px solid var(--line); }
@@ -141,10 +141,13 @@ button:disabled { cursor: not-allowed; }
 
 /* Conversation */
 .log { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
-.log-inside { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 8px 28px 24px; }
+.log-inside { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 14px 28px 24px; }
 .log-inside > * { max-width: 704px; }
 .log-new { align-self: flex-start; }
-.question { display: flex; flex-direction: column; gap: 8px; }
+.question { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 14px; }
+.question-line { display: flex; align-items: flex-start; gap: 16px; }
+.question-line p { flex: 1; min-width: 0; }
+.question-line .button { flex: none; margin: -9px 0; } /* 44 px to touch, in a line as high as its text */
 .question-text { color: var(--sky); font-size: 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .steps { display: flex; align-items: center; gap: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -174,6 +177,21 @@ button:disabled { cursor: not-allowed; }
 .answer pre { overflow-x: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--field);
   font-size: 14px; line-height: 1.5; }
 .answer pre code { padding: 0; background: none; overflow-wrap: normal; }
+/* What scrolls sideways fades out on the side where there is more. Without scroll timelines only its scrollbar shows. */
+@property --before { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --after { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes more-beside {
+  0% { --before: 0px; --after: 48px; }
+  15% { --before: 48px; }
+  85% { --after: 48px; }
+  100% { --before: 48px; --after: 0px; }
+}
+.answer pre, .table-frame {
+  outline-offset: -3px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent);
+  animation: more-beside linear;
+  animation-timeline: scroll(self inline);
+}
 .answer hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
 .table-frame { overflow-x: auto; }
 .answer table { border-collapse: collapse; font-size: 15px; overflow-wrap: normal; }
@@ -208,13 +226,13 @@ button:disabled { cursor: not-allowed; }
   .model-bar { gap: 10px; }
   .model-card { flex-basis: 150px; } /* two side by side on a phone, so the chat starts higher */
   .model-card-button { padding: 10px 12px; }
-  .model-card-meter { inset: auto 12px 12px; }
+  .model-card-meter { inset: auto 12px 3px; }
   .app-columns { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .app-columns > * { overflow-y: visible; }
   .app-columns > .app-main { overflow: visible; }
-  .app-title { padding: 18px 16px 10px; }
+  .app-title { padding: 18px 16px 6px; }
   .log { overflow: visible; }
-  .log-inside { padding: 8px 16px 20px; }
+  .log-inside { padding: 14px 16px 20px; }
   .side { scroll-margin-top: 8px; }
   .composer { position: sticky; bottom: 0; max-width: none; padding: 10px 16px 14px; border-top: 1px solid var(--line);
     background: var(--bg); }

@@ -1,14 +1,17 @@
-import { type RefObject, useCallback, useEffect, useRef } from "react";
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
 const NEAR = 40;
 
 /** Keeps the newest text in view, but only while the view is already at the bottom.
  *
  * `area` holds one element with the messages. In a wide window the area scrolls; in a narrow one the page
- * does, and `box` sticks to the bottom of the window. Returns a function that turns following on or off.
+ * does, and `box` sticks to the bottom of the window. While `held`, the view stays where it is. Returns a
+ * function that turns following on or off.
  */
-export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject<HTMLElement | null>) {
+export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject<HTMLElement | null>, held: boolean) {
   const following = useRef(true);
+  const holding = useRef(held);
+  useLayoutEffect(() => { holding.current = held; }); // before the new sizes are noticed
   const goToEnd = useRef(() => {});
 
   useEffect(() => {
@@ -33,7 +36,7 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
         watched = box.current;
         sizes.observe(watched);
       }
-      if (!following.current) return;
+      if (!following.current || holding.current) return;
       if (scrolls()) outer!.scrollTop = outer!.scrollHeight;
       else if (below() > 0) window.scrollBy(0, below());
     }

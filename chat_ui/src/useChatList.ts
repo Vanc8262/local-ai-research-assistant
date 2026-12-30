@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, listChats } from "./api";
 import type { Chat, Status } from "./types";
 
-/** The chat list, asked for again when a reply starts or ends, and at each status answer after a failure. */
+/** The chat list, asked for again when any chat has changed, and at each status answer after a failure. */
 export function useChatList(status: Status | null) {
   const [chats, setChats] = useState<Chat[] | null>(null); // null until it has arrived
   const [problem, setProblem] = useState<string | null>(null);
@@ -25,9 +25,8 @@ export function useChatList(status: Status | null) {
     setProblem(failed);
   }, []);
 
-  const online = status !== null;
-  const running = status?.running?.message_id;
-  useEffect(() => { if (online) reload(); }, [online, running, reload]);
+  const revision = status?.revision; // none while the app cannot be reached
+  useEffect(() => { if (revision !== undefined) reload(); }, [revision, reload]);
 
   const failed = useRef(false);
   useEffect(() => { failed.current = problem !== null; }, [problem]);

@@ -86,9 +86,9 @@ test("asks every 10 seconds when idle and every second while loading", async () 
 
 test("shows a refusal, and why a load failed", async () => {
   await open();
-  vi.mocked(api.loadModel).mockRejectedValueOnce(new api.ApiError("busy", "Qwen3.5 9B is still loading.", 409));
+  vi.mocked(api.loadModel).mockRejectedValueOnce(new api.ApiError("unknown_model", "That model is not installed.", 409));
   await press(/^Gemma/);
-  expect(screen.getByRole("alert").textContent).toBe("Qwen3.5 9B is still loading.");
+  expect(screen.getByRole("alert").textContent).toBe("That model is not installed.");
   cleanup();
   now = status({ last_error: { code: "load", message: "Gemma did not start." } });
   await open();
@@ -143,7 +143,7 @@ test("deleting the open chat closes it", async () => {
   screen.getByText("Pick a chat, or start a new one.");
 });
 
-const refused = () => new api.ApiError("busy", "Qwen3.5 9B is still loading.", 409);
+const refused = () => new api.ApiError("bench_busy", "The benchmark is using the card.", 409);
 
 test("a refusal goes away with Dismiss or the next thing that works, and never hides a failed load", async () => {
   now = status({ last_error: { code: "load", message: "Gemma did not start." } });
@@ -151,15 +151,15 @@ test("a refusal goes away with Dismiss or the next thing that works, and never h
   vi.mocked(api.loadModel).mockRejectedValueOnce(refused());
   await press(/^Gemma/);
   expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual(
-    ["Gemma did not start.", "Qwen3.5 9B is still loading."]);
+    ["Gemma did not start.", "The benchmark is using the card."]);
   await press("Dismiss");
-  expect(screen.queryByText("Qwen3.5 9B is still loading.")).toBeNull();
+  expect(screen.queryByText("The benchmark is using the card.")).toBeNull();
   screen.getByText("Gemma did not start.");
   vi.mocked(api.loadModel).mockRejectedValueOnce(refused());
   await press(/^Gemma/);
-  screen.getByText("Qwen3.5 9B is still loading.");
+  screen.getByText("The benchmark is using the card.");
   await press(/^Gemma/);
-  expect(screen.queryByText("Qwen3.5 9B is still loading.")).toBeNull();
+  expect(screen.queryByText("The benchmark is using the card.")).toBeNull();
 });
 
 test("a chat list that failed is asked for again, and its message goes away", async () => {
@@ -178,14 +178,56 @@ test("an older list does not replace a newer one", async () => {
   await open();
   let late = (_chats: Chat[]) => {};
   vi.mocked(api.listChats).mockReturnValueOnce(new Promise((resolve) => { late = resolve; }));
-  now = status({ running: { message_id: "m", chat_id: "1" } });
+  now = status({ running: { message_id: "m", chat_id: "1" }, revision: 2 });
   await wait(10_000);
   vi.mocked(api.listChats).mockResolvedValue([chat("1", "Newer")]);
-  now = status();
+  now = status({ revision: 3 });
   await wait(1_000);
   screen.getByRole("button", { name: "Newer" });
   await act(async () => late([chat("1", "Older")]));
   screen.getByRole("button", { name: "Newer" });
+});
+
+test("a change in another window brings the list again, once", async () => {
+  await open();
+  vi.mocked(api.listChats).mockResolvedValue([chat("1", "Renamed")]);
+  await wait(30_000);
+  const before = vi.mocked(api.listChats).mock.calls.length;
+  now = status({ revision: 2 });
+  await wait(10_000);
+  screen.getByRole("button", { name: "Renamed" });
+  await wait(30_000);
+  expect(api.listChats).toHaveBeenCalledTimes(before + 1);
+});
+
+test("a refusal because of an answer goes away once that has ended", async () => {
+  await open();
+  now = status({ running: { message_id: "m", chat_id: "1" } }); // asked in another window, not known here yet
+  const busy = 'Qwen3.5 9B is still answering in "First". Wait for it, or stop it.';
+  vi.mocked(api.loadModel).mockRejectedValueOnce(new api.ApiError("busy", busy, 409));
+  await press(/^Gemma/);
+  await wait(5_000);
+  screen.getByText(busy);
+  now = status();
+  await wait(1_000);
+  expect(screen.queryByText(busy)).toBeNull();
+});
+
+test("a chat deleted here is not called deleted in another window, also when that news is first", async () => {
+  location.hash = "#/chat/2";
+  await open();
+  let deleted = (_answer: null) => {};
+  vi.mocked(api.deleteChat).mockReturnValueOnce(new Promise((resolve) => { deleted = resolve; }));
+  await press("Options for Second");
+  await press("Delete");
+  await press("Delete");
+  vi.mocked(api.getChat).mockRejectedValue(new api.ApiError("not_found", "That is not here any more.", 404));
+  now = status({ revision: 2 });
+  await wait(10_000);
+  await act(async () => deleted(null));
+  await wait();
+  screen.getByText("Pick a chat, or start a new one.");
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 test("New chat works again after it failed", async () => {

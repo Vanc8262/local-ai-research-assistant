@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
 import { useDraft } from "./useDraft";
 
 export const NO_MODEL = "No model to ask";
@@ -31,12 +31,16 @@ export function Composer({ draft, label, think, answering, waitingFor = null, pr
     if (draft) box?.current?.setSelectionRange(draft.length, draft.length);
   }, []);
 
-  function click() {
+  function click(event: MouseEvent) {
     const now = performance.now();
     if (!answering) {
       clickedAt.current = now;
       submit();
-    } else if (now - clickedAt.current > DOUBLE_CLICK_MS) onStop(); // else the second click of a double click on Send
+    } else if (now - clickedAt.current > DOUBLE_CLICK_MS) { // else the second click of a double click on Send
+      onStop();
+      // From the keyboard: Send is off while the box is empty, which would drop the keyboard's place.
+      if (event.detail === 0) box?.current?.focus();
+    }
   }
 
   return (

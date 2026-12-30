@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, createChat, deleteChat, freeModel, isConnection, loadModel, updateChat } from "./api";
+import { ApiError, createChat, deleteChat, freeModel, loadModel, updateChat } from "./api";
 import { ChatList } from "./ChatList";
 import { Conversation } from "./Conversation";
 import { ModelBar } from "./ModelBar";
+import { isIdle, type Passing, passing } from "./states";
 import type { OpenChat, Status } from "./types";
 import { useChatList } from "./useChatList";
 import { useNarrow } from "./useNarrow";
@@ -10,7 +11,7 @@ import { useOpenChat } from "./useOpenChat";
 import { useStatus } from "./useStatus";
 import { useUnsent } from "./useUnsent";
 
-type Note = { text: string; failed: boolean; lost?: boolean }; // lost: the app could not be reached
+type Note = { text: string; failed: boolean; passing?: Passing | null };
 
 export function App() {
   const { status, problem, refresh } = useStatus();
@@ -21,6 +22,7 @@ export function App() {
   const [think, setThink] = useState(false);
   const { id: openId, view, made, ...place } = useOpenChat();
   const unsent = useUnsent();
+  const removing = useRef<string | null>(null); // the chat that is being deleted here
   const making = useRef<Promise<OpenChat> | null>(null);
   const main = useRef<HTMLElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -40,14 +42,16 @@ export function App() {
       await work();
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      const lost = isConnection(error);
-      setNote({ text: error.message, failed: true, lost });
-      if (lost) refresh();
+      const passes = passing(error);
+      setNote({ text: error.message, failed: true, passing: passes });
+      if (passes) refresh();
     }
   }, [refresh]);
 
   const offline = problem !== null;
-  useEffect(() => { if (!offline) setNote((old) => (old?.lost ? null : old)); }, [offline]); // an outage is over
+  const passed = (what: Passing) => setNote((old) => (old?.passing === what ? null : old));
+  useEffect(() => { if (!offline) passed("lost"); }, [offline]);
+  useEffect(() => { if (status && isIdle(status)) passed("busy"); }, [status]);
 
   function pick(id: string) {
     setSelected(id);
@@ -95,7 +99,13 @@ export function App() {
 
   function remove(id: string) {
     attempt(async () => {
-      const answer = await deleteChat(id);
+      removing.current = id;
+      let answer: { message: string } | null;
+      try {
+        answer = await deleteChat(id);
+      } finally {
+        removing.current = null;
+      }
       unsent.forgetChat(id);
       if (id === openId) place.open(null);
       if (answer?.message) setNote({ text: answer.message, failed: false });
@@ -109,7 +119,10 @@ export function App() {
     reloadChats();
   }
 
+  /** The open chat is not there any more. What was typed in it goes to the start screen. */
   function gone(message: string) {
+    if (openId === removing.current) return; // remove() does the rest
+    if (document.activeElement === box.current) toFocus.current = box;
     unsent.move(openId, null);
     if (openId) unsent.forgetChat(openId);
     place.open(null);
@@ -134,7 +147,7 @@ export function App() {
         )}
         {!status && !problem && <p className="app-waiting muted">Checking which models are ready.</p>}
         {problems.map((text) => <p key={text} className="problem" role="alert">{text}</p>)}
-        {note && !(note.lost && offline) && ( // the status says it already
+        {note && !(note.passing === "lost" && offline) && ( // the status says it already
           <div className="problem app-note">
             <p role={note.failed ? "alert" : "status"}>{note.text}</p>
             <button type="button" className="button" onClick={() => setNote(null)}>Dismiss</button>

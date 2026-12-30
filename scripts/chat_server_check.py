@@ -275,7 +275,7 @@ class Check:
 
     async def show_logs(self) -> None:
         """Printed now, because the folder is removed. llama-server's own output, which says why a model did
-        not load, is not in the file: llama-swap only holds it in memory."""
+        not load, is also in the file, but between llama-swap's lines, which can push it out of the tail."""
         hidden = {**dict.fromkeys(self.keys, "<key>"), self.marker: "<marker>"}
         print_tail("llama-swap.log", read_log(self.server.chat.data_dir), hidden)
         text = ""

@@ -2,6 +2,8 @@
 import os
 import sqlite3
 import stat
+import time
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -383,6 +385,62 @@ def test_device_token_is_stored_hashed(store, path):
     assert store.device_for(token) is None
     assert not store.is_page_key(device["id"], page_key)
     assert [d["name"] for d in store.list_devices()] == ["phone"]
+
+
+def test_last_seen_is_written_at_most_once_a_minute(store):
+    token, _ = store.add_device("laptop")
+    first = store.device_for(token)["last_seen"]
+    assert store.device_for(token)["last_seen"] == first
+    older = (datetime.fromisoformat(first) - timedelta(seconds=61)).isoformat(timespec="microseconds")
+    store._db.execute("UPDATE devices SET last_seen = ?", (older,))
+    assert store.device_for(token)["last_seen"] > first
+    assert store.list_devices()[0]["last_seen"] > first
+
+
+def test_the_revision_changes_with_what_a_page_shows_and_nothing_else(store, monkeypatch):
+    seen = store.revision
+
+    def changed():
+        nonlocal seen
+        before, seen = seen, store.revision
+        return seen != before
+    chat = store.create_chat()["id"]
+    assert changed()
+    _, reply = turn(store, chat)
+    assert changed()
+    store.add_event(reply["id"], "state", {"state": "writing"})
+    assert changed()
+    store.add_event(reply["id"], "text", {"text": "some"})
+    store.log_call(model="a")
+    store.add_load("a", 1.0)
+    token, _ = store.add_device("laptop")
+    store.device_for(token)
+    store.get_chat(chat), store.list_chats()
+    assert not changed()
+    store.finish(reply["id"], "done")
+    assert changed()
+    store.finish(reply["id"], "stopped")        # it had ended already
+    assert not changed()
+    store.add_retry(reply["id"], reply_of(), "again")
+    assert changed()
+    store.rename_chat(chat, "Other")
+    assert changed()
+    store.set_leaf(chat, reply["id"])
+    assert changed()
+    monkeypatch.setattr(store, "_checkpoint", lambda: False)
+    with pytest.raises(StoreError):
+        store.delete_chat(chat)                 # gone, though not yet from the disk
+    assert changed()
+
+
+def test_the_revision_is_another_one_after_a_restart(path):
+    first = Store(path)
+    first.create_chat()
+    first.close()
+    time.sleep(0.01)
+    second = Store(path)
+    assert second.revision != first.revision
+    second.close()
 
 
 def test_a_page_key_belongs_to_one_device_and_is_replaced(store):

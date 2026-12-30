@@ -61,7 +61,7 @@ test("a question is sent after the shown branch, followed to its end, and the li
   await open();
   expect(FakeStream.all).toHaveLength(0);
   await ask("Why?");
-  expect(sent()).toEqual([{ text: "Why?", parent_id: "a2", model: "qwen", think: false }]);
+  expect(sent()).toEqual([{ text: "Why?", parent_id: "a2", model: "qwen", think: false, follow: true }]);
   expect(box().value).toBe("");
   button("Stop");
   await send(1, "state", { state: "reading", model: "qwen" });
@@ -87,6 +87,7 @@ test("opening a chat mid-reply follows it from the start, not from the saved par
 
 test("a refusal shows at the box, and the same send again keeps its request id", async () => {
   await open();
+  now = status({ loading: "gemma" });
   vi.mocked(api.sendMessage).mockRejectedValue(refusal("busy", "Gemma 4 E4B is still loading."));
   await ask("Why?");
   expect(within(screen.getByRole("main")).getByRole("alert").textContent).toBe("Gemma 4 E4B is still loading.");
@@ -113,7 +114,7 @@ test("a send whose answer got lost is not asked twice", async () => {
   await ask("Why?");
   const [request_id] = requestIds();
   stored = openChat([...talk, question("q3", "a2", "Why?"), waiting("a3", "q3", { request_id })]);
-  now = status({ running: { message_id: "a3", chat_id: "1" } }); // which makes the page ask for the chat again
+  now = status({ running: { message_id: "a3", chat_id: "1" }, revision: 2 }); // which makes the page ask for the chat again
   await wait(10_000);
   await send(1, "end", message("a3", "q3", { request_id }));
   await press("Send");
@@ -167,7 +168,7 @@ test("an edit is sent beside the old question", async () => {
   fireEvent.change(edit, { target: { value: "Better" } });
   fireEvent.click(within(screen.getByRole("group", { name: "Edit your question" })).getByRole("button", { name: "Send" }));
   await wait();
-  expect(sent()).toEqual([{ text: "Better", parent_id: "a1", model: "qwen", think: false }]);
+  expect(sent()).toEqual([{ text: "Better", parent_id: "a1", model: "qwen", think: false, follow: false }]);
   screen.getByText("Better");
   screen.getByText("Question 2 of 2");
   expect(screen.queryByText("Text of q2")).toBeNull();
@@ -253,14 +254,14 @@ test("a stream that is refused says why, from the chat itself", async () => {
   FakeStream.status = 404;
   FakeStream.last.drop();
   await wait(500);
-  screen.getByText("That is not here any more.");
+  screen.getByText("This chat was deleted in another window.");
   screen.getByText("Pick a chat, or start a new one.");
 });
 
 test("an answer that another tab asked for shows up here", async () => {
   await open();
   stored = openChat([...talk, question("q3", "a2", "From the other tab"), waiting("a3", "q3")]);
-  now = status({ running: { message_id: "a3", chat_id: "1" } });
+  now = status({ running: { message_id: "a3", chat_id: "1" }, revision: 2 });
   await wait(10_000);
   screen.getByText("From the other tab");
   button("Stop");
@@ -286,6 +287,97 @@ test("new text does not parse the earlier answers again", async () => {
   await send(2, "text", { text: " two" });
   screen.getByText("One two");
   expect(screen.getByText("Text of a1")).toBe(before);
+});
+
+// -- the same chat in another window
+
+test("a follow-up from a chat that moved on shows what was missed and keeps the text", async () => {
+  await open();
+  const moved = "This chat has moved on in another window. It is up to date now, and your text is still in the box.";
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(refusal("moved_on", moved));
+  stored = openChat([...talk, question("x", "a2", "From the other tab"), message("y", "x")]);
+  await ask("Why?");
+  expect(inMain().getByRole("alert").textContent).toBe(moved);
+  screen.getByText("From the other tab");
+  expect(box().value).toBe("Why?");
+  await press("Send");
+  expect(sent().map(({ parent_id }) => parent_id)).toEqual(["a2", "y"]);
+  expect(new Set(requestIds()).size).toBe(2);
+});
+
+test("a new revision brings the chat again, once, and leaves a live answer alone", async () => {
+  await open();
+  await ask("Why?");
+  await send(1, "text", { text: "One" });
+  const streams = FakeStream.all.length;
+  stored = { ...openChat([...talk, question("q3", "a2", "Why?"), waiting("a3", "q3", { state: "writing", content: "On" }),
+    message("z", "q1", { content: "Elsewhere" })], "a3") };
+  now = status({ running: { message_id: "a3", chat_id: "1" }, revision: 2 });
+  await wait(10_000);
+  screen.getByText("Answer 1 of 2"); // the chat was read again
+  const asked = vi.mocked(api.getChat).mock.calls.length;
+  await send(2, "text", { text: " two" });
+  screen.getByText("One two");
+  await wait(20_000);
+  expect(api.getChat).toHaveBeenCalledTimes(asked);
+  expect(FakeStream.all).toHaveLength(streams);
+});
+
+test("an answer whose end is first seen in the chat itself is announced too", async () => {
+  await open();
+  await ask("Why?");
+  stored = openChat([...talk, question("q3", "a2", "Why?"), message("a3", "q3")]);
+  now = status({ revision: 2 });
+  await wait(10_000);
+  expect(screen.getByRole("status").textContent).toBe("The answer is ready");
+});
+
+const deletedElsewhere = () => {
+  vi.mocked(api.getChat).mockRejectedValue(refusal("not_found", "That is not here any more.", 404));
+  vi.mocked(api.listChats).mockResolvedValue([]);
+  now = status({ revision: 2 });
+};
+
+test("a chat deleted in another window gives way to the start screen, which keeps what was typed", async () => {
+  await open();
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]); // unchanged, so nothing typed
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+  fireEvent.change(screen.getAllByRole("textbox", { name: "Your question" })[1], { target: { value: "Half an edit" } });
+  fireEvent.change(box(), { target: { value: "Half a thought" } });
+  box().focus();
+  deletedElsewhere();
+  await wait(10_000);
+  expect(screen.getByRole("alert").textContent).toBe("This chat was deleted in another window.");
+  screen.getByText("Pick a chat, or start a new one.");
+  screen.getByText("No chats yet.");
+  expect(location.hash).toBe("");
+  expect(box().value).toBe("Half a thought\n\nHalf an edit");
+  expect(document.activeElement).toBe(box());
+});
+
+test("a question sent into a chat that was deleted in another window stays on the start screen", async () => {
+  await open();
+  vi.mocked(api.sendMessage).mockRejectedValue(refusal("not_found", "That is not here any more.", 404));
+  deletedElsewhere();
+  now = status();
+  await ask("Why?");
+  expect(screen.getByRole("alert").textContent).toBe("This chat was deleted in another window.");
+  expect(box().value).toBe("Why?");
+});
+
+test("a refusal because of another answer goes away once that has ended, at the box and beside an edit", async () => {
+  await open();
+  const busy = 'Qwen3.5 9B is still answering in "Second". Wait for it, or stop it.';
+  vi.mocked(api.sendMessage).mockRejectedValue(refusal("busy", busy));
+  now = status({ running: { message_id: "m", chat_id: "2" } });
+  await ask("Why?");
+  await edit(0, "Better");
+  await wait(5_000);
+  expect(screen.getAllByText(busy)).toHaveLength(2);
+  now = status();
+  await wait(1_000);
+  expect(screen.queryByText(busy)).toBeNull();
+  expect(box().value).toBe("Why?");
 });
 
 // -- while two answers are compared
@@ -421,6 +513,23 @@ test("the view goes to the end only once an edit or a retry has worked", async (
   await wait();
   resized();
   expect(log.scrollTop).toBe(5_000);
+});
+
+test("text that arrives in a comparison does not scroll its question away", async () => {
+  let resized = () => {};
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback: () => void) { resized = callback; }
+    observe() {}
+    disconnect() {}
+  });
+  await openPair();
+  const log = document.querySelector<HTMLElement>(".log")!;
+  log.style.overflowY = "auto";
+  Object.defineProperties(log, { scrollHeight: { value: 510, writable: true }, clientHeight: { value: 500 }, scrollTop: { value: 10, writable: true } });
+  fireEvent.scroll(log); // so little text that this is the end
+  Object.assign(log, { scrollHeight: 5_000 });
+  resized();
+  expect(log.scrollTop).toBe(10);
 });
 
 test("why an edit was refused stands beside it, not at the box", async () => {
@@ -598,7 +707,7 @@ test("an arrived send takes its failure away, and the text only from where it wa
   await edit(1, "Better");
   screen.getByRole("alert");
   stored = openChat([...talk, question("q3", "a1", "Better"), waiting("a3", "q3", { request_id: requestIds()[0] })]);
-  now = status({ running: { message_id: "a3", chat_id: "1" } });
+  now = status({ running: { message_id: "a3", chat_id: "1" }, revision: 2 });
   await wait(10_000);
   expect(screen.queryByRole("group", { name: "Edit your question" })).toBeNull();
   expect(screen.queryByRole("alert")).toBeNull();
@@ -630,10 +739,10 @@ test("Retry works again after one whose answer got lost had arrived", async () =
   await retry();
   const { request_id } = vi.mocked(api.retryMessage).mock.calls[0][1];
   stored = openChat([...talk, waiting("r0", "q2", { request_id })]);
-  now = status({ running: { message_id: "r0", chat_id: "1" } });
+  now = status({ running: { message_id: "r0", chat_id: "1" }, revision: 2 });
   await wait(10_000);
   await send(1, "end", message("r0", "q2", { request_id }));
-  now = status();
+  now = status({ revision: 2 });
   await press("Previous answer");
   await retry();
   expect(vi.mocked(api.retryMessage).mock.calls[1][0]).toBe("a2");

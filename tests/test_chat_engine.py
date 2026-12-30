@@ -18,8 +18,9 @@ from assistant.cards import load_cards
 from assistant.chat import engine as chat_engine
 from assistant.chat.engine import Engine, Refused
 from assistant.chat.models import find_models
-from assistant.chat.server import ModelServer, ServerError
+from assistant.chat.server import LOAD_S, ModelServer, ServerError
 from assistant.chat.store import Store
+from assistant.client import AsyncChatClient
 from assistant.config import ChatSettings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -411,7 +412,7 @@ async def test_length_counts_from_the_last_measured_reply(double, store):
     chat = store.create_chat()["id"]
     reply = {"model": GEMMA}
     _, old = store.add_turn(chat, None, "x" * 300_000, reply, "old")       # too long by its characters alone
-    store.add_event(old["id"], "text", {"text": "fine"})
+    store.add_event(old["id"], "text", {"text": "fine " * 1_000})
     store.finish(old["id"], "done", prompt_tokens=20_000, completion_tokens=672)
     room = (32768 - 4096 - 20_672) * 3
     with pytest.raises(Refused, match="too_long"):
@@ -419,6 +420,53 @@ async def test_length_counts_from_the_last_measured_reply(double, store):
     with pytest.raises(Refused, match="too_long"):
         double.retry(old["id"], GEMMA, False, "again")        # its own count is not on the branch it is sent
     await double.stop(send(double, "y" * room, chat=chat, parent=old["id"])["reply"]["id"])
+
+
+async def test_reasoning_does_not_count_as_it_is_not_sent_back(double, store):
+    chat = store.create_chat()["id"]
+    _, old = store.add_turn(chat, None, "why", {"model": GEMMA}, "old")
+    store.add_event(old["id"], "reasoning", {"text": "hm " * 8_000})
+    store.add_event(old["id"], "text", {"text": "x" * 301})
+    store.finish(old["id"], "done", prompt_tokens=20_000, completion_tokens=8_000)
+    room = (32768 - 8192 - 20_000 - 101) * 3
+    follow_up = {"chat": chat, "parent": old["id"], "think": True}
+    with pytest.raises(Refused, match="too_long"):
+        send(double, "y" * (room + 1), **follow_up)
+    await double.stop(send(double, "y" * room, **follow_up)["reply"]["id"])
+
+
+@pytest.mark.parametrize("status, error", [
+    (400, "This chat is too long for Gemma 4 E4B. Start a new chat, or edit an earlier message."),
+    (500, "The model stopped answering.")])
+async def test_a_prompt_the_model_server_finds_too_long_says_so(double, status, error):
+    await double._client.close()
+    double._client = AsyncChatClient(double.server.base_url, transport=httpx.MockTransport(
+        lambda request: httpx.Response(status, json={"error": {"type": "exceed_context_size_error"}})))
+    double.server.model = GEMMA
+    message = await answer(double)
+    assert (message["state"], message["error"]) == ("error", error)
+
+
+async def test_a_follow_up_does_not_fork_a_chat_that_moved_on(double, store):
+    double.server.model = GEMMA
+    message = "This chat has moved on in another window. It is up to date now, and your text is still in the box."
+
+    def ask(chat, parent, request, follow=True):
+        return double.send(chat, parent, "hello", GEMMA, False, request, follow)
+    chat = store.create_chat()["id"]
+    first = ask(chat, None, "r-first")
+    refused("moved_on", message, ask, chat, None, "r-stale")               # also while the other one is answered
+    assert ask(chat, None, "r-first")["reply"]["id"] == first["reply"]["id"]
+    store.add_event(first["reply"]["id"], "text", {"text": "fine"})
+    old = await double.stop(first["reply"]["id"])
+    second = ask(chat, old["id"], "r-second")
+    await double.stop(second["reply"]["id"])
+    refused("moved_on", message, ask, chat, old["id"], "r-stale")
+    assert len(store.get_chat(chat)["messages"]) == 4
+    assert ask(chat, old["id"], "r-second")["reply"]["id"] == second["reply"]["id"]
+    edited = ask(chat, old["id"], "r-edit", follow=False)
+    assert edited["user"]["parent_id"] == old["id"]
+    await double.stop(edited["reply"]["id"])
 
 
 async def test_retry_on_another_model_keeps_both(start, store):
@@ -837,10 +885,26 @@ async def test_estimate_starts_from_the_card(double, store):
     assert await estimate() == 5.0
 
 
+async def test_a_load_that_took_longer_than_any_can_is_not_counted(double, monkeypatch):
+    took = LOAD_S + 1       # the PC slept
+
+    async def ensure(model_id):
+        double.server.model = model_id
+        return took
+    monkeypatch.setattr(double.server, "ensure", ensure)
+    for expected in (13.6, LOAD_S):
+        double.load(GEMMA)
+        await until(lambda: double._load is None)
+        double.server.model = None
+        assert (await double.status())["models"][0]["estimate_s"] == expected
+        took = LOAD_S
+
+
 async def test_status_shows_what_runs(double, store, catalog):
     del catalog.models[QWEN]
     catalog.missing[QWEN] = "model file not found"
     status = await double.status()
+    assert status.pop("revision") == store.revision
     assert status == {
         "models": [{"id": GEMMA, "label": "Gemma 4 E4B", "leans": ["Quick chat", "Coordinator"],
                     "basis": "measured", "note": catalog.models[GEMMA].chat.note, "can_think": True,

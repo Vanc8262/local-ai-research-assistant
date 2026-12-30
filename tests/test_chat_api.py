@@ -512,6 +512,16 @@ async def test_refusals_are_409(chat, browser):
     assert problem(await browser.change("POST", "/api/models/free")) == (409, "server_down")
 
 
+async def test_a_stale_follow_up_is_refused_and_an_edit_is_not(chat, browser):
+    chat_id = await new_chat(browser)
+    path = f"/api/chats/{chat_id}/messages"
+    sent = await ask(browser, chat_id, follow=True)
+    await events_of(browser, sent["reply"]["id"])
+    assert problem(await browser.change("POST", path, question("other", request="r2", follow=True))) == (409, "moved_on")
+    assert (await ask(browser, chat_id, follow=True))["reply"]["id"] == sent["reply"]["id"]
+    assert (await ask(browser, chat_id, "edited", request="r3"))["user"]["parent_id"] is None
+
+
 async def test_errors_are_logged_without_their_text(chat, browser, monkeypatch, caplog, capfd):
     def fail(*args):
         raise RuntimeError(SECRET)
@@ -864,13 +874,16 @@ run.webbrowser.open = lambda url: print("opening", flush=True) or time.sleep(60)
 chat = ChatSettings(port={free_port()}, server_port={free_port()}, data_dir=Path({str(tmp_path / "data")!r}))
 sys.exit(run.cmd_app(SimpleNamespace(chat=chat), None))
 """
-    child = await asyncio.create_subprocess_exec(sys.executable, "-c", code, stdout=subprocess.PIPE,
-                                                 stderr=subprocess.PIPE)
+    # Windows can send Ctrl+Break to another process, but not Ctrl+C, and only to a group of its own.
+    ctrl_c = getattr(signal, "CTRL_BREAK_EVENT", signal.SIGINT)
+    child = await asyncio.create_subprocess_exec(
+        sys.executable, "-c", code, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     try:
         async with asyncio.timeout(20):
             while b"opening" not in await child.stdout.readline():
                 assert child.returncode is None
-            child.send_signal(signal.SIGINT)
+            child.send_signal(ctrl_c)
             began = time.monotonic()
             _, err = await child.communicate()
         assert (child.returncode, err) == (0, b"") and time.monotonic() - began < 4

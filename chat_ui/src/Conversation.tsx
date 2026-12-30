@@ -36,10 +36,17 @@ type Props = {
 export function Conversation({ chatId, title, status, offline, model, think, main, box, unsent, onThink, onNew,
   ...outside }: Props) {
   const open = useChat(chatId, {
-    running: status?.running, offline, tried: unsent.tried, ...outside,
+    status, offline, tried: unsent.tried, ...outside,
     onArrived: (place, text) => {
       unsent.drop(place, text);
       showBranch();
+    },
+    onGone: (message) => {
+      for (const { id, content } of messages) { // edits under way go where the text in the box goes
+        const edited = placeOf(chatId!, id);
+        if (unsent.of(edited) !== content) unsent.move(edited, chatId);
+      }
+      outside.onGone(message);
     },
   });
   const { chat, messages, answering, estimate, ended } = open;
@@ -47,7 +54,6 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
   const [compared, setCompared] = useState<string[] | null>(null);
   const log = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
-  const follow = useFollowEnd(log, frame);
   const toFocus = useRef<string | null>(null); // the answer that takes the keyboard's place, because the pressed button goes
   useEffect(() => {
     const answer = toFocus.current && document.getElementById(`answer-${toFocus.current}`);
@@ -61,6 +67,7 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
   const label = (id: string | null) => labelOf(id, status);
   const pair = compared?.map((id) => messages.find((message) => message.id === id)).filter((found) => found !== undefined);
   const comparing = pair?.length === 2 ? pair : null;
+  const follow = useFollowEnd(log, frame, comparing !== null); // two answers side by side are read from their start
   const branch = branchTo(messages, comparing ? comparing[0].parent_id : chat?.active_leaf ?? null);
   const last = branch[branch.length - 1];
   const explained = comparing ?? branch.filter((message) => message.role === "assistant").slice(-1);
@@ -101,23 +108,17 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
     toFocus.current = reply.id;
   }
 
-  /** Two answers side by side are read from their start. */
-  function showPair(ids: string[]) {
-    follow(false);
-    setCompared(ids);
-  }
-
   const answerFrom = (message: Message, { id }: Model) => siblings(messages, message.id)
     .filter((other) => other !== message && other.model === id && (isRunning(other) || other.content.trim() !== "")).at(-1);
 
   async function compare(message: Message, other: Model) {
     const second = answerFrom(message, other) ?? await answerAgain(message, other);
-    if (second) showPair([message.id, second.id]);
+    if (second) setCompared([message.id, second.id]);
   }
 
   async function retrySide(message: Message) {
     const reply = await answerAgain(message);
-    if (reply) showPair(comparing!.map(({ id }) => (id === message.id ? reply.id : id)));
+    if (reply) setCompared(comparing!.map(({ id }) => (id === message.id ? reply.id : id)));
   }
 
   async function continueFrom(message: Message) {
@@ -165,8 +166,8 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
               </Reply>
             )))}
             {comparing && (
-              <SideBySide answers={comparing} labelOf={label} estimate={estimate} busy={busy} onContinue={continueFrom}
-                onRetry={retrySide} />
+              <SideBySide answers={comparing} labelOf={label} estimate={estimate} busy={busy} below={frame}
+                onContinue={continueFrom} onRetry={retrySide} />
             )}
             <p className="for-screen-readers" role="status">
               {answering ? stateText(answering, label(answering.model), estimate) : ended && (endNote(ended) ?? "The answer is ready")}

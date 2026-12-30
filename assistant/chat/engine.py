@@ -20,7 +20,7 @@ from ..config import ChatSettings, Tier
 from ..gateway import stream
 from ..sysmon import gpu_snapshot
 from .models import Catalog, ChatModel
-from .server import ModelServer, ServerError
+from .server import LOAD_S, ModelServer, ServerError
 from .store import FINISHED, RUNNING, Store
 
 PROMPT = Path(__file__).with_name("prompt.md")
@@ -37,6 +37,7 @@ REFUSALS = {
     "answering": '{label} is still answering in "{title}". Wait for it, or stop it.',
     "loading": "{label} is still loading.",
     "too_long": "This chat is too long for {label}. Start a new chat, or edit an earlier message.",
+    "moved_on": "This chat has moved on in another window. It is up to date now, and your text is still in the box.",
     "needs_retry": "Retry the last answer first.",
     "empty": "Write a message first.",
     "unknown_model": "That model is not installed.",
@@ -112,8 +113,9 @@ class Engine:
     # -- asking ------------------------------------------------------------------
 
     def send(self, chat_id: str, parent_id: str | None, text: str, model_id: str, think: bool,
-             request_id: str) -> dict:
-        """Stores the question and starts its answer. KeyError for a chat or parent that does not exist."""
+             request_id: str, follow: bool = False) -> dict:
+        """Stores the question and starts its answer. KeyError for a chat or parent that does not exist.
+        With `follow`, only if nothing comes after the parent yet: a page that is out of date must not fork."""
         self._refuse_if_closing()
         if stored := self.store.by_request(request_id):
             return {"user": self._message(stored["parent_id"]), "reply": stored}
@@ -123,10 +125,12 @@ class Engine:
         if self.store.chat_row(chat_id) is None:
             raise KeyError(chat_id)
         path = self._path_to(parent_id) if parent_id is not None else []
+        if path and path[-1]["chat_id"] != chat_id:
+            raise KeyError(parent_id)
+        if follow and self.store.has_child(chat_id, parent_id):
+            raise _refusal("moved_on")
         if path:
             parent = path[-1]
-            if parent["chat_id"] != chat_id:
-                raise KeyError(parent_id)
             if parent["state"] in RUNNING:
                 parent = path[-1] = self._settled(parent_id)
             if parent["state"] in RUNNING:
@@ -269,6 +273,7 @@ class Engine:
             "last_error": error,
             "gpu": gpu,
             "idle_s": self.chat.idle_s,
+            "revision": self.store.revision,
         }
 
     async def _read_gpu(self) -> dict | None:
@@ -333,13 +338,14 @@ class Engine:
             raise _refusal("too_long", label=model.chat.label)
 
     def _tokens(self, path: list[dict]) -> int:
-        """An estimate: what the server counted for the last measured reply, plus the text after it."""
+        """An estimate: what the server counted for the last measured reply, plus the text after it. The
+        reply's own count includes its reasoning, which is not sent back."""
         chars = 0
         for message in reversed(path):
             if message["role"] == "assistant" and None not in (message["prompt_tokens"],
                                                                message["completion_tokens"]):
-                return (message["prompt_tokens"] + message["completion_tokens"]
-                        + math.ceil(chars / CHARS_PER_TOKEN))
+                answer = min(message["completion_tokens"], math.ceil(len(message["content"]) / CHARS_PER_TOKEN))
+                return message["prompt_tokens"] + answer + math.ceil(chars / CHARS_PER_TOKEN)
             chars += len(message["content"])
         return math.ceil((chars + len(self._prompt)) / CHARS_PER_TOKEN)
 
@@ -362,7 +368,8 @@ class Engine:
 
     async def _ensure(self, model: ChatModel) -> float:
         seconds = await self.server.ensure(model.id)
-        if seconds > 0:                     # a load that failed or was given up never gets here
+        # A load that failed or was given up never gets here. One above the limit: the PC slept meanwhile.
+        if 0 < seconds <= LOAD_S:
             self.store.add_load(model.id, seconds)
         return seconds
 
@@ -420,7 +427,9 @@ class Engine:
             return
         if reply.result.error:
             log.error("A reply ended early: %s", reply.result.error)       # AsyncChatClient keeps text out of it
-            self._finish(reply, "error", "The model stopped answering.")
+            too_long = reply.result.error == "HTTP 400"     # our estimate was too low
+            self._finish(reply, "error", REFUSALS["too_long"].format(label=reply.model.chat.label) if too_long
+                         else "The model stopped answering.")
         elif not reply.result.content.strip():
             self._finish(reply, "error", "The model gave no answer.")
         else:

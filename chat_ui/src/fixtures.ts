@@ -14,7 +14,7 @@ export const gemma = model("gemma", "Gemma 4 E4B", { leans: ["Quick chat", "Coor
 export function status(changes: Partial<Status> = {}): Status {
   return {
     models: [gemma, qwen], missing: [], default_model: "gemma", running: null, loading: null,
-    loading_for_s: null, last_error: null, gpu: { used_mb: 7987, total_mb: 12288 }, idle_s: 900, ...changes,
+    loading_for_s: null, last_error: null, gpu: { used_mb: 7987, total_mb: 12288 }, idle_s: 900, revision: 1, ...changes,
   };
 }
 

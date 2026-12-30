@@ -18,9 +18,8 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.exceptions import HTTPException
 
-from .engine import Engine, Refused
-from .locks import (COOKIE, COOKIE_S, LINK_PATH, START_PATH, TOO_LONG, WENT_WRONG, Lock, Locks, plain_page,
-                    problem)
+from .engine import WENT_WRONG, Engine, Refused
+from .locks import COOKIE, COOKIE_S, LINK_PATH, START_PATH, TOO_LONG, Lock, Locks, plain_page, problem
 from .server import ServerError
 from .store import RUNNING, Store, StoreError
 
@@ -63,6 +62,7 @@ class Ask(_Body):
 class Question(Ask):
     text: str
     parent_id: str | None
+    follow: bool = False        # the page means the end of the chat; an edit does not
 
 
 def create_app(engine: Engine, store: Store, locks: Locks, page_dir: Path) -> FastAPI:
@@ -172,7 +172,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, page_dir: Path) -> Fa
             return problem(413, "too_large", TOO_LONG)
         with _missing_is_404(KeyError):
             return JSONResponse(engine.send(chat_id, ask.parent_id, ask.text, ask.model, ask.think,
-                                            ask.request_id))
+                                            ask.request_id, ask.follow))
 
     @app.post("/api/messages/{message_id}/retry")
     async def retry(message_id: str, ask: Ask) -> Response:

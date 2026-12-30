@@ -71,7 +71,8 @@ test("an answer that ended early offers Retry, but no comparison", () => {
 });
 
 test("a side that is tried again takes the keyboard, also the first one", () => {
-  const props = { labelOf: (id: string | null) => `Model ${id}`, estimate: null, busy: false, onContinue: vi.fn(), onRetry: vi.fn() };
+  const props = { labelOf: (id: string | null) => `Model ${id}`, estimate: null, busy: false, onContinue: vi.fn(), onRetry: vi.fn(),
+    below: { current: null } };
   const b = message("b", "q", { model: "gemma" });
   const { rerender } = render(<SideBySide answers={[message("a", "q"), b]} {...props} />);
   expect(document.activeElement).toBe(screen.getByRole("region", { name: "Model gemma" }));
@@ -79,12 +80,32 @@ test("a side that is tried again takes the keyboard, also the first one", () => 
   expect(document.activeElement).toBe(screen.getByRole("region", { name: "Model qwen" }));
 });
 
+test.each([
+  ["side by side the question stays in view", [100, 100], "question"],
+  ["below each other both fit, so the question stays in view", [100, 300], "question"],
+  ["below each other the new answer is too far down, so it is shown", [100, 900], "side"],
+])("%s", (_name, tops, shown) => {
+  const scrolled: string[] = [];
+  Element.prototype.scrollIntoView = function () { scrolled.push(this.className); };
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const sides = [...document.querySelectorAll(".side")];
+    return { top: this.id === "box" ? 600 : tops[sides.indexOf(this)] } as DOMRect;
+  });
+  const box = document.createElement("div");
+  box.id = "box";
+  render(<><p className="question" /><SideBySide answers={[message("a", "q"), message("b", "q", { model: "gemma" })]}
+    labelOf={(id) => `Model ${id}`} estimate={null} busy={false} onContinue={vi.fn()} onRetry={vi.fn()} below={{ current: box }} /></>);
+  expect(scrolled.at(-1)).toBe(shown);
+  vi.restoreAllMocks();
+  delete (Element.prototype as Partial<Element>).scrollIntoView; // jsdom has none
+});
+
 test("each side can be continued, and one that failed can be tried again", () => {
   const answers = [message("a", "q"), message("b", "q", { model: "gemma", state: "error", error: "It broke.", content: "" })];
   const onContinue = vi.fn();
   const onRetry = vi.fn();
   render(<SideBySide answers={answers} labelOf={(id) => `Model ${id}`} estimate={null} busy={false} onContinue={onContinue}
-    onRetry={onRetry} />);
+    onRetry={onRetry} below={{ current: null }} />);
   const side = (name: string) => within(screen.getByRole("region", { name }));
   fireEvent.click(side("Model gemma").getByRole("button", { name: "Continue from this one" }));
   expect(onContinue.mock.calls).toEqual([[answers[1]]]);
