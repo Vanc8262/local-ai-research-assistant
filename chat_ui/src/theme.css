@@ -1,0 +1,151 @@
+:root {
+  --bg: #1C2440;
+  --panel: #2A3558;
+  --field: #141A30;
+  --text: #EDF0FA;
+  --muted: #B4BEDB;
+  --amber: #FFC15E;
+  --sky: #8FCBFF;
+  --line: #46527A;
+  color-scheme: dark;
+  scrollbar-color: var(--line) transparent;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+}
+
+h1, h2, p, ul { margin: 0; }
+strong, h1, h2 { font-weight: 600; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+.muted { color: var(--muted); }
+.amber { color: var(--amber); }
+.sky { color: var(--sky); }
+
+.button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+}
+::selection { background: var(--sky); color: var(--bg); }
+
+.button:hover:enabled, .button[aria-expanded="true"] { background: var(--panel); }
+.button:disabled { color: var(--muted); border-style: dashed; }
+
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--text);
+}
+
+.meter { height: 12px; overflow: hidden; border-radius: 2px; background: var(--panel); }
+.meter-fill { height: 100%; border-radius: 2px; background: var(--amber); }
+
+/* The page: models across the top, then chats, the conversation and how it was made. */
+.app { display: flex; flex-direction: column; height: 100dvh; min-height: 640px; }
+.app-header { padding: 18px 24px; border-bottom: 1px solid var(--line); }
+.app-problem { padding-left: 12px; border-left: 3px solid var(--amber); overflow-wrap: anywhere; }
+.model-bar + .app-problem { margin-top: 14px; }
+.app-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 280px; }
+.app-columns > * { min-width: 0; overflow-y: auto; }
+.app-main { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px 28px; }
+.app-title { font-size: 20px; overflow-wrap: anywhere; }
+.app-side { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; border-left: 1px solid var(--line); }
+.app-side-heading { font-size: 16px; }
+
+/* Model bar */
+.model-bar { display: flex; flex-wrap: wrap; gap: 12px; }
+.model-card { position: relative; flex: 1 1 220px; display: flex; }
+.model-card-button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.model-card-button:hover:enabled { background: var(--panel); }
+.model-card-button[aria-pressed="true"] {
+  border-color: var(--amber);
+  box-shadow: inset 0 0 0 1px var(--amber); /* a 2px edge that does not move the text */
+  background: var(--panel);
+}
+.model-card-button.is-filling { padding-bottom: 26px; }
+.model-card-meter { position: absolute; inset: auto 16px 12px; height: 6px; background: var(--field); pointer-events: none; }
+.model-card-meter .meter-fill { transition: width 1s linear; }
+.model-card-name { font-size: 17px; }
+.model-bar-empty { flex: 3 1 220px; align-self: center; }
+.model-bar-more { align-self: center; }
+.more-models {
+  order: 1; /* a full row of its own, under the memory block */
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.missing-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px dashed var(--line);
+  border-radius: 6px; overflow-wrap: anywhere; }
+.memory { flex: 1 1 220px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 8px; }
+.memory .button { align-self: flex-start; }
+
+/* Chat list */
+.chat-list { display: flex; flex-direction: column; gap: 8px; padding: 18px 12px; border-right: 1px solid var(--line); }
+.chat-list-heading { margin: 0 12px; font-size: 15px; }
+.chat-list-new { text-align: left; }
+.chat-list-empty { margin: 0 12px; }
+.chat-list-rows { display: flex; flex-direction: column; gap: 2px; padding: 0; list-style: none; }
+.chat-row { border-radius: 4px; }
+.chat-row.is-current { background: var(--panel); }
+.chat-row-line { display: flex; }
+.chat-row-open, .chat-row-options { min-height: 44px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); }
+.chat-row-open:hover, .chat-row-options:hover { color: var(--text); }
+.chat-row-open { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 4px 0 4px 12px;
+  text-align: left; }
+.chat-row.is-current .chat-row-open { color: var(--text); }
+.chat-row-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-row-options { flex: none; width: 44px; display: grid; place-items: center; }
+.chat-row-panel { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 12px 12px; }
+.chat-row-panel .button { flex: 1; }
+.chat-row-label, .chat-row-question { flex: 1 0 100%; }
+.chat-row-label { display: flex; flex-direction: column; gap: 6px; }
+
+/* Narrow window or phone: the page scrolls, with the side panels under the conversation. */
+@media (max-width: 899px) {
+  .app { height: auto; min-height: 100dvh; }
+  .app-header { padding: 12px 16px; }
+  .model-bar { gap: 10px; }
+  .model-card { flex-basis: 150px; } /* two side by side on a phone, so the chat starts higher */
+  .model-card-button { padding: 10px 12px; }
+  .model-card-meter { inset: auto 12px 12px; }
+  .app-columns { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .app-columns > * { overflow-y: visible; }
+  .app-main { order: -1; padding: 20px 16px 28px; }
+  .chat-list { border-right: 0; border-top: 1px solid var(--line); padding: 18px 4px; }
+  .app-side { border-left: 0; border-top: 1px solid var(--line); padding: 20px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
