@@ -1,6 +1,8 @@
 """Exit codes of the command line, run through `assistant.__main__.main` with mock servers."""
 import re
 import json
+import socket
+import sqlite3
 import sys
 from types import SimpleNamespace
 
@@ -11,6 +13,8 @@ import fake_model
 from assistant import __main__ as cli
 from assistant import vault
 from assistant.cards import load_cards
+from assistant.chat.server import ServerError
+from assistant.chat.store import StoreError
 from assistant.gateway import Gateway
 from assistant.verify import CAVEAT, failures
 from test_vault import COMMIT, gguf, hub
@@ -892,3 +896,103 @@ def test_new_window_uses_an_argument_list_in_the_repo(monkeypatch):
     cli.start_in_new_window(["x", "y"])
     assert seen["args"] == ["x", "y"] and seen["cwd"] == cli.REPO_ROOT and "shell" not in seen
     assert seen["creationflags"] == getattr(cli.subprocess, "CREATE_NEW_CONSOLE", 0)
+
+
+# app: the local chat page. How it runs is tested in test_chat_api.py.
+
+@pytest.fixture
+def app(project, tmp_path, monkeypatch):
+    """`app.run()` is the command, with the part that runs until Ctrl+C replaced."""
+    from assistant.chat import run
+    data = tmp_path / "data"
+    data.mkdir()
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    with (tmp_path / "assistant.toml").open("a", encoding="utf-8") as config:
+        config.write(f'\n[chat]\nport = {port}\ndata_dir = "{data.as_posix()}"\n'
+                     f'models_dir = "{(tmp_path / "models").as_posix()}"\n')
+    seen = SimpleNamespace(run=lambda: project.run("app"), file=data / "app.json", port=port, module=run,
+                           opened=[], started=[])
+
+    async def start(chat, catalog, sock):
+        seen.started.append((chat.port, sock.getsockname()[1], sorted(catalog.missing)))
+    monkeypatch.setattr(run, "_run", start)
+    monkeypatch.setattr(run, "REPO_ROOT", project.root)
+    monkeypatch.setattr(run.webbrowser, "open", lambda url: seen.opened.append(url) or True)
+    monkeypatch.setattr(run.importlib.util, "find_spec", lambda name: object())
+    return seen
+
+
+@pytest.mark.parametrize("missing", ["fastapi", "uvicorn"])
+def test_app_without_fastapi_says_what_to_install(app, monkeypatch, capsys, missing):
+    monkeypatch.setattr(app.module.importlib.util, "find_spec", lambda name: None if name == missing else object())
+    assert app.run() == 1
+    assert 'pip install -e ".[app]"' in capsys.readouterr().out and app.started == []
+
+
+def test_app_starts_without_any_model(app):
+    assert app.run() == 0
+    assert app.started == [(app.port, app.port, ["absent", "small"])] and app.opened == []
+
+
+def test_second_start_opens_the_running_app(app, monkeypatch, capsys):
+    url = f"http://127.0.0.1:{app.port}"
+    app.file.write_text(json.dumps({"url": url, "pid": 1, "control": "c"}), encoding="utf-8")
+    asked = []
+
+    def post(address, **options):
+        asked.append((address, options["headers"], options["trust_env"]))
+        return httpx.Response(200, json={"url": f"{url}/start?t=fresh"})
+    monkeypatch.setattr(app.module.httpx, "post", post)
+    assert app.run() == 0
+    assert asked == [(f"{url}/local/link", {"X-Local-Control": "c"}, False)]
+    assert app.opened == [f"{url}/start?t=fresh"] and app.started == []
+    assert "fresh" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("answer", [
+    httpx.ConnectError("refused"), httpx.Response(403, json={"code": "refused", "message": ""}),
+    httpx.Response(200, text="another program"), httpx.Response(200, json={"url": "http://evil.test/start?t=x"}),
+    httpx.Response(200, json=[]), httpx.Response(200, json={"url": 5})])
+def test_stale_app_json_is_replaced(app, monkeypatch, answer):
+    app.file.write_text(json.dumps({"url": "http://127.0.0.1:9", "pid": 1, "control": "c"}), encoding="utf-8")
+
+    def post(address, **options):
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    monkeypatch.setattr(app.module.httpx, "post", post)
+    assert app.run() == 0 and len(app.started) == 1 and app.opened == []
+    app.module._write_app_file(app.file, "http://127.0.0.1:8770", "new")
+    assert json.loads(app.file.read_text(encoding="utf-8"))["control"] == "new"
+
+
+@pytest.mark.parametrize("text", ["", "{", "[]", "{}", '{"url": 5, "control": "c"}',
+                                  '{"url": "http://evil.test:80", "control": "c"}',
+                                  '{"url": "http://127.0.0.1:80@evil.test", "control": "c"}'])
+def test_app_never_asks_an_odd_address(app, monkeypatch, text):
+    app.file.write_text(text, encoding="utf-8")
+    monkeypatch.setattr(app.module.httpx, "post", lambda *a, **k: pytest.fail("asked"))
+    assert app.run() == 0 and len(app.started) == 1
+
+
+@pytest.mark.parametrize("error, message", [
+    (ServerError("not_installed"), "llama-swap or llama.cpp was not found"),
+    (StoreError("made by a newer version"), "made by a newer version"),
+    (sqlite3.DatabaseError("file is not a database"), "could not be opened (DatabaseError)")])
+def test_app_says_why_it_cannot_start(app, monkeypatch, capsys, error, message):
+    async def fail(*args):
+        raise error
+    monkeypatch.setattr(app.module, "_run", fail)
+    assert app.run() == 1 and message in capsys.readouterr().out
+
+
+def test_app_with_a_broken_card_or_a_taken_port(app, project, capsys):
+    (project.root / "model_cards" / "small.toml").write_text("not = = toml", encoding="utf-8")
+    assert app.run() == 1 and capsys.readouterr().out.startswith("app: ")
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", app.port))
+        other.listen()
+        assert app.run() == 1
+    assert f"Another program is using port {app.port}" in capsys.readouterr().out and app.started == []

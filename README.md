@@ -117,6 +117,7 @@ The [project map](docs/diagrams/local-ai-assistant-map.drawio) is a draw.io file
 local-ai-research-assistant/
 ├── <a href="assistant/">assistant/</a>          ← the orchestration layer: gateway, proxy, research, search router, verify, repair, eval, bench, vault
 ├── <a href="assistant.toml">assistant.toml</a>      ← tiers, per-step model profiles, search and research settings
+├── <a href="chat_ui/">chat_ui/</a>            ← the page of the local chat (React)
 ├── <a href="bench/">bench/</a>              ← Stage 0 model harness (tools, code, research, vision, speed, headroom)
 ├── <a href="evals/">evals/</a>              ← research questions and the frozen bench specs (bench_v1.toml, bench_v2.toml)
 ├── <a href="services/">services/</a>           ← llama-swap model config and SearXNG settings
@@ -384,6 +385,27 @@ Why: under LM Studio, `llama-server` grows from about 6 to 12 GB during a long v
 All three gave the same verdicts. Gemma's lazy embeddings flag (`-lzm on`) saved nothing and cost speed, so it is off. Under llama-swap, `reload_model` asks it to unload, and the next request loads the model fresh. Gemma and the embedding model stay loaded together (Gemma 4.5 GB, nomic 0.9 GB private during a codex run). Loading Qwen unloads them. Qwen's server shows about 7 GB of private bytes, but most of that is not RAM: Windows counts the CUDA allocations (about 6 GB of VRAM for Qwen at 32K) as process commit, and the host side is only about 0.6 GB. For both models, private bytes are roughly VRAM plus 1 GB; the working set and free RAM are the numbers to watch. Checked on 2026-11-11 with one aws-pillars eval run per mode: lowest free RAM was 6.3 GB in hybrid and 2.1 GB in local (where Docker's WSL VM took 2 GB), with llama-server flat at 4.6 GB private. `model_server = "lmstudio"` in `assistant.toml` still drives LM Studio through `lms`, for anyone who keeps it installed.
 
 Since 2026-12-23 the chat models and referees start with `-lm none` instead of `-lm mmap` (Van's choice): in the serving test of 2026-12-21 the lowest free RAM went from 3.8 to 8.6 GB, with no swap growth and the same speed. A running llama-swap needs a restart to pick it up.
+
+## Local chat
+
+A chat page for the models on this PC. It runs a llama-swap of its own on `127.0.0.1:1235`, apart from the bench's, and nothing you type leaves the PC. It uses the models that have a card in [`model_cards/`](model_cards/) and a file in the vault or under `D:\models`.
+
+**Once:** set up the [model server](#model-server), then install the two packages and build the page (needs [Node](https://nodejs.org) 22.22.2 or newer, or 24.15 or newer):
+
+```powershell
+pip install -e ".[app]"
+powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1     # again after a change to chat_ui
+```
+
+**Each time:**
+
+```powershell
+python -m assistant app                                # opens the page; Ctrl+C stops it and frees the graphics card
+```
+
+The page is at http://127.0.0.1:8770, but only for a browser that this command opened once: the link it opens signs that browser in for 400 days. Running the command again while the chat is open signs in the browser it opens. Only one model fits on the graphics card, so the chat does not load one while the bench's server has a model loaded.
+
+**Your chats** are in `chat.db` in `~\.local-ai-assistant`, and nowhere else. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
 
 ## Local decisions (option scoring)
 
