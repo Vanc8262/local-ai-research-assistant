@@ -8,7 +8,7 @@ import type { Message, OpenChat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const real = await original<typeof api>();
-  return { ApiError: real.ApiError, followMessage: real.followMessage, getStatus: vi.fn(), listChats: vi.fn(),
+  return { ApiError: real.ApiError, isConnection: real.isConnection, followMessage: real.followMessage, getStatus: vi.fn(), listChats: vi.fn(),
     createChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), sendMessage: vi.fn(), retryMessage: vi.fn(), stopMessage: vi.fn() };
 });
 
@@ -492,16 +492,135 @@ test("a new chat that could not be made gives back the old one and its text", as
 
 // -- lost connections and old ends
 
-test("a lost connection is said once, and not any more when the app is back", async () => {
+const offline = () => refusal("offline", "The app is not running.", 0);
+const inMain = () => within(screen.getByRole("main"));
+
+test("a lost connection is said at the box too, and not any more when the app is back", async () => {
   await open();
-  const offline = refusal("offline", "The app is not running.", 0);
-  vi.mocked(api.sendMessage).mockRejectedValue(offline);
-  vi.mocked(api.getStatus).mockRejectedValueOnce(offline);
+  vi.mocked(api.sendMessage).mockRejectedValue(offline());
+  vi.mocked(api.getStatus).mockRejectedValueOnce(offline());
   await ask("Why?");
-  expect(screen.getAllByText("The app is not running.")).toHaveLength(1);
+  within(screen.getByRole("banner")).getByText("The app is not running.");
+  expect(inMain().getByRole("alert").textContent).toBe("The app is not running.");
   await wait(10_000);
   expect(screen.queryByText("The app is not running.")).toBeNull();
   expect(box().value).toBe("Why?");
+});
+
+test.each([
+  ["a send", () => { fireEvent.change(box(), { target: { value: "Why?" } }); fireEvent.click(button("Send")); }],
+  ["Retry", () => fireEvent.click(screen.getAllByRole("button", { name: "Retry" })[0])],
+  ["an arrow", () => fireEvent.click(button("Next answer"))],
+])("%s that failed says so when the app is reachable again at once, until something is typed", async (_name, act) => {
+  stored = openChat([talk[0], message("a1", "q1"), message("b1", "q1")], "a1");
+  for (const call of [api.sendMessage, api.retryMessage, api.updateChat]) vi.mocked(call).mockRejectedValue(offline());
+  await open();
+  act();
+  await wait();
+  await wait(20_000); // the status works all the time
+  expect(inMain().getByRole("alert").textContent).toBe("The app is not running.");
+  fireEvent.change(box(), { target: { value: "Why not?" } });
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("Stop that failed says so", async () => {
+  stored = openChat([talk[0], waiting("a1", "q1")]);
+  vi.mocked(api.stopMessage).mockRejectedValue(offline());
+  await open();
+  await press("Stop");
+  expect(inMain().getByRole("alert").textContent).toBe("The app is not running.");
+});
+
+test("an edit that found no app says so beside it, until the app is back after an outage", async () => {
+  await open();
+  vi.mocked(api.sendMessage).mockRejectedValue(offline());
+  const field = await edit(0, "Better");
+  const group = within(screen.getByRole("group", { name: "Edit your question" }));
+  await wait(10_000);
+  expect(group.getByRole("alert").textContent).toBe("The app is not running.");
+  vi.mocked(api.getStatus).mockRejectedValueOnce(offline());
+  await wait(10_000);
+  group.getByRole("alert");
+  await wait(10_000);
+  expect(group.queryByRole("alert")).toBeNull();
+  expect(field.value).toBe("Better");
+});
+
+// -- a send whose answer got lost
+
+const twoChats = () => {
+  vi.mocked(api.listChats).mockImplementation(async () => [chat("1", "First"), chat("2", "Second")]);
+  vi.mocked(api.getChat).mockImplementation(async (id) => (id === "1" ? stored : { ...openChat([]), id }));
+};
+
+test("a lost send keeps its request id while another chat is open", async () => {
+  twoChats();
+  await open();
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(offline());
+  await ask("Why?");
+  await press("Second");
+  await press("First");
+  expect(box().value).toBe("Why?");
+  await press("Send");
+  const [first, second] = requestIds();
+  expect(second).toBe(first);
+});
+
+test("text that had arrived after all is gone when its chat is opened again", async () => {
+  twoChats();
+  await open();
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(offline());
+  await ask("Why?");
+  await press("Second");
+  stored = openChat([...talk, question("q3", "a2", "Why?"), message("a3", "q3", { request_id: requestIds()[0] })]);
+  await press("First");
+  screen.getByText("Text of a3");
+  expect(box().value).toBe("");
+});
+
+test("text changed after a lost send stays when that send had arrived", async () => {
+  twoChats();
+  await open();
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(offline());
+  await ask("Why?");
+  fireEvent.change(box(), { target: { value: "Why not?" } });
+  await press("Second");
+  stored = openChat([...talk, question("q3", "a2", "Why?"), message("a3", "q3", { request_id: requestIds()[0] })]);
+  await press("First");
+  screen.getByText("Text of a3");
+  expect(box().value).toBe("Why not?");
+});
+
+test("an arrived send takes its failure away, and the text only from where it was sent", async () => {
+  await open();
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(offline());
+  fireEvent.change(box(), { target: { value: "Better" } });
+  await edit(1, "Better");
+  screen.getByRole("alert");
+  stored = openChat([...talk, question("q3", "a1", "Better"), waiting("a3", "q3", { request_id: requestIds()[0] })]);
+  now = status({ running: { message_id: "a3", chat_id: "1" } });
+  await wait(10_000);
+  expect(screen.queryByRole("group", { name: "Edit your question" })).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(box().value).toBe("Better");
+});
+
+test("an open edit stays with its question while another chat is open", async () => {
+  twoChats();
+  await open();
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+  const field = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Your question" });
+  expect(document.activeElement).toBe(field());
+  fireEvent.change(field(), { target: { value: "Half an edit" } });
+  await press("Second");
+  expect(screen.queryByRole("textbox", { name: "Your question" })).toBeNull();
+  await press("First");
+  expect(field().value).toBe("Half an edit");
+  expect(document.activeElement).toBe(screen.getByRole("main")); // not taken by the edit box
+  await press("Cancel");
+  await press("Second");
+  await press("First");
+  expect(screen.queryByRole("textbox", { name: "Your question" })).toBeNull();
 });
 
 test("Retry works again after one whose answer got lost had arrived", async () => {

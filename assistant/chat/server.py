@@ -29,6 +29,7 @@ SECRET_ENDINGS = ("_API_KEY", "_TOKEN", "_KEY")     # environment names the mode
 # llama-server reads these as flags. Set for another use, they could write prompts to a log or add tools.
 FLAG_PREFIXES = ("LLAMA_ARG_", "LLAMA_LOG_")
 LOCAL_ADDRESSES = ("127.0.0.1", "0.0.0.0", "::1", "::")     # where a listener can be reached from this PC
+PORT_WAIT_S = 10.0      # an app that is closing frees its page's port before its llama-swap has ended
 START_S = 30.0          # for llama-swap itself; it loads no model at start
 LOAD_S = 300.0          # as healthCheckTimeout in its config
 STOP_S = 10.0
@@ -89,8 +90,11 @@ class ModelServer:
         async with self._changing:
             if self._child:
                 raise RuntimeError("the model server was already started")
-            if await asyncio.to_thread(_port_answers, self.chat.server_port):
-                raise ServerError("port_taken", LEFT_BEHIND, port=self.chat.server_port)
+            deadline = time.monotonic() + PORT_WAIT_S
+            while await asyncio.to_thread(_port_answers, self.chat.server_port):
+                if time.monotonic() >= deadline:
+                    raise ServerError("port_taken", LEFT_BEHIND, port=self.chat.server_port)
+                await asyncio.sleep(0.1)
             try:
                 child = self._child = self._launch()
             except OSError as error:

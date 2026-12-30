@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, getChat, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
+import { ApiError, getChat, isConnection, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
 import { isRunning } from "./states";
 import { newestLeaf } from "./tree";
 import type { Message, OpenChat, Status } from "./types";
 import { useOldEnds, useReply } from "./useReply";
+import { placeOf, type Tried } from "./useUnsent";
 
 const MAX_TEXT = 400_000; // characters in one message, as in api.py
 const TOO_LONG = "This message is too long. Shorten it, or split it into parts.";
 
 export type Question = { text: string; parentId: string | null; model: string; think: boolean };
+export type Say = (problem: string | null) => void; // shows why something failed, where it was asked for
 
 type Options = {
   made: OpenChat | null; // the chat that the start screen has just become
   running: Status["running"] | undefined;
   offline: boolean;
+  tried: Map<string, Tried>; // by place, see useUnsent
+  onArrived: (place: string, text: string) => void; // a send that seemed to fail is in the chat after all
   onChanged: () => void; // the chat list and the status are out of date
   onMake: () => Promise<OpenChat>;
   onGone: (message: string) => void;
@@ -21,7 +25,7 @@ type Options = {
 
 /** One open chat and everything that can be done in it. With no chat, a question makes one first, and `chatId`
  * then changes to it. For any other chat the caller starts afresh. */
-export function useChat(chatId: string | null, { made, running, offline, onChanged, onMake, onGone }: Options) {
+export function useChat(chatId: string | null, { made, running, offline, tried, ...calls }: Options) {
   const [chat, setChat] = useState<OpenChat | null>(null);
   if (made && !chat) setChat(made); // at once, so the box stays on the page
   const [problem, setProblem] = useState<string | null>(null); // of the last thing Van did here
@@ -30,9 +34,9 @@ export function useChat(chatId: string | null, { made, running, offline, onChang
   const newest = useRef<OpenChat | null>(null); // the same as `chat`, for work that waited
   const version = useRef(0);
   const mounted = useRef(true);
-  const tried = useRef<{ what: string; text: string | null; id: string } | null>(null); // a send that failed
-  const outside = useRef({ onChanged, onMake, onGone });
-  useEffect(() => { outside.current = { onChanged, onMake, onGone }; });
+  const unreached = useRef(new Set<Say>()); // where it says now that the app could not be reached
+  const outside = useRef(calls);
+  useEffect(() => { outside.current = calls; });
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
@@ -45,6 +49,21 @@ export function useChat(chatId: string | null, { made, running, offline, onChang
     newest.current = next(newest.current);
     setChat(newest.current);
   }, []);
+
+  const reached = useCallback(() => {
+    unreached.current.forEach((say) => say(null));
+    unreached.current.clear();
+  }, []);
+
+  /** Requests whose answer got lost, but which the app did get. */
+  const settle = useCallback(({ messages }: OpenChat) => {
+    for (const [place, { id, text }] of tried) {
+      if (!messages.some((message) => message.request_id === id)) continue;
+      tried.delete(place);
+      reached();
+      if (text !== null) outside.current.onArrived(place, text);
+    }
+  }, [tried, reached]);
 
   const reload = useCallback(async () => {
     if (chatId === null) return;
@@ -59,6 +78,7 @@ export function useChat(chatId: string | null, { made, running, offline, onChang
       newest.current = found;
       setChat(found);
       setLoadProblem(null);
+      settle(found);
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       if (!mounted.current) return;
@@ -66,8 +86,9 @@ export function useChat(chatId: string | null, { made, running, offline, onChang
       setLoadProblem(error.message);
       if (isConnection(error)) outside.current.onChanged();
     }
-  }, [chatId]);
+  }, [chatId, settle]);
 
+  useEffect(() => { if (!offline) reached(); }, [offline, reached]); // an outage that the header told about is over
   useEffect(() => { if (!offline) reload(); }, [offline, reload]);
 
   // Another tab may have asked something here.
@@ -78,7 +99,7 @@ export function useChat(chatId: string | null, { made, running, offline, onChang
   function finish(message: Message) {
     change((old) => ({ ...old, messages: old.messages.map((other) => (other.id === message.id ? message : other)) }));
     setEnded(message);
-    onChanged();
+    calls.onChanged();
   }
 
   const unfinished = chat?.messages.filter(isRunning) ?? [];
@@ -86,51 +107,50 @@ export function useChat(chatId: string | null, { made, running, offline, onChang
   useOldEnds(unfinished.slice(0, -1).map(({ id }) => id), finish);
   const live = useReply(answering?.id ?? null, { onEnd: finish, onLost: reload });
 
-  /** Does one thing. Null if it failed, and then `say` gets why, unless the page's header says it. */
-  async function attempt<T>(work: () => Promise<T>, say = setProblem as (problem: string | null) => void): Promise<T | null> {
+  /** Does one thing. Null if it failed, and then `say` gets why. The header can be out of view, or have nothing
+   * to say because the app is reachable again. */
+  async function attempt<T>(work: () => Promise<T>, say: Say = setProblem): Promise<T | null> {
     say(null);
+    unreached.current.delete(say);
     try {
       return await work();
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      if (isConnection(error)) onChanged();
-      else say(error.message);
+      say(error.message);
+      if (isConnection(error)) {
+        unreached.current.add(say);
+        calls.onChanged();
+      }
       return null;
     }
   }
 
-  const arrived = (requestId: string) => newest.current?.messages.find((message) => message.request_id === requestId);
-
   /** Asks for a reply. The same request tried again keeps its id, so it can never make two. */
-  async function ask(what: unknown[], text: string | null,
+  async function ask(place: string, request: unknown[], text: string | null,
     post: (id: string) => Promise<Message[]>): Promise<Message> {
-    const key = JSON.stringify(what);
-    if (tried.current?.what !== key || arrived(tried.current.id)) tried.current = { what: key, text, id: crypto.randomUUID() };
-    const added = await post(tried.current.id);
+    const what = JSON.stringify(request);
+    const before = tried.get(place);
+    const now = before?.what === what ? before : { what, text, id: crypto.randomUUID() };
+    tried.set(place, now);
+    const added = await post(now.id);
     const reply = added[added.length - 1];
-    tried.current = null;
+    if (tried.get(place) === now) tried.delete(place);
     setEnded(null);
     change((old) => ({
       ...old,
       messages: [...old.messages.filter((message) => !added.some(({ id }) => id === message.id)), ...added],
       active_leaf: reply.id,
     }));
-    onChanged();
+    calls.onChanged();
     return reply;
   }
 
-  /** The new answer, which is still empty. */
-  const send = ({ text, parentId, model, think }: Question, say?: (problem: string | null) => void) => attempt(async () => {
+  /** The new answer, which is still empty. `edited` is the question that this one is another version of. */
+  const send = ({ text, parentId, model, think }: Question, edited?: Message, say?: Say) => attempt(async () => {
     if (text.length > MAX_TEXT && Array.from(text).length > MAX_TEXT) throw new ApiError("too_large", TOO_LONG, 0);
-    const last = tried.current;
-    const there = last?.text === text && arrived(last.id);
-    if (there) {
-      tried.current = null; // it had arrived after all, and is on the page by now
-      return there;
-    }
     if (chatId === null) newest.current ??= await outside.current.onMake();
     const id = chatId ?? newest.current!.id;
-    return ask([parentId, model, think, text], text, async (request_id) => {
+    return ask(edited ? placeOf(id, edited.id) : id, [parentId, model, think, text], text, async (request_id) => {
       const { user, reply } = await sendMessage(id, { text, parent_id: parentId, model, think, request_id });
       return [user, reply];
     });
@@ -138,7 +158,8 @@ export function useChat(chatId: string | null, { made, running, offline, onChang
 
   /** Answers the same question again, on any model. */
   const retry = (message: Message, model: string, think: boolean) => attempt(() =>
-    ask([message.id, model, think], null, async (request_id) => [await retryMessage(message.id, { model, think, request_id })]));
+    ask(placeOf(message.chat_id, message.id), [model, think], null,
+      async (request_id) => [await retryMessage(message.id, { model, think, request_id })]));
 
   const stop = () => attempt(async () => { if (answering) finish(await stopMessage(answering.id)); });
 
@@ -163,6 +184,3 @@ export function useChat(chatId: string | null, { made, running, offline, onChang
     problem, loadProblem, forgetProblem: () => setProblem(null), reload, send, retry, stop, show,
   };
 }
-
-/** The status call notices these too, and shows them for the whole page. */
-const isConnection = (error: ApiError) => error.code === "offline" || error.code === "signed_out";

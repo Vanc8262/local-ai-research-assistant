@@ -9,6 +9,9 @@ export class ApiError extends Error {
   }
 }
 
+/** The app could not be reached, or does not know this browser. The status call notices both too. */
+export const isConnection = (error: ApiError) => error.code === "offline" || error.code === "signed_out";
+
 /** Every request carries the page key: the app answers only a page that holds the key of its own browser. A
     refused request has done nothing, so it can be sent again with the key that took the refused one's place. */
 async function withKey(path: string, options: RequestInit & { headers: Record<string, string> }): Promise<Response> {

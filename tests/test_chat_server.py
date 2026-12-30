@@ -264,6 +264,8 @@ async def test_nothing_is_connected_to_when_nothing_listens(make, network, monke
 
 @pytest.mark.parametrize("error", [psutil.AccessDenied(), OSError("no table"), RuntimeError("odd")])
 async def test_connects_when_the_listeners_cannot_be_listed(make, network, monkeypatch, error):
+    monkeypatch.setattr(chat_server, "PORT_WAIT_S", 0)
+
     def net_connections(kind):
         raise error
 
@@ -438,7 +440,8 @@ async def test_stop_during_a_load_is_not_the_models_fault(make_loading, monkeypa
 # -- starting and stopping ----------------------------------------------------------
 
 
-async def test_taken_port_is_reported(make):
+async def test_taken_port_is_reported(make, monkeypatch):
+    monkeypatch.setattr(chat_server, "PORT_WAIT_S", 0.2)
     server = make()
     with socket.create_server(("127.0.0.1", server.chat.server_port)) as other:
         with pytest.raises(ServerError, match=f"port {server.chat.server_port}") as taken:
@@ -446,6 +449,29 @@ async def test_taken_port_is_reported(make):
         assert taken.value.code == "port_taken"
         socket.create_connection(other.getsockname(), timeout=1).close()     # still there
     assert not my_children() and not server.chat.data_dir.exists()
+
+
+async def test_a_port_that_comes_free_is_waited_for(make):
+    """An app that is closing frees its page's port before its llama-swap has ended."""
+    server = make()
+    with socket.create_server(("127.0.0.1", server.chat.server_port)):
+        start = asyncio.create_task(server.start())
+        await asyncio.sleep(0.3)
+        assert not start.done() and not my_children()
+    await start
+    assert await server.loaded() is None
+
+
+async def test_a_start_that_waits_for_the_port_can_be_cancelled(make):
+    server = make()
+    with socket.create_server(("127.0.0.1", server.chat.server_port)):
+        start = asyncio.create_task(server.start())
+        await asyncio.sleep(0.2)
+        start.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(start, 1)
+        await asyncio.wait_for(server.stop(), 1)
+    assert not my_children()
 
 
 async def test_stop_ends_the_children(make):

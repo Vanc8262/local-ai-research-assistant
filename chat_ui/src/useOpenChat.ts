@@ -39,6 +39,10 @@ export function useOpenChat() {
     back() {
       if (latest.current.id === null) go(inAddress());
     },
+    /** Makes the start screen the place to be, if it still is what is shown. */
+    stay() {
+      if (latest.current.id === null) history.replaceState(null, "", location.pathname);
+    },
     /** The start screen becomes this chat, with its box as it is. Nothing if Van has opened another one since. */
     adopt(chat: OpenChat) {
       if (latest.current.id !== null) return;

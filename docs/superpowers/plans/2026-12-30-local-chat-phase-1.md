@@ -222,7 +222,7 @@ async def test_failed_load_names_the_model():        # /upstream answers 502 -> 
 | --- | --- |
 | `bench_busy` | The benchmark's server has a model loaded. Close it, then try again. |
 | `bench_unknown` | Could not tell whether the benchmark is using the graphics card. Close its server window, then try again. |
-| `port_taken` | Another program is using port 1235. Close it, then start the app again. |
+| `port_taken` | The model server's port 1235 is in use, perhaps by a llama-swap left from the last run. End llama-swap, then start the chat again. |
 | `not_installed` | llama-swap or llama.cpp was not found. The README's "Model server" section shows how to install them. |
 | `load_failed` | {label} did not load. Details are in llama-swap.log. |
 

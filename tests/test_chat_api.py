@@ -759,7 +759,8 @@ async def test_failed_start_leaves_nothing(started, tmp_path, monkeypatch):
     assert not (tmp_path / "data" / "app.json").exists()
 
 
-async def test_a_model_server_left_behind_is_named_at_start(tmp_path, catalog):
+async def test_a_model_server_left_behind_is_named_at_start(tmp_path, catalog, monkeypatch):
+    monkeypatch.setattr("assistant.chat.server.PORT_WAIT_S", 0.1)
     with socket.socket() as left:
         left.bind(("127.0.0.1", 0))
         left.listen()

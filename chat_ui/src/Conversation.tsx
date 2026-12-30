@@ -10,8 +10,9 @@ import { endNote, isRunning, stateText } from "./states";
 import { Steps } from "./Steps";
 import { branchTo, siblings } from "./tree";
 import type { Message, Model, OpenChat, Status } from "./types";
-import { useChat } from "./useChat";
+import { type Say, useChat } from "./useChat";
 import { useFollowEnd } from "./useFollowEnd";
+import { placeOf, type Unsent } from "./useUnsent";
 
 type Props = {
   chatId: string | null;
@@ -23,9 +24,7 @@ type Props = {
   think: boolean;
   main: RefObject<HTMLElement | null>;
   box: RefObject<HTMLTextAreaElement | null>;
-  draft: string;
-  onDraft: (text: string) => void;
-  onSent: (chatId: string, text: string) => void;
+  unsent: Unsent;
   onThink: (on: boolean) => void;
   onNew: () => void;
   onChanged: () => void;
@@ -34,9 +33,15 @@ type Props = {
 };
 
 /** The open chat: the shown branch, the box under it, and how the last answer was made. */
-export function Conversation({ chatId, title, status, offline, model, think, main, box, draft, onDraft, onSent, onThink, onNew,
+export function Conversation({ chatId, title, status, offline, model, think, main, box, unsent, onThink, onNew,
   ...outside }: Props) {
-  const open = useChat(chatId, { running: status?.running, offline, ...outside });
+  const open = useChat(chatId, {
+    running: status?.running, offline, tried: unsent.tried, ...outside,
+    onArrived: (place, text) => {
+      unsent.drop(place, text);
+      showBranch();
+    },
+  });
   const { chat, messages, answering, estimate, ended } = open;
   const busy = answering !== null;
   const [compared, setCompared] = useState<string[] | null>(null);
@@ -66,22 +71,23 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
     follow(true);
   }
 
-  async function ask(text: string, parentId: string | null, say?: (problem: string | null) => void): Promise<Message | null> {
+  async function ask(text: string, parentId: string | null, edited?: Message, say?: Say): Promise<Message | null> {
     if (!picked) return null;
-    const reply = await open.send({ text, parentId, model: picked.id, think: think && picked.can_think }, say);
+    const reply = await open.send({ text, parentId, model: picked.id, think: think && picked.can_think }, edited, say);
     if (reply) showBranch();
     return reply;
   }
 
   async function send(text: string) {
     const reply = await ask(text, last?.id ?? null);
-    if (reply) onSent(reply.chat_id, text);
+    if (reply) unsent.drop(reply.chat_id, text);
   }
 
-  async function edit(message: Message, text: string, say: (problem: string | null) => void) {
-    const reply = await ask(text, message.parent_id, say);
-    if (reply) toFocus.current = reply.id;
-    return reply !== null;
+  async function edit(message: Message, text: string, say: Say) {
+    const reply = await ask(text, message.parent_id, message, say);
+    if (!reply) return;
+    unsent.drop(placeOf(message.chat_id, message.id), text);
+    toFocus.current = reply.id; // the edit box is gone
   }
 
   /** With the Think setting the answer had, so the two can be compared. */
@@ -145,7 +151,10 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
             {branch.map((message) => (message.role === "user" ? (
               // The key is the place in the tree, so moving to another version keeps the keyboard's place.
               <Question key={`${message.parent_id} question`} text={message.content} busy={busy} {...place(message)}
-                blocked={picked ? null : NO_MODEL} onEdit={(text, say) => edit(message, text, say)} />
+                blocked={picked ? null : NO_MODEL} draft={unsent.of(placeOf(message.chat_id, message.id))}
+                onDraft={(text) => unsent.write(placeOf(message.chat_id, message.id), text)}
+                onCancel={() => unsent.drop(placeOf(message.chat_id, message.id))}
+                onEdit={(text, say) => edit(message, text, say)} />
             ) : (
               <Reply key={`${message.parent_id} answer`} message={message} label={label(message.model)} estimate={estimate}>
                 {isRunning(message) ? <Steps kind="Answer" {...place(message)} /> : (
@@ -165,10 +174,11 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
           </div>
         </div>
         {(chat || chatId === null) && (
-          <Composer frame={frame} box={box} draft={draft} label={picked?.label ?? null} think={picked?.can_think ? think : null}
-            answering={busy} waitingFor={comparing && !busy ? "Pick which answer to continue from." : null} problem={open.problem}
+          <Composer frame={frame} box={box} draft={unsent.of(chatId) ?? ""} label={picked?.label ?? null}
+            think={picked?.can_think ? think : null} answering={busy} problem={open.problem}
+            waitingFor={comparing && !busy ? "Pick which answer to continue from." : null}
             focusFirst={chat?.messages.length === 0} onThink={onThink} onSend={send} onStop={open.stop}
-            onDraft={(text) => { onDraft(text); open.forgetProblem(); }} />
+            onDraft={(text) => { unsent.write(chatId, text); open.forgetProblem(); }} />
         )}
       </main>
       <aside className="app-side" aria-labelledby="how-made">

@@ -7,7 +7,7 @@ import type { Chat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const real = await original<typeof api>();
-  return { ApiError: real.ApiError, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(),
+  return { ApiError: real.ApiError, isConnection: real.isConnection, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(),
     updateChat: vi.fn(), deleteChat: vi.fn(), loadModel: vi.fn(), freeModel: vi.fn() };
 });
 
@@ -227,4 +227,33 @@ test("opening a chat from the list moves the keyboard to it", async () => {
   vi.mocked(api.getChat).mockReturnValue(new Promise(() => {}));
   await press("Second");
   expect(document.activeElement).toBe(screen.getByRole("main"));
+});
+
+test("a new chat that fails late leaves the chat opened meanwhile, with what is typed there", async () => {
+  await open();
+  let fail = (_error: Error) => {};
+  vi.mocked(api.createChat).mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+  await press("New chat", screen.getByRole("main"));
+  await press("Second");
+  const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: /^Ask / });
+  fireEvent.change(box, { target: { value: "For the second" } });
+  await act(async () => fail(refused()));
+  await wait();
+  screen.getByRole("heading", { name: "Second" });
+  expect(location.hash).toBe("#/chat/2");
+  expect(box.value).toBe("For the second");
+});
+
+test("an action in the header or the list that found no app says so until an outage is over", async () => {
+  await open();
+  const offline = new api.ApiError("offline", "The app is not running.", 0);
+  vi.mocked(api.loadModel).mockRejectedValueOnce(offline);
+  await press(/^Gemma/);
+  await wait(10_000); // the status works all the time
+  expect(screen.getByRole("alert").textContent).toBe("The app is not running.");
+  vi.mocked(api.getStatus).mockRejectedValueOnce(offline);
+  await wait(10_000);
+  expect(screen.getAllByText("The app is not running.")).toHaveLength(1);
+  await wait(10_000);
+  expect(screen.queryByText("The app is not running.")).toBeNull();
 });

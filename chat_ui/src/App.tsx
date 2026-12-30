@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, createChat, deleteChat, freeModel, loadModel, updateChat } from "./api";
+import { ApiError, createChat, deleteChat, freeModel, isConnection, loadModel, updateChat } from "./api";
 import { ChatList } from "./ChatList";
 import { Conversation } from "./Conversation";
 import { ModelBar } from "./ModelBar";
@@ -10,11 +10,13 @@ import { useOpenChat } from "./useOpenChat";
 import { useStatus } from "./useStatus";
 import { useUnsent } from "./useUnsent";
 
+type Note = { text: string; failed: boolean; lost?: boolean }; // lost: the app could not be reached
+
 export function App() {
   const { status, problem, refresh } = useStatus();
   const { chats, problem: listProblem, reload: reloadChats } = useChatList(status);
   const [known, setKnown] = useState<Status | null>(null);
-  const [note, setNote] = useState<{ text: string; failed: boolean } | null>(null); // about the last thing done here
+  const [note, setNote] = useState<Note | null>(null); // about the last thing done here
   const [selected, setSelected] = useState<string | null>(null);
   const [think, setThink] = useState(false);
   const { id: openId, view, made, ...place } = useOpenChat();
@@ -38,11 +40,14 @@ export function App() {
       await work();
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      // The status call reports these two itself, and takes the message away again when they are over.
-      if (error.code === "offline" || error.code === "signed_out") refresh();
-      else setNote({ text: error.message, failed: true });
+      const lost = isConnection(error);
+      setNote({ text: error.message, failed: true, lost });
+      if (lost) refresh();
     }
   }, [refresh]);
+
+  const offline = problem !== null;
+  useEffect(() => { if (!offline) setNote((old) => (old?.lost ? null : old)); }, [offline]); // an outage is over
 
   function pick(id: string) {
     setSelected(id);
@@ -81,7 +86,7 @@ export function App() {
       try {
         await makeChat();
       } catch (error) {
-        if (box.current?.value) place.open(null); // stay with what was typed
+        if (box.current?.value) place.stay(); // with what was typed
         else place.back();
         throw error;
       }
@@ -91,7 +96,7 @@ export function App() {
   function remove(id: string) {
     attempt(async () => {
       const answer = await deleteChat(id);
-      unsent.forget(id);
+      unsent.forgetChat(id);
       if (id === openId) place.open(null);
       if (answer?.message) setNote({ text: answer.message, failed: false });
       await reloadChats();
@@ -106,6 +111,7 @@ export function App() {
 
   function gone(message: string) {
     unsent.move(openId, null);
+    if (openId) unsent.forgetChat(openId);
     place.open(null);
     setNote({ text: message, failed: true });
     reloadChats();
@@ -128,7 +134,7 @@ export function App() {
         )}
         {!status && !problem && <p className="app-waiting muted">Checking which models are ready.</p>}
         {problems.map((text) => <p key={text} className="problem" role="alert">{text}</p>)}
-        {note && (
+        {note && !(note.lost && offline) && ( // the status says it already
           <div className="problem app-note">
             <p role={note.failed ? "alert" : "status"}>{note.text}</p>
             <button type="button" className="button" onClick={() => setNote(null)}>Dismiss</button>
@@ -138,8 +144,8 @@ export function App() {
       <div className="app-columns">
         {!narrow && list}
         <Conversation key={view} chatId={openId} made={made} title={chats?.find((chat) => chat.id === openId)?.title}
-          status={known} offline={problem !== null} model={selected} think={think} main={main} box={box}
-          draft={unsent.of(openId)} onDraft={(text) => unsent.write(openId, text)} onSent={unsent.forget}
+          status={known} offline={offline} model={selected} think={think} main={main} box={box}
+          unsent={unsent}
           onThink={setThink} onNew={startChat} onMake={makeChat} onChanged={changed} onGone={gone} />
         {narrow && list}
       </div>
