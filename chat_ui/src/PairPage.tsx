@@ -1,6 +1,6 @@
 import { type FormEvent, type RefObject, useEffect, useId, useRef, useState } from "react";
 import { ApiError, pairDevice } from "./api";
-import { deviceName, isInstalled } from "./outside";
+import { deviceName, installHint, isInstalled } from "./outside";
 import { keepKey } from "./pageKey";
 
 const CODE_LENGTH = 8;
@@ -58,7 +58,7 @@ export function PairPage({ why, onPaired }: Props) {
       <form className="pair" onSubmit={pair} noValidate>
         <h1 className="pair-heading" ref={heading} tabIndex={-1}>Pair this device</h1>
         {why && <p className="problem" role="status">{why}</p>}
-        {!isInstalled() && <p>First add this page to your home screen or install it, then open it from there and pair it.</p>}
+        {!why && !isInstalled() && <p>{installHint(deviceName())}</p>}
         <p className="muted">On your desktop, open Phone and laptop in the chat and choose Add a device. It shows a code.</p>
         <label className="details-field">
           <span>Code</span>

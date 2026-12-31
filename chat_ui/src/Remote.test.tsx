@@ -76,7 +76,6 @@ test("from off over starting to on, then a problem, then on again, all while it 
   now = remote({ state: "problem", message: "Tailscale is not running. Start it.", address: null });
   await wait(2_000);
   expect(screen.getByRole("alert").textContent).toContain("Tailscale is not running. Start it.");
-  screen.getByText("It tries again by itself.");
   expect(screen.queryByText(ADDRESS)).toBeNull();
   expect(access().getAttribute("aria-checked")).toBe("true");
   now = remote();
@@ -86,12 +85,13 @@ test("from off over starting to on, then a problem, then on again, all while it 
 });
 
 test("an address that Tailscale asks to open is a link, and no other one is", async () => {
-  now = remote({ state: "problem", address: null, message: "Open https://login.tailscale.com/f/serve?node=abc. Not https://example.com/x." });
+  now = remote({ state: "problem", address: null, message: "Get it from https://tailscale.com/download, open https://login.tailscale.com/f/serve?node=abc. "
+    + "Not https://example.com/x, https://tailscale.com.example.com/x, https://a.tailscale.com/x or http://tailscale.com/x." });
   await open();
   const links = screen.getAllByRole<HTMLAnchorElement>("link");
-  expect(links.map((link) => link.getAttribute("href"))).toEqual(["https://login.tailscale.com/f/serve?node=abc"]);
-  expect([links[0].target, links[0].rel]).toEqual(["_blank", "noreferrer"]);
-  expect(screen.getByRole("alert").textContent).toContain("node=abc. Not https://example.com/x.");
+  expect(links.map((link) => link.getAttribute("href"))).toEqual(["https://tailscale.com/download", "https://login.tailscale.com/f/serve?node=abc"]);
+  for (const { target, rel } of links) expect([target, rel]).toEqual(["_blank", "noreferrer"]);
+  expect(screen.getByRole("alert").textContent).toContain("node=abc. Not https://example.com/x,");
 });
 
 test("turning off says so only once the app says so, and a second press does nothing", async () => {
@@ -201,19 +201,56 @@ test("where it cannot start with Windows, that is not offered, and no date means
   expect(screen.queryByText(/sign in again/)).toBeNull();
 });
 
-test("what failed is said, and a lost app hides what may not be true any more", async () => {
+test("what failed is said", async () => {
   await open();
   vi.mocked(api.newCode).mockRejectedValueOnce(failure("Turn on phone and laptop access first."));
   await press("Add a device");
   expect(screen.getByRole("alert").textContent).toBe("Turn on phone and laptop access first.");
-  vi.mocked(api.getRemote).mockRejectedValue(failure("The app is not running."));
+});
+
+const offline = () => new api.ApiError("offline", "The app is not running.", 0);
+
+test("a lost app is said after the third failure, and an open question stays all the while", async () => {
+  devices = [browser, device("p", "iPhone")];
+  await open();
+  await press("Remove iPhone");
+  vi.mocked(api.getRemote).mockRejectedValue(offline());
+  await wait(4_000);
+  expect(screen.queryByRole("alert")).toBeNull();
   await wait(2_000);
-  screen.getByText("The app is not running.");
-  expect(screen.queryByText(ADDRESS)).toBeNull();
+  expect(screen.getByRole("alert").textContent).toBe("The app is not running.");
+  screen.getByText(/^Remove iPhone\?/);
+  vi.mocked(api.removeDevice).mockRejectedValue(offline());
+  await press("Remove");
+  expect(screen.getAllByText("The app is not running.")).toHaveLength(1);
   vi.mocked(api.getRemote).mockImplementation(async () => now);
+  vi.mocked(api.removeDevice).mockResolvedValue(null);
+  await press("Remove iPhone");
+  await press("Remove");
+  expect(screen.queryByRole("alert")).toBeNull();
+  vi.mocked(api.getRemote).mockRejectedValueOnce(offline());
+  await wait(2_000);
+  expect(screen.queryByRole("alert")).toBeNull(); // it counts from the start again
+});
+
+test("the first answer that fails is said at once, and so is being signed out, which leaves nothing", async () => {
+  vi.mocked(api.getRemote).mockRejectedValueOnce(offline());
+  await open();
+  screen.getByText("The app is not running.");
   await wait(2_000);
   screen.getByText(ADDRESS);
-  expect(screen.queryByText("The app is not running.")).toBeNull();
+  vi.mocked(api.getRemote).mockRejectedValue(new api.ApiError("signed_out", "Start the chat on your PC to sign in here.", 401));
+  await wait(2_000);
+  screen.getByText("Start the chat on your PC to sign in here.");
+  expect(screen.queryByText(ADDRESS)).toBeNull();
+});
+
+test("what the app has to say while it is on is shown with the address, which can be slow at first", async () => {
+  now = remote({ message: "This PC's name in Tailscale changed. Pair your devices again." });
+  await open();
+  screen.getByText("On. Your paired devices can open the chat.");
+  screen.getByText("This PC's name in Tailscale changed. Pair your devices again.");
+  screen.getByText("The first time can take half a minute.");
 });
 
 test("nothing is asked any more once it is closed", async () => {

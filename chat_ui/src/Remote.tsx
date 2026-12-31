@@ -26,7 +26,7 @@ export function RemoteDialog({ onClosed }: { onClosed: () => void }) {
               <div className="remote-part">
                 <Switch on={remote.wanted} onTurn={turn}>Open the chat on phone and laptop</Switch>
                 <State remote={remote} />
-                {failed && <p className="problem" role="alert">{failed}</p>}
+                {failed && failed !== problem && <p className="problem" role="alert">{failed}</p>}
               </div>
               {remote.state === "on" && remote.address && (
                 <>
@@ -62,25 +62,25 @@ function Switch({ on, onTurn, children }: { on: boolean; onTurn: (on: boolean) =
   );
 }
 
-function State({ remote: { state, message, wanted } }: { remote: Remote }) {
+function State({ remote: { state, message } }: { remote: Remote }) {
   if (state === "problem") {
     return (
       <div className="problem" role="alert">
         <p>{message ? withLinks(message) : "It could not be turned on."}</p>
-        {wanted && <p className="muted">It tries again by itself.</p>}
       </div>
     );
   }
-  return (
+  const said = (
     <p role="status" className={state === "on" ? "good" : state === "starting" ? "working" : "muted"}>
       {state === "on" ? "On. Your paired devices can open the chat." : state === "starting" ? "Turning on."
         : "Off. The chat opens only on this PC."}
     </p>
   );
+  return state === "on" && message ? <>{said}<p className="problem" role="alert">{withLinks(message)}</p></> : said;
 }
 
-/** Tailscale can ask to open a page of its own. No other address becomes a link. */
-const withLinks = (text: string) => text.split(/(https:\/\/login\.tailscale\.com\/[^\s]*[^\s.,;:!?)"'])/).map((part, at) =>
+/** Tailscale's own pages can be opened from a message. No other address becomes a link. */
+const withLinks = (text: string) => text.split(/(https:\/\/(?:login\.)?tailscale\.com\/[^\s]*[^\s.,;:!?)"'])/).map((part, at) =>
   (at % 2 === 1 ? <a key={at} href={part} target="_blank" rel="noreferrer">{part}</a> : part));
 
 function Way({ address }: { address: string }) {
@@ -91,6 +91,7 @@ function Way({ address }: { address: string }) {
         <Qr text={address} label="QR code of the address" />
         <div className="remote-way-text">
           <p>Scan this with your phone, or type the address on your laptop. Tailscale has to be on there.</p>
+          <p className="muted">The first time can take half a minute.</p>
           <p className="remote-address">{address}</p>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { ApiError, getRemote, listDevices, newCode, removeDevice, startWithWindo
 import type { Device, Remote } from "./types";
 
 const AGAIN_MS = 2_000;
+const FAILURES = 3; // in a row, before it is said: one is soon over
 const TIMEOUT_MS = 10_000;
 const CODE_ENDED = "That code can't be used any more. Make a new one.";
 
@@ -18,23 +19,28 @@ export function useRemote() {
   const [round, setRound] = useState(0);
   const known = useRef<Set<string> | null>(null); // devices
   const shown = useRef(false); // a code
+  const failures = useRef(0);
   const busy = useRef(false);
 
   useEffect(() => {
     let current = true; // a late answer to an earlier round is dropped
     let timer = 0;
     async function ask() {
-      let next: Latest;
+      let next: Latest | ((old: Latest) => Latest);
+      let failure: ApiError | null = null;
       try {
         const limit = AbortSignal.timeout(TIMEOUT_MS);
         const remote = await getRemote(limit);
         next = { remote, devices: await listDevices(limit), problem: null }; // in this order: a code that was used has its device
       } catch (error) {
         if (!(error instanceof ApiError)) throw error;
-        next = { remote: null, devices: [], problem: error.message }; // an old "on" may not be true any more
+        failure = error;
+        next = error.code === "signed_out" ? { remote: null, devices: [], problem: error.message }
+          : (old) => (old.remote && failures.current < FAILURES ? old : { ...old, problem: error.message });
       }
       if (!current) return;
-      if (next.remote) next = { ...next, remote: compare(next.remote, next.devices) };
+      failures.current = failure ? failures.current + 1 : 0;
+      if (typeof next === "object" && next.remote) next = { ...next, remote: compare(next.remote, next.devices) };
       setLatest(next);
       timer = window.setTimeout(ask, AGAIN_MS);
     }
