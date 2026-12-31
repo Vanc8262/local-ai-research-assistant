@@ -913,10 +913,11 @@ def app(project, tmp_path, monkeypatch):
     with (tmp_path / "assistant.toml").open("a", encoding="utf-8") as config:
         config.write(f'\n[chat]\nport = {port}\ndata_dir = "{data.as_posix()}"\n'
                      f'models_dir = "{(tmp_path / "models").as_posix()}"\n')
-    seen = SimpleNamespace(run=lambda: project.run("app"), file=data / "app.json", port=port, module=run,
-                           opened=[], started=[])
+    seen = SimpleNamespace(run=lambda *more: project.run("app", *more), file=data / "app.json", port=port, module=run,
+                           opened=[], started=[], opens_page=[])
 
-    async def start(chat, catalog, sock, make_adder):
+    async def start(chat, catalog, sock, make_adder, open_page):
+        seen.opens_page.append(open_page)
         seen.started.append((chat.port, sock.getsockname()[1], sorted(catalog.missing)))
     real = run._run
     seen.really_run = lambda: monkeypatch.setattr(run, "_run", real)
@@ -937,6 +938,11 @@ def test_app_without_fastapi_says_what_to_install(app, monkeypatch, capsys, miss
 def test_app_starts_without_any_model(app):
     assert app.run() == 0
     assert app.started == [(app.port, app.port, ["absent", "small"])] and app.opened == []
+
+
+def test_app_opens_its_page_unless_told_not_to(app):
+    assert app.run() == app.run("--no-page") == 0
+    assert app.opens_page == [True, False]
 
 
 def test_second_start_opens_the_running_app(app, monkeypatch, capsys):
@@ -1051,10 +1057,16 @@ def test_app_takes_the_port_that_comes_free_while_it_waits(app, monkeypatch):
 def test_app_that_does_not_answer_is_starting_only_if_it_runs(app, monkeypatch, capsys, pid, code):
     app.file.write_text(json.dumps({"url": "http://127.0.0.1:9", "pid": pid, "control": "c"}), encoding="utf-8")
 
+    now = 0
+
     def post(address, **options):
+        nonlocal now
+        now += app.module.STARTING_S        # as long as the real one waits, on a clock that costs no time
         raise httpx.ReadTimeout("")
+    monkeypatch.setattr(app.module, "time", SimpleNamespace(monotonic=lambda: now, sleep=lambda seconds: None))
     monkeypatch.setattr(app.module.httpx, "post", post)
     assert app.run() == code and len(app.started) == 1 - code
+    assert now == (app.module.WAIT_S if code else app.module.STARTING_S)
     assert ("still starting" in capsys.readouterr().out) == bool(code)
 
 
