@@ -40,6 +40,9 @@ const select = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Mo
 const pick = async (id: string) => { choose(id); await wait(); };
 const idle = { models: [gemma, { ...qwen, state: "off" as const }] };
 
+const gemmaAtWork = (state: "loading" | "ready") => ({ models: [{ ...gemma, state }, { ...qwen, state: "off" as const }],
+  loading: state === "loading" ? "gemma" : null });
+
 async function open() {
   render(<App />);
   await wait();
@@ -74,6 +77,58 @@ test("the choice stays when the model is unloaded", async () => {
   now = status(idle);
   await wait(10_000);
   screen.getByText("Loads when you send");
+  expect(select().value).toBe("qwen");
+});
+
+test("the choice follows a model that another window loads, also one that is ready by the time it is seen", async () => {
+  await open();
+  now = status(gemmaAtWork("loading"));
+  await wait(10_000);
+  expect(select().value).toBe("gemma");
+  now = status(gemmaAtWork("ready"));
+  await wait(1_000);
+  expect(select().value).toBe("gemma");
+  now = status();
+  await wait(10_000);
+  expect(select().value).toBe("qwen");
+  expect(api.loadModel).not.toHaveBeenCalled();
+});
+
+test("a model that starts loading is the choice, also while the one before is still loaded", async () => {
+  await open();
+  now = status({ models: [qwen, { ...gemma, state: "loading" }], loading: "gemma" });
+  await wait(10_000);
+  expect(select().value).toBe("gemma");
+});
+
+test("a pick is not undone by a status that still shows the model before, nor when it is refused or fails", async () => {
+  await open();
+  let accept = () => {};
+  vi.mocked(api.loadModel).mockReturnValueOnce(new Promise((resolve) => { accept = () => resolve(null); }));
+  await pick("gemma");
+  await wait(20_000); // each status still says that Qwen is ready
+  expect(select().value).toBe("gemma");
+  now = status({ models: [{ ...gemma, state: "loading" }, qwen], loading: "gemma" });
+  await act(async () => accept());
+  await wait();
+  now = status({ last_error: { code: "load", message: "Gemma did not start." } });
+  await wait(1_000);
+  expect(select().value).toBe("gemma");
+  await pick("qwen");
+  vi.mocked(api.loadModel).mockRejectedValueOnce(refused());
+  await pick("gemma");
+  await wait(20_000);
+  expect(select().value).toBe("gemma");
+});
+
+test("a model that loads again after it was unloaded is the choice again", async () => {
+  await open();
+  now = status(idle);
+  await wait(10_000);
+  vi.mocked(api.loadModel).mockRejectedValueOnce(refused());
+  await pick("gemma");
+  now = status();
+  await wait(10_000);
   expect(select().value).toBe("qwen");
 });
 
