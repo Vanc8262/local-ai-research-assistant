@@ -181,7 +181,9 @@ class Engine:
         if old["state"] in RUNNING:
             self._settled(message_id)
         self._refuse_if_busy(model)
-        project, scope = self._files_for(old["chat_id"], scope or old["settings"].get("scope"))
+        # An answer without a scope was made without files, and stays so: beside it, only then can models be compared.
+        scope = scope or old["settings"].get("scope") or {"use": "none"}
+        project, scope = self._files_for(old["chat_id"], scope)
         if project and _is_gone(scope, project):        # the chat was moved, or the project changed
             scope = {"use": "all"}
         self._refuse_if_too_long(path, model, think, project)

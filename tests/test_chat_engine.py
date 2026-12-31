@@ -695,6 +695,29 @@ async def test_a_retry_in_another_project_does_not_keep_the_files_picked_in_the_
         assert again["settings"]["scope"] == scope      # one place is still there, or none was picked
 
 
+async def test_a_retry_of_an_answer_without_files_stays_without_them(start, store, make):
+    engine = await start()
+    project, _ = make(beans_md="Beans want warm soil.")
+    chat = store.create_chat()["id"]
+    old = await answer(engine, "beans", chat=chat)
+    store.move_chat(chat, project["id"])
+    again = await end_of(engine, engine.retry(old["id"], GEMMA, False, "again"))
+    assert (again["settings"]["scope"], again["sources"], again["searched"]) == ({"use": "none"}, [], {})
+    assert (await sent_body(engine))["messages"] == [{"role": "system", "content": PROMPT},
+                                                     {"role": "user", "content": "beans"}]
+    asked = await end_of(engine, engine.retry(old["id"], GEMMA, False, "asked", {"use": "all"}))
+    assert asked["settings"]["scope"] == {"use": "all"} and [s["path"] for s in asked["sources"]] == ["beans.md"]
+
+
+async def test_a_retry_outside_a_project_sends_and_stores_what_the_first_answer_did(start, store):
+    engine = await start()
+    old = await answer(engine, "beans")
+    sent = await sent_body(engine)
+    again = await end_of(engine, engine.retry(old["id"], GEMMA, False, "again"))
+    assert await sent_body(engine) == sent
+    assert again["settings"] == old["settings"] and "scope" not in again["settings"]
+
+
 async def test_one_project_never_gets_anothers_passages(start, store, make):
     engine = await start()
     secrets = {"One": "alpha-secret", "Two": "beta-secret"}

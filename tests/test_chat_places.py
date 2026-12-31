@@ -98,6 +98,22 @@ def test_a_tracked_file_that_was_deleted_is_left_out(tmp_path, data):
     assert paths(listing) == ["a.py"] and listing.skipped == []
 
 
+@pytest.mark.parametrize("windows, length, said", [(True, 260, True), (True, 259, False), (False, 260, False)])
+def test_a_path_too_long_for_windows_is_said(tmp_path, data, monkeypatch, windows, length, said):
+    """Without long-path support Windows says "not found" of such a file, as of one that was deleted."""
+    folder = tmp_path / "app"
+    room = length - len(str(folder / "x")) + 1          # for the name inside the folder
+    name = "d" * 100 + "/" + "f" * (room - 101 - len(".py")) + ".py"
+    assert len(str(folder / name)) == length
+    repo(folder, "a.py", name)
+    (folder / name).unlink()                            # stands in for what such a Windows cannot see
+    monkeypatch.setattr(chat_places, "WINDOWS", windows)
+    listing = list_files([place(folder, "repo")], data)
+    assert paths(listing) == ["a.py"]
+    why = {"place_id": "p1", "path": name, "why": "has a path that is too long for Windows"}
+    assert listing.skipped == ([why] if said else [])
+
+
 def test_a_folder_is_walked_without_packages_and_hidden_names(tmp_path, data):
     folder = tmp_path / "notes"
     write(folder, "a.md", "deep/er/B.TXT", "node_modules/x.js", "deep/.venv/x.py", "venv/x.py", "__pycache__/x.py",

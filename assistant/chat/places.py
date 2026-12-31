@@ -17,6 +17,7 @@ from pathlib import Path, PurePath
 
 MAX_FILES = 5000        # in one project
 MAX_TEXT, MAX_PDF = 1024**2, 50 * 1024**2
+LONG_PATH = 260         # from this length Windows without long-path support does not find a file
 GIT_S = 20.0
 WINDOWS = os.name == "nt"
 GIT = "git.exe" if WINDOWS else "git"       # by its full name, so that no git.bat runs through a shell
@@ -230,7 +231,10 @@ class _Reader:
             return True
         try:
             info = os.lstat(full)
-        except (FileNotFoundError, NotADirectoryError):     # tracked, but deleted here
+        except (FileNotFoundError, NotADirectoryError):     # tracked, but deleted here, or too long for Windows
+            if WINDOWS and len(str(full)) >= LONG_PATH and key not in self.seen:
+                self.seen.add(key)
+                self._skip(path, "has a path that is too long for Windows")
             return True
         except OSError:
             self._skip(path, "could not be read")

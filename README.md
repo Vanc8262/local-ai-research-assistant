@@ -444,7 +444,7 @@ A project is made, changed and deleted on the desktop only. Its instructions and
 
 **Chats.** Press a project's name to see its start screen: its folders and repos, how many files are read, and what was skipped and why. A question asked there starts a chat in that project. To move a chat in or out, open its options and press "Move to project", then pick a project or "No project". A chat cannot be moved while it is answering. A moved chat keeps its old answers, and the model reads them again with your next question, also in the new project. Deleting a project keeps its chats and your files.
 
-**Picking files.** The button in the message box says what the next question uses, such as "All files". Press it to tick folders, repos or single files, or choose "No files" for an ordinary answer. The choice lasts while the chat is open. A retry uses the same files as the first answer.
+**Picking files.** The button in the message box says what the next question uses, such as "All files". Press it to tick folders, repos or single files, or choose "No files" for an ordinary answer. The choice lasts while the chat is open. A retry uses the same files as the first answer. An answer made without files is retried without files. If an answer used "All files" and its chat has since moved to another project, a retry uses the new project's files.
 
 **How an answer is made.** The app, not the model, searches your files. It looks for the words of your question and of the question before it. It does not search by meaning, so words the files use work best. If all the chosen files are small enough, the model gets all their text. If not, it gets at most 8 passages, and at most 3 from one file. The model cannot open files itself.
 
@@ -480,7 +480,7 @@ A source shown does not prove that the sentence is right. The app only checks th
 
 Your files are only read. Nothing in them is changed, moved or deleted.
 
-**The index.** To search fast, the app keeps one file per project in the `projects` folder of its data folder. That file holds the text of your files and is not encrypted. It is brought up to date before each question, and only changed files are read again. "Read the files again" on the start screen does it at once, and tries skipped PDFs again. Deleting the project deletes its index. The passages that an answer used are also saved with that answer in `chat.db`. They stay, even if the file or the project is gone, until you delete the chat.
+**The index.** To search fast, the app keeps one file per project in the `projects` folder of its data folder. That file holds the text of your files and is not encrypted. It is brought up to date before each question, and only changed files are read again. "Read the files again" on the start screen does it at once, and tries skipped PDFs again. A file you delete from disk keeps its text in the index until the project is next used or you press "Read the files again". Deleting the project deletes its index. The passages that an answer used are also saved with that answer in `chat.db`. They stay, even if the file or the project is gone, until you delete the chat.
 
 #### Check the file search
 
