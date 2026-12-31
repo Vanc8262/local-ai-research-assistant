@@ -1,0 +1,482 @@
+"""Which files a project's folders and repos offer, and what is never offered."""
+import os
+import shlex
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from assistant.chat import places as chat_places
+from assistant.chat.places import PlaceRefused, check_place, list_files
+
+KEYS = "may hold a password or key"
+
+
+@pytest.fixture(autouse=True)
+def home(tmp_path, monkeypatch):
+    """A home of its own, so that this PC's git settings change nothing."""
+    home = tmp_path / "home"
+    home.mkdir()
+    empty = tmp_path / "gitconfig"
+    empty.touch()
+    for name in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME"):
+        monkeypatch.setenv(name, str(home))
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(empty))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    return home
+
+
+@pytest.fixture
+def data(tmp_path):
+    data = tmp_path / "app-data"
+    data.mkdir()
+    return data
+
+
+def git(folder, *args):
+    subprocess.run(["git", "-C", str(folder), "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                    "-c", "protocol.file.allow=always", *args], check=True, capture_output=True)
+
+
+def write(folder, *names, text="text\n"):
+    for name in names:
+        path = folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def repo(folder, *tracked):
+    folder.mkdir(parents=True, exist_ok=True)
+    git(folder, "init", "-q")
+    write(folder, *tracked)
+    git(folder, "add", "-f", "--", *tracked)
+    git(folder, "commit", "-q", "--allow-empty", "-m", "first")
+    return folder
+
+
+def place(folder, kind="folder", place_id="p1", data_files=False):
+    return {"id": place_id, "kind": kind, "name": folder.name, "path": str(folder), "data_files": data_files}
+
+
+def link(path, target):
+    try:
+        path.symlink_to(target, target_is_directory=target.is_dir())
+    except OSError:
+        pytest.skip("this account may not make links")
+
+
+def paths(listing):
+    return sorted(found.path for found in listing.files)
+
+
+def starts(script, marker):
+    """A program for a git setting. It leaves the marker when git starts it."""
+    script.write_text(f"#!/bin/sh\necho started > {shlex.quote(marker.as_posix())}\n", encoding="utf-8")
+    script.chmod(0o755)
+    return script.as_posix()
+
+
+# -- what is offered -------------------------------------------------------------
+
+def test_a_repo_offers_only_tracked_files(tmp_path, data):
+    folder = repo(tmp_path / "app", "src/main.py", "README", "Makefile", "photo.png", ".github/workflows/ci.yml")
+    write(folder, "new.py")
+    listing = list_files([place(folder, "repo")], data)
+    assert paths(listing) == [".github/workflows/ci.yml", "Makefile", "README", "src/main.py"]
+    assert listing.skipped == [] and listing.problems == []
+    found = next(found for found in listing.files if found.path == "src/main.py")
+    info = (folder / "src" / "main.py").stat()
+    assert (found.place_id, found.full) == ("p1", folder / "src" / "main.py")
+    assert (found.size, found.changed_ns) == (info.st_size, info.st_mtime_ns)
+
+
+def test_a_tracked_file_that_was_deleted_is_left_out(tmp_path, data):
+    folder = repo(tmp_path / "app", "a.py", "b.py")
+    (folder / "b.py").unlink()
+    listing = list_files([place(folder, "repo")], data)
+    assert paths(listing) == ["a.py"] and listing.skipped == []
+
+
+def test_a_folder_is_walked_without_packages_and_hidden_names(tmp_path, data):
+    folder = tmp_path / "notes"
+    write(folder, "a.md", "deep/er/B.TXT", "node_modules/x.js", "deep/.venv/x.py", "venv/x.py", "__pycache__/x.py",
+          ".obsidian/x.md", ".hidden.md", "photo.png")
+    listing = list_files([place(folder)], data)
+    assert paths(listing) == ["a.md", "deep/er/B.TXT"]
+    assert listing.skipped == [] and listing.problems == []
+
+
+@pytest.mark.parametrize("inside", ["", "work/app/"])
+def test_a_folder_leaves_out_what_its_repo_ignores(tmp_path, data, inside):
+    folder = tmp_path / "notes"
+    tree = repo(folder / inside, "main.py", ".gitignore")
+    write(tree, ".gitignore", text="private/\n*.log.txt\n")
+    write(tree, "new.py", "private/diary.md", "run.log.txt")
+    assert paths(list_files([place(folder)], data)) == [inside + "main.py", inside + "new.py"]
+
+
+def test_a_folder_inside_a_repo_leaves_out_what_that_repo_ignores(tmp_path, data):
+    tree = repo(tmp_path / "app", "docs/a.md", "main.py")
+    write(tree, ".gitignore", text="diary.md\n")
+    write(tree, "docs/diary.md", "docs/new.md")
+    assert paths(list_files([place(tree / "docs")], data)) == ["a.md", "new.md"]
+
+
+def test_a_repo_in_a_repo_follows_its_own_ignore_rules(tmp_path, data):
+    outer = repo(tmp_path / "outer", "a.md")
+    inner = repo(outer / "inner", "b.md")
+    write(inner, ".gitignore", text="diary.md\n")
+    write(inner, "diary.md", "new.md")
+    assert paths(list_files([place(outer)], data)) == ["a.md", "inner/b.md", "inner/new.md"]
+
+
+def test_a_submodule_of_a_repo_is_named_and_left_out(tmp_path, data):
+    library = repo(tmp_path / "library", "lib.py")
+    outer = repo(tmp_path / "outer", "a.md")
+    git(outer, "submodule", "add", "-q", str(library), "lib")
+    listing = list_files([place(outer, "repo")], data)
+    assert paths(listing) == ["a.md"]
+    assert listing.skipped == [{"place_id": "p1", "path": "lib", "why": "is a repo of its own"}]
+    assert paths(list_files([place(outer)], data)) == ["a.md", "lib/lib.py"]
+    git(outer, "submodule", "deinit", "-q", "-f", "lib")
+    assert paths(list_files([place(outer)], data)) == ["a.md"]
+
+
+@pytest.mark.parametrize("inside", ["", "app"])
+def test_a_file_under_folder_and_repo_counts_once_for_the_repo(tmp_path, data, inside):
+    folder = tmp_path / "work"
+    tree = repo(folder / inside, "main.py")
+    write(folder, "plan.md")
+    listing = list_files([place(folder, place_id="folder"), place(tree, "repo", "repo")], data)
+    assert sorted((found.place_id, found.path) for found in listing.files) == [
+        ("folder", "plan.md"), ("repo", "main.py")]
+
+
+def test_two_repos_with_the_same_file_name_keep_both(tmp_path, data):
+    one, two = repo(tmp_path / "one", "README.md"), repo(tmp_path / "two", "README.md")
+    listing = list_files([place(one, "repo", "1"), place(two, "repo", "2")], data)
+    assert [(found.place_id, found.path) for found in listing.files] == [("1", "README.md"), ("2", "README.md")]
+
+
+def test_data_files_only_when_asked(tmp_path, data):
+    folder = tmp_path / "notes"
+    write(folder, "a.md", "b.csv", "c.tsv", "d.json", "e.jsonl")
+    assert paths(list_files([place(folder)], data)) == ["a.md"]
+    assert paths(list_files([place(folder, data_files=True)], data)) == ["a.md", "b.csv", "c.tsv", "d.json",
+                                                                        "e.jsonl"]
+
+
+# -- what never is ---------------------------------------------------------------
+
+@pytest.mark.parametrize("kind", ["folder", "repo"])
+def test_a_link_that_leads_outside_is_skipped(tmp_path, data, kind):
+    write(tmp_path / "private", "diary.md")
+    folder = repo(tmp_path / "app", "a.md") if kind == "repo" else tmp_path / "notes"
+    write(folder, "a.md")
+    link(folder / "file.md", tmp_path / "private" / "diary.md")
+    link(folder / "more", tmp_path / "private")
+    if kind == "repo":
+        git(folder, "add", ".")
+    listing = list_files([place(folder, kind)], data)
+    assert paths(listing) == ["a.md"]
+    assert listing.skipped == [{"place_id": "p1", "path": name, "why": "is a link"} for name in ("file.md", "more")]
+
+
+def test_a_tracked_folder_that_became_a_link_is_not_followed(tmp_path, data):
+    write(tmp_path / "private", "a.md")
+    folder = repo(tmp_path / "app", "docs/a.md")
+    (folder / "docs" / "a.md").unlink()
+    (folder / "docs").rmdir()
+    link(folder / "docs", tmp_path / "private")
+    assert list_files([place(folder, "repo")], data).files == []
+
+
+def test_a_made_up_git_index_leads_nowhere_else(tmp_path, data, monkeypatch):
+    write(tmp_path / "private", "diary.md", "letter.md")
+    folder = repo(tmp_path / "app", "a.md")
+    names = ["a.md", "../private/diary.md", str(tmp_path / "private" / "letter.md")]
+    monkeypatch.setattr(chat_places, "_is_top", lambda folder: True)
+    monkeypatch.setattr(chat_places, "_git", lambda *args: "\0".join(names).encode() + b"\0")
+    looked, lstat = [], os.lstat
+    monkeypatch.setattr(chat_places.os, "lstat", lambda path, **kw: looked.append(str(path)) or lstat(path, **kw))
+    assert paths(list_files([place(folder, "repo")], data)) == ["a.md"]
+    assert names[2] not in looked
+
+
+def test_a_link_to_an_ignored_file_does_not_offer_it(tmp_path, data):
+    folder = repo(tmp_path / "app", ".gitignore")
+    write(folder, ".gitignore", text="diary.md\n")
+    write(folder, "diary.md")
+    link(folder / "open.md", folder / "diary.md")
+    git(folder, "add", "open.md")
+    assert list_files([place(folder, "repo")], data).files == []
+    assert paths(list_files([place(folder)], data)) == []
+
+
+def test_a_place_that_became_a_link_is_not_read(tmp_path, data):
+    write(tmp_path / "private", "diary.md")
+    link(tmp_path / "notes", tmp_path / "private")
+    listing = list_files([place(tmp_path / "notes")], data)
+    assert listing.files == []
+    assert listing.problems == [{"place_id": "p1", "why": "now leads to another folder"}]
+
+
+@pytest.mark.parametrize("kind", ["folder", "repo"])
+@pytest.mark.parametrize("name", [
+    ".env", ".env.local", ".ENV.txt", "server.key", "server.PEM", "a.pfx", "a.p12", "a.kdbx", "id_rsa", "id_rsa.txt",
+    "ID_ED25519.md", "my-Key-1.txt", "hf_token.txt", "client_SECRET.yaml", "Credentials.toml", "secrets/db.yaml"])
+def test_names_that_may_hold_keys_are_never_read_nor_named(tmp_path, data, name, kind):
+    folder = tmp_path / "app"
+    write(folder, "a.md", name)
+    if kind == "repo":
+        repo(folder, "a.md", name)
+    listing = list_files([place(folder, kind, data_files=True)], data)
+    assert paths(listing) == ["a.md"]
+    assert listing.skipped == [{"place_id": "p1", "path": "", "why": KEYS, "count": 1}]
+    assert name.lower() not in repr(listing).lower()
+
+
+def test_names_that_may_hold_keys_are_counted_in_one_entry(tmp_path, data):
+    folder = tmp_path / "notes"
+    write(folder, ".env", "sub/server.key", "sub/token.txt", "keyboard.md")
+    listing = list_files([place(folder)], data)
+    assert paths(listing) == ["keyboard.md"]
+    assert listing.skipped == [{"place_id": "p1", "path": "", "why": KEYS, "count": 3}]
+
+
+@pytest.mark.parametrize("kind", ["folder", "repo"])
+def test_the_apps_own_data_is_never_offered(tmp_path, kind):
+    folder = repo(tmp_path / "app", "a.md", "data/chat.md")
+    if kind == "folder":
+        folder = tmp_path / "notes"
+        write(folder, "a.md", "data/chat.md")
+    assert paths(list_files([place(folder, kind)], folder / "data")) == ["a.md"]
+
+
+def test_too_large_files_are_named(tmp_path, data, monkeypatch):
+    monkeypatch.setattr(chat_places, "MAX_TEXT", 10)
+    monkeypatch.setattr(chat_places, "MAX_PDF", 20)
+    folder = tmp_path / "notes"
+    write(folder, "ok.md", "ok.pdf", text="x" * 10)
+    write(folder, "big.md", text="x" * 11)
+    write(folder, "big.pdf", text="x" * 21)
+    listing = list_files([place(folder)], data)
+    assert paths(listing) == ["ok.md", "ok.pdf"]
+    assert listing.skipped == [{"place_id": "p1", "path": "big.md", "why": "is larger than 1 MB"},
+                               {"place_id": "p1", "path": "big.pdf", "why": "is larger than 50 MB"}]
+
+
+def test_no_more_files_than_a_project_may_have(tmp_path, data, monkeypatch):
+    assert chat_places.MAX_FILES == 5000
+    monkeypatch.setattr(chat_places, "MAX_FILES", 2)
+    folder = tmp_path / "notes"
+    write(folder, "a.md", "b.md", "c.md", "d.md")
+    listing = list_files([place(folder)], data)
+    assert paths(listing) == ["a.md", "b.md"]
+    assert listing.skipped == [{"place_id": "p1", "path": "", "why": "more than 2 files"}]
+    (folder / "c.md").unlink()
+    (folder / "d.md").unlink()
+    assert list_files([place(folder)], data).skipped == []
+
+
+@pytest.mark.parametrize("attributes, away", [(0x1000, True), (0x400000, True), (0x20, False)])
+def test_what_windows_says_of_a_file_in_the_cloud(attributes, away):
+    assert chat_places._only_in_the_cloud(SimpleNamespace(st_file_attributes=attributes)) is away
+
+
+def test_a_file_only_in_the_cloud_is_skipped(tmp_path, data, monkeypatch):
+    folder = tmp_path / "notes"
+    write(folder, "a.md")
+    monkeypatch.setattr(chat_places, "_only_in_the_cloud", lambda info: True)
+    listing = list_files([place(folder)], data)
+    assert listing.files == []
+    assert listing.skipped == [{"place_id": "p1", "path": "a.md", "why": "is not on this PC"}]
+
+
+def test_a_name_that_is_not_text_is_skipped(tmp_path, data):
+    folder = tmp_path / "notes"
+    folder.mkdir()
+    try:
+        with open(os.fsencode(folder) + b"/bad\xff.md", "w"):
+            pass
+    except (OSError, UnicodeError):
+        pytest.skip("this disk takes no such name")
+    listing = list_files([place(folder)], data)
+    assert listing.files == []
+    assert listing.skipped == [{"place_id": "p1", "path": "bad?.md", "why": "has a name that cannot be read"}]
+
+
+# -- git starts nothing ----------------------------------------------------------
+
+@pytest.mark.parametrize("kind, nested", [("repo", False), ("folder", False), ("folder", True)])
+def test_a_repos_fsmonitor_setting_starts_nothing(tmp_path, data, kind, nested):
+    folder = tmp_path / "work"
+    tree = repo(folder / "app" if nested else folder, "a.md")
+    marker = tmp_path / "started"
+    git(tree, "config", "core.fsmonitor", starts(tmp_path / "monitor", marker))
+    assert len(list_files([place(folder, kind)], data).files) == 1
+    assert check_place(kind, str(folder), data) == folder
+    assert not marker.exists()
+    git(tree, "status")
+    if not marker.exists():
+        pytest.skip("the git here never starts this program, so its absence shows nothing")
+
+
+def test_a_repo_that_lacks_its_ignore_rules_is_not_read_and_fetches_nothing(tmp_path, data, home):
+    """A partial clone gets missing files when git needs them, by a program that its settings can name."""
+    folder = repo(tmp_path / "app", "a.md", ".gitignore")
+    origin = tmp_path / "origin"
+    write(home, ".gitconfig", text='[protocol "file"]\n    allow = always\n')
+    git(tmp_path, "clone", "-q", "--bare", "--no-hardlinks", str(folder), str(origin))
+    for name, value in {"core.repositoryFormatVersion": "1", "extensions.partialClone": "origin",
+                        "remote.origin.url": str(origin), "remote.origin.promisor": "true",
+                        "protocol.file.allow": "always"}.items():
+        git(folder, "config", name, value)
+    blob = subprocess.run(["git", "-C", str(folder), "rev-parse", ":.gitignore"], check=True, capture_output=True,
+                          text=True).stdout.strip()
+    git(folder, "update-index", "--skip-worktree", ".gitignore")
+    (folder / ".gitignore").unlink()
+    lost = folder / ".git" / "objects" / blob[:2] / blob[2:]
+    lost.chmod(0o600)
+    lost.unlink()
+    write(folder, "new.md")         # git reads the ignore rules only for a file it does not track
+    before = objects(folder)
+    listing = list_files([place(folder)], data)
+    assert objects(folder) == before
+    assert listing.files == []
+    assert listing.problems == [{"place_id": "p1", "why": "lacks parts that git would have to download first"}]
+    git(folder, "ls-files", "-co", "--exclude-standard")
+    assert objects(folder) != before, "git no longer fetches here, so the test shows nothing"
+
+
+def objects(folder):
+    return {path for path in (folder / ".git" / "objects").rglob("*") if path.is_file()}
+
+
+def test_how_git_is_run(tmp_path, data, monkeypatch):
+    """Holds also where the git at hand starts nothing by itself."""
+    folder = repo(tmp_path / "app", "a.md")
+    repo(folder / "inner", "b.md")
+    runs, run = [], subprocess.run
+    monkeypatch.setattr(chat_places.subprocess, "run",
+                        lambda command, **kwargs: runs.append((command, kwargs)) or run(command, **kwargs))
+    monkeypatch.setenv("GIT_SSH_COMMAND", "something")
+    check_place("repo", str(folder), data)
+    list_files([place(folder, "repo", "1"), place(folder, "folder", "2")], data)
+    assert {"rev-parse", "ls-files"} == {command[command.index(f"core.hooksPath={os.devnull}") + 1]
+                                         for command, _ in runs}
+    assert any(command[2] == str(folder / "inner") for command, _ in runs)
+    for command, kwargs in runs:
+        assert command[4:8] == ["-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}"]
+        assert not kwargs.get("shell") and kwargs["timeout"] == 20
+        assert {name: value for name, value in kwargs["env"].items() if name.startswith("GIT_")} == {
+            "GIT_ALLOW_PROTOCOL": "none", "GIT_NO_LAZY_FETCH": "1", "GIT_OPTIONAL_LOCKS": "0",
+            "GIT_TERMINAL_PROMPT": "0"}
+
+
+def test_git_settings_in_the_environment_change_nothing(tmp_path, data, monkeypatch):
+    folder, other = repo(tmp_path / "app", "a.md"), repo(tmp_path / "other", "b.md")
+    marker, trace = tmp_path / "started", tmp_path / "trace"
+    for name, value in {"GIT_DIR": str(other / ".git"), "GIT_WORK_TREE": str(other),
+                        "GIT_INDEX_FILE": str(other / ".git" / "index"), "GIT_TRACE": str(trace),
+                        "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.fsmonitor",
+                        "GIT_CONFIG_VALUE_0": starts(tmp_path / "monitor", marker)}.items():
+        monkeypatch.setenv(name, value)
+    assert check_place("repo", str(folder), data) == folder
+    assert paths(list_files([place(folder, "repo")], data)) == ["a.md"]
+    assert not marker.exists() and not trace.exists()
+
+
+# -- places that cannot be read --------------------------------------------------
+
+def test_a_place_that_is_gone_is_a_problem_not_an_error(tmp_path, data):
+    folder = tmp_path / "notes"
+    write(folder, "a.md")
+    listing = list_files([place(tmp_path / "gone", "repo", "1"), place(tmp_path / "off", "folder", "2"),
+                          place(folder, place_id="3")], data)
+    assert listing.problems == [{"place_id": "1", "why": "was not found"}, {"place_id": "2", "why": "was not found"}]
+    assert paths(listing) == ["a.md"]
+
+
+def test_a_repo_that_is_no_longer_one_is_a_problem(tmp_path, data):
+    folder = tmp_path / "app"
+    write(folder, "a.md")
+    listing = list_files([place(folder, "repo")], data)
+    assert listing.files == []
+    assert listing.problems == [{"place_id": "p1", "why": "is not a repo that git can read"}]
+
+
+def test_a_damaged_repo_in_a_folder_is_left_out_and_said(tmp_path, data):
+    folder = tmp_path / "work"
+    write(folder, "a.md", "broken/diary.md", "broken/.git/HEAD")
+    listing = list_files([place(folder)], data)
+    assert paths(listing) == ["a.md"]
+    assert listing.problems == [{"place_id": "p1", "why": "is not a repo that git can read"}]
+
+
+def broken_git(monkeypatch, problem):
+    def run(command, **kwargs):
+        if problem == "slow":
+            raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+        return subprocess.CompletedProcess(command, 128, b"", b"fatal: detected dubious ownership in repository")
+    if problem == "no_git":
+        monkeypatch.setattr(chat_places.shutil, "which", lambda name: None)
+    else:
+        monkeypatch.setattr(chat_places.subprocess, "run", run)
+
+
+@pytest.mark.parametrize("problem, why", [
+    ("no_git", "needs git, which was not found on this PC"),
+    ("owner", "belongs to another user of this PC, so git does not open it"),
+    ("slow", "took git too long to read")])
+def test_git_that_does_not_help_is_a_problem_not_an_error(tmp_path, data, monkeypatch, problem, why):
+    folder, notes = repo(tmp_path / "app", "a.md"), tmp_path / "notes"
+    write(notes, "b.md")
+    broken_git(monkeypatch, problem)
+    listing = list_files([place(folder, "repo", "1"), place(folder, "folder", "2"), place(notes, place_id="3")], data)
+    assert listing.problems == [{"place_id": "1", "why": why}, {"place_id": "2", "why": why}]
+    assert paths(listing) == ["b.md"]
+    with pytest.raises(PlaceRefused) as refused:
+        check_place("repo", str(folder), data)
+    assert refused.value.code == problem
+
+
+# -- choosing a place ------------------------------------------------------------
+
+@pytest.mark.parametrize("kind, path, code", [
+    ("folder", "", "not_absolute"),
+    ("folder", "notes", "not_absolute"),
+    ("folder", "\\\\?\\C:\\Users", "not_absolute"),
+    ("folder", "{tmp}/bad\0name", "not_found"),
+    ("folder", "{tmp}/gone", "not_found"),
+    ("folder", "{tmp}/file.md", "not_found"),
+    ("folder", "{root}", "drive"),
+    ("folder", "{tmp}/home", "home"),
+    ("folder", "{tmp}/app-data", "app_data"),
+    ("folder", "{tmp}/app-data/projects", "app_data"),
+    ("repo", "{tmp}/notes", "not_repo"),
+    ("repo", "{tmp}/app/src", "not_repo"),
+    ("repo", "{tmp}/app/.git", "not_repo")])
+def test_refused_places(tmp_path, data, kind, path, code):
+    write(tmp_path, "file.md", "notes/a.md", "app-data/projects/x.db")
+    repo(tmp_path / "app", "src/a.py")
+    path = path.replace("{tmp}", str(tmp_path)).replace("{root}", tmp_path.anchor)
+    with pytest.raises(PlaceRefused) as refused:
+        check_place(kind, path, data)
+    assert refused.value.code == str(refused.value) == code
+    assert refused.value.message.endswith(".") and str(tmp_path) not in refused.value.message
+
+
+def test_a_link_to_a_refused_folder_is_refused(tmp_path, data, home):
+    link(tmp_path / "short", home)
+    with pytest.raises(PlaceRefused, match="^home$"):
+        check_place("folder", str(tmp_path / "short"), data)
+
+
+def test_a_quoted_path_from_windows_works(tmp_path, data):
+    folder = tmp_path / "my notes"
+    folder.mkdir()
+    assert check_place("folder", f'  "{folder}" ', data) == folder
+    assert check_place("folder", str(folder) + os.sep, data) == folder
+    assert check_place("repo", f'"{repo(tmp_path / "app")}"', data) == Path(tmp_path / "app")
