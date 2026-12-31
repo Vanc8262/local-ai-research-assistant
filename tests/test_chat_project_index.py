@@ -1,6 +1,7 @@
 """The word index of one project's files: what is read again, what a question finds, and what survives trouble."""
 import json
 import os
+import random
 import sqlite3
 from dataclasses import replace
 
@@ -135,6 +136,42 @@ def test_the_words_of_many_files_leave_at_once(tmp_path, folder, monkeypatch, ch
     refresh(index, found(folder))
     index.close()
     assert b"quokka" not in file.read_bytes()
+
+
+@pytest.mark.skipif(sqlite3.sqlite_version_info < (3, 42), reason="FTS5 keeps such words there")
+@pytest.mark.parametrize("steps", [[1, 1, 74, 9, 33], *(
+    random.Random(seed).choices((1, 3, 9, 11, 30, 74), k=5) for seed in range(12))], ids=str)
+def test_no_word_of_a_deleted_file_is_left_whatever_the_order(tmp_path, folder, monkeypatch, steps):
+    monkeypatch.setattr(project_index, "MANY", 10)      # so that both ways are used
+    chance = random.Random(1)
+    # FTS5 writes a word as what differs from the one before it, so only the ends of these can be looked for.
+    words = {f"f{i:03}.md": ["".join(chance.choices("bcdfghjklm", k=24)) for _ in range(2)] for i in range(120)}
+    for name, two in words.items():
+        (folder / name).write_text(" ".join(two))
+    file = tmp_path / "one.db"
+    index = ProjectIndex(file)
+    refresh(index, found(folder))
+    gone = []
+    for step in steps:
+        for name in chance.sample(sorted(words), min(step, len(words))):
+            (folder / name).unlink()
+            gone += words.pop(name)
+        refresh(index, found(folder))
+        left = file.read_bytes()
+        assert [word for word in gone if word[8:].encode() in left] == []
+        assert all(word[8:].encode() in left for two in words.values() for word in two)
+    index.close()
+
+
+@pytest.mark.skipif(sqlite3.sqlite_version_info < (3, 42), reason="FTS5 has no such setting there")
+def test_opening_turns_secure_delete_on_where_it_is_not(tmp_path, folder):
+    file = tmp_path / "one.db"
+    index = ProjectIndex(file)
+    index._db.execute("INSERT INTO words(words, rank) VALUES('secure-delete', 0)")
+    index.close()
+    index = ProjectIndex(file)
+    assert index._db.execute("SELECT v FROM words_config WHERE k = 'secure-delete'").fetchone()[0] == 1
+    index.close()
 
 
 def test_an_older_sqlite_has_an_index_too(tmp_path, folder, monkeypatch):

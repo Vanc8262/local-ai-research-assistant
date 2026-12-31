@@ -54,9 +54,10 @@ PRAGMA user_version = {VERSION};
 COMMIT;
 """
 # Without it FTS5 keeps the words of a removed passage in its lists for a while. It is slow for each file, so when
-# many leave at once it is off, and the lists are written anew at the end ("optimize"), which drops those words too.
+# many leave at once it is off, and the lists are made anew from the passages at the end. Not by "optimize", which
+# does nothing to a single list, though that too can hold such words.
 SECURE_DELETE = "INSERT INTO words(words, rank) VALUES('secure-delete', ?)"
-MANY = 10
+MANY = 50
 HAS_TEXT = f"why IN ('', '{PARTLY}')"       # the other files are only remembered with what is wrong with them
 
 
@@ -176,10 +177,13 @@ class ProjectIndex:
             version = self._db.execute("PRAGMA user_version").fetchone()[0]
             if version == 0:
                 self._db.executescript(SCHEMA)
-                if sqlite3.sqlite_version_info >= (3, 42):
-                    self._db.execute(SECURE_DELETE, (1,))
             elif version != VERSION:
                 self._start_again()
+                return
+            # Looked at each time: the app can have ended just after the schema, or had an older SQLite then.
+            if sqlite3.sqlite_version_info >= (3, 42) and not self._db.execute(
+                    "SELECT 1 FROM words_config WHERE k = 'secure-delete' AND v = 1").fetchone():
+                self._db.execute(SECURE_DELETE, (1,))
         except BaseException:
             self._db.close()
             raise
@@ -240,7 +244,7 @@ class ProjectIndex:
                     progress(done, len(unread))
                 else:
                     if rewrite:
-                        self._db.execute("INSERT INTO words(words) VALUES('optimize')")
+                        self._db.execute("INSERT INTO words(words) VALUES('rebuild')")
                         self._db.execute(SECURE_DELETE, (1,))
         problems += [{"place_id": row["place_id"], "path": row["path"], "why": row["why"]}
                      for row in self._db.execute("SELECT place_id, path, why FROM files WHERE why != ''")]
