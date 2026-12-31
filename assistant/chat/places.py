@@ -12,12 +12,14 @@ import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
-from pathlib import Path
+from itertools import takewhile
+from pathlib import Path, PurePath
 
 MAX_FILES = 5000        # in one project
 MAX_TEXT, MAX_PDF = 1024**2, 50 * 1024**2
 GIT_S = 20.0
-GIT = "git.exe" if os.name == "nt" else "git"       # by its full name, so that no git.bat runs through a shell
+WINDOWS = os.name == "nt"
+GIT = "git.exe" if WINDOWS else "git"       # by its full name, so that no git.bat runs through a shell
 TEXT_ENDINGS = set(
     ".txt .md .markdown .rst .tex .py .pyi .js .jsx .ts .tsx .css .html .htm .ipynb .ps1 .sh .bat .cmd .toml .yaml "
     ".yml .ini .cfg .xml .sql .r .java .c .h .cpp .hpp .cs .go .rs .rb .php .swift .kt".split())
@@ -35,10 +37,11 @@ TROUBLE = {
     "no_git": "needs git, which was not found on this PC",
     "owner": "belongs to another user of this PC, so git does not open it",
     "slow": "took git too long to read",
+    "ignored": "is ignored by the git repo around it, so nothing in it is read",
     "partial": "lacks parts that git would have to download first",
     "not_repo": "is not a repo that git can read",
     "drive": "is a whole drive",
-    "home": "is your whole home folder",
+    "home": "holds your whole home folder",
     "app_data": "holds this app's own data",
 }
 MESSAGES = {
@@ -46,7 +49,7 @@ MESSAGES = {
     "not_absolute": "Give the folder's full path, such as C:\\Users\\you\\Documents\\Notes.",
     "not_repo": "This is not the top folder of a git repo.",
     "drive": "This is a whole drive. Choose a folder on it.",
-    "home": "This is your whole home folder. Choose a folder inside it.",
+    "home": "This holds your whole home folder. Choose a folder inside your home folder.",
     "app_data": "This app keeps its own data here. Choose another folder.",
 }
 
@@ -99,17 +102,18 @@ def list_files(places: list[dict], data_dir: Path) -> Listing:
         except PlaceRefused as refused:
             listing.problems.append({"place_id": place["id"], "why": TROUBLE.get(refused.code, "was not found")})
             continue
-        _Reader(place, root, _key(data_dir.resolve()), listing, seen).read()
+        _Reader(place, root, data_dir.resolve(), listing, seen).read()
     return listing
 
 
 class _Reader:
     """Adds one place's files to the listing."""
 
-    def __init__(self, place: dict, root: Path, data: str, listing: Listing, seen: set[str]) -> None:
+    def __init__(self, place: dict, root: Path, data: Path, listing: Listing, seen: set[str]) -> None:
         self.place = place
         self.root = root
         self.data = data
+        self.in_data: dict[Path, bool] = {}     # folders already compared with it
         self.listing = listing
         self.seen = seen            # the keys of all files looked at, in every place
         self.keys: dict | None = None       # the one entry that counts names which may hold keys
@@ -124,7 +128,9 @@ class _Reader:
             try:
                 if by_git and (repo or inside) and not _is_top(self.root / inside):
                     raise PlaceRefused("not_repo")
-                for path in self._tracked(inside) if by_git else self._walked(inside):
+                if by_git and not inside and not repo and _is_ignored(self.root):
+                    raise PlaceRefused("ignored")
+                for path in self._listed(inside) if by_git else self._walked(inside):
                     if self._is_folder(path):
                         has_git = os.path.lexists(self.root / path / ".git")
                         if repo:
@@ -141,11 +147,13 @@ class _Reader:
                     return
             folders += reversed(found)
 
-    def _tracked(self, inside: str) -> Iterator[str]:
-        """What git tracks, and for a folder also what is new and not ignored."""
-        new = () if self.place["kind"] == "repo" else ("-o", "--exclude-standard")
-        names = _git(self.root / inside, "ls-files", "-z", "-c", *new).split(b"\0")
-        for name in sorted({os.fsdecode(name).rstrip("/") for name in names if name}):
+    def _listed(self, inside: str) -> Iterator[str]:
+        """What git tracks, and for a folder also what is new and not ignored, outside the folders no walk enters."""
+        names = _names(_git(self.root / inside, "ls-files", "-z", "-c"))
+        if self.place["kind"] != "repo":
+            new = _names(_git(self.root / inside, "ls-files", "-z", "-o", "--exclude-standard"))
+            names += [name for name in new if all(map(_is_walked, name.split("/")[:-1]))]
+        for name in sorted({name.rstrip("/") for name in names}):
             if not self._refused(inside + name):
                 yield inside + name
 
@@ -158,7 +166,7 @@ class _Reader:
             self._skip(inside.rstrip("/"), "could not be read")
             return
         for name in names:
-            if not self._refused(inside + name) and not name.startswith(".") and name.lower() not in NOT_WALKED:
+            if not self._refused(inside + name) and _is_walked(name):
                 yield inside + name
 
     def _refused(self, path: str) -> bool:
@@ -167,9 +175,11 @@ class _Reader:
         if not full.is_relative_to(self.root):      # a made-up git index: even to look there could reach a server
             return True
         key = _key(full)
-        if key == self.data or key.startswith(self.data + os.sep):
+        data = _key(self.data)
+        if key == data or key.startswith(data + os.sep) or any(
+                map(self._is_data, takewhile(lambda folder: folder != self.root, full.parents))):
             return True
-        if not any(fnmatchcase(part.casefold(), name) for part in path.split("/") for name in KEY_NAMES):
+        if not _may_hold_key(full.relative_to(self.root)):
             return False
         if key not in self.seen:
             self.seen.add(key)
@@ -179,11 +189,17 @@ class _Reader:
             self.keys["count"] += 1
         return True
 
+    def _is_data(self, folder: Path) -> bool:
+        """Finds the data folder also under a second name, such as \\\\localhost\\C$\\... for C:\\..."""
+        if folder not in self.in_data:
+            self.in_data[folder] = _same(folder, self.data)
+        return self.in_data[folder]
+
     def _is_folder(self, path: str) -> bool:
         """A real folder. A link to one, or a junction on Windows, is left to _offer, which skips it."""
         try:
             return stat.S_ISDIR(os.lstat(self.root / path).st_mode) and self._is_itself(path)
-        except OSError:
+        except (OSError, ValueError):       # ValueError: a name the system cannot take
             return False
 
     def _is_itself(self, path: str) -> bool:
@@ -192,13 +208,21 @@ class _Reader:
         full = self.root / path
         try:
             return _key(full.resolve(strict=True)) == _key(full)
-        except (OSError, RuntimeError):     # RuntimeError: links in a circle
+        except (OSError, RuntimeError, ValueError):     # RuntimeError: links in a circle
             return False
 
     def _offer(self, path: str) -> bool:
         """Adds the file, or says why not. False when the project has all the files it may have."""
         full = self.root / path
         key = _key(full)
+        ending = full.suffix.lower()
+        readable = (ending in TEXT_ENDINGS or ending == ".pdf" or full.name.lower() in TEXT_NAMES
+                    or ending in DATA_ENDINGS and self.place["data_files"])
+        if not _is_text(path):      # before the system is asked: Windows does not find the file by this name
+            if readable and key not in self.seen:
+                self.seen.add(key)
+                self._skip(path, "has a name that cannot be read")
+            return True
         try:
             info = os.lstat(full)
         except (FileNotFoundError, NotADirectoryError):     # tracked, but deleted here
@@ -206,9 +230,6 @@ class _Reader:
         except OSError:
             self._skip(path, "could not be read")
             return True
-        ending = full.suffix.lower()
-        readable = (ending in TEXT_ENDINGS or ending == ".pdf" or full.name.lower() in TEXT_NAMES
-                    or ending in DATA_ENDINGS and self.place["data_files"])
         is_file = stat.S_ISREG(info.st_mode)
         if key in self.seen or is_file and not readable:
             return True
@@ -218,8 +239,6 @@ class _Reader:
             self._skip(path, "is a link")
         elif not is_file:       # a pipe or a device: opening one could wait for ever
             pass
-        elif not _is_text(path):
-            self._skip(path, "has a name that cannot be read")
         elif _only_in_the_cloud(info):
             self._skip(path, "is not on this PC")
         elif info.st_size > limit:
@@ -249,7 +268,8 @@ def _folder(path: str, data_dir: Path) -> Path:
         raise PlaceRefused("not_found")
     if folder.parent == folder:
         raise PlaceRefused("drive")
-    if _same(folder, Path.home()):
+    home = Path.home().resolve()
+    if any(_same(folder, parent) for parent in (home, *home.parents)):
         raise PlaceRefused("home")
     if any(_same(parent, data_dir) for parent in (folder, *folder.parents)):
         raise PlaceRefused("app_data")
@@ -260,13 +280,27 @@ def _same(one: Path, other: Path) -> bool:
     """Whether both are one folder, whatever names lead to it."""
     try:
         return os.path.samefile(one, other)
-    except OSError:
+    except (OSError, ValueError):
         return False
 
 
 def _key(path: Path) -> str:
     """A path to compare by: Windows takes any case of letters."""
     return os.path.normcase(path)
+
+
+def _names(output: bytes) -> list[str]:
+    """Git's names, which need not be UTF-8. os.fsdecode would raise for those on Windows."""
+    return [name.decode("utf-8", "surrogateescape") for name in output.split(b"\0") if name]
+
+
+def _may_hold_key(inside: PurePath) -> bool:
+    """By the parts the system sees: on Windows "\\" in a name from git parts it too."""
+    return any(fnmatchcase(part.casefold(), name) for part in inside.parts for name in KEY_NAMES)
+
+
+def _is_walked(name: str) -> bool:
+    return not name.startswith(".") and name.lower() not in NOT_WALKED
 
 
 def _is_text(path: str) -> bool:
@@ -291,11 +325,17 @@ def _is_top(folder: Path) -> bool:
     return _git(folder, "rev-parse", "--is-inside-work-tree", "--show-cdup").split() == [b"true"]
 
 
-def _git(folder: Path, *args: str) -> bytes:
+def _is_ignored(folder: Path) -> bool:
+    """Whether the repo around the folder ignores it. Git exits with 1 when it does not."""
+    return bool(_git(folder, "check-ignore", ".", fine=(0, 1)))
+
+
+def _git(folder: Path, *args: str, fine: tuple[int, ...] = (0,)) -> bytes:
     """Runs git so that neither the repo's settings nor this app's environment can make it start a program,
     fetch anything or write. Raises PlaceRefused when it does not help."""
     program = shutil.which(GIT)
-    if not program:
+    # Windows looks in the current folder first, where a git.exe could be anyone's.
+    if not program or WINDOWS and _same(Path(program).parent, Path(os.curdir)):
         raise PlaceRefused("no_git")
     env = {name: value for name, value in os.environ.items() if not name.upper().startswith("GIT_")}
     # A partial clone fetches what it lacks, by a program its settings can name. GIT_ALLOW_PROTOCOL goes before
@@ -311,7 +351,7 @@ def _git(folder: Path, *args: str) -> bytes:
         raise PlaceRefused("slow") from None
     except OSError:
         raise PlaceRefused("no_git") from None
-    if done.returncode:
+    if done.returncode not in fine:
         raise PlaceRefused("owner" if b"dubious ownership" in done.stderr else "not_repo")
     # Git goes on without an ignore file it could not fetch, and would then offer what that file leaves out.
     if b"fatal:" in done.stderr or b"lazy fetching disabled" in done.stderr:

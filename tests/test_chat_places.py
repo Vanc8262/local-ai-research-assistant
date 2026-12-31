@@ -2,7 +2,7 @@
 import os
 import shlex
 import subprocess
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from types import SimpleNamespace
 
 import pytest
@@ -121,6 +121,25 @@ def test_a_folder_inside_a_repo_leaves_out_what_that_repo_ignores(tmp_path, data
     write(tree, ".gitignore", text="diary.md\n")
     write(tree, "docs/diary.md", "docs/new.md")
     assert paths(list_files([place(tree / "docs")], data)) == ["a.md", "new.md"]
+
+
+@pytest.mark.parametrize("rule", ["notes/", "notes/*", "work/"])
+def test_a_folder_that_its_repo_ignores_says_so(tmp_path, data, rule):
+    tree = repo(tmp_path / "app", "main.py")
+    write(tree, ".gitignore", text=rule + "\n")
+    write(tree, "work/notes/diary.md", "notes/diary.md")
+    folder = tree / "work" / "notes" if rule == "work/" else tree / "notes"
+    listing = list_files([place(folder)], data)
+    assert listing.files == []
+    assert listing.problems == [
+        {"place_id": "p1", "why": "is ignored by the git repo around it, so nothing in it is read"}]
+
+
+def test_new_files_among_packages_are_left_out_and_tracked_ones_stay(tmp_path, data):
+    folder = repo(tmp_path / "app", "main.py", "node_modules/kept.js", ".github/ci.yml")
+    repo(folder / "node_modules" / "package", "inner.js")
+    write(folder, "new.md", "node_modules/new.js", "sub/venv/new.py", ".venv/new.py", "sub/__pycache__/new.py")
+    assert paths(list_files([place(folder)], data)) == [".github/ci.yml", "main.py", "new.md", "node_modules/kept.js"]
 
 
 def test_a_repo_in_a_repo_follows_its_own_ignore_rules(tmp_path, data):
@@ -254,6 +273,25 @@ def test_the_apps_own_data_is_never_offered(tmp_path, kind):
     assert paths(list_files([place(folder, kind)], folder / "data")) == ["a.md"]
 
 
+@pytest.mark.parametrize("kind", ["folder", "repo"])
+def test_the_apps_own_data_is_known_under_a_second_name(tmp_path, monkeypatch, kind):
+    """As \\\\localhost\\C$\\... is for C:\\..., which no comparison of text can tell."""
+    folder = tmp_path / "notes"
+    write(folder, "a.md", "data/chat.md", "data/deep/er/chat.md")
+    if kind == "repo":
+        repo(folder, "a.md", "data/chat.md", "data/deep/er/chat.md")
+    second_name, samefile = tmp_path / "second-name", os.path.samefile
+    monkeypatch.setattr(chat_places.os.path, "samefile", lambda one, other: samefile(
+        *(folder / "data" if Path(path) == second_name else path for path in (one, other))))
+    assert paths(list_files([place(folder, kind)], second_name)) == ["a.md"]
+
+
+def test_a_key_name_is_seen_behind_a_windows_separator():
+    """Git for Windows makes no such entry, but a made-up index can hold it."""
+    assert chat_places._may_hold_key(PureWindowsPath("sub\\id_rsa.txt"))
+    assert not chat_places._may_hold_key(PureWindowsPath("sub\\notes.txt"))
+
+
 def test_too_large_files_are_named(tmp_path, data, monkeypatch):
     monkeypatch.setattr(chat_places, "MAX_TEXT", 10)
     monkeypatch.setattr(chat_places, "MAX_PDF", 20)
@@ -307,6 +345,40 @@ def test_a_name_that_is_not_text_is_skipped(tmp_path, data):
     assert listing.skipped == [{"place_id": "p1", "path": "bad?.md", "why": "has a name that cannot be read"}]
 
 
+@pytest.mark.parametrize("kind", ["folder", "repo"])
+def test_a_tracked_name_that_is_not_text_spoils_no_place(tmp_path, data, monkeypatch, kind):
+    folder, healthy = repo(tmp_path / "app", "a.md"), repo(tmp_path / "other", "b.md")
+    try:
+        with open(os.fsencode(folder) + b"/caf\xe9.md", "w"):
+            pass
+    except (OSError, UnicodeError):
+        pytest.skip("this disk takes no such name")
+    git(folder, "add", ".")
+    monkeypatch.setattr(chat_places.os, "fsdecode",         # as on Windows
+                        lambda name: name if isinstance(name, str) else name.decode("utf-8", "surrogatepass"))
+    listing = list_files([place(folder, kind, "1"), place(healthy, kind, "2")], data)
+    assert paths(listing) == ["a.md", "b.md"] and listing.problems == []
+    assert listing.skipped == [{"place_id": "1", "path": "caf?.md", "why": "has a name that cannot be read"}]
+
+
+def test_a_name_the_system_refuses_is_no_error(tmp_path, data, monkeypatch):
+    folder = repo(tmp_path / "app", "a.md")
+    monkeypatch.setattr(chat_places, "_is_top", lambda folder: True)
+    names = b"a.md\0bad\xed\xa0\x80.md\0" + b"x" * 300 + b".md\0"        # half a sign, and a name that is too long
+    monkeypatch.setattr(chat_places, "_git", lambda *args, **kwargs: names)
+    monkeypatch.setattr(chat_places.os, "lstat", refuse_bad_names(os.lstat))
+    listing = list_files([place(folder, "repo")], data)
+    assert paths(listing) == ["a.md"]
+    assert listing.skipped[0]["why"] == "has a name that cannot be read"
+
+
+def refuse_bad_names(lstat):
+    def look(path, **kwargs):
+        str(path).encode("utf-8")       # raises UnicodeEncodeError, a ValueError
+        return lstat(path, **kwargs)
+    return look
+
+
 # -- git starts nothing ----------------------------------------------------------
 
 @pytest.mark.parametrize("kind, nested", [("repo", False), ("folder", False), ("folder", True)])
@@ -354,6 +426,20 @@ def objects(folder):
     return {path for path in (folder / ".git" / "objects").rglob("*") if path.is_file()}
 
 
+@pytest.mark.parametrize("found", ["{tmp}/git.exe", "./git.exe"])
+def test_a_git_in_the_current_folder_is_refused_on_windows(tmp_path, data, monkeypatch, found):
+    """Windows looks there first, so a file named git.exe in a downloaded folder would be run."""
+    folder = repo(tmp_path / "app", "a.md")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(chat_places, "WINDOWS", True)
+    monkeypatch.setattr(chat_places.shutil, "which", lambda name: found.replace("{tmp}", str(tmp_path)))
+    runs = []
+    monkeypatch.setattr(chat_places.subprocess, "run", lambda *args, **kwargs: runs.append(args))
+    with pytest.raises(PlaceRefused, match="^no_git$"):
+        check_place("repo", str(folder), data)
+    assert runs == []
+
+
 def test_how_git_is_run(tmp_path, data, monkeypatch):
     """Holds also where the git at hand starts nothing by itself."""
     folder = repo(tmp_path / "app", "a.md")
@@ -364,7 +450,7 @@ def test_how_git_is_run(tmp_path, data, monkeypatch):
     monkeypatch.setenv("GIT_SSH_COMMAND", "something")
     check_place("repo", str(folder), data)
     list_files([place(folder, "repo", "1"), place(folder, "folder", "2")], data)
-    assert {"rev-parse", "ls-files"} == {command[command.index(f"core.hooksPath={os.devnull}") + 1]
+    assert {"rev-parse", "check-ignore", "ls-files"} == {command[command.index(f"core.hooksPath={os.devnull}") + 1]
                                          for command, _ in runs}
     assert any(command[2] == str(folder / "inner") for command, _ in runs)
     for command, kwargs in runs:
@@ -453,6 +539,7 @@ def test_git_that_does_not_help_is_a_problem_not_an_error(tmp_path, data, monkey
     ("folder", "{tmp}/file.md", "not_found"),
     ("folder", "{root}", "drive"),
     ("folder", "{tmp}/home", "home"),
+    ("folder", "{tmp}", "home"),
     ("folder", "{tmp}/app-data", "app_data"),
     ("folder", "{tmp}/app-data/projects", "app_data"),
     ("repo", "{tmp}/notes", "not_repo"),
