@@ -128,8 +128,6 @@ class _Reader:
             try:
                 if by_git and (repo or inside) and not _is_top(self.root / inside):
                     raise PlaceRefused("not_repo")
-                if by_git and not inside and not repo and _is_ignored(self.root):
-                    raise PlaceRefused("ignored")
                 for path in self._listed(inside) if by_git else self._walked(inside):
                     if self._is_folder(path):
                         has_git = os.path.lexists(self.root / path / ".git")
@@ -152,6 +150,8 @@ class _Reader:
         names = _names(_git(self.root / inside, "ls-files", "-z", "-c"))
         if self.place["kind"] != "repo":
             new = _names(_git(self.root / inside, "ls-files", "-z", "-o", "--exclude-standard"))
+            if not names and not new and not inside and _is_ignored(self.root):
+                raise PlaceRefused("ignored")
             names += [name for name in new if all(map(_is_walked, name.split("/")[:-1]))]
         for name in sorted({name.rstrip("/") for name in names}):
             if not self._refused(inside + name):
@@ -326,7 +326,8 @@ def _is_top(folder: Path) -> bool:
 
 
 def _is_ignored(folder: Path) -> bool:
-    """Whether the repo around the folder ignores it. Git exits with 1 when it does not."""
+    """Whether the repo around the folder ignores it. Git exits with 1 when it does not. It also says so of a
+    folder whose rules let some files through, so this is asked only when git lists nothing in it."""
     return bool(_git(folder, "check-ignore", ".", fine=(0, 1)))
 
 

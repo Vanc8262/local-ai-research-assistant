@@ -135,6 +135,20 @@ def test_a_folder_that_its_repo_ignores_says_so(tmp_path, data, rule):
         {"place_id": "p1", "why": "is ignored by the git repo around it, so nothing in it is read"}]
 
 
+@pytest.mark.parametrize("rules, inside, offered", [
+    ("*\n!*.md\n", "", ["keep.md"]),
+    ("*\n!*/\n!*.md\n", "", ["docs/pub/a.md", "keep.md", "notes/keep.md"]),
+    ("notes/*\n!notes/keep.md\n", "notes", ["keep.md"]),
+    ("docs/*\n!docs/pub/\n", "docs", ["pub/a.md"])])
+def test_an_ignore_file_that_lets_some_through_offers_those(tmp_path, data, rules, inside, offered):
+    tree = repo(tmp_path / "app")
+    write(tree, ".gitignore", text=rules)
+    write(tree, "keep.md", "drop.txt", "notes/keep.md", "notes/drop.txt", "docs/pub/a.md", "docs/drop.txt")
+    listing = list_files([place(tree / inside)], data)
+    assert paths(listing) == offered
+    assert listing.problems == []
+
+
 def test_new_files_among_packages_are_left_out_and_tracked_ones_stay(tmp_path, data):
     folder = repo(tmp_path / "app", "main.py", "node_modules/kept.js", ".github/ci.yml")
     repo(folder / "node_modules" / "package", "inner.js")
@@ -449,7 +463,8 @@ def test_how_git_is_run(tmp_path, data, monkeypatch):
                         lambda command, **kwargs: runs.append((command, kwargs)) or run(command, **kwargs))
     monkeypatch.setenv("GIT_SSH_COMMAND", "something")
     check_place("repo", str(folder), data)
-    list_files([place(folder, "repo", "1"), place(folder, "folder", "2")], data)
+    (folder / "empty").mkdir()
+    list_files([place(folder, "repo", "1"), place(folder, "folder", "2"), place(folder / "empty")], data)
     assert {"rev-parse", "check-ignore", "ls-files"} == {command[command.index(f"core.hooksPath={os.devnull}") + 1]
                                          for command, _ in runs}
     assert any(command[2] == str(folder / "inner") for command, _ in runs)
