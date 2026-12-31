@@ -1,3 +1,4 @@
+import { isOutside } from "./outside";
 import { isRunning } from "./states";
 import type { Message } from "./types";
 
@@ -8,7 +9,7 @@ export function HowMade({ message, label }: { message: Message; label: string })
   const measured = (text: string) => (isRunning(message) ? "Not finished yet" : text);
   const rows: [string, string][] = [
     ["Model", label],
-    ["Ran on", "This PC"],
+    ["Ran on", isOutside() ? "Your desktop" : "This PC"],
     ["Thinking", message.thinking ? "On" : "Off"],
     ["Loading time", measured(message.load_s === 0 ? "Already loaded" : seconds(message.load_s))],
     ["Reading time", measured(seconds(message.read_s))],

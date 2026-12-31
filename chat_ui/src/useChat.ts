@@ -107,7 +107,12 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
     }
   }, [chatId, take]);
 
-  useEffect(() => { if (!offline) passed("lost"); }, [offline, passed]); // an outage that the header told about is over
+  // Once the status fails too, the header says it for all of them, and after that it is over.
+  const isOffline = useRef(offline);
+  useEffect(() => {
+    isOffline.current = offline;
+    passed("lost");
+  }, [offline, passed]);
   useEffect(() => { if (status && isIdle(status)) passed("busy"); }, [status, passed]);
   useEffect(() => { if (status && !isAdding(status.adding)) passed("adding"); }, [status, passed]);
   useEffect(() => { readAt.current = null; }, [offline, reload]);
@@ -138,12 +143,12 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       if (error.status === 404) await reload();
-      say(error.message);
       const why = passing(error);
-      if (why) {
-        passes.current.set(say, why);
-        calls.onChanged();
+      if (why !== "lost" || !isOffline.current) { // else the header says it already
+        say(error.message);
+        if (why) passes.current.set(say, why);
       }
+      if (why) calls.onChanged();
       return null;
     }
   }

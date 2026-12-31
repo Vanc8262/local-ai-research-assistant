@@ -2,14 +2,15 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { adding, chat, choose, fakeDialogs, gemma, openChat, qwen, status } from "./fixtures";
+import { adding, chat, choose, device, fakeDialogs, gemma, openChat, qwen, remote, status } from "./fixtures";
 import type { Chat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const real = await original<typeof api>();
   return { ApiError: real.ApiError, isConnection: real.isConnection, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(),
     updateChat: vi.fn(), deleteChat: vi.fn(), loadModel: vi.fn(), freeModel: vi.fn(), sendMessage: vi.fn(),
-    findModels: vi.fn(), lookForModels: vi.fn(), addModel: vi.fn(), cancelAdding: vi.fn(), dismissAdding: vi.fn() };
+    findModels: vi.fn(), lookForModels: vi.fn(), addModel: vi.fn(), cancelAdding: vi.fn(), dismissAdding: vi.fn(),
+    getRemote: vi.fn(), listDevices: vi.fn() };
 });
 
 let now: Status;
@@ -472,6 +473,26 @@ test("Back after + returns to the chat", async () => {
   const before = history.length;
   await press("New chat");
   expect(history.length).toBe(before + 1);
+});
+
+// -- phone and laptop
+
+test("the desktop's button for phone and laptop is between the chats and the look, and gets the keyboard back", async () => {
+  fakeDialogs();
+  window.localLook = { choice: () => "light", choose() {}, follow: () => () => {} };
+  vi.mocked(api.getRemote).mockResolvedValue(remote());
+  vi.mocked(api.listDevices).mockResolvedValue([device("p", "iPhone")]);
+  await open();
+  const button = screen.getByRole("button", { name: "Phone and laptop" });
+  const after = (one: Element, other: Element) => !!(one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(after(screen.getByRole("navigation"), button) && after(button, screen.getByLabelText("Look"))).toBe(true);
+  expect(api.getRemote).not.toHaveBeenCalled(); // only while the dialog is open
+  await press("Phone and laptop");
+  within(screen.getByRole("dialog", { name: "Phone and laptop" })).getByText("iPhone");
+  await press("Close");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(button);
+  delete window.localLook;
 });
 
 // -- adding a model

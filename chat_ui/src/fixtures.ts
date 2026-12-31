@@ -1,6 +1,6 @@
 /* Example data and small helpers for the tests. */
 import { fireEvent, screen } from "@testing-library/react";
-import type { Adding, Chat, Message, Model, OpenChat, Status } from "./types";
+import type { Adding, Chat, Device, Message, Model, OpenChat, Remote, Status } from "./types";
 
 export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
   return {
@@ -23,6 +23,19 @@ export function status(changes: Partial<Status> = {}): Status {
 export function adding(changes: Partial<Adding> = {}): Adding {
   return { label: "Gemma 3 12B", state: "downloading", done_bytes: 3.2 * 1024 ** 3, total_bytes: 7.3 * 1024 ** 3, message: "",
     model_id: null, can_cancel: true, stored: false, ...changes };
+}
+
+export const ADDRESS = "https://desk.example.ts.net";
+
+/** Access for phone and laptop, turned on. */
+export function remote(changes: Partial<Remote> = {}): Remote {
+  return { state: "on", wanted: true, message: null, address: ADDRESS, key_expires: "2027-03-12T09:00:00+00:00", code: null,
+    starts_with_windows: false, ...changes };
+}
+
+export function device(id: string, name: string, changes: Partial<Device> = {}): Device {
+  return { id, name, kind: "remote", created_at: "2026-12-30T10:00:00+00:00", last_seen: "2026-12-30T10:00:00+00:00",
+    this_device: false, ...changes };
 }
 
 /** Chooses in the message box's dropdown, as Van does. */
@@ -92,7 +105,7 @@ export class FakeStream {
     this.response = new Response(new ReadableStream<Uint8Array>({
       start: (body) => { this.body = body; },
       cancel: () => { this.closed = true; },
-    }), { status: FakeStream.status });
+    }), { status: FakeStream.status, headers: { "Content-Type": "text/event-stream; charset=utf-8" } });
     signal?.addEventListener("abort", () => {
       if (!this.closed) this.body.error(signal.reason);
       this.closed = true;

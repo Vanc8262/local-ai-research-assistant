@@ -22,15 +22,17 @@ import pytest
 
 pytest.importorskip("fastapi")
 pytest.importorskip("uvicorn")
+from starlette.routing import Route
 
 import fake_model
 from assistant.cards import load_cards
 from assistant.chat import api, locks as chat_locks, run
-from assistant.chat import engine as chat_engine
+from assistant.chat import engine as chat_engine, remote as chat_remote
 from assistant.chat.add_model import Adder, Places
 from assistant.chat.engine import Engine
 from assistant.chat.locks import Locks
 from assistant.chat.models import find_models
+from assistant.chat.remote import Remote
 from assistant.chat.server import ModelServer, ServerError
 from assistant.chat.store import Store, StoreError
 from assistant.client import AsyncChatClient
@@ -58,8 +60,11 @@ def anyio_backend():
 
 @pytest.fixture(autouse=True)
 def no_real_machine(monkeypatch):
-    """No graphics card is asked, and the bench's server is off."""
+    """No graphics card is asked, the bench's server is off, and on Windows nothing is read from or put in the real
+    Startup folder and nothing keeps the PC awake. test_chat_remote.py uses this too."""
     monkeypatch.setattr(chat_engine, "gpu_snapshot", lambda: None)
+    monkeypatch.setattr(chat_remote, "_startup_folder", lambda: None)
+    monkeypatch.setattr(chat_remote, "_set_execution_state", lambda flags: True)
     connections = psutil.net_connections
     monkeypatch.setattr(psutil, "net_connections",
                         lambda kind: [c for c in connections(kind) if not c.laddr or c.laddr.port != 1234])
@@ -97,6 +102,11 @@ def no_adder(engine):
     """Adding models is tested in test_chat_add_model.py."""
     nowhere = Path("/nowhere")
     return Adder(engine, Places(nowhere, nowhere, nowhere, nowhere, nowhere), lambda: pytest.fail("read the cards"))
+
+
+def no_tailscale(args, stderr):
+    """The switch is tested in test_chat_remote.py."""
+    raise FileNotFoundError
 
 
 async def sign_in(client, link):
@@ -141,11 +151,14 @@ async def chat(store, catalog, page, anyio_backend):
 
     await engine._client.close()
     engine._client = AsyncChatClient(engine.server.base_url, "", transport=httpx.MockTransport(model))
-    clients = []
+    clients, remotes = [], []
 
     def build(page_dir=page):
         locks = Locks(store, frozenset({HOST}), frozenset({HOME}))
-        return SimpleNamespace(app=api.create_app(engine, store, locks, no_adder(engine), page_dir), locks=locks)
+        remote = Remote(ChatSettings(), store, locks, no_tailscale)
+        remotes.append(remote)
+        return SimpleNamespace(app=api.create_app(engine, store, locks, no_adder(engine), remote, page_dir),
+                               locks=locks, remote=remote)
 
     async def open_browser(built, signed_in=True):
         client = httpx.AsyncClient(transport=httpx.ASGITransport(built.app), base_url=HOME)
@@ -159,6 +172,8 @@ async def chat(store, catalog, page, anyio_backend):
                           open=lambda other=built, **how: open_browser(other, **how))
     for client in clients:
         await client.aclose()
+    for remote in remotes:
+        await remote.close()
     await engine.close()
 
 
@@ -217,6 +232,9 @@ async def until(condition, within=10.0):
 
 def all_routes(app):
     """Every (method, address) the app has, with x for each part that varies."""
+    grouped = [type(route).__name__ for route in app.routes if not isinstance(route, Route)]
+    assert not grouped, (f"{grouped}: the locks know single routes only. Add each with @app.get and so on, not with "
+                         "include_router or mount, and decide in test_chat_remote_door.py who may use it.")
     found = []
     for route in app.routes:
         path = route.path.replace("{path:path}", "x")
@@ -280,7 +298,7 @@ async def test_removed_device_is_refused(chat, browser):
     other = await chat.open()
     devices = (await browser.get("/api/devices")).json()
     assert [device["this_device"] for device in devices] == [True, False]
-    assert all(set(device) == {"id", "name", "created_at", "last_seen", "this_device"} for device in devices)
+    assert all(set(device) == {"id", "name", "kind", "created_at", "last_seen", "this_device"} for device in devices)
     assert (await browser.change("DELETE", f"/api/devices/{devices[1]['id']}")).status_code == 204
     assert problem(await other.get("/api/chats")) == (401, "signed_out")
     assert (await browser.get("/api/chats")).status_code == 200
@@ -942,9 +960,24 @@ async def test_a_browser_that_does_not_open_says_what_to_do(started, monkeypatch
         assert app.opened[1] == "the link" and "the link" not in out and "/start" not in out
 
 
-@pytest.mark.parametrize("patience", [10, 0.3])
-async def test_second_start_while_the_first_is_starting(tmp_path, catalog, page, monkeypatch, capsys, patience):
-    begun, go_on, opened = asyncio.Event(), asyncio.Event(), []
+@pytest.mark.parametrize("quick, first_opens, comes_up", [
+    (True, True, True), (False, True, True), (False, False, True), (False, True, False)])
+async def test_second_start_while_the_first_is_starting(
+        tmp_path, catalog, page, monkeypatch, capsys, quick, first_opens, comes_up):
+    """It opens the page itself: the first can be the one that starts with Windows, which opens none."""
+    begun, go_on, opened, later, said = asyncio.Event(), asyncio.Event(), [], 0, ""
+    asked, ask = threading.Event(), run._link_from_running_app
+
+    def asks(path):
+        asked.set()
+        return ask(path)
+
+    async def says(words):
+        nonlocal said
+        async with asyncio.timeout(20):
+            while words not in said:
+                await asyncio.sleep(0.01)
+                said += capsys.readouterr().out
 
     class SlowServer(LoadedServer):
         def __init__(self, models, chat):
@@ -958,23 +991,32 @@ async def test_second_start_while_the_first_is_starting(tmp_path, catalog, page,
             pass
     monkeypatch.setattr(run, "ModelServer", SlowServer)
     monkeypatch.setattr(run, "PAGE_DIR", page)
-    monkeypatch.setattr(run, "STARTING_S", patience)
+    monkeypatch.setattr(run, "STARTING_S", 60 if quick else 0.1)
+    monkeypatch.setattr(run, "_link_from_running_app", asks)
+    # The second start's clock, which the test moves on: how fast the machine is does not matter.
+    monkeypatch.setattr(run, "time", SimpleNamespace(monotonic=lambda: later, sleep=time.sleep))
     monkeypatch.setattr(run.webbrowser, "open", lambda url: opened.append(url) or True)
     settings = ChatSettings(port=free_port(), data_dir=tmp_path / "data")
     with run._listen(settings.port) as sock:
-        first = asyncio.create_task(run._run(settings, catalog, sock, no_adder))
+        first = asyncio.create_task(run._run(settings, catalog, sock, no_adder, open_page=first_opens))
         await begun.wait()
         second = asyncio.create_task(asyncio.to_thread(run.cmd_app, SimpleNamespace(chat=settings), None))
-        await asyncio.sleep(0.2)
-        assert not second.done()
-        if patience > 1:
-            go_on.set()
-            assert await second == 0
-            await until(lambda: len(set(opened)) == 2)
+        if quick:
+            assert await asyncio.to_thread(asked.wait, 20)
         else:
-            assert await second == 1 and opened == []
+            await says(run.WAITING)
+        assert not second.done() and opened == []
+        if comes_up:
+            monkeypatch.setattr(run, "STARTING_S", 60)
+            go_on.set()
+            assert await asyncio.wait_for(second, 60) == 0
+            await until(lambda: len(set(opened)) == 1 + first_opens)
+        else:
+            later = run.WAIT_S
+            assert await asyncio.wait_for(second, 60) == 1 and opened == []
         signal.raise_signal(signal.SIGINT)
-        await asyncio.wait_for(first, 5)
-    out = capsys.readouterr().out
-    assert ("already running" if patience > 1 else "The chat is still starting.") in out
-    assert "Another program" not in out
+        await asyncio.wait_for(first, 20)
+    said += capsys.readouterr().out
+    assert ("already running" if comes_up else run.STILL_STARTING) in said
+    assert said.count(run.WAITING) == (not quick)
+    assert "Another program" not in said

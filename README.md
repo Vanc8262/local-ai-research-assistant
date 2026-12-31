@@ -388,7 +388,7 @@ Since 2026-12-23 the chat models and referees start with `-lm none` instead of `
 
 ## Local chat
 
-A chat page for the models on this PC. It runs a llama-swap of its own on `127.0.0.1:1235`, apart from the bench's, and no chat text leaves the PC. It uses the models that have a card in [`model_cards/`](model_cards/) and a file in the vault or under `D:\models`.
+A chat page for the models on this PC. It runs a llama-swap of its own on `127.0.0.1:1235`, apart from the bench's. Chat text stays on the PC, except on your own [phone or laptop](#use-the-chat-from-your-phone-or-laptop) once you pair it, while that shows a chat. It uses the models that have a card in [`model_cards/`](model_cards/) and a file in the vault or under `D:\models`.
 
 **Once:** set up the [model server](#model-server), then install the two packages and build the page (needs [Node](https://nodejs.org) 22.22.2 or newer, or 24.15 or newer):
 
@@ -403,7 +403,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1     # again a
 python -m assistant app                                # opens the page; Ctrl+C stops it and frees the graphics card
 ```
 
-**Or from a shortcut:** this puts `Local chat` on the desktop and in the Start menu. Run it after the page is built; running it again replaces both.
+**Or from a shortcut:** this puts `Local chat` on the desktop and in the Start menu. Run it after the page is built; running it again replaces both, and the one that starts the chat with Windows if there is one.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\make_shortcut.ps1
@@ -419,13 +419,31 @@ The page turns off the browser's spell checker and writing suggestions, because 
 
 **Add a model:** press "Add model" and choose a GGUF that is already under `D:\models`, or paste a model's name or address from [huggingface.co](https://huggingface.co). The page shows the file, its size and its license first, and "Add to vault" is your yes. It then stores the file in the [vault](#model-vault) with the vault's own checks, writes a card in `model_cards/` and the pick in `vault.toml`, and starts the model server again with the new model. A copy leaves the original where it is. An add that you cancel or that fails is taken back. The new name, "untested" label and sampling are a starting point: edit the card to change them, then start the chat again.
 
-- The app contacts Hugging Face only when you look a model up or add one from there, and sends the model's name, never chat text. Everything else stays on this PC.
+- The app contacts Hugging Face only when you look a model up or add one from there, and sends the model's name, never chat text. Chat text goes to no one else either: only your paired devices show it.
 - One model at a time, in one file: split models, embedding models, vision parts and draft models are left out or refused. The vault keeps one version of each model.
 - It needs the file's size plus 5 GB free on the vault's disk. The restart waits for an answer or a load to finish, and takes the loaded model off the graphics card. If you close the app while an add only waits for that, the model is in the vault already and stays: the next start offers it.
 - Do not add a model during a benchmark. Copying, hashing and downloading take disk, processor and memory that the bench measures.
 - If the model server does not start with the new model, the old models come back and the reason is in `llama-swap-failed.log` in `~\.local-ai-assistant`.
 
-**Your chats** are in `chat.db` in `~\.local-ai-assistant`, and nowhere else. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
+### Use the chat from your phone or laptop
+
+The desktop runs the models and keeps the chats. Your phone and laptop open the same page over your own [Tailscale](https://tailscale.com) network, at home or away. This is off until you turn it on.
+
+1. **On the desktop:** install [Tailscale](https://tailscale.com/download) and sign in. Then open the chat, press "Phone and laptop" and turn the switch on. If Tailscale needs something first, such as HTTPS certificates, the page says what to do and goes on by itself afterwards.
+2. **On the phone or laptop:** install Tailscale, sign in with the same account and connect. Open the address that the desktop shows, or scan its QR code. The first visit can take about 20 seconds, while Tailscale gets the certificate. To use the chat as an app on an iPhone or iPad, first add the page to the home screen, open it from there and pair it there, because it does not share the pairing of the browser. On Android and on a laptop you can install it before or after pairing.
+3. **Pair it:** press "Add a device" on the desktop and type the code on the phone or laptop. A code works once, for five minutes, and five wrong tries end it. A browser on the desktop that opens this address has to pair too.
+
+- **The switch** stays as you left it: if it was on, the next start of the chat turns it on again. While access is on, the PC does not go to sleep by itself, but its screen may turn off. It still sleeps when you tell it to, and then your devices cannot reach it. After a problem, such as Tailscale updating, the app tries again by itself.
+- **Turning it off** ends every outside connection at once. An answer that is being written goes on at the desktop. Devices stay paired.
+- **Start with Windows** starts the chat minimised when you sign in to Windows, without opening the browser.
+- **Remove a device** in the list on the desktop, for example a lost phone. It is out at once and needs a new code to come back.
+- **Another account or name:** if the desktop's Tailscale signs in to another account, access stops until you turn it off and on again. If its name changes, so does the address, and your devices have to pair again.
+
+**What is and isn't exposed:** the app still listens on `127.0.0.1` only, and no port is opened on your router. While the switch is on, it runs `tailscale serve` on port 443, which passes on requests from your Tailscale network. Only devices signed in with the desktop's own Tailscale account get as far as the pairing page, and only paired ones see chats. A paired device can read, write and delete all chats and load models. Pairing, removing devices, the switch and adding models work on the desktop only. Tailscale Funnel, which makes a page public, is never used, and access stays off while Funnel is on for this PC. Your other Serve settings are not changed, but port 443 has to be free. The chat text is encrypted from device to device. The HTTPS certificate puts the PC's Tailscale name, such as `desk.example.ts.net`, in a public list of certificates, so do not give the PC a name that you want to keep private.
+
+**Your chats** are in `chat.db` in `~\.local-ai-assistant`. Paired devices show them but keep no copy. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
+
+**The copy from before phone and laptop access:** the first start of this version changes `chat.db`, and an older version of the app cannot open it afterwards. So it first puts a copy beside it, `chat.db.v1-backup`. The copy still holds chats that you delete after that, so the app deletes it at the first start after 7 days; you can delete it yourself sooner. To go back within that time, stop the app, delete `chat.db` (and `chat.db-wal` and `chat.db-shm` if they are there), rename the copy to `chat.db` and start the older version. Chats from after the change are then gone.
 
 **Checks:** `npm test` in `chat_ui` tests the page (after `build_chat_ui.ps1` has installed its packages), and `pytest` tests the rest.
 

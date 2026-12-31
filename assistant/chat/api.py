@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import sqlite3
+import unicodedata
 from collections.abc import AsyncIterator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -21,10 +23,13 @@ from starlette.exceptions import HTTPException
 
 from .add_model import Adder
 from .engine import WENT_WRONG, Engine, Refused
-from .locks import COOKIE, COOKIE_S, LINK_PATH, START_PATH, TOO_LONG, Lock, Locks, plain_page, problem
+from .locks import (COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock, Locks,
+                    PairRefused, plain_page, problem)
+from .remote import Remote
 from .server import ServerError
-from .store import RUNNING, Store, StoreError
+from .store import DESKTOP, REMOTE, RUNNING, Store, StoreError
 
+MAX_NAME = 60               # characters in a device's name
 MAX_TEXT = 400_000          # characters in one message
 BEAT_S = 15.0               # a quiet stream says something this often, so a dead connection is noticed
 DEVICE_NAME = "Browser on this PC"
@@ -48,6 +53,24 @@ class _Body(BaseModel):
         if isinstance(value, str):
             value.encode()
         return value
+
+
+class Pairing(_Body):
+    code: str
+    name: str
+
+    @field_validator("name")
+    @classmethod
+    def can_be_read(cls, name: str) -> str:
+        """The desktop's list shows it, and what cannot be seen there could pass for another device."""
+        name = " ".join(name.split())
+        if len(name) > MAX_NAME or not _is_readable(name):
+            raise ValueError("not a name")
+        return name
+
+
+class Startup(_Body):
+    on: bool
 
 
 class Changes(_Body):
@@ -88,7 +111,8 @@ class FromHub(_Body):
     why: str
 
 
-def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, page_dir: Path) -> FastAPI:
+def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote: Remote,
+               page_dir: Path) -> FastAPI:
     # FastAPI can send request details, the link's token among them, to a server named in the environment.
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
                   telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False})
@@ -116,6 +140,21 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, page_di
     async def link() -> Response:
         return JSONResponse({"url": locks.new_link()})
 
+    @app.post(PAIR_PATH)
+    async def pair(ask: Pairing, request: Request) -> Response:
+        token, page_key = locks.pair(ask.code, ask.name)
+        # A browser that lost its page key pairs again. What it was before must not stay in the list.
+        if before := store.device_for(request.cookies.get(OUTSIDE_COOKIE, ""), REMOTE):
+            locks.end_device(before["id"])
+        reply = JSONResponse({"page_key": page_key}, 201)
+        reply.set_cookie(OUTSIDE_COOKIE, token, max_age=COOKIE_S, path="/", secure=True, httponly=True,
+                         samesite="strict")
+        return reply
+
+    @app.get("/api/me")
+    async def me(request: Request) -> Response:
+        return JSONResponse({name: request.state.device[name] for name in ("kind", "name")})
+
     @app.get("/api/devices")
     async def devices(request: Request) -> Response:
         this = request.state.device["id"]
@@ -125,14 +164,42 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, page_di
     async def remove_device(device_id: str) -> Response:
         if device_id not in [device["id"] for device in store.list_devices()]:
             raise HTTPException(404)
-        store.remove_device(device_id)
+        locks.end_device(device_id)
+        return Response(status_code=204)
+
+    # The switch for phone and laptop, on the desktop only
+
+    @app.get("/api/remote")
+    async def remote_state() -> Response:
+        return JSONResponse(remote.state())
+
+    @app.post("/api/remote/on")
+    async def remote_on() -> Response:
+        remote.turn_on()
+        return Response(status_code=202)
+
+    @app.post("/api/remote/off")
+    async def remote_off() -> Response:
+        remote.turn_off()
+        return Response(status_code=202)
+
+    @app.post("/api/remote/code")
+    async def new_code() -> Response:
+        code = locks.new_code()
+        return JSONResponse({"code": code.code, "expires_at": code.expires_at}, 201)
+
+    @app.post("/api/remote/startup")
+    async def start_with_windows(startup: Startup) -> Response:
+        await remote.start_with_windows(startup.on)
         return Response(status_code=204)
 
     # Models
 
     @app.get("/api/status")
-    async def status() -> Response:
-        return JSONResponse({**await engine.status(), "adding": adder.status()})
+    async def status(request: Request) -> Response:
+        # Adding models is for the desktop only, and so is what it says about itself.
+        at_desktop = request.state.device["kind"] == DESKTOP
+        return JSONResponse({**await engine.status(), "adding": adder.status() if at_desktop else None})
 
     @app.post("/api/models/free")
     async def free_model() -> Response:
@@ -281,9 +348,24 @@ def _add_error_replies(app: FastAPI) -> None:
     async def refused(request: Request, exc: Refused) -> Response:
         return problem(409, exc.code, exc.message)
 
+    @app.exception_handler(PairRefused)
+    async def not_paired(request: Request, exc: PairRefused) -> Response:
+        return problem(403, exc.code, exc.message)
+
     @app.exception_handler(ServerError)
     async def model_server(request: Request, exc: ServerError) -> Response:
         return problem(409, exc.code, str(exc))
+
+
+def _is_readable(name: str) -> bool:
+    """Something to see and nothing hidden. Some hidden characters belong to ordinary text: the two joiners, in
+    emoji and in Persian or Hindi, and the tags that make a black flag that of England, Scotland or Wales."""
+    name = re.sub("\U0001f3f4[\U000e0020-\U000e007e]+\U000e007f", "\U0001f3f4", name)
+    kinds = {letter: unicodedata.category(letter) for letter in name if letter not in "\u200c\u200d"}
+    if any(kind in ("Cc", "Cf", "Co") for kind in kinds.values()):
+        return False
+    # Marks only change the letter before them, and these five are letters or signs that are blank.
+    return any(kind[0] not in "MZ" and letter not in "\u115f\u1160\u2800\u3164\uffa0" for letter, kind in kinds.items())
 
 
 @contextmanager

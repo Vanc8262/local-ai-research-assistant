@@ -2393,6 +2393,8 @@ def main(argv: list[str] | None = None) -> int:
     app = sub.add_parser("app", help="open the local chat page, with a model server of its own")
     app.add_argument("--from-shortcut", action="store_true",
                      help="started by the desktop shortcut: a start that fails shows a message box")
+    app.add_argument("--no-page", action="store_true",
+                     help="do not open the browser, such as when the chat starts with Windows")
     tools = sub.add_parser("tools", help="run a tool server that agents connect to")
     tools.add_argument("action", choices=("serve",))
     tools.add_argument("name", choices=list(TOOL_PORTS))

@@ -1,9 +1,11 @@
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { message } from "./fixtures";
 import { HowMade } from "./HowMade";
+import { isOutside } from "./outside";
 import type { Message } from "./types";
 
+vi.mock("./outside", () => ({ isOutside: vi.fn(() => false) }));
 afterEach(cleanup);
 
 function rows(changes: Partial<Message> = {}) {
@@ -33,4 +35,9 @@ test("a running answer is not finished yet, which is not the same as not measure
 test("no load and a very short read are not shown as 0", () => {
   expect(rows({ load_s: 0, read_s: 0.004 })).toMatchObject(
     { "Loading time": "Already loaded", "Reading time": "under 0.1 seconds" });
+});
+
+test("on a phone or laptop it ran on the desktop", () => {
+  vi.mocked(isOutside).mockReturnValueOnce(true);
+  expect(rows()["Ran on"]).toBe("Your desktop");
 });

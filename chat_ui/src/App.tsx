@@ -5,10 +5,14 @@ import { addModel, type AddRequest, ApiError, cancelAdding, createChat, deleteCh
   updateChat } from "./api";
 import { ChatList } from "./ChatList";
 import { Conversation } from "./Conversation";
+import { useKeyboardRoom } from "./keyboardRoom";
 import { LookSetting } from "./LookSetting";
 import { ModelPanel } from "./ModelPanel";
 import { ModelPicker } from "./ModelPicker";
 import { ModelState } from "./ModelState";
+import { isOutside } from "./outside";
+import { PairGate } from "./PairGate";
+import { RemoteDialog } from "./Remote";
 import { atWork, isAdding, isIdle, type Passing, passing } from "./states";
 import type { OpenChat, Status } from "./types";
 import { useChatList } from "./useChatList";
@@ -19,7 +23,14 @@ import { useUnsent } from "./useUnsent";
 
 type Note = { text: string; failed: boolean; passing?: Passing | null };
 
+/** The page: the chat, which a phone or laptop gets once it is paired. */
 export function App() {
+  useKeyboardRoom();
+  return isOutside() ? <PairGate><ChatPage /></PairGate> : <ChatPage />;
+}
+
+function ChatPage() {
+  const outside = isOutside(); // adding models and letting devices in are for the desktop
   const { status, problem, refresh } = useStatus();
   const { chats, problem: listProblem, reload: reloadChats } = useChatList(status);
   const [known, setKnown] = useState<Status | null>(null);
@@ -30,6 +41,8 @@ export function App() {
   const unsent = useUnsent();
   const [dialog, setDialog] = useState(false);
   const opened = useRef<object | null>(null); // that opening of it, for an add that waited
+  const [remoteDialog, setRemoteDialog] = useState(false);
+  const remoteButton = useRef<HTMLButtonElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const removing = useRef<string | null>(null); // the chat that is being deleted here
   const making = useRef<Promise<OpenChat> | null>(null);
@@ -89,6 +102,11 @@ export function App() {
     setDialog(open);
     // The dialog gives the keyboard back to its button, unless a click there had not given it one, as in Safari.
     if (!open && document.activeElement === document.body) addButton.current?.focus();
+  }
+
+  function closeRemote() {
+    setRemoteDialog(false);
+    if (document.activeElement === document.body) remoteButton.current?.focus(); // as in showDialog
   }
 
   /** Null, or why it was refused. The dialog shows that, or the header once it is closed. */
@@ -184,6 +202,13 @@ export function App() {
     <div key="chats" className="app-chats">
       <ChatList chats={chats} current={openId} onOpen={show} onNew={startNew} onDelete={remove}
         onRename={(id, title) => attempt(async () => { await updateChat(id, { title }); await reloadChats(); })} />
+      {!outside && (
+        <div className="remote-open">
+          <button type="button" className="button" ref={remoteButton} aria-haspopup="dialog" onClick={() => setRemoteDialog(true)}>
+            Phone and laptop
+          </button>
+        </div>
+      )}
       <LookSetting />
     </div>
   );
@@ -214,7 +239,7 @@ export function App() {
               <div className="ask-words" ref={setWords} />
               <div className="ask-controls">
                 <ModelPicker status={known} offline={offline} selected={selected} addButton={addButton} onPick={pick}
-                  onAdd={() => showDialog(true)} />
+                  onAdd={outside ? null : () => showDialog(true)} />
                 <div className="ask-actions" ref={setActions} />
               </div>
             </div>
@@ -229,6 +254,7 @@ export function App() {
       </div>
       {narrow && list}
       {dialog && <AddModel status={known} onAdd={add} onClosed={() => showDialog(false)} />}
+      {remoteDialog && <RemoteDialog onClosed={closeRemote} />}
     </div>
   );
 }
