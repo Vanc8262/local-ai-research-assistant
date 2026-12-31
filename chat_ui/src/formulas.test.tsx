@@ -29,6 +29,7 @@ test.each([
   ["It costs 5$, or $n$ dollars.", ["n"], "It costs 5$, or • dollars."],
   ["$5 for $n$ and $x$.", ["n", "x"], "$5 for • and •."],
   ["A 3$\\times$3 grid at 5$\\sigma$.", ["\\times", "\\sigma"], "A 3•3 grid at 5•."],
+  ["At 5$^\\circ$C, 10$^{5}$ or 2$_{10}$, for 5$ or 6$.", ["^\\circ", "^{5}", "_{10}"], "At 5•C, 10• or 2•, for 5$ or 6$."],
   ["The $(n-1)$th, $O(n)$s, $a_{i}$th and $n!$ths.", ["(n-1)", "O(n)", "a_{i}", "n!"], "The •th, •s, •th and •ths."],
   ["The result is $$\nx^2\n$$\nand more.", ["x^2"], "The result is •\nand more."],
   ["The result is $$\r\nx^2\r\n$$ and 5$\\pi$.", ["x^2", "\\pi"], "The result is • and 5•."],
@@ -159,6 +160,12 @@ test.each(NESTED)("%s in itself is drawn a few times deep, and is its source whe
   for (const times of [100, 180, 1000]) {
     expect(show(nested(pair, times)).querySelector(".katex")).toBeNull();
   }
+});
+
+test("a long derivation is drawn", () => {
+  const line = `x_{1} &= ${"a + ".repeat(14)}b \\\\\n`;
+  expect(line.length).toBeGreaterThan(65);
+  expect(drawn(show(`$$\n\\begin{aligned}\n${line.repeat(18)}\\end{aligned}\n$$`))).toHaveLength(1);
 });
 
 test("a command after a line break in a formula is no command", () => {
