@@ -1,35 +1,35 @@
-import { type FormEvent, type KeyboardEvent, useRef, useState } from "react";
-import type { Chat } from "./types";
+import { type FormEvent, type KeyboardEvent, type RefObject, useRef, useState } from "react";
+import type { Chat, Project } from "./types";
 
-type Props = {
-  chats: Chat[] | null; // null until the list has arrived
-  current: string | null;
+/** What can be done with a chat, in a project or not. */
+export type ChatCalls = {
   onOpen: (id: string) => void;
-  onNew: () => void;
   onRename: (id: string, title: string) => void;
+  onMove: (id: string, projectId: string | null) => void;
   onDelete: (id: string) => void;
 };
 
-export function ChatList({ chats, current, onOpen, onNew, onRename, onDelete }: Props) {
+type Props = ChatCalls & {
+  chats: Chat[] | null; // null until the list has arrived
+  projects: Project[] | null; // that a chat can be moved to
+  current: string | null;
+  onNew: () => void;
+};
+
+/** The chats without a project. The others are in Projects.tsx. */
+export function ChatList({ chats, projects, current, onNew, onDelete, ...calls }: Props) {
   const newButton = useRef<HTMLButtonElement>(null);
+  const outside = chats?.filter((chat) => chat.project_id === null);
   return (
     <nav className="chat-list" aria-label="Chats">
-      <div className="chat-list-head">
-        <h2 className="chat-list-heading">Chats</h2>
-        <button type="button" className="button chat-list-new" ref={newButton} aria-label="New chat" title="New chat" onClick={onNew}>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M8 2.5v11M2.5 8h11" />
-          </svg>
-        </button>
-      </div>
-      {chats?.length === 0 && <p className="chat-list-empty muted">No chats yet.</p>}
+      <ListHead heading="Chats" newLabel="New chat" newButton={newButton} onNew={onNew} />
+      {outside?.length === 0 && <p className="chat-list-empty muted">No chats yet.</p>}
       <ul className="chat-list-rows">
-        {chats?.map((chat) => (
-          <ChatRow key={chat.id} chat={chat} isCurrent={chat.id === current} onOpen={() => onOpen(chat.id)}
-            onRename={(title) => onRename(chat.id, title)}
-            onDelete={() => {
+        {outside?.map((chat) => (
+          <ChatRow key={chat.id} chat={chat} isCurrent={chat.id === current} projects={projects} {...calls}
+            onDelete={(id) => {
               newButton.current?.focus(); // the row is about to go, and the keyboard's place with it
-              onDelete(chat.id);
+              onDelete(id);
             }} />
         ))}
       </ul>
@@ -37,17 +37,49 @@ export function ChatList({ chats, current, onOpen, onNew, onRename, onDelete }: 
   );
 }
 
-type RowProps = {
-  chat: Chat;
-  isCurrent: boolean;
-  onOpen: () => void;
-  onRename: (title: string) => void;
-  onDelete: () => void;
+type HeadProps = {
+  heading: string;
+  newLabel: string;
+  newButton: RefObject<HTMLButtonElement | null>;
+  onNew: (() => void) | null; // null where nothing can be made
 };
 
-function ChatRow({ chat, isCurrent, onOpen, onRename, onDelete }: RowProps) {
-  const [panel, setPanel] = useState<"options" | "rename" | "delete" | null>(null);
+export function ListHead({ heading, newLabel, newButton, onNew }: HeadProps) {
+  return (
+    <div className="chat-list-head">
+      <h2 className="chat-list-heading">{heading}</h2>
+      {onNew && (
+        <button type="button" className="button chat-list-new" ref={newButton} aria-label={newLabel} title={newLabel} onClick={onNew}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M8 2.5v11M2.5 8h11" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
+type OptionsProps = { id?: string; label: string; button: RefObject<HTMLButtonElement | null>; isOpen: boolean; onClick: () => void };
+
+export function OptionsButton({ id, label, button, isOpen, onClick }: OptionsProps) {
+  return (
+    <button type="button" id={id} className="chat-row-options" ref={button} aria-label={label} aria-expanded={isOpen} onClick={onClick}>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <circle cx="3" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="13" cy="8" r="1.5" />
+      </svg>
+    </button>
+  );
+}
+
+/** The id of a chat's options button, which has the keyboard's place again after a move. */
+export const optionsOf = (chatId: string) => `options-${chatId}`;
+
+type RowProps = ChatCalls & { chat: Chat; isCurrent: boolean; projects: Project[] | null };
+
+export function ChatRow({ chat, isCurrent, projects, onOpen, onRename, onMove, onDelete }: RowProps) {
+  const [panel, setPanel] = useState<"options" | "rename" | "move" | "delete" | null>(null);
   const optionsButton = useRef<HTMLButtonElement>(null);
+  const places = [{ id: null, name: "No project" }, ...projects ?? []];
 
   function close() {
     setPanel(null);
@@ -57,8 +89,13 @@ function ChatRow({ chat, isCurrent, onOpen, onRename, onDelete }: RowProps) {
   function rename(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const title = String(new FormData(event.currentTarget).get("title")).trim();
-    if (title && title !== chat.title) onRename(title);
+    if (title && title !== chat.title) onRename(chat.id, title);
     close();
+  }
+
+  function move(projectId: string | null) {
+    close();
+    if (projectId !== chat.project_id) onMove(chat.id, projectId);
   }
 
   function closeOnEscape(event: KeyboardEvent) {
@@ -69,19 +106,18 @@ function ChatRow({ chat, isCurrent, onOpen, onRename, onDelete }: RowProps) {
     <li className={isCurrent ? "chat-row is-current" : "chat-row"} onKeyDown={closeOnEscape}>
       <div className="chat-row-line">
         <button type="button" className="chat-row-open" aria-current={isCurrent ? "page" : undefined}
-          title={chat.title} onClick={onOpen}>
+          title={chat.title} onClick={() => onOpen(chat.id)}>
           <span className="chat-row-title">{chat.title}</span>
           {chat.running && <>{" "}<span className="working">Answering</span></>}
         </button>
-        <button type="button" className="chat-row-options" ref={optionsButton} aria-label={`Options for ${chat.title}`}
-          aria-expanded={panel !== null} onClick={() => setPanel(panel ? null : "options")}>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <circle cx="3" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="13" cy="8" r="1.5" />
-          </svg>
-        </button>
+        <OptionsButton id={optionsOf(chat.id)} label={`Options for ${chat.title}`} button={optionsButton} isOpen={panel !== null}
+          onClick={() => setPanel(panel ? null : "options")} />
       </div>
       {panel === "options" && (
         <div className="chat-row-panel">
+          {places.length > 1 && (
+            <button type="button" className="button" onClick={() => setPanel("move")}>Move to project</button>
+          )}
           <button type="button" className="button" onClick={() => setPanel("rename")}>Rename</button>
           <button type="button" className="button" onClick={() => setPanel("delete")}>Delete</button>
         </div>
@@ -97,10 +133,19 @@ function ChatRow({ chat, isCurrent, onOpen, onRename, onDelete }: RowProps) {
           <button type="button" className="button" onClick={close}>Cancel</button>
         </form>
       )}
+      {panel === "move" && (
+        <div className="chat-row-panel is-column" role="group" aria-label={`Move ${chat.title} to`}>
+          {places.map(({ id, name }) => (
+            <button key={id} type="button" className="button" aria-pressed={id === chat.project_id} autoFocus={id === chat.project_id}
+              onClick={() => move(id)}>{name}</button>
+          ))}
+          <button type="button" className="button" onClick={close}>Cancel</button>
+        </div>
+      )}
       {panel === "delete" && (
         <div className="chat-row-panel" role="group" aria-label={`Delete ${chat.title}`}>
           <p className="chat-row-question">Delete this chat? This can't be undone.</p>
-          <button type="button" className="button" key="confirm" onClick={onDelete}>Delete</button>
+          <button type="button" className="button" key="confirm" onClick={() => onDelete(chat.id)}>Delete</button>
           <button type="button" className="button" key="cancel" autoFocus onClick={close}>Cancel</button>
         </div>
       )}

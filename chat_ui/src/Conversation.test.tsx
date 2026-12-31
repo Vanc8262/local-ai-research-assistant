@@ -10,7 +10,7 @@ vi.mock("./api", async (original) => {
   const real = await original<typeof api>();
   return { ApiError: real.ApiError, isConnection: real.isConnection, followMessage: real.followMessage, getStatus: vi.fn(), listChats: vi.fn(),
     createChat: vi.fn(), deleteChat: vi.fn(), deleteEmptyChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), sendMessage: vi.fn(), retryMessage: vi.fn(), stopMessage: vi.fn(),
-    loadModel: vi.fn() };
+    loadModel: vi.fn(), listProjects: vi.fn() };
 });
 
 let now: Status;
@@ -29,6 +29,7 @@ beforeEach(() => {
   stored = openChat(talk);
   vi.mocked(api.getStatus).mockImplementation(async () => ({ ...now })); // a new object each time, as from the API
   vi.mocked(api.listChats).mockImplementation(async () => [chat("1", stored.title)]);
+  vi.mocked(api.listProjects).mockResolvedValue([]);
   vi.mocked(api.getChat).mockImplementation(async () => stored);
   vi.mocked(api.updateChat).mockImplementation(async (_id, changes) => ({ ...stored, ...changes }));
   vi.mocked(api.sendMessage).mockImplementation(async (_id, ask) =>

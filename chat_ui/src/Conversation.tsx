@@ -6,20 +6,23 @@ import { Composer, type Places } from "./Composer";
 import { labelOf } from "./format";
 import { HowMade } from "./HowMade";
 import { isOutside } from "./outside";
+import { ProjectStart } from "./ProjectStart";
 import { Question } from "./Question";
 import { Reply } from "./Reply";
 import { endNote, isRestarting, isRunning, stateText } from "./states";
 import { Steps } from "./Steps";
 import { branchTo, siblings } from "./tree";
-import type { Message, Model, OpenChat, Status } from "./types";
+import type { Message, Model, OpenChat, Project, Status } from "./types";
 import { type Say, useChat } from "./useChat";
 import { useFollowEnd } from "./useFollowEnd";
-import { placeOf, type Unsent } from "./useUnsent";
+import { placeOf, startOf, type Unsent } from "./useUnsent";
 
 type Props = {
   chatId: string | null;
   made: OpenChat | null; // the chat that the start screen has just become
   title: string | undefined;
+  startIn: string | null; // the project whose start screen this is
+  projects: Project[] | null;
   status: Status | null; // the last one known, also while the app cannot be reached
   offline: boolean;
   model: string | null; // the one picked for the next question
@@ -35,11 +38,12 @@ type Props = {
   onMake: () => Promise<OpenChat>;
   onMade: (chat: OpenChat) => void;
   onGone: (message: string) => void;
+  onProjectGone: (id: string, message: string) => void;
 };
 
 /** The open chat: its title, the shown branch, what it puts in the message box, and how the last answer was made. */
-export function Conversation({ chatId, title, status, offline, model, think, places, main, frame, box, unsent, onThink, onModel,
-  ...outside }: Props) {
+export function Conversation({ chatId, title, startIn, projects, status, offline, model, think, places, main, frame, box,
+  unsent, onThink, onModel, onProjectGone, ...outside }: Props) {
   const open = useChat(chatId, {
     status, offline, tried: unsent.tried, ...outside,
     onArrived: (place, text) => {
@@ -71,6 +75,9 @@ export function Conversation({ chatId, title, status, offline, model, think, pla
   const blocked = !picked ? (status?.models.length === 0 ? isOutside() ? "Add a model on your desktop first." : "Add a model first." : "Choose a model first.")
     : isRestarting(status?.adding) ? `Wait until ${status!.adding!.label} is in the list.` : null;
   const label = (id: string | null) => labelOf(id, status);
+  const start = startOf(startIn);
+  const projectId = chatId === null ? startIn : chat?.project_id ?? null;
+  const project = projects?.find(({ id }) => id === projectId);
   const pair = compared?.map((id) => messages.find((message) => message.id === id)).filter((found) => found !== undefined);
   const comparing = pair?.length === 2 ? pair : null;
   const follow = useFollowEnd(log, frame, comparing !== null); // two answers side by side are read from their start
@@ -145,13 +152,19 @@ export function Conversation({ chatId, title, status, offline, model, think, pla
   return (
     <>
       <div className="app-title">
+        {chatId !== null && project && <p className="app-title-project muted">In {project.name}</p>}
         <h1 className="app-title-text">
-          {chatId === null ? "Ask something, or pick a chat." : title ?? chat?.title ?? "Opening the chat"}
+          {chatId !== null ? title ?? chat?.title ?? "Opening the chat"
+            : startIn !== null ? project?.name ?? "Opening the project" : "Ask something, or pick a chat."}
         </h1>
         <span className="private"><Lock /> Private, stays on {isOutside() ? "your" : "this"} PC</span>
       </div>
       <div className="log" ref={log}>
         <div className="log-inside">
+          {chatId === null && startIn !== null && (
+            <ProjectStart id={startIn} revision={offline ? undefined : status?.revision}
+              onGone={(message) => onProjectGone(startIn, message)} />
+          )}
           {!chat && !offline && open.loadProblem && (
             <div className="confirm load-problem">
               <p role="alert">{open.loadProblem}</p>
@@ -185,11 +198,11 @@ export function Conversation({ chatId, title, status, offline, model, think, pla
         </div>
       </div>
       {(chat || chatId === null) && (
-        <Composer {...places} box={box} draft={unsent.of(chatId) ?? ""} label={picked?.label ?? null} blocked={blocked}
+        <Composer {...places} box={box} draft={unsent.of(chatId ?? start) ?? ""} label={picked?.label ?? null} blocked={blocked}
           think={picked?.can_think ? think : null} answering={busy} problem={open.problem}
           waitingFor={comparing && !busy ? "Pick which answer to continue from." : null}
           focusFirst={chat?.messages.length === 0} onThink={onThink} onSend={send} onStop={open.stop}
-          onDraft={(text) => { unsent.write(chatId, text); open.forgetProblem(); }} />
+          onDraft={(text) => { unsent.write(chatId ?? start, text); open.forgetProblem(); }} />
       )}
       {places.howMade && createPortal(
         <aside className="app-side-part" aria-labelledby="how-made">

@@ -75,10 +75,47 @@ export type Device = {
   this_device: boolean;
 };
 
+/** A row of the project list. */
+export type Project = {
+  id: string;
+  name: string;
+  topic: string;
+  created_at: string;
+  updated_at: string;
+  chats: number;
+};
+
+/** A folder or repo that a project reads from. */
+export type ProjectPlace = {
+  id: string;
+  kind: "folder" | "repo";
+  name: string;
+  data_files: boolean;
+  path?: string; // on the desktop only
+};
+
+/** How far the files of a project are read. A "problem" without `problems` is one with the index itself. */
+export type ProjectIndex = {
+  state: "ready" | "reading" | "problem";
+  done: number;
+  of: number;
+  files: number;
+  skipped: { place_id: string; place: string; path: string; why: string; count?: number }[]; // no path: about the whole place
+  problems: { place: string; why: string }[];
+};
+
+/** One project opened. */
+export type OpenProject = Omit<Project, "chats"> & {
+  instructions?: string; // on the desktop only
+  places: ProjectPlace[];
+  index: ProjectIndex;
+};
+
 /** A row of the chat list. */
 export type Chat = {
   id: string;
   title: string;
+  project_id: string | null;
   created_at: string;
   updated_at: string;
   running: boolean;

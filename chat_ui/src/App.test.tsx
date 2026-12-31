@@ -10,7 +10,7 @@ vi.mock("./api", async (original) => {
   return { ApiError: real.ApiError, isConnection: real.isConnection, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(),
     updateChat: vi.fn(), deleteChat: vi.fn(), loadModel: vi.fn(), freeModel: vi.fn(), sendMessage: vi.fn(),
     findModels: vi.fn(), lookForModels: vi.fn(), addModel: vi.fn(), cancelAdding: vi.fn(), dismissAdding: vi.fn(),
-    getRemote: vi.fn(), listDevices: vi.fn() };
+    getRemote: vi.fn(), listDevices: vi.fn(), listProjects: vi.fn() };
 });
 
 let now: Status;
@@ -21,6 +21,7 @@ beforeEach(() => {
   now = status();
   vi.mocked(api.getStatus).mockImplementation(async () => ({ ...now })); // a new object each time, as from the API
   vi.mocked(api.listChats).mockResolvedValue([chat("1", "First"), chat("2", "Second")]);
+  vi.mocked(api.listProjects).mockResolvedValue([]);
   vi.mocked(api.createChat).mockResolvedValue({ ...openChat([]), id: "3" });
   vi.mocked(api.dismissAdding).mockResolvedValue(null);
   vi.mocked(api.getChat).mockImplementation(async (id) => ({ ...openChat([]), id }));
@@ -485,7 +486,7 @@ test("the desktop's button for phone and laptop is between the chats and the loo
   await open();
   const button = screen.getByRole("button", { name: "Phone and laptop" });
   const after = (one: Element, other: Element) => !!(one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
-  expect(after(screen.getByRole("navigation"), button) && after(button, screen.getByLabelText("Look"))).toBe(true);
+  expect(after(screen.getByRole("navigation", { name: "Chats" }), button) && after(button, screen.getByLabelText("Look"))).toBe(true);
   expect(api.getRemote).not.toHaveBeenCalled(); // only while the dialog is open
   await press("Phone and laptop");
   within(screen.getByRole("dialog", { name: "Phone and laptop" })).getByText("iPhone");

@@ -1,9 +1,9 @@
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AddingNotice } from "./AddingNotice";
 import { AddModel } from "./AddModel";
-import { addModel, type AddRequest, ApiError, cancelAdding, createChat, deleteChat, dismissAdding, freeModel, loadModel,
-  updateChat } from "./api";
-import { ChatList } from "./ChatList";
+import { addModel, type AddRequest, ApiError, cancelAdding, changeProject, createChat, createProject, deleteChat, deleteProject,
+  dismissAdding, freeModel, loadModel, type ProjectBody, updateChat } from "./api";
+import { ChatList, optionsOf } from "./ChatList";
 import { Conversation } from "./Conversation";
 import { useKeyboardRoom } from "./keyboardRoom";
 import { LookSetting } from "./LookSetting";
@@ -12,15 +12,19 @@ import { ModelPicker } from "./ModelPicker";
 import { ModelState } from "./ModelState";
 import { isOutside } from "./outside";
 import { PairGate } from "./PairGate";
+import { ProjectDialog } from "./ProjectDialog";
+import { Projects } from "./Projects";
 import { RemoteDialog } from "./Remote";
 import { atWork, isAdding, isIdle, type Passing, passing } from "./states";
 import type { OpenChat, Status } from "./types";
 import { useChatList } from "./useChatList";
 import { useNarrow } from "./useNarrow";
 import { useOpenChat } from "./useOpenChat";
+import { useProjects } from "./useProjects";
 import { useStatus } from "./useStatus";
-import { useUnsent } from "./useUnsent";
+import { startOf, useUnsent } from "./useUnsent";
 
+type Editing = { id: string | null }; // of a project; null for a new one
 type Note = { text: string; failed: boolean; passing?: Passing | null };
 
 /** The page: the chat, which a phone or laptop gets once it is paired. */
@@ -32,7 +36,8 @@ export function App() {
 function ChatPage() {
   const outside = isOutside(); // adding models and letting devices in are for the desktop
   const { status, problem, refresh } = useStatus();
-  const { chats, problem: listProblem, reload: reloadChats } = useChatList(status);
+  const { list: chats, problem: listProblem, reload: reloadChats } = useChatList(status);
+  const { list: projects, problem: projectsProblem, reload: reloadProjects } = useProjects(status);
   const [known, setKnown] = useState<Status | null>(null);
   const [note, setNote] = useState<Note | null>(null); // about the last thing done here
   const [selected, setSelected] = useState<string | null>(null); // the model for the next question
@@ -44,8 +49,12 @@ function ChatPage() {
   const [remoteDialog, setRemoteDialog] = useState(false);
   const remoteButton = useRef<HTMLButtonElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
-  const removing = useRef<string | null>(null); // the chat that is being deleted here
-  const making = useRef<Promise<OpenChat> | null>(null);
+  const [editing, setEditing] = useState<Editing | null>(null); // the project's dialog
+  const edited = useRef<Editing | null>(null); // the same, for a save that waited
+  const newProject = useRef<string | null>(null); // its start screen comes once the dialog is closed
+  const removing = useRef<string | null>(null); // the chat or project that is being deleted here
+  const moved = useRef<string | null>(null); // the chat whose row comes back in another list
+  const making = useRef<{ project: string | null; chat: Promise<OpenChat> } | null>(null);
   const main = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -142,45 +151,120 @@ function ChatPage() {
   }
   useEffect(goToChat, [view]); // once the new chat has taken the old one's place
 
-  /** While one is being made, whoever asks gets that same one. */
+  function showProject(id: string, focus: typeof main | typeof box = main) {
+    toFocus.current = focus;
+    if (id === place.project) goToChat();
+    else place.openProject(id);
+  }
+
+  /** In the project whose start screen is open. While one is being made there, whoever asks gets that same one. */
   function makeChat(): Promise<OpenChat> {
-    making.current ??= createChat().finally(() => { making.current = null; });
-    return making.current;
+    const { project } = place;
+    if (making.current?.project !== project) {
+      const mine = { project, chat: createChat(project).finally(() => { if (making.current === mine) making.current = null; }) };
+      making.current = mine;
+    }
+    return making.current!.chat;
   }
 
   /** The start screen becomes the new chat. */
   function openMade(chat: OpenChat) {
-    unsent.move(null, chat.id);
+    unsent.move(startOf(chat.project_id), chat.id);
     place.adopt(chat);
     reloadChats();
   }
 
   function startNew() {
     toFocus.current = box;
-    if (openId === null) goToChat();
+    if (openId === null && place.project === null) goToChat();
     else place.leave();
   }
 
-  function remove(id: string) {
+  /** Deletes a chat or a project, and then does the rest here. */
+  function remove(id: string, ask: (id: string) => Promise<{ message: string } | null>, after: () => void) {
     attempt(async () => {
       removing.current = id;
       let answer: { message: string } | null;
       try {
-        answer = await deleteChat(id);
+        answer = await ask(id);
       } finally {
         removing.current = null;
       }
-      unsent.forgetChat(id);
-      if (id === openId) place.open(null);
+      after();
       if (answer?.message) setNote({ text: answer.message, failed: false });
-      await reloadChats();
+      await Promise.all([reloadChats(), reloadProjects()]);
     });
+  }
+
+  const removeChat = (id: string) => remove(id, deleteChat, () => {
+    unsent.forgetChat(id);
+    if (id === openId) place.open(null);
+  });
+
+  const removeProject = (id: string) => remove(id, deleteProject, () => {
+    closeProject(id);
+    refresh(); // an open chat of it has no project now
+  });
+
+  /** It is not there any more. What was typed on its start screen goes to the one outside projects. */
+  function closeProject(id: string) {
+    unsent.move(startOf(id), null);
+    place.closeProject(id);
+  }
+
+  function projectGone(id: string, message: string) {
+    if (id === removing.current) return; // removeProject() does the rest
+    if (document.activeElement === box.current) toFocus.current = box;
+    closeProject(id);
+    setNote({ text: message, failed: true });
+    reloadProjects();
+  }
+
+  function moveChat(id: string, project_id: string | null) {
+    attempt(async () => {
+      await updateChat(id, { project_id });
+      moved.current = id;
+      changed();
+    });
+  }
+  useEffect(() => {
+    if (moved.current && document.activeElement === document.body) document.getElementById(optionsOf(moved.current))?.focus();
+    moved.current = null;
+  }, [chats]);
+
+  function edit(what: Editing | null) {
+    edited.current = what;
+    setEditing(what);
+  }
+
+  function editClosed() {
+    edit(null);
+    if (newProject.current) showProject(newProject.current, box);
+    newProject.current = null;
+  }
+
+  /** Null, or why it was refused, as in add(). */
+  async function saveProject(body: ProjectBody): Promise<ApiError | null> {
+    const from = edited.current!;
+    let saved: { id: string };
+    try {
+      saved = await (from.id === null ? createProject(body) : changeProject(from.id, body));
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      if (edited.current !== from) setNote({ text: error.message, failed: true, passing: passing(error) });
+      if (passing(error)) refresh();
+      return error;
+    }
+    if (from.id === null && edited.current === from) newProject.current = saved.id;
+    changed();
+    return null;
   }
 
   function changed() {
     setNote(null);
     refresh();
     reloadChats();
+    reloadProjects();
   }
 
   /** The open chat is not there any more. What was typed in it goes to the start screen. */
@@ -196,12 +280,18 @@ function ChatPage() {
 
   // The status call already says it when the app cannot be reached, which is why the others failed too.
   const problems = problem ? [problem.message]
-    : [...new Set([listProblem, status?.last_error?.message])].filter((text) => text !== null && text !== undefined);
+    : [...new Set([listProblem, projectsProblem, status?.last_error?.message])].filter((text) => text !== null && text !== undefined);
 
+  const chatCalls = { onOpen: show, onMove: moveChat, onDelete: removeChat, onRename: (id: string, title: string) =>
+    attempt(async () => { await updateChat(id, { title }); await reloadChats(); }) };
   const list = (
     <div key="chats" className="app-chats">
-      <ChatList chats={chats} current={openId} onOpen={show} onNew={startNew} onDelete={remove}
-        onRename={(id, title) => attempt(async () => { await updateChat(id, { title }); await reloadChats(); })} />
+      <div className="chat-lists">
+        <Projects projects={projects} chats={chats} current={openId} currentProject={place.project} canChange={!outside}
+          onOpenProject={(id) => showProject(id)} onNewProject={() => edit({ id: null })} onEditProject={(id) => edit({ id })}
+          onDeleteProject={removeProject} {...chatCalls} />
+        <ChatList chats={chats} projects={projects} current={openId} onNew={startNew} {...chatCalls} />
+      </div>
       {!outside && (
         <div className="remote-open">
           <button type="button" className="button" ref={remoteButton} aria-haspopup="dialog" onClick={() => setRemoteDialog(true)}>
@@ -227,9 +317,10 @@ function ChatPage() {
         </header>
         <main className="app-main" ref={main} tabIndex={-1}>
           <Conversation key={view} chatId={openId} made={made} title={chats?.find((chat) => chat.id === openId)?.title}
-            status={known} offline={offline} model={selected} think={think} places={{ words, actions, howMade }} main={main}
-            frame={frame} box={box} unsent={unsent}
-            onThink={setThink} onModel={setSelected} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone} />
+            startIn={place.project} projects={projects} status={known} offline={offline} model={selected} think={think}
+            places={{ words, actions, howMade }} main={main} frame={frame} box={box} unsent={unsent}
+            onThink={setThink} onModel={setSelected} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone}
+            onProjectGone={projectGone} />
           <div className="ask" ref={frame}>
             {status?.adding && (
               <AddingNotice adding={status.adding} onDismiss={dismissAdded}
@@ -254,6 +345,7 @@ function ChatPage() {
       </div>
       {narrow && list}
       {dialog && <AddModel status={known} onAdd={add} onClosed={() => showDialog(false)} />}
+      {editing && <ProjectDialog id={editing.id} onSave={saveProject} onClosed={editClosed} />}
       {remoteDialog && <RemoteDialog onClosed={closeRemote} />}
     </div>
   );

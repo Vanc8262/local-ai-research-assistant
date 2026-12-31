@@ -49,3 +49,19 @@ test("a status request can be given a time limit", async () => {
   await api.getStatus(signal);
   expect(fetch.mock.calls[0][1]?.signal).toBe(signal);
 });
+
+test("a refused place comes with its number, also when that is 0", async () => {
+  const body = { name: "Garden", topic: "", instructions: "", places: [] };
+  answer(422, { code: "not_found", message: "This folder was not found.", place: 0 });
+  await expect(api.createProject(body)).rejects.toMatchObject({ message: "This folder was not found.", place: 0 });
+  const fetch = answer(409, { code: "changed", message: "This project was changed meanwhile. Open it again." });
+  await expect(api.changeProject("a", body)).rejects.toMatchObject({ code: "changed", place: null });
+  expect(fetch.mock.calls[0]).toMatchObject(["/api/projects/a", { method: "PUT", body: JSON.stringify(body) }]);
+});
+
+test("a chat is made in a project, or in none", async () => {
+  const fetch = answer(201, {});
+  await api.createChat("p");
+  await api.createChat(null);
+  expect(fetch.mock.calls.map(([, options]) => options?.body)).toEqual(['{"project_id":"p"}', undefined]);
+});
