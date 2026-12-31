@@ -21,11 +21,28 @@ const unreachable = () => new ApiError("offline", isOutside()
 const NOT_LET_IN = "Your desktop does not let this device in. Phone and laptop access may be off there, or this device may use "
   + "another Tailscale account.";
 
+type Options = Omit<RequestInit, "headers"> & { headers: Record<string, string> };
+
+/** Between a phone and the app stands Tailscale. When access ends, the connection to it stays open, and it answers in the
+    app's place: a 404 that is no deleted chat, a 502, or a page. Outside, such an answer is thrown like a lost connection. */
+async function appFetch(path: string, options: Options, kind: string): Promise<Response> {
+  const response = await fetch(path, options);
+  if (!isOutside()) return response;
+  const type = response.headers.get("Content-Type");
+  const isOurs = !response.ok ? refusalIn(parsed(await response.clone().text())) !== null
+    : type?.startsWith(kind) || (type === null && [202, 204].includes(response.status)); // done, with nothing to say
+  if (!isOurs) {
+    response.body?.cancel().catch(() => {});
+    throw new TypeError("not from the app");
+  }
+  return response;
+}
+
 /** Every request carries the page key: the app answers only a page that holds the key of its own browser. A
     refused request has done nothing, so it can be sent again with the key that took the refused one's place. */
-async function withKey(path: string, options: RequestInit & { headers: Record<string, string> }): Promise<Response> {
+async function withKey(path: string, options: Options, kind = "application/json"): Promise<Response> {
   const send = (key: string | null) =>
-    fetch(path, key ? { ...options, headers: { ...options.headers, "X-Local-Chat-Page": key } } : options);
+    appFetch(path, key ? { ...options, headers: { ...options.headers, "X-Local-Chat-Page": key } } : options, kind);
   let key = pageKey();
   let response = await send(key);
   if (response.status === 401 && keyRefused(key)) {
@@ -40,7 +57,7 @@ async function withKey(path: string, options: RequestInit & { headers: Record<st
 async function request<T>(method: string, path: string, body?: object, signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = {};
   if (method !== "GET") headers["Content-Type"] = "application/json"; // the API refuses changes without it
-  const options: RequestInit & { headers: Record<string, string> } = { method, headers };
+  const options: Options = { method, headers };
   signal ??= isOutside() ? AbortSignal.timeout(OUTSIDE_TIMEOUT_MS) : undefined;
   if (signal) options.signal = signal;
   if (body) options.body = JSON.stringify(body);
@@ -58,11 +75,18 @@ async function request<T>(method: string, path: string, body?: object, signal?: 
   }
   const data = parsed(text);
   if (response.ok && data !== undefined) return data as T;
-  const { code, message } = (data ?? {}) as { code?: unknown; message?: unknown };
-  if (isOutside() && code === "refused") throw new ApiError("offline", NOT_LET_IN, response.status);
-  if (typeof code === "string" && typeof message === "string") throw new ApiError(code, message, response.status);
-  if (isOutside() && [502, 503, 504].includes(response.status)) throw unreachable(); // Tailscale found no app behind it
+  const refusal = refusalIn(data);
+  if (isOutside() && (refusal?.code === "refused" || !refusal)) {
+    throw refusal ? new ApiError("offline", NOT_LET_IN, response.status) : unreachable();
+  }
+  if (refusal) throw new ApiError(refusal.code, refusal.message, response.status);
   throw new ApiError("failed", "Something went wrong in the app. Try again.", response.status);
+}
+
+/** What every error of the app has, or null when this is none. */
+function refusalIn(data: unknown): { code: string; message: string } | null {
+  const { code, message } = (data ?? {}) as { code?: unknown; message?: unknown };
+  return typeof code === "string" && typeof message === "string" ? { code, message } : null;
 }
 
 /** The reply's JSON: null for an empty reply, undefined when it is not JSON. */
@@ -116,7 +140,7 @@ export const followMessage = (id: string, take: (event: StreamEvent) => void, si
   followStream((last, signal) => {
     const headers: Record<string, string> = {};
     if (last !== null) headers["Last-Event-ID"] = String(last);
-    return withKey(`${messagePath(id)}/events`, { headers, signal });
+    return withKey(`${messagePath(id)}/events`, { headers, signal }, "text/event-stream");
   }, take, signal);
 
 export const loadModel = (id: string) => request<unknown>("POST", `/api/models/${encodeURIComponent(id)}/load`);
