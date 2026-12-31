@@ -29,6 +29,7 @@ type Props = {
   box: RefObject<HTMLTextAreaElement | null>;
   unsent: Unsent;
   onThink: (on: boolean) => void;
+  onModel: (id: string) => void; // an answer has started here on this model, picked or not
   onChanged: () => void;
   onMake: () => Promise<OpenChat>;
   onMade: (chat: OpenChat) => void;
@@ -36,7 +37,7 @@ type Props = {
 };
 
 /** The open chat: its title, the shown branch, what it puts in the message box, and how the last answer was made. */
-export function Conversation({ chatId, title, status, offline, model, think, places, main, frame, box, unsent, onThink,
+export function Conversation({ chatId, title, status, offline, model, think, places, main, frame, box, unsent, onThink, onModel,
   ...outside }: Props) {
   const open = useChat(chatId, {
     status, offline, tried: unsent.tried, ...outside,
@@ -102,8 +103,11 @@ export function Conversation({ chatId, title, status, offline, model, think, pla
   }
 
   /** With the Think setting the answer had, so the two can be compared. */
-  const answerAgain = (message: Message, on?: Model) =>
-    open.retry(message, on?.id ?? message.model ?? "", message.thinking && (on?.can_think ?? true));
+  async function answerAgain(message: Message, on?: Model) {
+    const reply = await open.retry(message, on?.id ?? message.model ?? "", message.thinking && (on?.can_think ?? true));
+    if (reply?.model) onModel(reply.model);
+    return reply;
+  }
 
   async function retry(message: Message, on?: Model) {
     const reply = await answerAgain(message, on);

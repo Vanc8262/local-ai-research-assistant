@@ -933,3 +933,64 @@ test("with no model installed the box says to add one", async () => {
   await open();
   screen.getByRole("textbox", { name: "Add a model first." });
 });
+
+// -- the dropdown follows the model at work
+
+const dropdown = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" });
+const running = { message_id: "r1", chat_id: "1" };
+
+test("Retry on another model puts that model in the dropdown, from its load to after its answer", async () => {
+  stored = openChat([talk[0], message("a1", "q1")]);
+  now = status({ models: [{ ...gemma, can_think: false }, qwen] });
+  await open();
+  button("Think");
+  now = { ...now, running }; // the first status after it can still show the model before
+  await press("Retry on Gemma 4 E4B");
+  expect(dropdown().value).toBe("gemma");
+  expect(screen.queryByRole("button", { name: "Think" })).toBeNull();
+  now = { ...now, models: [{ ...gemma, state: "loading" }, { ...qwen, state: "off" }], loading: "gemma" };
+  await wait(1_000);
+  expect(dropdown().value).toBe("gemma");
+  screen.getByText("Loading, usually about 14 seconds");
+  now = status({ models: [{ ...gemma, state: "ready" }, { ...qwen, state: "off" }] });
+  await send(1, "end", message("r1", "q1", { model: "gemma" }));
+  expect(dropdown().value).toBe("gemma");
+  screen.getByText("Loaded and ready");
+  expect(api.loadModel).not.toHaveBeenCalled();
+});
+
+test("a refused Retry leaves the dropdown as it was", async () => {
+  stored = openChat([talk[0], message("a1", "q1")]);
+  await open();
+  now = status({ running: { message_id: "m", chat_id: "2" } });
+  vi.mocked(api.retryMessage).mockRejectedValueOnce(refusal("busy", "Qwen3.5 9B is still answering."));
+  await press("Retry on Gemma 4 E4B");
+  await wait(2_000);
+  screen.getByText("Qwen3.5 9B is still answering.");
+  expect(dropdown().value).toBe("qwen");
+});
+
+test("an answer on the loaded model puts it back in the dropdown after a refused pick", async () => {
+  stored = openChat([talk[0], message("a1", "q1")]);
+  await open();
+  vi.mocked(api.loadModel).mockRejectedValueOnce(refusal("bench_busy", "The benchmark is using the card."));
+  choose("gemma");
+  await wait();
+  expect(dropdown().value).toBe("gemma");
+  await press("Retry");
+  expect(dropdown().value).toBe("qwen");
+});
+
+test("a comparison, and Retry in it, put their model in the dropdown", async () => {
+  stored = openChat([talk[0], message("a1", "q1", { finish_reason: "length" })]);
+  await open();
+  await press("Compare both answers");
+  expect(dropdown().value).toBe("qwen");
+  await press("Run it");
+  expect(dropdown().value).toBe("gemma");
+  await send(1, "end", message("r1", "q1", { model: "gemma" }));
+  vi.mocked(api.retryMessage).mockResolvedValueOnce(waiting("r2", "q1"));
+  fireEvent.click(within(screen.getByRole("region", { name: "Qwen3.5 9B" })).getByRole("button", { name: /^Retry/ }));
+  await wait();
+  expect(dropdown().value).toBe("qwen");
+});

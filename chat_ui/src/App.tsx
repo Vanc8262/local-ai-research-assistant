@@ -9,7 +9,7 @@ import { LookSetting } from "./LookSetting";
 import { ModelPanel } from "./ModelPanel";
 import { ModelPicker } from "./ModelPicker";
 import { ModelState } from "./ModelState";
-import { isAdding, isIdle, type Passing, passing } from "./states";
+import { atWork, isAdding, isIdle, type Passing, passing } from "./states";
 import type { OpenChat, Status } from "./types";
 import { useChatList } from "./useChatList";
 import { useNarrow } from "./useNarrow";
@@ -42,10 +42,14 @@ export function App() {
   const toFocus = useRef<typeof main | typeof box | null>(null);
   const narrow = useNarrow();
 
-  if (status && status !== known) setKnown(status);
-  if (status && !status.models.some((model) => model.id === selected)) {
-    const atWork = status.models.find(({ state }) => state !== "off")?.id ?? null; // never the default: Van chooses
-    if (atWork !== selected) setSelected(atWork);
+  if (status && status !== known) {
+    setKnown(status);
+    // The choice follows the model at work. Only one that was off before counts: a status that still shows the model
+    // before must not undo a pick. Never the default: Van chooses.
+    const before = known?.models.filter(({ state }) => state !== "off").map(({ id }) => id) ?? [];
+    const started = atWork(status.models.filter(({ id }) => !before.includes(id)));
+    if (started) setSelected(started.id);
+    else if (!status.models.some(({ id }) => id === selected)) setSelected(atWork(status.models)?.id ?? null);
   }
 
   /** Run one request and show what went wrong, if anything did. */
@@ -200,7 +204,7 @@ export function App() {
           <Conversation key={view} chatId={openId} made={made} title={chats?.find((chat) => chat.id === openId)?.title}
             status={known} offline={offline} model={selected} think={think} places={{ words, actions, howMade }} main={main}
             frame={frame} box={box} unsent={unsent}
-            onThink={setThink} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone} />
+            onThink={setThink} onModel={setSelected} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone} />
           <div className="ask" ref={frame}>
             {status?.adding && (
               <AddingNotice adding={status.adding} onDismiss={dismissAdded}

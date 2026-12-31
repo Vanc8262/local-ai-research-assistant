@@ -1,7 +1,7 @@
 /* What the page says about an answer that is under way or that ended early, and which failures pass by themselves. */
 import { type ApiError, isConnection } from "./api";
 import { count } from "./format";
-import type { Adding, Message, MessageState, Status } from "./types";
+import type { Adding, Message, MessageState, Model, Status } from "./types";
 
 const RUNNING: MessageState[] = ["waiting", "loading", "reading", "writing"];
 
@@ -31,6 +31,10 @@ export type Passing = "lost" | "busy" | "adding";
 export const passing = (error: ApiError): Passing | null =>
   (isConnection(error) ? "lost" : error.code === "busy" ? "busy"
     : error.code === "adding" || error.code === "restarting" ? "adding" : null);
+
+/** The one that loads, else the one that is loaded: the server can still hold one while the next starts loading. */
+export const atWork = (models: Model[]) =>
+  models.find(({ state }) => state === "loading") ?? models.find(({ state }) => state === "ready");
 
 export const isIdle = (status: Status) => status.running === null && status.loading === null;
 
