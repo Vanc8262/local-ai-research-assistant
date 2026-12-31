@@ -9,16 +9,18 @@ from __future__ import annotations
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
+import time
 from contextlib import suppress
-from itertools import islice
 from pathlib import Path
 
 WORKER = Path(__file__)             # what the child runs
 MAX_PAGES = 2000
 MAX_OUTPUT = 20 * 1000**2           # the bytes the child may answer
+PIPE_S = 1.0                        # how long an ended child's pipe gets to close
 SLOW = "took too long"
 LOCKED = "is locked with a password"
 UNREADABLE = "could not be read"
@@ -33,49 +35,65 @@ class PdfProblem(RuntimeError):
         self.why = why
 
 
-def read_pdf(path: Path, timeout_s: float = 60, memory_mb: int = 1024) -> list[str]:
-    """The text of each page, up to MAX_PAGES and MAX_OUTPUT. Raises PdfProblem."""
+def read_pdf(path: Path, timeout_s: float = 60, memory_mb: int = 1024) -> tuple[list[str], bool]:
+    """The text of each page, "" for one that could not be read, and whether pages past MAX_PAGES or MAX_OUTPUT
+    were left out. Raises PdfProblem."""
+    from .places import MAX_PDF     # here, because the child runs this file outside the package
+
     try:
-        answer = json.loads(_ask_child(path.read_bytes(), timeout_s, memory_mb))
-    except (OSError, ValueError, RecursionError):       # their text can hold the path, or the PDF's text
+        with open(path, "rb") as file:
+            data = file.read(MAX_PDF + 1)
+        if len(data) > MAX_PDF:         # it grew since it was listed
+            raise PdfProblem(UNREADABLE)
+        answer = json.loads(_ask_child(data, timeout_s, memory_mb))
+    except (OSError, ValueError, RecursionError, MemoryError):  # their text can hold the path, or the PDF's text
         raise PdfProblem(UNREADABLE) from None
-    pages = answer.get("pages") if isinstance(answer, dict) else None
-    if isinstance(pages, list) and pages and all(isinstance(page, str) for page in pages):
-        return pages
-    locked_or_empty = isinstance(answer, dict) and answer.get("why") in (LOCKED, NO_TEXT)
-    raise PdfProblem(answer["why"] if locked_or_empty else UNREADABLE)
+    if not isinstance(answer, dict):
+        raise PdfProblem(UNREADABLE)
+    pages, cut = answer.get("pages"), answer.get("cut")
+    if (isinstance(pages, list) and all(isinstance(page, str) for page in pages) and isinstance(cut, bool)
+            and (pages or cut)):
+        return pages, cut
+    raise PdfProblem(answer["why"] if answer.get("why") in (LOCKED, NO_TEXT) else UNREADABLE)
 
 
 def _ask_child(data: bytes, timeout_s: float, memory_mb: int) -> bytes:
     """What the child answers. It has ended when this returns."""
-    from . import server        # here, because the child runs this file outside the package
+    from . import server
 
     program, env = _python()
+    deadline = time.monotonic() + timeout_s
     child = subprocess.Popen([sys.executable, "-I", str(WORKER), str(memory_mb)], executable=program, env=env,
                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                              start_new_session=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     output = []
 
     def talk() -> None:
-        with suppress(OSError), child.stdin:        # it can end without reading all
-            child.stdin.write(data)
-        output.append(child.stdout.read(MAX_OUTPUT + 1))
+        with suppress(OSError, MemoryError), child.stdout:
+            with suppress(OSError), child.stdin:        # it can end without reading all
+                child.stdin.write(data)
+            output.append(child.stdout.read(MAX_OUTPUT + 1))
 
     talking = threading.Thread(target=talk, daemon=True)
-    with child:         # closes the pipes
-        job = None
-        try:
-            job = server._end_with_this_process(child, memory_mb)
-            talking.start()         # only now, so that the limits hold before the child has anything to parse
-            talking.join(timeout_s)
-            slow = talking.is_alive()
-        finally:
-            server._stop_tree(child, job)
-            if talking.ident:       # it was started
-                talking.join()
+    job, slow = None, False
+    try:
+        job = server._end_with_this_process(child, memory_mb)
+        talking.start()         # only now, so that the limits hold before the child has anything to parse
+        talking.join(max(0.0, deadline - time.monotonic()))
+        slow = talking.is_alive()
+    finally:
+        if hasattr(os, "killpg"):       # with all it started; on Windows the job does that
+            with suppress(OSError):
+                os.killpg(child.pid, signal.SIGKILL)
+        server._stop_tree(child, job)
+        if talking.ident:       # it closes the pipes, however long another process may hold them
+            talking.join(PIPE_S)
+        else:
+            child.stdin.close()
+            child.stdout.close()
     if slow:
         raise PdfProblem(SLOW)
-    if len(output[0]) > MAX_OUTPUT:
+    if not output or len(output[0]) > MAX_OUTPUT:
         raise PdfProblem(UNREADABLE)
     return output[0]
 
@@ -110,25 +128,28 @@ def _main() -> None:
 
 def _answer(data: bytes) -> bytes:
     from pypdf import PdfReader     # here, so that the app never loads it
-    from pypdf.errors import DependencyError
 
-    try:
-        reader = PdfReader(io.BytesIO(data))        # tries the empty password itself
-        locked = reader.is_encrypted and not reader.decrypt("")
-    except DependencyError:         # AES-256, where pypdf alone cannot even try a password
-        locked = True
-    if locked:
+    reader = PdfReader(io.BytesIO(data))
+    if reader.is_encrypted and not reader.decrypt(""):
         return _json({"why": LOCKED})
-    pages, size = [], len(_json({"pages": []}))
-    for page in islice(reader.pages, MAX_PAGES):
-        text = page.extract_text()
+    count = len(reader.pages)
+    pages, broken, size = [], 0, len(_json({"pages": [], "cut": False}))
+    for number in range(min(count, MAX_PAGES)):
+        try:
+            text = reader.pages[number].extract_text()
+        except Exception:       # the other pages are still of use
+            text = ""
+            broken += 1
         size += len(_json(text)) + len(", ")
         if size > MAX_OUTPUT:
             break
         pages.append(text)
-    if pages and not any(text.strip() for text in pages):
-        return _json({"why": NO_TEXT})
-    return _json({"pages": pages})
+    cut = len(pages) < count
+    if broken and broken == len(pages):
+        return _json({"why": UNREADABLE})
+    if pages and not cut and not any(text.strip() for text in pages):
+        return _json({"why": UNREADABLE if broken else NO_TEXT})
+    return _json({"pages": pages, "cut": cut})
 
 
 def _json(value: object) -> bytes:

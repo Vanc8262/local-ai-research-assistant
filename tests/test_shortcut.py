@@ -147,8 +147,7 @@ def test_a_broken_card_does_not_stop_the_start(tmp_path, monkeypatch):
 
 def test_the_command_loads_without_the_optional_packages():
     """So that a start with them missing gets far enough to say so."""
-    code = ("import sys; sys.modules['fastapi'] = sys.modules['uvicorn'] = sys.modules['pypdf'] = None; "
-            "import assistant.__main__")
+    code = f"import sys; sys.modules.update(dict.fromkeys({run.PACKAGES})); import assistant.__main__"
     subprocess.run([sys.executable, "-c", code], cwd=REPO_ROOT, check=True, timeout=60)
 
 

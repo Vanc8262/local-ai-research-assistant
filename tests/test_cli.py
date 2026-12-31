@@ -928,7 +928,7 @@ def app(project, tmp_path, monkeypatch):
     return seen
 
 
-@pytest.mark.parametrize("missing", ["fastapi", "uvicorn", "pypdf"])
+@pytest.mark.parametrize("missing", ["fastapi", "uvicorn", "pypdf", "cryptography"])
 def test_app_without_a_package_says_what_to_install(app, monkeypatch, capsys, missing):
     monkeypatch.setattr(app.module.importlib.util, "find_spec", lambda name: None if name == missing else object())
     assert app.run() == 1

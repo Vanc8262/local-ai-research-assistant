@@ -34,7 +34,7 @@ from .server import ModelServer, ServerError
 from .store import Store, StoreError
 
 PAGE_DIR = REPO_ROOT / "chat_ui" / "dist"
-PACKAGES = ("fastapi", "uvicorn", "pypdf")
+PACKAGES = ("fastapi", "uvicorn", "pypdf", "cryptography")
 CLOSE_S = 5         # how long open connections get to end
 STARTING_S = 10     # how long a second start waits for the first one's answer before it says that it waits
 WAIT_S = 90         # and how long in all, which is more than the model server's start may take
