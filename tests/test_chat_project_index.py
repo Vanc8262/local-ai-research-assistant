@@ -53,8 +53,9 @@ def found(folder, place_id="p1"):
     return files
 
 
-def refresh(index, files, skipped=(), progress=lambda done, of: None, stopped=lambda: False):
-    return index.refresh(Listing(files, list(skipped), []), progress, stopped)
+def refresh(index, files, skipped=(), progress=lambda done, of: None, stopped=lambda: False,
+            again=False):
+    return index.refresh(Listing(files, list(skipped), []), progress, stopped, again)
 
 
 def paths(hits):
@@ -98,14 +99,53 @@ def test_the_index_is_kept_between_two_openings(tmp_path, folder, reads):
 
 
 def test_a_deleted_file_is_not_found_any_more(index, folder, tmp_path):
-    write(folder, a_md="apples", b_md="Zanzibarian bananas")
+    write(folder, a_md="apples", b_md="Zanzibarian bananas quokka")
     refresh(index, found(folder))
     (folder / "b.md").unlink()
     assert refresh(index, found(folder)) == {"files": 1, "skipped": []}
     assert index.search(["bananas"], 8) == []
     assert index.files() == [{"place_id": "p1", "path": "a.md"}]
     index.close()
-    assert b"Zanzibarian" not in (tmp_path / "projects" / "one.db").read_bytes()
+    left = (tmp_path / "projects" / "one.db").read_bytes()
+    assert b"Zanzibarian" not in left
+    if sqlite3.sqlite_version_info >= (3, 42):      # with its list of words
+        assert b"quokka" not in left
+
+
+@pytest.mark.skipif(sqlite3.sqlite_version_info < (3, 42), reason="FTS5 keeps such words there")
+@pytest.mark.parametrize("change", ["deleted", "changed", "stopped"])
+def test_the_words_of_many_files_leave_at_once(tmp_path, folder, monkeypatch, change):
+    monkeypatch.setattr(project_index, "MANY", 5)
+    for i in range(20):
+        write(folder, **{f"f{i}_md": f"quokka{i} apples"})
+    file = tmp_path / "one.db"
+    index = ProjectIndex(file)
+    refresh(index, found(folder))
+    for i in range(1, 20):
+        if change == "deleted":
+            (folder / f"f{i}.md").unlink()
+        else:
+            write(folder, **{f"f{i}_md": f"pears{i}"})
+    refresh(index, found(folder), stopped=lambda: change == "stopped")
+    if change == "stopped":
+        assert paths(index.search(["quokka7"], 8)) == ["f7.md"]
+        refresh(index, found(folder))
+    assert paths(index.search(["apples"], 8)) == ["f0.md"]
+    (folder / "f0.md").unlink()                 # one alone, after the many
+    refresh(index, found(folder))
+    index.close()
+    assert b"quokka" not in file.read_bytes()
+
+
+def test_an_older_sqlite_has_an_index_too(tmp_path, folder, monkeypatch):
+    monkeypatch.setattr(sqlite3, "sqlite_version_info", (3, 41, 2))
+    write(folder, a_md="apples", b_md="bananas")
+    index = ProjectIndex(tmp_path / "old.db")
+    refresh(index, found(folder))
+    assert index._db.execute("SELECT count(*) FROM words_config WHERE k = 'secure-delete'").fetchone()[0] == 0
+    refresh(index, found(folder)[:1])
+    assert paths(index.search(["apples bananas"], 8)) == ["a.md"]
+    index.close()
 
 
 def test_files_of_two_places_with_one_path_are_kept_apart(index, tmp_path):
@@ -136,7 +176,7 @@ def test_one_bad_file_does_not_stop_the_rest(index, folder, monkeypatch):
 
     write(folder, b_md="apples")            # as listed before, but now it can be read
     monkeypatch.setattr(project_index, "read_pdf", lambda path: (["apples"], False))
-    assert refresh(index, files)["skipped"] == [skip("c.md", "is not text")]
+    assert refresh(index, files, again=True)["skipped"] == [skip("c.md", "is not text")]
     assert paths(index.search(["apples"], 8)) == ["a.md", "b.md", "d.pdf", "e.md"]
 
 
@@ -200,6 +240,52 @@ def test_a_pdf_gives_its_pages_and_stays_named_when_cut_off(index, folder, monke
     assert calls == ["a.pdf", "b.pdf"]
     [hit] = index.search(["pears"], 8)
     assert (hit.path, hit.page, hit.first_line, hit.cells) == ("a.pdf", 3, 1, False)
+
+
+@pytest.mark.parametrize("why", ["has no text (it may be a scan)", "is locked with a password", "could not be read",
+                                 "took too long"])
+def test_why_a_pdf_gave_no_text_is_remembered(index, folder, monkeypatch, why):
+    write(folder, a_md="apples", b_pdf="1")
+    calls = []
+
+    def read_pdf(path):
+        calls.append(path.name)
+        raise PdfProblem(why)
+
+    monkeypatch.setattr(project_index, "read_pdf", read_pdf)
+    expected = {"files": 1, "skipped": [skip("b.pdf", why)]}
+    assert refresh(index, found(folder)) == refresh(index, found(folder)) == expected
+    assert calls == ["b.pdf"]
+    assert index.files() == [{"place_id": "p1", "path": "a.md"}]
+    assert paths(index.everything()) == ["a.md"]
+    assert refresh(index, found(folder), again=True) == expected
+    assert len(calls) == 2
+    write(folder, b_pdf="22")
+    assert refresh(index, found(folder)) == expected
+    assert len(calls) == 3
+    assert refresh(index, found(folder)[:1]) == {"files": 1, "skipped": []}
+
+
+def test_a_pdf_that_cannot_be_opened_is_tried_again(index, folder, monkeypatch):
+    write(folder, b_pdf="1")
+    files = found(folder)
+    monkeypatch.setattr(project_index, "read_pdf", lambda path: (["pears"], False))
+    monkeypatch.setattr(project_index, "open", lambda *_: (_ for _ in ()).throw(PermissionError()), raising=False)
+    assert refresh(index, files) == {"files": 0, "skipped": [skip("b.pdf", "could not be read")]}
+    monkeypatch.undo()
+    monkeypatch.setattr(project_index, "read_pdf", lambda path: (["pears"], False))
+    assert refresh(index, files) == {"files": 1, "skipped": []}
+
+
+def test_half_of_a_character_pair_does_not_stop_the_refresh(index, folder, monkeypatch):
+    write(folder, a_md="x", b_md="bananas", c_pdf="")
+    cut = project_index.cut
+    monkeypatch.setattr(project_index, "cut", lambda name, text: cut(name, "# T\ud800\n\napples \udfff")
+                        if name == "a.md" else cut(name, text))
+    monkeypatch.setattr(project_index, "read_pdf", lambda path: (["pears \ud800"], False))
+    assert refresh(index, found(folder)) == {"files": 3, "skipped": []}
+    [hit] = index.search(["apples"], 8)
+    assert (hit.heading, hit.text) == ("T?", "# T?\n\napples ?")
 
 
 def test_a_hit_says_where_it_stands(index, folder):
@@ -332,6 +418,34 @@ def test_a_very_long_question_is_searched_in_a_moment(index, folder):
     assert paths(index.search([question], 8)) == ["a.md"]
 
 
+LOG = " ".join(f"log{i}" for i in range(250))
+
+
+@pytest.mark.parametrize("texts", [
+    [f"{LOG} What does q.md say about the zebra?"],
+    [f"What does q.md say about the zebra? {LOG}"],
+    [f"zebra {LOG} zebra"],
+    [f"{LOG} q.md {LOG.replace('log', 'line')}"],       # named in the middle
+    [LOG, "What about the zebra?"],
+    [LOG, f"{LOG.replace('log', 'line')} zebra"],
+    ["and in short?", f"{LOG} zebra"],
+])
+def test_a_pasted_text_does_not_hide_the_question(index, folder, texts):
+    write(folder, a_md="log1 log2 log248", q_md="zebra", c_md="x", d_md="y")
+    refresh(index, found(folder))
+    hits = paths(index.search(texts, 8))
+    assert "q.md" in hits
+    if "q.md" in texts[0]:
+        assert hits[0] == "q.md"
+
+
+def test_the_last_words_count_also_when_they_stood_in_the_middle(index, folder):
+    write(folder, a_md="x", q_md="zebra")
+    refresh(index, found(folder))
+    other = LOG.replace("log", "line")
+    assert paths(index.search([f"{LOG} zebra {other} zebra"], 8)) == ["q.md"]
+
+
 def test_everything_when_it_fits(index, folder):
     assert index.everything() == []
     write(folder, b_md="# One\n\n12345\n\n# Two\n\n12345", a_md="1234567890")
@@ -373,6 +487,7 @@ def test_a_damaged_index_is_built_again(tmp_path, folder, damage):
     "UPDATE words_content SET c2 = CAST(x'6170706c6573ff' AS TEXT)",
     "UPDATE words_docsize SET sz = NULL",
     "DROP TABLE passages",
+    "UPDATE words_content SET c2 = NULL",
 ])
 def test_damage_that_only_a_search_finds_is_mended_by_the_next_refresh(tmp_path, folder, damage):
     write(folder, a_md="apples", b_md="bananas")
@@ -386,9 +501,10 @@ def test_damage_that_only_a_search_finds_is_mended_by_the_next_refresh(tmp_path,
     db.close()
     index = ProjectIndex(file)
     refresh(index, found(folder))
-    with pytest.raises(sqlite3.DatabaseError) as caught:
-        index.search(["apples"], 8)
-    assert "apples" not in str(caught.value)        # it could reach a log
+    for _ in range(2):
+        with pytest.raises(sqlite3.DatabaseError) as caught:
+            index.search(["apples"], 8)
+        assert "apples" not in str(caught.value)        # it could reach a log
     refresh(index, found(folder))
     assert paths(index.search(["apples"], 8)) == ["a.md"]
     index.close()
@@ -408,6 +524,62 @@ def test_damage_that_a_refresh_finds_is_mended_at_once(tmp_path, folder):
     assert refresh(index, found(folder)) == {"files": 2, "skipped": []}
     assert paths(index.search(["cherries bananas"], 8)) == ["a.md", "b.md"]
     index.close()
+
+
+def test_an_unreadable_error_text_counts_as_damage(index, folder, monkeypatch):
+    """Python raises this where SQLite's message about damaged table definitions is not UTF-8."""
+    write(folder, a_md="apples")
+    refresh(index, found(folder))
+
+    def chosen(*_):
+        raise UnicodeDecodeError("utf-8", b"\x8f", 0, 1, "invalid")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(index, "_chosen", chosen)
+        with pytest.raises(UnicodeDecodeError):
+            index.search(["apples"], 8)
+    steps = []
+    refresh(index, found(folder), progress=lambda done, of: steps.append(done))
+    assert steps == [0, 1] and paths(index.search(["apples"], 8)) == ["a.md"]
+
+
+@pytest.mark.parametrize("failures", [2, 1000])
+def test_a_damaged_index_that_cannot_be_deleted_yet(tmp_path, folder, monkeypatch, failures):
+    write(folder, a_md="apples")
+    file = tmp_path / "one.db"
+    index = ProjectIndex(file)
+    refresh(index, found(folder))
+    index._db.execute("DROP TABLE passages")
+    write(folder, a_md="cherries")
+    monkeypatch.setattr(project_index, "DELETE_WAIT_S", 0.001)
+    unlink, tries = type(file).unlink, []
+
+    def held(path, missing_ok=False):
+        if path == file:
+            tries.append(path)
+            if len(tries) <= failures:
+                raise PermissionError
+        unlink(path, missing_ok=missing_ok)
+
+    with monkeypatch.context() as patched:
+        patched.setattr(type(file), "unlink", held)
+        if failures > 100:
+            with pytest.raises(PermissionError):
+                refresh(index, found(folder))
+        else:
+            refresh(index, found(folder))
+    assert refresh(index, found(folder)) == {"files": 1, "skipped": []}
+    assert paths(index.search(["cherries"], 8)) == ["a.md"]
+    index.close()
+
+
+def test_a_file_that_cannot_be_opened_says_so(tmp_path, monkeypatch):
+    def connect(*_, **__):
+        raise sqlite3.OperationalError("unable to open database file")
+
+    monkeypatch.setattr(sqlite3, "connect", connect)
+    with pytest.raises(sqlite3.OperationalError):
+        ProjectIndex(tmp_path / "one.db")
 
 
 def test_a_closed_index_is_not_made_again(index, folder, tmp_path):
