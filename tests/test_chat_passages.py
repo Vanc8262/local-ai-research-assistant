@@ -1,10 +1,11 @@
 """A file's text as numbered passages: nothing lost, nothing twice, and the numbers of an editor."""
 import json
 import re
+import time
 
 import pytest
 
-from assistant.chat.passages import Passage, cut, cut_pages, read_text
+from assistant.chat.passages import Passage, counts_cells, cut, cut_pages, read_text
 
 PARAGRAPHS = "\n\n".join(f"paragraph {i} " + "word " * 80 for i in range(12))
 
@@ -169,6 +170,109 @@ def test_html_loses_scripts_and_keeps_lines():
     passages = cut("page.HTML", text)
 
     assert passages == [Passage("Fish & chips today\nName  Age\nunbelievable", 10, 12)]
+
+
+@pytest.mark.parametrize("broken", [
+    "<script>", "<script type='a'>var x;", "<style>", "<script></script", "<!--", "<div", "<div class='x", '<a href="y',
+    "<![CDATA[", "<?", "<!x", "<!DOCTYPE", "</", "</p", "<title>", "<textarea>", "<iframe>", "<xmp>", "<noframes>",
+])
+def test_html_that_breaks_off_keeps_the_rest_as_it_is(broken):
+    passages = cut("a.html", f"<p>a</p>\n{broken}\nx\nb visible")
+
+    text = "\n".join(p.text for p in passages)
+    assert text.startswith("a\n") and text.endswith("x\nb visible")
+    assert text.count("b visible") == 1
+    assert passages[-1].last_line == 4
+
+
+@pytest.mark.parametrize("text, kept", [
+    ("<p>x</p>\nAT&T", "x\nAT&T"),
+    ("<p>x</p>\nfish &amp", "x\nfish &"),
+    ("<script>\nhidden\n</script>\nx < y", "x < y"),
+])
+def test_html_that_only_ends_in_text_is_read_as_usual(text, kept):
+    assert [p.text for p in cut("a.html", text)] == [kept]
+
+
+def test_a_large_broken_html_file_is_quick():
+    began = time.monotonic()
+
+    passages = cut("a.html", "<a " * 1_700_000)        # 5 MB
+
+    assert sum(p.text.count("<a") for p in passages) == 1_700_000
+    assert time.monotonic() - began < 30
+
+
+def test_long_headings_are_shortened_in_the_path():
+    long = "w" * 1_000_000
+
+    passages = cut("a.md", f"# {long}")
+
+    assert {p.heading for p in passages} == {"w" * 120}
+    assert "".join(p.text for p in passages) == f"# {long}"
+    deep = "".join(f"{'#' * level} {str(level) * 200}\ntext\n" for level in range(1, 7))
+    assert [len(p.heading) for p in cut("a.md", deep)] == [120, 243, 300, 300, 300, 300]
+
+
+def test_a_heading_without_text_joins_the_next_passage():
+    text = "intro\n# A\n\n## B\n\n" + "word " * 500 + "\n## C\n## D\ntext\n# E"
+
+    passages = cut("a.md", text)
+
+    assert [(p.heading, p.first_line, p.last_line) for p in passages] == [
+        ("", 1, 1), ("A > B", 2, 6), ("A > D", 7, 9), ("E", 10, 10)]
+    assert passages[1].text.startswith("# A\n\n## B\n\nword ")
+
+
+@pytest.mark.parametrize("body", [
+    "x" * 2999,
+    "x" * 2990 + "\nmore",
+    "word " * 2000,
+    "\n".join(["a line"] * 1000),
+])
+def test_a_heading_stays_with_a_body_of_any_length(body):
+    passages = cut("a.md", f"# A\n\n{body}")
+
+    assert len(passages[0].text) > len("# A\n\n")
+    assert all(len(p.text) <= 3000 for p in passages)
+    assert squeezed("".join(p.text for p in passages)) == squeezed("# A" + body)
+
+
+@pytest.mark.parametrize("stray", [
+    "@param x",
+    '"""\n@param x\n"""',
+    '    """\n@param x\n    """\n    pass',
+    "@param x (and more",
+])
+def test_an_at_sign_that_decorates_nothing_hides_no_function(stray):
+    body = "    pass\n" * 150
+
+    passages = cut("a.py", f"def one():\n{body}{stray}\n{body}def two():\n{body}")
+
+    assert passages[-1].text.startswith("def two():")
+
+
+@pytest.mark.parametrize("decorator", ["@a", "@a(\n    1,\n)", "@a(\n1,\n)  # why", "@a\n# why\n\n@b"])
+def test_a_decorator_stays_with_its_function(decorator):
+    body = "    pass\n" * 150
+
+    passages = cut("a.py", f"def one():\n{body}{decorator}\ndef two():\n{body}")
+
+    assert passages[1].text.startswith(decorator + "\ndef two():")
+
+
+@pytest.mark.parametrize("source", ['{"a": 1}', "3", "null", "[1]"])
+def test_a_cell_source_that_is_no_text_is_a_damaged_notebook(source):
+    text = '{"cells": [{"cell_type": "code", "source": %s}]}' % source
+
+    assert [p.text for p in cut("a.ipynb", text)] == [text]
+    assert not counts_cells("a.ipynb", text)
+
+
+def test_only_a_sound_notebook_counts_cells():
+    assert counts_cells("A.IPYNB", notebook({"cell_type": "code", "source": "x"}))
+    assert not counts_cells("a.ipynb", "{")
+    assert not counts_cells("a.py", notebook({"cell_type": "code", "source": "x"}))
 
 
 def test_pdf_pages_keep_their_numbers():

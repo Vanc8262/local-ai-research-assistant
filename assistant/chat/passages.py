@@ -14,6 +14,7 @@ from itertools import accumulate
 from pathlib import PurePath
 
 TARGET, MOST = 1500, 3000       # the characters a passage aims at, and may not pass
+TITLE, PATH = 120, 300          # the characters of a heading, and of the path of them, that a passage repeats
 NEWLINE = re.compile(r"\r\n|\r|\n")     # not str.splitlines, which also breaks where an editor does not
 HEADING = re.compile(r" {0,3}(#{1,6})(?:\s+|$)(.*)")
 FENCE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
@@ -64,20 +65,28 @@ def cut(name: str, text: str) -> list[Passage]:
     return _cut(lines, [*seams, *_paragraphs(lines)])
 
 
+def counts_cells(name: str, text: str) -> bool:
+    """Whether the numbers of this file's passages are a notebook's cells rather than lines."""
+    return PurePath(name).suffix.lower() == ".ipynb" and _cells(text) is not None
+
+
 def cut_pages(pages: list[str]) -> list[Passage]:
     """The passages of a PDF. None spans two pages, and lines count from 1 on each."""
     return [replace(passage, page=number) for number, page in enumerate(pages, 1) for passage in cut("", page)]
 
 
-def _cut(lines: list[str], seams: list, heading: str = "", numbers=None) -> list[Passage]:
+def _cut(lines: list[str], seams: list, heading: str = "", numbers=None, body: int = 0) -> list[Passage]:
     """Cuts at the first kind of seam, and at the next kinds only what is still too long, then puts
-    neighbours together up to TARGET. `numbers` holds what to call each line, if not its place."""
+    neighbours together up to TARGET. `numbers` holds what to call each line, if not its place. The lines
+    before `body` are headings, which are not left as a passage of their own."""
     numbers = numbers or range(1, len(lines) + 1)
     text = "\n".join(lines)
     starts = list(accumulate((len(line) + 1 for line in lines), initial=0))[:-1]
+    lead = starts[body] if body else 0
+    most = MOST - lead if lead < TARGET else MOST       # so the first part of the body fits beside the headings
     spans: list[list[int]] = []
-    for start, end in _split(lines, starts, 0, len(lines), seams):
-        if spans and end - spans[-1][0] <= TARGET:
+    for start, end in _split(lines, starts, 0, len(lines), seams, most):
+        if spans and end - spans[-1][0] <= (MOST if spans[-1][1] <= lead else TARGET):
             spans[-1][1] = end
         else:
             spans.append([start, end])
@@ -85,7 +94,7 @@ def _cut(lines: list[str], seams: list, heading: str = "", numbers=None) -> list
                     numbers[bisect_right(starts, end - 1) - 1], heading) for start, end in spans]
 
 
-def _split(lines: list[str], starts: list[int], first: int, last: int, seams: list):
+def _split(lines: list[str], starts: list[int], first: int, last: int, seams: list, most: int):
     """Where in the joined text the parts of lines[first:last] start and end, blank lines around them left out."""
     cuts = [first, *(i for i in range(first + 1, last) if i in seams[0]), last]
     for top, end in zip(cuts, cuts[1:]):
@@ -97,10 +106,10 @@ def _split(lines: list[str], starts: list[int], first: int, last: int, seams: li
         if top == bottom:
             continue
         start, stop = starts[top], starts[bottom - 1] + len(lines[bottom - 1])
-        if stop - start <= MOST:
+        if stop - start <= most:
             yield start, stop
         elif len(seams) > 1:
-            yield from _split(lines, starts, top, bottom, seams[1:])
+            yield from _split(lines, starts, top, bottom, seams[1:], most)
         else:           # one line, since the last seams are all the lines
             yield from _split_line(lines[top], start)
 
@@ -125,21 +134,32 @@ def _paragraphs(lines: list[str]) -> list:
 
 
 def _definitions(lines: list[str]) -> set[int]:
-    """Where a function or class at the left edge starts, with its decorators."""
-    found, decorated = set(), False
+    """Where a function or class at the left edge starts, with its decorators. A left-edge "@" can also stand
+    in a docstring, so what follows one must go on like a decorator."""
+    found, decorated, depth = set(), False, 0       # depth: the brackets a decorator has left open
     for i, line in enumerate(lines):
         definition = DEFINITION.match(line)
-        if (definition or line.startswith("@")) and not decorated:
+        code = line.strip() and not line.lstrip().startswith("#")
+        starts = definition or line.startswith("@")
+        if depth > 0 and starts:        # neither can stand in brackets, so those were no decorator's
+            decorated, depth = False, 0
+        elif depth <= 0 and code and not starts:
+            decorated = False
+        if starts and not decorated:
             found.add(i)
             decorated = True
         if definition:
             decorated = False
+        if not decorated:
+            depth = 0
+        elif code:
+            depth += sum(map(line.count, "([{")) - sum(map(line.count, ")]}"))
     return found
 
 
 def _cut_markdown(lines: list[str]) -> list[Passage]:
     """Cuts at headings first, and gives each passage the path of headings above it."""
-    sections = [(0, "")]        # where each starts, and its path
+    sections = [[0, "", None]]      # where each starts, its path, and the line of its last heading
     above: list[tuple[int, str]] = []
     fence = ""                  # the marks that opened the block we are in
     for i, line in enumerate(lines):
@@ -151,13 +171,20 @@ def _cut_markdown(lines: list[str]) -> list[Passage]:
             fence = mark[1]
         elif heading := HEADING.match(line):
             level = len(heading[1])
-            title = re.sub(r"(^|\s)#+\s*$", "", heading[2]).strip()
+            title = re.sub(r"(^|\s)#+\s*$", "", heading[2]).strip()[:TITLE]
             above = [*(one for one in above if one[0] < level), (level, title)]
-            sections.append((i, " > ".join(title for _, title in above if title)))
+            path = " > ".join(title for _, title in above if title)[:PATH]
+            headed = sections[-1][2]
+            if headed is not None and not any(one.strip() for one in lines[headed + 1:i]):
+                sections[-1][1:] = path, i      # no text under that heading: one section with this
+            else:
+                sections.append([i, path, i])
     passages = []
-    for (first, path), (last, _) in zip(sections, [*sections[1:], (len(lines), "")]):
+    for (first, path, headed), (last, *_) in zip(sections, [*sections[1:], [len(lines)]]):
         section = lines[first:last]
-        passages += _cut(section, _paragraphs(section), path, range(first + 1, last + 1))
+        under = range(headed - first + 1, len(section)) if headed is not None else ()
+        body = next((i for i in under if section[i].strip()), 0)
+        passages += _cut(section, _paragraphs(section), path, range(first + 1, last + 1), body)
     return passages
 
 
@@ -167,7 +194,10 @@ def _cells(text: str) -> list[tuple[int, str]] | None:
         found = []
         for number, cell in enumerate(json.loads(text)["cells"], 1):
             if cell["cell_type"] in ("code", "markdown"):
-                source = "".join(cell["source"])        # a string, or a list of them
+                source = cell["source"]
+                if not isinstance(source, (str, list)):
+                    return None
+                source = "".join(source)        # raises TypeError for a list of other things
                 # JSON can name half of a character pair, which the database would not take.
                 found.append((number, source.encode("utf-8", "replace").decode("utf-8")))
         return found
@@ -192,8 +222,10 @@ class _Text(html.parser.HTMLParser):
         super().__init__()
         self.lines: list[list[str]] = [[] for _ in range(count)]
         self.hidden = False     # inside a script or style
+        self.opened = (1, 0)    # where the last start tag stands
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
+        self.opened = self.getpos()
         self.hidden = tag in ("script", "style")
         self._space(tag)
 
@@ -212,11 +244,25 @@ class _Text(html.parser.HTMLParser):
 
 
 def _without_tags(lines: list[str]) -> list[str]:
-    """The lines of an HTML file without tags, scripts and styles. A page too broken to read stays as it is."""
-    parser = _Text(len(lines))
+    """The lines of an HTML file without tags, scripts and styles. Where a page breaks off within a tag, comment
+    or script, HTMLParser would drop all that follows, so the rest stays as it is."""
+    page = NEWLINE_REFERENCE.sub(" ", "\n".join(lines))
     try:
-        parser.feed(NEWLINE_REFERENCE.sub(" ", "\n".join(lines)))
+        parser = _Text(len(lines))
+        parser.feed(page)
+        broken = None       # where the part that was never finished starts
+        if parser.cdata_elem:       # in a script, or another element whose text holds no tags
+            line, column = parser.opened
+            broken = sum(len(one) + 1 for one in page.split("\n")[:line - 1]) + column
+        elif parser.rawdata.startswith("<"):        # what feed() could not finish
+            broken = len(page) - len(parser.rawdata)
+        if broken is not None:      # not close(), which differs between versions of Python in what it drops
+            parser = _Text(len(lines))
+            parser.feed(page[:broken])
         parser.close()
     except AssertionError:      # how HTMLParser gives up on some broken declarations
         return lines
+    if broken is not None:
+        for line, part in enumerate(page[broken:].split("\n"), page.count("\n", 0, broken)):
+            parser.lines[line].append(part)
     return ["".join(parts).strip() for parts in parser.lines]
