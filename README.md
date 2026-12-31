@@ -425,6 +425,22 @@ The page turns off the browser's spell checker and writing suggestions, because 
 - Do not add a model during a benchmark. Copying, hashing and downloading take disk, processor and memory that the bench measures.
 - If the model server does not start with the new model, the old models come back and the reason is in `llama-swap-failed.log` in `~\.local-ai-assistant`.
 
+### Use the chat from your phone or laptop
+
+The desktop runs the models and keeps the chats. Your phone and laptop open the same page over your own [Tailscale](https://tailscale.com) network, at home or away. This is off until you turn it on.
+
+1. **On the desktop:** install [Tailscale](https://tailscale.com/download) and sign in. Then open the chat, press "Phone and laptop" and turn the switch on. If Tailscale needs something first, such as HTTPS certificates, the page says what to do and goes on by itself afterwards.
+2. **On the phone or laptop:** install Tailscale, sign in with the same account and connect. Open the address that the desktop shows, or scan its QR code. To use the chat as an app, add the page to the home screen before you pair.
+3. **Pair it:** press "Add a device" on the desktop and type the code on the phone or laptop. A code works once, for five minutes, and five wrong tries end it. A browser on the desktop that opens this address has to pair too.
+
+- **The switch** stays as you left it: if it was on, the next start of the chat turns it on again. While access is on, the PC does not go to sleep by itself, but its screen may turn off. It still sleeps when you tell it to, and then your devices cannot reach it. After a problem, such as Tailscale updating, the app tries again by itself.
+- **Turning it off** ends every outside connection at once. An answer that is being written goes on at the desktop. Devices stay paired.
+- **Start with Windows** starts the chat minimised when you sign in to Windows, without opening the browser.
+- **Remove a device** in the list on the desktop, for example a lost phone. It is out at once and needs a new code to come back.
+- **Another account or name:** if the desktop's Tailscale signs in to another account, access stops until you turn it off and on again. If its name changes, so does the address, and your devices have to pair again.
+
+**What is and isn't exposed:** the app still listens on `127.0.0.1` only, and no port is opened on your router. While the switch is on, it runs `tailscale serve` on port 443, which passes on requests from your Tailscale network. Only devices signed in with the desktop's own Tailscale account get as far as the pairing page, and only paired ones see chats. A paired device can read, write and delete all chats and load models. Pairing, removing devices, the switch and adding models work on the desktop only. Tailscale Funnel, which makes a page public, is never used, and access stays off while Funnel is on for this PC. Your other Serve settings are not changed, but port 443 has to be free. The chat text is encrypted from device to device. The HTTPS certificate puts the PC's Tailscale name, such as `desk.example.ts.net`, in a public list of certificates, so do not give the PC a name that you want to keep private.
+
 **Your chats** are in `chat.db` in `~\.local-ai-assistant`, and nowhere else. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
 
 **Checks:** `npm test` in `chat_ui` tests the page (after `build_chat_ui.ps1` has installed its packages), and `pytest` tests the rest.

@@ -23,6 +23,7 @@ from .add_model import Adder
 from .engine import WENT_WRONG, Engine, Refused
 from .locks import (COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock, Locks,
                     PairRefused, plain_page, problem)
+from .remote import Remote
 from .server import ServerError
 from .store import DESKTOP, REMOTE, RUNNING, Store, StoreError
 
@@ -54,6 +55,10 @@ class _Body(BaseModel):
 class Pairing(_Body):
     code: str
     name: str = Field(max_length=60, pattern=r"\S")
+
+
+class Startup(_Body):
+    on: bool
 
 
 class Changes(_Body):
@@ -94,7 +99,8 @@ class FromHub(_Body):
     why: str
 
 
-def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, page_dir: Path) -> FastAPI:
+def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote: Remote,
+               page_dir: Path) -> FastAPI:
     # FastAPI can send request details, the link's token among them, to a server named in the environment.
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
                   telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False})
@@ -147,6 +153,32 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, page_di
         if device_id not in [device["id"] for device in store.list_devices()]:
             raise HTTPException(404)
         locks.end_device(device_id)
+        return Response(status_code=204)
+
+    # The switch for phone and laptop, on the desktop only
+
+    @app.get("/api/remote")
+    async def remote_state() -> Response:
+        return JSONResponse(remote.state())
+
+    @app.post("/api/remote/on")
+    async def remote_on() -> Response:
+        remote.turn_on()
+        return Response(status_code=202)
+
+    @app.post("/api/remote/off")
+    async def remote_off() -> Response:
+        remote.turn_off()
+        return Response(status_code=202)
+
+    @app.post("/api/remote/code")
+    async def new_code() -> Response:
+        code = locks.new_code()
+        return JSONResponse({"code": code.code, "expires_at": code.expires_at}, 201)
+
+    @app.post("/api/remote/startup")
+    async def start_with_windows(startup: Startup) -> Response:
+        await remote.start_with_windows(startup.on)
         return Response(status_code=204)
 
     # Models

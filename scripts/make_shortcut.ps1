@@ -2,6 +2,10 @@
 # the page is built; running it again replaces both, such as after moving the project folder.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\make_shortcut.ps1
+#
+# With -Startup it makes only the one that starts the chat with Windows, without opening the browser. "Start with
+# Windows" on the chat's page runs it that way, and removes that shortcut itself.
+param([switch]$Startup)
 $ErrorActionPreference = "Stop"
 
 $repo = Split-Path -Parent $PSScriptRoot
@@ -17,12 +21,15 @@ if (-not (Test-Path -LiteralPath $page)) {
 
 $shell = New-Object -ComObject WScript.Shell
 # GetFolderPath follows a desktop that OneDrive has moved.
-foreach ($folder in [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs")) {
+$folders = [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs")
+if ($Startup) { $folders = @([Environment]::GetFolderPath("Startup")) }
+foreach ($folder in $folders) {
     $path = Join-Path $folder "Local chat.lnk"
     $link = $shell.CreateShortcut($path)
     # These take a path with spaces as it is; quote marks would become part of the path.
     $link.TargetPath = $python
     $link.Arguments = "-m assistant app --from-shortcut"
+    if ($Startup) { $link.Arguments += " --no-page" }
     $link.WorkingDirectory = $repo
     $link.WindowStyle = 7       # minimised
     $link.IconLocation = "$icon,0"

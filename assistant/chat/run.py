@@ -47,7 +47,7 @@ log = logging.getLogger(__name__)
 def cmd_app(settings, args) -> int:
     from_shortcut = getattr(args, "from_shortcut", False)
     try:
-        problem = _start_and_run(settings, from_shortcut)
+        problem = _start_and_run(settings, from_shortcut, open_page=not getattr(args, "no_page", False))
     except Exception as exc:
         if from_shortcut:       # the type only: the text can quote a chat
             message_box(f"The chat stopped with an unexpected error ({type(exc).__name__}).")
@@ -71,24 +71,25 @@ def message_box(text: str, information: bool = False) -> None:
         ctypes.windll.user32.MessageBoxW(None, text, "Local chat", flags)
 
 
-def _start_and_run(settings, from_shortcut: bool) -> str | None:
-    """Runs until Ctrl+C. Returns why it could not, or None."""
+def _start_and_run(settings, from_shortcut: bool, open_page: bool) -> str | None:
+    """Runs until Ctrl+C. Returns why it could not, or None. Without `open_page` no browser opens, also when the
+    app runs already."""
     if any(importlib.util.find_spec(name) is None for name in PACKAGES):
         return 'app: two packages are missing. Run: pip install -e ".[app]"'
     chat = settings.chat
     try:
         if link := _link_from_running_app(_app_file(chat)):
-            return _open_running_app(link)
+            return _open_running_app(link, open_page)
         if from_shortcut and not (PAGE_DIR / "index.html").is_file():     # nothing to open
             from .api import BUILD
             return f"app: the page is not built yet. In the project folder, run: {BUILD}"
         taken = _take_port(chat)            # before the store: opening that ends another app's replies
         if isinstance(taken, str):
-            return _open_running_app(taken)
+            return _open_running_app(taken, open_page)
         with taken as sock:
-            asyncio.run(_run(chat, _catalog(settings), sock, partial(_adder, settings)))
+            asyncio.run(_run(chat, _catalog(settings), sock, partial(_adder, settings), open_page))
     except _StillStarting:
-        return STILL_STARTING
+        return STILL_STARTING if open_page else None
     except (ServerError, StoreError, _BadModels) as exc:
         return f"app: {exc}"
     except sqlite3.Error as exc:            # SQLite's own words, such as "file is not a database"
@@ -100,7 +101,10 @@ def _start_and_run(settings, from_shortcut: bool) -> str | None:
     return None
 
 
-def _open_running_app(link: str) -> None:
+def _open_running_app(link: str, open_page: bool) -> None:
+    if not open_page:
+        print("Chat is already running.")
+        return
     print("Chat is already running. Opening it in your browser.")
     if not _browser_opens(link):
         print(NO_BROWSER)
@@ -143,10 +147,11 @@ def _adder(settings, engine: Engine) -> Adder:
 
 
 async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
-               make_adder: Callable[[Engine], Adder]) -> None:
+               make_adder: Callable[[Engine], Adder], open_page: bool = True) -> None:
     """Runs until Ctrl+C."""
     from .api import BUILD, create_app      # here, because they need the optional packages
     from .locks import Locks
+    from .remote import Remote
 
     address = f"127.0.0.1:{chat.port}"
     app_file = _app_file(chat)
@@ -159,7 +164,8 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
             engine = Engine(store, server, catalog, chat)
             locks = Locks(store, frozenset({address}), frozenset({f"http://{address}"}))
             adder = make_adder(engine)
-            web = _web_server(create_app(engine, store, locks, adder, PAGE_DIR))
+            remote = Remote(chat, store, locks)
+            web = _web_server(create_app(engine, store, locks, adder, remote, PAGE_DIR))
             serving: asyncio.Task | None = None
 
             async def web_ended() -> None:
@@ -172,6 +178,7 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
             ending.push_async_callback(adder.close)     # first: it can be starting the model server again
             ending.callback(locks.close)
             ending.callback(setattr, web, "should_exit", True)
+            ending.push_async_callback(remote.close)    # Tailscale stops sending before nobody answers
 
             # Before the slow part, so a second start finds this one. It waits at the port, which is open already.
             # Removed first at the end: once the port is free, the file can be the next app's.
@@ -184,12 +191,13 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
             while not web.started and not serving.done():
                 await asyncio.sleep(0.02)
             if not serving.done():
+                remote.start()      # waits for nothing
                 print(f"Chat is running. Press Ctrl+C to stop it.\nhttp://{address}", flush=True)
                 if not (PAGE_DIR / "index.html").is_file():
                     print(f"The page is not built yet. Run this, then start the app again:\n{BUILD}", flush=True)
-                # The link is never printed: terminals are logged.
-                opening = asyncio.create_task(_open_browser(locks.new_link()))
-                ending.callback(opening.cancel)
+                if open_page:       # the link is never printed: terminals are logged
+                    opening = asyncio.create_task(_open_browser(locks.new_link()))
+                    ending.callback(opening.cancel)
                 await _unless(stop, asyncio.wait({serving}))
             if serving.done():
                 serving.result()

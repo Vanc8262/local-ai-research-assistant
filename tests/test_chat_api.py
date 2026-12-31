@@ -31,6 +31,7 @@ from assistant.chat.add_model import Adder, Places
 from assistant.chat.engine import Engine
 from assistant.chat.locks import Locks
 from assistant.chat.models import find_models
+from assistant.chat.remote import Remote
 from assistant.chat.server import ModelServer, ServerError
 from assistant.chat.store import Store, StoreError
 from assistant.client import AsyncChatClient
@@ -99,6 +100,11 @@ def no_adder(engine):
     return Adder(engine, Places(nowhere, nowhere, nowhere, nowhere, nowhere), lambda: pytest.fail("read the cards"))
 
 
+def no_tailscale(args, stderr):
+    """The switch is tested in test_chat_remote.py."""
+    raise FileNotFoundError
+
+
 async def sign_in(client, link):
     """What a browser and the page do with the link: keep the cookie, and send the page key from then on."""
     reply = await client.get(link)
@@ -141,11 +147,14 @@ async def chat(store, catalog, page, anyio_backend):
 
     await engine._client.close()
     engine._client = AsyncChatClient(engine.server.base_url, "", transport=httpx.MockTransport(model))
-    clients = []
+    clients, remotes = [], []
 
     def build(page_dir=page):
         locks = Locks(store, frozenset({HOST}), frozenset({HOME}))
-        return SimpleNamespace(app=api.create_app(engine, store, locks, no_adder(engine), page_dir), locks=locks)
+        remote = Remote(ChatSettings(), store, locks, no_tailscale)
+        remotes.append(remote)
+        return SimpleNamespace(app=api.create_app(engine, store, locks, no_adder(engine), remote, page_dir),
+                               locks=locks, remote=remote)
 
     async def open_browser(built, signed_in=True):
         client = httpx.AsyncClient(transport=httpx.ASGITransport(built.app), base_url=HOME)
@@ -159,6 +168,8 @@ async def chat(store, catalog, page, anyio_backend):
                           open=lambda other=built, **how: open_browser(other, **how))
     for client in clients:
         await client.aclose()
+    for remote in remotes:
+        await remote.close()
     await engine.close()
 
 

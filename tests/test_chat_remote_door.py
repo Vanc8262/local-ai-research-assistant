@@ -36,7 +36,9 @@ FROM_OUTSIDE = {
 DESKTOP_ONLY = {
     ("GET", "/start"), ("POST", "/local/link"), ("GET", "/api/devices"), ("DELETE", "/api/devices/{device_id}"),
     ("GET", "/api/models/found"), ("POST", "/api/models/look"), ("POST", "/api/models/add"),
-    ("POST", "/api/models/add/cancel"), ("POST", "/api/models/add/dismiss")}
+    ("POST", "/api/models/add/cancel"), ("POST", "/api/models/add/dismiss"),
+    ("GET", "/api/remote"), ("POST", "/api/remote/on"), ("POST", "/api/remote/off"), ("POST", "/api/remote/code"),
+    ("POST", "/api/remote/startup")}
 
 pytestmark = pytest.mark.anyio
 
@@ -204,9 +206,13 @@ async def test_every_route_is_decided(chat, away, browser):
         else:
             assert got[:2] == [(401, "not_paired")] * 2, route
             assert got[2] not in [(401, "not_paired"), (403, "desktop_only"), (403, "refused")], route
-        if path not in ("/start", "/local/link", "/api/models/found"):      # the last reads the cards
+        if path not in ("/start", "/local/link", "/api/models/found",       # the last reads the cards
+                        "/api/remote/on", "/api/remote/off"):       # these close the door: see below
             at_home = problem_or_status(await browser.change(method, path))
             assert at_home == (403, "refused") if route[1] == "/api/pair" else at_home[0] not in (401, 403), route
+    for press in ("on", "off"):
+        assert (await browser.change("POST", f"/api/remote/{press}")).status_code == 202
+    chat.locks.open_door(DESK, LOGIN)
     reply = await phone.get("/api/devices")
     assert reply.json() == {"code": "desktop_only", "message": "That can only be done on your desktop."}
 
@@ -579,10 +585,11 @@ async def test_on_a_real_port_a_stream_is_cut_and_the_terminal_stays_quiet(start
         sent = await app.client.post(f"/api/chats/{chat_id}/messages", headers=phone.headers,
                                      json=question("slow one " + SECRET))
         path = f"/api/messages/{sent.json()['reply']['id']}/events"
+        phone_id = locks.store.list_devices()[-1]["id"]
         with pytest.raises(httpx.RemoteProtocolError):
             async with app.client.stream("GET", path, headers=phone.headers) as stream:
                 async for _ in stream.aiter_text():
-                    locks.end_device(locks.store.list_devices()[-1]["id"])
+                    locks.end_device(phone_id)      # again with an event that was on its way already
         assert problem(await app.client.get("/api/chats", headers=phone.headers)) == (401, "not_paired")
         await until(lambda: locks.store.get_chat(chat_id)["messages"][1]["state"] == "done")
         locks.open_door(DESK, LOGIN)
