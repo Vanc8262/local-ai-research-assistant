@@ -30,14 +30,25 @@ GIT_S = 300.0
 
 
 def git(repo: Path, *args: str) -> str:
-    """Runs git on the repo so that its settings cannot start a program."""
+    """Runs git on the repo so that its settings cannot start a program or download anything."""
     env = {name: value for name, value in os.environ.items() if not name.upper().startswith("GIT_")}
+    env |= {"GIT_ALLOW_PROTOCOL": "none", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
     done = subprocess.run(
         ["git", "-C", str(repo), "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}", *args],
         env=env, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=GIT_S)
     if done.returncode:
         raise SystemExit(f"git {args[0]} failed: {done.stderr.strip()}")
     return done.stdout.strip()
+
+
+def check_names(questions: list[dict], held: set[str]) -> None:
+    """A misspelt or unindexed name would count as a failure of the search, so it is told apart here."""
+    for question in questions:
+        absent = [name for name in question["files"] if name not in held]
+        if absent and len(absent) == len(question["files"]):
+            raise SystemExit(f"{question['id']}: none of its files is in the index: {', '.join(absent)}")
+        if absent:
+            print(f"warning: {question['id']}: not in the index: {', '.join(absent)}", file=sys.stderr)
 
 
 async def check(questions: list[dict], checkout: Path, data: Path) -> str:
@@ -48,16 +59,22 @@ async def check(questions: list[dict], checkout: Path, data: Path) -> str:
             {"kind": "repo", "name": checkout.name, "path": str(checkout), "data_files": False}])
         projects = Projects(store, data)
         try:
+            held = {file["path"] for file in await projects.files(project["id"])}
+            state = projects.state(project["id"])
+            if state["state"] == "problem":     # a count of no would then say nothing about the search
+                why = state["problems"][0]["why"] if state["problems"] else "could not be indexed"
+                raise SystemExit(f"The checkout {why}.")
+            check_names(questions, held)
             right = answerable = 0
+            whole = False
             for question in questions:
                 sources, searched = await projects.search(
                     project["id"], [question["ask"]], {"use": "all"}, lambda done, of: None)
-                if searched["problems"]:        # a count of no would then say nothing about the search
-                    raise SystemExit(f"The checkout {searched['problems'][0]['why']}.")
                 if not question["files"]:
                     print(f"{question['id']}  no answer in the files, {len(sources)} passages came back")
                     continue
                 answerable += 1
+                whole = whole or searched["whole"]
                 rank = next((source["n"] for source in sources if source["path"] in question["files"]), None)
                 if rank:
                     right += 1
@@ -65,12 +82,35 @@ async def check(questions: list[dict], checkout: Path, data: Path) -> str:
                 else:
                     sent = ", ".join(dict.fromkeys(source["path"] for source in sources)) or "nothing"
                     print(f"{question['id']}  no  -  sent: {sent}")
-            print(f"{right} of {answerable} questions have the right file")
+            note = " (the whole project was sent, so this says nothing about the search)" if whole else ""
+            print(f"{right} of {answerable} questions have the right file{note}")
         finally:
             await projects.close()
     finally:
         store.close()
     return project["id"]
+
+
+def holds(repo: Path, commit: str, file: Path, folder: Path) -> bool:
+    """Whether a file of the commit has this content, with either kind of line ending."""
+    plain = file.read_bytes().replace(b"\r\n", b"\n")
+    hashes = set()
+    for content in (file.read_bytes(), plain, plain.replace(b"\n", b"\r\n")):
+        copy = folder / "questions"
+        copy.write_bytes(content)
+        hashes.add(git(repo, "hash-object", "--no-filters", str(copy)))
+    return any(line.split()[2] in hashes for line in git(repo, "ls-tree", "-r", commit).splitlines())
+
+
+def remove(repo: Path, checkout: Path) -> None:
+    """Takes the checkout and git's entry for it away, also what a killed `worktree add` left: a locked entry,
+    which only a second -f removes. It does not raise, so that an earlier error is the one told."""
+    shutil.rmtree(checkout, ignore_errors=True)     # git removes a missing folder's entry, not a half-made one
+    try:
+        git(repo, "worktree", "remove", "-f", "-f", str(checkout))
+    except (SystemExit, OSError, subprocess.SubprocessError) as error:
+        if "is not a working tree" not in str(error):
+            print(f"The checkout's worktree entry could not be removed: {error}", file=sys.stderr)
 
 
 def run(questions: list[dict], repo: Path, commit: str, folder: Path) -> None:
@@ -89,8 +129,7 @@ def run(questions: list[dict], repo: Path, commit: str, folder: Path) -> None:
             index.close()
         print(f"{files} files and {passages} passages in the index, {time.monotonic() - started:.1f} seconds")
     finally:
-        if (checkout / ".git").exists():    # not there when git could not add it
-            git(repo, "worktree", "remove", "--force", str(checkout))
+        remove(repo, checkout)
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -111,10 +150,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     data = tomllib.loads(args.questions.read_text(encoding="utf-8"))
     questions = [question for question in data["question"] if question["kind"] == args.kind]
+    for question in questions:
+        names = question["files"]
+        if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
+            raise SystemExit(f"{question['id']}: files must be a list of paths")
     repo = args.repo.resolve()
+    if git(repo, "rev-parse", "--is-inside-work-tree", "--show-cdup").split() != ["true"]:
+        raise SystemExit("--repo must be the top folder of a git repo")
     commit = git(repo, "rev-parse", "--verify", "--end-of-options", f"{args.commit or data['commit']}^{{commit}}")
     folder = Path(tempfile.mkdtemp(prefix="project-search-check-")).resolve()    # the app refuses a moved place
     try:
+        if holds(repo, commit, args.questions, folder):
+            raise SystemExit("The commit holds the questions file, so a search of it would find them")
         run(questions, repo, commit, folder)
     finally:
         shutil.rmtree(folder, ignore_errors=True)

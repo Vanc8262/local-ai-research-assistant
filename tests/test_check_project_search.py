@@ -81,10 +81,14 @@ def temporary(tmp_path, monkeypatch):
     return folder
 
 
-def questions(tmp_path, repo):
+def questions(tmp_path, repo, text=QUESTIONS):
     file = tmp_path / "questions.toml"
-    file.write_text(QUESTIONS.format(commit=git(repo, "rev-parse", "HEAD")), encoding="utf-8")
+    file.write_text(text.format(commit=git(repo, "rev-parse", "HEAD")), encoding="utf-8")
     return file
+
+
+def one(files):
+    return 'commit = "{commit}"\n[[question]]\nid = "q7"\nkind = "practice"\nask = "walrus"\nfiles = ' + files
 
 
 def left(repo):
@@ -104,7 +108,7 @@ def test_counts_the_questions_whose_file_is_sent(tmp_path, repo, temporary, caps
     assert lines["missed"] == ["missed", "no", "-", "sent:", "docs/pelican.md"]
     assert "unanswered  no answer in the files, 0 passages came back" in out
     assert "held-back" not in out
-    assert "1 of 2 questions have the right file" in out
+    assert "1 of 2 questions have the right file\n" in out      # nothing about the whole project
     assert "12 files and " in out and " passages in the index, " in out and " seconds" in out
     assert left(repo) == before
     assert not list(temporary.iterdir())
@@ -142,4 +146,74 @@ def test_removes_the_checkout_after_an_error(tmp_path, repo, temporary, monkeypa
         check.main([str(file), "--repo", str(repo)])
 
     assert left(repo) == before
+    assert not list(temporary.iterdir())
+
+
+def test_a_killed_add_leaves_no_entry_and_its_error_is_the_one_told(tmp_path, repo, temporary, monkeypatch):
+    file = questions(tmp_path, repo)
+    commit(repo, {".gitattributes": "docs/walrus.md filter=slow\n"})
+    git(repo, "config", "filter.slow.smudge", "sleep 3; cat")
+    monkeypatch.setattr(check, "GIT_S", 1.0)
+    before = left(repo)
+
+    with pytest.raises(subprocess.TimeoutExpired):
+        check.main([str(file), "--repo", str(repo), "--commit", "HEAD"])
+
+    assert left(repo) == before
+    assert not list(temporary.iterdir())
+
+
+@pytest.mark.parametrize("files", [
+    '["docs/Walrus.md"]', '["docs/walrus"]', '["docs/gone.md", "docs/other.md"]', '"docs/walrus.md"', '[7]'])
+def test_stops_at_a_question_whose_files_cannot_be_counted(tmp_path, repo, temporary, capsys, files):
+    with pytest.raises(SystemExit, match="q7"):
+        check.main([str(questions(tmp_path, repo, one(files))), "--repo", str(repo)])
+
+    assert "questions have the right file" not in capsys.readouterr().out
+    assert left(repo)[0] == 1 and not list(temporary.iterdir())
+
+
+def test_warns_when_only_some_of_a_questions_files_are_in_the_index(tmp_path, repo, temporary, capsys):
+    check.main([str(questions(tmp_path, repo)), "--repo", str(repo)])
+
+    assert capsys.readouterr().err == "warning: found: not in the index: no/such.md\n"
+
+
+def test_says_when_the_whole_project_was_sent(tmp_path, repo, temporary, capsys):
+    git(repo, "rm", "-rq", "filler")
+    git(repo, "commit", "-qm", "small")
+
+    check.main([str(questions(tmp_path, repo)), "--repo", str(repo)])
+
+    assert ("2 of 2 questions have the right file (the whole project was sent, so this says nothing about the "
+            "search)\n") in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("ending", ["\n", "\r\n"])
+def test_refuses_questions_that_the_commit_holds(tmp_path, repo, temporary, ending):
+    file = questions(tmp_path, repo)
+    later = commit(repo, {"notes/asked.toml": file.read_text(encoding="utf-8")})
+    file.write_bytes(file.read_text(encoding="utf-8").replace("\n", ending).encode())
+
+    with pytest.raises(SystemExit, match="holds the questions"):
+        check.main([str(file), "--repo", str(repo), "--commit", later])
+
+    assert left(repo)[0] == 1 and not list(temporary.iterdir())
+
+
+def test_git_may_not_download_anything(repo, monkeypatch):
+    seen = {}
+    run = subprocess.run
+    monkeypatch.setattr(check.subprocess, "run", lambda *args, **kwargs: seen.update(kwargs["env"]) or run(
+        *args, **kwargs))
+
+    check.git(repo, "rev-parse", "HEAD")
+
+    assert seen["GIT_NO_LAZY_FETCH"] == "1" and seen["GIT_ALLOW_PROTOCOL"] == "none"
+
+
+def test_refuses_a_folder_inside_a_repo(tmp_path, repo, temporary):
+    with pytest.raises(SystemExit, match="top folder"):
+        check.main([str(questions(tmp_path, repo)), "--repo", str(repo / "docs")])
+
     assert not list(temporary.iterdir())
