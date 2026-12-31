@@ -281,22 +281,28 @@ class Projects:
         return _Worker(self._folder / f"{project_id}.db", self._data_dir)
 
     async def _refreshed(self, project_id: str, progress: Progress | None = None) -> _Project:
-        """Returns once the index is up to date, by the refresh that runs or a new one."""
-        project = self._project(project_id)
-        task = self._start_refresh(project_id, project)
-        if progress:
-            project.watchers.append(progress)
-            if project.of:
-                progress(project.done, project.of)
-        try:
-            await asyncio.wait({task})      # not the task itself: who stops waiting leaves it alone
-        finally:
+        """Returns once the index is up to date, by the refresh that runs or a new one. Until the caller next waits,
+        `found` and the index are then of the same pass, and a job given to the worker comes before the next pass."""
+        while True:
+            project = self._project(project_id)
+            task = self._start_refresh(project_id, project)
             if progress:
-                project.watchers.remove(progress)
-        task.result()
-        if self._store.project(project_id) is None:     # deleted just now
-            raise Ended
-        return project
+                project.watchers.append(progress)
+                if project.of:
+                    progress(project.done, project.of)
+            try:
+                await asyncio.wait({task})      # not the task itself: who stops waiting leaves it alone
+            finally:
+                if progress:
+                    project.watchers.remove(progress)
+            task.result()
+            try:
+                places = self._places(project_id)
+            except KeyError:                    # deleted just now
+                raise Ended from None
+            # Between the task's end and this line, the places can change and another refresh can begin.
+            if project.refresh is None and project.reading == _to_read(places):
+                return project
 
     def _start_refresh(self, project_id: str, project: _Project) -> asyncio.Task:
         """Or the one that runs. What that reads of places that have changed since is of no use, so it begins

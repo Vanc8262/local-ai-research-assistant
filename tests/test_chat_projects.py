@@ -306,6 +306,43 @@ async def test_a_change_of_places_stops_the_reading_of_the_old_ones(projects, st
     assert gate.reads == ["one", "two"]             # not the rest of the old place
 
 
+@pytest.mark.parametrize("told", [True, False])
+async def test_places_changed_just_as_the_refresh_ends_are_read_before_the_search(projects, store, tmp_path, gate, told):
+    """After the refresh has ended, and before the question that waited for it goes on."""
+    first, second = write(tmp_path / "first", a_md="one"), write(tmp_path / "second", b_md="two", c_md="three")
+    project = make(store, first)
+    question = asyncio.create_task(look(projects, project, "one"))
+    await until(lambda: gate.reads)
+
+    def change(task):
+        store.change_project(project, name="P", topic="", instructions="", places=[place(second)])
+        if told:                # as the route does, right after the change
+            projects.refresh_soon(project)
+
+    projects._projects[project].refresh.add_done_callback(change)
+    gate.set()
+    sources, searched = await question
+    assert paths(sources) == ["b.md", "c.md"]
+    assert (searched["files"], searched["places"], searched["whole"]) == (2, ["second"], True)
+
+
+async def test_a_refresh_begun_just_as_another_ends_is_waited_for(projects, store, tmp_path, gate):
+    """It may change the index before the search, which would then not fit the list of files."""
+    folder = write(tmp_path / "notes", a_md="one")
+    project = make(store, folder)
+    question = asyncio.create_task(look(projects, project, "one"))
+    await until(lambda: gate.reads)
+
+    def change(task):
+        write(folder, b_md="two")
+        projects.refresh_soon(project)
+
+    projects._projects[project].refresh.add_done_callback(change)
+    gate.set()
+    sources, searched = await question
+    assert (paths(sources), searched["files"]) == (["a.md", "b.md"], 2)
+
+
 async def test_a_new_name_or_another_question_does_not_stop_the_reading(projects, store, tmp_path, gate):
     folder = write(tmp_path / "notes", a_md="one", b_md="two")
     project = make(store, folder)
