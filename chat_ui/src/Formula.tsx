@@ -11,9 +11,11 @@ export function Formula({ raw, tex, block }: { raw: string; tex: string | null; 
   return <span key="drawn" className={block ? "formula-frame" : undefined} ref={put} />;
 }
 
-const LONGEST = 3000; // takes well under a tenth of a second
+// Elements in each other. A real formula has up to about 60, and near 900 the browser's tab crashes.
+const DEEPEST = 100;
 // Links, pictures and attributes, and new commands: a few of those can stand for a formula of millions of signs.
-const NOT_DRAWN = /\\(href|url|includegraphics|html[a-z]*|[gex]?def|let|futurelet|global|long|(new|renew|provide)command)(?![a-z])/i;
+// \verb could hide one of them.
+const NOT_DRAWN = /\\(href|url|includegraphics|html[a-z]*|[gex]?def|let|futurelet|global|long|verb|(new|renew|provide)command)(?![a-z])/i;
 // The page's own colours only, which can be read in both looks.
 const NO_COLOURS = { "\\color": "\\@secondoftwo{#1}{}", "\\textcolor": "\\@secondoftwo{#1}{{#2}}",
   "\\colorbox": "\\@secondoftwo{#1}{\\text{#2}}", "\\fcolorbox": "\\@secondoftwo{#1#2}{\\text{#3}}" };
@@ -24,11 +26,11 @@ const { __renderToDomTree: plan } = katex as unknown as
   { __renderToDomTree: (tex: string, options: KatexOptions) => Piece & { toNode(): HTMLElement } };
 
 function draw(tex: string, block: boolean): Element | null {
-  if (tex.length > LONGEST || NOT_DRAWN.test(tex)) return null;
+  if (NOT_DRAWN.test(tex.replaceAll("\\\\", " "))) return null; // \\let is a line break and "let"
   try {
     const pieces = plan(tex, { displayMode: block, throwOnError: true, strict: "ignore", trust: false,
       maxExpand: 500, maxSize: 20, errorColor: "currentColor", macros: { ...NO_COLOURS } });
-    holdStyles(pieces);
+    if (!prepare(pieces)) return null;
     const drawn = pieces.toNode();
     // The MathML beside it is only heard, so it needs no styles.
     for (const piece of drawn.querySelectorAll<HTMLElement | SVGElement>(".katex-html [data-style]")) {
@@ -41,12 +43,18 @@ function draw(tex: string, block: boolean): Element | null {
   }
 }
 
-/** KaTeX sets most styles one by one, which the page's security policy allows, but a few, as the width of the arrow
-    of \vec, as an attribute, which it blocks. Those wait under another name. */
-function holdStyles({ attributes, children }: Piece) {
-  if (attributes?.style) {
-    attributes["data-style"] = attributes.style;
-    delete attributes.style;
+/** Says no to what is too deep. KaTeX sets most styles one by one, which the page's security policy allows, but a few, as
+    the width of the arrow of \vec, as an attribute, which it blocks. Those wait under another name. */
+function prepare(top: Piece): boolean {
+  let level = [top];
+  for (let depth = 0; level.length > 0; depth++) {
+    if (depth > DEEPEST) return false;
+    for (const { attributes } of level) {
+      if (!attributes?.style) continue;
+      attributes["data-style"] = attributes.style;
+      delete attributes.style;
+    }
+    level = level.flatMap((piece) => piece.children ?? []);
   }
-  children?.forEach(holdStyles);
+  return true;
 }

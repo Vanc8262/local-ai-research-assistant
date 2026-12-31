@@ -7,10 +7,11 @@ import { formulas } from "./formulas";
 type Node = NonNullable<ExtraProps["node"]>;
 
 /** A model's text, shown without anything that could open or load an address. Parsed again only if it changes. */
-export const Markdown = memo(function Markdown({ text }: { text: string }) {
+export const Markdown = memo(function Markdown({ text: given }: { text: string }) {
+  const text = given.replace(/^\uFEFF/, ""); // as the parser does, so its places in the text are right
   return (
     <PlainIfItFails text={text}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, [formulas, { end: text.trimEnd().length }]]} components={COMPONENTS}
+      <ReactMarkdown remarkPlugins={[remarkGfm, [formulas, { text }]]} components={COMPONENTS}
         urlTransform={asWritten}>{text}</ReactMarkdown>
     </PlainIfItFails>
   );

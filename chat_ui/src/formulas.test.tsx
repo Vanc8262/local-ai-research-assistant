@@ -28,6 +28,13 @@ test.each([
   ["$a +\nb$ goes on", ["a +\nb"], "• goes on"],
   ["It costs 5$, or $n$ dollars.", ["n"], "It costs 5$, or • dollars."],
   ["$5 for $n$ and $x$.", ["n", "x"], "$5 for • and •."],
+  ["A 3$\\times$3 grid at 5$\\sigma$.", ["\\times", "\\sigma"], "A 3•3 grid at 5•."],
+  ["The $(n-1)$th, $O(n)$s, $a_{i}$th and $n!$ths.", ["(n-1)", "O(n)", "a_{i}", "n!"], "The •th, •s, •th and •ths."],
+  ["The result is $$\nx^2\n$$\nand more.", ["x^2"], "The result is •\nand more."],
+  ["The result is $$\r\nx^2\r\n$$ and 5$\\pi$.", ["x^2", "\\pi"], "The result is • and 5•."],
+  ["- so: $$\n  x\n  $$\n- and", ["x"], "\n• so: •\n• and\n".replace(/• (so|and)/g, "$1")],
+  ["> so: $$\n> x\n> $$\n> and", ["x"], "\nso: •\nand\n"],
+  ["So $$x$$, and \\[y\\].", ["x,", "y."], "So • and •"],
 ])("%s has its formulas drawn", (text, sources, rest) => {
   const part = show(text);
   expect(drawn(part)).toEqual(sources);
@@ -38,10 +45,28 @@ test.each([
   "$5 and $10", "it costs $5-$10", "US$20 to US$30", "$1,200", "a lone $ here", "$", "$$", "$$5", "$5 for x and y$", "$5, or 10$ with tax",
   "5$, or 6$ with tax", "between $5 to 10$", "$ x$ and $x $", "$HOME and $PATH", "$HOME/$USER", "$PATH:$HOME", "${HOME}${USER}",
   "from $$ to $$$", "$$ or $$", "$1,200 and 1,300$", "It is $5M, $6M and $7M.", "$x and y$", "a$$$b$$$c", "($5) or ($6)",
+  "cp \"$SRC\" \"$DST\"", "\"$HOME\"/\"$USER\"", "'$A','$B'", "$foo->bar($baz)", "$arr[$i]", "($20)/($HOME)", "$5→$x", "$A–$B", "$a*$b",
 ])("%s is text", (text) => {
   const part = show(text);
   expect(drawn(part)).toEqual([]);
   expect(part.textContent).toBe(text);
+});
+
+test("names between bold signs are text", () => {
+  const part = show("**$HOME**/**$USER**");
+  expect(drawn(part)).toEqual([]);
+  expect(part.textContent).toBe("$HOME/$USER");
+});
+
+test.each([
+  ["a:\n$$\nx\n$$.\nb", "x.", ["a:", "b"]],
+  ["a:\n$$\nx\n$$ (1)\nb", "x", ["a:", "(1)", "b"]],
+  ["a:\n\\[\nx\n\\], so *it* is\nb", "x,", ["a:", "so it is", "b"]],
+  ["costs $$ lots\n$$\nx\n$$", "x", ["costs $$ lots"]],
+])("%j is a formula in a frame, with what comes after it", (text, source, lines) => {
+  const part = show(text);
+  expect(drawn(part.querySelector(".formula-frame")!)).toEqual([source]);
+  expect([...part.querySelectorAll("p")].map((line) => line.textContent)).toEqual(lines);
 });
 
 test("nothing in code is a formula", () => {
@@ -125,6 +150,38 @@ test.each(["$\\frac{a}$", "$$\\nope{x}$$", "\\(a_{b\\)", "$x^2^3$", "$\\href{htt
   expect(error).not.toHaveBeenCalled();
 });
 
+const NESTED: [string, string][] = [["\\frac{", "}{y}"], ["\\sqrt{", "}"], ["\\hat{", "}"], ["\\overbrace{", "}^2"], ["{", "}"], ["x^{", "}"], ["x_{", "}"],
+  ["\\left(", "\\right)"], ["\\begin{matrix}", "\\end{matrix}"], ["\\large ", ""], ["\\text{", "}"], ["\\boxed{", "}"]];
+const nested = ([open, close]: [string, string], times: number) => `$${open.repeat(times)}x${close.repeat(times)}$`;
+
+test.each(NESTED)("%s in itself is drawn a few times deep, and is its source where it could take the browser down", (...pair) => {
+  expect(drawn(show(nested(pair, 6)))).toHaveLength(1);
+  for (const times of [100, 180, 1000]) {
+    expect(show(nested(pair, times)).querySelector(".katex")).toBeNull();
+  }
+});
+
+test("a command after a line break in a formula is no command", () => {
+  expect(drawn(show("$$\\begin{aligned}a&=b\\\\let c&=d\\\\def\\end{aligned}$$"))).toHaveLength(1);
+  expect(drawn(show("$\\verb\\x\\\\def\\a{x}\\a$"))).toEqual([]); // \verb with \ as its quote hides one
+});
+
+test("an answer has a limit for all its formulas, and a drawn one stays when more text comes", () => {
+  const long = `$x${"+x".repeat(600)}$ and `;
+  const { container, rerender } = render(<Markdown text="" />);
+  let before = 0;
+  for (const times of [1, 5, 40, 80]) {
+    rerender(<Markdown text={long.repeat(times)} />);
+    const count = container.querySelectorAll(".katex").length;
+    expect(count).toBeGreaterThanOrEqual(before);
+    expect([...container.querySelectorAll("p > span")].slice(0, count).every((part) => part.querySelector(".katex"))).toBe(true);
+    before = count;
+  }
+  expect(before).toBeGreaterThan(10);
+  expect(before).toBeLessThan(40);
+  expect(drawn(show("so $O(n)$ ".repeat(500)))).toHaveLength(500);
+});
+
 test("a formula has the page's colours only, and a size with a limit", () => {
   const part = show("$\\color{red}a \\textcolor{#f00}{b} \\colorbox{red}{c} \\fcolorbox{red}{blue}{d} \\rule{9999em}{9999em} \\left. x \\leq y \\right)$");
   expect(part.querySelectorAll(".katex")).toHaveLength(1);
@@ -142,7 +199,8 @@ test("no style is set as an attribute, which the page's security policy would bl
 
 test("openers without an end do not make the page slow", () => {
   const started = performance.now();
-  for (const piece of ["\\[ ", "\\( ", "$a ", "$$a ", "\\[\n", "$$\n", "$a \\( \\[ $$ "]) show(piece.repeat(2000));
+  for (const piece of ["\\[ ", "\\( ", "$a ", "$$a ", "\\[\n", "$$\n", "$a \\( \\[ $$ ", "$$ $$ a\n"]) show(piece.repeat(2000));
+  for (const run of [40000, 40001]) show(`$${"\\".repeat(run)}$`);
   expect(performance.now() - started).toBeLessThan(4000);
 });
 
