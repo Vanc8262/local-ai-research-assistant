@@ -54,8 +54,8 @@ def _fail(monkeypatch, error):
 def test_a_missing_package_shows_a_box(app, monkeypatch, capsys):
     monkeypatch.setattr(run.importlib.util, "find_spec", lambda name: None)
     assert app.run() == 1
-    assert app.boxes == ['Two packages are missing. Run: pip install -e ".[app]"'] and app.kinds == [False]
-    assert capsys.readouterr().out == 'app: two packages are missing. Run: pip install -e ".[app]"\n'
+    assert app.boxes == ['Packages are missing. Run: pip install -e ".[app]"'] and app.kinds == [False]
+    assert capsys.readouterr().out == 'app: packages are missing. Run: pip install -e ".[app]"\n'
 
 
 def test_a_page_that_is_not_built_shows_a_box(app, capsys):
@@ -147,7 +147,8 @@ def test_a_broken_card_does_not_stop_the_start(tmp_path, monkeypatch):
 
 def test_the_command_loads_without_the_optional_packages():
     """So that a start with them missing gets far enough to say so."""
-    code = "import sys; sys.modules['fastapi'] = sys.modules['uvicorn'] = None; import assistant.__main__"
+    code = ("import sys; sys.modules['fastapi'] = sys.modules['uvicorn'] = sys.modules['pypdf'] = None; "
+            "import assistant.__main__")
     subprocess.run([sys.executable, "-c", code], cwd=REPO_ROOT, check=True, timeout=60)
 
 

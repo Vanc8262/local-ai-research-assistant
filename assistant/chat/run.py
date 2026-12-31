@@ -34,7 +34,7 @@ from .server import ModelServer, ServerError
 from .store import Store, StoreError
 
 PAGE_DIR = REPO_ROOT / "chat_ui" / "dist"
-PACKAGES = ("fastapi", "uvicorn")
+PACKAGES = ("fastapi", "uvicorn", "pypdf")
 CLOSE_S = 5         # how long open connections get to end
 STARTING_S = 10     # how long a second start waits for the first one's answer before it says that it waits
 WAIT_S = 90         # and how long in all, which is more than the model server's start may take
@@ -77,7 +77,7 @@ def _start_and_run(settings, from_shortcut: bool, open_page: bool) -> str | None
     """Runs until Ctrl+C. Returns why it could not, or None. Without `open_page` no browser opens, also when the
     app runs already."""
     if any(importlib.util.find_spec(name) is None for name in PACKAGES):
-        return 'app: two packages are missing. Run: pip install -e ".[app]"'
+        return 'app: packages are missing. Run: pip install -e ".[app]"'
     chat = settings.chat
     try:
         if link := _wait_for_link(chat, open_page):

@@ -12,7 +12,7 @@ dependencies = [
 
 [project.optional-dependencies]
 agents = ["mcp>=2.4,<3"]   # the tool servers: python -m assistant tools serve
-app = ["fastapi>=0.170,<1", "uvicorn>=0.58,<1"]   # the local chat page: python -m assistant app
+app = ["fastapi>=0.170,<1", "uvicorn>=0.58,<1", "pypdf>=7.4,<8"]   # the local chat page: python -m assistant app
 
 [build-system]
 requires = ["setuptools>=68"]
