@@ -16,7 +16,7 @@ type Props = {
 type DraftPlace = Pick<ProjectPlace, "kind" | "data_files"> & { key: string; path: string; was: ProjectPlace | null };
 type Draft = { name: string; topic: string; instructions: string; places: DraftPlace[] };
 /** Without a key it is not about one place. */
-type Trouble = { text: string; key?: string; changed?: boolean };
+type Trouble = { text: string; key?: string };
 
 const emptyPlace = (kind: ProjectPlace["kind"]): DraftPlace =>
   ({ key: crypto.randomUUID(), kind, path: "", data_files: false, was: null });
@@ -39,10 +39,13 @@ function sent({ kind, path, data_files, was }: DraftPlace): ProjectBody["places"
 export function ProjectDialog({ id, onSave, onClosed }: Props) {
   const [draft, setDraft] = useState<Draft | null>(() => (id === null ? NEW() : null)); // null until it has arrived
   const [heading, setHeading] = useState(id === null ? "New project" : "Edit project");
-  const [trouble, setTrouble] = useState<Trouble | null>(null);
+  const [trouble, setTrouble] = useState<Trouble | null>(null); // of the last save or load
+  const [pickTrouble, setPickTrouble] = useState<Trouble | null>(null); // of the folder window
+  const [changed, setChanged] = useState<{ text: string } | null>(null); // meanwhile, until it is loaded again
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [picking, setPicking] = useState<string | null>(null); // the place that the folder window is open for
-  const busy = useRef({ saving: false, picking: false }); // set at once, so the second press of a double one finds it
+  const busy = useRef({ saving: false, loading: false, picking: false }); // set at once, so the second press of a double one finds it
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const name = useRef<HTMLInputElement>(null);
@@ -59,34 +62,42 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
   }, [id]);
 
   useEffect(() => {
-    if (!toFocus.current || saving) return;
+    if (!toFocus.current || saving || loading) return;
     toFocus.current()?.focus();
     toFocus.current = null;
   });
 
   /** Also again, in place of what is typed. That stays until the answer is there. */
   async function load(project: string) {
-    if (!draft) setTrouble(null);
+    if (busy.current.loading || busy.current.saving) return;
+    busy.current.loading = true;
+    setLoading(true);
+    setTrouble(null);
     try {
       const found = await getProject(project);
       setDraft(draftOf(found));
       setHeading(`Edit ${found.name}`);
-      setTrouble(null);
+      setPickTrouble(null);
+      setChanged(null);
       toFocus.current = () => name.current;
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      setTrouble({ text: error.message, changed: draft !== null });
+      setTrouble({ text: error.message });
+    } finally {
+      busy.current.loading = false;
+      setLoading(false);
     }
   }
 
   function change(part: Partial<Omit<Draft, "places">>) {
     setDraft((old) => old && { ...old, ...part });
-    setTrouble((old) => (old?.key || old?.changed ? old : null));
+    setTrouble((old) => (old?.key ? old : null));
   }
 
   function changePlace(key: string, part: Partial<DraftPlace>) {
     setDraft((old) => old && { ...old, places: old.places.map((place) => (place.key === key ? { ...place, ...part } : place)) });
-    setTrouble((old) => ((old?.key && old.key !== key) || old?.changed ? old : null));
+    setTrouble((old) => (old?.key && old.key !== key ? old : null));
+    setPickTrouble((old) => (old?.key === key ? null : old));
   }
 
   function add() {
@@ -98,7 +109,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
   function remove(key: string) {
     toFocus.current = () => addRepo.current;
     setDraft((old) => old && { ...old, places: old.places.filter((place) => place.key !== key) });
-    setTrouble((old) => (old?.key === key ? null : old));
+    for (const set of [setTrouble, setPickTrouble]) set((old) => (old?.key === key ? null : old));
   }
 
   /** The window can stay open for minutes, so the dialog goes on meanwhile. */
@@ -106,13 +117,13 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
     if (busy.current.picking) return;
     busy.current.picking = true;
     setPicking(key);
-    setTrouble((old) => (old?.key === key ? null : old));
+    setPickTrouble(null);
     try {
       const { path } = await pickFolder();
-      if (path !== null) changePlace(key, { path });
+      if (path !== null && boxes.current.has(key)) changePlace(key, { path }); // the row can be gone by now
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      setTrouble({ key, text: error.message });
+      if (boxes.current.has(key)) setPickTrouble({ key, text: error.message });
     } finally {
       busy.current.picking = false;
       setPicking(null);
@@ -120,24 +131,29 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
   }
 
   async function save(now: Draft) {
-    if (busy.current.saving || !form.current!.reportValidity()) return;
+    if (Object.values(busy.current).includes(true) || !form.current!.reportValidity()) return;
     if (letters(now.instructions) > MAX_INSTRUCTIONS) return instructions.current?.focus();
     const places = now.places.filter(({ path }) => path.trim());
     if (places.length === 0) return setTrouble({ text: "Choose a folder or add a repo." });
     busy.current.saving = true;
     setSaving(true);
     setTrouble(null);
+    setPickTrouble(null);
     const refused = await onSave({ name: now.name.trim(), topic: now.topic.trim(), instructions: now.instructions, places: places.map(sent) });
     busy.current.saving = false;
     setSaving(false);
     if (refused === null) return dialog.current?.close(); // which also gives the keyboard's place back
     const key = refused.place === null ? undefined : places[refused.place]?.key;
     if (key) toFocus.current = () => boxes.current.get(key);
-    setTrouble({ text: refused.message, key, changed: refused.code === "changed" });
+    if (refused.code === "changed") return setChanged({ text: refused.message });
+    setTrouble({ text: refused.message, key });
+    if (refused.code !== "unknown_place") return;
+    setChanged((old) => old ?? { text: "" }); // the other change took this place away, so saving again adds it as a new one
+    setDraft((old) => old && { ...old, places: old.places.map((one) => (one.key === key ? { ...one, was: null } : one)) });
   }
 
   function place(one: DraftPlace, title: string, label: string) {
-    const problem = trouble?.key === one.key ? trouble.text : null;
+    const problem = [trouble, pickTrouble].find((what) => what?.key === one.key)?.text ?? null;
     const problemId = `problem-${one.key}`;
     return (
       <div key={one.key} className="project-place" role="group" aria-label={title}>
@@ -171,7 +187,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
     const tooLong = count > MAX_INSTRUCTIONS;
     return (
       <form className="dialog-step" ref={form} onSubmit={(event) => event.preventDefault()}>
-        <div className="dialog-step" inert={saving}>
+        <div className="dialog-step" inert={saving || loading}>
           <label className="details-field">
             <span>Name</span>
             <input className="field" ref={name} value={now.name} required pattern=".*\S.*" maxLength={80} autoComplete="off"
@@ -202,16 +218,22 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
           </div>
         </div>
         {trouble && !trouble.key && <p className="problem" role="alert">{trouble.text}</p>}
-        {trouble?.changed && (
+        {changed?.text && <p className="problem" role="alert">{changed.text}</p>}
+        {changed && (
           <div className="confirm">
             <p>Loading it again drops what you typed here. Saving again keeps yours and drops the other change.</p>
-            <div className="actions"><button type="button" className="button" onClick={() => load(id!)}>Load it again</button></div>
+            <div className="actions">
+              <button type="button" className="button" aria-disabled={saving || loading || undefined} onClick={() => load(id!)}>Load it again</button>
+              {loading && <span className="working" role="status">Opening the project.</span>}
+            </div>
           </div>
         )}
         {saving && <p className="working" role="status">Checking the folders. This can take a while.</p>}
         <div className="actions">
           {/* Not a submit button, as in AddDetails: Enter in a field must not save yet. */}
-          <button type="button" className="button is-main" aria-disabled={saving || undefined} onClick={() => save(now)}>Save</button>
+          <button type="button" className="button is-main" aria-disabled={saving || loading || picking !== null || undefined}
+            aria-describedby={picking ? "project-wait" : undefined} onClick={() => save(now)}>Save</button>
+          {picking && <span className="next" id="project-wait">Close the folder window first.</span>}
         </div>
       </form>
     );

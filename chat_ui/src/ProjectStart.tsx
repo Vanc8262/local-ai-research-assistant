@@ -1,3 +1,5 @@
+import { useRef, useState } from "react";
+import { ApiError, refreshProject } from "./api";
 import { Meter } from "./Meter";
 import { isOutside } from "./outside";
 import type { ProjectIndex, ProjectPlace } from "./types";
@@ -11,7 +13,29 @@ type Props = {
 
 /** What the start screen of a project says about it: its topic, where it reads from, and how far that is. */
 export function ProjectStart({ id, revision, onGone }: Props) {
-  const { project, problem } = useProject(id, revision, onGone);
+  const { project, problem, reload } = useProject(id, revision, onGone);
+  const [sending, setSending] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null); // why the files are not read again
+  const files = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  async function readAgain() {
+    if (sending) return;
+    setSending(true);
+    setRefused(null);
+    try {
+      await refreshProject(id);
+      if (document.activeElement === button.current) files.current?.focus(); // the button goes while they are read
+      reload();
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      if (error.status === 404) reload(); // which finds that the project is gone
+      else setRefused(error.message);
+    } finally {
+      setSending(false);
+    }
+  }
+
   if (!project) {
     if (revision === undefined) return null; // the header says why
     return problem ? <p className="problem" role="alert">{problem}</p> : <p className="muted" role="status">Opening the project.</p>;
@@ -23,7 +47,16 @@ export function ProjectStart({ id, revision, onGone }: Props) {
       <ul className="file-list" aria-label="Folders and repos">
         {places.map((place) => <PlaceCard key={place.id} place={place} index={index} />)}
       </ul>
-      <FilesRead index={index} />
+      <div className="project-files" ref={files} tabIndex={-1}>
+        <FilesRead index={index} />
+        {[problem, refused].map((text, at) => text && revision !== undefined && <p key={at} className="problem" role="alert">{text}</p>)}
+        {!isOutside() && index.state !== "reading" && (
+          <div className="actions">
+            <button type="button" className="button" ref={button} disabled={revision === undefined} aria-disabled={sending || undefined}
+              onClick={readAgain}>Read the files again</button>
+          </div>
+        )}
+      </div>
       {index.skipped.length > 0 && (
         <details className="project-skipped">
           <summary>What was skipped and why</summary>
@@ -51,7 +84,7 @@ function FilesRead({ index: { state, done, of, files, problems } }: { index: Pro
     return <p className="problem" role="alert">The files of this project could not be read.</p>;
   }
   return (
-    <div className="project-files">
+    <>
       <p>
         {/* Without the numbers, which a screen reader would read out each time. */}
         <span role="status" className={reading ? "working" : undefined}>
@@ -61,7 +94,7 @@ function FilesRead({ index: { state, done, of, files, problems } }: { index: Pro
           {`${done.toLocaleString("en-US")} of ${of.toLocaleString("en-US")} read`}</span></>}
       </p>
       {reading && of > 0 && <Meter label="Reading the files" percent={Math.min(100, Math.floor((100 * done) / of))} />}
-    </div>
+    </>
   );
 }
 

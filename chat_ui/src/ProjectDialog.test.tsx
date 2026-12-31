@@ -184,7 +184,7 @@ test("a project that was changed meanwhile can be loaded again, and only a press
   vi.mocked(api.getProject).mockRejectedValueOnce(refusal("offline", "The app is not running."));
   await press("Load it again");
   expect(field("Name").value).toBe("Mine");
-  expect(screen.getByRole("alert").textContent).toBe("The app is not running.");
+  screen.getByText("The app is not running.");
   vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Theirs"));
   await press("Load it again");
   expect(field("Name").value).toBe("Theirs");
@@ -201,7 +201,96 @@ test("a project that could not be opened can be asked for again", async () => {
   expect(field("Name").value).toBe("Garden");
 });
 
+const CHANGED = "This project was changed meanwhile. Open it again.";
+const UNKNOWN = "This folder is no longer part of the project. Open the project again.";
+
+test("a place that the other change took away can still be saved, as a new one", async () => {
+  await open("p");
+  type("Instructions (optional)", "Mine");
+  onSave.mockResolvedValueOnce(refusal("changed", CHANGED));
+  await press("Save");
+  onSave.mockResolvedValueOnce(refusal("unknown_place", UNKNOWN, 1));
+  await press("Save");
+  expect(sent().places[1].id).toBe("r");
+  expect(group("Repo 1").getByRole("alert").textContent).toBe(UNKNOWN);
+  screen.getByRole("button", { name: "Load it again" });
+  await press("Save");
+  expect(sent()).toMatchObject({ instructions: "Mine", places: [{ id: "f" }, {}] });
+  expect(sent().places[1]).toEqual({ kind: "repo", path: "D:\\code\\app", data_files: true });
+  expect(onClosed).toHaveBeenCalledTimes(1);
+});
+
+test("an unknown place alone offers to load the project again too", async () => {
+  await open("p");
+  onSave.mockResolvedValueOnce(refusal("unknown_place", UNKNOWN, 0));
+  await press("Save");
+  expect(group("Folder").getByRole("alert").textContent).toBe(UNKNOWN);
+  await press("Load it again");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Load it again" })).toBeNull();
+});
+
+test("the offer to load it again stays through other refusals and a folder window that fails", async () => {
+  await open("p");
+  onSave.mockResolvedValueOnce(refusal("changed", CHANGED));
+  await press("Save");
+  onSave.mockResolvedValueOnce(refusal("not_repo", "This is not the top folder of a git repo.", 1));
+  await press("Save");
+  vi.mocked(api.pickFolder).mockRejectedValue(refusal("window_open", "The window for choosing a folder is already open."));
+  await press("Choose folder", group("Folder"));
+  expect(group("Folder").getByRole("alert").textContent).toBe("The window for choosing a folder is already open.");
+  expect(group("Repo 1").getByRole("alert").textContent).toBe("This is not the top folder of a git repo.");
+  screen.getByText(CHANGED);
+  screen.getByRole("button", { name: "Load it again" });
+});
+
+test("while it is loaded again that shows, and nothing can be typed or saved", async () => {
+  await open("p");
+  onSave.mockResolvedValueOnce(refusal("changed", CHANGED));
+  await press("Save");
+  let arrive = (_: ReturnType<typeof openProject>) => {};
+  vi.mocked(api.getProject).mockReturnValueOnce(new Promise((resolve) => { arrive = resolve; }));
+  await press("Load it again");
+  await press("Load it again");
+  expect(api.getProject).toHaveBeenCalledTimes(2); // the first was at the start
+  screen.getByText("Opening the project.");
+  expect(field("Name").closest("[inert]")).not.toBeNull();
+  await press("Save");
+  expect(onSave).toHaveBeenCalledTimes(1);
+  await act(async () => arrive(openProject("p", "Theirs")));
+  expect(field("Name").value).toBe("Theirs");
+  expect(field("Name").closest("[inert]")).toBeNull();
+  expect(screen.queryByText("Opening the project.")).toBeNull();
+});
+
 // -- the folder window
+
+test("Save waits until the folder window is closed, and says so", async () => {
+  await open("p");
+  let answer = (_: { path: string | null }) => {};
+  vi.mocked(api.pickFolder).mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+  await press("Choose folder", group("Repo 1"));
+  screen.getByText("Close the folder window first.");
+  expect(screen.getByRole("button", { name: "Save" }).getAttribute("aria-disabled")).toBe("true");
+  await press("Save");
+  expect(onSave).not.toHaveBeenCalled();
+  await act(async () => answer({ path: "E:\\new" }));
+  expect(screen.queryByText("Close the folder window first.")).toBeNull();
+  await press("Save");
+  expect(sent().places[1].path).toBe("E:\\new");
+});
+
+test("a folder window that fails for a row that was removed says nothing and hides nothing", async () => {
+  await open();
+  type("Name", "Garden");
+  await press("Add a repo");
+  let fail = (_: Error) => {};
+  vi.mocked(api.pickFolder).mockReturnValue(new Promise((_, reject) => { fail = reject; }));
+  await press("Choose folder", group("Repo 1"));
+  await press("Remove repo 1");
+  await act(async () => fail(refusal("closing", "The app is closing.")));
+  expect(screen.queryByRole("alert")).toBeNull();
+});
 
 test("Choose folder fills the box, and closing the window without one changes nothing", async () => {
   await open("p");

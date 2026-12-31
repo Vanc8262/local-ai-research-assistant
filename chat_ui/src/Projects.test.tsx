@@ -13,7 +13,7 @@ vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
   return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(),
     sendMessage: vi.fn(), followMessage: vi.fn(() => new Promise(() => {})), listProjects: vi.fn(), getProject: vi.fn(),
-    createProject: vi.fn(), changeProject: vi.fn(), deleteProject: vi.fn(), deleteEmptyChat: vi.fn(), pickFolder: vi.fn() };
+    createProject: vi.fn(), changeProject: vi.fn(), deleteProject: vi.fn(), deleteEmptyChat: vi.fn(), pickFolder: vi.fn(), refreshProject: vi.fn() };
 });
 
 let now: Status;
@@ -182,6 +182,38 @@ test("a project that could not be opened says so and is asked for again", async 
   await wait(10_000);
   main().getByText("412 files read.");
   expect(main().queryByRole("alert")).toBeNull();
+});
+
+test("a failure after the project was shown is said beside what is known", async () => {
+  opened = openProject("p", "Garden", { index: index({ state: "reading", done: 120, of: 400, files: 0 }) });
+  await open("#/project/p");
+  vi.mocked(api.getProject).mockRejectedValueOnce(new api.ApiError("failed", "Something went wrong in the app. Try again.", 500));
+  await wait(2_000);
+  expect(main().getByRole("alert").textContent).toBe("Something went wrong in the app. Try again.");
+  main().getByText("120 of 400 read");
+  await wait(10_000);
+  expect(main().queryByRole("alert")).toBeNull();
+});
+
+test("the files can be read again, but not while they are being read", async () => {
+  await open("#/project/p");
+  let done = () => {};
+  vi.mocked(api.refreshProject).mockReturnValueOnce(new Promise((resolve) => { done = () => resolve(null); }));
+  button("Read the files again").focus();
+  await press("Read the files again");
+  await press("Read the files again");
+  expect(vi.mocked(api.refreshProject).mock.calls).toEqual([["p"]]);
+  opened = openProject("p", "Garden", { index: index({ state: "reading", done: 10, of: 400 }) });
+  await act(async () => done());
+  await wait();
+  main().getByText("10 of 400 read");
+  expect(screen.queryByRole("button", { name: "Read the files again" })).toBeNull();
+  expect(main().getByText("Reading the files").closest("[tabindex]")).toBe(document.activeElement);
+  opened = openProject("p", "Garden");
+  await wait(2_000);
+  vi.mocked(api.refreshProject).mockRejectedValueOnce(new api.ApiError("failed", "Something went wrong in the app. Try again.", 500));
+  await press("Read the files again");
+  main().getByText("Something went wrong in the app. Try again.");
 });
 
 test("a project deleted in another window leads to the empty start, with what was typed", async () => {
@@ -385,7 +417,7 @@ test("outside there is no +, Edit, Delete or path, but the projects, their start
   main().getByText("notes");
   main().getByText("412 files read.");
   expect(document.body.textContent).not.toMatch(/[A-Z]:\\/);
-  for (const name of [/New project/, /^Edit/, /^Delete/, /Options for project/]) expect(screen.queryByRole("button", { name })).toBeNull();
+  for (const name of [/New project/, /Read the files again/, /^Edit/, /^Delete/, /Options for project/]) expect(screen.queryByRole("button", { name })).toBeNull();
   write("Why?");
   await press("Send");
   expect(api.createChat).toHaveBeenCalledWith("p");

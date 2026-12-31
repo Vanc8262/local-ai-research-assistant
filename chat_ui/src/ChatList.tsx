@@ -12,14 +12,16 @@ export type ChatCalls = {
 type Props = ChatCalls & {
   chats: Chat[] | null; // null until the list has arrived
   projects: Project[] | null; // that a chat can be moved to
+  projectsFailed: boolean; // that list could not be loaded
   current: string | null;
   onNew: () => void;
 };
 
-/** The chats without a project. The others are in Projects.tsx. */
-export function ChatList({ chats, projects, current, onNew, onDelete, ...calls }: Props) {
+/** The chats without a project, and any whose project is not in the list. The others are in Projects.tsx. */
+export function ChatList({ chats, projects, projectsFailed, current, onNew, onDelete, ...calls }: Props) {
   const newButton = useRef<HTMLButtonElement>(null);
-  const outside = chats?.filter((chat) => chat.project_id === null);
+  const outside = chats?.filter(({ project_id }) =>
+    project_id === null || (projects ? !projects.some(({ id }) => id === project_id) : projectsFailed));
   return (
     <nav className="chat-list" aria-label="Chats">
       <ListHead heading="Chats" newLabel="New chat" newButton={newButton} onNew={onNew} />
@@ -80,6 +82,7 @@ export function ChatRow({ chat, isCurrent, projects, onOpen, onRename, onMove, o
   const [panel, setPanel] = useState<"options" | "rename" | "move" | "delete" | null>(null);
   const optionsButton = useRef<HTMLButtonElement>(null);
   const places = [{ id: null, name: "No project" }, ...projects ?? []];
+  const inPlace = places.find(({ id }) => id === chat.project_id);
 
   function close() {
     setPanel(null);
@@ -135,9 +138,9 @@ export function ChatRow({ chat, isCurrent, projects, onOpen, onRename, onMove, o
       )}
       {panel === "move" && (
         <div className="chat-row-panel is-column" role="group" aria-label={`Move ${chat.title} to`}>
-          {places.map(({ id, name }) => (
-            <button key={id} type="button" className="button" aria-pressed={id === chat.project_id} autoFocus={id === chat.project_id}
-              onClick={() => move(id)}>{name}</button>
+          {places.map((place) => (
+            <button key={place.id} type="button" className="button" aria-pressed={place === inPlace}
+              autoFocus={place === (inPlace ?? places[0])} onClick={() => move(place.id)}>{place.name}</button>
           ))}
           <button type="button" className="button" onClick={close}>Cancel</button>
         </div>

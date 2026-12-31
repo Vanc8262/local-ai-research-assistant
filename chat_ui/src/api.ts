@@ -146,6 +146,8 @@ export const createProject = (body: ProjectBody) => request<OpenProject>("POST",
 export const changeProject = (id: string, body: ProjectBody) => request<OpenProject>("PUT", projectPath(id), body);
 /** Says something only when the deleted text is not off the disk yet. */
 export const deleteProject = (id: string) => request<{ message: string } | null>("DELETE", projectPath(id));
+/** Also tries files again that gave no text. How far it is, the project itself says. */
+export const refreshProject = (id: string) => request<null>("POST", `${projectPath(id)}/refresh`);
 /** Answers once the folder window on the desktop is closed. Null: without a choice. */
 export const pickFolder = () => request<{ path: string | null }>("POST", "/api/folders/pick");
 

@@ -326,6 +326,7 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
 .project-start, .project-files, .project-place { display: flex; flex-direction: column; }
 .project-start { gap: 18px; }
 .project-files { gap: 8px; }
+.project-files:focus { outline: none; }
 .project-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .project-skipped ul { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; overflow-wrap: anywhere; }
 .project-place { gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }

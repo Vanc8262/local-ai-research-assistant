@@ -290,7 +290,8 @@ function ChatPage() {
         <Projects projects={projects} chats={chats} current={openId} currentProject={place.project} canChange={!outside}
           onOpenProject={(id) => showProject(id)} onNewProject={() => edit({ id: null })} onEditProject={(id) => edit({ id })}
           onDeleteProject={removeProject} {...chatCalls} />
-        <ChatList chats={chats} projects={projects} current={openId} onNew={startNew} {...chatCalls} />
+        <ChatList chats={chats} projects={projects} projectsFailed={projectsProblem !== null} current={openId} onNew={startNew}
+          {...chatCalls} />
       </div>
       {!outside && (
         <div className="remote-open">

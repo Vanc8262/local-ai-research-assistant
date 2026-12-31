@@ -6,9 +6,9 @@ import type { Chat, Project } from "./types";
 
 afterEach(cleanup);
 
-function show(chats: Chat[] | null, current: string | null = null, projects: Project[] | null = []) {
+function show(chats: Chat[] | null, current: string | null = null, projects: Project[] | null = [], projectsFailed = false) {
   const calls = { onOpen: vi.fn(), onNew: vi.fn(), onRename: vi.fn(), onDelete: vi.fn(), onMove: vi.fn() };
-  render(<ChatList chats={chats} projects={projects} current={current} {...calls} />);
+  render(<ChatList chats={chats} projects={projects} projectsFailed={projectsFailed} current={current} {...calls} />);
   return calls;
 }
 
@@ -135,4 +135,19 @@ test("with no projects there is nothing to move a chat to", () => {
   show([chat("1", "First")]);
   press("Options for First");
   expect(screen.queryByRole("button", { name: "Move to project" })).toBeNull();
+});
+
+test("a chat whose project is not in the list is among the chats, once that list has arrived or failed", () => {
+  const chats = [chat("2", "Second", { project_id: "gone" })];
+  show(chats, null, null);
+  expect(screen.queryByRole("button", { name: "Second" })).toBeNull();
+  cleanup();
+  show(chats, null, null, true);
+  screen.getByRole("button", { name: "Second" });
+  cleanup();
+  show(chats, null, [project("p", "Garden")]);
+  screen.getByRole("button", { name: "Second" });
+  press("Options for Second");
+  press("Move to project");
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "No project" }));
 });

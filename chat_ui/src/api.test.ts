@@ -65,3 +65,9 @@ test("a chat is made in a project, or in none", async () => {
   await api.createChat(null);
   expect(fetch.mock.calls.map(([, options]) => options?.body)).toEqual(['{"project_id":"p"}', undefined]);
 });
+
+test("the files of a project are read again on request", async () => {
+  const fetch = answer(202);
+  await api.refreshProject("a");
+  expect(fetch.mock.calls[0]).toMatchObject(["/api/projects/a/refresh", { method: "POST" }]);
+});

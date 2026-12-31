@@ -17,6 +17,7 @@ export const useProjects = (status: Status | null) => useList(status, listProjec
 export function useProject(id: string, revision: number | undefined, onGone: (message: string) => void) {
   const [project, setProject] = useState<OpenProject | null>(null); // null until it has arrived
   const [problem, setProblem] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
   const known = useRef(false);
   const gone = useRef(onGone);
   useEffect(() => { gone.current = onGone; });
@@ -51,7 +52,7 @@ export function useProject(id: string, revision: number | undefined, onGone: (me
       window.clearTimeout(timer);
       asleep();
     };
-  }, [id, revision]);
+  }, [id, revision, round]);
 
-  return { project, problem };
+  return { project, problem, reload: () => setRound((n) => n + 1) };
 }
