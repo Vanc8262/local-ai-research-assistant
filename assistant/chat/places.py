@@ -51,6 +51,7 @@ MESSAGES = {
     "drive": "This is a whole drive. Choose a folder on it.",
     "home": "This holds your whole home folder. Choose a folder inside your home folder.",
     "app_data": "This app keeps its own data here. Choose another folder.",
+    "network": "Network folders are not supported. Choose a folder on this PC.",
 }
 
 
@@ -84,6 +85,10 @@ def check_place(kind: str, path: str, data_dir: Path) -> Path:
     path = path.strip()
     if len(path) > 1 and path[0] == path[-1] == '"':        # Windows' "Copy as path" adds them
         path = path[1:-1].strip()
+    # By the text alone, because Windows signs in at a server it is only asked about. This also takes the \\?\ and
+    # \\.\ names. Not in _folder: a mapped drive is stored by the \\server\share it resolves to.
+    if path.replace("/", "\\").startswith("\\\\"):
+        raise PlaceRefused("network")
     folder = _folder(path, data_dir)
     if kind == "repo" and not _is_top(folder):
         raise PlaceRefused("not_repo")

@@ -26,7 +26,7 @@ from .engine import WENT_WRONG, Engine, Refused
 from .locks import (CLOSING, COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock,
                     Locks, PairRefused, plain_page, problem)
 from .pick_folder import FolderWindow
-from .places import PlaceRefused, _same, check_place
+from .places import MAX_FILES, PlaceRefused, _same, check_place
 from .projects import Ended, Projects
 from .remote import Remote
 from .server import ServerError
@@ -36,7 +36,6 @@ MAX_NAME = 60               # characters in a device's name
 MAX_PROJECT_NAME = 80       # characters in a project's name, and in a place's
 MAX_TOPIC, MAX_INSTRUCTIONS = 300, 4000
 MAX_PLACES = 20             # in one project
-MAX_PICKED = 1000           # files named one by one for a question: each message keeps the list
 MAX_PATH, MAX_ID = 1000, 64
 MAX_TEXT = 400_000          # characters in one message
 BEAT_S = 15.0               # a quiet stream says something this often, so a dead connection is noticed
@@ -47,6 +46,7 @@ NOT_BUILT = (f"The page is not built yet. In the project folder, run <code>{BUIL
 CLEARED_LATER = "Deleted. The old text will be cleared from disk the next time the app starts."
 STILL_ANSWERING = "This chat is still answering. Wait for it, or stop it."
 TWICE = "This folder is already in the project."
+CHANGED = "This project was changed meanwhile. Open it again."
 UNKNOWN_PLACE = "This folder is no longer part of the project. Open the project again."
 # Named here because Windows takes them from the registry, where other programs change them.
 MEDIA_TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
@@ -100,7 +100,7 @@ class Picked(_Body):
     use: Literal["picked"]
     places: list[Annotated[str, Field(max_length=MAX_ID)]] = Field(max_length=MAX_PLACES)
     files: list[Annotated[list[Annotated[str, Field(max_length=MAX_PATH)]], Field(min_length=2, max_length=2)]] = (
-        Field(max_length=MAX_PICKED))       # each a place's id and the path in it
+        Field(max_length=MAX_FILES))       # each a place's id and the path in it
 
 
 class Ask(_Body):
@@ -326,11 +326,14 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
                 "places": [{name: place[name] for name in of_place} for place in project["places"]],
                 "index": projects.state(project_id)}
 
-    async def checked_places(places: list[Place]) -> list[dict]:
-        """As the store takes them. On a thread, since git can take its time."""
+    async def checked_places(places: list[Place], before: list[dict]) -> list[dict]:
+        """As the store takes them, for a project that has those before. On a thread, since git can take its time."""
+        refuse_unknown_ids(places, {place["id"] for place in before})
+        kept = {(place["id"], place["kind"], place["path"]) for place in before}
         found: list[tuple[str, Path]] = []
         for number, place in enumerate(places):
-            folder = await asyncio.to_thread(_checked, number, place, found, engine.chat.data_dir)
+            is_kept = (place.id, place.kind, place.path) in kept
+            folder = await asyncio.to_thread(_checked, number, place, is_kept, found, engine.chat.data_dir)
             found.append((place.kind, folder))
         names = _place_names([place.name for place in places], [folder.name for _, folder in found])
         return [{"id": place.id, "kind": place.kind, "name": name, "path": str(folder), "data_files": place.data_files}
@@ -349,8 +352,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
 
     @app.post("/api/projects")
     async def create_project(body: ProjectBody) -> Response:
-        refuse_unknown_ids(body.places, set())
-        places = await checked_places(body.places)
+        places = await checked_places(body.places, [])
         project_id = store.create_project(body.name, body.topic.strip(), body.instructions.strip(), places)["id"]
         projects.refresh_soon(project_id)
         return JSONResponse(shown_project(project_id, at_desktop=True), 201)
@@ -361,10 +363,11 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
 
     @app.put("/api/projects/{project_id}")
     async def change_project(project_id: str, body: ProjectBody) -> Response:
-        open_project(project_id)
-        places = await checked_places(body.places)
-        # Only now, because the project can change while its folders are checked.
-        refuse_unknown_ids(body.places, {place["id"] for place in open_project(project_id)["places"]})
+        before = open_project(project_id)
+        places = await checked_places(body.places, before["places"])
+        now = open_project(project_id)      # it can change while its folders are checked
+        if any(now[name] != before[name] for name in ("name", "topic", "instructions", "places")):
+            raise Refused("changed", CHANGED)
         store.change_project(project_id, name=body.name, topic=body.topic.strip(),
                              instructions=body.instructions.strip(), places=places)
         projects.refresh_soon(project_id)
@@ -539,10 +542,11 @@ def _at_desktop(request: Request) -> bool:
     return request.state.device["kind"] == DESKTOP
 
 
-def _checked(number: int, place: Place, before: list[tuple[str, Path]], data_dir: Path) -> Path:
-    """The place's folder. The project's folder may also be one of its repos: its tracked files are then the repo's."""
+def _checked(number: int, place: Place, is_kept: bool, before: list[tuple[str, Path]], data_dir: Path) -> Path:
+    """The place's folder. One the project keeps as it is may be gone, as on a drive that is off: the refresh tells.
+    The project's folder may also be one of its repos: its tracked files are then the repo's."""
     try:
-        folder = check_place(place.kind, place.path, data_dir)
+        folder = Path(place.path) if is_kept else check_place(place.kind, place.path, data_dir)
     except PlaceRefused as refused:
         raise PlaceProblem(number, refused.code, refused.message) from None
     if any(kind == place.kind and _same(folder, other) for kind, other in before):

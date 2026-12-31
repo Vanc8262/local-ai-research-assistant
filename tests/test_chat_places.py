@@ -548,7 +548,6 @@ def test_git_that_does_not_help_is_a_problem_not_an_error(tmp_path, data, monkey
 @pytest.mark.parametrize("kind, path, code", [
     ("folder", "", "not_absolute"),
     ("folder", "notes", "not_absolute"),
-    ("folder", "\\\\?\\C:\\Users", "not_absolute"),
     ("folder", "{tmp}/bad\0name", "not_found"),
     ("folder", "{tmp}/gone", "not_found"),
     ("folder", "{tmp}/file.md", "not_found"),
@@ -568,6 +567,21 @@ def test_refused_places(tmp_path, data, kind, path, code):
         check_place(kind, path, data)
     assert refused.value.code == str(refused.value) == code
     assert refused.value.message.endswith(".") and str(tmp_path) not in refused.value.message
+
+
+@pytest.mark.parametrize("path", [
+    "\\\\server\\share", "//server/share/notes", "/\\server\\share", ' "\\\\server\\share" ',
+    "\\\\?\\UNC\\server\\share",
+    "//?/UNC/server/share", "\\\\?\\C:\\Users", "\\\\.\\C:\\Users", "\\\\.\\pipe\\x", "\\\\localhost\\C$\\Users"])
+def test_network_folders_are_refused_by_their_text(data, monkeypatch, path):
+    """Even to look at one would sign this PC in at the server it names."""
+    monkeypatch.setattr(Path, "resolve", lambda *args, **how: pytest.fail("touched it"))
+    monkeypatch.setattr(os.path, "isdir", lambda *args: pytest.fail("touched it"))
+    for kind in ("folder", "repo"):
+        with pytest.raises(PlaceRefused) as refused:
+            check_place(kind, path, data)
+        assert refused.value.code == "network"
+        assert refused.value.message == "Network folders are not supported. Choose a folder on this PC."
 
 
 def test_a_link_to_a_refused_folder_is_refused(tmp_path, data, home):

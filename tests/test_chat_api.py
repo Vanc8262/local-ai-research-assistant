@@ -893,11 +893,64 @@ async def test_the_app_answers_while_folders_are_checked(chat, browser, files, m
         return Path(path)
     monkeypatch.setattr(api, "check_place", slow)
     address = f"/api/projects/{made['id']}"
-    change = asyncio.create_task(browser.change("PUT", address, project(*made["places"])))
+    change = asyncio.create_task(browser.change("PUT", address, project(place(made["places"][0]["path"]))))
     await until(checking.is_set)
     assert (await browser.change("DELETE", address)).status_code == 204
     go_on.set()
     assert problem(await change) == (404, "not_found") and chat.store.list_projects() == []
+
+
+@pytest.mark.parametrize("change", ["name", "topic", "instructions", "places", None])
+async def test_an_edit_does_not_undo_another_that_was_saved_meanwhile(chat, browser, files, monkeypatch, change):
+    made = await make_project(browser, place(files("notes")))
+    new, checking, go_on = files("new"), threading.Event(), threading.Event()
+    address, places = f"/api/projects/{made['id']}", made["places"]
+
+    def slow(kind, path, data_dir):
+        checking.set()
+        assert go_on.wait(10)
+        return Path(path)
+    monkeypatch.setattr(api, "check_place", slow)
+    first = asyncio.create_task(browser.change("PUT", address, project({**places[0], "path": new}, name="First")))
+    await until(checking.is_set)
+    if change:
+        body = project(*places, **({change: "Second"} if change != "places" else {}))
+        if change == "places":
+            body["places"] = [{**places[0], "name": "Second"}]
+        assert (await browser.change("PUT", address, body)).status_code == 200
+    else:                   # a chat in it only changes when it was last used
+        await browser.change("POST", "/api/chats", {"project_id": made["id"]})
+    saved = chat.store.project(made["id"])
+    go_on.set()
+    reply = await first
+    if change:
+        assert reply.status_code == 409 and reply.json() == {
+            "code": "changed", "message": "This project was changed meanwhile. Open it again."}
+        assert chat.store.project(made["id"]) == saved
+    else:
+        assert (reply.status_code, reply.json()["name"], reply.json()["places"][0]["path"]) == (200, "First", new)
+
+
+async def test_a_place_that_is_gone_does_not_block_an_edit(chat, browser, files):
+    """Such as one on a drive that is off."""
+    made = await make_project(browser, place(files("notes")), place(files("app", repo=True), "repo"))
+    address, (folder, repo) = f"/api/projects/{made['id']}", made["places"]
+    for one in (folder, repo):
+        Path(one["path"]).rename(one["path"] + "-away")
+    changed = await browser.change("PUT", address, project(
+        {**folder, "name": None}, {**repo, "data_files": True}, name="Yard"))
+    assert changed.status_code == 200, changed.text
+    assert (changed.json()["name"], changed.json()["places"]) == ("Yard", [folder, {**repo, "data_files": True}])
+    await is_read(chat, made["id"])
+    assert [one["why"] for one in (await browser.get(address)).json()["index"]["problems"]] == ["was not found"] * 2
+    for other in ({**repo, "id": None}, {**repo, "path": repo["path"] + "x"}, {**repo, "kind": "folder"}):
+        reply = await browser.change("PUT", address, project(other))
+        assert (reply.status_code, reply.json()["code"], reply.json()["place"]) == (422, "not_found", 0)
+
+
+async def test_as_many_files_as_a_project_may_have_can_be_picked(chat, browser):
+    picked = {"use": "picked", "places": [], "files": [["x" * 32, f"{n}.md"] for n in range(5000)]}
+    await ask(browser, await new_chat(browser), scope=picked)
 
 
 async def test_a_project_deleted_but_not_yet_cleared(chat, browser, files, monkeypatch):
@@ -991,7 +1044,7 @@ async def test_a_question_names_the_files_it_may_use(chat, browser, files):
     {"use": "picked", "places": [], "files": [["x", None]]},
     {"use": "picked", "places": [], "files": [["x", "\ud800"]]},
     {"use": "picked", "places": ["\ud800"], "files": []}, {"use": "picked", "places": [], "files": [["x", "y" * 1001]]},
-    {"use": "picked", "places": [], "files": [["x", "y"]] * 1001},
+    {"use": "picked", "places": [], "files": [["x", "y"]] * 5001},
     {"use": "picked", "places": [], "files": [], "more": SECRET}])
 async def test_a_scope_of_another_shape_is_refused(chat, browser, scope):
     chat_id = await new_chat(browser)
@@ -1042,7 +1095,7 @@ async def test_one_folder_window_at_a_time_and_it_ends_with_the_app(chat, browse
     assert problem(refused) == (409, "window_open") and child.poll() is None
     chat.window.close()
     assert (await asyncio.wait_for(first, 5)).json() == {"path": None} and child.poll() is not None
-    assert problem(await pick(browser)) == (409, "closing")
+    assert problem(await pick(browser)) == (503, "closing")
 
 
 async def test_a_folder_window_that_is_left_open_ends(chat, browser, monkeypatch):

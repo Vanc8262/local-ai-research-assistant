@@ -28,10 +28,10 @@ class FolderWindow:
         cancelled, the window closes."""
         from . import server            # here, because the child runs this file outside the package
         from .engine import Refused
-        from .locks import CLOSING
+        from .projects import Ended
 
         if self._closing:
-            raise Refused("closing", CLOSING)
+            raise Ended
         if self._child:
             raise Refused("window_open", "The window for choosing a folder is already open.")
         child = self._child = self._start()
