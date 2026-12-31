@@ -30,6 +30,7 @@ from ..manifest import REPO_ROOT
 from .add_model import Adder, Places
 from .engine import Engine
 from .models import Catalog, find_models
+from .projects import Projects
 from .server import ModelServer, ServerError
 from .store import Store, StoreError
 
@@ -163,7 +164,8 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
             store = Store(chat.data_dir / "chat.db")
             ending.callback(store.close)
             server = ModelServer(catalog.models, chat)
-            engine = Engine(store, server, catalog, chat)
+            projects = Projects(store, chat.data_dir)
+            engine = Engine(store, server, catalog, chat, projects)
             locks = Locks(store, frozenset({address}), frozenset({f"http://{address}"}))
             adder = make_adder(engine)
             remote = Remote(chat, store, locks)
@@ -175,6 +177,7 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
                     await asyncio.wait({serving})
 
             ending.push_async_callback(web_ended)
+            ending.push_async_callback(projects.close)  # ends the requests that wait for a project's files
             ending.push_async_callback(server.stop)
             ending.push_async_callback(engine.close)    # ends the replies, and with them the open streams
             ending.push_async_callback(adder.close)     # first: it can be starting the model server again
