@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import sqlite3
+from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
@@ -18,7 +19,8 @@ from assistant.chat.engine import Refused
 from assistant.chat.locks import OUTSIDE, Locks
 from test_chat_api import (  # noqa: F401  (the fixtures: the app in this process, and the whole app on a port)
     CHANGE, GEMMA, HOME, HOST, PAGE, SECRET, all_routes, anyio_backend, ask, browser, catalog, chat, events_of,
-    new_chat, no_real_machine, page, parsed, problem, question, sign_in, started, store, until)
+    files, is_read, make_project, new_chat, no_real_machine, page, parsed, place, problem, project, question, sign_in,
+    started, store, until)
 
 DESK = "desk.example.ts.net"
 AWAY = f"https://{DESK}"
@@ -35,13 +37,16 @@ FROM_OUTSIDE = {
     ("GET", "/api/chats"), ("POST", "/api/chats"), ("GET", "/api/chats/{chat_id}"),
     ("PATCH", "/api/chats/{chat_id}"), ("DELETE", "/api/chats/{chat_id}"),
     ("POST", "/api/chats/{chat_id}/messages"), ("POST", "/api/messages/{message_id}/retry"),
-    ("POST", "/api/messages/{message_id}/stop"), ("GET", "/api/messages/{message_id}/events")}
+    ("POST", "/api/messages/{message_id}/stop"), ("GET", "/api/messages/{message_id}/events"),
+    ("GET", "/api/projects"), ("GET", "/api/projects/{project_id}"), ("GET", "/api/projects/{project_id}/files")}
 DESKTOP_ONLY = {
     ("GET", "/start"), ("POST", "/local/link"), ("GET", "/api/devices"), ("DELETE", "/api/devices/{device_id}"),
     ("GET", "/api/models/found"), ("POST", "/api/models/look"), ("POST", "/api/models/add"),
     ("POST", "/api/models/add/cancel"), ("POST", "/api/models/add/dismiss"),
     ("GET", "/api/remote"), ("POST", "/api/remote/on"), ("POST", "/api/remote/off"), ("POST", "/api/remote/code"),
-    ("POST", "/api/remote/startup")}
+    ("POST", "/api/remote/startup"), ("POST", "/api/projects"), ("PUT", "/api/projects/{project_id}"),
+    ("DELETE", "/api/projects/{project_id}"), ("POST", "/api/projects/{project_id}/refresh"),
+    ("POST", "/api/folders/pick")}
 
 pytestmark = pytest.mark.anyio
 
@@ -366,6 +371,55 @@ async def test_a_chat_from_outside(chat, away, browser):
     assert (await browser.get(f"/api/chats/{chat_id}")).json() == (await phone.get(f"/api/chats/{chat_id}")).json()
     assert (await phone.change("POST", f"/api/models/{GEMMA}/load")).status_code == 202
     assert (await phone.change("DELETE", f"/api/chats/{chat_id}")).status_code == 204
+
+
+async def test_only_these_project_routes_work_from_outside(chat, away, browser, files):
+    made = await make_project(browser, place(files("notes", a_md="one")))
+    phone, address = await away.paired(), f"/api/projects/{made['id']}"
+    for method, path, body in [
+        ("POST", "/api/projects", project(*made["places"])), ("PUT", address, project(*made["places"], name="Mine")),
+        ("DELETE", address, None), ("POST", f"{address}/refresh", None), ("POST", "/api/folders/pick", None)]:
+        assert problem(await phone.change(method, path, body)) == (403, "desktop_only"), (method, path)
+    assert [row["name"] for row in chat.store.list_projects()] == ["Garden"]
+
+    assert [row["id"] for row in (await phone.get("/api/projects")).json()] == [made["id"]]
+    assert (await phone.get(address)).status_code == (await phone.get(f"{address}/files")).status_code == 200
+    chat_id = (await phone.change("POST", "/api/chats", {"project_id": made["id"]})).json()["id"]
+    reply = (await ask(phone, chat_id, scope={"use": "all"}))["reply"]
+    assert [source["path"] for source in (await events_of(phone, reply["id"]))[-1][2]["sources"]] == ["a.md"]
+    assert (await phone.change("PATCH", f"/api/chats/{chat_id}", {"project_id": None})).json()["project_id"] is None
+
+
+async def test_outside_never_sees_a_path_or_instructions(chat, away, browser, files, tmp_path):
+    good = files("notes", a_md="Beans want warm soil.", big_md="x" * 1024**2 + "x", my_key="x")
+    gone = files("app", repo=True, b_md="two")
+    made = await make_project(browser, place(good), place(gone, "repo"), instructions=SECRET)
+    await is_read(chat, made["id"])
+    Path(gone).rename(f"{gone}-renamed")
+    await browser.change("POST", f"/api/projects/{made['id']}/refresh")
+    await is_read(chat, made["id"])
+    phone, address = await away.paired(), f"/api/projects/{made['id']}"
+    chat_id = (await phone.change("POST", "/api/chats", {"project_id": made["id"]})).json()["id"]
+    reply = (await ask(phone, chat_id))["reply"]
+    seen = [await phone.get(path) for path in (
+        f"/api/messages/{reply['id']}/events", "/api/projects", address, f"{address}/files", "/api/chats",
+        f"/api/chats/{chat_id}", "/api/status")]
+    seen.append(await phone.change("PATCH", f"/api/chats/{chat_id}", {"title": "Beans"}))
+    for answer in seen:
+        assert answer.status_code == 200
+        assert tmp_path.name not in answer.text and SECRET not in answer.text, answer.url
+
+    shown = seen[2].json()
+    assert set(shown) == {"id", "name", "topic", "created_at", "updated_at", "places", "index"}
+    assert [set(one) for one in shown["places"]] == [{"id", "kind", "name", "data_files"}] * 2
+    index = shown["index"]
+    assert index["state"] == "problem" and index["problems"] == [{"place": "app", "why": "was not found"}]
+    assert {one["path"] for one in index["skipped"]} == {"big.md", ""}
+    [answered] = [m for m in seen[5].json()["messages"] if m["role"] == "assistant"]
+    assert answered["searched"]["problems"] == index["problems"]
+    assert [(source["place"], source["path"]) for source in answered["sources"]] == [("notes", "a.md")]
+    at_home = (await browser.get(address)).json()
+    assert at_home["instructions"] == SECRET and [one["path"] for one in at_home["places"]] == [good, gone]
 
 
 async def test_status_says_nothing_outside_about_adding_a_model(chat, away, browser, monkeypatch):

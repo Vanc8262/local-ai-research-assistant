@@ -30,6 +30,7 @@ from ..manifest import REPO_ROOT
 from .add_model import Adder, Places
 from .engine import Engine
 from .models import Catalog, find_models
+from .pick_folder import FolderWindow
 from .projects import Projects
 from .server import ModelServer, ServerError
 from .store import Store, StoreError
@@ -169,7 +170,8 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
             locks = Locks(store, frozenset({address}), frozenset({f"http://{address}"}))
             adder = make_adder(engine)
             remote = Remote(chat, store, locks)
-            web = _web_server(create_app(engine, store, locks, adder, remote, PAGE_DIR))
+            window = FolderWindow()
+            web = _web_server(create_app(engine, store, locks, adder, remote, projects, window, PAGE_DIR))
             serving: asyncio.Task | None = None
 
             async def web_ended() -> None:
@@ -182,6 +184,7 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
             ending.push_async_callback(engine.close)    # ends the replies, and with them the open streams
             ending.push_async_callback(adder.close)     # first: it can be starting the model server again
             ending.callback(locks.close)
+            ending.callback(window.close)
             ending.callback(setattr, web, "should_exit", True)
             ending.push_async_callback(remote.close)    # Tailscale stops sending before nobody answers
 

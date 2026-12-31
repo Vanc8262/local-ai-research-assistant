@@ -166,9 +166,10 @@ class Engine:
         self._start_reply(reply, path, model, think, project, scope)
         return {"user": user, "reply": reply}
 
-    def retry(self, message_id: str, model_id: str, think: bool, request_id: str) -> dict:
-        """Starts another answer to the same question, beside the first and from the same files. KeyError if that is
-        no answer."""
+    def retry(self, message_id: str, model_id: str, think: bool, request_id: str,
+              scope: dict | None = None) -> dict:
+        """Starts another answer to the same question, beside the first and from the same files unless `scope` names
+        others. KeyError if that is no answer."""
         self._refuse_if_unavailable()
         if stored := self.store.by_request(request_id):
             return stored
@@ -179,7 +180,9 @@ class Engine:
         if old["state"] in RUNNING:
             self._settled(message_id)
         self._refuse_if_busy(model)
-        project, scope = self._files_for(old["chat_id"], old["settings"].get("scope"))
+        project, scope = self._files_for(old["chat_id"], scope or old["settings"].get("scope"))
+        if project and _is_gone(scope, project):        # the chat was moved, or the project changed
+            scope = {"use": "all"}
         self._refuse_if_too_long(path, model, think, project)
         reply = self.store.add_retry(message_id, _reply_columns(model, think, scope), request_id)
         self._start_reply(reply, path, model, think, project, scope)
@@ -636,6 +639,14 @@ class Engine:
 def _refusal(reason: str, **names: str) -> Refused:
     code = "busy" if reason in ("answering", "loading") else reason
     return Refused(code, REFUSALS[reason].format(**names))
+
+
+def _is_gone(scope: dict, project: dict) -> bool:
+    """Whether files were picked, but only in places the project does not have."""
+    if scope["use"] != "picked":
+        return False
+    picked = {*scope["places"], *(place_id for place_id, _ in scope["files"])}
+    return bool(picked) and picked.isdisjoint(place["id"] for place in project["places"])
 
 
 def _reply_columns(model: ChatModel, think: bool, scope: dict | None) -> dict:

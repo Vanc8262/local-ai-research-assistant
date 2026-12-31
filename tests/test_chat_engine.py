@@ -665,6 +665,35 @@ async def test_scope_none_is_an_ordinary_answer(start, make):
     assert (again["settings"]["scope"], again["searched"]) == ({"use": "none"}, {})
 
 
+async def test_a_retry_can_be_given_another_scope(start, make):
+    engine = await start()
+    project, chat = make(a_md="one", b_md="two")
+    old = await answer(engine, "one", chat=chat)
+    without = await end_of(engine, engine.retry(old["id"], GEMMA, False, "without", {"use": "none"}))
+    assert (without["settings"]["scope"], without["sources"], without["searched"]) == ({"use": "none"}, [], {})
+    picked = {"use": "picked", "places": [], "files": [[project["places"][0]["id"], "b.md"]]}
+    with_one = await end_of(engine, engine.retry(without["id"], GEMMA, False, "one file", picked))
+    assert with_one["settings"]["scope"] == picked and [s["path"] for s in with_one["sources"]] == ["b.md"]
+
+
+async def test_a_retry_in_another_project_does_not_keep_the_files_picked_in_the_first(start, store, make):
+    engine = await start()
+    (first, chat), (second, _) = make("One", a_md="one"), make("Two", b_md="two")
+    here, there = first["places"][0]["id"], second["places"][0]["id"]
+    picks = [{"use": "picked", "places": [here], "files": []},
+             {"use": "picked", "places": [], "files": [[here, "a.md"]]}]
+    old = [await answer(engine, "one", chat=chat, scope=scope) for scope in picks]
+    store.move_chat(chat, second["id"])
+    for number, message in enumerate(old):
+        again = await end_of(engine, engine.retry(message["id"], GEMMA, False, f"again {number}"))
+        assert again["settings"]["scope"] == again["searched"]["scope"] == {"use": "all"}
+        assert [s["path"] for s in again["sources"]] == ["b.md"]
+    for number, scope in enumerate((
+            {"use": "picked", "places": [here, there], "files": []}, {"use": "picked", "places": [], "files": []})):
+        again = await end_of(engine, engine.retry(old[0]["id"], GEMMA, False, f"kept {number}", scope))
+        assert again["settings"]["scope"] == scope      # one place is still there, or none was picked
+
+
 async def test_one_project_never_gets_anothers_passages(start, store, make):
     engine = await start()
     secrets = {"One": "alpha-secret", "Two": "beta-secret"}
