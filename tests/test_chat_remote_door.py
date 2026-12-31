@@ -2,6 +2,7 @@
 import asyncio
 import json
 import logging
+import sqlite3
 from types import SimpleNamespace
 
 import httpx
@@ -651,6 +652,20 @@ async def test_the_desktop_removes_devices_and_itself(chat, away, browser):
     with pytest.raises(ConnectionAbortedError):
         await asyncio.wait_for(streams[1], 1)
     assert problem(await browser.get("/api/me")) == (401, "signed_out")
+
+
+async def test_a_device_that_cannot_be_removed_still_loses_its_open_requests(chat, away):
+    phone = await away.paired()
+    chat.hold.clear()
+    reply = (await ask(phone, await new_chat(phone)))["reply"]
+    stream = asyncio.create_task(phone.get(f"/api/messages/{reply['id']}/events"))
+    await asyncio.sleep(0.05)
+    chat.store._db.execute("PRAGMA query_only = ON")
+    with pytest.raises(sqlite3.OperationalError):
+        chat.locks.end_device(device_id(chat))
+    with pytest.raises(ConnectionAbortedError):
+        await asyncio.wait_for(stream, 1)
+    chat.store._db.execute("PRAGMA query_only = OFF")
 
 
 async def test_a_closing_app_opens_no_door(chat):

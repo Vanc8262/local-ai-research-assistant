@@ -571,6 +571,89 @@ def test_a_version_1_app_refuses_the_changed_file(version_1, monkeypatch):
         Store(version_1)
 
 
+def backup_of(path):
+    return path.with_name("chat.db.v1-backup")
+
+
+def test_a_copy_of_version_1_is_kept_beside_the_changed_file(version_1, monkeypatch):
+    before = sqlite3.connect(version_1)
+    said = list(before.iterdump())
+    before.close()
+    Store(version_1).close()
+    copy = sqlite3.connect(backup_of(version_1))
+    assert list(copy.iterdump()) == said and copy.execute("PRAGMA user_version").fetchone()[0] == 1
+    copy.close()
+    # Going back, as the README says.
+    for name in ("chat.db", "chat.db-wal", "chat.db-shm"):
+        version_1.with_name(name).unlink(missing_ok=True)
+    backup_of(version_1).rename(version_1)
+    with monkeypatch.context() as older:
+        older.setattr(chat_store, "VERSION", 1)
+        older.setattr(chat_store, "TO_VERSION_2", ())
+        older.setattr(Store, "_keep_copy", lambda *args: None)
+        opened = Store(version_1)
+        assert opened.get_chat("c1")["messages"][1]["content"] == "hello"
+        opened.close()
+
+
+def test_only_a_version_1_file_is_copied_and_only_once(version_1, tmp_path):
+    new = tmp_path / "new" / "chat.db"
+    for _ in range(2):
+        Store(new).close()
+    assert not backup_of(new).exists()
+    backup_of(version_1).write_bytes(b"the first copy")
+    Store(version_1).close()
+    assert backup_of(version_1).read_bytes() == b"the first copy"
+
+
+@pytest.mark.parametrize("cause", ["no room", "busy"])
+def test_without_a_copy_the_file_is_not_changed(version_1, monkeypatch, cause):
+    was = version_1.read_bytes()
+    if cause == "no room":
+        backup_of(version_1).with_name("chat.db.v1-backup.part").mkdir()      # so that it cannot be written
+    else:
+        connect = sqlite3.connect
+
+        class Busy(sqlite3.Connection):
+            def backup(self, target, *, progress, **how):
+                progress(sqlite3.SQLITE_BUSY, 1, 1)
+        monkeypatch.setattr(chat_store.sqlite3, "connect", lambda path, **how: connect(path, factory=Busy, **how))
+    with pytest.raises(StoreError, match="could not be copied.*Nothing was changed"):
+        Store(version_1)
+    assert version_1.read_bytes() == was and not backup_of(version_1).exists()
+
+
+def test_a_copy_cut_short_is_made_again(version_1):
+    part = version_1.with_name("chat.db.v1-backup.part")
+    part.write_bytes(b"half")
+    Store(version_1).close()
+    assert not part.exists() and backup_of(version_1).read_bytes().startswith(b"SQLite format 3")
+
+
+def test_the_copy_goes_after_a_week(version_1, monkeypatch):
+    """It holds chats that were deleted since."""
+    Store(version_1).close()
+    copy, day = backup_of(version_1), 24 * 3600
+    assert abs(copy.stat().st_mtime - time.time()) < 60     # its age counts from the copying
+    for days, stays in ((6.9, True), (7.1, False)):
+        os.utime(copy, (time.time() - days * day,) * 2)
+        Store(version_1).close()
+        assert copy.exists() is stays
+    copy.write_bytes(b"x")
+    os.utime(copy, (0, 0))
+
+    def held(self, missing_ok=False):
+        raise PermissionError
+    monkeypatch.setattr(chat_store.Path, "unlink", held)
+    Store(version_1).close()        # another program has it open: the next start tries again
+
+
+def test_a_device_is_known_when_nothing_can_be_written(store):
+    token, _ = store.add_device("Browser")
+    store._db.execute("PRAGMA query_only = ON")
+    assert store.device_for(token)["name"] == "Browser" and store.device_for("other") is None
+
+
 def test_a_token_of_one_kind_is_no_device_of_the_other(store):
     desktop, _ = store.add_device("Browser on this PC")
     phone, _ = store.add_device("iPhone", "remote")

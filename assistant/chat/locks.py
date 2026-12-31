@@ -206,9 +206,12 @@ class Locks:
         return self.store.add_device(name, REMOTE)
 
     def end_device(self, device_id: str) -> None:
-        """Removes the device and ends its open requests, except the one that asks for this."""
-        self.store.remove_device(device_id)
-        self._end_visits(lambda visit: visit.device_id == device_id and visit.task is not asyncio.current_task())
+        """Removes the device and ends its open requests, except the one that asks for this. They end also when the
+        store cannot remove it."""
+        try:
+            self.store.remove_device(device_id)
+        finally:
+            self._end_visits(lambda visit: visit.device_id == device_id and visit.task is not asyncio.current_task())
 
     # Requests
 

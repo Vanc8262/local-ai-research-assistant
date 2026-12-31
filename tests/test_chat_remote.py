@@ -960,6 +960,16 @@ async def test_the_routes(chat, switch, browser, windows):
     assert (await browser.get("/api/remote")).json()["state"] == "off" and chat.locks.door is None
 
 
+async def test_off_works_when_nothing_can_be_written(chat, switch, browser):
+    """Such as on a full disk. The device was last seen long ago, so the lock wants to write too."""
+    await browser.change("POST", "/api/remote/on")
+    await shows(switch, "on")
+    chat.store._db.execute("UPDATE devices SET last_seen = '2026-01-01'")
+    chat.store._db.execute("PRAGMA query_only = ON")
+    assert problem(await browser.change("POST", "/api/remote/off")) == (409, "not_saved")
+    assert chat.locks.door is None and (await browser.get("/api/remote")).json()["state"] == "off"
+
+
 async def test_the_app_turns_it_on_at_its_start_and_ends_serve_before_the_web_server(
         started, tmp_path, tailscale, monkeypatch, capfd):
     from assistant.chat.store import Store

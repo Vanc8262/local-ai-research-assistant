@@ -14,7 +14,7 @@ import sqlite3
 import statistics
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -23,6 +23,8 @@ DESKTOP, REMOTE = "desktop", "remote"       # a browser on this PC, and a phone 
 NEW_TITLE = "New chat"
 TITLE_LENGTH = 60
 SEEN_S = 60         # how old `last_seen` gets before it is written again
+
+COPY_DAYS = 7       # how long the copy from before version 2 is kept
 
 RUNNING = ("waiting", "loading", "reading", "writing")
 FINISHED = ("done", "stopped", "error", "interrupted")
@@ -83,6 +85,16 @@ class Store:
         if version > VERSION:           # checked before any write, so the newer app finds it as it left it
             self._db.close()
             raise StoreError(f"{path} was made by a newer version of the app. Update the app to open it.")
+        copy = path.with_name(path.name + ".v1-backup")
+        if version == 1 and not copy.exists():
+            try:
+                self._keep_copy(copy)
+            except (sqlite3.Error, OSError) as exc:
+                self._db.close()
+                reason = exc.strerror if isinstance(exc, OSError) else exc
+                raise StoreError(f"The chats could not be copied to {copy} before this version of the app changes "
+                                 f"their file: {reason}. Nothing was changed. Make room for a second copy of "
+                                 f"{path.name} there, then start the app again.") from None
         for pragma in ("journal_mode = WAL", "foreign_keys = ON", "secure_delete = ON",
                        "temp_store = MEMORY"):     # VACUUM must not copy chats into a temporary file
             self._db.execute(f"PRAGMA {pragma}")
@@ -92,6 +104,8 @@ class Store:
             with self._transaction():
                 for change in TO_VERSION_2:
                     self._db.execute(change)
+        else:
+            _delete_when_old(copy)
         self._recover()
         self._checkpoint()          # a delete cut short may have left text in the log; busy here can wait
 
@@ -300,8 +314,9 @@ class Store:
         hashed = _hash(token)
         now = self._now()
         before = (datetime.fromisoformat(now) - timedelta(seconds=SEEN_S)).isoformat(timespec="microseconds")
-        self._db.execute("UPDATE devices SET last_seen = ? WHERE token_hash = ? AND kind = ?"
-                         " AND (last_seen IS NULL OR last_seen < ?)", (now, hashed, kind, before))
+        with suppress(sqlite3.OperationalError):    # a full disk must not lock Van out, who may want to turn access off
+            self._db.execute("UPDATE devices SET last_seen = ? WHERE token_hash = ? AND kind = ?"
+                             " AND (last_seen IS NULL OR last_seen < ?)", (now, hashed, kind, before))
         row = self._db.execute("SELECT id, name, kind, created_at, last_seen FROM devices"
                                " WHERE token_hash = ? AND kind = ?", (hashed, kind)).fetchone()
         return dict(row) if row else None
@@ -314,6 +329,27 @@ class Store:
         self._db.execute("DELETE FROM devices WHERE id = ?", (device_id,))
 
     # Inside
+
+    def _keep_copy(self, copy: Path) -> None:
+        """The whole file as it is now, for going back to the app of before. A copy that was cut short does not
+        get the name."""
+        def step(status: int, left: int, pages: int) -> None:
+            if status in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):      # or backup() would wait for ever
+                raise sqlite3.OperationalError("another program is using the file")
+
+        part = copy.with_name(copy.name + ".part")
+        part.unlink(missing_ok=True)
+        try:
+            target = sqlite3.connect(part)
+            try:
+                self._db.backup(target, progress=step)
+            finally:
+                target.close()
+            part.replace(copy)
+        except BaseException:
+            with suppress(OSError):
+                part.unlink(missing_ok=True)
+            raise
 
     def _checkpoint(self) -> bool:
         """Copy the write-ahead log into the file and empty it. False if another connection is in the way."""
@@ -395,6 +431,13 @@ class Store:
                          (message_id, now, chat_id))
         self.revision += 1
         return message_id
+
+
+def _delete_when_old(copy: Path) -> None:
+    """Chats that were deleted since are still in the copy, so it must not stay for ever."""
+    with suppress(OSError):         # it is gone already, or in use: then the next start tries again
+        if time.time() - copy.stat().st_mtime > COPY_DAYS * 24 * 3600:
+            copy.unlink()
 
 
 def _hash(token: str) -> str:
