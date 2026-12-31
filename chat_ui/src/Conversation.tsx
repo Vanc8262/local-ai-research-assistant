@@ -5,6 +5,7 @@ import { SideBySide } from "./Compare";
 import { Composer, type Places } from "./Composer";
 import { labelOf } from "./format";
 import { HowMade } from "./HowMade";
+import { isOutside } from "./outside";
 import { Question } from "./Question";
 import { Reply } from "./Reply";
 import { endNote, isRestarting, isRunning, stateText } from "./states";
@@ -67,7 +68,7 @@ export function Conversation({ chatId, title, status, offline, model, think, pla
 
   const models = status?.models ?? [];
   const picked = models.find(({ id }) => id === model);
-  const blocked = !picked ? (status?.models.length === 0 ? "Add a model first." : "Choose a model first.")
+  const blocked = !picked ? (status?.models.length === 0 ? isOutside() ? "Add a model on your desktop first." : "Add a model first." : "Choose a model first.")
     : isRestarting(status?.adding) ? `Wait until ${status!.adding!.label} is in the list.` : null;
   const label = (id: string | null) => labelOf(id, status);
   const pair = compared?.map((id) => messages.find((message) => message.id === id)).filter((found) => found !== undefined);
@@ -147,7 +148,7 @@ export function Conversation({ chatId, title, status, offline, model, think, pla
         <h1 className="app-title-text">
           {chatId === null ? "Ask something, or pick a chat." : title ?? chat?.title ?? "Opening the chat"}
         </h1>
-        <span className="private"><Lock /> Private, stays on this PC</span>
+        <span className="private"><Lock /> Private, stays on {isOutside() ? "your" : "this"} PC</span>
       </div>
       <div className="log" ref={log}>
         <div className="log-inside">

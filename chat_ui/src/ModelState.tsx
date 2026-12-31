@@ -1,5 +1,6 @@
 import { count } from "./format";
 import { Meter } from "./Meter";
+import { isOutside } from "./outside";
 import type { Model, Status } from "./types";
 
 /* What the dropdown is described by. The role is in the panel at the side (ModelPanel). */
@@ -25,7 +26,7 @@ export function ModelState({ status, offline, selected }: Props) {
 function State({ status, model }: { status: Status; model: Model | undefined }) {
   const off = whyOff(status, model);
   if (!model) {
-    const nothing = status.models.length > 0 ? "No model loads until you choose one." : "No models are installed. Add one to start.";
+    const nothing = status.models.length > 0 ? "No model loads until you choose one." : `No models are installed. Add one ${isOutside() ? "on your desktop" : "to start"}.`;
     return <span className="muted">{off ?? nothing}</span>;
   }
   const kind = model.state === "off" ? "next" : model.state === "ready" && off === null ? "good" : "working";

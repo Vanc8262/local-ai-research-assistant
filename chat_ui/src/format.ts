@@ -20,6 +20,31 @@ export const fileSize = (bytes: number) => (bytes < GB ? `${Math.max(1, inMB(byt
 export const progress = (done: number, total: number) =>
   (total < GB ? `${inMB(done)} of ${Math.max(1, inMB(total))} MB` : `${(done / GB).toFixed(1)} of ${(total / GB).toFixed(1)} GB`);
 
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+
+/** "December 30", with the year when it is another one. */
+export function dayOf(time: string): string {
+  const day = new Date(time);
+  const year = day.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" as const };
+  return day.toLocaleDateString("en-US", { month: "long", day: "numeric", ...year });
+}
+
+/** When a device was last used. The app notes that once a minute. */
+export function lastUsed(time: string | null): string {
+  if (time === null) return "Not used yet";
+  const ago = Date.now() - Date.parse(time);
+  if (ago < 2 * MINUTE) return "Used just now";
+  if (ago < 60 * MINUTE) return `Used ${count(ago / MINUTE, "minute")} ago`;
+  return ago < DAY ? `Used ${count(ago / 60 / MINUTE, "hour")} ago` : `Used on ${dayOf(time)}`;
+}
+
+/** "4:32" */
+export function timeLeft(ms: number): string {
+  const seconds = Math.max(0, Math.ceil(ms / 1_000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 /** The name of a model, also of one that has been removed since. */
 export function labelOf(id: string | null, status: Status | null): string {
   const known = [...(status?.models ?? []), ...(status?.missing ?? [])].find((model) => model.id === id);

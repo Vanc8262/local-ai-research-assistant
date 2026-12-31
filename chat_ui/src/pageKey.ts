@@ -36,6 +36,43 @@ export function pageKey(): string | null {
   }
 }
 
+const followers = new Set<() => void>();
+
+/** Calls `changed` when the key may be another one, also through another tab. Returns what ends that. */
+export function followKey(changed: () => void): () => void {
+  followers.add(changed);
+  window.addEventListener("storage", changed);
+  return () => {
+    followers.delete(changed);
+    window.removeEventListener("storage", changed);
+  };
+}
+
+/** The key of a device that has just been paired. It takes the place of any other one. */
+export function keepKey(key: string): void {
+  try {
+    localStorage.removeItem(BEFORE);
+    localStorage.setItem(NAME, key);
+    unsaved = null;
+  } catch {
+    unsaved = key;
+  }
+  followers.forEach((changed) => changed());
+}
+
+/** Call when the desktop does not know this device any more. Nothing if another key took the place of `sent`. */
+export function forgetKey(sent: string | null): void {
+  if (sent === null || sent !== pageKey()) return;
+  unsaved = null;
+  try {
+    localStorage.removeItem(NAME);
+    localStorage.removeItem(BEFORE);
+  } catch {
+    // nothing was kept
+  }
+  followers.forEach((changed) => changed());
+}
+
 /** Call when the app accepted `sent`. */
 export function keyAccepted(sent: string | null): void {
   if (sent !== pageKey()) return; // an older request: the new key has not been tried yet

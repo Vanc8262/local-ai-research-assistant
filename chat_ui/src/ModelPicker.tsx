@@ -8,7 +8,7 @@ type Props = {
   selected: string | null;
   addButton: RefObject<HTMLButtonElement | null>;
   onPick: (id: string) => void;
-  onAdd: () => void;
+  onAdd: (() => void) | null; // null on a phone or laptop
 };
 
 /** In the message box: which model answers, and the way to add one. */
@@ -41,7 +41,9 @@ export function ModelPicker({ status, offline, selected, addButton, onPick, onAd
           <option key={id} value={id} disabled>{label} (not available: {reason})</option>
         ))}
       </select>
-      <button type="button" className="button is-inside" ref={addButton} aria-haspopup="dialog" onClick={onAdd}>Add model</button>
+      {onAdd && (
+        <button type="button" className="button is-inside" ref={addButton} aria-haspopup="dialog" onClick={onAdd}>Add model</button>
+      )}
     </>
   );
 }

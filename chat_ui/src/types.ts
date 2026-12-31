@@ -55,6 +55,26 @@ export type Status = {
   revision: number; // another one after each change to a chat, in whatever window
 };
 
+/** Access for phone and laptop, as the desktop sees it. */
+export type PairingCode = { code: string; expires_at: string };
+export type Remote = {
+  state: "off" | "starting" | "on" | "problem";
+  wanted: boolean; // the switch, which stays on through a problem
+  message: string | null;
+  address: string | null;
+  key_expires: string | null; // when Tailscale asks the desktop to sign in again
+  code: PairingCode | null; // while it can be used
+  starts_with_windows: boolean | null; // null where that cannot be set
+};
+export type Device = {
+  id: string;
+  name: string;
+  kind: "desktop" | "remote";
+  created_at: string;
+  last_seen: string | null;
+  this_device: boolean;
+};
+
 /** A row of the chat list. */
 export type Chat = {
   id: string;
