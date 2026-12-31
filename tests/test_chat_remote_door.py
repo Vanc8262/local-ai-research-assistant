@@ -209,6 +209,52 @@ async def test_another_account_or_name_closes_the_door_before(chat, away):
     assert problem(await phone.get("/api/chats")) == (403, "refused")
 
 
+OPENED = {"Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document"}     # a page that opens in a tab of its own
+
+
+@pytest.mark.parametrize("site", ["cross-site", "same-site", "none"])
+async def test_the_page_opens_from_another_app(chat, away, site):
+    """Android marks an address that a QR scanner or another app opens as from another site."""
+    headers = {"Sec-Fetch-Site": site, **OPENED}
+    for phone in (away(), await away.paired()):
+        for path in ("/", "/?from=qr"):
+            assert (await phone.get(path, headers=headers)).status_code == 200, path
+        if site == "none":
+            continue
+        for path in ("/api/me", "/api/chats", "/assets/index-abc.js", "/start"):
+            reply = await phone.get(path, headers=headers)
+            assert (reply.status_code, reply.json()) == (403, REFUSED), path
+        reply = await phone.change("POST", "/", {}, **headers)
+        assert (reply.status_code, reply.json()) == (403, REFUSED)
+
+
+@pytest.mark.parametrize("change", [
+    {"Sec-Fetch-Mode": "cors"}, {"Sec-Fetch-Mode": "no-cors"}, {"Sec-Fetch-Mode": None},
+    {"Sec-Fetch-Dest": "iframe"}, {"Sec-Fetch-Dest": "empty"}, {"Sec-Fetch-Dest": "script"}, {"Sec-Fetch-Dest": None},
+    {"Tailscale-User-Login": "other@example.com"}, {"Origin": "https://evil.test"}])
+async def test_only_a_page_that_is_opened_comes_from_another_site(chat, away, change):
+    headers = {**SERVE, "Sec-Fetch-Site": "cross-site", **OPENED, **change}
+    headers = {name: value for name, value in headers.items() if value is not None}
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(chat.app), base_url=AWAY) as client:
+        reply = await client.get("/", headers=headers)
+        assert (reply.status_code, reply.json()) == (403, REFUSED)
+
+
+@pytest.mark.parametrize("twice", [
+    ("Sec-Fetch-Site", "cross-site"), ("Sec-Fetch-Mode", "navigate"), ("Sec-Fetch-Mode", "cors"),
+    ("Sec-Fetch-Dest", "document"), ("Sec-Fetch-Dest", "iframe")])
+async def test_a_doubled_fetch_header_does_not_open_the_page(chat, away, twice):
+    given = [*SERVE.items(), ("Sec-Fetch-Site", "cross-site"), *OPENED.items()]
+    for headers in ([*given, twice], [twice, *given]):
+        reply = await away().send(httpx.Request("GET", f"{AWAY}/", headers=headers))
+        assert problem(reply) == (403, "refused")
+
+
+async def test_the_desktop_page_does_not_open_from_another_site(chat, browser):
+    reply = await browser.get("/", headers={"Sec-Fetch-Site": "cross-site", **OPENED})
+    assert (reply.status_code, reply.json()) == (403, REFUSED)
+
+
 # -- what may be done from outside -------------------------------------------------------
 
 

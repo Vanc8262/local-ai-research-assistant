@@ -245,7 +245,11 @@ class Locks:
             return refused
         # A request that a person or another program starts, such as opening the link, has the site "none".
         api = path == "/api" or path.startswith("/api/")
-        if not set(headers.getlist("sec-fetch-site")) <= ({"same-origin"} if api else {"same-origin", "none"}):
+        sites = headers.getlist("sec-fetch-site")
+        # Android calls it "cross-site" when another app, such as a QR scanner, opens the address. From outside that
+        # may open the page: it holds no data, cannot be framed, and all data takes its own requests with the page key.
+        opened = outside and method == "GET" and path == "/" and len(sites) == 1 and _opens_a_page(headers)
+        if not opened and not set(sites) <= ({"same-origin"} if api else {"same-origin", "none"}):
             return refused
         if outside:
             route = (method, _route_path(scope))
@@ -422,6 +426,11 @@ def _from_proxy(headers: Headers) -> list[str]:
     """The headers that say the request was passed on. With "_" for "-" too, which some servers read alike."""
     return [name for name in map(str.lower, headers.keys())
             if name.replace("_", "-").startswith(("tailscale-", "x-forwarded-")) or name == "forwarded"]
+
+
+def _opens_a_page(headers: Headers) -> bool:
+    """A navigation of a whole tab: not a script's request, nor a frame."""
+    return headers.getlist("sec-fetch-mode") == ["navigate"] and headers.getlist("sec-fetch-dest") == ["document"]
 
 
 def _route_path(scope: Scope) -> str | None:
